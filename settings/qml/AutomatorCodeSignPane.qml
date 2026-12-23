@@ -44,6 +44,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.popText.toString();
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";

@@ -35,6 +35,7 @@ Item {
         height: 118
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 60.75
             var cy = 61.25

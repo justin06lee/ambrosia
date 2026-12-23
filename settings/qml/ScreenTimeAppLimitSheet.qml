@@ -72,6 +72,7 @@ Rectangle {
         x: 292; y: 100; width: 229; height: 26
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldFill
             ctx.strokeStyle = root.fieldBorder
@@ -260,6 +261,7 @@ Rectangle {
                 visible: root.blockAtEnd
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.markColor
                     ctx.lineWidth = 1.8

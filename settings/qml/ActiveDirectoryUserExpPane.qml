@@ -56,6 +56,7 @@ Item {
                 onEnChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = !en
                         ? (dk ? "#737272" : "#bdbdbd")
@@ -175,6 +176,7 @@ Item {
             onNibChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = nib
                     ? (dk ? "#6f6e6e" : "#9a9a9a")

@@ -52,6 +52,7 @@ Item {
                 visible: root.preferDomainServer
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.75
@@ -156,6 +157,7 @@ Item {
                 visible: root.allowAdminBy
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.75
@@ -233,6 +235,7 @@ Item {
         onCanRemoveChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var g = ctx.createLinearGradient(0, 0, 0, height)
             if (root.dk) {
@@ -310,6 +313,7 @@ Item {
                 visible: root.allowAnyForestDomain
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.75

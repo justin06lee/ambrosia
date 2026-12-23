@@ -59,6 +59,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Top beveled band (y=1..8 inside 85..93)
             ctx.strokeStyle = root.dark ? "#6a6969" : "#ffffff"
@@ -108,6 +109,7 @@ Item {
             x: 11.5; y: 0; width: 29; height: 20
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 // Open envelope flap & paper
                 ctx.fillStyle = "#d8dce0"
@@ -132,6 +134,7 @@ Item {
             x: 25.5; y: 0; width: 29; height: 20
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#8a8d91"; ctx.lineWidth = 0.8
                 ctx.beginPath(); ctx.roundedRect(7, 3, 13, 15, 1.2, 1.2); ctx.fill(); ctx.stroke()
@@ -153,6 +156,7 @@ Item {
             x: 15.5; y: 0; width: 29; height: 20
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = "#fae47a"; ctx.strokeStyle = "#b59630"; ctx.lineWidth = 0.8
                 ctx.beginPath(); ctx.roundedRect(8, 3, 13, 15, 1.5, 1.5); ctx.fill(); ctx.stroke()
@@ -173,6 +177,7 @@ Item {
             x: 15.5; y: 0; width: 29; height: 20
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = "#f2be35"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(8.5, 10.5); ctx.lineTo(13.0, 16.0); ctx.lineTo(20.5, 4.0); ctx.stroke()
@@ -189,6 +194,7 @@ Item {
             x: 7.5; y: 0; width: 29; height: 20
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var cols = ["#ff5252", "#ffb74d", "#fff176", "#81c784", "#4fc3f7", "#ba68c8"]
                 for (var i = 0; i < 6; i++) {

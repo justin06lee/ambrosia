@@ -37,6 +37,7 @@ Rectangle {
             x: 27; y: 15; width: 96; height: 96
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.iconColor
                 ctx.fillStyle = root.iconColor

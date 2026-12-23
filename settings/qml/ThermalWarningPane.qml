@@ -21,6 +21,7 @@ Rectangle {
         x: 196.5; y: 63; width: 26; height: 112
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // White upper glass stem (x=7..19, y=0.5..22.5, top semicircle r=6)
             ctx.fillStyle = "#ffffff"

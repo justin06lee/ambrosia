@@ -51,7 +51,7 @@ Rectangle {
             id: popChev
             x: parent.width - 17; y: 4; width: 12; height: 12
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.dark ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(6, 2.0); ctx.lineTo(8.5, 4.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3.5, 7.5); ctx.lineTo(6, 10.0); ctx.lineTo(8.5, 7.5); ctx.stroke()
@@ -81,7 +81,7 @@ Rectangle {
                 id: comboChev
                 anchors.centerIn: parent; width: 12; height: 12
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = root.comboGlyph; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(2.5, 4.2); ctx.lineTo(6, 7.8); ctx.lineTo(9.5, 4.2); ctx.stroke()
                 }
@@ -131,6 +131,7 @@ Rectangle {
         x: 81; y: 98.5; width: 254; height: 21
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var w = width, h = height, r = 3.5
 

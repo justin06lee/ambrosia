@@ -44,6 +44,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.beginPath()
             ctx.arc(7, 7, 6.2, 0, Math.PI * 2)
@@ -91,6 +92,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var g = ctx.createLinearGradient(0, 0, width, 0)
             g.addColorStop(0.0, root.dark ? "#171616" : "#a3a3a3")
@@ -111,6 +113,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var g = ctx.createLinearGradient(0, 0, width, 0)
             g.addColorStop(0.0, root.dark ? "#242222" : "#ffffff")
@@ -159,6 +162,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.btnInk
                 ctx.lineWidth = 1.4
@@ -177,6 +181,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.btnInk
                 ctx.lineWidth = 1.4

@@ -44,6 +44,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = ink
                 ctx.beginPath()
@@ -82,6 +83,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = ink
                 ctx.strokeStyle = ink

@@ -90,6 +90,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, 16, 16, 4, 4)
@@ -163,6 +164,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.beginPath()
             ctx.roundedRect(0.375, 0.375, width - 0.75, height - 0.75, 6, 6)

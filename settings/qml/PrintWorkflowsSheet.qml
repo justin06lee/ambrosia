@@ -106,7 +106,7 @@ Rectangle {
             id: chev
             x: parent.width - 19; y: 5; width: 14; height: 14
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset(); ctx.strokeStyle = root.btnText;
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset(); ctx.strokeStyle = root.btnText;
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
                 ctx.beginPath();
                 ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);

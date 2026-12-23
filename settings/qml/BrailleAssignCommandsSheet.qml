@@ -190,6 +190,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.btnInk
                 // Plus centered at x=12.25, y=11.75 (abs x=27..37.5 y=373.5..384)

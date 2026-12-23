@@ -35,6 +35,7 @@ Item {
         height: 96
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var topG = ctx.createLinearGradient(0, 28, 0, 44)
             topG.addColorStop(0.0, "#eef0f2")
@@ -115,6 +116,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.beginPath()
                 ctx.roundedRect(0.5, 0.5, width - 1.0, height - 1.0, 6.5, 6.5)

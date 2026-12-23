@@ -112,7 +112,7 @@ Item {
         Canvas {
             id: ppsChv; x: parent.width - 17; y: 4; width: 12; height: 12
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.0, 4.4); ctx.lineTo(5.6, 1.8); ctx.lineTo(8.2, 4.4)
                 ctx.moveTo(3.0, 7.6); ctx.lineTo(5.6, 10.2); ctx.lineTo(8.2, 7.6); ctx.stroke()
@@ -149,7 +149,7 @@ Item {
         Canvas {
             id: prnChv; x: parent.width - 17; y: 4; width: 12; height: 12
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.0, 4.4); ctx.lineTo(5.6, 1.8); ctx.lineTo(8.2, 4.4)
                 ctx.moveTo(3.0, 7.6); ctx.lineTo(5.6, 10.2); ctx.lineTo(8.2, 7.6); ctx.stroke()

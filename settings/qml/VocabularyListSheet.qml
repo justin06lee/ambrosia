@@ -63,6 +63,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 // Center divider
                 ctx.fillStyle = root.segDiv

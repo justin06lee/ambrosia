@@ -58,6 +58,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.save()
             ctx.scale(0.75, 0.75)
@@ -125,6 +126,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.translate(8, 8)
             for (var i = 0; i < 8; i++) {
@@ -182,6 +184,7 @@ Item {
             Component.onCompleted: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.4
@@ -312,6 +315,7 @@ Item {
                 Component.onCompleted: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.7

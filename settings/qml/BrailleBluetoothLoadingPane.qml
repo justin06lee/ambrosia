@@ -44,6 +44,7 @@ Rectangle {
         height: 18
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var darkPalette = [
                 "#464646", "#080808", "#111111", "#1a1a1a",

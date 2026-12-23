@@ -32,6 +32,7 @@ Item {
         onArrInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             // 17pt circle at (9.5, 9.5)
             ctx.strokeStyle = ringInk

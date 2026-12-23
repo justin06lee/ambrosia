@@ -76,6 +76,7 @@ Item {
             height: 13
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.iconColor
                 ctx.lineWidth = 1.35
@@ -106,6 +107,7 @@ Item {
             height: 4
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.canRemoveDevice ? root.iconColor : root.disabledIconColor
                 ctx.lineWidth = 1.35
@@ -137,6 +139,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.iconColor
                 var cx = 7, cy = 7

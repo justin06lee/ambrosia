@@ -85,6 +85,7 @@ Rectangle {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.comboChevInk
                     ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -135,6 +136,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.stepChev
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -177,6 +179,7 @@ Rectangle {
             x: 96; y: 5; width: 38; height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.calHdrInk
                 // Left triangle
@@ -267,6 +270,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.stepChev
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -285,6 +289,7 @@ Rectangle {
         x: 367; y: 122.5; width: 120; height: 120
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 60, cy = 60
 

@@ -100,6 +100,7 @@ Item {
                 visible: root.showAll
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.radioDot
                     ctx.lineWidth = 1.75
@@ -148,6 +149,7 @@ Item {
             height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.placeholderInk
                 ctx.lineWidth = 1.35

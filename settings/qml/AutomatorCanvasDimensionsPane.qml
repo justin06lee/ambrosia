@@ -131,6 +131,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     var bg = ctx.createLinearGradient(0, 0, 0, height)
                     bg.addColorStop(0, "#c8c8c8")

@@ -55,6 +55,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink; ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(1.5, 4.4); ctx.lineTo(4.0, 2.0); ctx.lineTo(6.5, 4.4); ctx.stroke()
@@ -92,6 +93,7 @@ Item {
                     onInkChanged: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d")
+                        if (!ctx) return
                         ctx.reset()
                         ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                         ctx.beginPath(); ctx.moveTo(6.5, 5.4); ctx.lineTo(9.5, 8.6); ctx.lineTo(12.5, 5.4); ctx.stroke()

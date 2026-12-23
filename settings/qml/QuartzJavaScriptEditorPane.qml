@@ -42,6 +42,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"

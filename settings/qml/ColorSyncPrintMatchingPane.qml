@@ -59,6 +59,7 @@ Item {
                 Connections { target: root; function onDarkChanged() { arChk.requestPaint() } }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -197,6 +198,7 @@ Item {
             Connections { target: root; function onDarkChanged() { colChev.requestPaint() } }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlText
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -236,6 +238,7 @@ Item {
             Connections { target: root; function onDarkChanged() { intChev.requestPaint() } }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.intentEnabled ? root.ctrlText : root.intentPopText
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -265,6 +268,7 @@ Item {
                 Connections { target: root; function onDarkChanged() { bpcChk.requestPaint() } }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"

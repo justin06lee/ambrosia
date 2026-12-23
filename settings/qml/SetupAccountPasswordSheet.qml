@@ -39,6 +39,7 @@ Item {
         height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Folder back tab
             var tabGrad = ctx.createLinearGradient(0, 8, 0, 24)
@@ -136,6 +137,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.beginPath()
             ctx.roundedRect(0.5, 0.5, width - 1.0, height - 1.0, 6.5, 6.5)
@@ -191,6 +193,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.beginPath()
             ctx.roundedRect(0.5, 0.5, width - 1.0, height - 1.0, 6.5, 6.5)

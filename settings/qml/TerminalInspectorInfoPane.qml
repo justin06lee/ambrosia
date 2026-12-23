@@ -116,6 +116,7 @@ Item {
         onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = dk ? "#9c9b9b" : "#7f7f7f"
             ctx.beginPath(); ctx.arc(4.5, 4.5, 4.5, 0, Math.PI * 2); ctx.fill()
@@ -178,6 +179,7 @@ Item {
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var fg = dk ? "#e0e0e0" : "#242424"
                 ctx.strokeStyle = fg; ctx.fillStyle = fg

@@ -119,6 +119,7 @@ Item {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 if (isDark) {
                     ctx.fillStyle = "#3b3939"; ctx.fillRect(1, 1, width - 2, 1.5);
@@ -245,6 +246,7 @@ Item {
             onVisibleChanged: if (visible) requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = glyphColor;
                 ctx.lineWidth = 1.7;

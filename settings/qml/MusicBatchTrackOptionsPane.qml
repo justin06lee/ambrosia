@@ -81,6 +81,7 @@ Item {
             }
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.cbTickInk
                 ctx.lineWidth = 1.6
@@ -107,6 +108,7 @@ Item {
         height: 12
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = active ? root.popEnInk : root.popDisChev
             ctx.lineWidth = 1.25
@@ -320,6 +322,7 @@ Item {
 
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             for (var s = 0; s < 5; s++) {
                 var cx = 7.0 + s * 12.0

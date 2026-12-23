@@ -38,7 +38,7 @@ Item {
             width: 10; height: 12
             property bool isDark: root.dark; onIsDarkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(2.5, 4.4); ctx.lineTo(5.0, 2.0); ctx.lineTo(7.5, 4.4)

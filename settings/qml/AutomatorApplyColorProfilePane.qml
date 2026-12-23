@@ -67,6 +67,7 @@ Item {
             height: 10
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.3
@@ -135,6 +136,7 @@ Item {
         height: 12
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.dark ? "#fafafa" : "#060606"
             ctx.lineWidth = 1.25

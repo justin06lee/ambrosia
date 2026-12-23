@@ -111,6 +111,7 @@ Rectangle {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dark ? "#e6e6e6" : "#222222"
                     ctx.lineWidth = 1.25
@@ -196,6 +197,7 @@ Rectangle {
                 visible: parent.parent.checked
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.5

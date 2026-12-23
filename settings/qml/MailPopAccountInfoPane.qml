@@ -66,6 +66,7 @@ Item {
                 visible: root.enableControlActive && root.accountEnabled
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.cbCheckColor
                     ctx.lineWidth = 1.6
@@ -201,6 +202,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlText
                 ctx.lineWidth = 1.2
@@ -258,6 +260,7 @@ Item {
                 visible: root.removeCopyFromServer
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.cbCheckColor
                     ctx.lineWidth = 1.6
@@ -323,6 +326,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.removeCopyFromServer ? root.ctrlText : root.disabledLabel
                 ctx.lineWidth = 1.2

@@ -30,6 +30,7 @@ Item {
         x: 31; y: 10; width: 44; height: 44
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Top deck trapezoid with rounded corners
             var topGrad = ctx.createLinearGradient(0, 13, 0, 22)

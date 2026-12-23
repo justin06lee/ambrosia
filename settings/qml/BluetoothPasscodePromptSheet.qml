@@ -52,6 +52,7 @@ Item {
         renderStrategy: Canvas.Cooperative
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.antialiasing = true
 
@@ -188,6 +189,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.checkText
                     ctx.lineWidth = 1.8

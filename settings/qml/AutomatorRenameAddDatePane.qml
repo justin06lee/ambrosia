@@ -85,6 +85,7 @@ Item {
                 x: parent.width - 17; y: 4.5; width: 10; height: 11
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                     ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -130,6 +131,7 @@ Item {
                 x: parent.width - 17; y: 4.5; width: 10; height: 11
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = active ? (root.dk ? "#e0e0e0" : "#242424") : (root.dk ? "#5a5959" : "#bdbdbd")
                     ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"

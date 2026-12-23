@@ -86,6 +86,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink.toString()
                 ctx.lineWidth = 1.35
@@ -126,6 +127,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 if (!root.customRate) return
                 ctx.strokeStyle = "#ffffff"
@@ -225,6 +227,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 if (!root.customVolume) return
                 ctx.strokeStyle = "#ffffff"

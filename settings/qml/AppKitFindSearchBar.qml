@@ -59,6 +59,7 @@ Item {
 
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.mutedColor
                 ctx.lineWidth = 1.3
@@ -141,6 +142,7 @@ Item {
 
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.pillText
                 ctx.lineWidth = 1.35

@@ -36,6 +36,7 @@ Item {
         x: 52; y: 42; width: 96; height: 96
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Back rounded tablet/clipboard silhouette
             ctx.fillStyle = "#000000"

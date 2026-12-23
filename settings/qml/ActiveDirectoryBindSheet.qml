@@ -158,6 +158,7 @@ Rectangle {
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.8
@@ -203,6 +204,7 @@ Rectangle {
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.8

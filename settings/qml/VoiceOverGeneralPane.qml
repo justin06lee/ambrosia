@@ -46,7 +46,7 @@ Rectangle {
             property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.fillStyle = root.dark ? "#ffd600" : "#ffcc00"
                 ctx.beginPath()
                 ctx.moveTo(15, 2.5)
@@ -111,7 +111,7 @@ Rectangle {
                 property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
                 }
@@ -164,7 +164,7 @@ Rectangle {
                 property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
                 }

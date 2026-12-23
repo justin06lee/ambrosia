@@ -36,6 +36,7 @@ Item {
         height: 12
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var grad = ctx.createLinearGradient(0, 0, 0, 12)
             grad.addColorStop(0.0, "#5be86b")
@@ -94,6 +95,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.chevronInk
             ctx.lineWidth = 1.6

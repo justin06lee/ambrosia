@@ -100,6 +100,7 @@ Item {
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = tickColor
                     ctx.lineWidth = 1.8

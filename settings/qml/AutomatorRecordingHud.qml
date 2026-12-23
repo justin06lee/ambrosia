@@ -40,6 +40,7 @@ Item {
         onActiveChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var xs = [7.25, 30.25, 53.25, 76.25, 99.25, 122.25]
             var cy = 4.75
@@ -77,6 +78,7 @@ Item {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 17.0
             var cy = 16.5

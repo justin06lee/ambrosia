@@ -40,6 +40,7 @@ Item {
 
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var darkPalette = ["#7d7b7b", "#2d2b2b", "#333131", "#3b3939", "#464444", "#545252", "#626060", "#706e6e"]
             var lightPalette = ["#8b8b8b", "#f4f4f4", "#eaeaea", "#dcdcdc", "#cdcdcd", "#bdbdbd", "#acacac", "#9b9b9b"]

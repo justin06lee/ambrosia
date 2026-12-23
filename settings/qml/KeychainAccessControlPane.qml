@@ -76,6 +76,7 @@ Rectangle {
                 onTickChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = tick; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(3.5, 7.2); ctx.lineTo(6.0, 9.8); ctx.lineTo(10.6, 4.2); ctx.stroke()
@@ -120,7 +121,7 @@ Rectangle {
             property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 var rows = dk
                     ? ["#3b3939","#3b3939","#3b3939","#3c3a3a","#3c3a3a","#3c3a3a","#3c3a3a","#3d3b3b","#3d3b3b","#3d3b3b","#3e3c3c","#3e3c3c","#3e3c3c","#3f3d3d","#3f3d3d","#3f3d3d","#3f3e3e","#3f3e3e","#3f3e3e","#403f3f","#403f3f","#403f3f","#413f3f","#413f3f","#413f3f","#424040","#424040","#424040","#434141","#434141","#434141","#444242","#444242","#444242","#444242","#454343"]
                     : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e8e8e8","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#eeeeee","#eeeeee","#efefef","#f0f0f0","#f0f0f0","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]
@@ -144,7 +145,7 @@ Rectangle {
             property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 var rows = dk
                     ? ["#3b3939","#3b3939","#3b3939","#3c3a3a","#3c3a3a","#3c3a3a","#3c3a3a","#3d3b3b","#3d3b3b","#3d3b3b","#3e3c3c","#3e3c3c","#3e3c3c","#3f3d3d","#3f3d3d","#3f3d3d","#3f3e3e","#3f3e3e","#3f3e3e","#403f3f","#403f3f","#403f3f","#413f3f","#413f3f","#413f3f","#424040","#424040","#424040","#434141","#434141","#434141","#444242","#444242","#444242","#444242","#454343"]
                     : ["#e3e3e3","#e4e4e4","#e5e5e5","#e5e5e5","#e6e6e6","#e7e7e7","#e8e8e8","#e9e9e9","#e9e9e9","#eaeaea","#ebebeb","#ececec","#ececec","#ededed","#eeeeee","#eeeeee","#efefef","#f0f0f0","#f0f0f0","#f1f1f1","#f1f1f1","#f2f2f2","#f2f2f2","#f2f2f2","#f3f3f3","#f3f3f3","#f4f4f4","#f4f4f4","#f5f5f5","#f5f5f5","#f5f5f5","#f6f6f6","#f6f6f6","#f6f6f6","#f7f7f7","#f7f7f7"]

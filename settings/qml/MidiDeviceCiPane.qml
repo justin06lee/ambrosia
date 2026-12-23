@@ -40,6 +40,7 @@ Rectangle {
         visible: root.retrieving
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cx = 8
             var cy = 8
@@ -84,6 +85,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.fillStyle = root.dk ? "#9d9d9d" : "#878787"
                 ctx.beginPath()
@@ -152,6 +154,7 @@ Rectangle {
             height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35

@@ -37,6 +37,7 @@ Item {
         height: 13
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             ctx.strokeStyle = root.chevColor
             ctx.lineWidth = 1.4
@@ -126,6 +127,7 @@ Item {
         visible: root.loading
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cx = 8.0, cy = 8.0
             ctx.lineCap = "round"

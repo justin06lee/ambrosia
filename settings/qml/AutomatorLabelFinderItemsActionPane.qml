@@ -36,6 +36,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = "#686868"
                 ctx.lineWidth = 2.0

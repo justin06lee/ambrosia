@@ -45,6 +45,7 @@ Rectangle {
         x: 86; y: 19; width: 300; height: 40
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldFill
             ctx.strokeStyle = root.fieldBorder

@@ -152,7 +152,7 @@ Item {
                 Canvas {
                     id: italicTick; anchors.fill: parent; visible: root.variablesInItalic
                     onPaint: {
-                        var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                        var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                         ctx.strokeStyle = root.cbTick; ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"
                         ctx.beginPath(); ctx.moveTo(4.2, 8.3); ctx.lineTo(6.9, 11.1); ctx.lineTo(11.9, 5.0); ctx.stroke()
                     }

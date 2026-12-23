@@ -83,6 +83,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.fillStyle = ink
                 // Left triangle
@@ -196,6 +197,7 @@ Item {
         onSecsChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cx = 60, cy = 60
 

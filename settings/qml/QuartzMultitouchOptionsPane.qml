@@ -33,6 +33,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.chkGlyph
                 ctx.lineWidth = 1.6

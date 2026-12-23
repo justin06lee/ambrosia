@@ -45,6 +45,7 @@ Item {
         x: 5; y: 6.5; width: 11; height: 11
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.closeBg
             ctx.beginPath()
@@ -106,6 +107,7 @@ Item {
             x: parent.width - 15; y: 5; width: 9; height: 10
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.segTextColor
                 ctx.lineWidth = 1.2
@@ -154,6 +156,7 @@ Item {
             x: parent.width - 15; y: 5; width: 9; height: 10
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.segTextColor
                 ctx.lineWidth = 1.2

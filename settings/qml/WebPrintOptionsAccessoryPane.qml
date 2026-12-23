@@ -35,6 +35,7 @@ Item {
                 Connections { target: root; function onDarkChanged() { pbChk.requestPaint() } }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -66,6 +67,7 @@ Item {
                 Connections { target: root; function onDarkChanged() { phChk.requestPaint() } }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"

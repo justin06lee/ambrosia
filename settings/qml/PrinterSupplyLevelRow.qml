@@ -37,7 +37,7 @@ Rectangle {
         visible: !root.statusOnly && root.warning
         onVisibleChanged: if (visible) requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.fillStyle = root.dark ? "#ffd601" : "#ffcc02"
             ctx.beginPath()
             ctx.moveTo(8.5, 0.8)

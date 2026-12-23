@@ -37,7 +37,7 @@ Item {
         id: orbCanvas
         x: 154; y: 6; width: 24; height: 24
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             var g1 = ctx.createRadialGradient(8, 8, 1, 9.5, 11, 8.5)
             g1.addColorStop(0, "#4ce8ff"); g1.addColorStop(1, "#0b7dff")
             ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(9.5, 11, 8.0, 0, Math.PI * 2); ctx.fill()

@@ -54,6 +54,7 @@ Rectangle {
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.6
@@ -113,6 +114,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.popupInk
                 ctx.lineWidth = 1.3
@@ -180,6 +182,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.popupInk
                 ctx.lineWidth = 1.3
@@ -238,6 +241,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.popupInk
                 ctx.lineWidth = 1.3

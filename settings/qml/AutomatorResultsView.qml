@@ -73,6 +73,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var fg = root.glyphColor.toString()
                 ctx.strokeStyle = fg
@@ -119,6 +120,7 @@ Item {
         height: 8
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.dark ? "#8b8b8b" : "#3a3a3a"
             ctx.lineWidth = 0.8
@@ -172,6 +174,7 @@ Item {
         height: 13
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.dark ? "#8b8b8b" : "#3a3a3a"
             ctx.lineWidth = 0.9
@@ -205,6 +208,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.placeholderColor.toString()
                 ctx.lineWidth = 1.25

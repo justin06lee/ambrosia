@@ -73,6 +73,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, 6, 6)

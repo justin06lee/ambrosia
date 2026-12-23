@@ -80,6 +80,7 @@ Item {
             onCanIncChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var r = 6
                 // Top half fill

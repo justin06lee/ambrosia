@@ -30,7 +30,7 @@ Item {
         Canvas {
             id: cb1; anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 if (!root.currentSlideOnly) return
                 ctx.strokeStyle = root.tickCol; ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.4, 7.2); ctx.lineTo(6.0, 10.2); ctx.lineTo(10.7, 3.8); ctx.stroke()
@@ -55,7 +55,7 @@ Item {
         Canvas {
             id: cb2; anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 if (!root.useImageDescriptions) return
                 ctx.strokeStyle = root.tickCol; ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.4, 7.2); ctx.lineTo(6.0, 10.2); ctx.lineTo(10.7, 3.8); ctx.stroke()

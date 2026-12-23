@@ -30,6 +30,7 @@ Item {
         onIsExpandedChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = darkMode ? "#8e8d8d" : "#b8b8b8"
             ctx.lineWidth = 1.5

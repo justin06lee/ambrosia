@@ -172,6 +172,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 // Plus glyph centered at (12, 12)
                 ctx.fillStyle = root.btnText

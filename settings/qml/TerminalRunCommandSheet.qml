@@ -55,7 +55,7 @@ Item {
                 anchors.fill: parent
                 property bool isDark: root.dark; onIsDarkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(7.5, 7.8); ctx.lineTo(11.0, 11.4); ctx.lineTo(14.5, 7.8)
@@ -75,7 +75,7 @@ Item {
                 anchors.fill: parent; visible: root.runInsideShell
                 property bool isDark: root.dark; onIsDarkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chkMark; ctx.lineWidth = 1.9; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(4.0, 8.3); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.7)

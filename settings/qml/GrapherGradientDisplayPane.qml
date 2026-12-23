@@ -49,7 +49,7 @@ Rectangle {
                 property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height);
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = root.chkGlyph.toString(); ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
                     ctx.beginPath(); ctx.moveTo(4, 8.3); ctx.lineTo(6.8, 11.2); ctx.lineTo(12, 4.8); ctx.stroke();
                 }
@@ -78,7 +78,7 @@ Rectangle {
                 property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height);
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = root.chkGlyph.toString(); ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
                     ctx.beginPath(); ctx.moveTo(4, 8.3); ctx.lineTo(6.8, 11.2); ctx.lineTo(12, 4.8); ctx.stroke();
                 }

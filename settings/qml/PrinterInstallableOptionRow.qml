@@ -53,7 +53,7 @@ Item {
             id: smallChev
             x: 64; y: 3; width: 14; height: 14
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.btnInk.toString(); ctx.lineWidth = 1.25
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(4.2, 5.4); ctx.lineTo(6.8, 2.8); ctx.lineTo(9.4, 5.4); ctx.stroke()

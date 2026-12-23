@@ -42,6 +42,7 @@ Rectangle {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             if (active && darkMode) {
                 ctx.fillStyle = "#8a8989";
@@ -93,6 +94,7 @@ Rectangle {
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = root.chkGlyph.toString();
                     ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -114,6 +116,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.popText.toString();
                 ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -161,6 +164,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.popText.toString();
                 ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round";

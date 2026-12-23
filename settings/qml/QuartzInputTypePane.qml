@@ -50,6 +50,7 @@ Rectangle {
             x: parent.width - 15; y: 5; width: 10; height: 10
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.ctrlInk
                 ctx.lineWidth = 1.4

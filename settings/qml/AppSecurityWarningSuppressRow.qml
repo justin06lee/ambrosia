@@ -29,7 +29,7 @@ Item {
         Canvas {
             id: cbC; anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 if (!root.suppressWarning) return
                 ctx.strokeStyle = root.tickCol; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.4); ctx.stroke()

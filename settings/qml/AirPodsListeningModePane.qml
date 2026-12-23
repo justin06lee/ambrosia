@@ -44,6 +44,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var cx = 27, cy = 27, r = 26.2
                 ctx.fillStyle = btnItem.active ? "#0078ff" : "#ffffff"

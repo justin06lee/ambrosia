@@ -59,6 +59,7 @@ Item {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 8.0
             var cy = 8.0

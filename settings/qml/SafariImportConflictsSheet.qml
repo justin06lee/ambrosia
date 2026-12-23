@@ -67,6 +67,7 @@ Rectangle {
         x: 62; y: 174.5; width: 15; height: 24
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.accentBlue
             ctx.lineWidth = 1.4
@@ -140,6 +141,7 @@ Rectangle {
         x: 61; y: 284; width: 19; height: 17
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.accentBlue
             ctx.lineWidth = 1.35

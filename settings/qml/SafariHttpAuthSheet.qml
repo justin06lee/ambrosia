@@ -42,6 +42,7 @@ Rectangle {
         x: 20; y: 20; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             ctx.fillStyle = "#48b6f2"
@@ -182,6 +183,7 @@ Rectangle {
                 visible: root.rememberInKeychain
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkMark
                     ctx.lineWidth = 1.8

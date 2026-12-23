@@ -53,6 +53,7 @@ Rectangle {
             visible: root.accountEnabled
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.65
@@ -309,6 +310,7 @@ Rectangle {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25
@@ -367,6 +369,7 @@ Rectangle {
         visible: root.fetchingAvailability
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cx = 8
             var cy = 8
@@ -520,6 +523,7 @@ Rectangle {
         height: 20
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
             ctx.fillStyle = dk ? "#353333" : "#ebebeb"
@@ -593,6 +597,7 @@ Rectangle {
         height: 20
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
             ctx.fillStyle = dk ? "#353333" : "#ebebeb"

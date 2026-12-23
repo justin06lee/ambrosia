@@ -43,6 +43,7 @@ Item {
                 }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.65

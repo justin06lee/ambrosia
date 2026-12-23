@@ -44,6 +44,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = root.chkMark;
                     ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -67,6 +68,7 @@ Item {
         x: 0; y: 0; width: 13; height: 13
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             ctx.strokeStyle = root.disclInk;
             ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -107,6 +109,7 @@ Item {
         x: 775; y: 19; width: 16; height: 16
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             var shades = root.dark
                 ? ["#605f5f", "#585757", "#525050", "#494747", "#424040", "#3a3838", "#333131", "#2b2929"]

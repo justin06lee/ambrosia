@@ -51,6 +51,7 @@ Rectangle {
             x: parent.width - 20; y: 5; width: 14; height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.ctrlInk
                 ctx.lineWidth = 1.45; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -86,6 +87,7 @@ Rectangle {
             x: parent.width - 20; y: 5; width: 14; height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.ctrlInk
                 ctx.lineWidth = 1.45; ctx.lineCap = "round"; ctx.lineJoin = "round"

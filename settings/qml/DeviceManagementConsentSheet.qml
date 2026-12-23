@@ -85,6 +85,7 @@ Item {
             x: 178.5; y: 11.5; width: 43; height: 38
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.triFill
                 ctx.strokeStyle = root.triFill

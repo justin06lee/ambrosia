@@ -156,6 +156,7 @@ Item {
         onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             if (dk) {
                 ctx.fillStyle = "#454343"; ctx.fillRect(1, 1, width - 2, 2)

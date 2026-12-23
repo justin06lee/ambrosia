@@ -66,6 +66,7 @@ Item {
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chkTickColor
                 ctx.lineWidth = 1.8
@@ -213,6 +214,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevronColor
                 ctx.lineWidth = 1.4

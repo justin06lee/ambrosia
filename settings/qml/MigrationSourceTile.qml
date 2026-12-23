@@ -47,6 +47,7 @@ Item {
             renderStrategy: Canvas.Cooperative
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.antialiasing = true
 
@@ -99,6 +100,7 @@ Item {
             renderStrategy: Canvas.Cooperative
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.antialiasing = true
                 var g = ctx.createLinearGradient(0, 3, 0, 29)

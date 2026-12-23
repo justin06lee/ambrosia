@@ -30,6 +30,7 @@ Rectangle {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var rim = root.dark ? "#6a6969" : "#ffffff"
             var capFill = root.dark ? "#2d2b2b" : "#f5f5f5"

@@ -59,6 +59,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 if (!root.checked) return
                 ctx.strokeStyle = root.chkMark.toString()

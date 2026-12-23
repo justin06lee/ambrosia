@@ -35,6 +35,7 @@ Item {
             x: 7; y: 5.5; width: 16; height: 15
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.placeholderInk;
                 ctx.lineWidth = 1.35; ctx.lineCap = "round";

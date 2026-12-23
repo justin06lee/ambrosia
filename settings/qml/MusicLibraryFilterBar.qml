@@ -51,6 +51,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = "#007aff"
                 ctx.lineWidth = 1.6
@@ -179,6 +180,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.4
@@ -225,6 +227,7 @@ Item {
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.4
@@ -265,6 +268,7 @@ Item {
                     height: 14
                     onPaint: {
                         var ctx = getContext("2d")
+                        if (!ctx) return
                         ctx.clearRect(0, 0, width, height)
                         ctx.strokeStyle = "#007aff"
                         ctx.lineWidth = 1.5
@@ -297,6 +301,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = "#007aff"
                 ctx.lineWidth = 1.4
@@ -334,6 +339,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = "#007aff"
                 ctx.lineWidth = 1.4

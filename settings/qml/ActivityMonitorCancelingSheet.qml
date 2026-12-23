@@ -24,6 +24,7 @@ Rectangle {
         height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cx = 8
             var cy = 8

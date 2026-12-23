@@ -56,7 +56,7 @@ Rectangle {
             property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.placeholderInk; ctx.lineWidth = 1.4; ctx.lineCap = "round"
                 ctx.beginPath(); ctx.arc(5.5, 5.5, 4.1, 0, Math.PI * 2); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(8.7, 8.7); ctx.lineTo(12.2, 12.2); ctx.stroke()

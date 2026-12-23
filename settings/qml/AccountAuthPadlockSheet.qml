@@ -43,6 +43,7 @@ Item {
         height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             // Soft drop shadow under lock body
@@ -160,6 +161,7 @@ Item {
         height: 26
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldBg
             ctx.beginPath()
@@ -213,6 +215,7 @@ Item {
         height: 26
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldBg
             ctx.beginPath()
@@ -299,6 +302,7 @@ Item {
         height: 26
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldBg
             ctx.beginPath()

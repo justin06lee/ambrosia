@@ -94,6 +94,7 @@ Item {
             onDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.45
@@ -171,6 +172,7 @@ Item {
                 onDarkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
                     ctx.lineWidth = 1.7

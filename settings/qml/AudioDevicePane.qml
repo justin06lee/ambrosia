@@ -44,7 +44,7 @@ Rectangle {
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset(); ctx.strokeStyle = ink; ctx.lineWidth = 1.45; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset(); ctx.strokeStyle = ink; ctx.lineWidth = 1.45; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5); ctx.stroke()
             }
@@ -59,7 +59,7 @@ Rectangle {
         property color ink: root.mutedInk
         onInkChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset(); ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.3
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset(); ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.3
             ctx.beginPath(); ctx.arc(6.5, 4.8, 2.6, Math.PI, 0, false); ctx.lineTo(9.1, 7.0); ctx.moveTo(3.9, 4.8); ctx.lineTo(3.9, 7.0); ctx.stroke()
             ctx.beginPath(); ctx.roundedRect(2.3, 6.8, 8.4, 6.6, 1.3, 1.3); ctx.fill()
         }

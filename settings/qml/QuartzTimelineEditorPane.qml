@@ -44,6 +44,7 @@ Rectangle {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var rows = darkMode ? [
                     "#5b5959","#5b5959","#454343","#454343","#454343","#454343","#454343","#444242",
@@ -100,6 +101,7 @@ Rectangle {
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkGlyph
                     ctx.lineWidth = 1.6

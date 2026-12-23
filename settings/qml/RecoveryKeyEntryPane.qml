@@ -78,6 +78,7 @@ Rectangle {
         x: 217; y: 80; width: 16; height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.spinInk
             ctx.lineWidth = 1.6

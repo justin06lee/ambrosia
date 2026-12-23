@@ -41,6 +41,7 @@ Rectangle {
         property bool centered: false
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldFill
             ctx.strokeStyle = root.fieldBorder
@@ -71,6 +72,7 @@ Rectangle {
         width: 32; height: 32
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Curved arrow arc
             ctx.strokeStyle = root.dark ? "#8b8b8b" : "#707070"
@@ -113,6 +115,7 @@ Rectangle {
         x: 17; y: 17; width: 488; height: 486
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var rail = root.dark ? "#6a6969" : "#ffffff"
             var inner = root.dark ? "#2d2b2b" : "#f5f5f5"

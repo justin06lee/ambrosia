@@ -38,6 +38,7 @@ Item {
         x: 179; y: 52; width: 124; height: 124
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 62, cy = 62
             var rings = [

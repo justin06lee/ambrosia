@@ -44,6 +44,7 @@ Item {
             Connections { target: root; function onDarkChanged() { fbMag.requestPaint() } }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.searchMuted
                 ctx.lineWidth = 1.25; ctx.lineCap = "round"
@@ -87,6 +88,7 @@ Item {
         Connections { target: root; function onDarkChanged() { fbBtns.requestPaint() } }
         onPaint: {
             const ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             const darkBands = [
                 [1.0, 2.0, "#454343"],
@@ -144,6 +146,7 @@ Item {
                 Connections { target: root; function onDarkChanged() { fbChk.requestPaint() } }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkInk
                     ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round"

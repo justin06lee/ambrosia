@@ -52,6 +52,7 @@ Rectangle {
                 visible: cr.checked
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkMark
                     ctx.lineWidth = 1.8
@@ -96,6 +97,7 @@ Rectangle {
         x: 304.5; y: 19; width: 282; height: 18
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldFill
             ctx.strokeStyle = root.fieldBorder
@@ -134,6 +136,7 @@ Rectangle {
         x: 304.5; y: 45; width: 282; height: 24
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldFill
             ctx.strokeStyle = root.fieldBorder
@@ -190,6 +193,7 @@ Rectangle {
         x: 305.5; y: 113; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             // Back tab

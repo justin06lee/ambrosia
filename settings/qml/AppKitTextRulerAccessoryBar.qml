@@ -63,6 +63,7 @@ Item {
             x: 56; y: 7; width: 9; height: 6
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.fgColor
                 ctx.lineWidth = 1.25
@@ -104,6 +105,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var ys = [6.0, 8.75, 11.5, 14.25]
                 ctx.strokeStyle = root.fgColor
@@ -167,6 +169,7 @@ Item {
             x: 66; y: 7; width: 9; height: 6
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.fgColor
                 ctx.lineWidth = 1.25
@@ -208,6 +211,7 @@ Item {
             x: 48.5; y: 7; width: 9; height: 6
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.fgColor
                 ctx.lineWidth = 1.25

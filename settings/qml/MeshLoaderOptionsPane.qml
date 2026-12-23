@@ -76,6 +76,7 @@ Item {
                 visible: mrow.checked
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkGlyph
                     ctx.lineWidth = 1.5
@@ -138,6 +139,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = "#b8bcc0"
                 ctx.beginPath()
@@ -171,6 +173,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = "#e8e8e8"
                 ctx.beginPath()
@@ -205,6 +208,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = "#e8e8e8"
                 ctx.beginPath()

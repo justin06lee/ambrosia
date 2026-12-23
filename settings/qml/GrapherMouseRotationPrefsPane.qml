@@ -88,6 +88,7 @@ Item {
                 height: 16
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chevCol
                     ctx.lineWidth = 1.4
@@ -137,6 +138,7 @@ Item {
                     visible: root.inertialRotation
                     onPaint: {
                         var ctx = getContext("2d")
+                        if (!ctx) return
                         ctx.clearRect(0, 0, width, height)
                         ctx.strokeStyle = root.cbTick
                         ctx.lineWidth = 1.75

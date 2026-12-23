@@ -29,6 +29,7 @@ Item {
         x: 36; y: 36; width: 32; height: 32
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             // Outer white rim
             ctx.fillStyle = "#f2f2f2";

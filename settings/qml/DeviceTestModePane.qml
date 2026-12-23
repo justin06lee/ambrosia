@@ -56,6 +56,7 @@ Rectangle {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4

@@ -76,6 +76,7 @@ Rectangle {
                 x: 8; y: 5.5; width: 13; height: 13
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.searchPlaceholder
                     ctx.lineWidth = 1.35

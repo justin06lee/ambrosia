@@ -42,6 +42,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d");
+                if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink; c.lineWidth = 1.35; c.lineCap = "round"; c.lineJoin = "round";
                 c.beginPath();
@@ -65,6 +66,7 @@ Rectangle {
         x: 235; y: 4.5; width: 15; height: 15
         onPaint: {
             const c = getContext("2d");
+            if (!c) return;
             c.clearRect(0, 0, width, height);
             const g = c.createLinearGradient(0, 1, 0, 14);
             g.addColorStop(0, "#ffd426");

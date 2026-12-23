@@ -35,7 +35,7 @@ Item {
         Canvas {
             x: 1.5; y: 2; width: 17; height: 15
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = "#525252"; ctx.fillStyle = "#525252"
                 ctx.lineCap = "round"
                 var cx = 8.5, cy = 7.5

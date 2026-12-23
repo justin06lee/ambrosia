@@ -53,6 +53,7 @@ Item {
         x: 0; y: 0; width: 13; height: 13
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             ctx.strokeStyle = root.disclInk;
             ctx.lineWidth = 1.5;
@@ -85,6 +86,7 @@ Item {
         x: 774; y: 0; width: 15; height: 13
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             ctx.fillStyle = root.dark ? "#ffd601" : "#ffcc03";
             ctx.beginPath();
@@ -114,6 +116,7 @@ Item {
         width: 16; height: 16
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             var shades = root.dark
                 ? ["#605f5f", "#585757", "#525050", "#494747", "#424040", "#3a3838", "#333131", "#2b2929"]
@@ -137,6 +140,7 @@ Item {
         width: 56; height: 58
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             var rim = root.dark ? "#6a6969" : "#d3d3d3";
             var cap = root.dark ? "#2d2b2b" : "#f5f5f5";
@@ -267,6 +271,7 @@ Item {
             x: parent.width - 17; y: 3; width: 12; height: 14
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = root.ctrlInk;
                 ctx.lineWidth = 1.25;

@@ -34,6 +34,7 @@ Item {
         height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.antialiasing = true
             ctx.fillStyle = root.includeLocation ? root.activeColor : (root.dark ? "#181818" : "#d8d8d8")

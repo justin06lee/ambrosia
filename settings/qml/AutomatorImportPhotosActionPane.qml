@@ -60,6 +60,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevronInk
                 ctx.lineWidth = 1.35
@@ -117,6 +118,7 @@ Item {
                 height: 12
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chevronInk
                     ctx.lineWidth = 1.35
@@ -185,6 +187,7 @@ Item {
                 visible: root.skipDuplicates
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chkMark
                     ctx.lineWidth = 1.55

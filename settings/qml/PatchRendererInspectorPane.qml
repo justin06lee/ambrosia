@@ -65,6 +65,7 @@ Item {
         onStrokeColorChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             ctx.strokeStyle = strokeColor;
             ctx.lineWidth = 1.25;
@@ -209,6 +210,7 @@ Item {
                     onIsDarkChanged: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d");
+                        if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         if (isDark) {
                             ctx.fillStyle = "#4b4949"; ctx.fillRect(1, 1, width - 2, 2);
@@ -376,6 +378,7 @@ Item {
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = glyphColor;
                     ctx.lineWidth = 1.7;
@@ -480,6 +483,7 @@ Item {
             onStrokeColorChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = strokeColor;
                 ctx.lineWidth = 1.25;

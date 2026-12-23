@@ -58,7 +58,7 @@ Rectangle {
             property bool darkMode: root.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = parent.enabledControl ? root.ctrlInk.toString() : root.disInk.toString()
                 ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(2.5, 3.8); ctx.lineTo(5, 1.3); ctx.lineTo(7.5, 3.8); ctx.stroke()
@@ -140,7 +140,7 @@ Rectangle {
         property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.strokeStyle = root.dark ? "#a8a8a8" : "#666666"; ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
             ctx.beginPath(); ctx.moveTo(14, 5.5); ctx.lineTo(2, 5.5); ctx.moveTo(5.5, 2); ctx.lineTo(2, 5.5); ctx.lineTo(5.5, 9); ctx.stroke()
             ctx.beginPath(); ctx.moveTo(2, 11.5); ctx.lineTo(14, 11.5); ctx.moveTo(10.5, 8); ctx.lineTo(14, 11.5); ctx.lineTo(10.5, 15); ctx.stroke()
@@ -155,7 +155,7 @@ Rectangle {
         property bool darkMode: root.dark
         onDarkModeChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.strokeStyle = root.dark ? "#a8a8a8" : "#555555"; ctx.lineWidth = 1.4; ctx.lineCap = "round"
             ctx.beginPath(); ctx.arc(8.5, 8.0, 5.2, 0, Math.PI * 2); ctx.stroke()
             ctx.beginPath(); ctx.moveTo(12.3, 11.8); ctx.lineTo(16.8, 16.3); ctx.stroke()

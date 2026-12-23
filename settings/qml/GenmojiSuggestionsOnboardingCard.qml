@@ -43,6 +43,7 @@ Item {
         height: 56
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var fg = root.iconColor.toString()
             var bg = root.bgColor.toString()
@@ -102,6 +103,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.closeGlyph.toString()
                 ctx.lineWidth = 1.8

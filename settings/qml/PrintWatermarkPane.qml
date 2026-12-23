@@ -89,6 +89,7 @@ Rectangle {
             onSelChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 var widths = [
                     [11, 7, 11, 8],
@@ -153,6 +154,7 @@ Rectangle {
             onSelChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 var edges = [0, 34, 62, 90, 118, 152];
                 for (var s = 0; s < 5; s++) {

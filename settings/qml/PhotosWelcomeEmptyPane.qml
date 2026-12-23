@@ -48,6 +48,7 @@ Item {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var col = root.dark ? "#565656" : "#b6b6b6"
             ctx.strokeStyle = col

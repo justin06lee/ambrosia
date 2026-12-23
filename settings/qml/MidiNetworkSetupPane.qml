@@ -145,6 +145,7 @@ Item {
             Connections { target: root; function onDarkChanged() { whoChev.requestPaint() } }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlText
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -361,6 +362,7 @@ Item {
                 Connections { target: root; function onDarkChanged() { outChev.requestPaint() } }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.ctrlText
                     ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -390,6 +392,7 @@ Item {
                 Connections { target: root; function onDarkChanged() { inChev.requestPaint() } }
                 onPaint: {
                     const ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.ctrlText
                     ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -408,6 +411,7 @@ Item {
             Connections { target: root; function onDarkChanged() { midiGlobe.requestPaint() } }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.glyphInk
                 ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"

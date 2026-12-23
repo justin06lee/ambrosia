@@ -56,6 +56,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var g = ctx.createLinearGradient(0, 3, 0, 29)
             g.addColorStop(0, "#ffe042")
@@ -146,6 +147,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = ink
             ctx.lineWidth = 1.4
@@ -189,6 +191,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = ink
             ctx.lineWidth = 1.4
@@ -316,6 +319,7 @@ Item {
                     Component.onCompleted: requestPaint()
                     onPaint: {
                         var ctx = getContext("2d")
+                        if (!ctx) return
                         ctx.reset()
                         ctx.strokeStyle = ink
                         ctx.lineWidth = 1.6
@@ -395,6 +399,7 @@ Item {
             Component.onCompleted: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.3
@@ -600,6 +605,7 @@ Item {
                 Component.onCompleted: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.4

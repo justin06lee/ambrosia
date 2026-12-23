@@ -60,6 +60,7 @@ Rectangle {
         onDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.translate(8, 8)
             for (var i = 0; i < 8; i++) {

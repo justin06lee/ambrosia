@@ -57,6 +57,7 @@ Item {
         onIsDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             if (isDark) {
                 ctx.fillStyle = "#454343"; ctx.fillRect(1, 1, 43, 2)

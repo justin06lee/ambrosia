@@ -79,6 +79,7 @@ Item {
         x: 0; y: 0; width: 150; height: 21
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             function roundRectPath(x, y, w, h, r) {

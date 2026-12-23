@@ -34,6 +34,7 @@ Rectangle {
         x: 3; y: 70.5; width: 26; height: 25.5
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.arrowColor
             ctx.lineWidth = 1.6
@@ -64,6 +65,7 @@ Rectangle {
         x: 641; y: 67.5; width: 26; height: 25.5
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.arrowColor
             ctx.lineWidth = 1.6

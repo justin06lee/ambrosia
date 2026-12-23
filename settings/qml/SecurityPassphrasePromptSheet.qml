@@ -50,6 +50,7 @@ Rectangle {
                 onStrokeColorChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = strokeColor
                     ctx.lineWidth = 1.7

@@ -36,6 +36,7 @@ Item {
             x: 27; y: 16; width: 96; height: 96
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 // Top surface
                 var topG = ctx.createLinearGradient(0, 26, 0, 44)
