@@ -12,6 +12,8 @@ Item {
     id: card
 
     property string appName
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: (card.appName ? card.appName + ": " : "") + (card.summary || card.body)
     property string iconSource
     // The icon is an app's with no tile of its own: it gets a plain one.
     property bool iconPlain: false

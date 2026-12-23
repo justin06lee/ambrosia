@@ -8,6 +8,9 @@ import Ambrosia
 Item {
     id: listPanel
 
+    Accessible.role: Accessible.PopupMenu
+    Accessible.name: listPanel.folderName + " Stack"
+
     // Rows of { name, path, kind, url, icon, spare }.
     property var items: []
     property bool loading: false

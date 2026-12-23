@@ -925,6 +925,9 @@ Item {
             y: at.y
             width: desk.cellWidth
             height: desk.cellHeight
+            Accessible.role: Accessible.ListItem
+            Accessible.name: String(thing.modelData.name ?? "")
+            Accessible.selected: thing.picked
 
             // macOS 26 selected icon halo: frosted translucent plate + subtle specular edge.
             Rectangle {
@@ -933,8 +936,10 @@ Item {
                 height: width
                 radius: 10
                 color: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(0, 0, 0, 0.14)
-                border.width: 1
-                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.14)
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.5 : 1
+                border.color: (Theme.increaseContrast || Theme.showBorders)
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.42))
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.14))
                 visible: thing.picked
             }
 
