@@ -585,6 +585,10 @@ Window {
         function onChanged() { win.rev += 1; }
     }
     Connections {
+        target: Prefs
+        function onDockBadgeChanged() { MailStore.publishDockBadge(Prefs.dockBadge); }
+    }
+    Connections {
         target: App
         function onRaiseRequested() { App.activate(win); }
         function onComposeMailto(uri) { win.openCompose(uri.replace(/^mailto:/, ""), "", "", ""); }

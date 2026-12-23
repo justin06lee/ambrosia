@@ -1,6 +1,8 @@
 #include "store.h"
 
 #include <QDateTime>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDir>
 #include <QFile>
 #include <QHash>
@@ -9,7 +11,9 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QUrl>
 #include <QUuid>
 
@@ -81,6 +85,50 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     loadVips();
     load();
     seedWelcomeIfEmpty();
+
+    connect(this, &MailStore::changed, this, [this] { publishDockBadge(); });
+    publishDockBadge();
+    QTimer::singleShot(3000, this, [this] { publishDockBadge(); });
+}
+
+void MailStore::publishDockBadge(const QString &mode) const
+{
+    QString effective = mode.trimmed().toLower();
+    if (effective.isEmpty()) {
+        const QString confPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+            + QStringLiteral("/ambrosia/mail.conf");
+        QSettings conf(confPath, QSettings::IniFormat);
+        conf.beginGroup(QStringLiteral("preferences"));
+        effective = conf.value(QStringLiteral("dockBadge"), QStringLiteral("inbox")).toString().trimmed().toLower();
+        conf.endGroup();
+    }
+
+    int count = 0;
+    if (effective == QLatin1String("off")) {
+        count = 0;
+    } else if (effective == QLatin1String("all")) {
+        for (const QVariant &v : m_messages) {
+            const QVariantMap m = v.toMap();
+            const QString mb = m.value(QStringLiteral("mailbox")).toString().toLower();
+            if (mb == QLatin1String("trash") || mb == QLatin1String("junk") || mb == QLatin1String("drafts"))
+                continue;
+            if (!m.value(QStringLiteral("read"), false).toBool())
+                ++count;
+        }
+    } else {
+        count = countFor(QStringLiteral("inbox"), true);
+    }
+
+    QDBusMessage signal = QDBusMessage::createSignal(
+        QStringLiteral("/org/ambrosia/mail/badge"),
+        QStringLiteral("com.canonical.Unity.LauncherEntry"),
+        QStringLiteral("Update"));
+    const QVariantMap props{
+        {QStringLiteral("count"), qlonglong(count)},
+        {QStringLiteral("count-visible"), count > 0},
+    };
+    signal << QStringLiteral("application://org.ambrosia.mail.desktop") << props;
+    QDBusConnection::sessionBus().send(signal);
 }
 
 QString MailStore::normalizeVipKey(const QString &sender)

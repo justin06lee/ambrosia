@@ -52,6 +52,7 @@ public:
     Q_INVOKABLE QString importEmlFile(const QString &path, const QString &mailbox = QStringLiteral("inbox"));
     Q_INVOKABLE int importMboxFile(const QString &path, const QString &mailbox = QStringLiteral("inbox"));
     Q_INVOKABLE QString exportMailboxMbox(const QString &mailbox) const;
+    Q_INVOKABLE void publishDockBadge(const QString &mode = QString()) const;
 
 Q_SIGNALS:
     void changed();

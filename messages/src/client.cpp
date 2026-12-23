@@ -1,6 +1,8 @@
 #include "client.h"
 
 #include <QDateTime>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -69,6 +71,31 @@ MessagesClient::MessagesClient(QObject *parent)
     } else {
         seedWelcome();
     }
+
+    connect(this, &MessagesClient::chatsChanged, this, &MessagesClient::publishBadge);
+    publishBadge();
+    QTimer::singleShot(3000, this, [this] { publishBadge(); });
+}
+
+void MessagesClient::publishBadge() const
+{
+    int count = 0;
+    for (const QVariant &v : m_chats) {
+        const QVariantMap c = v.toMap();
+        const QString guid = c.value(QStringLiteral("guid")).toString();
+        if (c.value(QStringLiteral("unread"), false).toBool() && !m_mutedGuids.contains(guid))
+            ++count;
+    }
+    QDBusMessage signal = QDBusMessage::createSignal(
+        QStringLiteral("/org/ambrosia/messages/badge"),
+        QStringLiteral("com.canonical.Unity.LauncherEntry"),
+        QStringLiteral("Update"));
+    const QVariantMap props{
+        {QStringLiteral("count"), qlonglong(count)},
+        {QStringLiteral("count-visible"), count > 0},
+    };
+    signal << QStringLiteral("application://org.ambrosia.messages.desktop") << props;
+    QDBusConnection::sessionBus().send(signal);
 }
 
 void MessagesClient::loadConfig()
