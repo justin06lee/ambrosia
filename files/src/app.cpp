@@ -292,8 +292,10 @@ bool stillThere(const QUrl &url)
     if (url.isLocalFile())
         return QFileInfo(url.toLocalFile()).isDir();
     const QString scheme = url.scheme();
-    if (scheme == QLatin1String("search"))
-        return url.toString().startsWith(QLatin1String("search:?tag="));
+    if (scheme == QLatin1String("search")) {
+        const QString s = url.toString();
+        return s.startsWith(QLatin1String("search:?tag=")) || s.contains(QLatin1String("title="));
+    }
     return scheme == QLatin1String("trash") || scheme == QLatin1String("applications") || scheme == QLatin1String("recentlyused");
 }
 

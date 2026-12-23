@@ -300,7 +300,10 @@ Window {
     readonly property var keepWatch: [url, view, columnRoot, tabAt, tabs]
     onKeepWatchChanged: if (!isPanel) App.remember()
     function keptUrl(tab) {
-        const found = each => !each.toString().startsWith("search:") || each.toString().startsWith("search:?tag=");
+        const found = each => {
+            const s = each.toString();
+            return !s.startsWith("search:") || s.startsWith("search:?tag=") || s.includes("title=");
+        };
         if (found(tab.url))
             return tab.url;
         for (let i = Math.min(tab.historyIndex, tab.history.length - 1); i >= 0; --i) {
@@ -318,8 +321,21 @@ Window {
     // A tab's name before its folder has been read.
     function nameFor(to) {
         const s = to.toString();
-        if (s.startsWith("search:?tag="))
-            return decodeURIComponent(s.slice(12));
+        if (s.startsWith("search:")) {
+            const qi = s.indexOf("?");
+            if (qi >= 0) {
+                const params = {};
+                for (const part of s.slice(qi + 1).split("&")) {
+                    const eq = part.indexOf("=");
+                    if (eq > 0)
+                        params[part.slice(0, eq)] = decodeURIComponent(part.slice(eq + 1));
+                }
+                if (params.title) return params.title;
+                if (params.tag) return params.tag;
+                if (params.q) return "Searching “" + params.q + "”";
+            }
+            return "Searching";
+        }
         if (s.startsWith("trash:"))
             return "Trash";
         if (s.startsWith("recentlyused:"))
@@ -439,12 +455,31 @@ Window {
         toolbar.focusSearch();
     }
     property bool saveSearchOpen: false
+    property string editingSmartUrl: ""
+    property string editingSmartBaseUrl: ""
     function openSaveSearch() {
         if (isPanel || !searching)
             return;
+        const curStr = url.toString();
+        const existing = (Prefs.smartFolders ?? []).find(sf => sf.url === curStr);
+        editingSmartUrl = existing ? existing.url : "";
+        editingSmartBaseUrl = "";
         const words = ((searchToken ? searchToken.text + " " : "") + searchText).trim();
         const kindLabel = searchKind !== "any" ? (searchKind.charAt(0).toUpperCase() + searchKind.slice(1) + "s") : "";
-        saveSearchName.text = words !== "" ? words : (kindLabel !== "" ? ("All " + kindLabel) : "New Smart Folder");
+        saveSearchName.text = existing
+            ? existing.name
+            : (words !== "" ? words : (kindLabel !== "" ? ("All " + kindLabel) : "New Smart Folder"));
+        saveSearchAcc.addToSidebar = true;
+        saveSearchOpen = true;
+        saveSearchName.forceActiveFocus();
+        saveSearchName.selectAll();
+    }
+    function openRenameSmartFolder(placeItem) {
+        if (isPanel || !placeItem || placeItem.url === undefined)
+            return;
+        editingSmartUrl = placeItem.url.toString();
+        editingSmartBaseUrl = editingSmartUrl;
+        saveSearchName.text = placeItem.name || "Smart Folder";
         saveSearchAcc.addToSidebar = true;
         saveSearchOpen = true;
         saveSearchName.forceActiveFocus();
@@ -454,19 +489,27 @@ Window {
         const clean = saveSearchName.text.trim();
         if (clean === "")
             return;
-        let base = searchTarget();
+        let base = editingSmartBaseUrl !== "" ? editingSmartBaseUrl : searchTarget();
         if (base === "")
             base = url.toString();
         // Replace or append title= so the Smart Folder displays its saved name.
         const cleaned = base.replace(/([?&])title=[^&]*/g, "$1").replace(/[?&]+$/, "");
         const sep = cleaned.includes("?") ? "&" : "?";
         const savedUrl = Qt.url(cleaned + sep + "title=" + encodeURIComponent(clean));
-        if (saveSearchAcc.addToSidebar)
+        const prevUrl = editingSmartUrl;
+        const wasRenameOnly = editingSmartBaseUrl !== "";
+        editingSmartUrl = "";
+        editingSmartBaseUrl = "";
+        if (prevUrl !== "" && prevUrl !== savedUrl.toString())
+            Prefs.removeSmartFolder(Qt.url(prevUrl));
+        if (saveSearchAcc.addToSidebar || prevUrl !== "")
             Prefs.addSmartFolder(clean, savedUrl);
         saveSearchOpen = false;
-        keepSearch = true;
-        replaceWith(savedUrl);
-        keepSearch = false;
+        if (!wasRenameOnly || url.toString() === prevUrl) {
+            keepSearch = true;
+            replaceWith(savedUrl);
+            keepSearch = false;
+        }
         focusResults();
     }
     function backToFolder() {
@@ -1471,6 +1514,25 @@ Window {
         if (u.toString().startsWith("file://")) {
             rows.push({ text: "New Terminal at Folder", run: () => App.openTerminal(u) });
             rows.push({ text: "Get Info", run: () => App.openInfo(u) });
+            rows.push({
+                text: App.isInDock(u) ? "Remove from Dock" : "Add to Dock",
+                run: () => App.toggleDockFolder(u)
+            });
+        }
+        if (placeItem.smart === true) {
+            if (rows.length > 0) rows.push({ separator: true });
+            rows.push({
+                text: "Show Search Criteria",
+                run: () => {
+                    go(u);
+                    searchOpen = true;
+                    toolbar.focusSearch();
+                }
+            });
+            rows.push({
+                text: "Rename Smart Folder…",
+                run: () => openRenameSmartFolder(placeItem)
+            });
         }
         if (placeItem.custom === true || placeItem.smart === true) {
             if (rows.length > 0) rows.push({ separator: true });
@@ -2031,7 +2093,7 @@ Window {
                     anchors.margins: 18
                     spacing: 12
                     Label {
-                        text: "Save Smart Folder"
+                        text: win.editingSmartBaseUrl !== "" ? "Rename Smart Folder" : "Save Smart Folder"
                         font.pixelSize: 13
                         font.weight: 700
                         color: Theme.color.label.primary
