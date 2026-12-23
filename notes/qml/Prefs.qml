@@ -33,6 +33,8 @@ QtObject {
     property alias darkBackgrounds: saved.darkBackgrounds
     property alias lockedNotesMode: saved.lockedNotesMode
     property alias showWordCount: saved.showWordCount
+    // macOS 26/27 Notes Format ▸ Math Results: "insert" | "suggest" | "off"
+    property alias mathResults: saved.mathResults
 
     property Settings saved: Settings {
         id: saved
@@ -58,5 +60,6 @@ QtObject {
         property bool darkBackgrounds: true
         property string lockedNotesMode: "login"
         property bool showWordCount: false
+        property string mathResults: "insert"
     }
 }

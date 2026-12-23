@@ -217,6 +217,13 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Increase"; shortcut: "Ctrl+]"; enabled: bar.can; onTriggered: bar.notes.act("in", () => bar.notes.format("in", false)) }
             Platform.MenuItem { text: "Decrease"; shortcut: "Ctrl+["; enabled: bar.can; onTriggered: bar.notes.act("out", () => bar.notes.format("out", false)) }
         }
+        Platform.MenuSeparator {}
+        Menu {
+            title: "Math Results"
+            Platform.MenuItem { text: "Insert Results"; checkable: true; checked: Prefs.mathResults === "insert"; onTriggered: Prefs.mathResults = "insert" }
+            Platform.MenuItem { text: "Suggest Results"; checkable: true; checked: Prefs.mathResults === "suggest"; onTriggered: Prefs.mathResults = "suggest" }
+            Platform.MenuItem { text: "Off"; checkable: true; checked: Prefs.mathResults === "off"; onTriggered: Prefs.mathResults = "off" }
+        }
     }
     Menu {
         title: "View"
