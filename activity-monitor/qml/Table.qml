@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
+import Qt.labs.platform as Platform
 import Ambrosia
 import ActivityMonitor
 import "monitor.mjs" as Monitor
@@ -203,18 +204,86 @@ Item {
         MouseArea {
             width: flick.contentWidth
             height: flick.contentHeight
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             function rowAt(y) {
                 return Math.floor((y - Look.rowsTop) / Look.row);
             }
             onPressed: (mouse) => {
                 table.window.takeKeys();
                 const row = table.rows[rowAt(mouse.y)];
+                if (mouse.button === Qt.RightButton) {
+                    if (!row)
+                        return;
+                    if (!table.window.selectedPids.includes(row.pid))
+                        table.window.selectRow(row.pid, Qt.NoModifier);
+                    const info = Sampler.inspect(row.pid);
+                    rowContextMenu.exePath = (info && typeof info.exe === "string") ? info.exe : "";
+                    rowContextMenu.open();
+                    return;
+                }
                 table.window.selectRow(row ? row.pid : -1, mouse.modifiers);
             }
             onDoubleClicked: (mouse) => {
+                if (mouse.button !== Qt.LeftButton)
+                    return;
                 const row = table.rows[rowAt(mouse.y)];
                 if (row)
                     table.window.inspectRequested(row.pid);
+            }
+        }
+
+        Platform.Menu {
+            id: rowContextMenu
+            property string exePath: ""
+            onAboutToShow: table.window.menusOpen += 1
+            onAboutToHide: table.window.menusOpen = Math.max(0, table.window.menusOpen - 1)
+            Platform.MenuItem {
+                text: "Inspect Process"
+                enabled: table.window.selected >= 0
+                onTriggered: table.window.inspectSelected()
+            }
+            Platform.MenuItem {
+                text: "Sample Process"
+                enabled: table.window.selected > 0
+                onTriggered: table.window.sampleSelected()
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: "Quit Process…"
+                enabled: table.window.canQuit
+                onTriggered: table.window.quitSelected()
+            }
+            Platform.MenuItem {
+                text: "Force Quit…"
+                enabled: table.window.canQuit
+                onTriggered: table.window.sendSignalToSelected(9, "SIGKILL")
+            }
+            Platform.Menu {
+                id: ctxSignalMenu
+                title: "Send Signal"
+                enabled: table.window.canQuit
+                Instantiator {
+                    model: Monitor.signals
+                    delegate: Platform.MenuItem {
+                        required property var modelData
+                        text: modelData.name
+                        enabled: table.window.canQuit
+                        onTriggered: table.window.sendSignalToSelected(modelData.num, modelData.name)
+                    }
+                    onObjectAdded: (index, object) => ctxSignalMenu.insertItem(index, object)
+                    onObjectRemoved: (index, object) => ctxSignalMenu.removeItem(object)
+                }
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: "Copy"
+                enabled: table.window.selected >= 0
+                onTriggered: table.window.copy()
+            }
+            Platform.MenuItem {
+                text: "Show in Files"
+                enabled: rowContextMenu.exePath !== ""
+                onTriggered: App.reveal(rowContextMenu.exePath)
             }
         }
 
