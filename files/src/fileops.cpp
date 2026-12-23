@@ -1109,6 +1109,44 @@ QString FileOps::copyLiveText(const QUrl &url) const
     return text;
 }
 
+bool FileOps::copySubject(const QUrl &url) const
+{
+    if (!url.isLocalFile())
+        return false;
+    QImageReader reader(url.toLocalFile());
+    reader.setAutoTransform(true);
+    const QImage src = reader.read();
+    if (src.isNull())
+        return false;
+    QImage cutout = removeImageBackground(src);
+    if (cutout.isNull())
+        return false;
+    const int w = cutout.width(), h = cutout.height();
+    int minX = w, minY = h, maxX = -1, maxY = -1;
+    for (int y = 0; y < h; ++y) {
+        const QRgb *line = reinterpret_cast<const QRgb *>(cutout.constScanLine(y));
+        for (int x = 0; x < w; ++x) {
+            if (qAlpha(line[x]) > 8) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+    }
+    if (maxX >= minX && maxY >= minY)
+        cutout = cutout.copy(minX, minY, maxX - minX + 1, maxY - minY + 1);
+    auto *mime = new QMimeData;
+    mime->setImageData(cutout);
+    QByteArray png;
+    QBuffer buf(&png);
+    if (buf.open(QIODevice::WriteOnly) && cutout.save(&buf, "PNG"))
+        mime->setData(QStringLiteral("image/png"), png);
+    QGuiApplication::clipboard()->setMimeData(mime);
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+    return true;
+}
+
 int FileOps::removeBackground(const QList<QUrl> &urls)
 {
     if (!pictures(urls))

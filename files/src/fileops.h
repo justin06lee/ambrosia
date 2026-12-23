@@ -141,6 +141,8 @@ public:
     Q_INVOKABLE int removeBackground(const QList<QUrl> &urls);
     // Live Text (OCR): extracts text from a local picture via tesseract and copies it to clipboard.
     Q_INVOKABLE QString copyLiveText(const QUrl &url) const;
+    // Copy Subject: lifts foreground cutout as a transparent PNG directly to clipboard.
+    Q_INVOKABLE bool copySubject(const QUrl &url) const;
     // Expands archives beside themselves, as a Mac's Archive Utility does
     // (expand.h): each in the progress window if it takes long, where it
     // can be stopped. Local ones only; not one of Undo's. The id is the

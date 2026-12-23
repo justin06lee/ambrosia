@@ -789,6 +789,10 @@ void App::QuickAction(const QString &action, const QStringList &urls)
         ops->createPdf(list);
     else if (action == QLatin1String("removeBackground"))
         ops->removeBackground(list);
+    else if (action == QLatin1String("copySubject") && !list.isEmpty())
+        ops->copySubject(list.first());
+    else if (action == QLatin1String("copyLiveText") && !list.isEmpty())
+        ops->copyLiveText(list.first());
     else if (action == QLatin1String("convertPng"))
         ops->convertImages(list, QStringLiteral("png"), 0, true);
     else if (action == QLatin1String("convertJpeg"))
