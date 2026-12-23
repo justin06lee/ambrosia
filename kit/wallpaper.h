@@ -30,10 +30,18 @@ inline bool kitSetDesktopPicture(const QString &filePath)
     QDir().mkpath(QFileInfo(settingsPath).path());
 
     QJsonObject obj;
-    {
+    if (QFileInfo::exists(settingsPath)) {
         QFile in(settingsPath);
-        if (in.open(QIODevice::ReadOnly))
-            obj = QJsonDocument::fromJson(in.read(1 << 20)).object();
+        if (!in.open(QIODevice::ReadOnly) || in.size() > (8 << 20))
+            return false;
+        const QByteArray raw = in.read(8 << 20);
+        if (!raw.trimmed().isEmpty()) {
+            QJsonParseError err;
+            const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+            if (err.error != QJsonParseError::NoError || !doc.isObject())
+                return false;
+            obj = doc.object();
+        }
     }
 
     QJsonArray recent;

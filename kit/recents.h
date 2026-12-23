@@ -22,6 +22,7 @@
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
+#include <cmath>
 
 inline QString kitRecentsFile(const QString &app)
 {
@@ -45,7 +46,8 @@ inline int kitRecentItemsLimit()
     const QJsonValue v = QJsonDocument::fromJson(f.read(1 << 20)).object().value(QStringLiteral("recentItemsLimit"));
     if (!v.isDouble())
         return 10;
-    return qBound(0, v.toInt(10), 50);
+    const double raw = v.toDouble(10.0);
+    return std::isfinite(raw) ? qBound(0, int(raw), 50) : 10;
 }
 
 inline QStringList kitRecents(const QString &app)
