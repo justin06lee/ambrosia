@@ -515,6 +515,46 @@ export const appIcons: Record<string, AppIcon> = {
       `<path d="M96 184c36 0 74-30 96-84" fill="none" stroke="#0a84ff" stroke-width="24" stroke-linecap="round"/>` +
       `<circle cx="176" cy="166" r="20" fill="#30c46c"/>`,
   },
+  // Package Manager: emerald-teal tile with crisp isometric software box & arrow.
+  packagemanager: {
+    names: ["pamac-manager", "org.manjaro.pamac.manager", "octopi", "synaptic", "muon"],
+    tile: ["#2ad1b2", "#0f9488"],
+    art:
+      `<path d="M128 54l68 34v76l-68 34-68-34V88z" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-width="8" stroke-linejoin="round"/>` +
+      `<path d="M60 88l68 34 68-34M128 122v76" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // Virtual Machines & Containers: slate-indigo tile with stacked translucent compute cubes.
+  virtualization: {
+    names: ["virt-manager", "org.gnome.Boxes", "virtualbox", "podman-desktop"],
+    tile: ["#5e76f2", "#3446a8"],
+    art:
+      `<rect x="54" y="54" width="66" height="66" rx="16" fill="#ffffff"/>` +
+      `<rect x="136" y="54" width="66" height="66" rx="16" fill="#ffffff" fill-opacity="0.65"/>` +
+      `<rect x="54" y="136" width="66" height="66" rx="16" fill="#ffffff" fill-opacity="0.65"/>` +
+      `<rect x="136" y="136" width="66" height="66" rx="16" fill="#ffffff"/>`,
+  },
+  // Gaming / Game Launcher: deep cobalt-navy tile with crisp white wireless controller.
+  gaming: {
+    names: ["steam", "net.lutris.Lutris", "com.heroicgameslauncher.hgl", "org.libretro.RetroArch"],
+    tile: ["#2c3e68", "#131b30"],
+    art:
+      `<path d="M74 96h108c20 0 34 22 30 48-3 22-14 34-26 34-10 0-16-8-24-18H94c-8 10-14 18-24 18-12 0-23-12-26-34-4-26 10-48 30-48z" fill="#ffffff"/>` +
+      `<path d="M84 114v28M70 128h28" stroke="#1e2b4a" stroke-width="9" stroke-linecap="round"/>` +
+      `<circle cx="174" cy="120" r="6" fill="#0a84ff"/>` +
+      `<circle cx="186" cy="132" r="6" fill="#ff3b30"/>` +
+      `<circle cx="162" cy="132" r="6" fill="#30c46c"/>` +
+      `<circle cx="174" cy="144" r="6" fill="#ff9f0a"/>`,
+  },
+  // Audio Editor / Studio DAW: warm vermilion-amber tile with sculpted white waveform.
+  audioeditor: {
+    names: ["audacity", "ardour", "org.kde.kwave", "lmms"],
+    tile: ["#ff6a33", "#d6293d"],
+    art:
+      `<path d="M58 134v-16a70 70 0 0 1 140 0v16" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>` +
+      `<rect x="46" y="128" width="28" height="58" rx="14" fill="#ffffff"/>` +
+      `<rect x="182" y="128" width="28" height="58" rx="14" fill="#ffffff"/>` +
+      `<path d="M86 154l12-26 12 44 14-54 14 60 12-40 12 22 8-6" fill="none" stroke="#ffe082" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
 };
 
 /** Icons drawn before this file (assets/icons/), and the other names they
@@ -1072,7 +1112,7 @@ export const deviceIcons: Record<string, DeviceIcon> = {
       `<circle cx="11.6" cy="12" r="0.8" fill="#30d158"/>`,
     names: [
       "drive-harddisk", "drive-harddisk-root", "drive-harddisk-system",
-      "drive-harddisk-solidstate", "drive-multidisk", "drive-partition",
+      "drive-harddisk-solidstate", "drive-partition",
     ],
   },
   // Encrypted internal drive with graphite lock emblem.
@@ -1248,7 +1288,7 @@ export const deviceIcons: Record<string, DeviceIcon> = {
       `<rect x="5.2" y="2.6" width="5.6" height="2" rx="0.6" fill="#a8a8b2"/>` +
       `<circle cx="8" cy="8.7" r="2.8" fill="#262b38" stroke="#8a8a94" stroke-width="0.7"/>` +
       `<circle cx="8" cy="8.7" r="1.2" fill="#3b78d6"/>`,
-    names: ["camera-photo", "camera-web"],
+    names: ["camera-photo"],
   },
   // Sleek dark-glass smartphone.
   phone: {
@@ -1303,5 +1343,66 @@ export const deviceIcons: Record<string, DeviceIcon> = {
       `<rect x="5.8" y="2" width="4.4" height="7" rx="2.2" fill="#d2d2da" stroke="#707078" stroke-width="0.8"/>` +
       `<path d="M4.2 7.2v0.6a3.8 3.8 0 0 0 7.6 0v-0.6M8 11.6v2.2M5.6 13.8h4.8" fill="none" stroke="#5c5d64" stroke-width="1" ${round}/>`,
     names: ["audio-input-microphone"],
+  },
+  // Wireless game controller.
+  gamepad: {
+    defs: aluDefs,
+    art:
+      `<path d="M32 38h64c14 0 22 14 20 34-2 16-10 24-18 24-7 0-12-6-18-14H48c-6 8-11 14-18 14-8 0-16-8-18-24-2-20 6-34 20-34z" fill="url(#alu)" stroke="#7a7a82" stroke-width="2.2"/>` +
+      line("M40 52v18M31 61h18", "#46474e", 4.5) +
+      `<circle cx="88" cy="56" r="3.6" fill="#0a84ff"/><circle cx="96" cy="64" r="3.6" fill="#ff3b30"/>` +
+      `<circle cx="80" cy="64" r="3.6" fill="#30c46c"/><circle cx="88" cy="72" r="3.6" fill="#ff9f0a"/>`,
+    small:
+      `<rect x="1.8" y="4.2" width="12.4" height="7.6" rx="3.4" fill="#d2d2da" stroke="#707078" stroke-width="0.8"/>` +
+      line("M4.8 6.8v2.4M3.6 8h2.4", "#46474e", 0.9) +
+      `<circle cx="10.4" cy="7.3" r="0.7" fill="#0a84ff"/><circle cx="11.6" cy="8.7" r="0.7" fill="#ff3b30"/>`,
+    names: ["input-gaming"],
+  },
+  // Aluminum glass webcam.
+  webcam: {
+    defs: aluDefs,
+    art:
+      `<rect x="40" y="96" width="48" height="12" rx="6" fill="url(#aluSide)" stroke="#7a7a82" stroke-width="2"/>` +
+      `<circle cx="64" cy="58" r="40" fill="url(#alu)" stroke="#7c7c84" stroke-width="2.2"/>` +
+      `<circle cx="64" cy="58" r="24" fill="#1e222a" stroke="#5a5c66" stroke-width="2"/>` +
+      `<circle cx="64" cy="58" r="12" fill="#2b5ec4"/>` +
+      `<circle cx="59" cy="53" r="4" fill="#9bcaff"/>` +
+      `<circle cx="64" cy="26" r="2.8" fill="#30d158"/>`,
+    small:
+      `<circle cx="8" cy="7.2" r="5" fill="#d2d2da" stroke="#707078" stroke-width="0.8"/>` +
+      `<circle cx="8" cy="7.2" r="2.6" fill="#233252"/>` +
+      `<rect x="5" y="12.4" width="6" height="1.8" rx="0.9" fill="#9a9aa2"/>`,
+    names: ["camera-web"],
+  },
+  // Studio DAC / Audio interface.
+  audioCard: {
+    defs: aluDefs,
+    art:
+      `<rect x="14" y="34" width="100" height="60" rx="11" fill="url(#alu)" stroke="#7a7a82" stroke-width="2.2"/>` +
+      `<circle cx="42" cy="64" r="16" fill="#2b2c32" stroke="#6c6d74" stroke-width="2.2"/>` +
+      `<line x1="42" y1="64" x2="51" y2="55" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>` +
+      `<circle cx="78" cy="54" r="7" fill="#3c3d44" stroke="#6c6d74" stroke-width="1.8"/>` +
+      `<circle cx="98" cy="54" r="7" fill="#3c3d44" stroke="#6c6d74" stroke-width="1.8"/>` +
+      `<rect x="70" y="72" width="34" height="6" rx="3" fill="#30d158"/>`,
+    small:
+      `<rect x="1.8" y="4.2" width="12.4" height="7.6" rx="1.4" fill="#d2d2da" stroke="#707078" stroke-width="0.8"/>` +
+      `<circle cx="5.2" cy="8" r="2" fill="#383940"/>` +
+      `<rect x="8.6" y="7" width="4" height="2" rx="0.8" fill="#30d158"/>`,
+    names: ["audio-card"],
+  },
+  // Multi-drive RAID array enclosure.
+  raidDisk: {
+    defs: aluDefs,
+    art:
+      `<rect x="18" y="16" width="92" height="96" rx="12" fill="url(#aluSide)" stroke="#74747c" stroke-width="2.2"/>` +
+      [26, 48, 70, 92].map((y) =>
+        `<rect x="26" y="${y}" width="76" height="14" rx="4" fill="url(#alu)" stroke="#888890" stroke-width="1.4"/>` +
+        `<rect x="33" y="${y + 5}" width="40" height="4" rx="2" fill="#5e5e66"/>` +
+        `<circle cx="93" cy="${y + 7}" r="2.8" fill="#30d158"/>`
+      ).join(""),
+    small:
+      `<rect x="2.2" y="1.8" width="11.6" height="12.4" rx="1.6" fill="#c8c8d0" stroke="#707078" stroke-width="0.8"/>` +
+      line("M4 4.8h8M4 8h8M4 11.2h8", "#585860", 1.1),
+    names: ["drive-multidisk"],
   },
 };
