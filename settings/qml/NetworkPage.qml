@@ -7,6 +7,10 @@ import Settings
 Page {
     id: page
 
+    readonly property bool firewallOn: Network.firewallBackend !== "" ? Network.firewallActive : (Preferences.all.firewallEnabled ?? false)
+
+    Component.onCompleted: Network.readFirewall()
+
     Box {
         visible: Network.connected.length > 0
         Repeater {
@@ -48,12 +52,12 @@ Page {
                     height: 6
                     radius: 3
                     anchors.verticalCenter: parent.verticalCenter
-                    color: (Preferences.all.firewallEnabled ?? false) ? "#28cd41" : (Look.dark ? "#7d7b7a" : "#9c9c9c")
+                    color: page.firewallOn ? "#28cd41" : (Look.dark ? "#7d7b7a" : "#9c9c9c")
                 }
                 Label {
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
-                    text: (Preferences.all.firewallEnabled ?? false) ? qsTr("Active") : qsTr("Inactive")
+                    text: page.firewallOn ? qsTr("Active") : qsTr("Inactive")
                 }
             }
             Glyph {
@@ -124,10 +128,16 @@ Page {
             width: parent.width
             FormRow {
                 label: qsTr("Firewall")
-                description: qsTr("Block unwanted incoming network connections.")
+                description: Network.firewallBackend !== ""
+                    ? qsTr("Block unwanted incoming network connections (%1).").arg(Network.firewallBackend)
+                    : qsTr("Block unwanted incoming network connections.")
                 Switch {
-                    checked: Preferences.all.firewallEnabled ?? false
-                    onToggled: Preferences.set("firewallEnabled", !checked)
+                    checked: page.firewallOn
+                    onToggled: {
+                        const next = !checked;
+                        Preferences.set("firewallEnabled", next);
+                        Network.setFirewallActive(next);
+                    }
                 }
             }
         }
