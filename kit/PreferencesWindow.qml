@@ -114,6 +114,8 @@ Window {
                     width: 14
                     height: 14
                     radius: 7
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Close"
                     readonly property bool lit: prefs.looksActive || lightHover.hovered
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#f8b8ae" : "#fbada7") : (prefs.dark ? "#b4b4b4" : "#eaeaee") }
@@ -196,14 +198,23 @@ Window {
                         required property var modelData
                         required property int index
                         readonly property bool chosen: index === prefs.current
-                        readonly property var shape: typeof modelData.glyph === "string" ? prefs.glyphs[modelData.glyph] ?? ({}) : modelData.glyph ?? ({})
+                        readonly property var shape: typeof modelData.glyph === "string"
+                            ? (Object.prototype.hasOwnProperty.call(prefs.glyphs, modelData.glyph) ? prefs.glyphs[modelData.glyph] : ({}))
+                            : (modelData.glyph ?? ({}))
                         readonly property color ink: chosen ? (prefs.looksActive ? prefs.accent : prefs.colors.label.primary)
                             : (prefs.dark ? "#959493" : "#737373")
 
                         width: Math.max(56, Math.ceil(name.implicitWidth) + 12)
                         height: 48
+                        activeFocusOnTab: true
                         Accessible.role: Accessible.PageTab
                         Accessible.name: modelData.title
+                        Accessible.selected: tab.chosen
+                        Keys.onSpacePressed: prefs.current = tab.index
+                        Keys.onReturnPressed: prefs.current = tab.index
+                        Keys.onEnterPressed: prefs.current = tab.index
+                        Keys.onLeftPressed: prefs.stepTab(-1)
+                        Keys.onRightPressed: prefs.stepTab(1)
 
                         Rectangle {
                             id: tabLightShadowSrc
@@ -366,6 +377,12 @@ Window {
                             height: 24
                             radius: 6
                             color: prefs.accent
+                            activeFocusOnTab: true
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Done"
+                            Keys.onSpacePressed: prefs.dismissHelp()
+                            Keys.onReturnPressed: prefs.dismissHelp()
+                            Keys.onEnterPressed: prefs.dismissHelp()
                             Text {
                                 anchors.centerIn: parent
                                 text: "Done"
