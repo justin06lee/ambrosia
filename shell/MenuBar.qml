@@ -316,8 +316,22 @@ PanelWindow {
             { text: "Speak Clipboard Text", action: () => Quickshell.execDetached(["sh", "-c",
                 'txt=$(wl-paste --no-newline 2>/dev/null | head -c 4000); [ -n "$txt" ] || exit 0; '
                 + 'if command -v spd-say >/dev/null 2>&1; then spd-say -- "$txt"; elif command -v espeak-ng >/dev/null 2>&1; then espeak-ng -- "$txt"; fi']) },
+            { text: "Search Web for Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+                'q=$(wl-paste --no-newline 2>/dev/null | head -c 400 | tr "\\r\\n" " "); [ -n "$q" ] || exit 0; '
+                + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote_plus(sys.argv[1].strip()))" "$q" 2>/dev/null || printf "%s" "$q"); '
+                + 'xdg-open "https://www.google.com/search?q=$enc" >/dev/null 2>&1 &']) },
             { separator: true },
             { text: "Capture Screen…", shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+            { text: "Extract Text from Screen", action: () => Quickshell.execDetached(["sh", "-c",
+                'tmp=$(mktemp /tmp/ambrosia-ocr-XXXXXX.png); trap "rm -f \\"$tmp\\"" EXIT; '
+                + 'spectacle --background --nonotify --region --output "$tmp" >/dev/null 2>&1; [ -s "$tmp" ] || exit 0; '
+                + 'txt=$(tesseract "$tmp" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//"); '
+                + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; /usr/lib/ambrosia/sound complete; notify-send -a "Live Text" "Copied Text from Screen" "$(printf "%s" "$txt" | head -c 120)"; '
+                + 'else notify-send -a "Live Text" "No Text Found" "Could not recognize text in the selected region."; fi']) },
+            { text: "Pick Screen Color", action: () => Quickshell.execDetached(["sh", "-c",
+                'raw=$(qdbus6 org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker.pick 2>/dev/null); [ -n "$raw" ] || exit 0; '
+                + 'hex=$(python3 -c "import sys; v=int(sys.argv[1]); print(f\\"#{(v>>16)&255:02x}{(v>>8)&255:02x}{v&255:02x}\\")" "$raw" 2>/dev/null); [ -n "$hex" ] || exit 0; '
+                + 'printf "%s" "$hex" | wl-copy; /usr/lib/ambrosia/sound complete; notify-send -a "Color Meter" "Copied Color" "$hex"']) },
             { text: "Search with Spotlight", shortcut: "⌘Space", action: () => Popups.toggleSearch(bar.screen) },
             { separator: true },
             { text: "Services Settings…", action: () => Session.settings("keyboard") },
