@@ -24,7 +24,7 @@ Page {
         if (calendarKind === "japanese") return "Reiwa 8, August 19 at " + timeStr;
         if (calendarKind === "buddhist") return "August 19, 2569 BE at " + timeStr;
         if (calendarKind === "iso8601") return "2026-W34-3 at " + timeStr;
-        return Region.sampleLong !== "" ? Region.sampleLong : ("Wednesday, August 19, 2026 at " + timeStr);
+        return "Wednesday, August 19, 2026 at " + timeStr;
     }
     readonly property string liveSampleShort: {
         const num = numberFormatPref || Region.sampleNumbers || "1,234,567.89";
