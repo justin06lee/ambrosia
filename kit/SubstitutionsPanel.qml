@@ -79,6 +79,8 @@ Rectangle {
         signal picked(string value)
         height: 20; radius: 5
         color: qArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.dark ? "#8e8c8a" : "#707070"
 
         Text {
             x: 10; y: 0; width: parent.width - 26; height: 20
@@ -138,6 +140,8 @@ Rectangle {
         signal clicked()
         y: 90; height: 20; radius: 5
         color: subBtnArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.dark ? "#8e8c8a" : "#707070"
         Text {
             anchors.centerIn: parent
             text: parent.label

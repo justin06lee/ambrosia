@@ -26,6 +26,22 @@ Item {
     Accessible.name: text
     Accessible.checked: chosen
     Keys.onSpacePressed: picked()
+    Keys.onReturnPressed: picked()
+    Keys.onEnterPressed: picked()
+
+    Rectangle {
+        visible: control.activeFocus
+        x: -3
+        y: -3
+        width: 22
+        height: 22
+        radius: 11
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.accentName === "blue"
+            ? (control.dark ? "#286d9b" : "#97b7fb")
+            : Qt.alpha(Theme.accent.bg, control.dark ? 0.55 : 0.42)
+    }
 
     Rectangle {
         width: 16
@@ -34,6 +50,8 @@ Item {
         color: control.chosen && control.front ? (control.dark ? "#147eff" : "#0278fa")
              : control.chosen ? (control.dark ? "#545250" : "#d8d8d8")
              : control.dark ? "#3f3e3c" : "#e9e9e9"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.increaseContrast ? (control.dark ? "#9e9c9a" : "#48484a") : (control.dark ? "#636160" : "#a8a8ac")
         Rectangle {
             anchors.centerIn: parent
             visible: control.chosen

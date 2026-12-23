@@ -38,9 +38,13 @@ Rectangle {
     readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color boxBorder: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#848280" : "#787878")
+        : (dark ? "#353535" : "#e5e5e5")
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
     readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
@@ -51,6 +55,8 @@ Rectangle {
         signal clicked()
         x: 309.5; width: 101.5; height: 20; radius: 5
         color: !active ? root.disabledFill : (btnMouse.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill)
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.fieldBorder
         Text {
             anchors.centerIn: parent
             text: parent.label
@@ -76,6 +82,7 @@ Rectangle {
         border.color: root.fieldBorder
 
         TextInput {
+            id: wordInput
             x: 8; y: 0; width: parent.width - 16; height: 26
             text: root.word
             onTextChanged: root.word = text
@@ -96,6 +103,24 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             verticalAlignment: TextInput.AlignVCenter
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        wordInput.forceActiveFocus();
+                        spellWordCtxMenu.open();
+                    }
+                }
+            }
+            Platform.Menu {
+                id: spellWordCtxMenu
+                Platform.MenuItem { text: "Cut"; enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: wordInput.selectedText.length > 0; onTriggered: wordInput.copy() }
+                Platform.MenuItem { text: "Paste"; onTriggered: wordInput.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: wordInput.text.length > 0; onTriggered: wordInput.selectAll() }
+            }
         }
     }
 
@@ -156,6 +181,8 @@ Rectangle {
         id: langPop
         x: 20; y: 229; width: 275.5; height: 20; radius: 5
         color: langArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.fieldBorder
         Text {
             x: 10; y: 0; width: parent.width - 26; height: 20
             text: root.language
