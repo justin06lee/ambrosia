@@ -87,7 +87,8 @@ Item {
         function onRefused() {
             dialog.waiting = false;
             password.text = "";
-            shake.restart();
+            if (!Settings.reduceMotion)
+                shake.restart();
             password.forceActiveFocus();
         }
     }
@@ -289,7 +290,7 @@ Item {
             radius: 6
             color: Theme.dark ? "#222121" : "#f7f7f7"
             border.width: 1
-            border.color: Theme.dark ? "#353434" : "#e5e5e5"
+            border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888787" : "#8c8c8c") : (Theme.dark ? "#353434" : "#e5e5e5")
 
             Label {
                 anchors { fill: parent; leftMargin: 8; rightMargin: accountBox.canSwitch ? 22 : 8 }
@@ -331,7 +332,7 @@ Item {
             radius: 6
             color: Theme.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: password.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
+            border.color: password.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888787" : "#8c8c8c") : (Theme.dark ? "#313030" : "#eeeeee"))
 
             Rectangle {
                 visible: password.activeFocus

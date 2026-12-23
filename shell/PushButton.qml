@@ -21,7 +21,10 @@ Item {
             : button.primary
                 ? (area.pressed ? Theme.accent.pressed : Theme.accent.bg)
                 : (area.pressed ? (Theme.dark ? "#646261" : "#d0d0d0") : (Theme.dark ? "#565656" : "#e2e2e2"))
-        border.width: 0
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
+            : "transparent"
     }
 
     Label {
