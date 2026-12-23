@@ -292,7 +292,8 @@ export function listed(families, options) {
         }
         if (words.length === 0)
             return true;
-        const text = (family.family + " " + family.styles.map(style => style.name + " " + (style.postscript || "")).join(" ")).toLowerCase();
+        const scriptNames = (family.scripts || []).map(k => (scripts[k] ? scripts[k].name : k)).join(" ");
+        const text = (family.family + " " + (family.format || "") + " " + scriptNames + " " + family.styles.map(style => style.name + " " + (style.postscript || "")).join(" ")).toLowerCase();
         return words.every(word => text.includes(word));
     });
 }

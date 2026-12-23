@@ -47,6 +47,12 @@ export function fsName(type, version) {
     case "btrfs": return "Btrfs";
     case "xfs": return "XFS";
     case "f2fs": return "F2FS";
+    case "bcachefs": return "Bcachefs";
+    case "zfs_member": return "ZFS";
+    case "jfs": return "JFS";
+    case "reiserfs": return "ReiserFS";
+    case "nilfs2": return "NILFS2";
+    case "erofs": return "EROFS";
     case "iso9660": return "ISO 9660";
     case "udf": return "Universal Disk Format (UDF)";
     case "squashfs": return "SquashFS";
@@ -266,21 +272,26 @@ function shortName(device) {
 export function connection(drive, device) {
     const name = shortName(device);
     if (drive) {
+        if (drive.bus === "thunderbolt") return "Thunderbolt";
         if (drive.bus === "usb") return "USB";
         if (drive.bus === "ieee1394") return "FireWire";
         if (drive.bus === "sdio") return "Secure Digital";
+        if (drive.bus === "nvme") return "PCI-Express";
+        if (drive.bus === "ata" || drive.bus === "sata") return "SATA";
+        if (drive.bus === "scsi") return "SCSI";
     }
     if (name.startsWith("nvme")) return "PCI-Express";
     if (name.startsWith("mmcblk")) return "Secure Digital";
     if (name.startsWith("vd")) return "VirtIO";
     if (name.startsWith("loop")) return "Disk Image";
+    if (name.startsWith("md")) return "RAID";
     if (name.startsWith("sr")) return "SATA";
     if (name.startsWith("sd")) return "SATA";
     return "Internal";
 }
 
 function external(drive) {
-    return !!drive && (drive.removable || drive.mediaRemovable || drive.bus === "usb" || drive.bus === "ieee1394" || drive.bus === "sdio");
+    return !!drive && (drive.removable || drive.mediaRemovable || drive.bus === "usb" || drive.bus === "thunderbolt" || drive.bus === "ieee1394" || drive.bus === "sdio");
 }
 
 // Everything, put in order: the disks (a drive's whole block, a disk

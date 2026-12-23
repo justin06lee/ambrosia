@@ -200,12 +200,31 @@ export function kept(processes, category, me, chosen) {
     }
 }
 
-// Those whose name holds what's in the search field, in either case.
+// Those matching the search field: supports multi-word process names, numeric
+// PID lookup ("42" or "pid:42"), and explicit user filter ("user:root").
 export function found(processes, text) {
     const want = (text || "").trim().toLowerCase();
     if (want === "")
         return processes;
-    return processes.filter(p => String(p.name).toLowerCase().indexOf(want) >= 0);
+    const tokens = want.split(/\s+/).filter(w => w !== "");
+    return processes.filter(p => {
+        const name = String(p.name ?? "").toLowerCase();
+        const pidStr = String(p.pid ?? "");
+        const userStr = String(p.user ?? "").toLowerCase();
+        return tokens.every(tok => {
+            if (tok.startsWith("pid:")) {
+                const q = tok.slice(4);
+                return q === "" || pidStr === q || pidStr.indexOf(q) >= 0;
+            }
+            if (tok.startsWith("user:")) {
+                const q = tok.slice(5);
+                return q === "" || userStr.indexOf(q) >= 0;
+            }
+            if (/^\d+$/.test(tok))
+                return pidStr.indexOf(tok) >= 0 || name.indexOf(tok) >= 0;
+            return name.indexOf(tok) >= 0;
+        });
+    });
 }
 
 function unknown(value) {
