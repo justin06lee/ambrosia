@@ -320,7 +320,7 @@ export function listId(name, taken) {
 }
 
 export function freshList(id, name, color, order) {
-    return { id: id, name: name, color: color ?? blue, order: order ?? 0, group: "", sections: [], reminders: [], extra: [], others: [] };
+    return { id: id, name: name, color: color ?? blue, order: order ?? 0, group: "", listType: "standard", sections: [], reminders: [], extra: [], others: [] };
 }
 
 export function freshReminder(now, more) {
@@ -432,7 +432,66 @@ export function earlyLabel(trigger) {
     return found ? found.text : (val === "" ? "None" : val);
 }
 
-const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SECTIONS", "X-AMBROSIA-GROUP"];
+const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SECTIONS", "X-AMBROSIA-GROUP", "X-AMBROSIA-LIST-TYPE"];
+
+// macOS Reminders Smart Groceries aisle classifier.
+const GROCERY_AISLES = [
+    ["Produce", /\b(apples?|bananas?|avocados?|spinach|lettuce|tomato(?:es)?|onions?|garlic|potato(?:es)?|carrots?|lemons?|limes?|berr(?:y|ies)|strawberr(?:y|ies)|blueberr(?:y|ies)|raspberr(?:y|ies)|broccoli|cilantro|parsley|basil|herbs?|fruit|veggies?|vegetables?|salad|mushrooms?|peppers?|cucumbers?|ginger|kale|oranges?|grapes?|pears?|peaches?|plums?|mango(?:es)?|pineapple|celery|corn|zucchini|squash|cabbage|arugula|scallions?|green onions?)\b/i],
+    ["Dairy, Eggs & Cheese", /\b(milk|eggs?|butter|cheese|yogurt|cream|sour cream|mozzarella|cheddar|parmesan|feta|brie|ricotta|oat milk|almond milk|soy milk|kefir|cottage cheese|half and half|whipped cream|ghee)\b/i],
+    ["Bakery & Bread", /\b(bread|bagels?|croissants?|tortillas?|buns?|pita|sourdough|muffins?|baguette|rolls?|pastr(?:y|ies)|cake|brioche|naan|english muffins?|ciabatta)\b/i],
+    ["Meat & Seafood", /\b(chicken|beef|pork|steak|salmon|tuna|shrimp|bacon|sausage|turkey|ham|fish|ground beef|lamb|tofu|tempeh|cod|tilapia|scallops?|crab|lobster|ribs|wings|prosciutto|salami)\b/i],
+    ["Frozen", /\b(ice cream|frozen|dumplings?|waffles?|popsicles?|gelato|sorbet|tater tots|edamame)\b/i],
+    ["Beverages", /\b(coffee|tea|water|sparkling water|seltzer|juice|soda|kombucha|beer|wine|espresso|matcha|lemonade|cider|cola|tonic|oat latte)\b/i],
+    ["Household", /\b(paper towels?|toilet paper|dish soap|detergent|trash bags?|garbage bags?|foil|aluminum foil|plastic wrap|sponge|bleach|laundry|napkins?|tissues?|batteries|light bulbs?|cleaner|wipes|ziploc)\b/i],
+    ["Personal Care", /\b(shampoo|conditioner|soap|toothpaste|toothbrush|deodorant|lotion|sunscreen|floss|razors?|body wash|mouthwash|face wash|chapstick|lip balm|bandages?)\b/i],
+    ["Pantry", /\b(rice|pasta|noodles?|flour|sugar|salt|pepper|olive oil|oil|vinegar|beans?|oats?|oatmeal|cereal|honey|peanut butter|almond butter|jam|jelly|sauce|soup|lentils?|spices?|soy sauce|ketchup|mustard|mayo|mayonnaise|canned|nuts?|almonds?|walnuts?|cashews?|chips|crackers?|chocolate|granola|quinoa|couscous|broth|stock|syrup|salsa|hummus|pickles?)\b/i],
+];
+
+export function groceryCategory(title) {
+    const clean = String(title ?? "").trim();
+    if (clean === "")
+        return "";
+    for (let i = 0; i < GROCERY_AISLES.length; ++i) {
+        if (GROCERY_AISLES[i][1].test(clean))
+            return GROCERY_AISLES[i][0];
+    }
+    return "";
+}
+
+export function ensureSection(list, name, now) {
+    if (!list.sections)
+        list.sections = [];
+    const want = String(name ?? "").trim();
+    if (want === "")
+        return null;
+    const found = list.sections.find(s => s.name.toLowerCase() === want.toLowerCase());
+    if (found)
+        return found;
+    return addSection(list, want, now);
+}
+
+// Categorizes all open top-level reminders in `list` into macOS Grocery aisle sections.
+// Returns the number of reminders assigned or moved.
+export function categorizeGroceries(list, now) {
+    if (!list || !Array.isArray(list.reminders))
+        return 0;
+    const stamp = now ?? Date.now();
+    let changed = 0;
+    for (let i = 0; i < list.reminders.length; ++i) {
+        const r = list.reminders[i];
+        if (!r || r.completed !== 0 || r.parent !== "")
+            continue;
+        const aisle = groceryCategory(r.title);
+        if (aisle === "")
+            continue;
+        const sec = ensureSection(list, aisle, stamp + i);
+        if (sec && r.section !== sec.id) {
+            r.section = sec.id;
+            changed += 1;
+        }
+    }
+    return changed;
+}
 const todoKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "DESCRIPTION", "DUE", "STATUS", "COMPLETED", "PERCENT-COMPLETE",
                    "PRIORITY", "URL", "X-AMBROSIA-FLAGGED", "X-AMBROSIA-SECTION", "RRULE", "CATEGORIES"];
 
@@ -719,6 +778,7 @@ export function parseList(text, id, stamp) {
     };
     const list = freshList(id, said("X-WR-CALNAME").trim() || id, colorOf(said("X-APPLE-CALENDAR-COLOR")), Number(said("X-AMBROSIA-ORDER")) || 0);
     list.group = said("X-AMBROSIA-GROUP").trim();
+    list.listType = said("X-AMBROSIA-LIST-TYPE").trim().toLowerCase() === "groceries" ? "groceries" : "standard";
     const rawSections = said("X-AMBROSIA-SECTIONS").trim();
     if (rawSections !== "") {
         try {
@@ -809,6 +869,8 @@ export function writeList(list) {
     props.push(Cal.prop("X-AMBROSIA-ORDER", String(list.order)));
     if (list.group && list.group !== "")
         props.push(Cal.prop("X-AMBROSIA-GROUP", Cal.escape(list.group)));
+    if (list.listType === "groceries")
+        props.push(Cal.prop("X-AMBROSIA-LIST-TYPE", "GROCERIES"));
     if (list.sections && list.sections.length > 0)
         props.push(Cal.prop("X-AMBROSIA-SECTIONS", Cal.escape(JSON.stringify(list.sections))));
     return Cal.write([Cal.component("VCALENDAR", props, list.others.concat(list.reminders.map(written)))]);

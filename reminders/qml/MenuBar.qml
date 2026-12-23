@@ -90,6 +90,26 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New List"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.reminders.act("newList", bar.reminders.newList) }
         Platform.MenuItem { text: "New Group"; onTriggered: bar.reminders.newGroup() }
         Platform.MenuItem { text: "New Section"; shortcut: "Ctrl+Alt+N"; enabled: bar.reminders.currentList !== null; onTriggered: bar.reminders.act("newSection", bar.reminders.newSection) }
+        Menu {
+            title: "List Type"
+            enabled: bar.reminders.currentList !== null
+            Tick {
+                text: "Standard"
+                checked: bar.reminders.currentList !== null && bar.reminders.currentList.listType !== "groceries"
+                onTriggered: bar.reminders.setListType("standard")
+            }
+            Tick {
+                text: "Groceries (Auto-Categorize)"
+                checked: bar.reminders.currentList !== null && bar.reminders.currentList.listType === "groceries"
+                onTriggered: bar.reminders.setListType("groceries")
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: "Categorize Groceries Now"
+                enabled: bar.reminders.currentList !== null
+                onTriggered: bar.reminders.categorizeCurrentGroceries()
+            }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Save as Template…"; enabled: bar.reminders.currentList !== null; onTriggered: bar.reminders.saveAsTemplate() }
         Platform.MenuItem { text: "View Templates…"; onTriggered: bar.reminders.showTemplates() }
