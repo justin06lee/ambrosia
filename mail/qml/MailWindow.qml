@@ -406,6 +406,15 @@ Window {
         const subj = currentMsg.subject.startsWith("Fwd:") ? currentMsg.subject : ("Fwd: " + currentMsg.subject);
         openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "");
     }
+    function redirectSelected() {
+        if (!currentMsg.id) return;
+        openCompose("", currentMsg.subject || "", currentMsg.body || "", "", "");
+    }
+    function sendAgainSelected() {
+        if (!currentMsg.id) return;
+        const primaryTo = currentMsg.to || currentMsg.recipient || "";
+        openCompose(primaryTo, currentMsg.subject || "", currentMsg.body || "", "", currentMsg.cc || "");
+    }
     function nextAfterRemoving(id) {
         if (!Prefs.autoViewNext) return "";
         const idx = listed.findIndex(m => m.id === id);
@@ -553,6 +562,8 @@ Window {
                 else if (cmd && !shift && event.key === Qt.Key_R) { win.replySelected(false); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_R) { win.replySelected(true); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_F) { win.forwardSelected(); event.accepted = true; }
+                else if (cmd && shift && event.key === Qt.Key_E) { win.redirectSelected(); event.accepted = true; }
+                else if (cmd && shift && event.key === Qt.Key_D) { win.sendAgainSelected(); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_U) { win.toggleReadSelected(); event.accepted = true; }
                 else if (cmd && shift && event.key === Qt.Key_L && win.selectedId !== "") { MailStore.toggleFlag(win.selectedId); event.accepted = true; }
                 else if (cmd && !shift && event.key === Qt.Key_L) { win.toggleFilterBar(); event.accepted = true; }

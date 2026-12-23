@@ -114,6 +114,8 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Reply"; shortcut: "Ctrl+R"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.replySelected(false) }
         Platform.MenuItem { text: "Reply All"; shortcut: "Ctrl+Shift+R"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.replySelected(true) }
         Platform.MenuItem { text: "Forward"; shortcut: "Ctrl+Shift+F"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.forwardSelected() }
+        Platform.MenuItem { text: "Redirect"; shortcut: "Ctrl+Shift+E"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.redirectSelected() }
+        Platform.MenuItem { text: "Send Again"; shortcut: "Ctrl+Shift+D"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.sendAgainSelected() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: bar.win.currentMsg.read ? "Mark as Unread" : "Mark as Read"
