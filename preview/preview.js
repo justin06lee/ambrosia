@@ -38,7 +38,8 @@ const setTheme = (mode) => {
   root.dataset.theme = mode;
   document.getElementById("appearance").classList.toggle("on", mode === "dark");
 };
-setTheme(params.get("theme") ?? (dark.matches ? "dark" : "light"));
+const paramTheme = params.get("theme");
+setTheme(paramTheme === "dark" || paramTheme === "light" ? paramTheme : (dark.matches ? "dark" : "light"));
 dark.addEventListener("change", (e) => setTheme(e.matches ? "dark" : "light"));
 document.getElementById("appearance").addEventListener("click", () =>
   setTheme(root.dataset.theme === "dark" ? "light" : "dark"));
@@ -58,7 +59,8 @@ for (const name of ACCENTS) {
   s.addEventListener("click", () => setAccent(name));
   swatches.append(s);
 }
-setAccent(params.get("accent") ?? "blue");
+const paramAccent = params.get("accent");
+setAccent(paramAccent && ACCENTS.includes(paramAccent) ? paramAccent : "blue");
 
 // Popups --------------------------------------------------------------------
 
@@ -107,10 +109,11 @@ document.addEventListener("contextmenu", (e) => {
   select(item);
   contextMenu.classList.add("open");
   const { width, height } = contextMenu.getBoundingClientRect();
-  contextMenu.style.left = `${Math.min(e.clientX, innerWidth - width - 6)}px`;
-  contextMenu.style.top = `${Math.min(e.clientY, innerHeight - height - 6)}px`;
+  contextMenu.style.left = `${Math.max(6, Math.min(e.clientX, innerWidth - width - 6))}px`;
+  contextMenu.style.top = `${Math.max(28, Math.min(e.clientY, innerHeight - height - 6))}px`;
 });
 for (const p of params.getAll("open")) {
+  if (!/^[a-z0-9-]+$/i.test(p)) continue;
   const btn = document.querySelector(`[data-popup-toggle="${p}"]`);
   const popup = document.getElementById(p);
   if (btn && popup) {
@@ -136,6 +139,7 @@ play.addEventListener("click", () => {
 for (const slider of document.querySelectorAll(".slider")) {
   const set = (e) => {
     const r = slider.querySelector(".slider-track").getBoundingClientRect();
+    if (r.width <= 0) return;
     slider.style.setProperty("--value", Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)).toFixed(3));
   };
   slider.addEventListener("pointerdown", (e) => {
@@ -143,7 +147,9 @@ for (const slider of document.querySelectorAll(".slider")) {
     set(e);
     slider.onpointermove = set;
   });
-  slider.addEventListener("pointerup", () => (slider.onpointermove = null));
+  const stop = () => (slider.onpointermove = null);
+  slider.addEventListener("pointerup", stop);
+  slider.addEventListener("pointercancel", stop);
 }
 
 // Dock: one tooltip that follows the pointer from icon to icon.
@@ -183,7 +189,9 @@ for (const w of windows) {
         w.style.top = `${Math.max(28, m.clientY - startY)}px`;
       };
     });
-    handle.addEventListener("pointerup", () => (handle.onpointermove = null));
+    const stopDrag = () => (handle.onpointermove = null);
+    handle.addEventListener("pointerup", stopDrag);
+    handle.addEventListener("pointercancel", stopDrag);
   }
 }
 

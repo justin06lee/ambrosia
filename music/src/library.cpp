@@ -812,19 +812,24 @@ bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) co
     if (id.isEmpty() || targetPath.isEmpty())
         return false;
     const QVariantList tracks = tracksForPlaylist(id);
+    auto cleanM3uLine = [](QString s) {
+        s.remove(QLatin1Char('\r'));
+        s.remove(QLatin1Char('\n'));
+        return s.trimmed();
+    };
     QStringList lines;
     lines << QStringLiteral("#EXTM3U");
     for (const QVariant &v : tracks) {
         const QVariantMap t = v.toMap();
-        const QString path = t.value(QStringLiteral("path")).toString();
+        const QString path = cleanM3uLine(t.value(QStringLiteral("path")).toString());
         if (path.isEmpty())
             continue;
         const qint64 secs = qMax<qint64>(-1, t.value(QStringLiteral("duration")).toLongLong() / 1000);
-        const QString artist = t.value(QStringLiteral("artist")).toString().trimmed();
-        const QString title = t.value(QStringLiteral("title")).toString().trimmed();
+        const QString artist = cleanM3uLine(t.value(QStringLiteral("artist")).toString());
+        const QString title = cleanM3uLine(t.value(QStringLiteral("title")).toString());
         const QString label = (!artist.isEmpty() && !title.isEmpty())
             ? (artist + QStringLiteral(" - ") + title)
-            : (title.isEmpty() ? QFileInfo(path).completeBaseName() : title);
+            : (title.isEmpty() ? cleanM3uLine(QFileInfo(path).completeBaseName()) : title);
         lines << QStringLiteral("#EXTINF:%1,%2").arg(secs).arg(label);
         lines << path;
     }

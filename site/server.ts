@@ -3,6 +3,7 @@
 //
 //   bun run review            → http://localhost:4747
 
+import { realpathSync, renameSync, unlinkSync } from "node:fs";
 import { join, normalize, resolve, sep } from "node:path";
 import homepage from "./index.html";
 import type { Review, Verdict } from "./review";
@@ -27,15 +28,26 @@ async function read(): Promise<Review> {
 }
 
 // Writes go through one queue so two quick clicks can't interleave.
-let queue = Promise.resolve();
-const write = (fn: (review: Review) => void) =>
-  (queue = queue.then(async () => {
+let queue: Promise<void> = Promise.resolve();
+const write = (fn: (review: Review) => void) => {
+  const next = queue.then(async () => {
     const review = await read();
     fn(review);
-    await Bun.write(store, `${JSON.stringify(review, null, 2)}\n`);
-  }));
+    const tmp = `${store}.tmp.${process.pid}.${Date.now()}`;
+    try {
+      await Bun.write(tmp, `${JSON.stringify(review, null, 2)}\n`);
+      renameSync(tmp, store);
+    } catch (err) {
+      try { unlinkSync(tmp); } catch {}
+      throw err;
+    }
+  });
+  queue = next.catch(() => {});
+  return next;
+};
 
 const server = Bun.serve({
+  hostname: process.env.HOST ?? "127.0.0.1",
   port: Number(process.env.PORT ?? 4747),
   // No hot module reload: Bun's HMR re-imports the markdown docs incorrectly
   // after they change. A plain page refresh rebuilds them correctly.
@@ -75,7 +87,15 @@ const server = Bun.serve({
     const full = resolve(root, path.endsWith("/") ? `${path}index.html` : path);
     if (!full.startsWith(root + sep)) return new Response("Not found", { status: 404 });
     const file = Bun.file(full);
-    return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
+    if (!(await file.exists())) return new Response("Not found", { status: 404 });
+    try {
+      const realRoot = realpathSync(root);
+      const realFull = realpathSync(full);
+      if (!realFull.startsWith(realRoot + sep)) return new Response("Not found", { status: 404 });
+    } catch {
+      return new Response("Not found", { status: 404 });
+    }
+    return new Response(file);
   },
 });
 

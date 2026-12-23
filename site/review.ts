@@ -22,7 +22,8 @@ let state: Review = { items: {} };
 const listeners = new Set<() => void>();
 
 export const storageMode = () => mode;
-export const getItem = (id: string): ItemReview => state.items[id] ?? { thread: [] };
+export const getItem = (id: string): ItemReview =>
+  Object.prototype.hasOwnProperty.call(state.items, id) ? state.items[id]! : { thread: [] };
 export const allItems = () => state.items;
 export const onChange = (fn: () => void) => listeners.add(fn);
 const emit = () => listeners.forEach((fn) => fn());
@@ -45,7 +46,14 @@ export async function load() {
     setInterval(refresh, 8000);
     addEventListener("focus", refresh);
   } else {
-    state = JSON.parse(localStorage.getItem(KEY) ?? '{"items":{}}');
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY) ?? '{"items":{}}') as Review;
+      state = parsed && typeof parsed === "object" && parsed.items && typeof parsed.items === "object"
+        ? parsed
+        : { items: {} };
+    } catch {
+      state = { items: {} };
+    }
   }
 }
 
@@ -59,17 +67,25 @@ async function refresh() {
 
 async function update(id: string, change: { verdict?: Verdict | null; message?: string }) {
   if (mode === "server") {
-    const res = await fetch(`/api/review/${encodeURIComponent(id)}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(change),
-    });
-    if (res.ok) state = (await res.json()) as Review;
+    try {
+      const res = await fetch(`/api/review/${encodeURIComponent(id)}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(change),
+      });
+      if (res.ok) state = (await res.json()) as Review;
+    } catch {
+      return;
+    }
   } else {
-    const item = (state.items[id] ??= { thread: [] });
+    const item = Object.prototype.hasOwnProperty.call(state.items, id)
+      ? state.items[id]!
+      : (state.items[id] = { thread: [] });
     if (change.verdict !== undefined) item.verdict = change.verdict;
     if (change.message) item.thread.push({ author: "you", text: change.message, at: new Date().toISOString() });
-    localStorage.setItem(KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {}
   }
   emit();
 }
