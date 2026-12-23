@@ -1352,6 +1352,7 @@ Page {
                         { text: qsTr("Ocean"), value: "Ocean" },
                         { text: qsTr("Stream"), value: "Stream" },
                         { text: qsTr("Balanced Noise"), value: "Balanced Noise" },
+                        { text: qsTr("Bright Noise"), value: "Bright Noise" },
                         { text: qsTr("Dark Noise"), value: "Dark Noise" },
                     ]
                     current: Preferences.all.bgSoundKind ?? "Rain"

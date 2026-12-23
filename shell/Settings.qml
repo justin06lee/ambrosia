@@ -114,6 +114,9 @@ Singleton {
     property alias differentiateWithoutColor: adapter.differentiateWithoutColor
     property alias uiSoundEffects: adapter.uiSoundEffects
     property alias startupSound: adapter.startupSound
+    property alias bgSoundsEnabled: adapter.bgSoundsEnabled
+    property alias bgSoundKind: adapter.bgSoundKind
+    property alias bgSoundVolume: adapter.bgSoundVolume
     property alias globeKeyAction: adapter.globeKeyAction
     // How the Dock Downloads stack is sorted ("date", "name", "kind"),
     // displayed on the Dock ("stack", "folder"), and opened ("automatic", "fan", "grid").
@@ -153,7 +156,7 @@ Singleton {
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
         "reduceTransparency", "increaseContrast", "showBorders", "differentiateWithoutColor", "uiSoundEffects",
-        "startupSound", "globeKeyAction", "welcome", "migrated", "dockRecents", "stackSort",
+        "startupSound", "bgSoundsEnabled", "bgSoundKind", "bgSoundVolume", "globeKeyAction", "welcome", "migrated", "dockRecents", "stackSort",
         "stackDisplay", "stackView", "menuBarOrder", "batteryPercentage", "recentItemsLimit", "menuBarSize", "screenshotSaveTo",
         "screenshotTimer", "screenshotThumbnail", "screenshotPointer",
         "screenshotMode", "screenshotRemember",
@@ -311,6 +314,9 @@ Singleton {
             property bool differentiateWithoutColor: false
             property bool uiSoundEffects: true
             property bool startupSound: true
+            property bool bgSoundsEnabled: false
+            property string bgSoundKind: "Rain"
+            property real bgSoundVolume: 0.60
             property string globeKeyAction: "emoji"
             // True from an account's first login until its welcome is done.
             property bool welcome: false
