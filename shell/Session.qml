@@ -25,7 +25,8 @@ Singleton {
     // Opens dropped file URLs with a specific desktop application (Dock drag-drop).
     function openWith(desktopId, urls) {
         if (!desktopId || !urls || urls.length === 0) return;
-        const cleanId = desktopId.replace(/\.desktop$/, "");
+        const cleanId = String(desktopId).replace(/\.desktop$/, "");
+        if (!cleanId || cleanId.startsWith("-") || cleanId.includes("/") || cleanId.includes("\\") || cleanId.includes("..")) return;
         Quickshell.execDetached(["sh", "-c",
             'id="$1"; shift; if command -v gtk-launch >/dev/null 2>&1; then exec gtk-launch "$id" "$@"; else exec kstart --application "$id" -- "$@"; fi',
             "sh", cleanId].concat(urls));
@@ -53,7 +54,7 @@ Singleton {
         const clean = String(appId || "").replace(/\.desktop$/, "");
         if (!clean || clean.startsWith("-") || clean.includes("/") || clean.includes("\\") || clean.includes("..")) return;
         Quickshell.execDetached(["sh", "-c",
-            'for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications /var/lib/flatpak/exports/share/applications; do'
+            'for d in "${XDG_DATA_HOME:-$HOME/.local/share}/applications" /usr/local/share/applications /usr/share/applications /var/lib/flatpak/exports/share/applications; do'
             + ' p="$d/$1.desktop";'
             + ' if [ -f "$p" ]; then'
             + '   u=$(python3 -c "import pathlib,sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())" "$p" 2>/dev/null || printf "file://%s" "$p");'
@@ -129,7 +130,7 @@ Singleton {
             + 'elif command -v alacritty >/dev/null 2>&1; then exec alacritty --working-directory "$d"; '
             + 'elif command -v kitty >/dev/null 2>&1; then exec kitty --directory "$d"; '
             + 'elif command -v foot >/dev/null 2>&1; then exec foot --working-directory "$d"; '
-            + 'elif command -v xterm >/dev/null 2>&1; then cd "$d" && exec xterm; fi',
+            + 'elif command -v xterm >/dev/null 2>&1; then cd -- "$d" && exec xterm; fi',
             "sh", dir]);
     }
 
@@ -219,7 +220,7 @@ Singleton {
             return;
         if (name === "audio-volume-change" && !session.volumeFeedback)
             return;
-        if (uiEffectSounds[name] && !Settings.uiSoundEffects)
+        if (Object.prototype.hasOwnProperty.call(uiEffectSounds, name) && !Settings.uiSoundEffects)
             return;
         Quickshell.execDetached(["/usr/lib/ambrosia/sound", name]);
     }
@@ -239,6 +240,7 @@ Singleton {
     // unanswered) is called off (NotificationStore), and this says so in
     // a Mac's words: which app, and what to do.
     function timedOut(apps) {
+        if (!Quickshell.screens || Quickshell.screens.length === 0) return;
         const what = leavingBy === "logoutAndReboot" ? ["Restart", "restarting", "restarting"]
             : leavingBy === "logoutAndShutdown" ? ["Shut down", "shutting down", "shutting down"]
             : ["Logout", "logging out", "logging out"];

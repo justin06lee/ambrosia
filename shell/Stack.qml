@@ -225,7 +225,7 @@ Item {
             'src="$1"; dir=$(dirname -- "$src"); base=$(basename -- "$src");'
             + ' if [ ! -d "$src" ]; then case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac; else stem="$base"; ext=""; fi;'
             + ' dst="$dir/${stem} copy${ext}"; n=2;'
-            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
+            + ' while { [ -e "$dst" ] || [ -L "$dst" ]; } && [ "$n" -lt 10000 ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
             + ' cp -a -- "$src" "$dst"',
             "sh", path]);
         rereadTimer.restart();
@@ -237,8 +237,9 @@ Item {
             + 'p = sys.argv[1]; d = os.path.dirname(p.rstrip("/")); b = os.path.basename(p.rstrip("/"))\n'
             + 'stem = os.path.splitext(b)[0] if os.path.isfile(p) else b\n'
             + 'base = stem or "Archive"; out = os.path.join(d, base + ".zip"); n = 2\n'
-            + 'while os.path.exists(out): out = os.path.join(d, f"{base} {n}.zip"); n += 1\n'
-            + 'tmp = out + ".tmp"\n'
+            + 'while os.path.lexists(out) and n < 10000: out = os.path.join(d, f"{base} {n}.zip"); n += 1\n'
+            + 'if os.path.lexists(out): raise SystemExit(1)\n'
+            + 'tmp = os.path.join(d, f".{os.path.basename(out)}.{os.getpid()}.tmp")\n'
             + 'try:\n'
             + '    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:\n'
             + '        if os.path.isdir(p) and not os.path.islink(p):\n'
@@ -250,7 +251,7 @@ Item {
             + '                    if not os.path.islink(fp) and os.path.isfile(fp):\n'
             + '                        zf.write(fp, os.path.join(rel, fn)); added = True\n'
             + '                if not added: zf.writestr(rel + "/", "")\n'
-            + '        elif os.path.isfile(p): zf.write(p, b)\n'
+            + '        elif not os.path.islink(p) and os.path.isfile(p): zf.write(p, b)\n'
             + '    os.replace(tmp, out)\n'
             + 'except Exception:\n'
             + '    try:\n'
@@ -262,7 +263,7 @@ Item {
         rereadTimer.restart();
     }
     function deleteItemImmediately(path, name) {
-        if (!path) return;
+        if (!path || path === "/" || !currentFolder || !path.startsWith(currentFolder + "/")) return;
         Popups.confirm(Popups.screen ?? Quickshell.screens[0], {
             title: `Are you sure you want to delete “${name}”?`,
             text: "This item will be deleted immediately. You can’t undo this action.",
