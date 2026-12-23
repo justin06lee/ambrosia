@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Settings
 
@@ -72,6 +73,20 @@ Rectangle {
             }
         }
         onAccepted: field.accepted()
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onPressed: (mouse) => { mouse.accepted = true; searchMenu.open(); }
+        }
+        Platform.Menu {
+            id: searchMenu
+            Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+            Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+            Platform.MenuItem { text: "Clear"; enabled: input.text.length > 0; onTriggered: input.text = "" }
+        }
     }
     Label {
         x: input.x
