@@ -21,15 +21,24 @@ fi
 # 2. Read live KDE & Ambrosia preferences so GTK 3 & GTK 4 apps match macOS
 #    System Settings (Reduce Motion, Steady Cursor, Scrollbar Click, Double-Click, UI Sounds).
 kdeg=$xdg_cfg/kdeglobals
+kcminput=$xdg_cfg/kcminputrc
 amb=$xdg_cfg/ambrosia/settings.json
-read_kde_group() {
-  [ -f "$kdeg" ] || return 0
-  awk -F= -v grp="[$1]" -v k="$2" '
+read_ini_group() {
+  [ -f "$1" ] || return 0
+  awk -F= -v grp="[$2]" -v k="$3" '
+    { sub(/\r$/, "") }
     $0 == grp { in_g=1; next }
     /^\[/ { in_g=0; next }
-    in_g && $1 == k { print $2; exit }
-  ' "$kdeg" 2>/dev/null
+    in_g {
+      key = $1; gsub(/^[ \t]+|[ \t]+$/, "", key)
+      if (key == k) {
+        val = substr($0, index($0, "=") + 1); gsub(/^[ \t]+|[ \t]+$/, "", val)
+        print val; exit
+      }
+    }
+  ' "$1" 2>/dev/null
 }
+read_kde_group() { read_ini_group "$kdeg" "$1" "$2"; }
 read_kde() { read_kde_group KDE "$1"; }
 
 anim=$(read_kde AnimationDurationFactor)
@@ -50,7 +59,7 @@ case $dbl in
   *) gtk_dbl=$dbl ;;
 esac
 
-csize=$(read_kde_group Mouse cursorSize)
+csize=$(read_ini_group "$kcminput" Mouse cursorSize)
 case $csize in
   ''|*[!0-9]*) csize=$(read_kde_group Mouse cursorSize) ;;
 esac
@@ -100,7 +109,7 @@ set_ini() {
     awk -v k="$key" -v v="$val" '
       /^\[Settings\]/ { print; print k "=" v; next }
       { print }
-    ' "$ini" > "$ini.tmp" && mv "$ini.tmp" "$ini"
+    ' "$ini" > "$ini.tmp.$$" && mv "$ini.tmp.$$" "$ini"
   else
     printf '[Settings]\n%s=%s\n' "$key" "$val" >> "$ini"
   fi
@@ -113,7 +122,7 @@ sync_a11y_css() {
     /\/\* ambrosia-a11y-begin \*\// { skip=1; next }
     /\/\* ambrosia-a11y-end \*\// { skip=0; next }
     !skip { print }
-  ' "$css" > "$css.tmp" && mv "$css.tmp" "$css"
+  ' "$css" > "$css.tmp.$$" && mv "$css.tmp.$$" "$css"
 
   if [ "$inc_contrast" = false ] && [ "$show_borders" = false ] && [ "$red_trans" = false ] && [ "$diff_color" = false ]; then
     return 0

@@ -177,9 +177,16 @@ inline std::array<uint8_t, 16> poly1305Mac(const uint8_t otk[32], const uint8_t 
     return tag;
 }
 
+inline void secureZero(void *ptr, size_t n)
+{
+    volatile uint8_t *p = static_cast<volatile uint8_t *>(ptr);
+    while (n--)
+        *p++ = 0;
+}
+
 inline std::array<uint8_t, 16> aeadTag(const uint8_t key[32], const uint8_t nonce[12], const QByteArray &aad, const QByteArray &ct)
 {
-    const auto otkBlock = chacha20Block(key, 0, nonce);
+    auto otkBlock = chacha20Block(key, 0, nonce);
     QByteArray macData;
     const qsizetype aadPad = (16 - (aad.size() % 16)) % 16;
     const qsizetype ctPad = (16 - (ct.size() % 16)) % 16;
@@ -194,7 +201,9 @@ inline std::array<uint8_t, 16> aeadTag(const uint8_t key[32], const uint8_t nonc
     storeLe64(lens, uint64_t(aad.size()));
     storeLe64(lens + 8, uint64_t(ct.size()));
     macData.append(reinterpret_cast<const char *>(lens), 16);
-    return poly1305Mac(otkBlock.data(), reinterpret_cast<const uint8_t *>(macData.constData()), size_t(macData.size()));
+    const auto tag = poly1305Mac(otkBlock.data(), reinterpret_cast<const uint8_t *>(macData.constData()), size_t(macData.size()));
+    secureZero(otkBlock.data(), otkBlock.size());
+    return tag;
 }
 
 inline QByteArray aeadEncrypt(const uint8_t key[32], const uint8_t nonce[12], const QByteArray &aad, const QByteArray &pt, std::array<uint8_t, 16> &tagOut)
@@ -251,10 +260,15 @@ inline QString encryptNote(const QString &plaintext, const QString &password, in
         return {};
     const QByteArray salt = randomBytes(16);
     const QByteArray nonce = randomBytes(12);
-    const auto key = pbkdf2Sha256(password.toUtf8(), salt, iterations);
+    QByteArray passBytes = password.toUtf8();
+    auto key = pbkdf2Sha256(passBytes, salt, iterations);
+    secureZero(passBytes.data(), size_t(passBytes.size()));
     const QByteArray aad = QByteArrayLiteral("ambrosia-notes-v1");
     std::array<uint8_t, 16> tag{};
-    const QByteArray ct = aeadEncrypt(key.data(), reinterpret_cast<const uint8_t *>(nonce.constData()), aad, plaintext.toUtf8(), tag);
+    QByteArray ptBytes = plaintext.toUtf8();
+    const QByteArray ct = aeadEncrypt(key.data(), reinterpret_cast<const uint8_t *>(nonce.constData()), aad, ptBytes, tag);
+    secureZero(key.data(), key.size());
+    secureZero(ptBytes.data(), size_t(ptBytes.size()));
     const QByteArray tagBytes(reinterpret_cast<const char *>(tag.data()), 16);
     return QStringLiteral("v1:%1:%2:%3:%4")
         .arg(QString::fromLatin1(salt.toBase64()),
@@ -276,14 +290,19 @@ inline bool decryptNote(const QString &encoded, const QString &password, QString
     const QByteArray tag = QByteArray::fromBase64(parts[4].toLatin1());
     if (salt.size() != 16 || nonce.size() != 12 || tag.size() != 16)
         return false;
-    const auto key = pbkdf2Sha256(password.toUtf8(), salt, iterations);
+    QByteArray passBytes = password.toUtf8();
+    auto key = pbkdf2Sha256(passBytes, salt, iterations);
+    secureZero(passBytes.data(), size_t(passBytes.size()));
     const QByteArray aad = QByteArrayLiteral("ambrosia-notes-v1");
     QByteArray pt;
-    if (!aeadDecrypt(key.data(), reinterpret_cast<const uint8_t *>(nonce.constData()), aad, ct,
-                     reinterpret_cast<const uint8_t *>(tag.constData()), pt))
+    const bool ok = aeadDecrypt(key.data(), reinterpret_cast<const uint8_t *>(nonce.constData()), aad, ct,
+                                reinterpret_cast<const uint8_t *>(tag.constData()), pt);
+    secureZero(key.data(), key.size());
+    if (!ok)
         return false;
     if (plaintextOut)
         *plaintextOut = QString::fromUtf8(pt);
+    secureZero(pt.data(), size_t(pt.size()));
     return true;
 }
 

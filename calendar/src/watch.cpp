@@ -26,6 +26,10 @@ const qint64 maxSnooze = 25 * 60 * 60 * 1000;
 
 void playAlertSound()
 {
+    if (QFile::exists(QStringLiteral("/usr/lib/ambrosia/sound"))) {
+        if (QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("bell")}))
+            return;
+    }
     const QStringList candidates = {
         QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/sounds/ambrosia-boop/stereo/bell.wav"),
         QStringLiteral("/usr/share/sounds/ambrosia-boop/stereo/bell.wav"),
@@ -41,8 +45,8 @@ void playAlertSound()
     }
     if (soundFile.isEmpty())
         return;
-    if (!QProcess::startDetached(QStringLiteral("pw-play"), {soundFile}))
-        QProcess::startDetached(QStringLiteral("paplay"), {soundFile});
+    if (!QProcess::startDetached(QStringLiteral("paplay"), {QStringLiteral("--property=media.role=event"), soundFile}))
+        QProcess::startDetached(QStringLiteral("pw-play"), {QStringLiteral("--media-role=Notification"), soundFile});
 }
 
 qint64 snoozeDurationForAction(const QString &action)
@@ -211,7 +215,9 @@ void Watcher::acted(uint id, const QString &action)
     if (action == QLatin1String("default")) {
         // Calendar, in front, on the event's day (a second one hands
         // over to the first).
-        if (!QProcess::startDetached(QStringLiteral("ambrosia-calendar"), {QStringLiteral("--day"), told.value(QLatin1String("day")).toString()}))
+        const QString day = told.value(QLatin1String("day")).toString().trimmed();
+        const QStringList args = day.isEmpty() ? QStringList{} : QStringList{QStringLiteral("--day"), day};
+        if (!QProcess::startDetached(QStringLiteral("ambrosia-calendar"), args))
             qWarning("Calendar: couldn’t open Calendar");
         return;
     }

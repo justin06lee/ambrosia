@@ -218,6 +218,7 @@ void Access::setPointerSize(qreal value)
         KConfigGroup group = file(u"kcminputrc"_s)->group(u"Mouse"_s);
         group.writeEntry("cursorSize", size, KConfig::Notify);
         group.sync();
+        QProcess::startDetached(u"/usr/lib/ambrosia/gtk-appearance"_s, {u"sync"_s});
     }
     Q_EMIT changed();
 }
