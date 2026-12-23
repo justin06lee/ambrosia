@@ -21,6 +21,7 @@
 
 #include <csignal>
 #include <cstdio>
+#include <fcntl.h>
 #include <functional>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -144,15 +145,23 @@ int main(int argc, char **argv)
                     }
                 }
                 uint node = 0;
-                const QDBusArgument streams = r.value(QStringLiteral("streams")).value<QDBusArgument>();
-                streams.beginArray();
-                if (!streams.atEnd()) {
-                    streams.beginStructure();
-                    QVariantMap props;
-                    streams >> node >> props;
-                    streams.endStructure();
+                const QVariant streamsVar = r.value(QStringLiteral("streams"));
+                if (streamsVar.canConvert<QDBusArgument>()) {
+                    const QDBusArgument streams = streamsVar.value<QDBusArgument>();
+                    streams.beginArray();
+                    if (!streams.atEnd()) {
+                        streams.beginStructure();
+                        QVariantMap props;
+                        streams >> node >> props;
+                        streams.endStructure();
+                    }
+                    streams.endArray();
                 }
-                streams.endArray();
+                if (node == 0) {
+                    std::fprintf(stderr, "screenrec: no PipeWire stream node returned\n");
+                    QCoreApplication::exit(1);
+                    return;
+                }
                 auto msg = QDBusMessage::createMethodCall(service, path, iface, QStringLiteral("OpenPipeWireRemote"));
                 msg.setArguments({QVariant::fromValue(session), QVariantMap()});
                 const QDBusMessage reply = QDBusConnection::sessionBus().call(msg);
@@ -162,7 +171,13 @@ int main(int argc, char **argv)
                     QCoreApplication::exit(1);
                     return;
                 }
-                record->setFd(::dup(fd.fileDescriptor()));
+                const int dupFd = ::fcntl(fd.fileDescriptor(), F_DUPFD_CLOEXEC, 0);
+                if (dupFd < 0) {
+                    std::fprintf(stderr, "screenrec: failed to dup PipeWire file descriptor\n");
+                    QCoreApplication::exit(1);
+                    return;
+                }
+                record->setFd(dupFd);
                 // The portal gives a node id; KPipeWire would rather have a serial.
                 QT_WARNING_PUSH
                 QT_WARNING_DISABLE_DEPRECATED

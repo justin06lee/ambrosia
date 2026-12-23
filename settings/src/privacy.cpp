@@ -39,7 +39,10 @@ QMap<QString, QStringList> lookup(const QString &table, const QString &id)
     const QDBusMessage reply = QDBusConnection::sessionBus().call(storeCall(u"Lookup"_s, {table, id}), QDBus::Block, 3000);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return permissions;
-    const QDBusArgument argument = reply.arguments().first().value<QDBusArgument>();
+    const QVariant first = reply.arguments().constFirst();
+    if (!first.canConvert<QDBusArgument>())
+        return permissions;
+    const QDBusArgument argument = first.value<QDBusArgument>();
     argument >> permissions;
     return permissions;
 }
