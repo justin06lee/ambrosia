@@ -54,6 +54,8 @@ Item {
         const page = currentPage;
         mode = next;
         Prefs.rememberMode(file, next);
+        if (pageCount <= 0)
+            return;
         row = View.rowOf(page, across, bookCover);
         // A page or two at a time show whole; every page down the view,
         // as wide as the view.
@@ -65,6 +67,8 @@ Item {
         const page = currentPage;
         bookCover = !bookCover;
         Prefs.pdfBookCover = bookCover;
+        if (pageCount <= 0)
+            return;
         row = View.rowOf(page, across, bookCover);
         refit();
         goToPage(page);
@@ -146,6 +150,8 @@ Item {
     }
     // Zooms about a point of the view (its middle unless given).
     function setZoom(next, px, py) {
+        if (!Number.isFinite(next))
+            return;
         next = View.clamp(next, least, most);
         if (Math.abs(next - zoom) < 1e-6)
             return;
@@ -168,7 +174,8 @@ Item {
     // As large as on paper, or a point for a point (Preview's Settings).
     function actualSize() {
         fitting = "";
-        setZoom(Prefs.printout ? View.printScale(Screen.pixelDensity / Screen.devicePixelRatio) : 1);
+        const dpr = Math.max(0.5, Screen.devicePixelRatio || 1);
+        setZoom(Prefs.printout ? View.printScale(Screen.pixelDensity / dpr) : 1);
     }
     function zoomToFit() {
         fitting = "page";
@@ -177,6 +184,8 @@ Item {
     }
     // Turns the page in view a quarter: -1 to the left, 1 to the right.
     function rotate(direction) {
+        if (pageCount <= 0 || currentPage < 0)
+            return;
         const page = currentPage;
         const next = Object.assign({}, turns);
         next[page] = ((turns[page] ?? 0) + direction + 4) % 4;
@@ -192,7 +201,7 @@ Item {
             if (fitting === "page")
                 refit();
         }
-        flick.contentY = View.clamp(pages.y + plan.tops[page] + (y ?? 0) * zoom, 0, Math.max(0, flick.contentHeight - flick.height));
+        flick.contentY = View.clamp(pages.y + (plan.tops[page] ?? 0) + (y ?? 0) * zoom, 0, Math.max(0, flick.contentHeight - flick.height));
     }
     // A jump (a link, the table of contents, Go to Page…) remembers where
     // it left from: Go ▸ Back returns there, Forward goes again.
@@ -213,8 +222,10 @@ Item {
         return { row: row, y: flick.contentY };
     }
     function goBackTo(place) {
+        if (!place)
+            return;
         if (paged) {
-            row = Math.max(0, Math.min(rows - 1, place.row));
+            row = Math.max(0, Math.min(Math.max(0, rows - 1), place.row));
             if (fitting === "page")
                 refit();
         }
@@ -239,6 +250,8 @@ Item {
     // A link clicked: to its place in the document, or out to what opens
     // its address.
     function follow(link) {
+        if (!link)
+            return;
         if (link.page >= 0) {
             jump(link.page, link.top);
         } else {
@@ -390,7 +403,7 @@ Item {
     // Shows a match a third of the way down the view.
     function reveal(index) {
         const at = doc.match(index);
-        if (at.page === undefined)
+        if (!at || at.page === undefined)
             return;
         const turned = (turns[at.page] ?? 0) !== 0;
         if (paged) {
@@ -398,7 +411,7 @@ Item {
             if (fitting === "page")
                 refit();
         }
-        flick.contentY = View.clamp(pages.y + plan.tops[at.page] + (turned ? 0 : at.y * zoom) - flick.height / 3, 0, Math.max(0, flick.contentHeight - flick.height));
+        flick.contentY = View.clamp(pages.y + (plan.tops[at.page] ?? 0) + (turned ? 0 : at.y * zoom) - flick.height / 3, 0, Math.max(0, flick.contentHeight - flick.height));
     }
     function showMatch(index) {
         if (index < 0 || index >= doc.matchCount)
@@ -542,8 +555,8 @@ Item {
                             active: slot.near
                             sourceComponent: PageImage {
                                 base: "image://page/" + view.doc.id + "/" + slot.index
-                                pixelWidth: Math.round(slot.points.width * view.renderZoom * Screen.devicePixelRatio)
-                                pixelHeight: Math.round(slot.points.height * view.renderZoom * Screen.devicePixelRatio)
+                                pixelWidth: Math.round(slot.points.width * view.renderZoom * Math.max(0.5, Screen.devicePixelRatio || 1))
+                                pixelHeight: Math.round(slot.points.height * view.renderZoom * Math.max(0.5, Screen.devicePixelRatio || 1))
                             }
                         }
 
@@ -622,7 +635,8 @@ Item {
                             cursorShape: over ? Qt.PointingHandCursor : Qt.IBeamCursor
                             property point from
                             function linkAt(x, y) {
-                                const px = x / view.zoom, py = y / view.zoom;
+                                const z = Math.max(0.01, view.zoom);
+                                const px = x / z, py = y / z;
                                 for (const link of links) {
                                     if (px >= link.x && py >= link.y && px <= link.x + link.width && py <= link.y + link.height)
                                         return link;
@@ -631,21 +645,23 @@ Item {
                             }
                             onPressed: (mouse) => {
                                 view.window.takeKeys();
+                                const z = Math.max(0.01, view.zoom);
                                 if (mouse.button === Qt.RightButton) {
                                     const pt = pageMouse.mapToItem(view, mouse.x, mouse.y);
-                                    view.contextHighlightId = view.highlightAt(slot.index, mouse.x / view.zoom, mouse.y / view.zoom);
+                                    view.contextHighlightId = view.highlightAt(slot.index, mouse.x / z, mouse.y / z);
                                     view.openPdfContextMenu(pt.x, pt.y);
                                     return;
                                 }
-                                from = Qt.point(mouse.x / view.zoom, mouse.y / view.zoom);
+                                from = Qt.point(mouse.x / z, mouse.y / z);
                                 pressedOn = linkAt(mouse.x, mouse.y);
                                 dragged = false;
                                 view.clearSelection();
                             }
                             onPositionChanged: (mouse) => {
                                 if (pressed && (mouse.buttons & Qt.LeftButton)) {
-                                    const to = Qt.point(mouse.x / view.zoom, mouse.y / view.zoom);
-                                    if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) > 3 / view.zoom)
+                                    const z = Math.max(0.01, view.zoom);
+                                    const to = Qt.point(mouse.x / z, mouse.y / z);
+                                    if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) > 3 / z)
                                         dragged = true;
                                     if (dragged || !pressedOn)
                                         view.select(slot.index, from, to);
@@ -660,6 +676,10 @@ Item {
                                 pressedOn = null;
                                 if (link && !dragged)
                                     view.follow(link);
+                            }
+                            onCanceled: {
+                                pressedOn = null;
+                                dragged = false;
                             }
                             onExited: over = null
                         }
@@ -747,6 +767,8 @@ Item {
     PinchHandler {
         target: null
         onScaleChanged: (delta) => {
+            if (!Number.isFinite(delta) || delta <= 0)
+                return;
             view.fitting = "";
             view.setZoom(view.zoom * delta, centroid.position.x, centroid.position.y);
         }

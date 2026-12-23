@@ -231,10 +231,12 @@ Rectangle {
                                     if (done)
                                         return;
                                     done = true;
-                                    if (row.modelData.albumFolder !== undefined)
-                                        sidebar.window.renameAlbumFolder(row.modelData.albumFolder, keep ? text : "");
-                                    else
-                                        sidebar.window.renameAlbum(row.modelData.album, keep ? text : "");
+                                    if (row.modelData) {
+                                        if (row.modelData.albumFolder !== undefined)
+                                            sidebar.window.renameAlbumFolder(row.modelData.albumFolder, keep ? text : "");
+                                        else if (row.modelData.album !== undefined)
+                                            sidebar.window.renameAlbum(row.modelData.album, keep ? text : "");
+                                    }
                                     sidebar.window.takeKeys();
                                 }
                                 Component.onCompleted: {
@@ -288,8 +290,8 @@ Rectangle {
             enabled: Library.countOf("duplicates") > 0
             onTriggered: sidebar.window.mergeAllDuplicatesConfirmed()
         }
-        Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: sidebar.window.renaming = menu.about.album }
-        Platform.MenuItem { visible: menu.album; text: "Duplicate Album"; onTriggered: sidebar.window.duplicateAlbum(menu.about.album) }
+        Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: if (menu.album && menu.about) sidebar.window.renaming = menu.about.album }
+        Platform.MenuItem { visible: menu.album; text: "Duplicate Album"; onTriggered: if (menu.album && menu.about) sidebar.window.duplicateAlbum(menu.about.album) }
         Platform.Menu {
             id: moveFolderMenu
             visible: menu.album && Library.albumFolders.length > 0
@@ -297,7 +299,7 @@ Rectangle {
             Platform.MenuItem {
                 text: "None (Top Level)"
                 enabled: menu.album && !!(menu.about.albumFolderId)
-                onTriggered: Library.moveAlbumToFolder(menu.about.album, "")
+                onTriggered: if (menu.album && menu.about) Library.moveAlbumToFolder(menu.about.album, "")
             }
             Platform.MenuSeparator {}
             Instantiator {
@@ -305,18 +307,18 @@ Rectangle {
                 delegate: Platform.MenuItem {
                     required property var modelData
                     text: modelData.name
-                    onTriggered: Library.moveAlbumToFolder(menu.about.album, modelData.id)
+                    onTriggered: if (menu.album && menu.about) Library.moveAlbumToFolder(menu.about.album, modelData.id)
                 }
                 onObjectAdded: (idx, obj) => moveFolderMenu.insertItem(idx + 2, obj)
                 onObjectRemoved: (idx, obj) => moveFolderMenu.removeItem(obj)
             }
         }
-        Platform.MenuItem { visible: menu.album; text: "Delete Album"; onTriggered: sidebar.window.deleteAlbum(menu.about.album) }
-        Platform.MenuItem { visible: menu.albumFolder; text: "Rename Folder"; onTriggered: sidebar.window.renaming = "af:" + menu.about.albumFolder }
-        Platform.MenuItem { visible: menu.albumFolder; text: "Delete Folder"; onTriggered: sidebar.window.deleteAlbumFolder(menu.about.albumFolder) }
-        Platform.MenuItem { visible: menu.smart; text: "Edit Smart Album…"; onTriggered: sidebar.window.editSmartAlbum(menu.about.smart) }
-        Platform.MenuItem { visible: menu.smart; text: "Delete Smart Album"; onTriggered: sidebar.window.deleteSmartAlbum(menu.about.smart) }
-        Platform.MenuItem { visible: menu.folder; text: "Show in Files"; onTriggered: App.reveal(menu.about.folder) }
+        Platform.MenuItem { visible: menu.album; text: "Delete Album"; onTriggered: if (menu.album && menu.about) sidebar.window.deleteAlbum(menu.about.album) }
+        Platform.MenuItem { visible: menu.albumFolder; text: "Rename Folder"; onTriggered: if (menu.albumFolder && menu.about) sidebar.window.renaming = "af:" + menu.about.albumFolder }
+        Platform.MenuItem { visible: menu.albumFolder; text: "Delete Folder"; onTriggered: if (menu.albumFolder && menu.about) sidebar.window.deleteAlbumFolder(menu.about.albumFolder) }
+        Platform.MenuItem { visible: menu.smart; text: "Edit Smart Album…"; onTriggered: if (menu.smart && menu.about) sidebar.window.editSmartAlbum(menu.about.smart) }
+        Platform.MenuItem { visible: menu.smart; text: "Delete Smart Album"; onTriggered: if (menu.smart && menu.about) sidebar.window.deleteSmartAlbum(menu.about.smart) }
+        Platform.MenuItem { visible: menu.folder; text: "Show in Files"; onTriggered: if (menu.folder && menu.about) App.reveal(menu.about.folder) }
         Platform.MenuSeparator { visible: menu.album || menu.albumFolder || menu.smart || menu.folder }
         Platform.MenuItem { text: "New Album"; onTriggered: sidebar.window.newAlbum() }
         Platform.MenuItem { text: "New Smart Album…"; onTriggered: sidebar.window.newSmartAlbum() }
