@@ -125,30 +125,36 @@ export function parseTodayEvents(icsTexts, todayIso) {
 }
 
 // Parse a list of raw reminders .ics strings and return incomplete reminders due today or overdue.
-export function parseDueReminders(icsTexts, todayIso) {
+export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
     const out = [];
     for (const raw of icsTexts ?? []) {
         const lines = unfold(raw).split("\n");
         let listColor = "#007aff";
+        let filePath = "";
         let inTodo = false;
         let cur = null;
         for (const line of lines) {
-            if (line.startsWith("X-APPLE-CALENDAR-COLOR:")) {
+            if (line.startsWith("X-AMBROSIA-FILE:")) {
+                filePath = line.slice("X-AMBROSIA-FILE:".length).trim();
+            } else if (line.startsWith("X-APPLE-CALENDAR-COLOR:")) {
                 const c = line.slice("X-APPLE-CALENDAR-COLOR:".length).trim();
                 if (/^#[0-9a-fA-F]{6}/.test(c)) listColor = c.slice(0, 7);
             } else if (line === "BEGIN:VTODO") {
                 inTodo = true;
-                cur = { title: "", due: null, completed: false, color: listColor };
+                cur = { uid: "", title: "", due: null, completed: false, color: listColor };
             } else if (line === "END:VTODO" && inTodo) {
                 inTodo = false;
                 if (cur && !cur.completed && cur.due && cur.due.date <= todayIso) {
-                    out.push({
+                    const entry = {
                         title: cur.title || "Reminder",
                         dueDate: cur.due.date,
                         overdue: cur.due.date < todayIso,
-                        timeLabel: cur.due.time ? formatClock12(cur.due.time) : (cur.due.date < todayIso ? "Overdue" : "Today"),
+                        timeLabel: cur.due.time ? (clock24 ? cur.due.time : formatClock12(cur.due.time)) : (cur.due.date < todayIso ? "Overdue" : "Today"),
                         color: cur.color,
-                    });
+                    };
+                    if (cur.uid) entry.uid = cur.uid;
+                    if (filePath) entry.file = filePath;
+                    out.push(entry);
                 }
                 cur = null;
             } else if (inTodo && cur) {
@@ -156,7 +162,8 @@ export function parseDueReminders(icsTexts, todayIso) {
                 if (colon <= 0) continue;
                 const key = line.slice(0, colon).split(";")[0].toUpperCase();
                 const val = line.slice(colon + 1).trim();
-                if (key === "SUMMARY") cur.title = unescapeIcs(val);
+                if (key === "UID") cur.uid = val;
+                else if (key === "SUMMARY") cur.title = unescapeIcs(val);
                 else if (key === "DUE") cur.due = parseStamp(val);
                 else if (key === "STATUS" && val.toUpperCase() === "COMPLETED") cur.completed = true;
                 else if (key === "COMPLETED" && val !== "") cur.completed = true;
@@ -165,4 +172,49 @@ export function parseDueReminders(icsTexts, todayIso) {
     }
     out.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title));
     return out;
+}
+
+// Marks the VTODO matching `uid` as completed in an RFC 5545 .ics string.
+export function completeTodoInIcs(icsText, uid, completedStamp) {
+    if (!icsText || !uid) return icsText;
+    const eol = icsText.includes("\r\n") ? "\r\n" : "\n";
+    const lines = icsText.split(/\r?\n/);
+    const out = [];
+    let inTodo = false;
+    let block = [];
+    let matched = false;
+    let hasStatus = false;
+    let hasCompleted = false;
+    for (const line of lines) {
+        if (line === "BEGIN:VTODO") {
+            inTodo = true;
+            block = [line];
+            matched = false;
+            hasStatus = false;
+            hasCompleted = false;
+        } else if (line === "END:VTODO" && inTodo) {
+            if (matched) {
+                const updated = block.map(l => {
+                    if (/^STATUS:/i.test(l)) { hasStatus = true; return "STATUS:COMPLETED"; }
+                    if (/^COMPLETED:/i.test(l)) { hasCompleted = true; return "COMPLETED:" + completedStamp; }
+                    return l;
+                });
+                if (!hasStatus) updated.push("STATUS:COMPLETED");
+                if (!hasCompleted && completedStamp) updated.push("COMPLETED:" + completedStamp);
+                for (const u of updated) out.push(u);
+            } else {
+                for (const b of block) out.push(b);
+            }
+            out.push(line);
+            inTodo = false;
+            block = [];
+        } else if (inTodo) {
+            if (line.startsWith("UID:") && line.slice(4).trim() === uid)
+                matched = true;
+            block.push(line);
+        } else {
+            out.push(line);
+        }
+    }
+    return out.join(eol);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { parseTodayEvents, parseDueReminders, formatClock12 } from "../../shell/nc_calendar.mjs";
+import { parseTodayEvents, parseDueReminders, formatClock12, completeTodoInIcs } from "../../shell/nc_calendar.mjs";
 
 describe("Notification Center Calendar & Reminders widgets", () => {
     test("extracts today's one-off and repeating events in chronological order", () => {
@@ -68,5 +68,33 @@ describe("Notification Center Calendar & Reminders widgets", () => {
             { title: "Pay invoice", dueDate: "2026-12-20", overdue: true, timeLabel: "Overdue", color: "#007aff" },
             { title: "Ship release", dueDate: "2026-12-22", overdue: false, timeLabel: "5:00 PM", color: "#007aff" },
         ]);
+    });
+
+    test("captures UID/file metadata and marks a VTODO completed in-place", () => {
+        const ics = [
+            "X-AMBROSIA-FILE:/tmp/list.ics",
+            "BEGIN:VCALENDAR",
+            "BEGIN:VTODO",
+            "UID:todo-42",
+            "SUMMARY:Call Alice",
+            "DUE:20261222T153000",
+            "END:VTODO",
+            "BEGIN:VTODO",
+            "UID:todo-99",
+            "SUMMARY:Keep open",
+            "DUE:20261222T180000",
+            "END:VTODO",
+            "END:VCALENDAR",
+        ].join("\r\n");
+
+        const due = parseDueReminders([ics], "2026-12-22", true);
+        expect(due[0].uid).toBe("todo-42");
+        expect(due[0].file).toBe("/tmp/list.ics");
+        expect(due[0].timeLabel).toBe("15:30");
+
+        const updated = completeTodoInIcs(ics, "todo-42", "20261222T063000Z");
+        const remaining = parseDueReminders([updated], "2026-12-22", true);
+        expect(remaining.length).toBe(1);
+        expect(remaining[0].uid).toBe("todo-99");
     });
 });
