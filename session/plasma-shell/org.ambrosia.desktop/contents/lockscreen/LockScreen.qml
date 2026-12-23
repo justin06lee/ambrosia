@@ -52,6 +52,7 @@ Item {
     property int prefClock24Mode: -1
     property bool prefReduceTransparency: false
     property bool prefIncreaseContrast: false
+    property string prefFocusLabel: ""
 
     Component.onCompleted: {
         try {
@@ -77,6 +78,27 @@ Item {
                     if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;
                     if (typeof data.reduceTransparency === "boolean") lock.prefReduceTransparency = data.reduceTransparency;
                     if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
+                    if (data.doNotDisturb === true) {
+                        const fm = String(data.focusMode || "dnd");
+                        if (fm === "sleep") lock.prefFocusLabel = "Sleep";
+                        else if (fm === "reduce") lock.prefFocusLabel = "Reduce Interruptions";
+                        else if (fm.indexOf("custom:") === 0 && typeof data.focusCustomList === "string") {
+                            const cid = fm.slice(7);
+                            let name = "Focus";
+                            try {
+                                const parsed = JSON.parse(data.focusCustomList);
+                                if (Array.isArray(parsed)) {
+                                    for (let i = 0; i < parsed.length; i++)
+                                        if (parsed[i] && parsed[i].id === cid && parsed[i].name) name = String(parsed[i].name);
+                                }
+                            } catch (e) {}
+                            lock.prefFocusLabel = name;
+                        } else {
+                            lock.prefFocusLabel = "Do Not Disturb";
+                        }
+                    } else {
+                        lock.prefFocusLabel = "";
+                    }
                 } catch (e) {}
             };
             xhr.send();
@@ -229,6 +251,52 @@ Item {
         clock24Mode: lock.prefClock24Mode
         reduceTransparency: lock.prefReduceTransparency
         increaseContrast: lock.prefIncreaseContrast
+    }
+
+    // macOS 27 Lock Screen active Focus status capsule (0 px when Focus is off).
+    Rectangle {
+        id: focusPill
+        readonly property real u: Math.max(1, lock.height / 900)
+        visible: lock.prefFocusLabel !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: lock.height * (lock.prefShowLargeClock ? 0.30 : 0.18)
+        width: focusRow.implicitWidth + 24 * u
+        height: 28 * u
+        radius: height / 2
+        color: lock.prefReduceTransparency
+            ? Qt.rgba(0.16, 0.16, 0.18, 0.90)
+            : Qt.rgba(0.18, 0.17, 0.24, lock.night ? 0.52 : 0.44)
+        border.width: lock.prefIncreaseContrast ? 1.25 : 0.75
+        border.color: Qt.rgba(1, 1, 1, lock.prefIncreaseContrast ? 0.85 : 0.36)
+        z: 5
+
+        Row {
+            id: focusRow
+            anchors.centerIn: parent
+            spacing: 6 * focusPill.u
+
+            Shape {
+                id: moonShape
+                anchors.verticalCenter: parent.verticalCenter
+                width: 13 * focusPill.u
+                height: 13 * focusPill.u
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: "#a284ff"
+                    scale: Qt.size(moonShape.width / 24, moonShape.height / 24)
+                    PathSvg { path: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" }
+                }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: lock.prefFocusLabel
+                color: Qt.rgba(1, 1, 1, 0.94)
+                font.family: Theme.uiFont
+                font.pixelSize: Math.round(12 * focusPill.u)
+                font.weight: Font.Medium
+            }
+        }
     }
 
     // macOS 26/27 Lock Screen Liquid Glass Now Playing media capsule (MPRIS).
