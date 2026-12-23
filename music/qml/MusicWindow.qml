@@ -529,8 +529,8 @@ Window {
         anchors.fill: parent
         radius: win.corner
         color: Look.canvas
-        border.width: win.maximized ? 0 : 0.5
-        border.color: Look.dark ? "#28ffffff" : "#18000000"
+        border.width: win.maximized ? 0 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#28ffffff" : "#18000000")
         clip: true
 
         // Drag-and-drop audio files right onto Music to import & play!

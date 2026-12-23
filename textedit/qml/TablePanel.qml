@@ -92,7 +92,7 @@ Window {
                 panel.close();
         }
     }
-    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Escape"]; onActivated: panel.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: panel.close() }
 
     component Title: Text {
         font.family: Theme.uiFont
@@ -293,7 +293,8 @@ Window {
         anchors.fill: parent
         radius: 14
         color: panel.ground
-        border.width: 0
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: panel.dark ? "#9a9a9a" : "#444444"
         clip: true
 
         PanelBar {
