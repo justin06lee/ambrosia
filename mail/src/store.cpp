@@ -11,6 +11,7 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTimer>
@@ -106,6 +107,8 @@ void MailStore::publishDockBadge(const QString &mode) const
     int count = 0;
     if (effective == QLatin1String("off")) {
         count = 0;
+    } else if (effective == QLatin1String("vip")) {
+        count = countFor(QStringLiteral("vip"), true);
     } else if (effective == QLatin1String("all")) {
         for (const QVariant &v : m_messages) {
             const QVariantMap m = v.toMap();
@@ -158,9 +161,11 @@ void MailStore::saveVips() const
     QJsonArray arr;
     for (const QString &k : m_vips)
         arr.append(k);
-    QFile f(m_vipsFile);
-    if (f.open(QIODevice::WriteOnly))
+    QSaveFile f(m_vipsFile);
+    if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+        f.commit();
+    }
 }
 
 bool MailStore::isVip(const QString &sender) const
@@ -208,9 +213,11 @@ void MailStore::save() const
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     const QByteArray raw = QJsonDocument(arr).toJson(QJsonDocument::Indented);
     m_lastMsgBytes = raw;
-    QFile f(m_msgFile);
-    if (f.open(QIODevice::WriteOnly))
+    QSaveFile f(m_msgFile);
+    if (f.open(QIODevice::WriteOnly)) {
         f.write(raw);
+        f.commit();
+    }
 }
 
 void MailStore::loadAccounts()
@@ -233,10 +240,11 @@ void MailStore::saveAccounts() const
     QJsonArray arr;
     for (const QVariant &v : m_accounts)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
-    QFile f(m_accFile);
+    QSaveFile f(m_accFile);
     if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        f.commit();
     }
 }
 
@@ -365,6 +373,8 @@ QVariantList MailStore::filtered(const QString &mailbox, const QString &category
             continue;
         if (!q.isEmpty()) {
             const bool hit = m.value(QStringLiteral("sender")).toString().toLower().contains(q) ||
+                             m.value(QStringLiteral("from")).toString().toLower().contains(q) ||
+                             m.value(QStringLiteral("to")).toString().toLower().contains(q) ||
                              m.value(QStringLiteral("subject")).toString().toLower().contains(q) ||
                              m.value(QStringLiteral("body")).toString().toLower().contains(q);
             if (!hit)
@@ -441,7 +451,9 @@ void MailStore::markAllRead(const QString &mailbox)
             continue;
         const QString mb = m.value(QStringLiteral("mailbox")).toString();
         const bool match = mailbox.isEmpty() || mailbox == QLatin1String("unread")
-            || (mailbox == QLatin1String("flagged") && m.value(QStringLiteral("flagged")).toBool())
+            || (mailbox == QLatin1String("flagged") && m.value(QStringLiteral("flagged")).toBool() && mb != QLatin1String("trash"))
+            || (mailbox == QLatin1String("vip") && (isVip(m.value(QStringLiteral("from")).toString()) || isVip(m.value(QStringLiteral("sender")).toString()))
+                && mb != QLatin1String("trash") && mb != QLatin1String("junk"))
             || (mailbox.startsWith(QLatin1String("account:")) && m.value(QStringLiteral("account")).toString() == mailbox.mid(8))
             || mb == mailbox;
         if (match) {

@@ -12,6 +12,7 @@
 #include <QNetworkRequest>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrlQuery>
 #include <QUuid>
@@ -133,10 +134,11 @@ void MessagesClient::saveConfig() const
     for (const QString &g : m_mutedGuids)
         muted.append(g);
     obj[QStringLiteral("mutedGuids")] = muted;
-    QFile f(m_cfgFile);
+    QSaveFile f(m_cfgFile);
     if (f.open(QIODevice::WriteOnly)) {
         f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        f.commit();
     }
 }
 
@@ -192,6 +194,17 @@ QString MessagesClient::initialsOf(const QString &name) const
     return name.trimmed().left(2).toUpper();
 }
 
+static bool ambrosiaClock24()
+{
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/settings.json");
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+    return obj.value(QStringLiteral("clock24")).toBool(false);
+}
+
 QString MessagesClient::formatTimestamp(qint64 ms) const
 {
     if (ms <= 0)
@@ -199,7 +212,7 @@ QString MessagesClient::formatTimestamp(qint64 ms) const
     const QDateTime dt = QDateTime::fromMSecsSinceEpoch(ms);
     const QDate today = QDate::currentDate();
     if (dt.date() == today)
-        return dt.toString(QStringLiteral("h:mm AP"));
+        return dt.toString(ambrosiaClock24() ? QStringLiteral("HH:mm") : QStringLiteral("h:mm AP"));
     if (dt.date().daysTo(today) == 1)
         return QStringLiteral("Yesterday");
     if (dt.date().daysTo(today) < 7)
