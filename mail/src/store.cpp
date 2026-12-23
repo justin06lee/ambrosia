@@ -32,8 +32,11 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     QDir().mkpath(contactsDir);
     m_contactsFile = contactsDir + QStringLiteral("/index.json");
 
+    m_watcher.addPath(m_dir);
     m_watcher.addPath(cfgDir);
     m_watcher.addPath(contactsDir);
+    if (QFile::exists(m_msgFile))
+        m_watcher.addPath(m_msgFile);
     if (QFile::exists(m_accFile))
         m_watcher.addPath(m_accFile);
     if (QFile::exists(m_contactsFile))
@@ -41,14 +44,27 @@ MailStore::MailStore(const QString &dataDir, QObject *parent)
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [this](const QString &path) {
         if (QFile::exists(path) && !m_watcher.files().contains(path))
             m_watcher.addPath(path);
-        if (path == m_accFile) {
+        if (path == m_msgFile) {
+            const QByteArray prev = m_lastMsgBytes;
+            load();
+            if (m_lastMsgBytes != prev)
+                Q_EMIT changed();
+        } else if (path == m_accFile) {
             loadAccounts();
             Q_EMIT accountsChanged();
         } else if (path == m_contactsFile) {
             loadContacts();
         }
     });
-    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] {
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this](const QString &dir) {
+        if (dir == m_dir && QFile::exists(m_msgFile)) {
+            if (!m_watcher.files().contains(m_msgFile))
+                m_watcher.addPath(m_msgFile);
+            const QByteArray prev = m_lastMsgBytes;
+            load();
+            if (m_lastMsgBytes != prev)
+                Q_EMIT changed();
+        }
         if (QFile::exists(m_accFile) && !m_watcher.files().contains(m_accFile)) {
             m_watcher.addPath(m_accFile);
             loadAccounts();
@@ -123,9 +139,13 @@ void MailStore::load()
     QFile f(m_msgFile);
     if (!f.open(QIODevice::ReadOnly))
         return;
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QByteArray raw = f.readAll();
+    if (raw == m_lastMsgBytes && !m_messages.isEmpty())
+        return;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw);
     if (!doc.isArray())
         return;
+    m_lastMsgBytes = raw;
     m_messages.clear();
     for (const QJsonValue &v : doc.array()) {
         if (v.isObject())
@@ -138,9 +158,11 @@ void MailStore::save() const
     QJsonArray arr;
     for (const QVariant &v : m_messages)
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
+    const QByteArray raw = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+    m_lastMsgBytes = raw;
     QFile f(m_msgFile);
     if (f.open(QIODevice::WriteOnly))
-        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+        f.write(raw);
 }
 
 void MailStore::loadAccounts()
