@@ -44,6 +44,8 @@ Item {
     Keys.onPressed: event => {
         if (event.key === Qt.Key_Home) { moved(0); event.accepted = true; }
         else if (event.key === Qt.Key_End) { moved(1); event.accepted = true; }
+        else if (event.key === Qt.Key_PageUp) { moved(Math.min(1, value + 0.1)); event.accepted = true; }
+        else if (event.key === Qt.Key_PageDown) { moved(Math.max(0, value - 0.1)); event.accepted = true; }
     }
 
     Glyph {
@@ -84,6 +86,17 @@ Item {
                 radius: 1
                 color: Theme.color.label.tertiary
             }
+        }
+        Rectangle {
+            visible: slider.activeFocus
+            x: knob.x - 3
+            y: knob.y - 3
+            width: knob.width + 6
+            height: knob.height + 6
+            radius: height / 2
+            color: "transparent"
+            border.width: 3
+            border.color: Look.focusRing
         }
         Rectangle {
             id: knob

@@ -17,7 +17,7 @@ Item {
     // see-through only in the window in front, as a Mac's sidebar is: the
     // window leaves a hole under it then (Backing.qml). Solid otherwise.
     readonly property bool glassy: pane.available
-    readonly property bool clear: glassy && sidebar.finder.looksActive
+    readonly property bool clear: glassy && !Theme.reduceTransparency && sidebar.finder.looksActive
     readonly property int room: 24
 
     // The panel's shadow on the window around it, cut away under the panel
@@ -72,7 +72,7 @@ Item {
         anchors.fill: parent
         radius: Finder.sidebarRadius
         material: "regular"
-        visible: panel.color.a < 1
+        visible: !Theme.reduceTransparency && panel.color.a < 1
     }
 
     Rectangle {
@@ -80,7 +80,7 @@ Item {
         anchors.fill: parent
         radius: Finder.sidebarRadius
         color: sidebar.clear ? Finder.sidebarGlass : Finder.sidebar
-        border.width: 0.5
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
         border.color: Finder.sidebarRim
 
         Behavior on color {
