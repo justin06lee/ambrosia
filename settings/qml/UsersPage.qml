@@ -20,7 +20,16 @@ Page {
     }
 
     readonly property bool guestEnabled: Preferences.all.guestUserEnabled ?? false
-    readonly property string autoLoginUser: Preferences.all.autoLoginUser ?? "off"
+    readonly property bool diskEncrypted: Privacy.diskEncryption === "on"
+    readonly property string autoLoginUser: Accounts.autoLoginUser
+    readonly property var autoLoginItems: {
+        const list = [{ text: qsTr("Off"), value: "off" }];
+        for (let i = 0; i < Accounts.users.length; i++) {
+            const u = Accounts.users[i];
+            list.push({ text: page.nameOf(u), value: u.name });
+        }
+        return list;
+    }
 
     Box {
         Repeater {
@@ -113,12 +122,14 @@ Page {
             height: 52
             firstLine: Look.popupHeight
             label: qsTr("Automatically log in as")
-            description: qsTr("Automatic login can't be turned on because FileVault is enabled.")
+            description: page.diskEncrypted
+                ? qsTr("Automatic login can’t be turned on because disk encryption is enabled.")
+                : qsTr("Automatically sign in to this account when this computer starts.")
             PopUpButton {
-                enabled: false
-                items: [{ text: qsTr("Off"), value: "off" }]
-                current: page.autoLoginUser
-                onChosen: (value) => Preferences.set("autoLoginUser", value)
+                enabled: !page.diskEncrypted && Accounts.users.length > 0
+                items: page.autoLoginItems
+                current: page.diskEncrypted ? "off" : page.autoLoginUser
+                onChosen: (value) => Accounts.setAutoLogin(value)
             }
         }
         FormRow {

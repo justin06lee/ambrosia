@@ -24,6 +24,7 @@ class About : public QObject
     Q_PROPERTY(QStringList graphics READ graphics CONSTANT)
     Q_PROPERTY(QString systemName READ systemName CONSTANT)
     Q_PROPERTY(QString systemVersion READ systemVersion NOTIFY systemVersionChanged)
+    Q_PROPERTY(QString kernelVersion READ kernelVersion CONSTANT)
     Q_PROPERTY(QVariantList displays READ displays NOTIFY displaysChanged)
     Q_PROPERTY(QString volumeName READ volumeName CONSTANT)
     Q_PROPERTY(QString volumeSpace READ volumeSpace NOTIFY volumeSpaceChanged)
@@ -40,6 +41,7 @@ public:
     QStringList graphics() const { return m_graphics; }
     QString systemName() const { return m_systemName; }
     QString systemVersion() const { return m_systemVersion; }
+    QString kernelVersion() const;
     QVariantList displays() const;
     QString volumeName() const { return m_volumeName; }
     QString volumeSpace() const;
@@ -51,6 +53,8 @@ public:
     Q_INVOKABLE void refresh();
     // Reads the installed version again (after Software Update installs one).
     Q_INVOKABLE void readVersion();
+    // Copies a formatted hardware and OS summary to the clipboard.
+    Q_INVOKABLE void copySummary() const;
 
 Q_SIGNALS:
     void systemVersionChanged();

@@ -1,5 +1,6 @@
 #include "about.h"
 
+#include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusMessage>
@@ -11,6 +12,7 @@
 #include <QRegularExpression>
 #include <QScreen>
 #include <QStorageInfo>
+#include <QSysInfo>
 #include <QTextStream>
 
 #include <cmath>
@@ -294,6 +296,35 @@ void About::readVersion()
 {
     m_systemVersion = packageVersion();
     Q_EMIT systemVersionChanged();
+}
+
+QString About::kernelVersion() const
+{
+    return QStringLiteral("%1 %2 (%3)")
+        .arg(QSysInfo::kernelType(), QSysInfo::kernelVersion(), QSysInfo::currentCpuArchitecture());
+}
+
+void About::copySummary() const
+{
+    QStringList lines;
+    lines << (m_maker.isEmpty() ? m_model : QStringLiteral("%1 %2").arg(m_maker, m_model));
+    if (!m_name.isEmpty())
+        lines << QStringLiteral("Name: %1").arg(m_name);
+    if (!m_chip.isEmpty())
+        lines << QStringLiteral("Processor: %1").arg(m_chip);
+    if (!m_memory.isEmpty())
+        lines << QStringLiteral("Memory: %1").arg(m_memory);
+    if (!m_graphics.isEmpty())
+        lines << QStringLiteral("Graphics: %1").arg(m_graphics.join(QStringLiteral(", ")));
+    lines << QStringLiteral("System: %1 %2").arg(m_systemName, m_systemVersion).trimmed();
+    lines << QStringLiteral("Kernel: %1").arg(kernelVersion());
+    for (const QVariant &entry : displays()) {
+        const QVariantMap map = entry.toMap();
+        lines << QStringLiteral("Display: %1 — %2").arg(map.value(QStringLiteral("name")).toString(), map.value(QStringLiteral("detail")).toString());
+    }
+    lines << QStringLiteral("Storage: %1 (%2)").arg(m_volumeName, volumeSpace());
+    if (QClipboard *cb = QGuiApplication::clipboard())
+        cb->setText(lines.join(QLatin1Char('\n')));
 }
 
 void About::refresh()
