@@ -61,7 +61,9 @@ Item {
         printErrors: false
         onLoaded: {
             try {
-                const parsed = JSON.parse(text());
+                const raw = text();
+                if (!raw || raw.length > (2 << 20)) return;
+                const parsed = JSON.parse(raw);
                 if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
                     const clean = Object.create(null);
                     for (const k in parsed) {
@@ -909,7 +911,10 @@ Item {
         path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/files.conf"
         watchChanges: true
         printErrors: false
-        onLoaded: desk.finderPrefs = Stacks.parseFilesConf(text())
+        onLoaded: {
+            const raw = text();
+            desk.finderPrefs = (raw && raw.length <= (1 << 20)) ? Stacks.parseFilesConf(raw) : desk.finderPrefs;
+        }
         onFileChanged: reload()
     }
 

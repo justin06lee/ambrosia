@@ -212,8 +212,13 @@ Singleton {
         id: plasmaPaRc
         path: (Quickshell.env("XDG_CONFIG_HOME") || ((Quickshell.env("HOME") || "") + "/.config")) + "/plasmaparc"
         watchChanges: true
-        onLoaded: session.volumeFeedback = session.parseVolumeFeedback(text())
+        printErrors: false
+        onLoaded: {
+            const raw = text();
+            session.volumeFeedback = (raw && raw.length <= (1 << 20)) ? session.parseVolumeFeedback(raw) : false;
+        }
         onFileChanged: reload()
+        onLoadFailed: session.volumeFeedback = false
     }
     function sound(name) {
         if (name === "service-login" && !Settings.startupSound)

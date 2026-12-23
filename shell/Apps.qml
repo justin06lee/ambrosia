@@ -687,7 +687,8 @@ Singleton {
         onLoaded: {
             let saved = [];
             try {
-                saved = JSON.parse(text()) ?? [];
+                const raw = text();
+                saved = (raw && raw.length <= (1 << 20)) ? (JSON.parse(raw) ?? []) : [];
             } catch (error) {
                 saved = [];
             }
