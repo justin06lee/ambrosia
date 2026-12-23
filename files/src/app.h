@@ -167,6 +167,7 @@ private:
     QQmlEngine *m_engine;
     Options m_options;
     QObject *m_share = nullptr; // Purpose's menu, made at the first Share
+    QList<QUrl> m_shareUrls;
     bool m_first = true;
     QQuickWindow *makeWindow(const QUrl &url, const QString &select, const QVariantMap &more);
     QJsonObject keptOf(QQuickWindow *window) const;

@@ -2411,10 +2411,12 @@ it is a copy.
     Purpose plugins offer for the kind (Nextcloud, a paired phone, a
     messenger that is installed); what would publish a file to everyone
     at a click (Imgur, YouTube) and what isn't sending (the clipboard,
-    Save As, a code to scan) are left out. Short of Finder's: a menu of
-    names where macOS 26 has a panel of icons and people; no AirDrop,
-    Messages or Notes; the plugin's own window (which device, which
-    account) is KDE's, in our frame and controls. Left
+    Save As, a code to scan) are left out. Since round 1873 Finder's Share menu
+    also offers native Ambrosia **Mail**, **Messages**, and **Notes** directly
+    ahead of Bluetooth/Purpose plugins. Short of Finder's: a menu of names
+    where macOS 26 has a panel of icons and people; no AirDrop; the plugin's
+    own window (which device, which account) is KDE's, in our frame and
+    controls. Left
     (`docs/finder/PLAN.md`, "Still short of Finder"): since round 1593 Quick
     Actions includes `Remove Background` (`FileOps.removeBackground`: edge-seeded
     perceptual flood-fill with soft boundary feathering writing `<name> Background Removed.png`),
