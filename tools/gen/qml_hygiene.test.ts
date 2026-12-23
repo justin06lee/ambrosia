@@ -983,4 +983,43 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every shell/*.qml access to Session/Popups/Apps/Badges/Timers.<member> resolves to a declared member", () => {
+        const singletons = ["Session", "Popups", "Apps", "Badges", "Timers"];
+        const memberMap = new Map<string, Set<string>>();
+        for (const name of singletons) {
+            const src = readFileSync(join(ROOT, `shell/${name}.qml`), "utf8");
+            const members = new Set<string>(["objectName", "parent", "children"]);
+            for (const m of src.matchAll(/^\s*(?:readonly\s+|required\s+)?property\s+(?:list<[^>]+>|\S+)\s+(\w+)\s*(?:[:=]|$)/gm))
+                members.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*function\s+(\w+)\s*\(/gm))
+                members.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*signal\s+(\w+)/gm))
+                members.add(m[1] ?? "");
+            memberMap.set(name, members);
+        }
+
+        const bad: string[] = [];
+        for (const file of collectQml(join(ROOT, "shell"))) {
+            const rel = relative(ROOT, file);
+            const lines = readFileSync(file, "utf8").split("\n");
+            lines.forEach((raw, idx) => {
+                const clean = raw
+                    .replace(/\/\/.*$/, "")
+                    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+                    .replace(/'(?:\\.|[^'\\])*'/g, "''");
+                for (const name of singletons) {
+                    if (rel === `shell/${name}.qml`) continue;
+                    const members = memberMap.get(name)!;
+                    const re = new RegExp(`(?<![.\\w])${name}\\.(\\w+)\\b`, "g");
+                    for (const m of clean.matchAll(re)) {
+                        const prop = m[1] ?? "";
+                        if (!members.has(prop) && !prop.endsWith("Changed"))
+                            bad.push(`${rel}:${idx + 1}: ${name}.${prop}`);
+                    }
+                }
+            });
+        }
+        expect(bad).toEqual([]);
+    });
 });
