@@ -20,15 +20,16 @@ export XDG_CONFIG_DIRS="/etc/xdg/ambrosia:${XDG_CONFIG_DIRS:-/etc/xdg}"
 # app's own (Notes' Table), and a Mac opens Terminal by no key.
 data_dirs=${XDG_DATA_DIRS:-/usr/local/share:/usr/share}
 names=${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/xdg
-rm -rf "$names/next"
+next="$names/next.$$"
+rm -rf -- "$next"
 # (kglobalaccel reads an app's keys from its entry among the applications
 # and from one of the same name in a folder of its own: both are copied.)
 for kind in applications kglobalaccel; do
-  mkdir -p "$names/$kind" "$names/next/$kind"
+  mkdir -p "$names/$kind" "$next/$kind"
 done
 if [ -r /usr/share/ambrosia/mac-names ]; then
   while read -r id name; do
-    case $id in '' | '#'*) continue ;; esac
+    case $id in ''|'#'*|*/*|*\\*|.|..) continue ;; esac
     for kind in applications kglobalaccel; do
       old_ifs=$IFS
       IFS=:
@@ -41,7 +42,7 @@ if [ -r /usr/share/ambrosia/mac-names ]; then
           main && /^Name\[/ { next }
           main && /^Name=/ { print "Name=" name; next }
           main && /^X-KDE-Shortcuts=/ && /Ctrl\+Alt\+/ { next }
-          { print }' "$dir/$kind/$id.desktop" > "$names/next/$kind/$id.desktop"
+          { print }' "$dir/$kind/$id.desktop" > "$next/$kind/$id.desktop"
         break
       done
       set +f
@@ -51,14 +52,14 @@ if [ -r /usr/share/ambrosia/mac-names ]; then
 fi
 for kind in applications kglobalaccel; do
   for old in "$names/$kind"/*.desktop; do
-    [ -e "$old" ] && [ ! -e "$names/next/$kind/${old##*/}" ] && rm -f "$old"
+    [ -e "$old" ] && [ ! -e "$next/$kind/${old##*/}" ] && rm -f -- "$old"
   done
-  for new in "$names/next/$kind"/*.desktop; do
+  for new in "$next/$kind"/*.desktop; do
     [ -e "$new" ] || continue
-    cmp -s "$new" "$names/$kind/${new##*/}" || mv -f "$new" "$names/$kind/${new##*/}"
+    cmp -s -- "$new" "$names/$kind/${new##*/}" || mv -f -- "$new" "$names/$kind/${new##*/}"
   done
 done
-rm -rf "$names/next"
+rm -rf -- "$next"
 export XDG_DATA_DIRS="$names:$data_dirs"
 # GSettings defaults for this session only, over the user's own: GTK apps'
 # window controls on the left (/etc/dconf/db/ambrosia.d).
@@ -80,30 +81,32 @@ keep_current() { # file group key
     kwriteconfig6 --file "$config/kdedefaults/$1" --group "$2" --key "$3" --delete
   fi
 }
-if [ -r "$lnf" ] && command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/null 2>&1; then
-  keep_current kwinrc org.kde.kdecoration2 library
-  keep_current kwinrc org.kde.kdecoration2 theme
-  keep_current kdeglobals Icons Theme
-  keep_current kdeglobals KDE widgetStyle
-  keep_current kcminputrc Mouse cursorTheme
-fi
-# Ambrosia's frame used to be an Aurorae theme the shell wrote into the user's
-# own kwinrc; that copy would outrank the plugin, so it goes. A decoration the
-# user picked stays.
-case "$(kreadconfig6 --file "$config/kwinrc" --group org.kde.kdecoration2 --key theme)" in
-__aurorae__svg__Ambrosia*)
-  for key in library theme; do
-    kwriteconfig6 --file "$config/kwinrc" --group org.kde.kdecoration2 --key "$key" --delete
-  done ;;
-esac
+if command -v kreadconfig6 >/dev/null 2>&1 && command -v kwriteconfig6 >/dev/null 2>&1; then
+  if [ -r "$lnf" ]; then
+    keep_current kwinrc org.kde.kdecoration2 library
+    keep_current kwinrc org.kde.kdecoration2 theme
+    keep_current kdeglobals Icons Theme
+    keep_current kdeglobals KDE widgetStyle
+    keep_current kcminputrc Mouse cursorTheme
+  fi
+  # Ambrosia's frame used to be an Aurorae theme the shell wrote into the user's
+  # own kwinrc; that copy would outrank the plugin, so it goes. A decoration the
+  # user picked stays.
+  case "$(kreadconfig6 --file "$config/kwinrc" --group org.kde.kdecoration2 --key theme)" in
+  __aurorae__svg__Ambrosia*)
+    for key in library theme; do
+      kwriteconfig6 --file "$config/kwinrc" --group org.kde.kdecoration2 --key "$key" --delete
+    done ;;
+  esac
 
-# Konsole remembers which of its toolbars show. As the session's Terminal it
-# has none until asked (session/konsole/konsoleui.rc): what it remembered
-# from before that is dropped, once, so the new default holds.
-konsole_state="${XDG_STATE_HOME:-$HOME/.local/state}/konsolestaterc"
-if [ -f "$konsole_state" ] && [ "$(kreadconfig6 --file "$konsole_state" --group Ambrosia --key toolbars)" != 1 ]; then
-  kwriteconfig6 --file "$konsole_state" --group MainWindow --key State --delete
-  kwriteconfig6 --file "$konsole_state" --group Ambrosia --key toolbars 1
+  # Konsole remembers which of its toolbars show. As the session's Terminal it
+  # has none until asked (session/konsole/konsoleui.rc): what it remembered
+  # from before that is dropped, once, so the new default holds.
+  konsole_state="${XDG_STATE_HOME:-$HOME/.local/state}/konsolestaterc"
+  if [ -f "$konsole_state" ] && [ "$(kreadconfig6 --file "$konsole_state" --group Ambrosia --key toolbars)" != 1 ]; then
+    kwriteconfig6 --file "$konsole_state" --group MainWindow --key State --delete
+    kwriteconfig6 --file "$konsole_state" --group Ambrosia --key toolbars 1
+  fi
 fi
 
 # Open and Save are Files' own panels in every app that asks the desktop

@@ -3416,7 +3416,7 @@ describe("QML runtime hygiene", () => {
             missing.push("textedit/src/editor.cpp missing zero-page PDF guard");
         if (!readFileSync(join(ROOT, "files/src/previews.cpp"), "utf8").includes("std::clamp(qRound(width * size.height() / size.width()), 1, 2048)"))
             missing.push("files/src/previews.cpp missing PPTX height clamp");
-        if (!readFileSync(join(ROOT, "session/sound"), "utf8").includes("case $event in ''|*/*|.|..) exit 0 ;; esac"))
+        if (!readFileSync(join(ROOT, "session/sound"), "utf8").includes("case $event in ''|*/*|*\\\\*|-*|.|..) exit 0 ;; esac"))
             missing.push("session/sound missing event path-traversal guard");
         if (!readFileSync(join(ROOT, "session/gtk-appearance"), "utf8").includes('if [ "$clock_24" = true ]; then'))
             missing.push("session/gtk-appearance missing unambiguous clock_24 if/else");
