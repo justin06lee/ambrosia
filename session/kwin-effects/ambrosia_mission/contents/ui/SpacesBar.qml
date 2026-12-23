@@ -122,6 +122,9 @@ Item {
                 width: name.implicitWidth + (bar.shotWidth - name.implicitWidth) * bar.reveal
                 height: bar.height
                 opacity: bar.dragFrom === space.index ? 0.55 : 1.0
+                Accessible.role: Accessible.PageTab
+                Accessible.name: String(space.modelData.name ?? "")
+                Accessible.selected: space.current
 
                 // Drop-target indicator when dragging another Space onto this slot.
                 Rectangle {
@@ -281,6 +284,8 @@ Item {
         anchors.rightMargin: 8
         width: 36
         height: bar.height
+        Accessible.role: Accessible.Button
+        Accessible.name: "Add Desktop"
 
         Rectangle {
             anchors.centerIn: parent

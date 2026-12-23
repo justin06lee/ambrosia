@@ -62,6 +62,8 @@ Item {
 
     implicitWidth: Math.max(1, count) * cell - gap + 2 * margin
     implicitHeight: haloSize + 2 * vPad
+    Accessible.role: Accessible.Dialog
+    Accessible.name: "Application Switcher"
 
     Glass {
         anchors.fill: parent
@@ -97,6 +99,9 @@ Item {
                 required property int index
                 required property var model
                 readonly property bool current: index === strip.currentIndex
+                Accessible.role: Accessible.ListItem
+                Accessible.name: String(strip.nameOf(app.model) ?? "")
+                Accessible.selected: current
                 onCurrentChanged: if (current) strip.currentEntry = app.model
                 Component.onCompleted: if (current) strip.currentEntry = app.model
 
