@@ -75,7 +75,7 @@ Item {
     Rectangle {
         x: 0
         y: 0
-        width: 1 / Screen.devicePixelRatio
+        width: 1 / Math.max(0.5, Screen.devicePixelRatio || 1)
         height: parent.height
         color: Finder.previewPaneBorder
     }

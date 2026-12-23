@@ -77,9 +77,10 @@ Window {
     readonly property size wanted: {
         if (picture) {
             const p = info.pictureSize;
-            const k = Math.min(1, (Screen.desktopAvailableWidth * 0.85 - 10) / p.width,
-                               (Screen.desktopAvailableHeight * 0.85 - bar - 5) / p.height);
-            return Qt.size(Math.round(p.width * k) + 10, Math.round(p.height * k) + bar + 5);
+            const pw = Math.max(1, p.width), ph = Math.max(1, p.height);
+            const k = Math.min(1, (Screen.desktopAvailableWidth * 0.85 - 10) / pw,
+                               (Screen.desktopAvailableHeight * 0.85 - bar - 5) / ph);
+            return Qt.size(Math.round(pw * k) + 10, Math.round(ph * k) + bar + 5);
         }
         if (video)
             return Qt.size(Math.min(760, Math.round(Screen.desktopAvailableWidth * 0.80)),
@@ -92,8 +93,10 @@ Window {
             return Qt.size(Math.round(flow.wide) + 10, Math.round(Math.min(flow.pageTall, Screen.desktopAvailableHeight * 0.85 - bar - 5)) + bar + 5);
         if (firstPage) {
             // The page as tall as the screen takes, to a point a pixel.
-            const tall = Math.min(sheet.implicitHeight / Screen.devicePixelRatio, Screen.desktopAvailableHeight * 0.85 - bar - 5);
-            return Qt.size(Math.round(tall * sheet.implicitWidth / sheet.implicitHeight) + 10, Math.round(tall) + bar + 5);
+            const dpr = Math.max(0.5, Screen.devicePixelRatio || 1);
+            const sh = Math.max(1, sheet.implicitHeight);
+            const tall = Math.min(sh / dpr, Screen.desktopAvailableHeight * 0.85 - bar - 5);
+            return Qt.size(Math.round(tall * Math.max(1, sheet.implicitWidth) / sh) + 10, Math.round(tall) + bar + 5);
         }
         return Qt.size(576, 328);
     }

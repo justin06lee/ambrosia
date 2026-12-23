@@ -239,7 +239,7 @@ FocusScope {
         Rectangle {
             anchors.top: parent.bottom
             width: parent.width
-            height: 1 / Screen.devicePixelRatio
+            height: 1 / Math.max(0.5, Screen.devicePixelRatio || 1)
             color: Finder.listHeaderRuleLip
         }
     }
@@ -387,7 +387,7 @@ FocusScope {
                     Rectangle {
                         anchors.bottom: parent.bottom
                         width: parent.width
-                        height: 1 / Screen.devicePixelRatio
+                        height: 1 / Math.max(0.5, Screen.devicePixelRatio || 1)
                         color: Finder.listHeaderRule
                     }
                 }

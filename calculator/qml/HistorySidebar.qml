@@ -37,7 +37,7 @@ Rectangle {
 
     Rectangle {
         anchors.right: parent.right
-        width: 1 / Screen.devicePixelRatio
+        width: 1 / Math.max(0.5, Screen.devicePixelRatio || 1)
         height: parent.height
         color: "#544d4a"
         z: 1
@@ -209,7 +209,7 @@ Rectangle {
                 y: 25.5
                 width: parent.width
                 // One of the screen's dots.
-                height: 1 / Screen.devicePixelRatio
+                height: 1 / Math.max(0.5, Screen.devicePixelRatio || 1)
                 color: "#544e4a"
             }
 
