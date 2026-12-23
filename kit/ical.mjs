@@ -106,6 +106,8 @@ export function parse(text) {
         if (read === null)
             continue;
         if (read.name === "BEGIN") {
+            if (open.length >= 64)
+                continue;
             const made = component(read.value.trim().toUpperCase());
             (open.length > 0 ? open[open.length - 1].parts : top).push(made);
             open.push(made);
@@ -238,7 +240,9 @@ export function readDate(value) {
 
 // A moment as UTC, as CREATED and COMPLETED are written.
 export function stamp(ms) {
-    const at = new Date(ms);
+    const at = new Date(Number.isFinite(Number(ms)) ? Number(ms) : 0);
+    if (!Number.isFinite(at.getTime()))
+        return "19700101T000000Z";
     return at.getUTCFullYear() + two(at.getUTCMonth() + 1) + two(at.getUTCDate()) + "T" + two(at.getUTCHours()) + two(at.getUTCMinutes()) + two(at.getUTCSeconds()) + "Z";
 }
 
