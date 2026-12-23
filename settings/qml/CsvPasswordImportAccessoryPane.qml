@@ -26,6 +26,7 @@ Rectangle {
             x: 0; y: 0; width: 14; height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.chevInk
                 ctx.lineWidth = 1.5

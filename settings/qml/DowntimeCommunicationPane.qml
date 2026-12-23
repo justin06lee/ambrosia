@@ -53,6 +53,7 @@ Item {
                 visible: root.allowContactEditing
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.ctrlGlyph
                     ctx.lineWidth = 1.6

@@ -176,7 +176,7 @@ Item {
             id: chevMethod
             x: 179; y: 4; width: 16; height: 16
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(4.5, 6.2); ctx.lineTo(8.0, 2.8); ctx.lineTo(11.5, 6.2); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(4.5, 9.8); ctx.lineTo(8.0, 13.2); ctx.lineTo(11.5, 9.8); ctx.stroke()
@@ -315,7 +315,7 @@ Item {
             id: chevPolar
             x: 85; y: 4; width: 16; height: 16
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(4.5, 6.2); ctx.lineTo(8.0, 2.8); ctx.lineTo(11.5, 6.2); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(4.5, 9.8); ctx.lineTo(8.0, 13.2); ctx.lineTo(11.5, 9.8); ctx.stroke()
@@ -353,7 +353,7 @@ Item {
             id: chevTrig
             x: 81; y: 4; width: 16; height: 16
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(4.5, 6.2); ctx.lineTo(8.0, 2.8); ctx.lineTo(11.5, 6.2); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(4.5, 9.8); ctx.lineTo(8.0, 13.2); ctx.lineTo(11.5, 9.8); ctx.stroke()

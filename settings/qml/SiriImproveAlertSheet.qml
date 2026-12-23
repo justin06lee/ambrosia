@@ -40,6 +40,7 @@ Item {
         x: 177; y: 52; width: 65; height: 65
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 32.5, cy = 32.5, r = 31.0
             ctx.save()

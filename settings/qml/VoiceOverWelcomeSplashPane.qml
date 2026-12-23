@@ -39,6 +39,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             var grad = ctx.createLinearGradient(0, 6, 0, 94)
@@ -127,6 +128,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, 16, 16, 4, 4)

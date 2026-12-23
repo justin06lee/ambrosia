@@ -54,6 +54,7 @@ Item {
                 visible: root.controlActive && root.accountEnabled
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.cbCheckColor
                     ctx.lineWidth = 1.6
@@ -101,6 +102,7 @@ Item {
         height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var colors = root.dark
                 ? ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]

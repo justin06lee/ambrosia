@@ -43,6 +43,7 @@ Item {
 
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 8, cy = 8
             ctx.lineCap = "round"

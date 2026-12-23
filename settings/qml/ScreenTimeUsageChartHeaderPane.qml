@@ -68,6 +68,7 @@ Rectangle {
             x: parent.width - 17; y: 5; width: 12; height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.controlTextColor
                 ctx.lineWidth = 1.4
@@ -92,6 +93,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.controlTextColor
                 ctx.lineWidth = 1.4
@@ -131,6 +133,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.controlTextColor
                 ctx.lineWidth = 1.4

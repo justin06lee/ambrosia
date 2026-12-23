@@ -33,6 +33,7 @@ Rectangle {
             x: 8; y: 6; width: 14; height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.glyphInk
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"
@@ -65,6 +66,7 @@ Rectangle {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.fieldFill
                     ctx.lineWidth = 1.4; ctx.lineCap = "round"

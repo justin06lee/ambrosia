@@ -38,6 +38,7 @@ Rectangle {
         x: 8; y: 3; width: 10; height: 10
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cols = root.dark
                 ? ["#605f5f", "#2b2929", "#333131", "#3a3838", "#424040", "#4a4848", "#525050", "#595757"]
@@ -95,6 +96,7 @@ Rectangle {
             x: parent.width - 18; y: 4; width: 12; height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.btnInk
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -131,7 +133,7 @@ Rectangle {
             id: shChk
             anchors.fill: parent; visible: root.shareInternetConnection
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.cbChkInk; ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(4.0, 8.2); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.0, 4.6); ctx.stroke()
             }

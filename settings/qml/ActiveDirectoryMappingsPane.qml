@@ -60,6 +60,7 @@ Rectangle {
                 visible: root.mapUid
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.8
@@ -164,6 +165,7 @@ Rectangle {
                 visible: root.mapUserGid
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.8
@@ -268,6 +270,7 @@ Rectangle {
                 visible: root.mapGroupGid
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.8

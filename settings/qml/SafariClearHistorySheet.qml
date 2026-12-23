@@ -38,6 +38,7 @@ Rectangle {
         x: 20; y: 22; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             ctx.fillStyle = "#48b6f2"
@@ -128,6 +129,7 @@ Rectangle {
             x: parent.width - 17; y: 5; width: 12; height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.controlTextColor
                 ctx.lineWidth = 1.4
@@ -161,6 +163,7 @@ Rectangle {
         visible: root.showSpinner
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 16.0
             var cy = 16.0

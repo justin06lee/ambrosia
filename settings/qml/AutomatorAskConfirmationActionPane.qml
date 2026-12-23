@@ -50,6 +50,7 @@ Item {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 // Back folder tab + body
                 var backGrad = ctx.createLinearGradient(0, 7, 0, 22)

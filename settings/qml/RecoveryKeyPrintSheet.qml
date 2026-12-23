@@ -32,6 +32,7 @@ Item {
         x: 18; y: 20; width: 24; height: 24
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.inkPrimary
             ctx.beginPath()

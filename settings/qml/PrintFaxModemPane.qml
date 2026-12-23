@@ -75,7 +75,7 @@ Rectangle {
                 visible: root.waitForDialTone
                 anchors.fill: parent
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset();
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset();
                     ctx.strokeStyle = root.onGlyph; ctx.lineWidth = 1.8;
                     ctx.lineCap = "round"; ctx.lineJoin = "round";
                     ctx.beginPath();

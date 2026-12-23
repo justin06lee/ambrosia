@@ -95,6 +95,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.stepArrow
                 ctx.lineWidth = 1.4
@@ -145,6 +146,7 @@ Item {
             onVisibleChanged: if (visible) requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.cbTickInk
                 ctx.lineWidth = 1.6

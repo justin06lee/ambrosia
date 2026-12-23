@@ -64,6 +64,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlText
                 ctx.lineWidth = 1.35
@@ -111,6 +112,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.placeholderColor
                 ctx.lineWidth = 1.3

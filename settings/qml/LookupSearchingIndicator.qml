@@ -44,6 +44,7 @@ Item {
         height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cols = root.dark ? root.darkSpokes : root.lightSpokes
             var cx = 8.0, cy = 8.0

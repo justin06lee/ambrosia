@@ -36,6 +36,7 @@ Rectangle {
         onIsOpenChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.chevronInk
             ctx.lineWidth = 1.5
@@ -118,6 +119,7 @@ Rectangle {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.translate(8, 8)
             ctx.lineWidth = 1.6
@@ -179,6 +181,7 @@ Rectangle {
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = dk ? "#888787" : "#a8a8a8"
                 ctx.lineWidth = 1.6

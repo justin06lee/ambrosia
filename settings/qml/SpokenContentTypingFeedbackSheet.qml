@@ -52,6 +52,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     if (!rowItem.checked) return
                     ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"

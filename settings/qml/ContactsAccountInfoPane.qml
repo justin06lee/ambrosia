@@ -45,6 +45,7 @@ Rectangle {
             visible: root.accountEnabled
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.65
@@ -276,6 +277,7 @@ Rectangle {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.25

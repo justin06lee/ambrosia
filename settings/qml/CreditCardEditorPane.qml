@@ -37,6 +37,7 @@ Item {
         height: 36
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var r = 3.5, w = width, h = height
             var grad = ctx.createLinearGradient(0, 0, w, h)

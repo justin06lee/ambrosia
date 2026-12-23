@@ -54,6 +54,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 // Original Ambrosia white botanical teardrop / seed emblem
                 ctx.fillStyle = "#ffffff";

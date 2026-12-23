@@ -66,6 +66,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.placeholderColor.toString()
                 ctx.lineWidth = 1.3
@@ -125,6 +126,7 @@ Item {
         visible: root.showUnsupportedNotice
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.beginPath()
             ctx.moveTo(8.0, 1.2)

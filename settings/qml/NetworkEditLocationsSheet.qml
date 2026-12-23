@@ -81,6 +81,7 @@ Rectangle {
         x: 20; y: 161; width: 250; height: 21
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var topRim = root.dark ? "#686868" : "#b4b4b4"
             var rim = root.dark ? "#5b5959" : "#b4b4b4"
@@ -151,6 +152,7 @@ Rectangle {
         visible: root.busy
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cols = root.dark
                 ? ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]

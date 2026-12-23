@@ -38,6 +38,7 @@ Rectangle {
         width: 52; height: 22
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldFill
             ctx.strokeStyle = root.fieldBorder
@@ -74,6 +75,7 @@ Rectangle {
             width: 8; height: 10
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.controlTextColor
                 ctx.lineWidth = 1.2
@@ -115,6 +117,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.controlTextColor
                 ctx.fillStyle = root.controlTextColor
@@ -273,6 +276,7 @@ Rectangle {
                     visible: bandRow.bandEnabled
                     onPaint: {
                         var ctx = getContext("2d")
+                        if (!ctx) return
                         ctx.reset()
                         ctx.strokeStyle = root.chkMark
                         ctx.lineWidth = 1.5

@@ -28,7 +28,7 @@ Item {
     Canvas {
         x: 20; y: 7.5; width: 40; height: 40
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.strokeStyle = "#000000"; ctx.fillStyle = "#000000"
             ctx.lineWidth = 1.15
             ctx.beginPath(); ctx.arc(20, 20, 19.2, 0, Math.PI * 2); ctx.stroke()

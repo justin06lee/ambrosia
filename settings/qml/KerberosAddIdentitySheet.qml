@@ -37,7 +37,7 @@ Rectangle {
         id: addKeyIcon
         x: 28; y: 24.5; width: 34; height: 50
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.strokeStyle = root.dark ? "#98989d" : "#6e6e73"
             ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
             ctx.beginPath(); ctx.arc(16.5, 13.5, 11, 0, Math.PI * 2); ctx.stroke()
@@ -78,7 +78,7 @@ Rectangle {
             anchors.fill: parent
             visible: root.rememberInKeychain
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                 ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()

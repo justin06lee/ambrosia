@@ -56,6 +56,7 @@ Item {
             x: 1; y: 2; width: 14; height: 15
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = "#007aff"
                 ctx.fillStyle = "#007aff"

@@ -28,6 +28,7 @@ Rectangle {
         x: 22; y: 28; width: 50.5; height: 45
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.warnYellow
             ctx.beginPath()

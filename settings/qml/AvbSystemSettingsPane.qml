@@ -60,6 +60,7 @@ Item {
                 visible: root.showConnectableEntities
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkColor
                     ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -97,6 +98,7 @@ Item {
                 visible: root.autoMinimizeLatency
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkColor
                     ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"

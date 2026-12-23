@@ -27,7 +27,7 @@ Item {
         x: 20; y: 20; width: 58; height: 58
         property bool isDark: root.dark; onIsDarkChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+            var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
             // Back tab
             ctx.fillStyle = "#3ba9e6"
             ctx.beginPath(); ctx.roundedRect(2, 7, 22, 11, 3.5, 3.5); ctx.fill()

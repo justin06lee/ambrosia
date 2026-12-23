@@ -100,6 +100,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.textColor.toString()
                 ctx.lineWidth = 1.3
@@ -198,6 +199,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
@@ -262,6 +264,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 if (!root.prependEnclosing) return
                 ctx.strokeStyle = "#ffffff"

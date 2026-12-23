@@ -90,6 +90,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     var w = width, h = height, r = 6
                     // Top half

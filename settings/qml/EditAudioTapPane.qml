@@ -69,6 +69,7 @@ Item {
         height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             ctx.fillStyle = root.waveColor
             ctx.strokeStyle = root.waveColor
@@ -102,6 +103,7 @@ Item {
                 visible: root.muted
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.checkColor
                     ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -171,6 +173,7 @@ Item {
             x: parent.width - 17; y: 4; width: 12; height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevEnColor
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -236,6 +239,7 @@ Item {
             x: parent.width - 17; y: 4; width: 12; height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.deviceEnabled ? root.chevEnColor : root.chevDisColor
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -269,6 +273,7 @@ Item {
             x: parent.width - 17; y: 4; width: 12; height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.deviceEnabled ? root.chevEnColor : root.chevDisColor
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"

@@ -74,7 +74,7 @@ Item {
             width: 12; height: 14
             property bool isDark: root.dark; onIsDarkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(3, 5.2); ctx.lineTo(6, 2.2); ctx.lineTo(9, 5.2)

@@ -104,6 +104,7 @@ Item {
         onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var g = ctx.createLinearGradient(0, 1, 0, height - 1)
             if (dk) {

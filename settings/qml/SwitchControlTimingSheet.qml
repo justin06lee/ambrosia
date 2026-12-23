@@ -90,6 +90,7 @@ Item {
             height: 24
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var r = 6, w = width, h = height, mid = 12
                 // Top half rounded pill

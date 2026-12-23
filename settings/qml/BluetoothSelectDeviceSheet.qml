@@ -34,7 +34,7 @@ Rectangle {
         Canvas {
             anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(18, 19); ctx.lineTo(35, 34); ctx.lineTo(26.5, 42); ctx.lineTo(26.5, 12); ctx.lineTo(35, 20); ctx.lineTo(18, 35)

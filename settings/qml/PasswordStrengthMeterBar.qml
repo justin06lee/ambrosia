@@ -30,6 +30,7 @@ Item {
 
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var bx = 1.0, by = 1.0, bw = 277.0, bh = 14.0, br = 3.5
 

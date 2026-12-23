@@ -63,7 +63,7 @@ Rectangle {
             id: appChev
             x: parent.width - 18; y: 4; width: 12; height: 16
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.btnInk; ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(3.0, 6.2); ctx.lineTo(6.0, 3.2); ctx.lineTo(9.0, 6.2)
@@ -90,7 +90,7 @@ Rectangle {
             id: actChev
             x: parent.width - 18; y: 4; width: 12; height: 16
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.btnInk; ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(3.0, 6.2); ctx.lineTo(6.0, 3.2); ctx.lineTo(9.0, 6.2)

@@ -40,6 +40,7 @@ Rectangle {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = isDark ? "#a6a5a5" : "#828282"
                 ctx.lineWidth = 1.15
@@ -104,6 +105,7 @@ Rectangle {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 var rows = isDark ? [
                     [1.0, 2.0, "#454343"], [3.0, 2.5, "#444242"], [5.5, 2.0, "#434141"],
@@ -171,6 +173,7 @@ Rectangle {
                 onIsDarkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.5

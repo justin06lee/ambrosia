@@ -199,6 +199,7 @@ Item {
             height: 24
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.dark ? "#dfdfdf" : "#232323"
                 ctx.fillRect(5.5, 11.0, 10.5, 1.5)
@@ -223,6 +224,7 @@ Item {
             height: 24
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var enabled = root.selectedIndex >= 0
                 ctx.fillStyle = enabled
@@ -277,6 +279,7 @@ Item {
                 visible: rowItem.checked
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkGlyph
                     ctx.lineWidth = 1.9

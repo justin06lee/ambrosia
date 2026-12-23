@@ -58,6 +58,7 @@ Item {
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.5
@@ -96,6 +97,7 @@ Item {
             onIsDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 // Feed direction arrow on left
                 var arrGrad = ctx.createLinearGradient(0, 7, 0, 29)
@@ -199,6 +201,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.25

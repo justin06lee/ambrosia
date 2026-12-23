@@ -51,6 +51,7 @@ Item {
         height: 64
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
 
             var backGrad = ctx.createLinearGradient(0, 8, 0, 28);
@@ -125,6 +126,7 @@ Item {
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.8;
@@ -205,6 +207,7 @@ Item {
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
 
                 // Top half (enabled)
@@ -284,6 +287,7 @@ Item {
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.8;
@@ -339,6 +343,7 @@ Item {
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.8;

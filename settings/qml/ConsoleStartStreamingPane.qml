@@ -46,6 +46,7 @@ Item {
             Connections { target: root; function onDarkChanged() { playGlyph.requestPaint() } }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.mutedInk
                 ctx.fillStyle = root.mutedInk

@@ -44,6 +44,7 @@ Item {
         x: 6; y: 3; width: 16; height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.iconColor
             ctx.lineWidth = 1.4

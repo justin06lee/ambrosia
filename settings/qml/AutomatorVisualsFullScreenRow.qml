@@ -44,6 +44,7 @@ Item {
                 visible: root.fullScreen
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65

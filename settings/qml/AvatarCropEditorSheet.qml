@@ -99,6 +99,7 @@ Item {
             x: 3.5; y: 5.5; width: 9; height: 9
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.isDark ? "#9a9a9a" : "#7b7b7b"
                 ctx.fillRect(0, 4, 9, 1)
@@ -119,6 +120,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.isDark ? "#9a9a9a" : "#7b7b7b"
                 ctx.lineWidth = 0.9
@@ -153,6 +155,7 @@ Item {
             x: 10.5; y: 6; width: 16; height: 12.5
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var fg = root.isDark ? "#e0e0e0" : "#242424"
                 var bg = root.isDark ? "#353333" : "#ebebeb"

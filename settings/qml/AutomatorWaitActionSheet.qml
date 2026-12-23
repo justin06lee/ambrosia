@@ -31,6 +31,7 @@ Rectangle {
         x: 18; y: 16; width: 48; height: 48
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             // Soft drop shadow

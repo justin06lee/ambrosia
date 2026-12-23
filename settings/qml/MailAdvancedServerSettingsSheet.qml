@@ -74,6 +74,7 @@ Item {
             height: 14
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlText
                 ctx.lineWidth = 1.35
@@ -125,6 +126,7 @@ Item {
                 visible: root.allowInsecureAuth
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.cbCheckColor
                     ctx.lineWidth = 1.7

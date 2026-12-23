@@ -140,6 +140,7 @@ Item {
         height: 21
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var d = root.dark
             // Banded vertical fill matching CoreGraphics sRGB ramp exactly

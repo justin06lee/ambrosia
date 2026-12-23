@@ -30,6 +30,7 @@ Rectangle {
         x: 1; y: 6; width: 32; height: 32
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var bowGrad = ctx.createLinearGradient(8, 3, 24, 20)
             bowGrad.addColorStop(0.0, "#ffffff")

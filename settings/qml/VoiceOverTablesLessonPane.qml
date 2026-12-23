@@ -61,6 +61,7 @@ Item {
         onCDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.dark ? "#6a6969" : "#ffffff"
             ctx.lineWidth = 2.0

@@ -50,6 +50,7 @@ Item {
             Component.onCompleted: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var cx = 10.0, cy = 10.0, r = 7.4
                 ctx.strokeStyle = ink

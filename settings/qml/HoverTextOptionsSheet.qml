@@ -69,6 +69,7 @@ Rectangle {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.controlTextColor
                 ctx.lineWidth = 1.4
@@ -102,6 +103,7 @@ Rectangle {
         height: 13
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.discColor
             ctx.lineWidth = 1.45
@@ -134,6 +136,7 @@ Rectangle {
         x: 214; y: 21; width: 99; height: 26
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Outer 1pt rounded box (px 429..624 = x 214.5..312.5, y 21..46.5)
             ctx.fillStyle = root.comboFill
@@ -231,6 +234,7 @@ Rectangle {
                 visible: root.triplePressLock
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkMark
                     ctx.lineWidth = 1.8

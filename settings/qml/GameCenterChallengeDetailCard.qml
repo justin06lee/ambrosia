@@ -33,7 +33,7 @@ Item {
         id: trophyCanvas
         x: 120; y: 20; width: 40; height: 40
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.strokeStyle = root.ringColor.toString()
             ctx.lineWidth = 2.6
             ctx.beginPath(); ctx.arc(20, 20, 16.0, 0, Math.PI * 2); ctx.stroke()

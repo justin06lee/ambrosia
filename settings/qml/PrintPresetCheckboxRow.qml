@@ -37,7 +37,7 @@ Item {
             anchors.fill: parent
             visible: root.checked
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.inkControl.toString()
                 ctx.lineWidth = 1.7; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()

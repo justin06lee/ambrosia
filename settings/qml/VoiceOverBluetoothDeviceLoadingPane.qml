@@ -29,7 +29,7 @@ Item {
         x: 217; y: 142; width: 16; height: 16
         property bool isDark: root.dark; onIsDarkChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+            var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
             ctx.lineWidth = 1.6; ctx.lineCap = "round"
             var cx = 8.0, cy = 8.0
             for (var i = 0; i < 8; i++) {

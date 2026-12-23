@@ -70,6 +70,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.popInk
                 ctx.lineWidth = 1.35
@@ -97,6 +98,7 @@ Item {
             onCDarkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.beginPath()
                 ctx.roundedRect(0.5, 0.5, width - 1.0, height - 1.0, 6.5, 6.5)

@@ -39,6 +39,7 @@ Rectangle {
             height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.isDark ? "#9e9e9e" : "#767676"
                 ctx.lineWidth = 1.25

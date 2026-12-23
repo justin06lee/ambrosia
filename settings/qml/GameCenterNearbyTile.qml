@@ -32,7 +32,7 @@ Item {
         id: radarCanvas
         x: 12; y: 18; width: 48; height: 44
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             var c = root.radarInk.toString()
             ctx.strokeStyle = c; ctx.fillStyle = c
             ctx.lineCap = "round"

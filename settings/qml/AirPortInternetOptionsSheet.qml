@@ -60,7 +60,7 @@ Item {
                 x: parent.width - 19; y: 4; width: 14; height: 16
                 property bool isDark: root.dark; onIsDarkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(4.0, 6.2); ctx.lineTo(7.0, 3.2); ctx.lineTo(10.0, 6.2)
@@ -109,7 +109,7 @@ Item {
                 anchors.fill: parent; visible: root.enableIpv6Sharing
                 property bool isDark: root.dark; onIsDarkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chkTick; ctx.lineWidth = 1.7; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.3); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke()
                 }
@@ -135,7 +135,7 @@ Item {
                 anchors.fill: parent; visible: root.useDynamicHostname
                 property bool isDark: root.dark; onIsDarkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chkTick; ctx.lineWidth = 1.7; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.3); ctx.lineTo(6.8, 11.2); ctx.lineTo(12.2, 4.8); ctx.stroke()
                 }

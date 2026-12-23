@@ -48,6 +48,7 @@ Rectangle {
             height: 12
             onPaint: {
                 var ctx = getContext("2d");
+                if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.placeholderText;
                 ctx.lineWidth = 1.25;

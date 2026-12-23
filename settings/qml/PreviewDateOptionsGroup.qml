@@ -47,6 +47,7 @@ Item {
                 visible: root.showDates
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.cbTickColor
                     ctx.lineWidth = 1.8
@@ -104,6 +105,7 @@ Item {
                 visible: root.checkSubOption
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.cbTickColor
                     ctx.lineWidth = 1.8

@@ -45,6 +45,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
@@ -78,6 +79,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.isDark ? "#e0e0e0" : "#242424"
                 var xs = [7.75, 12.5, 17.25]
@@ -114,6 +116,7 @@ Item {
             onCyChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var x = Math.round(cx * 2) / 2
                 var y = Math.round(cy * 2) / 2

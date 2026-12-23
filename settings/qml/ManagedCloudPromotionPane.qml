@@ -31,6 +31,7 @@ Item {
         x: 212; y: 15.5; width: 56; height: 40
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             ctx.strokeStyle = root.topCloudStroke;
             ctx.lineWidth = 2.6;
@@ -84,6 +85,7 @@ Item {
                 x: 20; y: 17; width: 48; height: 38
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.fillStyle = root.cardCloudFill;
                     ctx.beginPath();

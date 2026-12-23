@@ -39,6 +39,7 @@ Item {
         height: 55
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             function drawRoundedTriangle(cx, topY, botY, halfW, r) {
@@ -126,6 +127,7 @@ Item {
                 visible: root.allowThirdPartyActions
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkGlyph
                     ctx.lineWidth = 1.6

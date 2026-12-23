@@ -29,6 +29,7 @@ Rectangle {
         onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var rim = dk ? "#6a6969" : "#ffffff"
             var capFill = dk ? "#2d2b2b" : "#f5f5f5"

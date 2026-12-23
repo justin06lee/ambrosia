@@ -235,6 +235,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.dk ? "#353333" : "#ebebeb"
                 ctx.beginPath()
@@ -303,6 +304,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 // Unfilled full track
                 ctx.fillStyle = root.dk ? "#393838" : "#e6e6e6"

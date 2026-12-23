@@ -47,6 +47,7 @@ Item {
         height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var dkColors = [
                 "#605f5f", "#2b2929", "#333131", "#3b3939",

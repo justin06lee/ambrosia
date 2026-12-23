@@ -101,6 +101,7 @@ Item {
         height: 31
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = "#000000"
             ctx.beginPath()

@@ -46,6 +46,7 @@ Rectangle {
         x: 228.5; y: 92.5; width: 33; height: 32
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.accentBlue
             ctx.fillStyle = root.accentBlue
@@ -89,6 +90,7 @@ Rectangle {
         x: 397; y: 92; width: 31; height: 30.5
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.accentBlue
             ctx.fillStyle = root.accentBlue
@@ -129,6 +131,7 @@ Rectangle {
         x: 229; y: 183.5; width: 30; height: 33
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.accentBlue
             ctx.lineWidth = 1.6
@@ -166,6 +169,7 @@ Rectangle {
         x: 397.5; y: 182.5; width: 30; height: 33.5
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.accentBlue
             ctx.lineWidth = 1.6

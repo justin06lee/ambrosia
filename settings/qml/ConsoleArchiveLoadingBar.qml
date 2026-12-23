@@ -70,6 +70,7 @@ Rectangle {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
@@ -118,6 +119,7 @@ Rectangle {
         height: 16
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cols = root.dark
                 ? ["#605f5f", "#2b2929", "#333131", "#3a3838", "#424040", "#4a4848", "#525050", "#595757"]

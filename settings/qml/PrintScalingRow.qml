@@ -81,6 +81,7 @@ Item {
         height: 24
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var canUp = root.scalePercent < root.maxScale
             var canDown = root.scalePercent > root.minScale

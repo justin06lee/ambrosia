@@ -36,7 +36,7 @@ Rectangle {
                 property bool darkMode: root.dark
                 onDarkModeChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.reset()
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     ctx.strokeStyle = root.chkGlyph.toString(); ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(3.4, 7.2); ctx.lineTo(6.0, 9.8); ctx.lineTo(10.6, 4.0); ctx.stroke()
                 }

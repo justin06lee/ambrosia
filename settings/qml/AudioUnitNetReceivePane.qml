@@ -107,6 +107,7 @@ Rectangle {
         onDkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var rim = dk ? "#5b5959" : "#b4b4b4"
             var ink = dk ? "#e0e0e0" : "#272727"
@@ -136,6 +137,7 @@ Rectangle {
         onSelChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var en = sel >= 0
             var rim = en ? (dk ? "#5b5959" : "#b4b4b4") : (dk ? "#3f3e3e" : "#d9d9d9")

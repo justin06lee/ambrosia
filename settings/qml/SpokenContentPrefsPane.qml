@@ -55,6 +55,7 @@ Rectangle {
                 onStrokeColorChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = strokeColor
                     ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -103,6 +104,7 @@ Rectangle {
             onStrokeColorChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = strokeColor
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -142,6 +144,7 @@ Rectangle {
         onFillColChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = fillCol
             // Shell
@@ -197,6 +200,7 @@ Rectangle {
         onFillColChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = fillCol
             // Body
@@ -231,6 +235,7 @@ Rectangle {
         onFillColChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = fillCol
             ctx.beginPath()
@@ -279,6 +284,7 @@ Rectangle {
         onFillColChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = fillCol
             ctx.beginPath()

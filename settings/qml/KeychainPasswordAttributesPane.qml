@@ -115,6 +115,7 @@ Item {
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6
@@ -170,7 +171,7 @@ Item {
         id: pwAttrKey
         x: 453; y: 207; width: 14; height: 18
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             ctx.strokeStyle = root.dark ? "#c8c8c8" : "#555555"
             ctx.lineWidth = 1.25; ctx.lineCap = "round"; ctx.lineJoin = "round"
             ctx.beginPath(); ctx.arc(6.8, 5.2, 3.6, 0, Math.PI * 2); ctx.stroke()

@@ -33,6 +33,7 @@ Item {
         onIsDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             var cx = 16, cy = 16;
             var rIn = 7.4, rOut = 14.8;

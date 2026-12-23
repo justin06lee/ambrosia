@@ -29,6 +29,7 @@ Item {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
             ctx.lineWidth = 1.25
@@ -76,6 +77,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = "#000000"
                 ctx.fillRect(0.2, 0.5, 1.0, 10.0)

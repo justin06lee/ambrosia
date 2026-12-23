@@ -67,7 +67,7 @@ Item {
                 id: chev1
                 x: 61; y: 4; width: 16; height: 16
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.5, 6.2); ctx.lineTo(8.0, 2.8); ctx.lineTo(11.5, 6.2); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(4.5, 9.8); ctx.lineTo(8.0, 13.2); ctx.lineTo(11.5, 9.8); ctx.stroke()
@@ -184,7 +184,7 @@ Item {
                 id: chev2
                 x: 77; y: 4; width: 16; height: 16
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.5, 6.2); ctx.lineTo(8.0, 2.8); ctx.lineTo(11.5, 6.2); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(4.5, 9.8); ctx.lineTo(8.0, 13.2); ctx.lineTo(11.5, 9.8); ctx.stroke()
@@ -214,7 +214,7 @@ Item {
                 id: chev3
                 x: 77; y: 4; width: 16; height: 16
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.5, 6.2); ctx.lineTo(8.0, 2.8); ctx.lineTo(11.5, 6.2); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(4.5, 9.8); ctx.lineTo(8.0, 13.2); ctx.lineTo(11.5, 9.8); ctx.stroke()
@@ -246,7 +246,7 @@ Item {
                 Canvas {
                     id: tick1; anchors.fill: parent; visible: root.autoDisplaySyntaxError
                     onPaint: {
-                        var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                        var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                         ctx.strokeStyle = root.cbTick; ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"
                         ctx.beginPath(); ctx.moveTo(4.2, 8.3); ctx.lineTo(6.9, 11.1); ctx.lineTo(11.9, 5.0); ctx.stroke()
                     }
@@ -272,7 +272,7 @@ Item {
                 Canvas {
                     id: tick2; anchors.fill: parent; visible: root.markSelectedCurvesWithHandles
                     onPaint: {
-                        var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                        var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                         ctx.strokeStyle = root.cbTick; ctx.lineWidth = 1.75; ctx.lineCap = "round"; ctx.lineJoin = "round"
                         ctx.beginPath(); ctx.moveTo(4.2, 8.3); ctx.lineTo(6.9, 11.1); ctx.lineTo(11.9, 5.0); ctx.stroke()
                     }

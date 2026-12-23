@@ -52,7 +52,7 @@ Item {
         id: infoCanvas
         x: 292; y: 17; width: 16; height: 16
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             var c = root.iconMuted.toString()
             ctx.strokeStyle = c; ctx.fillStyle = c
             ctx.lineWidth = 1.2

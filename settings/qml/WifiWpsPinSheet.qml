@@ -34,6 +34,7 @@ Item {
         x: 24; y: 16; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var cx = 32, cy = 54
             ctx.strokeStyle = "#007aff"

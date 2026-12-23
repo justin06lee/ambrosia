@@ -36,6 +36,7 @@ Item {
         x: 12; y: 12; width: 66; height: 66
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Caution triangle with light metallic rim
             ctx.lineJoin = "round"

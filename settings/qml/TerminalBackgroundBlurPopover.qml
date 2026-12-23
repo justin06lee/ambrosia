@@ -76,7 +76,7 @@ Item {
             Canvas {
                 id: inactiveTick; anchors.fill: parent; visible: root.inactiveEnabled
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.cbTick; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(3.6, 7.2); ctx.lineTo(6.0, 9.7); ctx.lineTo(10.4, 4.4); ctx.stroke()
                 }

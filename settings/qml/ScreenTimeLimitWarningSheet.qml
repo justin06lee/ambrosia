@@ -63,7 +63,7 @@ Item {
         Canvas {
             id: downChev; x: 181; y: 6; width: 14; height: 12
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevCol; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3.5, 4.5); ctx.lineTo(7.0, 8.2); ctx.lineTo(10.5, 4.5); ctx.stroke()
             }

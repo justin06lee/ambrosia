@@ -32,6 +32,7 @@ Item {
         x: 12; y: 12; width: 64; height: 64
         onPaint: {
             var ctx = getContext("2d");
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             // Outer white rim triangle
             ctx.fillStyle = "#f2f2f2";

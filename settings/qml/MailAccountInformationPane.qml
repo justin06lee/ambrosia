@@ -62,6 +62,7 @@ Item {
             visible: root.accountEnabled
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.enableControlActive ? root.checkMarkColor : root.disabledTextColor
                 ctx.lineWidth = 1.8
@@ -196,6 +197,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.popupTextColor
                 ctx.lineWidth = 1.35
@@ -272,6 +274,7 @@ Item {
             height: 12
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.popupTextColor
                 ctx.lineWidth = 1.35
@@ -319,6 +322,7 @@ Item {
             visible: root.mailDropEnabled
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.checkMarkColor
                 ctx.lineWidth = 1.8

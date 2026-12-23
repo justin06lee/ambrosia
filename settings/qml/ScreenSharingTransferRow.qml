@@ -39,6 +39,7 @@ Item {
         x: 18; y: 11; width: 32; height: 32
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Back sheet
             ctx.fillStyle = "#e6e6e6"
@@ -86,6 +87,7 @@ Item {
         x: 250.5; y: 19.5; width: 13; height: 13
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.badgeFill
             ctx.beginPath()
@@ -108,6 +110,7 @@ Item {
         x: 269.5; y: 19.5; width: 13; height: 13
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.badgeFill
             ctx.beginPath()

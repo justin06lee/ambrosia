@@ -69,6 +69,7 @@ Item {
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.lineCap = "round"
                     ctx.beginPath(); ctx.arc(5.2, 5.2, 3.8, 0, Math.PI * 2); ctx.stroke()

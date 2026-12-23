@@ -77,6 +77,7 @@ Item {
         onIsDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Back tab
             var bg = ctx.createLinearGradient(0, 8, 0, 56)
@@ -162,6 +163,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.7

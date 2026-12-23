@@ -49,6 +49,7 @@ Item {
         height: 22
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldBg
             ctx.beginPath()
@@ -102,6 +103,7 @@ Item {
         height: 102
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.fieldBg
             ctx.beginPath()

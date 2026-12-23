@@ -67,6 +67,7 @@ Rectangle {
                 onDkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.fillStyle = dk ? "#373535" : "#bababa"
                     ctx.beginPath()
@@ -94,6 +95,7 @@ Rectangle {
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = ink
                     ctx.lineWidth = 1.45; ctx.lineCap = "round"

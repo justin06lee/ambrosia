@@ -67,6 +67,7 @@ Item {
             x: parent.width - 13; y: 3; width: 8; height: 10
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = mp.enabledControl ? (root.dark ? "#d8d8d8" : "#222222") : root.disabledTextColor
                 ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -93,6 +94,7 @@ Item {
             visible: mc.checked
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dark ? "#ffffff" : "#1d1d1d"
                 ctx.lineWidth = 1.5; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -123,6 +125,7 @@ Item {
                 anchors.fill: parent
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.dark ? "#d8d8d8" : "#222222"
                     ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -145,6 +148,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dark ? "#222222" : "#f0f0f0"
                 ctx.lineWidth = 1.1; ctx.lineCap = "round"
@@ -198,6 +202,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dark ? "#a8a8a8" : "#555555"
                 ctx.lineWidth = 1.1; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -307,6 +312,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlText; ctx.fillStyle = root.ctrlText
                 ctx.lineWidth = 1.0
@@ -324,6 +330,7 @@ Item {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlText
                 ctx.lineWidth = 1.0

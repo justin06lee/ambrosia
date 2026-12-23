@@ -60,6 +60,7 @@ Item {
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
@@ -111,6 +112,7 @@ Item {
                 onDarkModeChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.7
@@ -229,6 +231,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.dark ? "#1862b3" : "#7cabf9"
                 ctx.lineWidth = 1.4
@@ -264,6 +267,7 @@ Item {
             onDarkModeChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.dark ? "#1862b3" : "#7cabf9"
                 ctx.lineWidth = 1.4

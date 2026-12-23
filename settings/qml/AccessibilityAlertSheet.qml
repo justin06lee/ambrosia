@@ -35,7 +35,7 @@ Item {
         x: 98; y: 20; width: 64; height: 64
         property bool isDark: root.dark; onIsDarkChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+            var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
             ctx.fillStyle = "#3ba9e6"
             ctx.beginPath(); ctx.roundedRect(2, 8, 24, 12, 4, 4); ctx.fill()
             ctx.beginPath(); ctx.roundedRect(2, 12, 60, 42, 5.5, 5.5); ctx.fill()
@@ -97,7 +97,7 @@ Item {
                 anchors.fill: parent; visible: root.dontAskAgain
                 property bool isDark: root.dark; onIsDarkChanged: requestPaint()
                 onPaint: {
-                    var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                    var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                     ctx.strokeStyle = root.chkMark; ctx.lineWidth = 1.9; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath()
                     ctx.moveTo(4.0, 8.3); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.7)

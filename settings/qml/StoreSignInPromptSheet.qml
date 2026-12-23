@@ -75,6 +75,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = isDark ? "rgba(0,0,0,0.34)" : "rgba(0,0,0,0.14)"
             ctx.beginPath(); ctx.roundedRect(3, 18, 58, 39, 6, 6); ctx.fill()

@@ -54,7 +54,7 @@ Item {
             id: popupChev
             x: 36; y: 4; width: 16; height: 16
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.btnInk.toString(); ctx.lineWidth = 1.4
                 ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(5.0, 6.2); ctx.lineTo(8.0, 3.3); ctx.lineTo(11.0, 6.2); ctx.stroke()

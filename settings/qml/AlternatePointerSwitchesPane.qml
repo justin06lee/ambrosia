@@ -49,6 +49,7 @@ Rectangle {
                 visible: ac.checked
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.cbChkInk
                     ctx.lineWidth = 1.85; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -112,6 +113,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.segDiv
                 ctx.fillRect(23.0, 5, 1.0, 14)

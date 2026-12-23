@@ -29,6 +29,7 @@ Item {
         onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cx = 75.5, cy = 76.0
 

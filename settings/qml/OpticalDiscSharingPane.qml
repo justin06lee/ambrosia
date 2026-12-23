@@ -53,6 +53,7 @@ Rectangle {
                 visible: root.askBeforeAllowing
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.chkMark
                     ctx.lineWidth = 1.8

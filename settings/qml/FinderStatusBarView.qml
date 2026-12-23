@@ -39,6 +39,7 @@ Item {
         onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineCap = "round"; ctx.lineJoin = "round"
             // Pencil body
@@ -68,6 +69,7 @@ Item {
         onIsDarkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var alphas = [0.65, 0.25, 0.25, 0.25, 0.25, 0.35, 0.45, 0.55]
             var rgb = isDark ? "180,180,180" : "90,90,90"
@@ -92,6 +94,7 @@ Item {
         onCutChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = bg
             ctx.beginPath(); ctx.arc(6.5, 6.5, 5.4, 0, Math.PI * 2); ctx.fill()

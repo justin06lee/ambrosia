@@ -102,7 +102,7 @@ Item {
             width: 10; height: 10
             property bool isDark: root.dark; onIsDarkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath()
                 ctx.moveTo(2.2, 3.6); ctx.lineTo(5.0, 6.6); ctx.lineTo(7.8, 3.6)
@@ -130,7 +130,7 @@ Item {
             property bool isDark: root.dark; onIsDarkChanged: requestPaint()
             property int activeTab: root.activeBottomTab; onActiveTabChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 var ink = root.ctrlInk
                 // Segment 0: info circle (center 12.5, 12)
                 ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.3; ctx.lineCap = "round"

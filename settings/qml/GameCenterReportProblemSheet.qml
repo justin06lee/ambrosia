@@ -45,7 +45,7 @@ Item {
         id: orbCanvas
         x: 131.5; y: 6; width: 24; height: 24
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             var g1 = ctx.createRadialGradient(8, 8, 1, 9.5, 11, 8.5)
             g1.addColorStop(0, "#4ce8ff"); g1.addColorStop(1, "#0b7dff")
             ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(9.5, 11, 8.0, 0, Math.PI * 2); ctx.fill()
@@ -94,7 +94,7 @@ Item {
             id: popChev
             x: 362; y: 4; width: 16; height: 16
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = (root.reasonEnabled ? root.btnInk : root.disInk).toString()
                 ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(5.0, 6.2); ctx.lineTo(8.0, 3.3); ctx.lineTo(11.0, 6.2); ctx.stroke()

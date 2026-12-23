@@ -31,7 +31,7 @@ Rectangle {
         x: 0; y: 150; width: 16; height: 16
         Connections { target: root; function onDarkChanged() { fusSpinner.requestPaint() } }
         onPaint: {
-            var ctx = getContext("2d"); ctx.reset()
+            var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
             var darkPalette = ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
             var lightPalette = ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
             var pal = root.dark ? darkPalette : lightPalette

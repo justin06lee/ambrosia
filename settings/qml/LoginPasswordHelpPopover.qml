@@ -48,6 +48,7 @@ Item {
             x: 1; y: 2; width: 13; height: 13
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.fillStyle = root.badgeFill.toString()
                 ctx.beginPath()

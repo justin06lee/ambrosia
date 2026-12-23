@@ -126,6 +126,7 @@ Rectangle {
             x: parent.width - 18; y: 4; width: 12; height: 16
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.btnInk
                 ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round"

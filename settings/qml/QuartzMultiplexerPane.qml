@@ -69,6 +69,7 @@ Item {
             }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 const w = width, h = height, r = 5
                 ctx.clearRect(0, 0, w, h)
                 ctx.save()
@@ -140,6 +141,7 @@ Item {
             }
             onPaint: {
                 const ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.chevronInk
                 ctx.lineWidth = 1.2

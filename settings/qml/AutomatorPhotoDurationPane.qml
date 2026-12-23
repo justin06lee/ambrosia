@@ -63,7 +63,7 @@ Item {
         Canvas {
             id: stepC; anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 var r = 5, w = width, h = height
                 // Top half
                 ctx.save()

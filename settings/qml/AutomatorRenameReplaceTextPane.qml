@@ -107,6 +107,7 @@ Item {
             height: 11
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.35
@@ -143,6 +144,7 @@ Item {
                 visible: root.ignoreCase
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round"

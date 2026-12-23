@@ -56,6 +56,7 @@ Item {
             x: 8; y: 6.5; width: 13; height: 13
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.dark ? "#a6a5a5" : "#828282"
                 ctx.lineWidth = 1.3
@@ -107,6 +108,7 @@ Item {
                 visible: root.showParents
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
@@ -142,6 +144,7 @@ Item {
                 visible: root.showCells
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
                     ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"

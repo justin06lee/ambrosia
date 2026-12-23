@@ -60,6 +60,7 @@ Item {
             rotation: root.landscape ? -90 : 0
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = "#000000"
                 ctx.fillStyle = "#000000"

@@ -120,6 +120,7 @@ Item {
                 onActChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = act
                         ? (dk ? "#e3e2e2" : "#212121")

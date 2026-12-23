@@ -119,6 +119,7 @@ Item {
             onValChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 var w = width, h = height, r = h / 2
 
@@ -234,6 +235,7 @@ Item {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var col = root.isDark ? "#8e8e8e" : "#6e6e6e"
             ctx.strokeStyle = col

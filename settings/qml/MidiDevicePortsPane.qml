@@ -209,6 +209,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 var dk = root.dark
                 ctx.fillStyle = dk ? "#353333" : "#ebebeb"
@@ -322,6 +323,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 var dk = root.dark
                 ctx.fillStyle = dk ? "#353333" : "#ebebeb"
@@ -385,6 +387,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dk ? "#9d9d9d" : "#878787"
                 ctx.lineWidth = 1.25
@@ -414,6 +417,7 @@ Rectangle {
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = root.dk ? "#9d9d9d" : "#878787"
                 ctx.lineWidth = 1.25

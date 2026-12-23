@@ -28,6 +28,7 @@ Rectangle {
         x: 9; y: 9; width: 15; height: 15
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             ctx.fillStyle = root.closeCircleColor
             ctx.beginPath()

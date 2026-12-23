@@ -39,6 +39,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
 
             function drawFolder(ox, oy, scale) {

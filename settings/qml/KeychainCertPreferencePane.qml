@@ -149,6 +149,7 @@ Item {
             onDkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
+                if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = dk ? "#e6e6e6" : "#1f1f1f"
                 ctx.lineWidth = 1.25

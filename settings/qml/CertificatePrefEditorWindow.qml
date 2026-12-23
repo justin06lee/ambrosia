@@ -51,7 +51,7 @@ Rectangle {
             property bool dk: root.dark
             onDkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d"); ctx.reset()
+                var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                 ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(2.8, 4.2); ctx.lineTo(5.5, 1.5); ctx.lineTo(8.2, 4.2); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(2.8, 6.8); ctx.lineTo(5.5, 9.5); ctx.lineTo(8.2, 6.8); ctx.stroke()

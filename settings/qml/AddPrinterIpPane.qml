@@ -127,6 +127,7 @@ Rectangle {
                 height: 14
                 onPaint: {
                     var ctx = getContext("2d");
+                    if (!ctx) return;
                     ctx.reset();
                     ctx.strokeStyle = root.popupText;
                     ctx.lineWidth = 1.4;
@@ -266,6 +267,7 @@ Rectangle {
                 x: 319; y: 5; width: 14; height: 14
                 onPaint: {
                     var ctx = getContext("2d")
+                    if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = root.inspectorEnabled ? root.popupText : root.disPopupText
                     ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"

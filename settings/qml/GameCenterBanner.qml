@@ -30,6 +30,7 @@ Item {
         x: 30; y: 12; width: 42; height: 42
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Large cyan-blue sphere (top-left)
             var g1 = ctx.createRadialGradient(14, 14, 2, 17, 19, 15)

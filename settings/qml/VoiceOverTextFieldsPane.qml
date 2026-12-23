@@ -43,6 +43,7 @@ Item {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var w = width, h = height, r = 5.0
             var grad = ctx.createLinearGradient(0, 2.5, 0, h)
@@ -163,6 +164,7 @@ Item {
         onDarkModeChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             var w = width, h = height, r = 5.0
             var grad = ctx.createLinearGradient(0, 0, 0, h - 2.5)

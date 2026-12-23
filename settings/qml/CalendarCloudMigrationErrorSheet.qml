@@ -44,6 +44,7 @@ Item {
         Component.onCompleted: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
+            if (!ctx) return
             ctx.reset()
             // Soft folder drop shadow
             ctx.fillStyle = isDark ? "rgba(0,0,0,0.34)" : "rgba(0,0,0,0.14)"

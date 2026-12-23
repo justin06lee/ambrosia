@@ -109,7 +109,7 @@ Item {
         Canvas {
             id: pmC; anchors.fill: parent
             onPaint: {
-                var ctx = getContext("2d"); ctx.clearRect(0, 0, width, height)
+                var ctx = getContext("2d"); if (!ctx) return; ctx.clearRect(0, 0, width, height)
                 ctx.fillStyle = root.segDiv
                 ctx.fillRect(32.0, 5, 1, 14)
                 ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.3; ctx.lineCap = "round"
