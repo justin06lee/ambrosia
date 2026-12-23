@@ -69,13 +69,15 @@ int main(int argc, char *argv[])
     const QCommandLineOption grab(QStringLiteral("grab"), QStringLiteral("Save the window to a PNG once it has drawn, then quit."), QStringLiteral("file"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw windows as the active one (for grabs)."));
     const QCommandLineOption store(QStringLiteral("store"), QStringLiteral("Keep the lists in this directory, not the usual one."), QStringLiteral("directory"));
-    parser.addOptions({appearance, grab, active, store});
+    const QCommandLineOption newRem(QStringList{QStringLiteral("n"), QStringLiteral("new")}, QStringLiteral("Create a new reminder immediately."));
+    parser.addOptions({appearance, grab, active, store, newRem});
     parser.process(app);
 
     App::Options options;
     options.appearance = parser.value(appearance);
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
+    options.newReminder = parser.isSet(newRem);
     for (const QString &f : parser.positionalArguments())
         options.files.append(QFileInfo(f).absoluteFilePath());
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
@@ -86,7 +88,12 @@ int main(int argc, char *argv[])
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty() && root.isEmpty();
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.reminders"))) {
-        if (!options.files.isEmpty()) {
+        if (options.newReminder) {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.reminders"), QStringLiteral("/org/ambrosia/reminders"),
+                                                               QStringLiteral("org.ambrosia.Reminders"), QStringLiteral("OpenNew"));
+            call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        } else if (!options.files.isEmpty()) {
             QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.reminders"), QStringLiteral("/org/ambrosia/reminders"),
                                                                QStringLiteral("org.ambrosia.Reminders"), QStringLiteral("OpenFiles"));
             call << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");

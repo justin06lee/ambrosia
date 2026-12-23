@@ -796,6 +796,21 @@ void App::Show(const QStringList &files, const QString &token)
         Q_EMIT filesGiven(given);
 }
 
+void App::OpenNew(const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT showRequested();
+    Q_EMIT newEventRequested();
+}
+
+bool App::takeNewEvent()
+{
+    const bool v = m_options.newEvent;
+    m_options.newEvent = false;
+    return v;
+}
+
 void App::Go(const QString &day)
 {
     Q_EMIT dayAsked(day);

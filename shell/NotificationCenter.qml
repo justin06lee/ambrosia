@@ -130,11 +130,13 @@ Item {
         const meta = widgetCatalog.find(w => w.id === widgetId);
         const name = meta ? meta.name : "Widget";
         const items = [];
-        if (widgetId === "calendar")
+        if (widgetId === "calendar") {
+            items.push({ text: "New Event", action: () => { Popups.close(); Session.run(["ambrosia-calendar", "--new"]); } });
             items.push({ text: "Open Calendar", action: () => { Popups.close(); Session.run(["ambrosia-calendar"]); } });
-        else if (widgetId === "reminders")
+        } else if (widgetId === "reminders") {
+            items.push({ text: "New Reminder", action: () => { Popups.close(); Session.run(["ambrosia-reminders", "--new"]); } });
             items.push({ text: "Open Reminders", action: () => { Popups.close(); Session.run(["ambrosia-reminders"]); } });
-        else if (widgetId === "batteries")
+        } else if (widgetId === "batteries")
             items.push({ text: "Battery Settings…", action: () => { Popups.close(); Session.settings("battery"); } });
         else if (widgetId === "worldclock") {
             const cur = NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])).map(c => c.label);

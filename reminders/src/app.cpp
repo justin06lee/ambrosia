@@ -387,6 +387,21 @@ QList<QUrl> App::takeFiles()
     return urls;
 }
 
+void App::OpenNew(const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT showRequested();
+    Q_EMIT newReminderRequested();
+}
+
+bool App::takeNewReminder()
+{
+    const bool v = m_options.newReminder;
+    m_options.newReminder = false;
+    return v;
+}
+
 QVariantMap App::readIcsFile(const QUrl &url) const
 {
     const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();

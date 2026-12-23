@@ -31,10 +31,15 @@ QtObject {
         function onFilesGiven(urls) {
             main.openFiles(urls);
         }
+        function onNewReminderRequested() {
+            main.window.newReminder();
+        }
     }
 
     Component.onCompleted: {
         main.window.visible = true;
         main.openFiles(App.takeFiles());
+        if (App.takeNewReminder())
+            Qt.callLater(() => main.window.newReminder());
     }
 }
