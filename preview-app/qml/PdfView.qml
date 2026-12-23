@@ -68,6 +68,43 @@ Item {
         goToPage(page);
     }
 
+    // Persistent per-PDF text highlights (Tools ▸ Highlight Text & context menu).
+    readonly property var docHighlights: (Prefs.highlights, Prefs.highlightsFor(file))
+    property string contextHighlightId: ""
+    function highlightColor(style) {
+        if (style === "green") return Qt.rgba(0.30, 0.85, 0.39, 0.34);
+        if (style === "blue") return Qt.rgba(0.20, 0.67, 1.00, 0.32);
+        if (style === "pink") return Qt.rgba(1.00, 0.35, 0.65, 0.32);
+        if (style === "purple") return Qt.rgba(0.75, 0.45, 0.98, 0.32);
+        return Qt.rgba(1.00, 0.86, 0.12, 0.40);
+    }
+    function highlightRectsOn(pageIdx) {
+        const out = [];
+        for (const h of docHighlights) {
+            if (h.page !== pageIdx) continue;
+            for (const r of (h.rects ?? []))
+                out.push({ id: h.id, style: h.style || "yellow", x: r.x, y: r.y, width: r.width, height: r.height });
+        }
+        return out;
+    }
+    function highlightAt(pageIdx, px, py) {
+        for (let i = docHighlights.length - 1; i >= 0; --i) {
+            const h = docHighlights[i];
+            if (h.page !== pageIdx) continue;
+            for (const r of (h.rects ?? [])) {
+                if (px >= r.x && py >= r.y && px <= r.x + r.width && py <= r.y + r.height)
+                    return h.id;
+            }
+        }
+        return "";
+    }
+    function highlightSelection(style) {
+        if (selectedPage < 0 || selectedRects.length === 0 || selectedText.trim() === "")
+            return;
+        Prefs.addHighlight(file, selectedPage, selectedRects, style || "yellow", selectedText);
+        clearSelection();
+    }
+
     // The text selected: on one page, or all of every page.
     property int selectedPage: -1
     property var selectedRects: []
@@ -522,6 +559,36 @@ Item {
                                 color: current ? Look.foundCurrent : Look.found
                             }
                         }
+                        // Persistent PDF text highlights, underlines & strikethroughs.
+                        Repeater {
+                            model: slot.near ? view.highlightRectsOn(slot.index) : []
+                            Item {
+                                required property var modelData
+                                readonly property string st: modelData.style || "yellow"
+                                x: modelData.x * view.zoom
+                                y: modelData.y * view.zoom
+                                width: modelData.width * view.zoom
+                                height: modelData.height * view.zoom
+                                Rectangle {
+                                    visible: parent.st !== "underline" && parent.st !== "strike"
+                                    anchors.fill: parent
+                                    radius: 2
+                                    color: view.highlightColor(parent.st)
+                                }
+                                Rectangle {
+                                    visible: parent.st === "underline"
+                                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                                    height: Math.max(1.5, view.zoom * 1.4)
+                                    color: "#ff3b30"
+                                }
+                                Rectangle {
+                                    visible: parent.st === "strike"
+                                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                                    height: Math.max(1.5, view.zoom * 1.4)
+                                    color: "#ff3b30"
+                                }
+                            }
+                        }
                         // The text selected here.
                         Repeater {
                             model: view.selectedPage === slot.index ? view.selectedRects
@@ -561,6 +628,7 @@ Item {
                                 view.window.takeKeys();
                                 if (mouse.button === Qt.RightButton) {
                                     const pt = pageMouse.mapToItem(view, mouse.x, mouse.y);
+                                    view.contextHighlightId = view.highlightAt(slot.index, mouse.x / view.zoom, mouse.y / view.zoom);
                                     view.openPdfContextMenu(pt.x, pt.y);
                                     return;
                                 }
@@ -606,7 +674,20 @@ Item {
                 items.push({ text: "Look Up “" + shortTxt + "”", value: "lookup" });
                 items.push({ text: "Search with DuckDuckGo", value: "searchWeb" });
                 items.push({ text: "Start Speaking", value: "speak" });
+                if (view.selectedPage >= 0 && view.selectedRects.length > 0) {
+                    items.push({});
+                    items.push({ text: "Highlight (Yellow)", value: "hl:yellow" });
+                    items.push({ text: "Highlight (Green)", value: "hl:green" });
+                    items.push({ text: "Highlight (Blue)", value: "hl:blue" });
+                    items.push({ text: "Highlight (Pink)", value: "hl:pink" });
+                    items.push({ text: "Underline", value: "hl:underline" });
+                    items.push({ text: "Strikethrough", value: "hl:strike" });
+                }
             }
+            items.push({});
+        }
+        if (view.contextHighlightId !== "") {
+            items.push({ text: "Remove Highlight", value: "hl:remove" });
             items.push({});
         }
         items.push({ text: view.window.currentPageBookmarked ? "Remove Bookmark" : "Add Bookmark", value: "bookmark" });
@@ -638,6 +719,8 @@ Item {
         onChosen: (value) => {
             const sel = (view.selectedText || "").trim();
             if (value === "copy") view.copy();
+            else if (value === "hl:remove" && view.contextHighlightId !== "") { Prefs.removeHighlight(view.file, view.contextHighlightId); view.contextHighlightId = ""; }
+            else if (value.startsWith("hl:")) view.highlightSelection(value.slice(3));
             else if (value === "lookup" && sel !== "") Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]));
             else if (value === "searchWeb" && sel !== "") Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel));
             else if (value === "speak" && sel !== "") App.speak(sel);
