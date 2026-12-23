@@ -137,6 +137,8 @@ Rectangle {
             renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: field.hint
             Keys.onEscapePressed: bar.done()
             Keys.onPressed: (event) => {
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
@@ -189,6 +191,8 @@ Rectangle {
             height: 11
             radius: 5.5
             color: bar.dark ? "#8d8d8d" : "#7f7f7f"
+            Accessible.role: Accessible.Button
+            Accessible.name: "Clear " + field.hint
             Item {
                 anchors.centerIn: parent
                 width: 6
@@ -245,11 +249,26 @@ Rectangle {
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: bar.dark ? "#9a9a9a" : "#444444"
         Rectangle {
+            id: backBtn
             anchors.left: parent.left
             width: parent.width / 2
             height: parent.height
             topLeftRadius: 5; bottomLeftRadius: 5
             color: backArea.pressed ? bar.btnPress : "transparent"
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Previous match"
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    bar.next(-1);
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: backBtn.activeFocus && backBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Glyph {
                 anchors.centerIn: parent
                 name: "chevronLeft"
@@ -270,11 +289,26 @@ Rectangle {
             color: bar.btnRule
         }
         Rectangle {
+            id: fwdBtn
             anchors.right: parent.right
             width: parent.width / 2
             height: parent.height
             topRightRadius: 5; bottomRightRadius: 5
             color: fwdArea.pressed ? bar.btnPress : "transparent"
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Next match"
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    bar.next(1);
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: fwdBtn.activeFocus && fwdBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Glyph {
                 anchors.centerIn: parent
                 name: "chevronRight"
@@ -298,6 +332,20 @@ Rectangle {
         color: doneArea.pressed ? bar.btnPress : bar.btnFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: bar.dark ? "#9a9a9a" : "#444444"
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Done"
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                bar.done();
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: doneButton.activeFocus && doneButton.focusReason === Qt.TabFocusReason
+            anchors.fill: parent; anchors.margins: -2
+            radius: 7; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+        }
         Label {
             anchors.centerIn: parent
             text: "Done"
@@ -317,6 +365,21 @@ Rectangle {
         y: 6
         width: box.width + 5 + replaceLabel.implicitWidth
         height: 20
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: "Replace"
+        Accessible.checked: bar.replacing
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                bar.replacing = !bar.replacing;
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: replaceCheck.activeFocus && replaceCheck.focusReason === Qt.TabFocusReason
+            anchors.fill: parent; anchors.margins: -2
+            radius: 5; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+        }
         Rectangle {
             id: box
             anchors.verticalCenter: parent.verticalCenter
@@ -370,11 +433,26 @@ Rectangle {
         border.color: bar.dark ? "#9a9a9a" : "#444444"
         readonly property bool canReplace: bar.matchNib || bar.matches > 0
         Rectangle {
+            id: repOneBtn
             anchors.left: parent.left
             width: 62
             height: parent.height
             topLeftRadius: 5; bottomLeftRadius: 5
             color: repOneArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
+            activeFocusOnTab: replaceGroup.canReplace
+            Accessible.role: Accessible.Button
+            Accessible.name: "Replace"
+            Keys.onPressed: (event) => {
+                if (replaceGroup.canReplace && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    bar.replaceOne();
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: repOneBtn.activeFocus && repOneBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Label {
                 anchors.centerIn: parent
                 text: "Replace"
@@ -397,11 +475,26 @@ Rectangle {
             color: bar.btnRule
         }
         Rectangle {
+            id: repAllBtn
             anchors.right: parent.right
             width: 33.5
             height: parent.height
             topRightRadius: 5; bottomRightRadius: 5
             color: repAllArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
+            activeFocusOnTab: replaceGroup.canReplace
+            Accessible.role: Accessible.Button
+            Accessible.name: "Replace All"
+            Keys.onPressed: (event) => {
+                if (replaceGroup.canReplace && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    bar.replaceEvery();
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: repAllBtn.activeFocus && repAllBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Label {
                 anchors.centerIn: parent
                 text: "All"

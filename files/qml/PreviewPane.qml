@@ -11,6 +11,8 @@ Item {
     id: preview
 
     required property var finder
+    Accessible.role: Accessible.Pane
+    Accessible.name: "Preview pane"
     readonly property var info: finder.shownInfo
     readonly property bool one: finder.selectedCount === 1
     // Read again whenever the selection is set again, as after a rename.
@@ -166,6 +168,8 @@ Item {
                     color: Qt.rgba(0, 0, 0, 0.58)
                     border.width: 1
                     border.color: Qt.rgba(1, 1, 1, 0.28)
+                    Accessible.role: Accessible.Button
+                    Accessible.name: preview.mediaPlaying ? "Pause preview" : "Play preview"
                     Label {
                         anchors.centerIn: parent
                         anchors.horizontalCenterOffset: preview.mediaPlaying ? 0 : 1

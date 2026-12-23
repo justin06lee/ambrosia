@@ -56,6 +56,8 @@ Item {
         model: sheet.visible ? sheet.count : 0
         currentIndex: sheet.currentIndex
         boundsBehavior: Flickable.StopAtBounds
+        Accessible.role: Accessible.List
+        Accessible.name: "Contact sheet"
         Controls.ScrollBar.vertical: ScrollThumb {}
 
         delegate: Item {
@@ -73,6 +75,8 @@ Item {
 
             width: grid.cellWidth
             height: grid.cellHeight
+            Accessible.role: Accessible.ListItem
+            Accessible.name: sheet.pdf ? ("Page " + (index + 1)) : (sheet.window.files[index] ? String(sheet.window.files[index]).split("/").pop() : ("Item " + (index + 1)))
 
             // Selection highlight plate
             Rectangle {

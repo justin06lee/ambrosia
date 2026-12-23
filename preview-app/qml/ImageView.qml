@@ -23,6 +23,8 @@ Item {
     id: view
 
     required property Window window
+    Accessible.role: Accessible.Graphic
+    Accessible.name: window.title || "Image"
 
     readonly property var files: window.files
     readonly property int index: window.index

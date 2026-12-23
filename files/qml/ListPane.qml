@@ -147,6 +147,27 @@ FocusScope {
                 x: modelData.left
                 width: end - x
                 height: header.height
+                activeFocusOnTab: true
+                Accessible.role: Accessible.ColumnHeader
+                Accessible.name: modelData.title + (sorted ? (pane.model.ascending ? ", sorted ascending" : ", sorted descending") : "")
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (column.sorted)
+                            pane.model.ascending = !pane.model.ascending;
+                        else
+                            pane.model.sortColumn = column.modelData.column;
+                        event.accepted = true;
+                    }
+                }
+                Rectangle {
+                    visible: column.activeFocus && column.focusReason === Qt.TabFocusReason
+                    anchors.fill: parent
+                    anchors.margins: 2
+                    radius: 4
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                }
 
                 Label {
                     x: column.textX - column.x
@@ -338,6 +359,8 @@ FocusScope {
             model: pane.model
             reuseItems: true
             boundsBehavior: Flickable.StopAtBounds
+            Accessible.role: Accessible.Table
+            Accessible.name: (pane.finder.title || "Files") + " list"
             acceptedButtons: Qt.NoButton // the mouse drags items, not the list
             currentIndex: pane.finder.current
             highlightFollowsCurrentItem: false
