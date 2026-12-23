@@ -4,7 +4,11 @@ import { fontconfig } from "./targets/fontconfig";
 describe("fontconfig local SF Pro preference", () => {
   test("prefers locally installed SF Pro ahead of Inter Variable without bundling Apple fonts", () => {
     const xml = fontconfig();
-    for (const alias of ["Ambrosia UI", "sans-serif", "system-ui"]) {
+    for (const alias of [
+      "Ambrosia UI", "sans-serif", "system-ui", "ui-sans-serif",
+      "-apple-system", "BlinkMacSystemFont",
+      "monospace", "ui-monospace", "SFMono-Regular", "Menlo",
+    ]) {
       expect(xml).toContain(`<family>${alias}</family>`);
     }
     const sfIdx = xml.indexOf("<family>SF Pro Text</family>");

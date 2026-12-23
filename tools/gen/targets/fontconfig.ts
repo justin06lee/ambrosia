@@ -34,7 +34,13 @@ ${assign("embeddedbitmap", "<bool>false</bool>")}
 ${prefer(t.font.uiAlias, uiStack)}
 ${prefer("sans-serif", uiStack)}
 ${prefer("system-ui", uiStack)}
+${prefer("ui-sans-serif", uiStack)}
+${prefer("-apple-system", uiStack)}
+${prefer("BlinkMacSystemFont", uiStack)}
 ${prefer("monospace", monoStack)}
+${prefer("ui-monospace", monoStack)}
+${prefer("SFMono-Regular", monoStack)}
+${prefer("Menlo", monoStack)}
 </fontconfig>
 `;
 
