@@ -43,8 +43,15 @@ Item {
             y: Look.controlY
             width: Look.control
             Item {
+                id: toolBtn
                 width: Look.control
                 height: Look.control
+                activeFocusOnTab: tool.usable
+                Accessible.role: Accessible.Button
+                Accessible.name: tool.name
+                Keys.onSpacePressed: (event) => { if (tool.usable) { tool.clicked(); event.accepted = true; } }
+                Keys.onReturnPressed: (event) => { if (tool.usable) { tool.clicked(); event.accepted = true; } }
+                Keys.onEnterPressed: (event) => { if (tool.usable) { tool.clicked(); event.accepted = true; } }
                 Rectangle {
                     anchors.centerIn: parent
                     width: 30
@@ -52,6 +59,16 @@ Item {
                     radius: 15
                     color: Look.pressed
                     visible: area.pressed && tool.usable
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 30
+                    height: 30
+                    radius: 15
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                    visible: toolBtn.activeFocus && tool.usable
                 }
                 Glyph {
                     anchors.centerIn: parent
@@ -87,8 +104,16 @@ Item {
             y: Look.controlY
             width: Look.viewWidth
             Item {
+                id: viewBtn
                 width: Look.viewWidth
                 height: Look.control
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "View"
+                Keys.onSpacePressed: (event) => { viewMenu.open(underView); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { viewMenu.open(underView); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { viewMenu.open(underView); event.accepted = true; }
+                Keys.onDownPressed: (event) => { viewMenu.open(underView); event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
                     width: parent.width - 6
@@ -96,6 +121,16 @@ Item {
                     radius: 15
                     color: Look.pressed
                     visible: viewArea.pressed
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: parent.width - 6
+                    height: 30
+                    radius: 15
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                    visible: viewBtn.activeFocus
                 }
                 Glyph {
                     x: 8.5
@@ -161,8 +196,15 @@ Item {
                 y: Look.controlY
                 width: Look.volumeWidth
                 Item {
+                    id: addVolBtn
                     width: (Look.volumeWidth - 1) / 2
                     height: Look.control
+                    activeFocusOnTab: volumeTool.canAdd
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Add Volume"
+                    Keys.onSpacePressed: (event) => { if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
                     Rectangle {
                         anchors.centerIn: parent
                         width: parent.width - 4
@@ -170,6 +212,16 @@ Item {
                         radius: 15
                         color: Look.pressed
                         visible: addArea.pressed && volumeTool.canAdd
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width - 4
+                        height: 30
+                        radius: 15
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Theme.accent.bg
+                        visible: addVolBtn.activeFocus && volumeTool.canAdd
                     }
                     Glyph {
                         anchors.centerIn: parent
@@ -197,8 +249,15 @@ Item {
                     }
                 }
                 Item {
+                    id: remVolBtn
                     width: (Look.volumeWidth - 1) / 2
                     height: Look.control
+                    activeFocusOnTab: volumeTool.canRemove
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Delete Volume"
+                    Keys.onSpacePressed: (event) => { if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
+                    Keys.onReturnPressed: (event) => { if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
+                    Keys.onEnterPressed: (event) => { if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
                     Rectangle {
                         anchors.centerIn: parent
                         width: parent.width - 4
@@ -206,6 +265,16 @@ Item {
                         radius: 15
                         color: Look.pressed
                         visible: removeArea.pressed && volumeTool.canRemove
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: parent.width - 4
+                        height: 30
+                        radius: 15
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Theme.accent.bg
+                        visible: remVolBtn.activeFocus && volumeTool.canRemove
                     }
                     Glyph {
                         anchors.centerIn: parent

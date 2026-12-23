@@ -20,9 +20,20 @@ Item {
 
     width: 117
     height: Look.control
+    activeFocusOnTab: true
+    Accessible.role: Accessible.Slider
+    Accessible.name: "Font Size"
 
     function set(to) {
         slider.moved(Math.max(0, Math.min(1, to)));
+    }
+    Keys.onLeftPressed: (event) => { set(value - 0.1); event.accepted = true; }
+    Keys.onRightPressed: (event) => { set(value + 0.1); event.accepted = true; }
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Minus) { set(value - 0.1); event.accepted = true; }
+        else if (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal) { set(value + 0.1); event.accepted = true; }
+        else if (event.key === Qt.Key_Home) { set(0); event.accepted = true; }
+        else if (event.key === Qt.Key_End) { set(1); event.accepted = true; }
     }
 
     Label {
@@ -41,6 +52,8 @@ Item {
         height: 4
         radius: 2
         color: Look.track
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
         Rectangle {
             width: knob.x - slider.trackX + slider.knobWidth / 2
             height: parent.height
@@ -56,8 +69,30 @@ Item {
         height: 13
         radius: 6.5
         color: Look.knob
-        border.width: Look.dark ? 0 : 0.5
-        border.color: "#22000000"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : (Look.dark ? 0 : 0.5)
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Look.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
+            : "#22000000"
+    }
+    Rectangle {
+        visible: slider.activeFocus
+        x: knob.x - 2
+        y: knob.y - 2
+        width: knob.width + 4
+        height: knob.height + 4
+        radius: height / 2
+        color: "transparent"
+        border.width: 2
+        border.color: Theme.accent.bg
+    }
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: (wheel) => {
+            if (wheel.angleDelta.y !== 0) {
+                slider.set(slider.value + (wheel.angleDelta.y > 0 ? 0.08 : -0.08));
+                wheel.accepted = true;
+            }
+        }
     }
     MouseArea {
         x: slider.trackX - 4

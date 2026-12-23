@@ -12,6 +12,8 @@ Capsule {
 
     width: Monitor.tabs.length * Look.tabWidth
     height: Look.control
+    Accessible.role: Accessible.PageTabList
+    Accessible.name: "Activity Monitor Tabs"
 
     Item {
         width: tabs.width
@@ -38,6 +40,31 @@ Capsule {
                 x: index * Look.tabWidth
                 width: Look.tabWidth
                 height: tabs.height
+                activeFocusOnTab: true
+                Accessible.role: Accessible.PageTab
+                Accessible.name: modelData.title
+                Accessible.selected: chosen
+                Keys.onSpacePressed: (event) => { tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { tabs.window.tabKey = tab.modelData.key; event.accepted = true; }
+                Keys.onLeftPressed: (event) => {
+                    const prev = (tab.index - 1 + Monitor.tabs.length) % Monitor.tabs.length;
+                    tabs.window.tabKey = Monitor.tabs[prev].key;
+                    event.accepted = true;
+                }
+                Keys.onRightPressed: (event) => {
+                    const next = (tab.index + 1) % Monitor.tabs.length;
+                    tabs.window.tabKey = Monitor.tabs[next].key;
+                    event.accepted = true;
+                }
+                Rectangle {
+                    visible: tab.activeFocus
+                    x: 2; y: 2; width: tab.width - 4; height: tab.height - 4
+                    radius: height / 2
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                }
 
                 Label {
                     anchors.centerIn: parent
