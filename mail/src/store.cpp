@@ -549,18 +549,22 @@ void MailStore::emptyTrash()
     }
 }
 
-QString MailStore::saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body)
+QString MailStore::saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc)
 {
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     const QString id = draftId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : draftId;
+    const QString displayRecipient = !to.trimmed().isEmpty() ? to
+        : (!cc.trimmed().isEmpty() ? cc
+            : (!bcc.trimmed().isEmpty() ? bcc : QStringLiteral("(No Recipient)")));
     QVariantMap m;
     m[QStringLiteral("id")] = id;
     m[QStringLiteral("mailbox")] = QStringLiteral("drafts");
     m[QStringLiteral("category")] = QStringLiteral("primary");
-    m[QStringLiteral("sender")] = to.isEmpty() ? QStringLiteral("(No Recipient)") : to;
+    m[QStringLiteral("sender")] = displayRecipient;
     m[QStringLiteral("from")] = m_accounts.isEmpty() ? QStringLiteral("me@ambrosia.local") : m_accounts.first().toMap().value(QStringLiteral("email")).toString();
     m[QStringLiteral("to")] = to;
     m[QStringLiteral("cc")] = cc;
+    m[QStringLiteral("bcc")] = bcc;
     m[QStringLiteral("subject")] = subject.isEmpty() ? QStringLiteral("(No Subject)") : subject;
     m[QStringLiteral("body")] = body;
     m[QStringLiteral("preview")] = body.simplified().left(140);
@@ -584,11 +588,11 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     return id;
 }
 
-QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body)
+QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc)
 {
-    if (to.trimmed().isEmpty())
+    if (to.trimmed().isEmpty() && cc.trimmed().isEmpty() && bcc.trimmed().isEmpty())
         return QStringLiteral("Please enter a recipient address.");
-    const QString id = saveDraft(draftId, to, cc, subject, body);
+    const QString id = saveDraft(draftId, to, cc, subject, body, bcc);
 
     // If an SMTP account is configured, send via curl smtps:// / STARTTLS!
     if (!m_accounts.isEmpty()) {
@@ -621,9 +625,12 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             const QString cleanEmail = stripCrlf(email.trimmed());
             const QString cleanTo = stripCrlf(to.trimmed());
             const QString cleanCc = stripCrlf(cc.trimmed());
+            const QString cleanBcc = stripCrlf(bcc.trimmed());
             const QString cleanSubj = stripCrlf(subject);
+            const QString headerTo = cleanTo.isEmpty() ? QStringLiteral("undisclosed-recipients:;") : cleanTo;
+            // RFC 5322: Bcc recipients go into SMTP RCPT TO only, never in the transmitted headers.
             const QString raw = QStringLiteral("From: %1\r\nTo: %2\r\n%3Subject: %4\r\nDate: %5\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%6\r\n")
-                                    .arg(cleanEmail, cleanTo,
+                                    .arg(cleanEmail, headerTo,
                                          cleanCc.isEmpty() ? QString() : QStringLiteral("Cc: %1\r\n").arg(cleanCc),
                                          cleanSubj, QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date), body);
             QTemporaryFile authCfg;
@@ -642,7 +649,8 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                                 QStringLiteral("--url"), smtpUrl,
                                 QStringLiteral("--mail-from"), cleanEmail};
             int rcptCount = 0;
-            for (const QString &rcpt : (cleanTo + QLatin1Char(',') + cleanCc).split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
+            const QString allRcpts = cleanTo + QLatin1Char(',') + cleanCc + QLatin1Char(',') + cleanBcc;
+            for (const QString &rcpt : allRcpts.split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
                 const QString clean = normalizeVipKey(rcpt);
                 if (!clean.isEmpty() && !clean.startsWith(QLatin1Char('-'))) {
                     args << QStringLiteral("--mail-rcpt") << clean;

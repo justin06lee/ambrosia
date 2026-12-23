@@ -7,4 +7,5 @@ Exec=ambrosia-mail %U
 Categories=Network;Email;
 MimeType=x-scheme-handler/mailto;message/rfc822;application/mbox;
 StartupNotify=true
+StartupWMClass=org.ambrosia.mail
 SingleMainWindow=true

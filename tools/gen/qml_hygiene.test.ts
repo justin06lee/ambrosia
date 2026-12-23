@@ -354,10 +354,10 @@ describe("QML runtime hygiene", () => {
 
     test("native app desktop entries declare complete MIME types and file-arg Exec lines", () => {
         const checks: [string, string[]][] = [
-            ["mail/org.ambrosia.mail.desktop", ["Exec=ambrosia-mail %U", "message/rfc822;", "application/mbox;"]],
-            ["music/org.ambrosia.music.desktop", ["Exec=ambrosia-music %U", "audio/x-mpegurl;", "application/vnd.apple.mpegurl;"]],
+            ["mail/org.ambrosia.mail.desktop", ["Exec=ambrosia-mail %U", "StartupWMClass=org.ambrosia.mail", "message/rfc822;", "application/mbox;"]],
+            ["music/org.ambrosia.music.desktop", ["Exec=ambrosia-music %U", "StartupWMClass=org.ambrosia.music", "audio/x-mpegurl;", "application/vnd.apple.mpegurl;"]],
             ["reminders/org.ambrosia.reminders.desktop", ["Exec=ambrosia-reminders %F", "text/calendar;", "application/ics;"]],
-            ["calendar/org.ambrosia.calendar.desktop", ["Exec=ambrosia-calendar %F", "text/calendar;", "application/ics;"]],
+            ["calendar/org.ambrosia.calendar.desktop", ["Exec=ambrosia-calendar %U", "text/calendar;", "application/ics;", "x-scheme-handler/webcal;", "x-scheme-handler/webcals;"]],
             ["fontbook/org.ambrosia.fontbook.desktop", ["Exec=ambrosia-fontbook %F", "font/woff;", "font/woff2;"]],
             ["disk-utility/org.ambrosia.diskutility.desktop", ["Exec=ambrosia-disk-utility %F", "application/x-apple-diskimage;"]],
         ];

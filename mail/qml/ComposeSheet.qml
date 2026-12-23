@@ -13,13 +13,13 @@ Rectangle {
     property string initialBody: ""
     property string errorText: ""
     property bool sendLaterMenuOpen: false
-    signal sendRequested(string draftId, string to, string cc, string subject, string body)
-    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs)
+    signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc)
+    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc)
     signal closed()
 
     function triggerSchedule(preset) {
         sendLaterMenuOpen = false;
-        if (toField.text.trim() === "") {
+        if (toField.text.trim() === "" && ccField.text.trim() === "" && bccField.text.trim() === "") {
             sheet.errorText = "Enter at least one recipient.";
             return;
         }
@@ -35,7 +35,7 @@ Rectangle {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8, 0, 0, 0);
             targetMs = d.getTime();
         }
-        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs);
+        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text);
         sheet.visible = false;
         sheet.closed();
     }
@@ -103,25 +103,25 @@ Rectangle {
     }
 
     function saveDraftAndClose() {
-        MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
+        MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text);
         sheet.visible = false;
         sheet.closed();
     }
 
     function sendNow() {
         sheet.sendLaterMenuOpen = false;
-        if (toField.text.trim() === "") {
+        if (toField.text.trim() === "" && ccField.text.trim() === "" && bccField.text.trim() === "") {
             sheet.errorText = "Enter at least one recipient.";
             toField.forceActiveFocus();
             return;
         }
         if (Prefs.undoSendDelay > 0) {
-            sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
+            sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text);
             sheet.visible = false;
             sheet.closed();
             return;
         }
-        const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text);
+        const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text);
         if (err !== "") { sheet.errorText = err; return; }
         sheet.visible = false;
         sheet.closed();
