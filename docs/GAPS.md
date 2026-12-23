@@ -476,11 +476,13 @@ it is a copy.
     Menu Items heading, each with the menu it is in beside it, and Return
     or a click chooses the row itself; an app's own Help rows are under
     the field until something is typed. Every Edit menu ends with Emoji &
-    Symbols (⌃⌘Space, the picker). Short of a Mac's: a Mac opens the menu
-    a found row is in and points at it, ours names the menu beside it; no
-    Help Topics (our apps have no help book, so their Help menu is the
-    field alone); a menu an app fills only as it opens isn't searched; no
-    AutoFill or Start Dictation in Edit. (Help search capsule measured and
+    Symbols (⌃⌘Space, the picker). Since round 1876 Help also offers built-in
+    `<App> Help` guides and searchable **Help Topics** alongside **Menu Items**
+    (covering window tiling, Split View, Screenshots, Spotlight Quick Keys,
+    Dock Stacks, Liquid Glass, Control Center, Force Quit, Emoji/Globe, and
+    Accessibility). Short of a Mac's: a Mac opens the menu a found row is in
+    and points at it, ours names the menu beside it; a menu an app fills only
+    as it opens isn't searched; no AutoFill or Start Dictation in Edit. (Help search capsule measured and
     `pixeq`-matched to live macOS 27.3 Golden Gate in round 769.)
 11. **The Dock's right side: Downloads opens as a stack, seen on KWin.**
     Since round 7 clicking Downloads opens its newest things as a grid on

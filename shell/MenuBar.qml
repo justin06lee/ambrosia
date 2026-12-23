@@ -351,16 +351,118 @@ PanelWindow {
         ]);
     }
 
+    // Built-in Ambrosia Help Topics: searchable from every app's Help menu
+    // alongside Menu Items, matching macOS's Help Topics section.
+    readonly property var helpTopics: [
+        { title: "Tile Windows Side-by-Side", keywords: ["tile", "split", "window", "resize", "arrange", "half", "quarter", "green"],
+          body: "Hover the green window button to open Move & Resize, drag a window to a screen edge, or press ⌃⌥←/→/↑/↓ (halves), ⌃⌥↩ (Fill), ⌃⌥C (Center), and ⌃⌥⌫ (Previous Size)." },
+        { title: "Use Split View in Mission Control", keywords: ["split view", "mission control", "spaces", "desktop", "drag"],
+          body: "Open Mission Control (⌃↑ or 3-finger swipe up), then drag any window directly onto another window until the Split View badge appears to tile both side-by-side on a new Space." },
+        { title: "Take a Screenshot or Screen Recording", keywords: ["screenshot", "capture", "record", "video", "screen", "markup"],
+          body: "Press ⇧⌘3 for the full screen, ⇧⌘4 for a selection, or ⇧⌘5 for the Screenshot & Recording toolbar. Click the floating thumbnail to open Markup in Preview." },
+        { title: "Spotlight Search & Quick Keys", keywords: ["spotlight", "search", "convert", "math", "currency", "weather", "timezone", "quick key"],
+          body: "Press ⌘Space to open Spotlight. Type math, currency or unit conversions, weather, timezone conversions (e.g. 3pm pst in kst), or Quick Keys like dm (Dark Mode), lk (Lock), sc (Screenshot), and fq (Force Quit)." },
+        { title: "Pin Folders & Stacks to the Dock", keywords: ["dock", "stack", "folder", "downloads", "pin", "fan", "grid"],
+          body: "Right-click any Desktop folder and choose Add to Dock, or right-click the Dock divider ▸ Pinned Folders. Right-click any stack to switch between Fan, Grid, and Automatic views." },
+        { title: "Customize Appearance, Accent & Liquid Glass", keywords: ["dark", "light", "appearance", "accent", "glass", "tinted", "clear", "wallpaper"],
+          body: "Open System Settings ▸ Appearance to choose Light, Dark, or Auto, Accent Color, and Clear or Tinted Liquid Glass. Right-click any image on the Desktop, Dock Stack, or Files to Set Desktop Picture.",
+          settingsPane: "appearance" },
+        { title: "Manage Control Center & Menu Bar Icons", keywords: ["control center", "menu bar", "wifi", "bluetooth", "sound", "battery", "clock", "status"],
+          body: "Hold ⌘ and drag status icons to reorder the Menu Bar (or drag off to hide). Hold ⌥ while clicking Wi‑Fi, Battery, or Bluetooth for live diagnostics, or right-click any Control Center module to pin it.",
+          settingsPane: "menubar" },
+        { title: "Force Quit an Unresponsive App", keywords: ["force quit", "kill", "frozen", "hang", "relaunch", "escape"],
+          body: "Press ⌥⌘Esc or choose Ambrosia ▸ Force Quit… to inspect running apps, Relaunch Files, or force quit an unresponsive app." },
+        { title: "Emoji, Symbols & Globe Key", keywords: ["emoji", "symbols", "unicode", "character", "globe", "input", "keyboard"],
+          body: "Press ⌃⌘Space to open Emoji & Symbols (long-press or right-click for skin tones; click › for Unicode Symbols). Configure the Globe key in System Settings ▸ Keyboard.",
+          settingsPane: "keyboard" },
+        { title: "Accessibility, Zoom & Reduce Motion", keywords: ["accessibility", "zoom", "invert", "contrast", "motion", "transparency", "mono", "audio"],
+          body: "Open System Settings ▸ Accessibility to enable Reduce Transparency, Increase Contrast, Reduce Motion, Invert Colors, Color Filters, Mono Audio, or Differentiate Without Color.",
+          settingsPane: "accessibility" },
+    ]
+
+    function showHelpTopic(topic) {
+        if (!topic) return;
+        const opts = {
+            glyph: "bowl",
+            title: topic.title,
+            text: topic.body,
+            accept: topic.settingsPane ? "Open Settings…" : "Done",
+            alone: !topic.settingsPane,
+            action: () => { if (topic.settingsPane) Session.settings(topic.settingsPane); },
+        };
+        Popups.confirm(bar.screen, opts);
+    }
+
+    function showAppHelp(appName) {
+        const who = appName || "Ambrosia";
+        const tips = {
+            "Files": "⌘N New Window · ⌘T New Tab · ⇧⌘\\ Show All Tabs · Space Quick Look · ⌘I Get Info · ⇧⌘G Go to Folder · ⌘⌫ Move to Trash · ⌥⌘C Copy as Pathname.",
+            "System Settings": "⌘F Search Settings · ⌘[ / ⌘] Back & Forward · ⌘? Contextual Help for the current pane.",
+            "Notes": "⌘N New Note · ⌘F Find · ⇧⌘L Checklist · ⌘K Add Link · ⌘P Print · ⇧⌘E Export PDF.",
+            "TextEdit": "⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘P Print · Edit ▸ Speech to read aloud.",
+            "Preview": "⇧⌘A Markup Toolbar · ⌘L/⌘R Rotate · ⌘0 Actual Size · ⌘9 Zoom to Fit · File ▸ Set Desktop Picture.",
+            "Photos": "Space Open Viewer · ⌘E Auto Enhance · ⌘R Rotate Left · ⌘I Info · File ▸ Set Desktop Picture.",
+            "Calendar": "⌘N New Event · ⌘T Today · ⌘1/2/3/4 Day/Week/Month/Year · ⌘P Print.",
+            "Reminders": "⌘N New Reminder · ⇧⌘I Show Info · ⌘F Search · ⌘P Print.",
+            "Mail": "⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⌘P Print.",
+            "Messages": "⌘N New Message · ⌘F Search Conversations · ⌘P Print · Edit ▸ Speech to read aloud.",
+            "Music": "Space Play/Pause · ⌘←/→ Previous/Next · ⌘↑/↓ Volume · ⌘I Get Info.",
+            "Calculator": "⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌥⌘C Convert · ⌃⌘S Show History.",
+        };
+        Popups.confirm(bar.screen, {
+            glyph: "bowl",
+            title: who + " Help",
+            text: tips[who] || "Type in the Help search field to find any menu command or Ambrosia Help Topic. Press ⌘Space for Spotlight or ⌃↑ for Mission Control.",
+            accept: "Done",
+            alone: true,
+            action: () => {},
+        });
+    }
+
+    function findHelpTopics(words) {
+        const hits = [];
+        for (const t of bar.helpTopics) {
+            const hay = (t.title + " " + (t.keywords || []).join(" ") + " " + t.body).toLowerCase();
+            if (words.every(w => hay.includes(w)))
+                hits.push(t);
+        }
+        return hits.slice(0, 6).map(topic => ({
+            text: topic.title,
+            icon: "help",
+            action: () => bar.showHelpTopic(topic),
+        }));
+    }
+
     // Help: a field that finds the rows of the menus, as a Mac's does, over
-    // the app's own Help rows. With something typed the rows are what it
-    // finds, each with the menu it is in beside it; choosing one chooses
-    // the row itself. (A Mac opens that menu and points at the row.)
+    // the app's own Help rows and built-in Ambrosia Help Topics.
     function helpMenu(own) {
         const words = Popups.query.trim().toLowerCase().split(/\s+/).filter(word => word !== "");
-        if (words.length === 0) return Array.from(own ?? []).filter(item => item);
-        const found = bar.findRows(words);
-        if (found.length === 0) return [{ text: "No Results", enabled: false }];
-        return found;
+        if (words.length === 0) {
+            const base = Array.from(own ?? []).filter(item => item);
+            const hasOwnHelp = base.some(item => !item.isSeparator && !item.separator && /help$/i.test(String(item.text ?? "").trim()));
+            if (hasOwnHelp) return base;
+            const appName = Apps.activeName || "Files";
+            const extra = [
+                { text: appName + " Help", action: () => bar.showAppHelp(appName) },
+                { text: "Ambrosia Keyboard Shortcuts", action: () => bar.showHelpTopic(bar.helpTopics[0]) },
+            ];
+            return base.length > 0 ? base.concat([{ separator: true }], extra) : extra;
+        }
+        const menuHits = bar.findRows(words);
+        const topicHits = bar.findHelpTopics(words);
+        if (menuHits.length === 0 && topicHits.length === 0)
+            return [{ text: "No Results", enabled: false }];
+        const out = [];
+        if (menuHits.length > 0) {
+            out.push({ text: "Menu Items", heading: true, enabled: false });
+            for (const h of menuHits) out.push(h);
+        }
+        if (topicHits.length > 0) {
+            if (out.length > 0) out.push({ separator: true });
+            out.push({ text: "Help Topics", heading: true, enabled: false });
+            for (const h of topicHits) out.push(h);
+        }
+        return out;
     }
     // Every row of every menu of the bar that does something, ours and the
     // app's, as { text, path, item }. An app's are read from what it has
