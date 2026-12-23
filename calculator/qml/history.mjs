@@ -73,7 +73,7 @@ function midnight(at) {
 // The heading a time stands under, seen from now.
 export function heading(at, now) {
     const days = Math.round((midnight(now) - midnight(at)) / day);
-    if (days <= 0)
+    if (!Number.isFinite(days) || days <= 0)
         return "Today";
     if (days === 1)
         return "Yesterday";

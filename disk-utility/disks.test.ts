@@ -348,6 +348,8 @@ describe("image from folder, resize, and convert helpers", () => {
         expect(Disks.resizeBytes(10, "MB")).toBe(10000384);
         expect(Disks.resizeBytes(-1, "GB")).toBe(0);
         expect(Disks.backingPathOf(all, Disks.find(all, B + "loop0#whole"))).toBe("/home/mina/Downloads/arch.iso");
+        expect(Disks.bytesText(NaN)).toBe("0");
+        expect(Disks.deviceImagePath("/home/u", "..")).toBe("/home/u/Disk.img");
         expect(Disks.backingPathOf(all, Disks.find(all, B + "sdb1"))).toBe("");
     });
     test("computes encrypted erase formats, 1 MiB-aligned partition specs, and device image paths", () => {

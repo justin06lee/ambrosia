@@ -52,4 +52,14 @@ describe("Calculator Math Notes", () => {
         expect(evaluateExpr("rad(180)")).toBeCloseTo(Math.PI, 8);
         expect(evaluateExpr("cosh(0)")).toBe(1);
     });
+
+    test("blocks prototype property invocation and deep nesting stack overflow", () => {
+        expect(Number.isNaN(evaluateExpr("constructor(1)"))).toBe(true);
+        expect(Number.isNaN(evaluateExpr("toString(1)"))).toBe(true);
+        const deep = "(".repeat(200) + "1" + ")".repeat(200);
+        expect(Number.isNaN(evaluateExpr(deep))).toBe(true);
+        const solved = evaluateMathNotes("__proto__ = 7\n__proto__ + 3 =");
+        expect(({} as any).polluted).toBeUndefined();
+        expect(solved.lines[1].formatted).toBe("10");
+    });
 });
