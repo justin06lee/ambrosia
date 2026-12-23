@@ -162,4 +162,25 @@ describe("Desktop Stacks & Mounted External Drives", () => {
         });
         expect(Stacks.parseExternalDrives(mpArr).map((d: any) => d.name)).toEqual(["Thumb"]);
     });
+
+    test("handles prototype-key tags safely and caps deep lsblk nesting", () => {
+        expect(Stacks.tagColor("toString")).toBe("#8e8e93");
+        expect(Stacks.tagColor("constructor")).toBe("#8e8e93");
+        expect(Stacks.tagColor("__proto__")).toBe("#8e8e93");
+
+        const protoFiles = [
+            { name: "a.txt", path: "/d/a.txt", kind: "text/plain", tags: ["toString"] },
+            { name: "b.txt", path: "/d/b.txt", kind: "text/plain", tags: ["toString"] },
+        ];
+        // Passing plain {} as openStacks must not treat inherited Object.prototype.toString as expanded
+        const collapsed = Stacks.buildDesktopItems([], protoFiles, true, {}, "tags");
+        expect(collapsed.map((x: any) => x.name)).toEqual(["toString"]);
+        expect(collapsed[0].isStack).toBe(true);
+        expect(collapsed[0].stackOpen).toBe(false);
+
+        // Deeply nested lsblk children (depth > 32) terminate cleanly without stack overflow
+        let leaf: any = { name: "sdz1", mountpoint: "/run/media/u/Deep", label: "Deep" };
+        for (let i = 0; i < 40; i++) leaf = { name: `d${i}`, rm: true, tran: "usb", children: [leaf] };
+        expect(Stacks.parseExternalDrives(JSON.stringify({ blockdevices: [leaf] }))).toEqual([]);
+    });
 });

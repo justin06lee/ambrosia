@@ -92,3 +92,30 @@ test("KWin's SVGs carry their shadow as a picture and name every frame", () => {
     }
   }
 });
+
+test("readXcursor rejects truncated or malformed cursor buffers", () => {
+  expect(() => readXcursor(new Uint8Array(8))).toThrow("truncated Xcursor header");
+  expect(() => readXcursor(new Uint8Array(16))).toThrow("not an Xcursor file");
+
+  const valid = xcursor([{
+    size: 2, width: 2, height: 2, xhot: 0, yhot: 0, delay: 0,
+    pixels: new Uint8Array(16),
+  }]);
+  // Truncated TOC (claim ntoc = 500)
+  const badToc = new Uint8Array(valid);
+  new DataView(badToc.buffer).setUint32(12, 500, true);
+  expect(() => readXcursor(badToc)).toThrow("truncated Xcursor TOC");
+
+  // Out-of-bounds image header offset
+  const badOff = new Uint8Array(valid);
+  new DataView(badOff.buffer).setUint32(24, 999999, true);
+  expect(() => readXcursor(badOff)).toThrow("truncated Xcursor image header");
+
+  // Oversized image dimensions (> 4096)
+  const badDim = new Uint8Array(valid);
+  new DataView(badDim.buffer).setUint32(28 + 16, 8192, true);
+  expect(() => readXcursor(badDim)).toThrow("invalid Xcursor image dimensions");
+
+  // Truncated pixel payload
+  expect(() => readXcursor(valid.subarray(0, valid.byteLength - 4))).toThrow("truncated Xcursor image pixels");
+});
