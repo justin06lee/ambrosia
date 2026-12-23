@@ -89,6 +89,8 @@ Item {
     width: 4 * unit + 3 * gap + 2 * pad
     height: privacyOffset + rowCount * unit + (rowCount - 1) * gap + 2 * pad
     visible: shown
+    Accessible.role: Accessible.Dialog
+    Accessible.name: "Control Center"
 
     function cell(column, row) {
         return Qt.point(pad + column * (unit + gap), privacyOffset + pad + row * (unit + gap));
@@ -905,6 +907,9 @@ Item {
         y: position.y
         width: cc.unit
         height: cc.unit
+        Accessible.role: Accessible.Button
+        Accessible.name: circ.icon
+        Accessible.checked: circ.on
         scale: (!Settings.reduceMotion && circArea.pressed) ? 0.92 : 1
         Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
 
@@ -985,6 +990,8 @@ Item {
         signal clicked
         width: size
         height: size
+        Accessible.role: Accessible.Button
+        Accessible.name: transportButton.icon
         opacity: enabled ? 1 : 0.45
         scale: (!Settings.reduceMotion && transportArea.pressed) ? 0.9 : 1
         Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
@@ -1028,6 +1035,8 @@ Item {
         width: cc.span(4)
         height: cc.unit
         radius: 24
+        Accessible.role: Accessible.Slider
+        Accessible.name: barModule.title
 
         MouseArea {
             anchors.fill: parent

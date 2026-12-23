@@ -387,6 +387,8 @@ Item {
     // Exact measured macOS 27.3 Golden Gate Emoji & Symbols compact popover: 320 × 444 pt.
     width: 320
     height: 444
+    Accessible.role: Accessible.Dialog
+    Accessible.name: "Emoji & Symbols"
 
     Glass {
         anchors.fill: parent
@@ -461,6 +463,8 @@ Item {
                 clip: true
                 focus: panel.visible
                 readOnly: true
+                Accessible.role: Accessible.EditableText
+                Accessible.name: panel.symbolsMode ? "Search Symbols" : "Search Emoji"
 
                 Keys.onPressed: event => {
                     const command = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
@@ -640,6 +644,8 @@ Item {
                         readonly property bool hasTones: !modelData.isSymbol && panel.supportsTone(modelData.base)
                         width: 48
                         height: 44
+                        Accessible.role: Accessible.Button
+                        Accessible.name: cell.modelData.name
 
                         Rectangle {
                             anchors.centerIn: parent
