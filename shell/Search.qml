@@ -1202,12 +1202,15 @@ PanelWindow {
                             field.text = (search.results[search.current] ?? search.results[0]).name;
                             field.cursorPosition = field.text.length;
                         } else if (search.results.length > 0) {
-                            search.current = (search.current + 1) % search.results.length;
+                            const base = search.current < 0 ? -1 : search.current;
+                            search.current = (base + 1) % search.results.length;
                         }
                         break;
                     case Qt.Key_Backtab:
-                        if (search.results.length > 0)
-                            search.current = (search.current - 1 + search.results.length) % search.results.length;
+                        if (search.results.length > 0) {
+                            const base = search.current < 0 ? 0 : search.current;
+                            search.current = (base - 1 + search.results.length) % search.results.length;
+                        }
                         break;
                     case Qt.Key_Down:
                         if (cmd && search.results.length > 0) {
