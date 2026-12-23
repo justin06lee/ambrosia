@@ -22,6 +22,7 @@ Singleton {
     property alias glassTint: adapter.glassTint
     property alias highlightColor: adapter.highlightColor
     property alias iconStyle: adapter.iconStyle
+    property alias scrollBarVisibility: adapter.scrollBarVisibility
     property alias doNotDisturb: adapter.doNotDisturb
     property alias dndUntil: adapter.dndUntil
     property alias airdrop: adapter.airdrop
@@ -129,7 +130,7 @@ Singleton {
     property string lastWritten: ""
     readonly property var managedKeys: [
         "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
-        "highlightColor", "iconStyle", "doNotDisturb", "dndUntil", "airdrop",
+        "highlightColor", "iconStyle", "scrollBarVisibility", "doNotDisturb", "dndUntil", "airdrop",
         "stageManager", "wallpaper", "wallpaperFit", "wallpaperRecent",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
@@ -230,6 +231,7 @@ Singleton {
             property real glassTint: 0.5
             property string highlightColor: "auto"
             property string iconStyle: "default"
+            property string scrollBarVisibility: "auto"
             property bool doNotDisturb: false
             property double dndUntil: 0
             property string airdrop: "contacts"

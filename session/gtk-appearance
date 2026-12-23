@@ -40,6 +40,9 @@ blink=$(read_kde CursorBlinkRate)
 by_page=$(read_kde ScrollbarLeftClickNavigatesByPage)
 [ "$by_page" = "false" ] && gtk_warp=true || gtk_warp=false
 
+transient=$(read_kde ScrollBarTransient)
+[ "$transient" = "false" ] && gtk_overlay=false || gtk_overlay=true
+
 dbl=$(read_kde DoubleClickInterval)
 case $dbl in
   ''|*[!0-9]*) gtk_dbl=400 ;;
@@ -72,6 +75,7 @@ for dir in "$gtk3" "$gtk4"; do
   set_ini "$ini" gtk-enable-animations "$gtk_anim"
   set_ini "$ini" gtk-cursor-blink "$gtk_blink"
   set_ini "$ini" gtk-primary-button-warps-slider "$gtk_warp"
+  set_ini "$ini" gtk-overlay-scrolling "$gtk_overlay"
   set_ini "$ini" gtk-double-click-time "$gtk_dbl"
   set_ini "$ini" gtk-enable-event-sounds "$gtk_sounds"
   set_ini "$ini" gtk-enable-input-feedback-sounds "$gtk_sounds"

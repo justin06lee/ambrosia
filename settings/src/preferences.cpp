@@ -21,6 +21,21 @@ KConfigGroup desktop()
     return KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("KDE"));
 }
 
+bool hasTouchpad()
+{
+    const QDir inputDir(QStringLiteral("/sys/class/input"));
+    const QStringList events = inputDir.entryList({QStringLiteral("event*")}, QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &ev : events) {
+        QFile f(inputDir.filePath(ev + QStringLiteral("/device/name")));
+        if (!f.open(QIODevice::ReadOnly))
+            continue;
+        const QString name = QString::fromUtf8(f.readAll()).trimmed().toLower();
+        if (name.contains(QLatin1String("touchpad")) || name.contains(QLatin1String("trackpad")))
+            return true;
+    }
+    return false;
+}
+
 // How many added pictures are offered again.
 constexpr int recentPictures = 11;
 
@@ -109,6 +124,28 @@ void Preferences::setJumpToClick(bool on)
     group.sync();
     QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/gtk-appearance"), {QStringLiteral("sync")});
     Q_EMIT changed();
+}
+
+QString Preferences::scrollBarVisibility() const
+{
+    const QString v = m_settings.value(QStringLiteral("scrollBarVisibility")).toString(QStringLiteral("auto"));
+    return (v == QLatin1String("whenScrolling") || v == QLatin1String("always")) ? v : QStringLiteral("auto");
+}
+
+void Preferences::setScrollBarVisibility(const QString &mode)
+{
+    const QString clean = (mode == QLatin1String("whenScrolling") || mode == QLatin1String("always"))
+        ? mode
+        : QStringLiteral("auto");
+    read();
+    m_settings.insert(QStringLiteral("scrollBarVisibility"), clean);
+    write();
+    const bool transient = clean == QLatin1String("whenScrolling")
+        || (clean == QLatin1String("auto") && hasTouchpad());
+    KConfigGroup group = desktop();
+    group.writeEntry("ScrollBarTransient", transient, KConfig::Notify);
+    group.sync();
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/gtk-appearance"), {QStringLiteral("sync")});
 }
 
 QString Preferences::wallpaper() const

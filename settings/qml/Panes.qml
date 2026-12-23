@@ -31,7 +31,7 @@ QtObject {
             { id: "accessibility", name: "Accessibility", glyph: "accessibility", tint: "blue", page: "accessibility",
               keywords: ["zoom", "color filters", "pointer size", "reduce motion", "sticky keys", "slow keys", "mouse keys", "flash"] },
             { id: "appearance", name: "Appearance", glyph: "appearance", tint: "black", page: "appearance",
-              keywords: ["dark", "light", "accent", "theme", "color"] },
+              keywords: ["dark", "light", "accent", "theme", "color", "scroll bars", "liquid glass"] },
             { id: "dock", name: "Desktop & Dock", glyph: "dock", tint: "black", page: "dock",
               keywords: ["dock", "hot corners", "windows", "minimize", "magnification", "browser", "tile"] },
             { id: "displays", name: "Displays", glyph: "displays", tint: "blue", page: "displays",
