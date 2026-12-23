@@ -1067,11 +1067,11 @@ Window {
                         }
                     }
 
-                    // "Delivered" receipt under last sent bubble
+                    // "Delivered" / "Read" receipt under last sent bubble (respects Prefs.sendReadReceipts)
                     Text {
                         visible: msgRow.isLast && msgRow.fromMe && modelData.delivered === true
                         anchors { right: bubble.right; rightMargin: 6; top: bubble.bottom; topMargin: 3 }
-                        text: "Delivered"
+                        text: (Prefs.sendReadReceipts && modelData.read === true) ? "Read" : "Delivered"
                         font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium
                         color: Look.tertiary
                         renderType: Text.NativeRendering
@@ -1198,6 +1198,7 @@ Window {
                     Keys.onReturnPressed: {
                         if (text.trim() !== "") {
                             MessagesClient.sendText(text);
+                            if (Prefs.playSoundEffects) App.playSendSound();
                             text = "";
                         }
                     }
@@ -1249,6 +1250,7 @@ Window {
                         onClicked: {
                             if (composeInput.text.trim() !== "") {
                                 MessagesClient.sendText(composeInput.text);
+                                if (Prefs.playSoundEffects) App.playSendSound();
                                 composeInput.text = "";
                             }
                         }

@@ -92,9 +92,51 @@ Item {
         onClosed: toolbar.window.takeKeys()
     }
 
+    // macOS Accessibility ▸ Display ▸ "Show window title icons": document proxy icon beside title.
+    Item {
+        id: titleProxyIcon
+        visible: App.showWindowTitleIcons && toolbar.window.showsDocument
+        x: toolbar.titleLeft
+        y: Math.round((Look.toolbar - height) / 2)
+        width: 14
+        height: 16
+        opacity: toolbar.window.looksActive ? 1 : 0.5
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 2
+            color: Look.dark ? "#e8e8e6" : "#ffffff"
+            border.width: 0.75
+            border.color: Look.dark ? "#9a9a98" : "#bdbdbd"
+            Rectangle {
+                anchors { top: parent.top; right: parent.right }
+                width: 4; height: 4
+                color: Look.dark ? "#bdbdbb" : "#e2e2e2"
+            }
+            Column {
+                x: 2.5; y: 5; spacing: 1.5
+                Rectangle { width: 8; height: 1; color: "#9e9e9e" }
+                Rectangle { width: 9; height: 1; color: "#9e9e9e" }
+                Rectangle { width: 6; height: 1; color: "#9e9e9e" }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            cursorShape: Qt.PointingHandCursor
+            onClicked: (mouse) => {
+                const cmd = (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                if (mouse.button === Qt.RightButton || cmd)
+                    title.openPathPopup();
+                else if (!toolbar.window.edited)
+                    toolbar.window.openTitlePopover();
+            }
+        }
+    }
+
     Label {
         id: title
-        x: toolbar.titleLeft
+        x: toolbar.titleLeft + (titleProxyIcon.visible ? 20 : 0)
         y: subtitle.visible ? 13 : Math.round((Look.toolbar - height) / 2)
         width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 46 : 14))
         elide: Text.ElideRight
