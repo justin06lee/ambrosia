@@ -36,7 +36,9 @@ PanelWindow {
     // translucent white 0.29 Dark / black 0.26 Light.
     readonly property int dividerLength: thickness - Math.round(24 * proportion)
     readonly property int dividerSlot: 9
-    readonly property color dividerColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.29) : Qt.rgba(0, 0, 0, 0.26)
+    readonly property color dividerColor: Theme.increaseContrast
+        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(0, 0, 0, 0.48))
+        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.29) : Qt.rgba(0, 0, 0, 0.26))
 
     readonly property string side: Settings.dockPosition
     readonly property bool vertical: side !== "bottom"
@@ -1547,8 +1549,10 @@ PanelWindow {
             height: removeLabel.implicitHeight + 2 * 3
             radius: Theme.radius.tooltip
             color: Theme.color.bg.elevated
-            border.width: 0.5
-            border.color: Theme.color.glass.edge
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            border.color: (Theme.increaseContrast || Theme.showBorders)
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : Theme.color.glass.edge
 
             Label {
                 id: removeLabel
