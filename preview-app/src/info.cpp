@@ -38,11 +38,11 @@ QString number(double value)
     return QLocale().toString(value, 'f', 1);
 }
 
-// Pixels to the inch. A picture that doesn't say gets Qt's 3780 to the
-// metre (a screen's 96): a Mac calls that 72.
+// Pixels to the inch. A picture that doesn't say (0 or Qt's default 3780 to
+// the metre, a screen's 96) is called 72 on a Mac.
 double dpi(int dotsPerMeter)
 {
-    return dotsPerMeter == 3780 ? 72 : dotsPerMeter * 0.0254;
+    return (dotsPerMeter <= 0 || dotsPerMeter == 3780) ? 72.0 : dotsPerMeter * 0.0254;
 }
 
 QString colorModel(const QImage &picture)
@@ -240,7 +240,7 @@ QVariantList Info::pictureMore(const QString &path)
         };
         bool loaded = false;
         if (ExifLoader *loader = exif_loader_new()) {
-            exif_loader_write_file(loader, path.toLocal8Bit().constData());
+            exif_loader_write_file(loader, QFile::encodeName(path).constData());
             const unsigned char *bytes = nullptr;
             unsigned int count = 0;
             exif_loader_get_buf(loader, &bytes, &count);

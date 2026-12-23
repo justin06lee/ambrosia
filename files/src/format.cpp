@@ -300,9 +300,9 @@ bool Format::hasHiddenExtensionAttr(const QString &localPath)
     const QByteArray native = QFile::encodeName(localPath);
     char val[8] = {};
 #ifdef __APPLE__
-    const ssize_t got = getxattr(native.constData(), "user.ambrosia.hide_extension", val, sizeof val, 0, 0);
+    const ssize_t got = getxattr(native.constData(), "user.ambrosia.hide_extension", val, sizeof val, 0, XATTR_NOFOLLOW);
 #else
-    const ssize_t got = getxattr(native.constData(), "user.ambrosia.hide_extension", val, sizeof val);
+    const ssize_t got = lgetxattr(native.constData(), "user.ambrosia.hide_extension", val, sizeof val);
 #endif
     return got > 0 && val[0] == '1';
 }
