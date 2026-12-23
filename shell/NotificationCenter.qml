@@ -714,6 +714,8 @@ Item {
                         Rectangle {
                             width: 30; height: 30; radius: 15
                             color: Theme.dark ? Qt.rgba(1, 0.62, 0.04, 0.24) : Qt.rgba(1, 0.62, 0.04, 0.18)
+                            Accessible.role: Accessible.Button
+                            Accessible.name: Timers.paused ? "Resume timer" : "Pause timer"
                             Icon {
                                 anchors.centerIn: parent
                                 name: Timers.paused ? "play" : "pause"
@@ -729,6 +731,8 @@ Item {
                         Rectangle {
                             width: 32; height: 30; radius: 15
                             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Add one minute to timer"
                             Label {
                                 anchors.centerIn: parent
                                 text: "+1m"
@@ -745,6 +749,8 @@ Item {
                         Rectangle {
                             width: 30; height: 30; radius: 15
                             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Cancel timer"
                             Label {
                                 anchors.centerIn: parent
                                 text: "×"
@@ -1058,6 +1064,8 @@ Item {
                                     Rectangle {
                                         width: 20; height: 20; radius: 6
                                         opacity: catRow.index > 0 ? 1 : 0.3
+                                        Accessible.role: Accessible.Button
+                                        Accessible.name: "Move " + catRow.modelData.name + " up"
                                         color: upArea.containsMouse && catRow.index > 0
                                             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10))
                                             : "transparent"
@@ -1074,6 +1082,8 @@ Item {
                                     Rectangle {
                                         width: 20; height: 20; radius: 6
                                         opacity: catRow.index < nc.orderedCatalog.length - 1 ? 1 : 0.3
+                                        Accessible.role: Accessible.Button
+                                        Accessible.name: "Move " + catRow.modelData.name + " down"
                                         color: downArea.containsMouse && catRow.index < nc.orderedCatalog.length - 1
                                             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10))
                                             : "transparent"
@@ -1121,6 +1131,16 @@ Item {
                         anchors.centerIn: parent
                         width: editWidgetsLabel.implicitWidth + 32
                         height: 28
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: nc.editingWidgets ? "Done editing widgets" : "Edit Widgets"
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                nc.editingWidgets = !nc.editingWidgets;
+                                nc.moved();
+                                event.accepted = true;
+                            }
+                        }
                         onClicked: {
                             nc.editingWidgets = !nc.editingWidgets;
                             nc.moved();

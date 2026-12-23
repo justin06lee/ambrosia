@@ -882,6 +882,8 @@ PanelWindow {
 
     Row {
         anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter }
+        Accessible.role: Accessible.MenuBar
+        Accessible.name: "Application menu bar"
 
         MenuBarItem { id: logo; owner: "ambrosia"; icon: "bowl"; iconSize: 18; padding: 9; menu: bar.ambrosiaMenu }
         MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 8; menu: bar.appNameMenu }
@@ -911,6 +913,8 @@ PanelWindow {
 
     Row {
         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        Accessible.role: Accessible.ToolBar
+        Accessible.name: "System status bar"
 
         // Apps' own status items, left of ours as on a Mac. One is a menu
         // there: a press opens the app's menu where it has one, and does

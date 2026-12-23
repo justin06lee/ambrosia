@@ -896,9 +896,29 @@ Item {
     component PillSwitch: Item {
         id: sw
         property bool checked: false
+        property string label: ""
         signal toggled()
         width: 36
         height: 16
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: sw.label || pop.heading
+        Accessible.checked: sw.checked
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                sw.toggled();
+                event.accepted = true;
+            }
+        }
+        Rectangle {
+            visible: sw.activeFocus && sw.focusReason === Qt.TabFocusReason
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: height / 2
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
 
         Rectangle {
             anchors.fill: parent
