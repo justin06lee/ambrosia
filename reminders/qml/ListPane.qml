@@ -810,6 +810,19 @@ Item {
             readonly property var entry: pane.window.rowOf(pane.window.editing)
             // Notes of several lines are the card's to change.
             property bool plainNotes: true
+            // Live macOS 27 natural-language date/time/recurrence preview pill while typing.
+            readonly property var detectedDate: {
+                if (!editor.visible || pane.window.skipAutoDate || (entry?.due ?? null) !== null)
+                    return null;
+                const typed = Logic.takeTags(pane.window.draft);
+                const parsed = Logic.takeDate(typed.title, pane.window.now);
+                return parsed && parsed.due !== null ? parsed : null;
+            }
+            readonly property string detectedLabel: {
+                if (!detectedDate || !detectedDate.due) return "";
+                const base = Logic.dueText(detectedDate.due, pane.window.now, pane.window.hour24, pane.window.shortDate);
+                return detectedDate.repeat ? (base + " · ↻ " + Logic.repeatName(detectedDate.repeat)) : base;
+            }
 
             function next() {
                 const key = pane.window.commitEdit();
@@ -906,6 +919,61 @@ Item {
                 text: editor.entry?.note ?? ""
                 font.pixelSize: 12
                 color: Look.second
+            }
+
+            // Live macOS 27 natural-language schedule suggestion chip (0 px when inactive).
+            Rectangle {
+                id: dateChip
+                visible: editor.visible && editor.detectedLabel !== ""
+                z: 40
+                x: 0
+                y: parent.height + 2
+                width: dateChipRow.implicitWidth + 16
+                height: 22
+                radius: 11
+                color: Look.dark ? Qt.rgba(0.10, 0.45, 0.96, 0.24) : Qt.rgba(0.0, 0.48, 1.0, 0.13)
+                border.width: 0.5
+                border.color: Look.dark ? Qt.rgba(0.32, 0.65, 1.0, 0.42) : Qt.rgba(0.0, 0.48, 1.0, 0.30)
+                Row {
+                    id: dateChipRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    Glyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "scheduled"
+                        size: 11
+                        color: Theme.accent.bg
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: editor.detectedLabel
+                        font.pixelSize: 11
+                        font.weight: 500
+                        color: Theme.accent.bg
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "×"
+                        font.pixelSize: 12
+                        font.weight: 600
+                        color: Look.second
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                pane.window.skipAutoDate = true;
+                                titleInput.forceActiveFocus();
+                            }
+                        }
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.rightMargin: 18
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: editor.done()
+                }
             }
 
             Connections {

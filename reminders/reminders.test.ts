@@ -602,6 +602,41 @@ describe("natural-language dates and URL links", () => {
         });
         // Bare date words alone stay as title
         expect(R.takeDate("Tomorrow", now)).toEqual({ title: "Tomorrow", due: null });
+
+        // Recurrence, relative hours/minutes/weeks, next week, this weekend, noon/part-of-day
+        const standup = R.takeDate("Team standup every monday at 9am", now);
+        expect(standup).toEqual({
+            title: "Team standup",
+            due: { date: "2026-12-14", time: "09:00" },
+            repeat: "weekly",
+        });
+        expect(R.takeDate("Take vitamins daily at 8am", now)).toEqual({
+            title: "Take vitamins",
+            due: { date: "2026-12-10", time: "08:00" },
+            repeat: "daily",
+        });
+        expect(R.takeDate("Pay rent monthly", now)).toEqual({
+            title: "Pay rent",
+            due: { date: "2026-12-10", time: "" },
+            repeat: "monthly",
+        });
+        const base1030 = new Date(2026, 11, 10, 10, 30).getTime();
+        expect(R.takeDate("Check oven in 25 mins", base1030)).toEqual({
+            title: "Check oven",
+            due: { date: "2026-12-10", time: "10:55" },
+        });
+        expect(R.takeDate("Submit report next week at noon", now)).toEqual({
+            title: "Submit report",
+            due: { date: "2026-12-14", time: "12:00" },
+        });
+        expect(R.takeDate("Hike this weekend morning", now)).toEqual({
+            title: "Hike",
+            due: { date: "2026-12-12", time: "09:00" },
+        });
+        expect(R.takeDate("Renew passport in 2 weeks", now)).toEqual({
+            title: "Renew passport",
+            due: { date: "2026-12-24", time: "" },
+        });
     });
     test("exposes reminder URL and compact host label on rows and search", () => {
         const home = list("home", "Home", [reminder("Read Qt docs", { url: "https://www.doc.qt.io/qt-6/" })]);
