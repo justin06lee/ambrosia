@@ -52,6 +52,11 @@ export function controlColors(m: ResolvedMode, mode: Mode): Record<string, RGBA>
     sidebar: mode === "light" ? { r: 0xf0, g: 0xef, b: 0xee, a: 1 } : { r: 0x30, g: 0x2b, b: 0x28, a: 1 },
     separator: m.separator,
     destructive: m.status.destructive,
+    warning: m.status.warning,
+    success: m.status.success,
+    infoBg: withAlpha(accent.bg, mode === "light" ? 0.10 : 0.16),
+    warningBg: withAlpha(m.status.warning, mode === "light" ? 0.14 : 0.18),
+    errorBg: withAlpha(m.status.error, mode === "light" ? 0.12 : 0.18),
     switchOff: SWITCH_OFF[mode],
     segActive: mode === "light" ? { r: 255, g: 255, b: 255, a: 1 } : { r: 0x56, g: 0x56, b: 0x56, a: 1 },
     segRim: mode === "light" ? { r: 0, g: 0, b: 0, a: 0.08 } : { r: 255, g: 255, b: 255, a: 0.11 },
@@ -357,8 +362,34 @@ scale:disabled, progressbar:disabled { opacity: ${C.disabled}; }
 levelbar trough { padding: 0; border: none; border-radius: ${track / 2}px; background-color: transparent; box-shadow: none; }
 levelbar block { min-height: ${track}px; min-width: ${track}px; border: none; border-radius: ${track / 2}px; box-shadow: none; }
 levelbar block.empty { background-color: ${k.track}; }
-levelbar block.filled, levelbar block.filled.high, levelbar block.filled.full { background-color: ${k.accent}; }
+levelbar block.filled, levelbar block.filled.high { background-color: ${k.accent}; }
+levelbar block.filled.low { background-color: ${k.warning}; }
+levelbar block.filled.full { background-color: ${k.success}; }
 progressbar.osd trough { background-color: transparent; }
+
+/* Info bars: quiet macOS-style hairline banners with subtle semantic tint. */
+infobar, infobar > revealer > box {
+  background-color: ${k.sidebar}; background-image: none; color: ${k.fg};
+  border: none; border-bottom: 1px solid ${k.separator}; box-shadow: none; text-shadow: none;
+}
+infobar.info, infobar.info > revealer > box, infobar.question, infobar.question > revealer > box { background-color: ${k.infoBg}; color: ${k.fg}; }
+infobar.warning, infobar.warning > revealer > box { background-color: ${k.warningBg}; color: ${k.fg}; }
+infobar.error, infobar.error > revealer > box { background-color: ${k.errorBg}; color: ${k.fg}; }
+infobar label { color: ${k.fg}; }
+
+/* Calendar: clean sheet with today in accent text and chosen day on an accent disc. */
+calendar {
+  background-color: ${k.content}; color: ${k.fg};
+  border: 1px solid ${k.separator}; border-radius: ${field.radius}px;
+}
+${g4
+    ? `calendar > header { border-bottom: 1px solid ${k.separator}; background-color: transparent; }
+calendar > grid > label.day-name, calendar > grid > label.week-number { color: ${k.fg2}; }
+calendar > grid > label.today { color: ${k.accentText}; font-weight: bold; }
+calendar > grid > label.day-number:selected { background-color: ${k.accent}; color: ${k.accentFg}; border-radius: 9999px; }`
+    : `calendar.header { border-bottom: 1px solid ${k.separator}; background-color: transparent; }
+calendar:indeterminate { color: ${k.fg3}; }
+calendar:selected { background-color: ${k.accent}; color: ${k.accentFg}; border-radius: 9999px; }`}
 
 /* Menus. */
 ${g4
