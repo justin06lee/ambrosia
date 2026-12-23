@@ -169,24 +169,35 @@ export function title(view, day) {
 
 // An hour beside its line: "11" with "AM", "Noon", or "11:00".
 export function hourLabel(hour, hour24) {
+    if (!Number.isFinite(hour))
+        return { text: "", half: "" };
+    const h = Math.max(0, Math.min(23, Math.trunc(hour)));
     if (hour24)
-        return { text: two(hour) + ":00", half: "" };
-    if (hour === 12)
+        return { text: two(h) + ":00", half: "" };
+    if (h === 12)
         return { text: "Noon", half: "" };
-    return { text: String(hour % 12 === 0 ? 12 : hour % 12), half: hour < 12 ? "AM" : "PM" };
+    return { text: String(h % 12 === 0 ? 12 : h % 12), half: h < 12 ? "AM" : "PM" };
 }
 
 // A time in few letters: "9 AM", "9:30 AM", "09:30".
 export function shortTime(time, hour24) {
+    if (typeof time !== "string" || !time.includes(":"))
+        return "";
     if (hour24)
         return time;
     const [hour, minute] = time.split(":").map(Number);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute))
+        return "";
     return (hour % 12 === 0 ? 12 : hour % 12) + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? " AM" : " PM");
 }
 
 // "Dec 10, 2026".
 export function dayLabel(day) {
+    if (typeof day !== "string")
+        return "";
     const [year, month, date] = parts(day);
+    if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(date) || month < 1 || month > 12)
+        return "";
     return months[month - 1].slice(0, 3) + " " + date + ", " + year;
 }
 
@@ -797,7 +808,8 @@ export const travelTimes = [
 ];
 
 export function formatTravelDuration(minutes) {
-    const m = Math.max(0, Math.round(Number(minutes) || 0));
+    const n = Number(minutes);
+    const m = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
     if (m <= 0)
         return "";
     if (m % 60 === 0)
@@ -806,7 +818,8 @@ export function formatTravelDuration(minutes) {
 }
 
 export function travelLabel(minutes) {
-    const m = Math.max(0, Math.round(Number(minutes) || 0));
+    const n = Number(minutes);
+    const m = Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
     if (m <= 0)
         return "None";
     const h = Math.floor(m / 60), rem = m % 60;

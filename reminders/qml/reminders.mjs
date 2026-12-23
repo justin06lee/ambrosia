@@ -78,6 +78,11 @@ export function late(reminder, now) {
 // (`shortDate`, the window's, says it as the place writes dates; 12/10/26
 // without one).
 export function dayText(day, now, shortDate) {
+    if (typeof day !== "string")
+        return "";
+    const [year, month, date] = parts(day);
+    if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(date) || month < 1 || month > 12)
+        return "";
     const from = daysBetween(dayOf(now), day);
     if (from === 0)
         return "Today";
@@ -87,7 +92,6 @@ export function dayText(day, now, shortDate) {
         return "Yesterday";
     if (shortDate)
         return shortDate(day);
-    const [year, month, date] = parts(day);
     return month + "/" + date + "/" + two(year % 100);
 }
 
@@ -101,12 +105,16 @@ export function dueText(due, now, hour24, shortDate) {
 // A day as a heading in Scheduled: Today, Tomorrow, the weekday for the
 // six days after, else the date in words.
 export function dayHeading(day, now) {
+    if (typeof day !== "string")
+        return "";
+    const [year, month, date] = parts(day);
+    if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(date) || month < 1 || month > 12)
+        return "";
     const from = daysBetween(dayOf(now), day);
     if (from >= -1 && from <= 1)
         return dayText(day, now);
     if (from > 1 && from < 7)
         return weekdays[weekdayOf(day)];
-    const [year, month, date] = parts(day);
     return months[month - 1] + " " + date + (year === parts(dayOf(now))[0] ? "" : ", " + year);
 }
 
