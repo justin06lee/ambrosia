@@ -314,8 +314,8 @@ Item {
                             }
                             MouseArea {
                                 anchors.fill: parent
-                                onPressed: mouse => Library.seek(Math.round((mouse.x / width) * Library.duration))
-                                onPositionChanged: mouse => { if (pressed) Library.seek(Math.round(Math.max(0, Math.min(1, mouse.x / width)) * Library.duration)); }
+                                onPressed: mouse => Library.seek(Math.round(Math.max(0, Math.min(1, mouse.x / Math.max(1, width))) * Library.duration))
+                                onPositionChanged: mouse => { if (pressed) Library.seek(Math.round(Math.max(0, Math.min(1, mouse.x / Math.max(1, width))) * Library.duration)); }
                             }
                         }
                     }

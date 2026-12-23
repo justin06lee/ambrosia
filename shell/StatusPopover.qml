@@ -1106,8 +1106,8 @@ Item {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: mouse => sliderWrap.setVol(mouse.x / width)
-                    onPositionChanged: mouse => { if (pressed) sliderWrap.setVol(mouse.x / width); }
+                    onPressed: mouse => sliderWrap.setVol(mouse.x / Math.max(1, width))
+                    onPositionChanged: mouse => { if (pressed) sliderWrap.setVol(mouse.x / Math.max(1, width)); }
                     onReleased: {
                         if (Settings.uiSoundEffects && pop.sink?.audio && !pop.sink.audio.muted && pop.sink.audio.volume > 0.001)
                             Session.sound("audio-volume-change");
@@ -1201,8 +1201,8 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     enabled: Brightness.available
-                    onPressed: mouse => displaySliderWrap.setBright(mouse.x / width)
-                    onPositionChanged: mouse => { if (pressed) displaySliderWrap.setBright(mouse.x / width); }
+                    onPressed: mouse => displaySliderWrap.setBright(mouse.x / Math.max(1, width))
+                    onPositionChanged: mouse => { if (pressed) displaySliderWrap.setBright(mouse.x / Math.max(1, width)); }
                     onWheel: wheel => {
                         const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
                         if (dy === 0) return;
@@ -1286,8 +1286,8 @@ Item {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onPressed: mouse => hearingSliderWrap.setBgVol(mouse.x / width)
-                    onPositionChanged: mouse => { if (pressed) hearingSliderWrap.setBgVol(mouse.x / width); }
+                    onPressed: mouse => hearingSliderWrap.setBgVol(mouse.x / Math.max(1, width))
+                    onPositionChanged: mouse => { if (pressed) hearingSliderWrap.setBgVol(mouse.x / Math.max(1, width)); }
                     onWheel: wheel => {
                         const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
                         if (dy === 0) return;

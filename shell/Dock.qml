@@ -1247,6 +1247,7 @@ PanelWindow {
                     onPaint: {
                         const ctx = getContext("2d");
                         const w = width, h = height;
+                        if (!ctx || w <= 0 || h <= 0) return;
                         ctx.clearRect(0, 0, w, h);
                         const g = item.liveGraph;
                         if (!g) return;
@@ -1287,6 +1288,7 @@ PanelWindow {
                             const sGap = Math.max(1, gh * 0.025);
                             const sh = Math.max(1.5, (gh - sGap * (segs - 1)) / segs);
                             for (let i = 0; i < n; ++i) {
+                                if (!Array.isArray(g.cores[i])) continue;
                                 const u = Math.max(0, Math.min(1, Number(g.cores[i][0]) || 0));
                                 const s = Math.max(0, Math.min(1, Number(g.cores[i][1]) || 0));
                                 const uSegs = Math.round(u * segs);
