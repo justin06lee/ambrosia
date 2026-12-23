@@ -138,7 +138,6 @@ Page {
         HelpButton {
             anchors.right: parent.right
             y: 10
-            onClicked: {}
         }
     }
 

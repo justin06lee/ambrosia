@@ -119,6 +119,64 @@ Window {
     function findPane() {
         sidebar.search.focusField();
     }
+    function helpFor(topic) {
+        const key = topic || (current === "accessibility-options" && anchor ? "accessibility:" + anchor
+            : current === "privacy-apps" && anchor ? "privacy:" + anchor
+            : current);
+        const entries = {
+            wifi: { title: qsTr("Wi‑Fi Help"), summary: qsTr("Connect to wireless networks, inspect IP/DNS details, or join hidden networks."), tips: [qsTr("Click Details… beside a connected network to edit DNS, proxy, or manual IP settings."), qsTr("Toggle Wi‑Fi from Control Center or the Menu Bar for quick access.")] },
+            bluetooth: { title: qsTr("Bluetooth Help"), summary: qsTr("Pair headphones, keyboards, mice, and other nearby Bluetooth accessories."), tips: [qsTr("Put your accessory in pairing mode to see it under Nearby Devices."), qsTr("Click the info button (ⓘ) beside a paired device to forget or manage it.")] },
+            network: { title: qsTr("Network Help"), summary: qsTr("View Ethernet, Wi‑Fi, and VPN connections and manage network locations."), tips: [qsTr("Select any network service to inspect its IP address, router, DNS servers, and proxies."), qsTr("Enable Firewall to block unwanted incoming network connections.")] },
+            "network-service": { title: qsTr("Network Service Help"), summary: qsTr("Configure TCP/IP, DNS, and HTTP/SOCKS proxy settings for this interface."), tips: [qsTr("Use DHCP for automatic addresses or switch to Manual to specify a static IP.")] },
+            "network-vpn": { title: qsTr("VPN Help"), summary: qsTr("Connect and manage WireGuard and OpenVPN tunnels."), tips: [qsTr("Import an existing VPN configuration file using the Add VPN menu.")] },
+            battery: { title: Power.hasBattery ? qsTr("Battery Help") : qsTr("Energy Help"), summary: qsTr("Balance performance and energy use with power profiles and display sleep timers."), tips: [qsTr("Low Power Mode reduces background energy use and dims performance scaling."), qsTr("Use Lock Screen settings to configure when the display turns off while idle.")] },
+            general: { title: qsTr("General Help"), summary: qsTr("Access computer info, software updates, storage, date & time, language, login items, and sharing."), tips: [qsTr("Press ⌘F to jump directly to any setting by keyword."), qsTr("Use ⌘[ and ⌘] to move back and forward through visited panes.")] },
+            about: { title: qsTr("About Help"), summary: qsTr("Inspect hardware specs, display resolution, storage capacity, and OS version."), tips: [qsTr("Rename your computer here to update how it appears on the local network.")] },
+            softwareupdate: { title: qsTr("Software Update Help"), summary: qsTr("Check for and install Ambrosia system and package updates."), tips: [qsTr("Enable automatic updates to keep security patches current.")] },
+            storage: { title: qsTr("Storage Help"), summary: qsTr("See how disk space is divided across Applications, Documents, Photos, and System Data."), tips: [qsTr("Open Files from any category to inspect or remove large files.")] },
+            datetime: { title: qsTr("Date & Time Help"), summary: qsTr("Synchronize system time automatically over NTP and choose your time zone."), tips: [qsTr("Turn on 24-hour time to update the menu bar clock, lock screen, and Calendar.")] },
+            language: { title: qsTr("Language & Region Help"), summary: qsTr("Choose preferred languages, temperature units, measurement system, and first day of week."), tips: [qsTr("Temperature and measurement preferences also apply to Spotlight conversions and Notification Center.")] },
+            loginitems: { title: qsTr("Login Items & Extensions Help"), summary: qsTr("Control which apps open automatically when you log in."), tips: [qsTr("Use + and − to add or remove autostart applications.")] },
+            sharing: { title: qsTr("Sharing Help"), summary: qsTr("Configure local hostname, AirDrop visibility, SSH remote login, and file or screen sharing."), tips: [qsTr("AirDrop can also be switched quickly from Control Center.")] },
+            accessibility: { title: qsTr("Accessibility Help"), summary: qsTr("Customize Vision, Hearing, and Motor features including Zoom, Contrast, Motion, and Pointer Control."), tips: [qsTr("Spotlight Quick Keys ic (Invert Colors), cf (Color Filters), and rm (Reduce Motion) toggle common options instantly.")] },
+            "accessibility:zoom": { title: qsTr("Zoom Help"), summary: qsTr("Magnify the whole screen or a lens around the pointer with keyboard shortcuts or scroll gestures."), tips: [qsTr("Use ⌥⌘8 to toggle Zoom, ⌥⌘= to zoom in, and ⌥⌘- to zoom out.")] },
+            "accessibility:display": { title: qsTr("Display Accessibility Help"), summary: qsTr("Improve readability with Invert Colors, Increase Contrast, Reduce Transparency, Show Borders, and Color Filters."), tips: [qsTr("Differentiate Without Color shows persistent symbols on switches and window controls.")] },
+            "accessibility:motion": { title: qsTr("Motion Help"), summary: qsTr("Reduce animations across windows, Spaces, and transitions."), tips: [qsTr("Turn on Reduce Motion to disable spring and zoom transitions globally.")] },
+            "accessibility:audio": { title: qsTr("Audio Accessibility Help"), summary: qsTr("Flash the screen when an alert sound occurs or combine stereo channels into mono."), tips: [qsTr("Mono Audio routes both left and right channels equally to every speaker or earbud.")] },
+            "accessibility:keyboard": { title: qsTr("Keyboard Accessibility Help"), summary: qsTr("Enable Sticky Keys, Slow Keys, or Full Keyboard Navigation."), tips: [qsTr("Sticky Keys lets you press modifier keys sequentially instead of holding them together.")] },
+            "accessibility:pointer": { title: qsTr("Pointer Control Help"), summary: qsTr("Adjust double-click interval, spring-loading delay, and Mouse Keys."), tips: [qsTr("Double-click speed updates Qt and KDE applications immediately.")] },
+            appearance: { title: qsTr("Appearance Help"), summary: qsTr("Switch between Light, Dark, and Auto appearance, accent color, highlight color, and Liquid Glass tint."), tips: [qsTr("Auto follows sunrise and sunset automatically."), qsTr("Highlight color updates text selection across every native Ambrosia app.")] },
+            dock: { title: qsTr("Desktop & Dock Help"), summary: qsTr("Customize Dock size, magnification, screen position, auto-hide, minimized window placement, and hot corners."), tips: [qsTr("Right-click the Dock divider for quick toggles including Position, Hiding, and Minimize into App Icon.")] },
+            displays: { title: qsTr("Displays Help"), summary: qsTr("Adjust resolution scaling, refresh rate, display arrangement, and Night Shift warmth."), tips: [qsTr("Drag displays in Arrangement to match their physical desk layout.")] },
+            menubar: { title: qsTr("Menu Bar Help"), summary: qsTr("Choose which status items appear in the menu bar, clock options, and auto-hide behavior."), tips: [qsTr("Hold ⌘ and drag status icons directly in the menu bar to reorder them.")] },
+            spotlight: { title: qsTr("Spotlight Help"), summary: qsTr("Control which categories appear in Spotlight (⌘Space), Quick Keys, and search history."), tips: [qsTr("Type unit conversions, math, colors, ports, or 2-letter Quick Keys (dm, nn, nm, lk, sc) directly in Spotlight.")] },
+            wallpaper: { title: qsTr("Wallpaper Help"), summary: qsTr("Pick a built-in wallpaper, solid color, or custom image and choose how it fills the screen."), tips: [qsTr("Show large clock controls whether the giant clock appears on the Lock Screen.")] },
+            notifications: { title: qsTr("Notifications Help"), summary: qsTr("Control notification previews, summaries, lock-screen visibility, and per-app alert toggles."), tips: [qsTr("Middle-click or swipe right on any banner to dismiss it; right-click to silence its app.")] },
+            sound: { title: qsTr("Sound Help"), summary: qsTr("Pick alert sounds, adjust output and input volume, and select active audio devices."), tips: [qsTr("Hold ⌥ while clicking Sound in the menu bar to switch input and output devices.")] },
+            focus: { title: qsTr("Focus Help"), summary: qsTr("Pause notification banners with Do Not Disturb or timed Focus sessions."), tips: [qsTr("Urgent notifications still break through Do Not Disturb so critical alerts are never missed.")] },
+            lockscreen: { title: qsTr("Lock Screen Help"), summary: qsTr("Set display idle timeout, password lock delay, custom lock message, and login window controls."), tips: [qsTr("Press ⌃⌘Q at any time to lock the screen immediately.")] },
+            privacy: { title: qsTr("Privacy & Security Help"), summary: qsTr("Review which apps may access your camera, microphone, and screen recording."), tips: [qsTr("Select a category to inspect or revoke app permissions.")] },
+            "privacy:camera": { title: qsTr("Camera Privacy Help"), summary: qsTr("Manage apps permitted to capture video from your camera."), tips: [qsTr("Revoke access for any app you no longer want using the camera.")] },
+            "privacy:microphone": { title: qsTr("Microphone Privacy Help"), summary: qsTr("Manage apps permitted to record audio from your microphone."), tips: [qsTr("Revoke access for any app you no longer want using the microphone.")] },
+            "privacy:screen": { title: qsTr("Screen Recording Privacy Help"), summary: qsTr("Manage apps allowed to capture your screen or system audio."), tips: [qsTr("Screen recording permissions are enforced by the compositor portal.")] },
+            password: { title: qsTr("Login Password Help"), summary: qsTr("Update the password used to log in, unlock your screen, and authorize admin actions."), tips: [qsTr("Choose a strong password that differs from other accounts.")] },
+            users: { title: qsTr("Users & Groups Help"), summary: qsTr("Add or manage user accounts, administrator privileges, and account pictures."), tips: [qsTr("Unlock with your administrator password to add or delete accounts.")] },
+            keyboard: { title: qsTr("Keyboard Help"), summary: qsTr("Adjust key repeat rate, input sources, and macOS-style keyboard shortcuts."), tips: [qsTr("Press ⌃Space to switch between configured keyboard layouts.")] },
+            mouse: { title: qsTr("Mouse Help"), summary: qsTr("Configure pointer tracking speed, natural scrolling, and secondary click."), tips: [qsTr("Double-click speed can be fine-tuned under Accessibility › Pointer Control.")] },
+            trackpad: { title: qsTr("Trackpad Help"), summary: qsTr("Configure tap-to-click, natural scrolling, tracking speed, and multi-finger gestures."), tips: [qsTr("Three-finger swipe up opens Mission Control; left/right switches Spaces.")] },
+            printers: { title: qsTr("Printers & Scanners Help"), summary: qsTr("Add network or USB printers via CUPS and choose default printer and paper size."), tips: [qsTr("Press ⌘P in native Ambrosia apps to print or save directly as PDF.")] },
+            appleaccount: { title: qsTr("Apple Account Help"), summary: qsTr("Manage account sync preferences for Mail, Calendar, Contacts, Notes, and Reminders."), tips: [qsTr("Sign in with an app-specific password for CalDAV, CardDAV, and IMAP sync.")] },
+        };
+        return entries[key] ?? {
+            title: (win.title || qsTr("System Settings")) + " " + qsTr("Help"),
+            summary: qsTr("Configure %1 preferences for your Ambrosia desktop.").arg(win.title || qsTr("System Settings")),
+            tips: [qsTr("Use ⌘F to search settings across every pane, or ⌘[ and ⌘] to navigate back and forward.")],
+        };
+    }
+    function showHelp(topic) {
+        helpSheet.info = helpFor(topic || "");
+        helpSheet.open = true;
+    }
     // The last action's name and time: a key that is also a menu item's
     // shortcut is handed to one of the two in turn, the window's own marked
     // ambiguous; either way it runs, once.
@@ -163,6 +221,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+Up", "Meta+Alt+Up"]; enabled: !win.underSheet; onActivated: win.act("prevPane", () => win.stepPane(-1)); onActivatedAmbiguously: win.act("prevPane", () => win.stepPane(-1)) }
     Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; enabled: !win.underSheet; onActivated: win.act("nextPane", () => win.stepPane(1)); onActivatedAmbiguously: win.act("nextPane", () => win.stepPane(1)) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F", "Ctrl+L", "Meta+L"]; enabled: !win.underSheet; onActivated: win.act("find", win.findPane); onActivatedAmbiguously: win.act("find", win.findPane) }
+    Shortcut { sequences: ["Ctrl+Shift+/", "Meta+Shift+/", "F1"]; enabled: !win.underSheet; onActivated: win.act("help", () => win.showHelp("")); onActivatedAmbiguously: win.act("help", () => win.showHelp("")) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; enabled: !win.underSheet; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", Qt.quit); onActivatedAmbiguously: win.act("quit", Qt.quit) }
@@ -290,5 +349,76 @@ Window {
                 }
             }
         }
+    }
+
+    Sheet {
+        id: helpSheet
+        settings: win
+        sheetWidth: 440
+        property var info: ({ title: "", summary: "", tips: [] })
+        onAccepted: close()
+
+        Row {
+            width: parent.width
+            spacing: 12
+            PaneIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 32
+                glyph: win.page?.glyph ?? "general"
+                tint: win.page?.tint ?? "blue"
+            }
+            Column {
+                width: parent.width - 44
+                spacing: 3
+                Label {
+                    width: parent.width
+                    text: helpSheet.info.title ?? ""
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.WordWrap
+                }
+                Label {
+                    width: parent.width
+                    text: helpSheet.info.summary ?? ""
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    wrapMode: Text.WordWrap
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 15
+                }
+            }
+        }
+
+        Box {
+            width: parent.width
+            visible: (helpSheet.info.tips ?? []).length > 0
+            Repeater {
+                model: helpSheet.info.tips ?? []
+                Item {
+                    required property string modelData
+                    width: parent.width
+                    height: tipText.implicitHeight + 18
+                    Label {
+                        id: tipText
+                        x: Look.boxPadding
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 2 * Look.boxPadding
+                        text: "•  " + modelData
+                        style: Theme.text.caption
+                        color: Theme.color.label.primary
+                        wrapMode: Text.WordWrap
+                        lineHeightMode: Text.FixedHeight
+                        lineHeight: 15
+                    }
+                }
+            }
+        }
+
+        trailing: [
+            PushButton {
+                text: qsTr("Done")
+                primary: true
+                onClicked: helpSheet.close()
+            }
+        ]
     }
 }
