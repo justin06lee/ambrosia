@@ -72,6 +72,7 @@ Q_SIGNALS:
 private:
     void loadConfig();
     void saveConfig() const;
+    void publishBadge() const;
     void loadContacts();
     void seedWelcome();
     void fetchMessages(const QString &chatGuid);
