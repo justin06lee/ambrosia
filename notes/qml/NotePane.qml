@@ -836,9 +836,30 @@ Item {
         Platform.MenuItem { text: columnMenu.count > 1 ? "Delete " + columnMenu.count + " Columns" : "Delete Column"; visible: context.tabled; onTriggered: pane.window.table("deleteColumns") }
         Platform.MenuItem { text: "Convert Table To Text"; visible: context.tabled; onTriggered: pane.window.table("text") }
         Platform.MenuSeparator { visible: context.tabled }
+        Platform.MenuItem {
+            readonly property string sel: (edit.selectedText || "").trim()
+            visible: sel !== ""
+            text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel) + "”"
+            onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
+        }
+        Platform.MenuItem {
+            readonly property string sel: (edit.selectedText || "").trim()
+            visible: sel !== ""
+            text: "Search with DuckDuckGo"
+            onTriggered: Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
+        }
+        Platform.MenuSeparator { visible: (edit.selectedText || "").trim() !== "" }
         Platform.MenuItem { text: "Cut"; enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }
         Platform.MenuItem { text: "Copy"; enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
         Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.window.paste() }
+        Platform.MenuItem { text: "Paste and Match Style"; enabled: pane.window.editable; onTriggered: pane.window.clip("pastePlain") }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Add Link…"; visible: !context.linked && pane.window.editable; onTriggered: pane.window.addLink() }
+        Platform.MenuItem {
+            text: App.speaking ? "Stop Speaking" : "Start Speaking"
+            enabled: App.speaking || pane.window.open !== null
+            onTriggered: App.speaking ? pane.window.stopSpeaking() : pane.window.startSpeaking()
+        }
     }
 
     // Live floating Math Results pill (Format ▸ Math Results; 0 px when no active equation).
