@@ -21,7 +21,8 @@ CHUNK = 1200  # 50 ms per chunk
 
 def make_generator(kind: str, volume: float, seed: int | None = None, eq: str = "Off"):
     rng = random.Random(seed)
-    vol = max(0.0, min(1.0, float(volume)))
+    raw_vol = float(volume)
+    vol = 0.0 if not math.isfinite(raw_vol) else max(0.0, min(1.0, raw_vol))
     gain = vol * vol * 0.42  # perceptual loudness curve, safe headroom
     name = (kind or "Rain").strip().lower()
     eq_mode = (eq or "Off").strip().lower()

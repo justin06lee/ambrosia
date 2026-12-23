@@ -239,10 +239,13 @@ Item {
     // A link clicked: to its place in the document, or out to what opens
     // its address.
     function follow(link) {
-        if (link.page >= 0)
+        if (link.page >= 0) {
             jump(link.page, link.top);
-        else if (link.url.toString() !== "")
-            Qt.openUrlExternally(link.url);
+        } else {
+            const u = String(link.url ?? "").trim();
+            if (/^(https?:\/\/|mailto:|tel:)/i.test(u))
+                Qt.openUrlExternally(link.url);
+        }
     }
     function undo() {}
     // A PDF opens on the page it was left at (Preview's Settings), once

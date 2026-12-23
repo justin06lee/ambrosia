@@ -226,8 +226,9 @@ Window {
                 panel.selectedGuess = list.length > 0 ? 0 : -1;
             }
             onDefineClicked: {
-                if (panel.word !== "")
-                    Qt.openUrlExternally("dict://" + encodeURIComponent(panel.word));
+                const w = String(panel.word ?? "").trim().split(/\s+/)[0] ?? "";
+                if (w !== "")
+                    Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(w));
             }
         }
     }

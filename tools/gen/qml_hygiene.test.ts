@@ -3448,7 +3448,7 @@ describe("QML runtime hygiene", () => {
         const missing: string[] = [];
 
         const qmlRoots = [
-            "shell", "kit", "files", "textedit", "preview-app", "notes",
+            "shell", "kit", "settings", "files", "textedit", "preview-app", "notes",
             "calendar", "reminders", "photos", "calculator", "mail", "messages",
             "music", "activity-monitor", "disk-utility", "fontbook", "packaging", "session",
         ];

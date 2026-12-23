@@ -9,7 +9,9 @@ function formatWhen(tsSec, fallbackLabel, nowDate, clock24) {
     if (!Number.isFinite(ts) || ts <= 0)
         return String(fallbackLabel || "");
     const d = new Date(ts * 1000);
-    const now = nowDate instanceof Date ? nowDate : new Date();
+    if (!Number.isFinite(d.getTime()))
+        return String(fallbackLabel || "");
+    const now = nowDate instanceof Date && Number.isFinite(nowDate.getTime()) ? nowDate : new Date();
     const sameDay = d.getFullYear() === now.getFullYear()
         && d.getMonth() === now.getMonth()
         && d.getDate() === now.getDate();
