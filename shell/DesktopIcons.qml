@@ -690,6 +690,11 @@ Item {
                 submenu: () => FileKinds.shareEntries(one, mime, () => desk.copyPathnames(desk.chosen))
             },
             {
+                text: "Quick Actions",
+                enabled: FileKinds.quickActionEntries(localSel, mime, null).length > 0,
+                submenu: () => FileKinds.quickActionEntries(localSel, mime, () => reread.restart())
+            },
+            {
                 text: "Tags",
                 enabled: localSel.length > 0,
                 submenu: () => {

@@ -130,4 +130,54 @@ Singleton {
             { text: "Copy Pathname", action: onCopy },
         ];
     }
+    function runFilesQuickAction(action, paths) {
+        const list = (Array.isArray(paths) ? paths : [paths]).map(p => String(p || "")).filter(Boolean);
+        if (list.length === 0) return;
+        const cmd = [
+            "busctl", "--user", "call",
+            "org.ambrosia.files", "/org/ambrosia/files",
+            "org.ambrosia.Files", "QuickAction",
+            "sas", action, String(list.length)
+        ].concat(list.map(p => url(p)));
+        Quickshell.execDetached(cmd);
+    }
+    function quickActionEntries(paths, mime, afterAction) {
+        const list = (Array.isArray(paths) ? paths : [paths]).map(p => String(p || "")).filter(Boolean);
+        if (list.length === 0) return [];
+        const imgRe = /\.(jpe?g|png|tiff?|bmp|webp)$/i;
+        const allImages = list.every((p, idx) => imgRe.test(p) || (idx === 0 && list.length === 1 && String(mime || "").startsWith("image/")));
+        const one = list.length === 1 ? list[0] : "";
+        const isPdf = one !== "" && (String(mime || "") === "application/pdf" || /\.pdf$/i.test(one));
+        const isDir = one !== "" && String(mime || "") === "inode/directory";
+        const done = () => { if (typeof afterAction === "function") afterAction(); };
+        const rows = [];
+        if (allImages) {
+            rows.push({ text: "Rotate Left", action: () => { runFilesQuickAction("rotateLeft", list); done(); } });
+            if (one !== "")
+                rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", one]); done(); } });
+            rows.push({ text: "Create PDF", action: () => { runFilesQuickAction("createPdf", list); done(); } });
+            rows.push({ text: "Remove Background", action: () => { runFilesQuickAction("removeBackground", list); done(); } });
+            rows.push({ separator: true });
+            rows.push({ text: "Convert to PNG", action: () => { runFilesQuickAction("convertPng", list); done(); } });
+            rows.push({ text: "Convert to JPEG", action: () => { runFilesQuickAction("convertJpeg", list); done(); } });
+            if (one !== "") {
+                rows.push({ separator: true });
+                rows.push({ text: "Set Desktop Picture", action: () => { setDesktopPicture(one); done(); } });
+            }
+        } else if (isPdf) {
+            rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", one]); done(); } });
+        } else if (isDir) {
+            rows.push({ text: "Open in Terminal", action: () => { Session.run(["konsole", "--workdir", one]); done(); } });
+            const pinned = Array.from(Settings.dockFolders ?? []).includes(one);
+            rows.push({
+                text: pinned ? "Remove from Dock" : "Add to Dock",
+                action: () => {
+                    const cur = Array.from(Settings.dockFolders ?? []);
+                    Settings.dockFolders = cur.includes(one) ? cur.filter(p => p !== one) : cur.concat([one]);
+                    done();
+                }
+            });
+        }
+        return rows;
+    }
 }

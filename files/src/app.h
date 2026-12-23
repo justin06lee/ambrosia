@@ -164,6 +164,10 @@ public Q_SLOTS:
     // Archive Utility desktop entry, `ambrosia-files --unarchive`) are
     // expanded beside themselves, with no window.
     Q_SCRIPTABLE void Expand(const QStringList &urls);
+    // org.ambrosia.Files.QuickAction: runs Finder Quick Actions (rotateLeft,
+    // createPdf, removeBackground, convertPng, convertJpeg, convertHeic) on
+    // behalf of Desktop Icons, Dock Stacks, and Spotlight.
+    Q_SCRIPTABLE void QuickAction(const QString &action, const QStringList &urls);
     // org.ambrosia.Files.Find: the shell's Search asks the index for the
     // items whose names have every word of the query, best first, at most
     // limit of them. Two strings for each: its path (a folder's ends in a

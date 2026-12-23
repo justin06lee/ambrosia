@@ -1328,8 +1328,9 @@ PanelWindow {
                                     items.push({ text: "Get Info", shortcut: "⌘I", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.info([hit.path]); } });
                                     if (!hit.dir) {
                                         items.push({ text: "Share", submenu: () => FileKinds.shareEntries(hit.path, "", () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; }) });
-                                        if (/\.(png|jpe?g|webp|heic|heif|bmp|tiff?)$/i.test(hit.path))
-                                            items.push({ text: "Set Desktop Picture", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; FileKinds.setDesktopPicture(hit.path); } });
+                                        const qa = FileKinds.quickActionEntries([hit.path], "", () => { search.noteQuery(search.query); Popups.searchOpen = false; });
+                                        if (qa.length > 0)
+                                            items.push({ text: "Quick Actions", submenu: () => qa });
                                     }
                                     items.push({ separator: true });
                                     items.push({ text: "Copy Pathname", shortcut: "⌥⌘C", action: () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; } });
