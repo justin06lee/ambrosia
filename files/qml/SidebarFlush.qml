@@ -17,7 +17,7 @@ Item {
     property color fillTint: clear ? Finder.sidebarGlass : Finder.sidebar
 
     Behavior on fillTint {
-        ColorAnimation { duration: 120 }
+        ColorAnimation { duration: Theme.reduceMotion ? 0 : 120 }
     }
 
     // Extend the GlassPane by windowRadius to the right under the opaque

@@ -17,7 +17,7 @@ Controls.ScrollBar {
         color: bar.ink
         // Nothing to scroll, no thumb (the pointer over it would show one).
         opacity: bar.active && bar.size < 1 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
     }
     background: null
 }

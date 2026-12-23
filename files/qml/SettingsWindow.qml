@@ -559,7 +559,7 @@ PreferencesWindow {
                     Accessible.checkable: true
                     Accessible.checked: Prefs.tintFolders
                     Keys.onSpacePressed: Prefs.tintFolders = !Prefs.tintFolders
-                    Behavior on color { ColorAnimation { duration: Theme.fade.fast } }
+                    Behavior on color { ColorAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.fast } }
 
                     Rectangle {
                         x: Prefs.tintFolders ? 20 : 2

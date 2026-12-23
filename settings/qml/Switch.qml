@@ -32,7 +32,7 @@ Item {
         color: !control.checked ? Look.switchOff : !control.enabled && control.Window.window?.underSheet ? Look.switchInactive : Look.accentBlue
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.increaseContrast ? (Look.dark ? "#9e9c9a" : "#48484a") : (Look.dark ? "#636160" : "#a8a8ac")
-        Behavior on color { enabled: control.animated; ColorAnimation { duration: Theme.fade.fast } }
+        Behavior on color { enabled: control.animated && !Theme.reduceMotion; ColorAnimation { duration: Theme.fade.fast } }
 
         // macOS Accessibility ▸ Differentiate without color: subtle | (on) and ○ (off) track glyphs.
         Rectangle {
