@@ -162,6 +162,18 @@ Page {
                     onToggled: if (page.activeToggleRow) Preferences.set(page.activeToggleRow.pref, !checked)
                 }
             }
+            FormRow {
+                visible: page.activeToggleRow?.id === "readspeak"
+                height: 48
+                label: qsTr("Speaking rate")
+                Slider {
+                    trackWidth: 150
+                    ticks: 5
+                    captions: [qsTr("Slow"), qsTr("Fast")]
+                    value: Preferences.all.speechRate ?? 0.5
+                    onMoved: v => Preferences.set("speechRate", Math.round(v * 100) / 100)
+                }
+            }
         }
         trailing: [
             PushButton {

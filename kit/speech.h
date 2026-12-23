@@ -3,6 +3,10 @@
 // espeak-ng / espeak when available.
 #pragma once
 
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QObject>
 #include <QPointer>
 #include <QProcess>
@@ -10,7 +14,31 @@
 #include <QString>
 #include <QStringList>
 
+#include <algorithm>
+#include <cmath>
 #include <functional>
+
+// Live speaking rate [0.0..1.0] (default 0.5) from System Settings › Accessibility › Read & Speak.
+inline double kitSpeechRate()
+{
+    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+        + QStringLiteral("/ambrosia/settings.json");
+    static qint64 s_mtime = -2;
+    static double s_rate = 0.5;
+    const QFileInfo fi(cfg);
+    const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
+    if (mt != s_mtime) {
+        s_mtime = mt;
+        s_rate = 0.5;
+        QFile f(cfg);
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            if (obj.contains(QLatin1String("speechRate")))
+                s_rate = std::clamp(obj.value(QLatin1String("speechRate")).toDouble(0.5), 0.0, 1.0);
+        }
+    }
+    return s_rate;
+}
 
 class KitSpeech
 {
@@ -39,21 +67,25 @@ public:
         QStringList args;
         bool useStdin = false;
         m_usedSpdSay = false;
+        const double rate = kitSpeechRate();
+        const int spdRate = std::clamp(int(std::lround((rate - 0.5) * 140.0)), -70, 70);
+        const int wpm = std::clamp(int(std::lround(100.0 + rate * 180.0)), 100, 280);
         if (const QString p = QStandardPaths::findExecutable(QStringLiteral("spd-say")); !p.isEmpty()) {
             program = p;
-            args << QStringLiteral("--wait") << QStringLiteral("--") << trimmed.left(16384);
+            args << QStringLiteral("--wait") << QStringLiteral("-r") << QString::number(spdRate)
+                 << QStringLiteral("--") << trimmed.left(16384);
             m_usedSpdSay = true;
         } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak-ng")); !p.isEmpty()) {
             program = p;
-            args << QStringLiteral("--stdin");
+            args << QStringLiteral("-s") << QString::number(wpm) << QStringLiteral("--stdin");
             useStdin = true;
         } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak")); !p.isEmpty()) {
             program = p;
-            args << QStringLiteral("--stdin");
+            args << QStringLiteral("-s") << QString::number(wpm) << QStringLiteral("--stdin");
             useStdin = true;
         } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("say")); !p.isEmpty()) {
             program = p;
-            args << QStringLiteral("-f") << QStringLiteral("-");
+            args << QStringLiteral("-r") << QString::number(wpm) << QStringLiteral("-f") << QStringLiteral("-");
             useStdin = true;
         } else {
             return false;
