@@ -3,6 +3,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDateTime>
+#include <QDir>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QVariantMap>
@@ -16,7 +17,10 @@ const int longest = 10 * 60 * 1000;
 
 QString statePath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/reminders-watch.conf");
+    QString base = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    if (base.isEmpty())
+        base = QDir::homePath() + QStringLiteral("/.local/state");
+    return base + QStringLiteral("/ambrosia/reminders-watch.conf");
 }
 }
 
@@ -125,7 +129,8 @@ uint Watcher::notify(const QString &title, const QString &body)
     const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return 0;
-    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("bell")});
+    // NotificationStore honors hints["sound-name"] ("bell") while respecting
+    // Focus / Do Not Disturb / per-app mute settings (avoiding double chimes).
     return reply.arguments().constFirst().toUInt();
 }
 

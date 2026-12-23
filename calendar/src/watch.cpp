@@ -24,31 +24,6 @@ const int longest = 10 * 60 * 1000;
 const qint64 defaultSnooze = 15 * 60 * 1000;
 const qint64 maxSnooze = 25 * 60 * 60 * 1000;
 
-void playAlertSound()
-{
-    if (QFile::exists(QStringLiteral("/usr/lib/ambrosia/sound"))) {
-        if (QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("bell")}))
-            return;
-    }
-    const QStringList candidates = {
-        QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/sounds/ambrosia-boop/stereo/bell.wav"),
-        QStringLiteral("/usr/share/sounds/ambrosia-boop/stereo/bell.wav"),
-        QStringLiteral("/usr/share/sounds/ambrosia-glass/stereo/bell.wav"),
-        QStringLiteral("/usr/share/sounds/freedesktop/stereo/bell.oga"),
-    };
-    QString soundFile;
-    for (const QString &candidate : candidates) {
-        if (QFile::exists(candidate)) {
-            soundFile = candidate;
-            break;
-        }
-    }
-    if (soundFile.isEmpty())
-        return;
-    if (!QProcess::startDetached(QStringLiteral("paplay"), {QStringLiteral("--property=media.role=event"), soundFile}))
-        QProcess::startDetached(QStringLiteral("pw-play"), {QStringLiteral("--media-role=Notification"), soundFile});
-}
-
 qint64 snoozeDurationForAction(const QString &action)
 {
     if (action == QLatin1String("snooze-5"))
@@ -64,7 +39,10 @@ qint64 snoozeDurationForAction(const QString &action)
 
 QString statePath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation) + QStringLiteral("/ambrosia/calendar-watch.conf");
+    QString base = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
+    if (base.isEmpty())
+        base = QDir::homePath() + QStringLiteral("/.local/state");
+    return base + QStringLiteral("/ambrosia/calendar-watch.conf");
 }
 }
 
@@ -203,7 +181,8 @@ uint Watcher::notify(const QString &title, const QString &body)
     const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return 0;
-    playAlertSound();
+    // NotificationStore honors hints["sound-name"] ("bell") while respecting
+    // Focus / Do Not Disturb / per-app mute settings (avoiding double chimes).
     return reply.arguments().constFirst().toUInt();
 }
 

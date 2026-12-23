@@ -1,4 +1,5 @@
 #include "trackpad.h"
+#include "dryrun.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -21,6 +22,8 @@ KConfigGroup missionConfig()
 
 void writeMissionKey(const QString &key, const QVariant &value)
 {
+    if (dryRun(qPrintable(u"set ambrosia_mission %1 (kwinrc)"_s.arg(key))))
+        return;
     KConfigGroup group = missionConfig();
     group.writeEntry(key, value, KConfig::Notify);
     group.sync();

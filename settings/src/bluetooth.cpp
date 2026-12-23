@@ -1,4 +1,5 @@
 #include "bluetooth.h"
+#include "dryrun.h"
 
 #include <QRegularExpression>
 
@@ -184,6 +185,8 @@ bool Bluetooth::discovering() const
 // unblocks it and powers the adapter.
 void Bluetooth::setEnabled(bool on)
 {
+    if (dryRun(on ? "enable Bluetooth (BlueZ)" : "disable Bluetooth (BlueZ)"))
+        return;
     if (on) {
         if (m_manager->isBluetoothBlocked())
             m_manager->setBluetoothBlocked(false);
@@ -317,12 +320,16 @@ void Bluetooth::done(const QString &address, bool ok, const QString &name)
 
 void Bluetooth::disconnectDevice(const QString &address)
 {
+    if (dryRun("disconnect Bluetooth device"))
+        return;
     if (const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr())
         device->disconnectFromDevice();
 }
 
 void Bluetooth::rename(const QString &address, const QString &name)
 {
+    if (dryRun("rename Bluetooth device"))
+        return;
     const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr();
     if (device && !name.trimmed().isEmpty())
         device->setName(name.trimmed());
@@ -330,6 +337,8 @@ void Bluetooth::rename(const QString &address, const QString &name)
 
 void Bluetooth::forget(const QString &address)
 {
+    if (dryRun("forget Bluetooth device"))
+        return;
     if (const DevicePtr device = m_adapter ? m_adapter->deviceForAddress(address) : DevicePtr())
         m_adapter->removeDevice(device);
 }

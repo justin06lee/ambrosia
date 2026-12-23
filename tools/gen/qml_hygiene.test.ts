@@ -3041,9 +3041,12 @@ describe("QML runtime hygiene", () => {
         if (!soundSh.includes("pw-play"))
             missing.push("session/sound missing pw-play fallback");
         for (const w of ["calendar/src/watch.cpp", "reminders/src/watch.cpp"]) {
-            if (!readFileSync(join(ROOT, w), "utf8").includes("/usr/lib/ambrosia/sound"))
-                missing.push(`${w} missing /usr/lib/ambrosia/sound bell routing`);
+            const wSrc = readFileSync(join(ROOT, w), "utf8");
+            if (!wSrc.includes('QStringLiteral("sound-name"), QStringLiteral("bell")'))
+                missing.push(`${w} missing sound-name bell notification hint`);
         }
+        if (!readFileSync(join(ROOT, "shell/NotificationStore.qml"), "utf8").includes('hints["sound-name"]'))
+            missing.push("shell/NotificationStore.qml missing hints[sound-name] routing");
         if (!readFileSync(join(ROOT, "notes/src/crypto.h"), "utf8").includes("secureZero"))
             missing.push("notes/src/crypto.h missing secureZero key/plaintext wiping");
 
