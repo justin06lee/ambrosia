@@ -20,9 +20,11 @@
 #include <QStorageInfo>
 #include <QSysInfo>
 #include <QThread>
+#include <QUuid>
 
 #include <cerrno>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <fcntl.h>
 #include <memory>
@@ -969,24 +971,21 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
     }
 
     Q_EMIT imageOpLine(QStringLiteral("Converting %1 → %2 (%3)…").arg(sourcePath, targetPath, targetFormat));
-    const QString tmpPath = targetPath + QStringLiteral(".ambrosia-tmp");
-    QFile::remove(tmpPath);
+    const QString tmpPath = targetPath + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
     if (!QFile::copy(sourcePath, tmpPath)) {
         QFile::remove(tmpPath);
         Q_EMIT imageOpDone(false, QStringLiteral("Could not write converted disk image to %1.").arg(targetPath));
         return;
     }
-    if (QFile::exists(targetPath))
-        QFile::remove(targetPath);
-    if (!QFile::rename(tmpPath, targetPath)) {
+    if (fmt == QLatin1String("read-only"))
+        QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+    else
+        QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(targetPath).constData()) != 0) {
         QFile::remove(tmpPath);
         Q_EMIT imageOpDone(false, QStringLiteral("Could not finalize converted disk image at %1.").arg(targetPath));
         return;
     }
-    if (fmt == QLatin1String("read-only"))
-        QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
-    else
-        QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
     Q_EMIT imageOpDone(true, {});
 }
 
@@ -1020,8 +1019,16 @@ void Disks::partition(const QString &block, const QStringList &filesystems, cons
             const QVariantMap spec = specs[*idx].toMap();
             const QString name = spec.value(QStringLiteral("name")).toString();
             const QString format = spec.value(QStringLiteral("format"), QStringLiteral("ext4")).toString();
-            const qulonglong offset = qulonglong(spec.value(QStringLiteral("offset")).toDouble());
-            const qulonglong size = qulonglong(spec.value(QStringLiteral("size")).toDouble());
+            const double rawOffset = spec.value(QStringLiteral("offset")).toDouble();
+            const double rawSize = spec.value(QStringLiteral("size")).toDouble();
+            if (!std::isfinite(rawOffset) || rawOffset < 0.0 || !std::isfinite(rawSize) || rawSize <= 0.0) {
+                *nextPart = nullptr;
+                m_later.start();
+                Q_EMIT imageOpDone(false, QStringLiteral("Invalid partition offset or size."));
+                return;
+            }
+            const qulonglong offset = qulonglong(rawOffset);
+            const qulonglong size = qulonglong(rawSize);
             QVariantMap fmtOpts;
             if (!name.isEmpty())
                 fmtOpts[QStringLiteral("label")] = name;
@@ -1180,7 +1187,9 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
                 for (const QVariant &entry : std::as_const(m_blocks)) {
                     const QVariantMap b = entry.toMap();
                     if (b.value(QStringLiteral("path")).toString() == sourcePath) {
-                        srcSize = qint64(b.value(QStringLiteral("size")).toDouble());
+                        const double sz = b.value(QStringLiteral("size")).toDouble();
+                        if (std::isfinite(sz) && sz > 0.0)
+                            srcSize = qint64(sz);
                         break;
                     }
                 }
@@ -1220,7 +1229,9 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
     for (const QVariant &entry : std::as_const(m_blocks)) {
         const QVariantMap b = entry.toMap();
         if (b.value(QStringLiteral("path")).toString() == sourceBlock) {
-            srcSize = qint64(b.value(QStringLiteral("size")).toDouble());
+            const double sz = b.value(QStringLiteral("size")).toDouble();
+            if (std::isfinite(sz) && sz > 0.0)
+                srcSize = qint64(sz);
             break;
         }
     }
@@ -1397,9 +1408,14 @@ QVariantList Disks::listSnapshots(const QString &mountPoint) const
     const QString btrfs = QStandardPaths::findExecutable(QStringLiteral("btrfs"));
     if (!btrfs.isEmpty()) {
         QProcess proc;
-        proc.start(btrfs, {QStringLiteral("subvolume"), QStringLiteral("list"), QStringLiteral("-s"), mountPoint});
-        if (proc.waitForStarted(1000) && proc.waitForFinished(2000) && proc.exitCode() == 0) {
-            const QStringList lines = QString::fromUtf8(proc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        proc.start(btrfs, {QStringLiteral("subvolume"), QStringLiteral("list"), QStringLiteral("-s"), QStringLiteral("--"), mountPoint});
+        const bool ok = proc.waitForStarted(1000) && proc.waitForFinished(2000);
+        if (!ok) {
+            proc.kill();
+            proc.waitForFinished(500);
+        }
+        if (ok && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0) {
+            const QStringList lines = QString::fromUtf8(proc.read(4 << 20)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
             for (const QString &ln : lines) {
                 const int pathIdx = ln.indexOf(QLatin1String(" path "));
                 const QString name = pathIdx >= 0 ? ln.mid(pathIdx + 6).trimmed() : ln.trimmed();
@@ -1428,12 +1444,17 @@ QVariantList Disks::listSnapshots(const QString &mountPoint) const
             QStringList args = {QStringLiteral("list"), QStringLiteral("-t"), QStringLiteral("snapshot"),
                                 QStringLiteral("-H"), QStringLiteral("-d"), QStringLiteral("1"),
                                 QStringLiteral("-o"), QStringLiteral("name,creation,used")};
-            if (!dataset.isEmpty())
-                args << dataset;
+            if (!dataset.isEmpty() && !dataset.startsWith(QLatin1Char('-')))
+                args << QStringLiteral("--") << dataset;
             QProcess proc;
             proc.start(zfs, args);
-            if (proc.waitForStarted(1000) && proc.waitForFinished(2000) && proc.exitCode() == 0) {
-                const QStringList lines = QString::fromUtf8(proc.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+            const bool ok = proc.waitForStarted(1000) && proc.waitForFinished(2000);
+            if (!ok) {
+                proc.kill();
+                proc.waitForFinished(500);
+            }
+            if (ok && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0) {
+                const QStringList lines = QString::fromUtf8(proc.read(4 << 20)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
                 for (const QString &ln : lines) {
                     const QStringList cols = ln.split(QLatin1Char('\t'));
                     if (cols.size() < 3)
