@@ -108,6 +108,17 @@ Item {
     height: content.y + content.implicitHeight + 16
     Accessible.role: Accessible.Dialog
     Accessible.name: dialog.confirmation?.title ?? "Confirmation"
+    Keys.onEscapePressed: (event) => { Popups.close(); event.accepted = true; }
+    Keys.onPressed: (event) => {
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        if (cmd && event.key === Qt.Key_Period) {
+            Popups.close();
+            event.accepted = true;
+        } else if (cmd && event.key === Qt.Key_C) {
+            dialog.copyAlertText();
+            event.accepted = true;
+        }
+    }
 
     Glass {
         anchors.fill: parent
@@ -301,8 +312,19 @@ Item {
             height: 26
             radius: 6
             color: Theme.dark ? "#222121" : "#f7f7f7"
-            border.width: 1
-            border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888787" : "#8c8c8c") : (Theme.dark ? "#353434" : "#e5e5e5")
+            border.width: accountBox.activeFocus ? 2 : 1
+            border.color: accountBox.activeFocus ? Theme.accent.bg : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888787" : "#8c8c8c") : (Theme.dark ? "#353434" : "#e5e5e5"))
+            activeFocusOnTab: canSwitch && !dialog.waiting
+            Accessible.role: canSwitch ? Accessible.ComboBox : Accessible.StaticText
+            Accessible.name: "Account: " + shownAccount
+            function cycleAccount() {
+                if (!canSwitch || dialog.waiting) return;
+                dialog.accountIndex = (dialog.accountIndex + 1) % accountBox.accountList.length;
+                dialog.confirmation.selectAccount(dialog.accountIndex);
+            }
+            Keys.onSpacePressed: (event) => { cycleAccount(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { cycleAccount(); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { cycleAccount(); event.accepted = true; }
 
             Label {
                 anchors { fill: parent; leftMargin: 8; rightMargin: accountBox.canSwitch ? 22 : 8 }
@@ -323,10 +345,7 @@ Item {
                 anchors.fill: parent
                 enabled: accountBox.canSwitch && !dialog.waiting
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onClicked: {
-                    dialog.accountIndex = (dialog.accountIndex + 1) % accountBox.accountList.length;
-                    dialog.confirmation.selectAccount(dialog.accountIndex);
-                }
+                onClicked: accountBox.cycleAccount()
             }
         }
 
@@ -375,6 +394,7 @@ Item {
                 enabled: !dialog.waiting
                 Accessible.role: Accessible.EditableText
                 Accessible.name: dialog.confirmation?.placeholder ?? "Password"
+                Accessible.passwordEdit: !(dialog.confirmation?.shown || dialog.revealPassword)
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
                 color: Theme.color.label.primary
@@ -398,12 +418,25 @@ Item {
 
             // Show/hide password toggle inside right edge of the field.
             Item {
+                id: revealBtn
                 visible: !dialog.confirmation?.shown
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 width: 20
                 height: 20
+                activeFocusOnTab: visible && !dialog.waiting
                 Accessible.role: Accessible.Button
                 Accessible.name: dialog.revealPassword ? "Hide Password" : "Show Password"
+                Keys.onSpacePressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
+                Rectangle {
+                    visible: revealBtn.activeFocus
+                    anchors.fill: parent
+                    radius: 4
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.accent.bg
+                }
 
                 Shape {
                     anchors.centerIn: parent
