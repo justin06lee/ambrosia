@@ -254,7 +254,9 @@ Singleton {
             const now = Date.now();
             if (now - lastChimeMs >= 900) {
                 lastChimeMs = now;
-                Session.sound("message-new-instant");
+                const wanted = String(hints["sound-name"] ?? "");
+                const allowedSounds = ["bell", "message-new-instant", "complete", "power-plug", "message-sent-email"];
+                Session.sound(allowedSounds.includes(wanted) ? wanted : "message-new-instant");
             }
         }
     }

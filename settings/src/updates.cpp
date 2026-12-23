@@ -55,6 +55,8 @@ void Updates::read()
 
 void Updates::check()
 {
+    if (m_state == "reading"_L1 || m_state == "checking"_L1 || m_state == "installing"_L1)
+        return;
     if (dryRun("refresh the package lists (PackageKit RefreshCache)"))
         return;
     run(u"checking"_s, u"RefreshCache"_s, {false});
@@ -62,6 +64,8 @@ void Updates::check()
 
 void Updates::install()
 {
+    if (m_state == "reading"_L1 || m_state == "checking"_L1 || m_state == "installing"_L1)
+        return;
     if (m_ids.isEmpty() || dryRun("install every update (PackageKit UpdatePackages)"))
         return;
     run(u"installing"_s, u"UpdatePackages"_s, {QVariant::fromValue(trusted), m_ids});
@@ -69,6 +73,7 @@ void Updates::install()
 
 void Updates::run(const QString &state, const QString &method, const QVariantList &arguments)
 {
+    disconnectTransaction();
     m_state = state;
     m_method = method;
     m_error.clear();
@@ -113,12 +118,15 @@ void Updates::run(const QString &state, const QString &method, const QVariantLis
 
 void Updates::disconnectTransaction()
 {
+    if (m_path.isEmpty())
+        return;
     QDBusConnection bus = QDBusConnection::systemBus();
     bus.disconnect(service, m_path, transaction, u"Package"_s, this, SLOT(onPackage(uint, QString, QString)));
     bus.disconnect(service, m_path, transaction, u"Finished"_s, this, SLOT(onFinished(uint, uint)));
     bus.disconnect(service, m_path, transaction, u"ErrorCode"_s, this, SLOT(onError(uint, QString)));
     bus.disconnect(service, m_path, u"org.freedesktop.DBus.Properties"_s, u"PropertiesChanged"_s, this,
                    SLOT(onProperties(QString, QVariantMap, QStringList)));
+    m_path.clear();
 }
 
 void Updates::onPackage(uint, const QString &id, const QString &)
