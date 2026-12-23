@@ -175,6 +175,8 @@ Item {
         }
         else if (widgetId === "mail") {
             items.push({ text: "New Message", action: () => { Popups.close(); Session.run(["ambrosia-mail", "mailto:"]); } });
+            if (nc.mailSummary.unreadCount > 0)
+                items.push({ text: "Mark All Inbox Read", action: () => nc.markMailRead("") });
             items.push({ text: "Open Mail", action: () => { Popups.close(); Session.launch("org.ambrosia.mail"); } });
         }
         else if (widgetId === "photos") {
@@ -449,6 +451,30 @@ Item {
                 nc.mailSummary = NcMail.parseInboxSummary(text, 3, clock.date, Settings.clock24);
             }
         }
+    }
+    function markMailRead(msgId) {
+        nc.mailSummary = NcMail.applyMarkReadSummary(nc.mailSummary, msgId);
+        Session.sound("complete");
+        Quickshell.execDetached(["python3", "-c",
+            'import json, os, sys\n'
+            + 'mid = sys.argv[1]\n'
+            + 'base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")\n'
+            + 'path = os.path.join(base, "ambrosia", "mail", "messages.json")\n'
+            + 'if not os.path.isfile(path): raise SystemExit(0)\n'
+            + 'data = json.load(open(path, "r", encoding="utf-8"))\n'
+            + 'if not isinstance(data, list): raise SystemExit(0)\n'
+            + 'changed = False\n'
+            + 'for m in data:\n'
+            + '  if not isinstance(m, dict): continue\n'
+            + '  if str(m.get("mailbox", "")).lower() != "inbox": continue\n'
+            + '  if (not mid or str(m.get("id", "")) == mid) and m.get("read") is False:\n'
+            + '    m["read"] = True\n'
+            + '    changed = True\n'
+            + 'if changed:\n'
+            + '  tmp = path + ".tmp"\n'
+            + '  open(tmp, "w", encoding="utf-8").write(json.dumps(data, indent=4))\n'
+            + '  os.replace(tmp, path)\n',
+            String(msgId || "")]);
     }
     Process {
         id: photosReader
@@ -2271,12 +2297,23 @@ Item {
 
                     Rectangle {
                         visible: mRow.modelData.unread
-                        x: 6
-                        y: 9
-                        width: 7
-                        height: 7
-                        radius: 4
-                        color: Theme.dark ? "#0a84ff" : "#007aff"
+                        x: 5
+                        y: 8
+                        width: 9
+                        height: 9
+                        radius: 5
+                        color: mailDotMa.containsMouse ? Qt.rgba(0.04, 0.52, 1.0, 0.35) : (Theme.dark ? "#0a84ff" : "#007aff")
+                        border.width: mailDotMa.containsMouse ? 1.5 : 0
+                        border.color: Theme.dark ? "#0a84ff" : "#007aff"
+                        z: 2
+                        MouseArea {
+                            id: mailDotMa
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: nc.markMailRead(mRow.modelData.id)
+                        }
                     }
 
                     Label {

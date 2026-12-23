@@ -71,3 +71,24 @@ export function parseInboxSummary(rawJson, limit, nowDate, clock24) {
         items: inbox.slice(0, maxItems),
     };
 }
+
+export function applyMarkReadSummary(summary, msgId) {
+    if (!summary || !Array.isArray(summary.items))
+        return { unreadCount: 0, totalCount: 0, items: [] };
+    const markAll = !msgId;
+    let delta = 0;
+    const nextItems = summary.items.map(item => {
+        if (!item || !item.unread)
+            return item;
+        if (markAll || item.id === msgId) {
+            delta += 1;
+            return Object.assign({}, item, { unread: false });
+        }
+        return item;
+    });
+    return {
+        unreadCount: markAll ? 0 : Math.max(0, (Number(summary.unreadCount) || 0) - delta),
+        totalCount: Number(summary.totalCount) || nextItems.length,
+        items: nextItems,
+    };
+}
