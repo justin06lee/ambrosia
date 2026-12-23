@@ -37,9 +37,12 @@ App::App(const Options &options, QObject *parent)
     s_instance = this;
     // Prefer the signed-in Apple Account display name from ~/.config/ambrosia/icloud.json
     {
-        QFile f(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/icloud.json"));
+        QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (cfg.isEmpty())
+            cfg = QDir::homePath() + QStringLiteral("/.config");
+        QFile f(cfg + QStringLiteral("/ambrosia/icloud.json"));
         if (f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+            const QJsonObject obj = QJsonDocument::fromJson(f.read(1 << 20)).object();
             if (obj.value(QStringLiteral("signedIn")).toBool(false)) {
                 const QString dn = obj.value(QStringLiteral("displayName")).toString().trimmed();
                 if (!dn.isEmpty())
@@ -195,7 +198,7 @@ void App::chooseFiles()
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setNameFilter(QStringLiteral("Audio Files (*.mp3 *.flac *.m4a *.aac *.ogg *.opus *.wav)"));
+    dialog->setNameFilter(QStringLiteral("Audio Files (*.mp3 *.flac *.m4a *.m4b *.alac *.aac *.ogg *.oga *.opus *.wav *.aiff *.aif *.wv *.ape *.dsf *.dff);;All Files (*)"));
     const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
     if (!music.isEmpty())
         dialog->setDirectory(music);
@@ -247,7 +250,8 @@ void App::chooseExportPlaylist(const QString &suggestedName)
     dialog->setNameFilter(QStringLiteral("M3U8 Playlist (*.m3u8);;M3U Playlist (*.m3u);;All Files (*)"));
     const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
     const QString dir = music.isEmpty() ? QDir::homePath() : music;
-    const QString safe = suggestedName.trimmed().isEmpty() ? QStringLiteral("Playlist") : suggestedName.trimmed();
+    QString safe = suggestedName.trimmed().isEmpty() ? QStringLiteral("Playlist") : suggestedName.trimmed();
+    safe.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-'));
     dialog->setDirectory(dir);
     dialog->selectFile(safe.endsWith(QLatin1String(".m3u8"), Qt::CaseInsensitive) ? safe : safe + QStringLiteral(".m3u8"));
     connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {

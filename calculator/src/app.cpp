@@ -38,17 +38,22 @@ constexpr double patience = 60 * 1000.0; // between two tries that failed
 
 QString ratesFile()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/ambrosia/calculator-rates.json");
+    QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+    if (cache.isEmpty())
+        cache = QDir::homePath() + QStringLiteral("/.cache");
+    return cache + QStringLiteral("/ambrosia/calculator-rates.json");
 }
 
 QJsonObject readAmbrosiaSettings()
 {
-    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
+    const QString path = cfg + QStringLiteral("/ambrosia/settings.json");
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
         return {};
-    return QJsonDocument::fromJson(f.readAll()).object();
+    return QJsonDocument::fromJson(f.read(1 << 20)).object();
 }
 }
 
@@ -232,9 +237,9 @@ void App::readRates()
     // Convert where there is no network.
     const QString given = qEnvironmentVariable("AMBROSIA_RATES");
     QFile file(given.isEmpty() ? ratesFile() : given);
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return;
-    const QJsonObject kept = QJsonDocument::fromJson(file.readAll()).object();
+    const QJsonObject kept = QJsonDocument::fromJson(file.read(4 << 20)).object();
     m_rates = kept.value(QStringLiteral("rates")).toObject().toVariantMap();
     m_ratesAt = m_rates.isEmpty() ? 0 : kept.value(QStringLiteral("at")).toDouble();
 }
@@ -287,7 +292,7 @@ bool App::takeRates(const QByteArray &xml)
         const QString code = attributes.value(QLatin1String("currency")).toString();
         bool ok = false;
         const double rate = attributes.value(QLatin1String("rate")).toDouble(&ok);
-        if (code.size() == 3 && ok && rate > 0)
+        if (code.size() == 3 && ok && rate > 0 && std::isfinite(rate))
             rates.insert(code, rate);
     }
     if (!rates.isEmpty())
@@ -305,7 +310,7 @@ void App::fetchEcbFallback()
     QNetworkReply *reply = m_network->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError || !takeRates(reply->readAll()))
+        if (reply->error() != QNetworkReply::NoError || !takeRates(reply->read(4 << 20)))
             qWarning("Calculator: no currency rates (%s)", qPrintable(reply->errorString()));
     });
 }
@@ -324,7 +329,7 @@ void App::wantRates()
     QNetworkReply *reply = m_network->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
-        if (reply->error() != QNetworkReply::NoError || !takeJsonRates(reply->readAll()))
+        if (reply->error() != QNetworkReply::NoError || !takeJsonRates(reply->read(4 << 20)))
             fetchEcbFallback();
     });
 }
