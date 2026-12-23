@@ -84,17 +84,37 @@ function wrapped(node, name) {
 
 // ------------------------------------------------------------ reading
 
-// A measure in twentieths of a point (or said in points: "36pt").
+// A measure in twentieths of a point (or said in pt/in/cm/mm/pc).
 function points(value) {
     if (value === undefined)
         return undefined;
-    const number = /pt$/.test(value) ? parseFloat(value) : Number(value) / 20;
-    return isFinite(number) ? number : undefined;
+    const raw = String(value).trim();
+    const m = /^([+-]?\d+(?:\.\d+)?)\s*(pt|in|cm|mm|pc)?$/i.exec(raw);
+    if (!m)
+        return undefined;
+    const n = parseFloat(m[1]);
+    if (!isFinite(n))
+        return undefined;
+    switch ((m[2] ?? "").toLowerCase()) {
+    case "pt": return n;
+    case "in": return n * 72;
+    case "cm": return n * 72 / 2.54;
+    case "mm": return n * 72 / 25.4;
+    case "pc": return n * 12;
+    default: return n / 20;
+    }
 }
 
-// "FF0000" as "#ff0000"; "auto", the text's own color, as none.
+// "FF0000", "#FF0000", or "F0A" as "#rrggbb"; "auto" as none.
 function colorOf(value) {
-    return value !== undefined && /^[0-9a-fA-F]{6}$/.test(value) ? "#" + value.toLowerCase() : "";
+    if (value === undefined)
+        return "";
+    const s = String(value).trim().replace(/^#/, "");
+    if (/^[0-9a-fA-F]{6}$/.test(s))
+        return "#" + s.toLowerCase();
+    if (/^[0-9a-fA-F]{3}$/.test(s))
+        return "#" + (s[0] + s[0] + s[1] + s[1] + s[2] + s[2]).toLowerCase();
+    return "";
 }
 
 const highlights = { yellow: "#ffff00", green: "#00ff00", cyan: "#00ffff", magenta: "#ff00ff", blue: "#0000ff", red: "#ff0000",
@@ -225,6 +245,7 @@ function runProps(rPr, theme) {
         case "w:spacing": out.kern = (Number(value) || 0) / 20; break;
         case "w:position": out.rise = (Number(value) || 0) / 2; break;
         case "w:outline": out.outline = isOn(c); break;
+        case "w:caps": out.caps = isOn(c); break;
         case "w:vanish": out.hidden = isOn(c); break;
         }
     }
@@ -605,7 +626,7 @@ export function parse(parts) {
             now = fresh();
         };
         const readRun = (r, link) => {
-            let format = null, hidden = false;
+            let format = null, hidden = false, caps = false;
             const say = (text, more) => {
                 if (text === "" || fields.some(f => !f.result))
                     return;
@@ -619,6 +640,7 @@ export function parse(parts) {
                 if (!format) {
                     const props = runFormat(base.run, child(r, "w:rPr"), to !== "");
                     hidden = props.hidden === true;
+                    caps = props.caps === true;
                     format = shaped(props);
                 }
                 if (hidden)
@@ -628,6 +650,8 @@ export function parse(parts) {
                     if (text === "")
                         return;
                 }
+                if (!more && caps)
+                    text = text.toUpperCase();
                 const last = now.runs[now.runs.length - 1];
                 if (!more && last && alike(last, format, to)) {
                     last.text += text;

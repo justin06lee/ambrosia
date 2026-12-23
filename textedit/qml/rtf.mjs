@@ -135,7 +135,8 @@ const infoKeys = { title: "title", author: "author", subject: "subject", keyword
     copyright: "copyright" };
 
 const symbols = { tab: "\t", line: "\u2028", emdash: "—", endash: "–", emspace: "\u2003", enspace: "\u2002", qmspace: "\u2005",
-                  bullet: "•", lquote: "‘", rquote: "’", ldblquote: "“", rdblquote: "”", nestcell: "\t" };
+                  bullet: "•", lquote: "‘", rquote: "’", ldblquote: "“", rdblquote: "”", nestcell: "\t",
+                  zwj: "\u200d", zwnj: "\u200c", lrm: "\u200e", rlm: "\u200f" };
 
 const alignments = { ql: "left", qc: "center", qr: "right", qj: "justify", qd: "justify" };
 
@@ -221,7 +222,35 @@ export function parse(source, decode) {
         const f = fonts[state.char.f ?? defaultFont];
         return f && charsets[f.charset] !== undefined ? charsets[f.charset] : codepage;
     }
+    function decodeUtf8(list) {
+        let out = "";
+        for (let i = 0; i < list.length;) {
+            const b0 = list[i];
+            if (b0 < 0x80) {
+                out += String.fromCharCode(b0);
+                ++i;
+            } else if ((b0 & 0xe0) === 0xc0 && i + 1 < list.length && (list[i + 1] & 0xc0) === 0x80) {
+                const cp = ((b0 & 0x1f) << 6) | (list[i + 1] & 0x3f);
+                out += cp >= 0x80 ? String.fromCharCode(cp) : "\ufffd";
+                i += 2;
+            } else if ((b0 & 0xf0) === 0xe0 && i + 2 < list.length && (list[i + 1] & 0xc0) === 0x80 && (list[i + 2] & 0xc0) === 0x80) {
+                const cp = ((b0 & 0x0f) << 12) | ((list[i + 1] & 0x3f) << 6) | (list[i + 2] & 0x3f);
+                out += cp >= 0x800 && (cp < 0xd800 || cp > 0xdfff) ? String.fromCharCode(cp) : "\ufffd";
+                i += 3;
+            } else if ((b0 & 0xf8) === 0xf0 && i + 3 < list.length && (list[i + 1] & 0xc0) === 0x80 && (list[i + 2] & 0xc0) === 0x80 && (list[i + 3] & 0xc0) === 0x80) {
+                const cp = ((b0 & 0x07) << 18) | ((list[i + 1] & 0x3f) << 12) | ((list[i + 2] & 0x3f) << 6) | (list[i + 3] & 0x3f);
+                out += cp >= 0x10000 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "\ufffd";
+                i += 4;
+            } else {
+                out += "\ufffd";
+                ++i;
+            }
+        }
+        return out;
+    }
     function decoded(list, from) {
+        if (from === 65001)
+            return decodeUtf8(list);
         if (from === 1252)
             return list.map(b => String.fromCharCode(b >= 0x80 && b <= 0x9f ? cp1252[b - 0x80] : b)).join("");
         if (from === 10000)
@@ -712,7 +741,7 @@ export function parse(source, decode) {
         case "deff": defaultFont = value; break;
         case "uc": state.uc = value; break;
         case "u":
-            emit(String.fromCharCode(value < 0 ? value + 65536 : value));
+            emit(value > 0xffff && value <= 0x10ffff ? String.fromCodePoint(value) : String.fromCharCode(value < 0 ? value + 65536 : value));
             skip = state.uc;
             break;
         case "f": c.f = value; break;

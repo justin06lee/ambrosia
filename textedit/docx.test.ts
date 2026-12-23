@@ -414,3 +414,18 @@ test("a document's paper in a Word file: its size, on its side when wider than t
     expect(plain.parts["word/document.xml"]).toContain('<w:pgSz w:w="12240" w:h="15840"/>');
     expect(Docx.parse(plain.parts).paper).toEqual({ width: 612, height: 792 });
 });
+
+test("DOCX w:caps uppercase runs, physical indent units (in/cm/mm/pc), and 3-digit/#hex colors parse cleanly", () => {
+    const doc = `<?xml version="1.0" encoding="UTF-8"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+  <w:p>
+    <w:pPr><w:ind w:left="0.5in" w:right="2.54cm"/></w:pPr>
+    <w:r><w:rPr><w:caps/><w:color w:val="#f0a"/></w:rPr><w:t>Heading One</w:t></w:r>
+  </w:p>
+</w:body></w:document>`;
+    const parsed = Docx.parse({ "word/document.xml": doc });
+    expect(parsed.paragraphs[0].left).toBeCloseTo(36, 4);
+    expect(parsed.paragraphs[0].right).toBeCloseTo(72, 4);
+    expect(parsed.paragraphs[0].runs[0].text).toBe("HEADING ONE");
+    expect(parsed.paragraphs[0].runs[0].color).toBe("#ff00aa");
+});
