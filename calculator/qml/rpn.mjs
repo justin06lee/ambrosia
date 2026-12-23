@@ -101,7 +101,8 @@ export function topValue(state) {
 
 // What Copy takes: the last row.
 export function copied(state) {
-    const x = valueOf(state.rows[state.rows.length - 1]);
+    const list = state?.rows ?? [];
+    const x = valueOf(list[list.length - 1]);
     return Number.isFinite(x) ? format(x, most).replace(/,/g, "").replace(/−/g, "-") : "0";
 }
 
@@ -119,8 +120,8 @@ export function pasted(state, text) {
 // A whole number put on the stack (π, the memory, a paste): in the place
 // of enter's copy or of the 0 C left; after anything else.
 function put(state, row) {
-    const list = settled(state.rows);
-    if (state.fresh || state.cleared)
+    const list = settled(state?.rows ?? []);
+    if (state?.fresh || state?.cleared)
         list.pop();
     list.push(row);
     return Object.assign({}, state, { rows: list, fresh: false, cleared: false });

@@ -246,4 +246,18 @@ describe("characters, the clipboard", () => {
         expect(Prog.display(Prog.pasted(Prog.start(10), "+42")!).main).toBe("42");
         expect(Prog.pasted(Prog.start(10), "0o755")).toBe(null);
     });
+    test("invalid bases, prototype keys, and deeply nested expressions do not loop or crash", () => {
+        expect(Prog.digits([0, 42], 1)).toBe("0");
+        expect(Prog.digits([0, 42], 0)).toBe("0");
+        expect(Prog.digits([0, 42], 17)).toBe("0");
+        expect(Prog.parsed("10", 1)).toBeNull();
+        expect(Prog.parsed("10", 0)).toBeNull();
+        const s0 = Prog.start(16);
+        expect(Prog.press(s0, "constructor")).toBe(s0);
+        expect(Prog.press(s0, "toString")).toBe(s0);
+        const r0 = Prog.rpnStart(16);
+        expect(Prog.rpnPress(r0, "constructor")).toBe(r0);
+        const deep = Array.from({ length: 200 }, () => ({ open: "" })).concat([{ n: [0, 7], typed: true }]);
+        expect(Prog.evaluate(deep)).toEqual([0, 0]);
+    });
 });
