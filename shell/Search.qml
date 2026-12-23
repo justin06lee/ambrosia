@@ -214,30 +214,36 @@ PanelWindow {
         return Convert.evaluateMath(text);
     }
 
-    // macOS Spotlight Quick System Actions.
+    // macOS 27 Spotlight Quick System Actions & Quick Keys.
     readonly property var actions: [
-        { title: Theme.dark ? "Switch to Light Mode" : "Switch to Dark Mode", detail: "Appearance Action", icon: "org.ambrosia.settings", keywords: ["dark", "light", "mode", "theme", "appearance", "toggle"], run: () => Appearance.setDark(!Theme.dark) },
-        { title: "Lock Screen", detail: "System Action", icon: "system-lock-screen", keywords: ["lock", "screen", "security"], run: () => Session.lock() },
-        { title: "Sleep", detail: "System Action", icon: "system-suspend", keywords: ["sleep", "suspend", "power"], run: () => Session.sleep() },
-        { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
-        { title: "Force Quit Applications", detail: "System Action", icon: "utilities-system-monitor", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
-        { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { Settings.doNotDisturb = !Settings.doNotDisturb; } },
-        { title: Appearance.nightLight ? "Turn Off Night Shift" : "Turn On Night Shift", detail: "Display Action", icon: "org.ambrosia.settings", keywords: ["night shift", "night light", "warm", "blue light", "display"], run: () => Appearance.setNightLight(!Appearance.nightLight) },
-        { title: Settings.stageManager ? "Turn Off Stage Manager" : "Turn On Stage Manager", detail: "Desktop Action", icon: "org.ambrosia.settings", keywords: ["stage manager", "windows", "desktop", "workspace"], run: () => { Settings.stageManager = !Settings.stageManager; } },
-        { title: Settings.dockAutohide ? "Turn Dock Hiding Off" : "Turn Dock Hiding On", detail: "Dock Action", icon: "org.ambrosia.settings", keywords: ["dock", "autohide", "hide dock", "show dock"], run: () => { Settings.dockAutohide = !Settings.dockAutohide; } },
-        { title: Settings.desktopStacks ? "Turn Off Desktop Stacks" : "Turn On Desktop Stacks", detail: "Desktop Action", icon: "org.ambrosia.files", keywords: ["stacks", "desktop", "group", "organize"], run: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
+        { title: Theme.dark ? "Switch to Light Mode" : "Switch to Dark Mode", detail: "Appearance Action", icon: "org.ambrosia.settings", quickKey: "dm", keywords: ["dark", "light", "mode", "theme", "appearance", "toggle"], run: () => Appearance.setDark(!Theme.dark) },
+        { title: "Lock Screen", detail: "System Action", icon: "system-lock-screen", quickKey: "lk", keywords: ["lock", "screen", "security"], run: () => Session.lock() },
+        { title: "Sleep", detail: "System Action", icon: "system-suspend", quickKey: "sl", keywords: ["sleep", "suspend", "power"], run: () => Session.sleep() },
+        { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", quickKey: "sc", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+        { title: "Force Quit Applications", detail: "System Action", icon: "utilities-system-monitor", quickKey: "fq", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
+        { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", quickKey: "dnd", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { Settings.doNotDisturb = !Settings.doNotDisturb; } },
+        { title: Appearance.nightLight ? "Turn Off Night Shift" : "Turn On Night Shift", detail: "Display Action", icon: "org.ambrosia.settings", quickKey: "ns", keywords: ["night shift", "night light", "warm", "blue light", "display"], run: () => Appearance.setNightLight(!Appearance.nightLight) },
+        { title: Settings.stageManager ? "Turn Off Stage Manager" : "Turn On Stage Manager", detail: "Desktop Action", icon: "org.ambrosia.settings", quickKey: "stm", keywords: ["stage manager", "windows", "desktop", "workspace"], run: () => { Settings.stageManager = !Settings.stageManager; } },
+        { title: Settings.dockAutohide ? "Turn Dock Hiding Off" : "Turn Dock Hiding On", detail: "Dock Action", icon: "org.ambrosia.settings", quickKey: "dh", keywords: ["dock", "autohide", "hide dock", "show dock"], run: () => { Settings.dockAutohide = !Settings.dockAutohide; } },
+        { title: Settings.desktopStacks ? "Turn Off Desktop Stacks" : "Turn On Desktop Stacks", detail: "Desktop Action", icon: "org.ambrosia.files", quickKey: "st", keywords: ["stacks", "desktop", "group", "organize"], run: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
         { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
         { title: Settings.increaseContrast ? "Turn Off Increase Contrast" : "Turn On Increase Contrast", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["contrast", "accessibility", "borders", "high contrast"], run: () => { Settings.increaseContrast = !Settings.increaseContrast; } },
         { title: Settings.showBorders ? "Turn Off Show Borders" : "Turn On Show Borders", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["borders", "accessibility", "outline", "show borders"], run: () => { Settings.showBorders = !Settings.showBorders; } },
         { title: Settings.differentiateWithoutColor ? "Turn Off Differentiate Without Color" : "Turn On Differentiate Without Color", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["color", "accessibility", "differentiate", "colorblind", "labels"], run: () => { Settings.differentiateWithoutColor = !Settings.differentiateWithoutColor; } },
         { title: Settings.menuBarSize === "large" ? "Use Default Menu Bar Size" : "Use Large Menu Bar Size", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["menu bar", "large", "size", "accessibility", "font"], run: () => { Settings.menuBarSize = Settings.menuBarSize === "large" ? "default" : "large"; } },
-        { title: "Emoji & Symbols", detail: "Character Viewer", icon: "accessories-character-map", keywords: ["emoji", "symbols", "characters", "unicode", "smiley"], run: () => Popups.toggleEmoji(search.home) },
-        { title: "Open Control Center", detail: "System Action", icon: "org.ambrosia.settings", keywords: ["control center", "wifi", "bluetooth", "brightness", "sound"], run: () => Popups.toggleControlCenter(search.home) },
-        { title: "Open Notification Center", detail: "System Action", icon: "preferences-desktop-notifications", keywords: ["notification center", "notifications", "widgets", "today"], run: () => Popups.toggleNotificationCenter(search.home) },
-        { title: "Clear All Notifications", detail: "Notification Center Action", icon: "preferences-desktop-notifications", keywords: ["clear", "dismiss", "notifications"], run: () => NotificationStore.clearAll() },
-        { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "mailto:"]) },
-        { title: "Show Desktop", detail: "Mission Control Action", icon: "org.ambrosia.files", keywords: ["desktop", "reveal", "windows", "hide all"], run: () => Session.showDesktop() },
-        { title: "Empty Trash…", detail: "Files Action", icon: "user-trash", keywords: ["trash", "empty", "bin", "delete"], run: () => Popups.confirm(search.home, { title: "Are you sure you want to permanently erase the items in the Trash?", text: "You can't undo this action.", accept: "Empty Trash", action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); } }) },
+        { title: "Emoji & Symbols", detail: "Character Viewer", icon: "accessories-character-map", quickKey: "em", keywords: ["emoji", "symbols", "characters", "unicode", "smiley"], run: () => Popups.toggleEmoji(search.home) },
+        { title: "Open Control Center", detail: "System Action", icon: "org.ambrosia.settings", quickKey: "cc", keywords: ["control center", "wifi", "bluetooth", "brightness", "sound"], run: () => Popups.toggleControlCenter(search.home) },
+        { title: "Open Notification Center", detail: "System Action", icon: "preferences-desktop-notifications", quickKey: "nc", keywords: ["notification center", "notifications", "widgets", "today"], run: () => Popups.toggleNotificationCenter(search.home) },
+        { title: "Clear All Notifications", detail: "Notification Center Action", icon: "preferences-desktop-notifications", quickKey: "cn", keywords: ["clear", "dismiss", "notifications"], run: () => NotificationStore.clearAll() },
+        { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "mailto:"]) },
+        { title: "Send Message", detail: "Messages Action", icon: "org.ambrosia.messages", quickKey: "sm", keywords: ["send message", "new message", "messages", "chat"], run: () => Session.run(["ambrosia-messages"]) },
+        { title: "New Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "nn", keywords: ["new note", "notes", "jot", "memo"], run: () => Session.run(["ambrosia-notes"]) },
+        { title: "New Reminder", detail: "Reminders Action", icon: "org.ambrosia.reminders", quickKey: "nr", keywords: ["new reminder", "reminders", "todo", "task"], run: () => Session.run(["ambrosia-reminders"]) },
+        { title: "New Calendar Event", detail: "Calendar Action", icon: "org.ambrosia.calendar", quickKey: "ne", keywords: ["new event", "calendar", "schedule", "appointment"], run: () => Session.run(["ambrosia-calendar"]) },
+        { title: "New Files Window", detail: "Files Action", icon: "org.ambrosia.files", quickKey: "nf", keywords: ["new finder", "new files", "browse files"], run: () => Session.run(["ambrosia-files"]) },
+        { title: "Open System Settings", detail: "System Action", icon: "org.ambrosia.settings", quickKey: "ss", keywords: ["system settings", "preferences"], run: () => Session.settings("") },
+        { title: "Show Desktop", detail: "Mission Control Action", icon: "org.ambrosia.files", quickKey: "sd", keywords: ["desktop", "reveal", "windows", "hide all"], run: () => Session.showDesktop() },
+        { title: "Empty Trash…", detail: "Files Action", icon: "user-trash", quickKey: "et", keywords: ["trash", "empty", "bin", "delete"], run: () => Popups.confirm(search.home, { title: "Are you sure you want to permanently erase the items in the Trash?", text: "You can't undo this action.", accept: "Empty Trash", action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); } }) },
         { title: "Log Out…", detail: "System Action", icon: "system-log-out", keywords: ["logout", "log out", "sign out"], run: () => Session.askLogOut(search.home) },
         { title: "Restart…", detail: "System Action", icon: "system-reboot", keywords: ["restart", "reboot"], run: () => Session.askRestart(search.home) },
         { title: "Shut Down…", detail: "System Action", icon: "system-shutdown", keywords: ["shutdown", "shut down", "power off"], run: () => Session.askShutDown(search.home) },
@@ -253,7 +259,7 @@ PanelWindow {
         if (q === "") return [];
         const off = Settings.searchOff;
         const found = [];
-        const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates);
+        const conv = off.includes("calculator") ? null : Convert.convertUnits(query.trim(), currencyRates, { temperature: Settings.regionTemperature, measurement: Settings.regionMeasurement });
         if (conv !== null)
             found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Session.copyText(conv.answer); } });
         const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim());
@@ -265,7 +271,17 @@ PanelWindow {
         const webTarget = (off.includes("web") || !Settings.searchRelatedContent) ? null : Convert.parseWebTarget(query.trim());
         if (webTarget !== null)
             found.push({ name: webTarget.display, copyValue: webTarget.url, detail: "Open Website", icon: "internet-web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
+        const customKeys = {};
+        for (const entry of Settings.searchQuickKeys) {
+            const sep = String(entry).indexOf("=");
+            if (sep > 0) customKeys[String(entry).slice(0, sep).trim().toLowerCase()] = String(entry).slice(sep + 1).trim().toLowerCase();
+        }
         for (const act of actions) {
+            const mapped = customKeys[q];
+            if ((mapped && act.title.toLowerCase() === mapped) || (!mapped && act.quickKey && q === act.quickKey)) {
+                found.push({ name: act.title, detail: `Quick Key · ${act.detail}`, icon: act.icon, category: "Actions", rank: 9.1, open: act.run });
+                continue;
+            }
             const name = act.title.toLowerCase();
             const rank = score(q, name, [name].concat(act.keywords));
             if (rank >= 2)

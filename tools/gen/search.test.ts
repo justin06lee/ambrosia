@@ -22,6 +22,15 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(convertUnits("100 bar to kpa")?.answer).toBe("10000 kPa");
         expect(convertUnits("100 hp to kw")?.answer).toBe("74.57 kW");
         expect(convertUnits("100 km to kg")).toBeNull();
+        // Implicit single-unit conversions respecting regionTemperature
+        expect(convertUnits("72 f")?.answer).toBe("22.2222 °C");
+        expect(convertUnits("22 c")?.answer).toBe("71.6 °F");
+        expect(convertUnits("300 k", null, { temperature: "celsius" })?.answer).toBe("26.85 °C");
+        expect(convertUnits("300 k", null, { temperature: "fahrenheit" })?.answer).toBe("80.33 °F");
+        expect(convertUnits("5 ft 10 in")?.answer).toBe("177.8 cm");
+        expect(convertUnits("10 km")?.answer).toBe("6.2137 mi");
+        expect(convertUnits("150 lb")?.answer).toBe("68.0389 kg");
+        expect(convertUnits("60 mph")?.answer).toBe("96.5606 km/h");
     });
 
     test("converts currencies using live or default rates, detects web targets, and parses local index lines", () => {
