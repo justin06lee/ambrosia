@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore — QML ES module without TypeScript declarations
-import { worldClocksFor, formatHourDelta } from "../../shell/nc_worldclock.mjs";
+import { worldClocksFor, formatHourDelta, resolveCities } from "../../shell/nc_worldclock.mjs";
 
 describe("Notification Center World Clock widget", () => {
     test("computes DST-aware hours, angles, day/night state, and relative offsets", () => {
@@ -36,5 +36,13 @@ describe("Notification Center World Clock widget", () => {
         expect(formatHourDelta(0)).toBe("+0HRS");
         expect(formatHourDelta(540)).toBe("+9HRS");
         expect(formatHourDelta(-960)).toBe("-16HRS");
+    });
+
+    test("resolves custom city codes with deduplication and 4-city padding", () => {
+        const custom = resolveCities(["SEL", "PAR", "SYD", "SIN"]);
+        expect(custom.map((c: any) => c.label)).toEqual(["SEL", "PAR", "SYD", "SIN"]);
+        const partial = resolveCities(["sel", "sel", "INVALID"]);
+        expect(partial.length).toBe(4);
+        expect(partial[0].label).toBe("SEL");
     });
 });

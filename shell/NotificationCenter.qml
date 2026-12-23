@@ -105,8 +105,24 @@ Item {
             items.push({ text: "Open Reminders", action: () => { Popups.close(); Session.run(["ambrosia-reminders"]); } });
         else if (widgetId === "batteries")
             items.push({ text: "Battery Settings…", action: () => { Popups.close(); Session.settings("battery"); } });
-        else if (widgetId === "worldclock")
+        else if (widgetId === "worldclock") {
+            const cur = NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])).map(c => c.label);
+            items.push({ text: "Cities (4 Shown)", submenu: () => NcClock.CITY_PRESETS.map(city => ({
+                text: city.name + " (" + city.label + ")",
+                checked: cur.includes(city.label),
+                action: () => {
+                    const list = NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])).map(c => c.label);
+                    if (list.includes(city.label)) {
+                        const rest = list.filter(x => x !== city.label);
+                        Settings.ncWorldClockCities = NcClock.resolveCities(rest).map(c => c.label);
+                    } else {
+                        Settings.ncWorldClockCities = list.slice(0, 3).concat([city.label]);
+                    }
+                }
+            })) });
+            items.push({ text: "Reset Default Cities", action: () => { Settings.ncWorldClockCities = ["CUP", "NYC", "LON", "TYO"]; } });
             items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("datetime"); } });
+        }
         else if (widgetId === "notes")
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
         else if (widgetId === "weather") {
@@ -1117,7 +1133,7 @@ Item {
     // macOS 27.3 World Clock medium widget: 4 analog dials with day/night faces.
     component WorldClockWidget: Item {
         id: wc
-        readonly property var clocks: NcClock.worldClocksFor(clock.date)
+        readonly property var clocks: NcClock.worldClocksFor(clock.date, NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])))
         width: nc.width
         height: 114
         onYChanged: nc.moved()
