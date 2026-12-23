@@ -77,11 +77,12 @@ for (const button of document.querySelectorAll("[data-popup-toggle]")) {
   button.addEventListener("click", (e) => {
     e.stopPropagation();
     const popup = document.getElementById(button.dataset.popupToggle);
+    if (!popup) return;
     closeAll(popup);
     const open = popup.classList.toggle("open");
     button.classList.toggle("active", open);
     if (popup.id === "cc") {
-      notification.classList.toggle("away", open);
+      notification?.classList.toggle("away", open);
       // While opening, on-state fills light up a beat after the modules.
       popup.classList.toggle("opening", open);
       clearTimeout(popup.openingTimer);
@@ -132,9 +133,9 @@ for (const t of document.querySelectorAll("[data-toggle-child]")) {
   t.addEventListener("click", () => t.querySelector(".toggle").classList.toggle("on"));
 }
 const play = document.getElementById("play");
-play.addEventListener("click", () => {
+play?.addEventListener("click", () => {
   const use = play.querySelector("use");
-  use.setAttribute("href", use.getAttribute("href") === "#i-pause" ? "#i-play" : "#i-pause");
+  if (use) use.setAttribute("href", use.getAttribute("href") === "#i-pause" ? "#i-play" : "#i-pause");
 });
 for (const slider of document.querySelectorAll(".slider")) {
   const set = (e) => {
@@ -198,7 +199,8 @@ for (const w of windows) {
 // Keys and clock ------------------------------------------------------------
 
 document.addEventListener("keydown", (e) => {
-  if (e.target.matches("input")) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("input, textarea, [contenteditable]")) return;
   if (e.key === "d") setTheme(root.dataset.theme === "dark" ? "light" : "dark");
   if (e.key === "a") setAccent(ACCENTS[(ACCENTS.indexOf(root.dataset.accent ?? "blue") + 1) % ACCENTS.length]);
   if (e.key === "Escape") closeAll();

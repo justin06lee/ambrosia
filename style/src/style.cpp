@@ -1483,7 +1483,7 @@ void Style::drawPrimitive(PrimitiveElement element, const QStyleOption *option, 
         // is the item's own (PE_PanelItemViewItem).
         const auto *tree = qobject_cast<const QTreeView *>(widget);
         const QPoint middle = item->rect.center();
-        if (tree && !item->rect.isEmpty() && tree->columnAt(middle.x()) == tree->header()->logicalIndex(0)) {
+        if (tree && !item->rect.isEmpty() && tree->header() && tree->columnAt(middle.x()) == tree->header()->logicalIndex(0)) {
             const QModelIndex index = tree->indexAt(middle);
             const bool before = item->direction == Qt::RightToLeft ? item->rect.left() > tree->visualRect(index).right() : item->rect.right() < tree->visualRect(index).left();
             if (before && index.isValid() && tree->selectionModel() && tree->selectionModel()->isSelected(index)) {
@@ -1681,7 +1681,8 @@ void Style::drawControl(ControlElement element, const QStyleOption *option, QPai
         const qreal length = flatwise ? r.width() : r.height();
         const bool busy = bar->minimum == bar->maximum;
         // With no end in sight, a third of the track is lit.
-        qreal share = busy ? 1.0 / 3 : qBound(0.0, qreal(bar->progress - bar->minimum) / qMax(1, bar->maximum - bar->minimum), 1.0);
+        const qint64 span = qint64(bar->maximum) - qint64(bar->minimum);
+        qreal share = busy ? 1.0 / 3 : qBound(0.0, qreal(qint64(bar->progress) - qint64(bar->minimum)) / qMax<qint64>(1, span), 1.0);
         qreal lit = share <= 0 ? 0 : qMax<qreal>(progressTrack, length * share);
         // It runs up and down the track while a widget is there to redraw
         // (held centered under Reduce Motion); drawn once, with none, it rests in the middle.
@@ -2160,10 +2161,14 @@ QRect Style::subControlRect(ComplexControl control, const QStyleOptionComplex *o
         }
         const bool flatwise = bar->orientation == Qt::Horizontal;
         const int length = flatwise ? r.width() : r.height();
-        const int range = bar->maximum - bar->minimum;
+        const qint64 range = qint64(bar->maximum) - qint64(bar->minimum);
         int thumb = length;
         if (range > 0) {
-            thumb = qMax<int>(pixelMetric(PM_ScrollBarSliderMin, option, widget), qint64(length) * bar->pageStep / (range + bar->pageStep));
+            const qint64 page = qMax<qint64>(0, bar->pageStep);
+            const qint64 denom = range + page;
+            thumb = denom > 0
+                ? qMax<int>(pixelMetric(PM_ScrollBarSliderMin, option, widget), int(qint64(length) * page / denom))
+                : length;
             thumb = qMin(thumb, length);
         }
         const int at = range > 0 ? sliderPositionFromValue(bar->minimum, bar->maximum, bar->sliderPosition, length - thumb, bar->upsideDown) : 0;
@@ -2325,12 +2330,17 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
             }
             fill(painter, lit, T::sliderTrack / 2, accent(option));
         }
-        if ((slider->subControls & SC_SliderTickmarks) && slider->tickPosition != QSlider::NoTicks && slider->tickInterval > 0) {
-            // Dots under the track, one a step.
+        if ((slider->subControls & SC_SliderTickmarks) && slider->tickPosition != QSlider::NoTicks && slider->tickInterval > 0 && slider->maximum >= slider->minimum) {
+            // Dots under the track, one a step (bounded so huge ranges cannot overflow or hang painting).
             painter->setBrush(color(m.textTertiary));
             const int travel = (flatwise ? option->rect.width() : option->rect.height()) - T::sliderKnobWidth;
-            for (int v = slider->minimum; v <= slider->maximum; v += slider->tickInterval) {
-                const qreal at = sliderPositionFromValue(slider->minimum, slider->maximum, v, travel, slider->upsideDown) + T::sliderKnobWidth / 2;
+            const qint64 span = qint64(slider->maximum) - qint64(slider->minimum);
+            qint64 step = slider->tickInterval;
+            while (span / step > 200) {
+                step *= 2;
+            }
+            for (qint64 v = slider->minimum; v <= slider->maximum; v += step) {
+                const qreal at = sliderPositionFromValue(slider->minimum, slider->maximum, int(v), travel, slider->upsideDown) + T::sliderKnobWidth / 2;
                 const QPointF dot = flatwise ? QPointF(option->rect.left() + at, groove.bottom() + 5) : QPointF(groove.right() + 5, option->rect.top() + at);
                 painter->drawEllipse(dot, 1, 1);
             }
@@ -2427,14 +2437,15 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
         };
         if (stepped && dial->maximum > dial->minimum) {
             painter->setBrush(color(m.textTertiary));
-            // No more dots than can be told apart.
-            int step = dial->tickInterval;
-            while ((dial->maximum - dial->minimum) / step > 48) {
+            // No more dots than can be told apart (use 64-bit arithmetic to avoid INT_MAX overflow).
+            const qint64 span = qint64(dial->maximum) - qint64(dial->minimum);
+            qint64 step = dial->tickInterval;
+            while (span / step > 48) {
                 step *= 2;
             }
-            const int last = dial->dialWrapping ? dial->maximum - 1 : dial->maximum;
-            for (int v = dial->minimum; v <= last; v += step) {
-                painter->drawEllipse(at(v, reach + 5), 1, 1);
+            const qint64 last = dial->dialWrapping ? qint64(dial->maximum) - 1 : qint64(dial->maximum);
+            for (qint64 v = dial->minimum; v <= last; v += step) {
+                painter->drawEllipse(at(int(v), reach + 5), 1, 1);
             }
         }
         painter->setBrush(QColor(0, 0, 0, 22));
