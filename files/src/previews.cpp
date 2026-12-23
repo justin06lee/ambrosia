@@ -1023,10 +1023,15 @@ Text wordText(const KArchiveDirectory *root, const QString &main, bool whole)
         if (!styles.contains(named)) {
             if (named == u"Title")
                 style.run.pt = 28;
-            else if (named == u"Heading1")
-                style.run = {QString(), 16, 0, QColor(0x2f, 0x54, 0x96)};
-            else if (named == u"Heading2")
-                style.run = {QString(), 13, 0, QColor(0x2f, 0x54, 0x96)};
+            else if (named == u"Heading1") {
+                style.run = Run{};
+                style.run.pt = 16;
+                style.run.color = QColor(0x2f, 0x54, 0x96);
+            } else if (named == u"Heading2") {
+                style.run = Run{};
+                style.run.pt = 13;
+                style.run.color = QColor(0x2f, 0x54, 0x96);
+            }
         }
         out.base = style.run;
         out.leading = 1.08;
@@ -3490,8 +3495,11 @@ QImage slides(const KArchiveDirectory *root, const QString &main, int box)
         }
         if (shape.fill.set() && !shape.fill.none)
             paintFill(sheet, shape.fill, px, shape.geometry);
-        else if (!shape.fill.set() && shape.styleFill.isValid())
-            paintFill(sheet, Fill{shape.styleFill}, px, shape.geometry);
+        else if (!shape.fill.set() && shape.styleFill.isValid()) {
+            Fill fallback;
+            fallback.color = shape.styleFill;
+            paintFill(sheet, fallback, px, shape.geometry);
+        }
         if (shape.line.color.isValid()) {
             painter.setPen(QPen(shape.line.color, std::max(1.0, 12700 * k)));
             painter.setBrush(Qt::NoBrush);
@@ -3684,7 +3692,7 @@ QImage Previews::font(QFile &file, int box)
 
 QImage Previews::audioCover(QFile &file, int box)
 {
-    const int fd = ::dup(file.handle());
+    const int fd = ::fcntl(file.handle(), F_DUPFD_CLOEXEC, 0);
     if (fd < 0)
         return {};
     ::lseek(fd, 0, SEEK_SET);
@@ -3717,15 +3725,17 @@ QImage Previews::audioCover(QFile &file, int box)
 namespace {
 
 // The ink of every word that names no color of its own, tables' too.
-void inked(QList<Block> &blocks, const QColor &ink)
+void inked(QList<Block> &blocks, const QColor &ink, int depth = 0)
 {
+    if (depth > 16)
+        return;
     for (Block &block : blocks) {
         if (!block.base.color.isValid())
             block.base.color = ink;
         if (block.table)
             for (QList<GridCell> &row : block.table->rows)
                 for (GridCell &cell : row)
-                    inked(cell.paras, ink);
+                    inked(cell.paras, ink, depth + 1);
     }
 }
 
@@ -3819,8 +3829,10 @@ std::shared_ptr<const Previews::Flow> Previews::Flow::read(QFile &file, const QS
 
 QImage Previews::Flow::strip(qreal from, qreal tall, qreal scale) const
 {
+    if (!std::isfinite(from) || !std::isfinite(tall) || !std::isfinite(scale) || scale <= 0)
+        return {};
     tall = std::min(tall, d->height - from);
-    if (tall <= 0 || scale <= 0)
+    if (tall <= 0)
         return {};
     const int imgW = std::clamp(qCeil(d->width * scale), 1, 8192);
     const int imgH = std::clamp(qCeil(tall * scale), 1, 8192);
@@ -3845,7 +3857,9 @@ QImage Previews::Flow::strip(qreal from, qreal tall, qreal scale) const
 
 QString Previews::Flow::plainText() const
 {
+    static constexpr qsizetype kMaxPlainChars = 32 << 20;
     QStringList lines;
+    qsizetype chars = 0;
     auto blockText = [](const Block &b) {
         QString s;
         if (!b.marker.isEmpty())
@@ -3855,8 +3869,12 @@ QString Previews::Flow::plainText() const
         return s;
     };
     for (const Block &b : std::as_const(d->text.blocks)) {
+        if (chars >= kMaxPlainChars)
+            break;
         if (b.table) {
             for (const auto &row : std::as_const(b.table->rows)) {
+                if (chars >= kMaxPlainChars)
+                    break;
                 QStringList cols;
                 for (const GridCell &cell : row) {
                     if (cell.covered)
@@ -3866,10 +3884,14 @@ QString Previews::Flow::plainText() const
                         cellLines << blockText(cb);
                     cols << cellLines.join(QLatin1Char(' ')).trimmed();
                 }
-                lines << cols.join(QLatin1Char('\t'));
+                const QString joined = cols.join(QLatin1Char('\t'));
+                chars += joined.size() + 1;
+                lines << joined;
             }
         } else {
-            lines << blockText(b);
+            const QString line = blockText(b);
+            chars += line.size() + 1;
+            lines << line;
         }
     }
     return lines.join(QLatin1Char('\n'));
