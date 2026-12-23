@@ -38,6 +38,9 @@ class Access : public QObject
     // 0 (slow, 800 ms) .. 1 (fast, 200 ms); default 400 ms (~0.67).
     Q_PROPERTY(qreal doubleClickSpeed READ doubleClickSpeed WRITE setDoubleClickSpeed NOTIFY changed)
     Q_PROPERTY(bool monoAudio READ monoAudio WRITE setMonoAudio NOTIFY changed)
+    Q_PROPERTY(bool zoomSmoothImages READ zoomSmoothImages WRITE setZoomSmoothImages NOTIFY changed)
+    Q_PROPERTY(bool zoomFollowFocus READ zoomFollowFocus WRITE setZoomFollowFocus NOTIFY changed)
+    Q_PROPERTY(bool stickyKeysBeep READ stickyKeysBeep WRITE setStickyKeysBeep NOTIFY changed)
 
 public:
     explicit Access(QObject *parent = nullptr);
@@ -77,6 +80,12 @@ public:
     void setDoubleClickSpeed(qreal value);
     bool monoAudio() const;
     void setMonoAudio(bool on);
+    bool zoomSmoothImages() const;
+    void setZoomSmoothImages(bool on);
+    bool zoomFollowFocus() const;
+    void setZoomFollowFocus(bool on);
+    bool stickyKeysBeep() const;
+    void setStickyKeysBeep(bool on);
 
 public Q_SLOTS:
     // Reads the files again (another program may have changed them).

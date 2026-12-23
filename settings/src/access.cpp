@@ -385,3 +385,44 @@ void Access::setMonoAudio(bool on)
     }
     Q_EMIT changed();
 }
+
+bool Access::zoomSmoothImages() const
+{
+    return !file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("PixelGridEnabled", false);
+}
+void Access::setZoomSmoothImages(bool on)
+{
+    if (!dryRun(qPrintable(u"set KWin zoom image smoothing to %1"_s.arg(on ? u"on"_s : u"off"_s)))) {
+        KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+        group.writeEntry("PixelGridEnabled", !on, KConfig::Notify);
+        group.sync();
+        if (zoom())
+            effect("reconfigureEffect", "zoom");
+    }
+    Q_EMIT changed();
+}
+
+bool Access::zoomFollowFocus() const
+{
+    return file(u"kwinrc"_s)->group(u"Effect-zoom"_s).readEntry("EnableFocusTracking", false);
+}
+void Access::setZoomFollowFocus(bool on)
+{
+    if (!dryRun(qPrintable(u"set KWin zoom focus tracking to %1"_s.arg(on ? u"on"_s : u"off"_s)))) {
+        KConfigGroup group = file(u"kwinrc"_s)->group(u"Effect-zoom"_s);
+        group.writeEntry("EnableFocusTracking", on, KConfig::Notify);
+        group.sync();
+        if (zoom())
+            effect("reconfigureEffect", "zoom");
+    }
+    Q_EMIT changed();
+}
+
+bool Access::stickyKeysBeep() const
+{
+    return file(u"kaccessrc"_s)->group(u"Keyboard"_s).readEntry("StickyKeysBeep", true);
+}
+void Access::setStickyKeysBeep(bool on)
+{
+    setAccess("Keyboard", "StickyKeysBeep", on);
+}
