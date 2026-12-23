@@ -30,7 +30,7 @@ done
 if [[ $want == off ]]; then
   if (( ${#lines[@]} > 0 )); then
     for line in "${lines[@]}"; do
-      file=${line%%:*} key=${line#*:}
+      file=${line%:*} key=${line##*:}
       if [[ -n $key ]]; then
         sed -i -E "/^[[:space:]]*${key}[[:space:]]+.*\<splash\>/s/[[:space:]]+splash\>//g" "$file"
       else
@@ -62,15 +62,16 @@ fi
 
 if (( ${#lines[@]} == 0 )); then
   echo "boot-picture: no systemd-boot entry or syslinux menu found: add 'splash' to the kernel's command line yourself" >&2
+else
+  for line in "${lines[@]}"; do
+    file=${line%:*} key=${line##*:}
+    if [[ -n $key ]]; then
+      sed -i -E "/^[[:space:]]*${key}[[:space:]]/{/\<splash\>/!s/[[:space:]]*\$/ splash/}" "$file"
+    else
+      grep -qw splash "$file" || sed -i -E '1s/[[:space:]]*$/ splash/' "$file"
+    fi
+  done
 fi
-for line in "${lines[@]}"; do
-  file=${line%%:*} key=${line#*:}
-  if [[ -n $key ]]; then
-    sed -i -E "/^[[:space:]]*${key}[[:space:]]/{/\<splash\>/!s/[[:space:]]*\$/ splash/}" "$file"
-  else
-    grep -qw splash "$file" || sed -i -E '1s/[[:space:]]*$/ splash/' "$file"
-  fi
-done
 
 mkinitcpio -P
 echo "boot-picture: on (it shows from the next start)"
