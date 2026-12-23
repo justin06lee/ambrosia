@@ -104,6 +104,8 @@ Singleton {
     // {"type":"signal","sender":":1.52","member":"Update","payload":{"type":"sa{sv}",
     //  "data":["application://org.ambrosia.reminders.desktop",{"count":{"type":"x","data":3},…}]}}
     function heard(line) {
+        if (!line || line.length > 65536)
+            return;
         let call;
         try {
             call = JSON.parse(line);
@@ -136,7 +138,7 @@ Singleton {
         const now = Object.assign({ count: 0, countVisible: false, progress: 0, progressVisible: false }, prev, { sender: call.sender ?? "" });
         if (given("count") !== undefined) {
             const c = Number(given("count"));
-            now.count = Number.isFinite(c) ? c : 0;
+            now.count = Number.isFinite(c) ? Math.max(0, Math.min(999999, Math.trunc(c))) : 0;
         }
         if (given("count-visible") !== undefined)
             now.countVisible = given("count-visible") === true;

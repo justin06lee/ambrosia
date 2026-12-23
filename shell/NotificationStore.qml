@@ -77,7 +77,7 @@ Singleton {
         return until > Date.now();
     }
     function muteApp(app, durationMs) {
-        if (!app) return;
+        if (!app || app === "__proto__" || app === "constructor" || app === "prototype" || !Number.isFinite(durationMs) || durationMs <= 0) return;
         const next = Object.assign(Object.create(null), mutedUntil);
         next[app] = Date.now() + durationMs;
         mutedUntil = next;
@@ -112,11 +112,11 @@ Singleton {
             text: isQuiet ? "Deliver Prominently" : "Deliver Quietly",
             action: () => { toggleDeliverQuietly(app); if (!isQuiet && onSilence) onSilence(); }
         });
-        if (!Settings.notificationsOff.includes(app)) {
+        if (!(Settings.notificationsOff ?? []).includes(app)) {
             items.push({
                 text: "Turn Off Notifications from “" + app + "”",
                 action: () => {
-                    Settings.notificationsOff = Settings.notificationsOff.concat([app]);
+                    Settings.notificationsOff = Array.from(Settings.notificationsOff ?? []).concat([app]);
                     if (onSilence) onSilence();
                 }
             });
@@ -149,7 +149,8 @@ Singleton {
         const icon = String(notification.appIcon ?? "");
         if (notification.image) return notification.image;
         if (icon.startsWith("/")) return FileKinds.url(icon);
-        if (icon.includes("://")) return icon;
+        if (icon.startsWith("file://") || icon.startsWith("image://")) return icon;
+        if (icon.includes("://")) return Quickshell.iconPath(Apps.iconName(entry?.icon ?? ""), "dialog-information");
         // (Calendar's says today's date: Apps.iconName.)
         return (icon ? Quickshell.iconPath(Apps.iconName(icon), true) : "") || Quickshell.iconPath(Apps.iconName(entry?.icon ?? ""), "dialog-information");
     }
@@ -210,6 +211,7 @@ Singleton {
     }
 
     function heard(notification) {
+        if (!notification) return;
         const entry = entryOf(notification);
         if (stillOpen(notification)) {
             waitingNid = notification.id;
@@ -217,10 +219,11 @@ Singleton {
         }
         const app = notification.appName || entry?.name || "";
         if (app !== "") {
-            const known = Settings.notificationApps.some(each => each.split("\t")[0] === app);
+            const appsList = Array.from(Settings.notificationApps ?? []);
+            const known = appsList.some(each => each.split("\t")[0] === app);
             if (!known)
-                Settings.notificationApps = Settings.notificationApps.concat([`${app}\t${entry?.icon ?? notification.appIcon ?? ""}`]);
-            if (Settings.notificationsOff.includes(app)) return;
+                Settings.notificationApps = appsList.concat([`${app}\t${entry?.icon ?? notification.appIcon ?? ""}`]);
+            if ((Settings.notificationsOff ?? []).includes(app)) return;
         }
         const urgent = notification.urgency === NotificationUrgency.Critical;
         // Focus (DND), mirroring/lock suppression, per-app temporary mute, or "Deliver Quietly" hold back banners & sounds while still keeping non-transient items in Notification Center.
@@ -314,6 +317,7 @@ Singleton {
     // A click on a notification: its default action if its app still
     // listens, else its app brought forward (or started), as a Mac opens it.
     function open(record) {
+        if (!record) return;
         const notification = live(record.nid);
         const action = (notification?.actions ?? []).find(a => a.identifier === "default") ?? null;
         if (action) {
