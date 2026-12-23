@@ -101,12 +101,14 @@ PanelWindow {
     readonly property int appCount: appRepeater.count
     readonly property var minimizedList: Settings.dockMinimizeToApp ? [] : (Apps.minimizedWindows ?? [])
     readonly property int minCount: minimizedList.length
+    readonly property var pinnedFolders: Array.from(Settings.dockFolders ?? []).filter(p => p && p !== dock.downloadsDir)
+    readonly property int folderCount: pinnedFolders.length
     // The apps that aren't kept come after a line of their own, as a Mac's
     // recent apps do (Apps.recents, and whatever else is open): the row
     // that line stands before, or -1 with none to show or the setting off.
     readonly property int lineSlot: Settings.dockRecents && Apps.keptRows > 0 && Apps.keptRows < appCount
         ? Apps.keptRows : -1
-    readonly property real restLength: (appCount + minCount + 2) * (icon + gap) + dividerSlot + 2 * endPad + (lineSlot >= 0 ? dividerSlot + gap : 0)
+    readonly property real restLength: (appCount + minCount + folderCount + 2) * (icon + gap) + dividerSlot + 2 * endPad + (lineSlot >= 0 ? dividerSlot + gap : 0)
     function restMiddle(slot) {
         return (length - restLength) / 2 + endPad + slot * (icon + gap) + icon / 2
             + (lineSlot >= 0 && slot >= lineSlot ? dividerSlot + gap : 0) + (slot >= appCount ? dividerSlot + gap : 0);
@@ -205,6 +207,34 @@ PanelWindow {
             mp4: "video-mp4", mov: "video-quicktime", mkv: "video-x-matroska",
         };
         return Quickshell.iconPath(byExt[ext] || "text-x-generic", "text-x-generic");
+    }
+    function folderNameFor(path) {
+        const clean = String(path || "").replace(/\/+$/, "");
+        if (!clean) return "Folder";
+        const home = Quickshell.env("HOME") || "";
+        if (clean === home) return "Home";
+        return clean.slice(clean.lastIndexOf("/") + 1) || "Folder";
+    }
+    function folderIconFor(path) {
+        const clean = String(path || "").replace(/\/+$/, "");
+        const home = Quickshell.env("HOME") || "";
+        if (clean === home) return Quickshell.iconPath("user-home", "folder");
+        const base = clean.slice(clean.lastIndexOf("/") + 1).toLowerCase();
+        const named = ({
+            documents: "folder-documents",
+            desktop: "user-desktop",
+            pictures: "folder-pictures",
+            music: "folder-music",
+            videos: "folder-videos",
+            downloads: "folder-download",
+        })[base];
+        return Quickshell.iconPath(named || "folder", "folder");
+    }
+    function togglePinnedFolder(path) {
+        const clean = String(path || "").replace(/\/+$/, "");
+        if (!clean || clean === dock.downloadsDir) return;
+        const cur = Array.from(Settings.dockFolders ?? []);
+        Settings.dockFolders = cur.includes(clean) ? cur.filter(p => p !== clean) : cur.concat([clean]);
     }
 
     Item {
@@ -468,6 +498,18 @@ PanelWindow {
                                     { text: "Scale Effect", checked: Session.minimizeEffect === "scale", action: () => Session.setMinimizeEffect("scale") },
                                 ] },
                                 { text: "Minimize Windows into Application Icon", checked: Settings.dockMinimizeToApp, action: () => Settings.dockMinimizeToApp = !Settings.dockMinimizeToApp },
+                                { text: "Pinned Folders", submenu: () => {
+                                    const home = Quickshell.env("HOME") || "";
+                                    const cur = Array.from(Settings.dockFolders ?? []);
+                                    const row = (label, path) => ({ text: label, checked: cur.includes(path), action: () => dock.togglePinnedFolder(path) });
+                                    return [
+                                        row("Documents", home + "/Documents"),
+                                        row("Desktop", home + "/Desktop"),
+                                        row("Pictures", home + "/Pictures"),
+                                        row("Music", home + "/Music"),
+                                        row("Home", home),
+                                    ];
+                                } },
                                 { separator: true },
                                 { text: "Dock Settings…", action: () => Session.settings("dock") },
                             ]);
@@ -532,13 +574,77 @@ PanelWindow {
                 }
             }
 
+            // Custom user-pinned folders (Stacks) between minimized windows and Downloads.
+            Repeater {
+                model: dock.pinnedFolders
+
+                DockItem {
+                    id: folderTile
+                    required property int index
+                    required property string modelData
+                    readonly property string folder: modelData
+                    slot: dock.appCount + dock.minCount + index
+                    name: dock.folderNameFor(folder)
+                    iconSource: dock.folderIconFor(folder)
+                    art: dock.tileArt
+                    highlighted: folderDrop.containsDrag
+                    onClicked: modifiers => {
+                        if ((modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0)
+                            Session.open(folderTile.folder);
+                        else
+                            dock.openStack(folderTile, folderTile.folder);
+                    }
+                    onMiddleClicked: Session.open(folderTile.folder)
+                    DropArea {
+                        id: folderDrop
+                        anchors.fill: parent
+                        onEntered: drag => {
+                            if (!drag.hasUrls) { drag.accepted = false; return; }
+                            drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);
+                            tip.over = folderTile;
+                        }
+                        onExited: if (tip.over === folderTile) tip.over = null
+                        onDropped: drop => {
+                            if (tip.over === folderTile) tip.over = null;
+                            if (!drop.hasUrls) return;
+                            const copyOnly = !(drop.supportedActions & Qt.MoveAction);
+                            Session.dropIntoFolder(Array.from(drop.urls, url => url.toString()), folderTile.folder, copyOnly);
+                            drop.accept(copyOnly ? Qt.CopyAction : Qt.MoveAction);
+                        }
+                    }
+                    onMenuRequested: {
+                        const sort = (label, key) => ({ text: label, checked: Settings.stackSort === key, action: () => Settings.stackSort = key });
+                        const display = (label, key) => ({ text: label, checked: Settings.stackDisplay === key, action: () => Settings.stackDisplay = key });
+                        const viewAs = (label, key) => ({ text: label, checked: Settings.stackView === key, action: () => Settings.stackView = key });
+                        dock.openMenu(folderTile, [
+                            { text: "Sort by", heading: true },
+                            sort("Name", "name"),
+                            sort("Date Added", "date"),
+                            sort("Kind", "kind"),
+                            { separator: true },
+                            { text: "Display as", heading: true },
+                            display("Folder", "folder"),
+                            display("Stack", "stack"),
+                            { separator: true },
+                            { text: "View content as", heading: true },
+                            viewAs("Fan", "fan"),
+                            viewAs("Grid", "grid"),
+                            viewAs("Automatic", "automatic"),
+                            { separator: true },
+                            { text: "Open in Files", action: () => Session.open(folderTile.folder) },
+                            { text: "Remove from Dock", action: () => dock.togglePinnedFolder(folderTile.folder) },
+                        ]);
+                    }
+                }
+            }
+
             // Downloads: a macOS-style stack showing the newest file's icon / fanned stack
             // (or Downloads folder when empty). Clicked, opens the stack grid over the Dock.
             DockItem {
                 id: downloads
                 readonly property string folder: dock.downloadsDir
                 readonly property bool showStack: Settings.stackDisplay !== "folder" && downloadsFiles.count > 0
-                slot: dock.appCount + dock.minCount
+                slot: dock.appCount + dock.minCount + dock.folderCount
                 name: "Downloads"
                 stackCount: showStack ? downloadsFiles.count : 0
                 iconSource: showStack
@@ -605,7 +711,7 @@ PanelWindow {
 
             DockItem {
                 id: trash
-                slot: dock.appCount + dock.minCount + 1
+                slot: dock.appCount + dock.minCount + dock.folderCount + 1
                 name: "Trash"
                 iconSource: `file://${Quickshell.shellDir}/trash-${dock.trashFull ? "full" : "empty"}.svg`
                 art: dock.tileArt

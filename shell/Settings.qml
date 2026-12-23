@@ -13,6 +13,7 @@ Singleton {
     // Desktop file ids pinned to the Dock, in order. Pins for apps that
     // aren't installed are skipped.
     property alias dock: adapter.dock
+    property alias dockFolders: adapter.dockFolders
     // "auto", "light" or "dark"; dark is what it comes to (Appearance.qml).
     property alias appearance: adapter.appearance
     property alias dark: adapter.dark
@@ -120,7 +121,7 @@ Singleton {
     property var extraKeys: ({})
     property string lastWritten: ""
     readonly property var managedKeys: [
-        "dock", "appearance", "dark", "accent", "accentMode", "glassTint",
+        "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
         "highlightColor", "iconStyle", "doNotDisturb", "dndUntil", "airdrop",
         "stageManager", "wallpaper", "wallpaperFit", "wallpaperRecent",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
@@ -214,6 +215,7 @@ Singleton {
                 "org.ambrosia.files", "firefox", "org.ambrosia.messages", "org.ambrosia.mail", "org.kde.konsole", "org.ambrosia.photos", "org.ambrosia.music", "org.ambrosia.calendar", "org.ambrosia.reminders", "org.ambrosia.notes", "org.ambrosia.textedit",
                 "org.ambrosia.preview", "org.kde.discover", "org.ambrosia.settings",
             ]
+            property list<string> dockFolders: []
             property string appearance: "light"
             property bool dark: false
             property string accent: "blue"
