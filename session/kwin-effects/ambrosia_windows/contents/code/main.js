@@ -17,9 +17,11 @@ const startScale = 0.9;
 // it down to look at the motion.
 const snappy = 290;
 let openTime = animationTime(snappy);
+let slideTime = animationTime(350);
 
 function readConfig() {
     openTime = animationTime(effect.readConfig("Duration", 0) || snappy);
+    slideTime = animationTime(350);
 }
 
 // The logout prompt and the splash screen have effects of their own, and
@@ -57,7 +59,7 @@ function stop(window) {
 }
 
 effects.windowAdded.connect(window => {
-    if (effects.hasActiveFullScreenEffect || !opens(window) || !window.visible) {
+    if (openTime <= 0 || effects.hasActiveFullScreenEffect || !opens(window) || !window.visible) {
         return;
     }
     if (effect.isGrabbed(window, Effect.WindowAddedGrabRole)) {
@@ -103,6 +105,9 @@ readConfig();
 
 // The windows Hide put away, until their app is shown again.
 let hidden = [];
+// The windows Show Desktop put aside, and those still sliding out.
+let aside = [];
+let leaving = [];
 // Set while this puts windows away or brings them back itself.
 let busy = false;
 
@@ -315,10 +320,7 @@ effects.windowDeleted.connect(window => {
 // forward. Once off the screen they are put away as Hide puts them (to
 // KWin, minimized), so the desktop under them can be used; KWin's own Show
 // Desktop would put the shell's wallpaper and menu bar aside too.
-const slideTime = animationTime(350);
-// The windows put aside, and those still on their way out.
-let aside = [];
-let leaving = [];
+// Show Desktop helpers below read `aside` and `leaving` declared above.
 
 // How far `window` has to go to be off its screen, past the nearest edge.
 function wayOut(window) {
@@ -342,6 +344,20 @@ function showDesktop() {
     const windows = effects.stackingOrder.filter(window =>
         hides(window) && window.visible && !window.minimized && window.onCurrentDesktop);
     if (windows.length == 0) {
+        return;
+    }
+    if (slideTime <= 0) {
+        busy = true;
+        quietly(() => {
+            for (const window of windows) {
+                stop(window);
+                window.minimized = true;
+                if (window.minimized) {
+                    aside.push(window);
+                }
+            }
+        });
+        busy = false;
         return;
     }
     // The screen is this effect's until a little after the slide, so that
@@ -420,7 +436,7 @@ function showWindows(front) {
     for (const window of back) {
         const way = window.ambrosiaWay;
         delete window.ambrosiaWay;
-        if (way) {
+        if (slideTime > 0 && way) {
             animate({
                 window: window,
                 curve: QEasingCurve.InOutCubic,
