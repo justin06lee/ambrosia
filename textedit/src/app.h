@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../kit/speech.h"
+
 #include <QVariantList>
 #include <QColor>
 #include <QObject>
@@ -75,9 +77,9 @@ public:
     QString settings() const { return m_options.settings; }
     QStringList families() const;
     QVariantList recents() const;
-    bool speaking() const { return m_speaking; }
-    Q_INVOKABLE bool speak(const QString &text);
-    Q_INVOKABLE void stopSpeaking();
+    bool speaking() const { return m_speech.speaking(); }
+    Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
+    Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
     Q_INVOKABLE void noteRecent(const QUrl &file);
     Q_INVOKABLE void clearRecents();
     // A web page's pictures, fetched for a document to hold: each address
@@ -171,8 +173,7 @@ private:
     Options m_options;
     bool m_grabbed = false;
     bool m_choosing = false;
-    bool m_speaking = false;
-    QProcess *m_speech = nullptr;
+    KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
     mutable QStringList m_families;
 };
 

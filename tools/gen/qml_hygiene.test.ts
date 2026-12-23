@@ -271,6 +271,7 @@ describe("QML runtime hygiene", () => {
             const mb = readFileSync(join(ROOT, app, "qml/MenuBar.qml"), "utf8");
             expect(mb).toContain("Start Speaking");
             expect(mb).toContain("Stop Speaking");
+            expect(readFileSync(join(ROOT, app, "src/app.h"), "utf8")).toContain("kit/speech.h");
         }
         const emptyClicks: string[] = [];
         for (const file of collectQml(join(ROOT, "settings/qml")).filter(f => f.endsWith("Page.qml"))) {

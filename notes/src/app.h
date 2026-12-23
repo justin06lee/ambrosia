@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../../kit/speech.h"
+
 #include <QColor>
 #include <QObject>
 #include <QQuickWindow>
@@ -56,10 +58,10 @@ public:
     bool offscreen() const;
     QString show() const { return m_options.show; }
     bool hour24() const;
-    bool speaking() const { return m_speaking; }
+    bool speaking() const { return m_speech.speaking(); }
 
-    Q_INVOKABLE bool speak(const QString &text);
-    Q_INVOKABLE void stopSpeaking();
+    Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
+    Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     // The window is up: with --grab it is saved a little later and the app
@@ -103,6 +105,5 @@ private:
     Options m_options;
     bool m_grabbed = false;
     bool m_choosing = false;
-    bool m_speaking = false;
-    QProcess *m_speech = nullptr;
+    KitSpeech m_speech{this, [this](bool) { Q_EMIT speakingChanged(); }};
 };
