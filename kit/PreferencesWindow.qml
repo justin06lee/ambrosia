@@ -41,7 +41,7 @@ Window {
     // True sRGB measured from live active macOS 27.3 Golden Gate Settings (Dark & Light).
     property color strip: dark ? "#312e2d" : "#ffffff"
     property color ground: dark ? "#272423" : "#ffffff"
-    property color hairline: dark ? "#393837" : "#e8e8e8"
+    property color hairline: Theme.increaseContrast ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#393837" : "#e8e8e8")
     property color accent: Theme.accent.bg
     property bool tabPill: true
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
@@ -86,6 +86,8 @@ Window {
         anchors.fill: parent
         radius: 16
         color: prefs.ground
+        border.width: Theme.increaseContrast ? 1 : 0
+        border.color: Theme.increaseContrast ? (prefs.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
         clip: true
 
         // Unified seamless header: 32 pt title bar + 56 pt tab strip (88 pt total).
@@ -129,7 +131,7 @@ Window {
                         }
                     }
                     Text {
-                        visible: lightHover.hovered
+                        visible: lightHover.hovered || (Theme.differentiateWithoutColor && closeLight.lit)
                         anchors.centerIn: parent
                         text: "×"
                         font.pixelSize: 10

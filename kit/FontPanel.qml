@@ -35,13 +35,13 @@ Window {
     readonly property color left: dark ? "#332b24" : "#f0efee"
     readonly property color right: dark ? "#272422" : "#ffffff"
     readonly property color barFill: dark ? "#272422" : "#ffffff"
-    readonly property color divider: dark ? "#504a45" : "#dad9d8"
+    readonly property color divider: Theme.increaseContrast ? (dark ? "#8e8883" : "#8c8b8a") : (dark ? "#504a45" : "#dad9d8")
     readonly property color tile: dark ? "#1e1e1e" : "#ffffff"
     readonly property color chosenFamilyActive: Theme.accent.bg
     readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
     readonly property color chosenFace: dark ? "#464646" : "#dcdcdc"
     readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#32332f" : "#e6e6e6"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858682" : "#8c8c8c") : (dark ? "#32332f" : "#e6e6e6")
     readonly property color capsule: dark ? "#444442" : "#fbfbfb"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#c8c7c6" : "#1d1d1f"

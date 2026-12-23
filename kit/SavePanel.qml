@@ -2,6 +2,7 @@ import QtCore
 import QtQuick
 import QtQuick.Window
 import QtQuick.Shapes
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // The Save panel an app of ours shows (Saving.qml shows it), measured from
@@ -39,10 +40,20 @@ Window {
     readonly property color titleBarLine: "transparent"
     readonly property color titleInk: dark ? "#a29c9e" : "#646463"
     readonly property color ground: dark ? "#292623" : "#ffffff"
-    readonly property color panelRim: dark ? "#42413c" : "#18000000"
-    readonly property color rule: dark ? "#3f3d3b" : "#e5e5e5"
+    readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a85" : "#8c8c8c") : (dark ? "#42413c" : "#18000000")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#82807e" : "#969696") : (dark ? "#3f3d3b" : "#e5e5e5")
     readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#333231" : "#eeeeee"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858483" : "#8c8c8c") : (dark ? "#333231" : "#eeeeee")
+
+    Platform.Menu {
+        id: saveEditMenu
+        property var field: null
+        Platform.MenuItem { text: "Cut"; enabled: saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: saveEditMenu.field !== null && saveEditMenu.field.canPaste; onTriggered: saveEditMenu.field.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: saveEditMenu.field !== null && saveEditMenu.field.text.length > 0; onTriggered: saveEditMenu.field.selectAll() }
+    }
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color push: dark ? "#3b3937" : "#efefef"
     readonly property color ink: colors.label.primary
@@ -407,6 +418,11 @@ Window {
                     Accessible.name: "Save As"
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     Keys.onPressed: (event) => panel.typed(event)
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; saveEditMenu.field = input; saveEditMenu.open(); }
+                    }
                 }
             }
             Words { x: 92 - implicitWidth; y: 83 + (26 - height) / 2; text: "Tags:"; color: panel.quiet }
@@ -447,6 +463,11 @@ Window {
                     Accessible.role: Accessible.EditableText
                     Accessible.name: "Tags"
                     onTextEdited: tagSuggestions.highlight = 0
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; saveEditMenu.field = tagsInput; saveEditMenu.open(); }
+                    }
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     Keys.onPressed: (event) => {
                         if (tagSuggestions.visible && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))) {
