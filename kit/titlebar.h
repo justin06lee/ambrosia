@@ -4,6 +4,7 @@
 // on frameless native Qt Quick windows.
 #pragma once
 
+#include <QDir>
 #include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
@@ -21,7 +22,9 @@ inline void kitTitleBarDoubleClick(QWindow *window, bool zoomable = true)
     if (!window || window->visibility() == QWindow::FullScreen)
         return;
     QString cmd = QStringLiteral("Maximize");
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
     if (!cfg.isEmpty()) {
         QSettings ini(cfg + QStringLiteral("/kwinrc"), QSettings::IniFormat);
         ini.beginGroup(QStringLiteral("Windows"));

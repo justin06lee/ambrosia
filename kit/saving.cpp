@@ -16,6 +16,7 @@
 #include <QTimer>
 #include <QWindow>
 
+#include <cerrno>
 #include <sys/xattr.h>
 
 namespace {
@@ -25,6 +26,15 @@ bool writeTagsXattr(const QString &path, const QStringList &tags)
     if (!QFileInfo::exists(path))
         return false;
     const QByteArray encoded = QFile::encodeName(path);
+    if (tags.isEmpty()) {
+#ifdef Q_OS_MAC
+        const int rc = removexattr(encoded.constData(), "user.xdg.tags", XATTR_NOFOLLOW);
+        return rc == 0 || errno == ENOATTR;
+#else
+        const int rc = lremovexattr(encoded.constData(), "user.xdg.tags");
+        return rc == 0 || errno == ENODATA;
+#endif
+    }
     const QByteArray value = tags.join(QLatin1Char(',')).toUtf8();
 #ifdef Q_OS_MAC
     return setxattr(encoded.constData(), "user.xdg.tags", value.constData(), size_t(value.size()), 0, XATTR_NOFOLLOW) == 0;
@@ -179,7 +189,7 @@ void Places::applyTags(const QString &path, const QStringList &tags)
         if (!t.isEmpty() && !clean.contains(t))
             clean.append(t);
     }
-    if (path.isEmpty() || clean.isEmpty())
+    if (path.isEmpty())
         return;
     if (writeTagsXattr(path, clean))
         return;
