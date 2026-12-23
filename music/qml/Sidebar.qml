@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Music
 
@@ -13,6 +14,7 @@ Item {
     property string selectedPlaylist: ""
     signal navigate(string section, string playlistId)
     signal newPlaylistRequested()
+    signal exportPlaylistRequested(string playlistId)
 
     width: Look.sidebarWidth
     clip: true
@@ -96,7 +98,19 @@ Item {
                 id: rowMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: sidebar.navigate(nav.key, nav.playlistId)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onPressed: mouse => {
+                    if (mouse.button === Qt.RightButton && nav.playlistId !== "") {
+                        sidebar.navigate(nav.key, nav.playlistId);
+                        playlistMenu.targetId = nav.playlistId;
+                        playlistMenu.targetName = nav.label;
+                        playlistMenu.open();
+                    }
+                }
+                onClicked: mouse => {
+                    if (mouse.button === Qt.LeftButton)
+                        sidebar.navigate(nav.key, nav.playlistId);
+                }
             }
         }
 
@@ -210,6 +224,36 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     renderType: Text.NativeRendering
                 }
+            }
+        }
+    }
+
+    Platform.Menu {
+        id: playlistMenu
+        property string targetId: ""
+        property string targetName: ""
+        Platform.MenuItem {
+            text: "Play"
+            enabled: playlistMenu.targetId !== ""
+            onTriggered: {
+                const list = Library.tracksForPlaylist(playlistMenu.targetId);
+                if (list.length > 0) Library.playFromList(list, 0);
+            }
+        }
+        Platform.MenuItem {
+            text: "Export Playlist…"
+            enabled: playlistMenu.targetId !== ""
+            onTriggered: sidebar.exportPlaylistRequested(playlistMenu.targetId)
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Delete Playlist"
+            enabled: playlistMenu.targetId !== ""
+            onTriggered: {
+                const id = playlistMenu.targetId;
+                Library.deletePlaylist(id);
+                if (sidebar.selectedPlaylist === id)
+                    sidebar.navigate("playlists", "");
             }
         }
     }

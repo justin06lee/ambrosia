@@ -7,6 +7,7 @@
 #include <KWindowShadow>
 #include <KWindowSystem>
 
+#include <QClipboard>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -236,6 +237,12 @@ void App::revealInFiles(const QString &path) const
                         "busctl --user --auto-start=yes call \"$name\" /org/freedesktop/FileManager1 "
                         "org.freedesktop.FileManager1 ShowItems ass 1 \"$1\" \"\" >/dev/null 2>&1 && break; done"),
          QStringLiteral("sh"), uri});
+}
+
+void App::copyText(const QString &text) const
+{
+    if (auto *cb = QGuiApplication::clipboard())
+        cb->setText(text);
 }
 
 void App::notifySong(const QString &title, const QString &artist, const QString &album) const

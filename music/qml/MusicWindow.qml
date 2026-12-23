@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Music
 
@@ -465,6 +466,10 @@ Window {
             selectedPlaylist: win.selectedPlaylist
             onNavigate: (sec, pl) => win.go(sec, pl)
             onNewPlaylistRequested: win.createNewPlaylist()
+            onExportPlaylistRequested: plId => {
+                win.go("playlist", plId);
+                win.exportSelectedPlaylist();
+            }
         }
 
         // Right pure-white / dark content pane
@@ -881,8 +886,110 @@ Window {
                             id: rowHover
                             anchors.fill: parent
                             hoverEnabled: true
-                            onDoubleClicked: Library.playFromList(trackList.model, tRow.index)
-                            onClicked: if (tRow.isPlayingRow) Library.togglePlay()
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onPressed: mouse => {
+                                if (mouse.button === Qt.RightButton) {
+                                    trackMenu.track = tRow.modelData;
+                                    trackMenu.listModel = trackList.model;
+                                    trackMenu.trackIndex = tRow.index;
+                                    trackMenu.open();
+                                }
+                            }
+                            onDoubleClicked: mouse => {
+                                if (mouse.button === Qt.LeftButton)
+                                    Library.playFromList(trackList.model, tRow.index);
+                            }
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.LeftButton && tRow.isPlayingRow)
+                                    Library.togglePlay();
+                            }
+                        }
+                    }
+                }
+
+                Platform.Menu {
+                    id: trackMenu
+                    property var track: ({})
+                    property var listModel: []
+                    property int trackIndex: -1
+                    readonly property string trackPath: String(track.path || "")
+                    readonly property bool isFav: trackPath !== "" && Library.isFavorite(trackPath)
+
+                    Platform.MenuItem {
+                        text: "Play"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: {
+                            if (trackMenu.listModel && trackMenu.trackIndex >= 0)
+                                Library.playFromList(trackMenu.listModel, trackMenu.trackIndex);
+                            else if (trackMenu.trackPath !== "")
+                                Library.playTrackPath(trackMenu.trackPath);
+                        }
+                    }
+                    Platform.MenuItem {
+                        text: "Play Next"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: Library.playNext(trackMenu.trackPath)
+                    }
+                    Platform.MenuItem {
+                        text: "Play Later"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: Library.addToQueue(trackMenu.trackPath)
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: trackMenu.isFav ? "Undo Favorite" : "Favorite"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: Library.toggleFavorite(trackMenu.trackPath)
+                    }
+                    Platform.Menu {
+                        id: addToPlaylistMenu
+                        title: "Add to Playlist"
+                        enabled: trackMenu.trackPath !== ""
+                        Instantiator {
+                            model: Library.playlists
+                            delegate: Platform.MenuItem {
+                                required property var modelData
+                                text: modelData.name
+                                onTriggered: Library.addToPlaylist(modelData.id, trackMenu.trackPath)
+                            }
+                            onObjectAdded: (idx, item) => addToPlaylistMenu.insertItem(idx, item)
+                            onObjectRemoved: (idx, item) => addToPlaylistMenu.removeItem(item)
+                        }
+                        Platform.MenuSeparator { visible: Library.playlists.length > 0 }
+                        Platform.MenuItem {
+                            text: "New Playlist…"
+                            onTriggered: {
+                                const plId = Library.createPlaylist(trackMenu.track.title || "New Playlist");
+                                if (plId && trackMenu.trackPath !== "")
+                                    Library.addToPlaylist(plId, trackMenu.trackPath);
+                            }
+                        }
+                    }
+                    Platform.MenuItem {
+                        visible: win.section === "playlist" && win.selectedPlaylist !== ""
+                        text: "Remove from Playlist"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: Library.removeFromPlaylist(win.selectedPlaylist, trackMenu.trackPath)
+                    }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Get Info"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: win.openSongInfo(trackMenu.track)
+                    }
+                    Platform.MenuItem {
+                        text: "Show in Files"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: App.revealInFiles(trackMenu.trackPath)
+                    }
+                    Platform.MenuItem {
+                        text: "Copy Song Info"
+                        enabled: trackMenu.trackPath !== ""
+                        onTriggered: {
+                            const parts = [trackMenu.track.title || ""];
+                            if (trackMenu.track.artist) parts.push(trackMenu.track.artist);
+                            if (trackMenu.track.album) parts.push(trackMenu.track.album);
+                            App.copyText(parts.filter(Boolean).join(" — "));
                         }
                     }
                 }
@@ -924,6 +1031,7 @@ Window {
                     }
 
                     ListView {
+                        id: artistTracksList
                         width: parent.width - 236
                         height: parent.height - 84
                         clip: true
@@ -940,7 +1048,22 @@ Window {
                                 Text { text: modelData.album; width: 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
                                 Text { text: App.formatTime(modelData.duration); width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
                             }
-                            MouseArea { anchors.fill: parent; onDoubleClicked: Library.playFromList(ListView.view.model, index) }
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onPressed: mouse => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        trackMenu.track = modelData;
+                                        trackMenu.listModel = artistTracksList.model;
+                                        trackMenu.trackIndex = index;
+                                        trackMenu.open();
+                                    }
+                                }
+                                onDoubleClicked: mouse => {
+                                    if (mouse.button === Qt.LeftButton)
+                                        Library.playFromList(artistTracksList.model, index);
+                                }
+                            }
                         }
                     }
                 }
