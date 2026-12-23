@@ -667,27 +667,29 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
     }
 
-    // Calendar date distance: "days until 2027-01-01" / "days until dec 25" / "days since jan 1"
-    const daysM = low.match(/^days\s+(until|since)\s+(.+)$/);
+    // Calendar date distance: "days until 2027-01-01" / "days to dec 25" / "days since jan 1"
+    const daysM = low.match(/^days\s+(until|to|since)\s+(.+)$/);
     if (daysM) {
+        const mode = daysM[1] === "to" ? "until" : daysM[1];
         const d = now instanceof Date ? now : new Date(now);
         const todayUtc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-        const targetUtc = parseNaturalDateUtc(daysM[2].trim(), daysM[1], d);
+        const targetUtc = parseNaturalDateUtc(daysM[2].trim(), mode, d);
         if (Number.isFinite(targetUtc)) {
-            const diff = Math.round((daysM[1] === "until" ? (targetUtc - todayUtc) : (todayUtc - targetUtc)) / 86400000);
+            const diff = Math.round((mode === "until" ? (targetUtc - todayUtc) : (todayUtc - targetUtc)) / 86400000);
             const ans = `${diff} ${Math.abs(diff) === 1 ? "day" : "days"}`;
             const targetFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date(targetUtc));
-            return { answer: ans, copyValue: String(diff), detail: `${daysM[1] === "until" ? "Until" : "Since"} ${targetFmt}`, category: "Date", icon: "org.ambrosia.calendar" };
+            return { answer: ans, copyValue: String(diff), detail: `${mode === "until" ? "Until" : "Since"} ${targetFmt}`, category: "Date", icon: "org.ambrosia.calendar" };
         }
     }
 
-    // Date offset arithmetic: "today + 30 days", "today - 2 weeks", "today + 3 months"
+    // Date offset arithmetic: "today + 30 days", "today - 2 weeks", "100 days from now", "3 weeks ago"
     const dateOff = low.match(/^today\s*([+-])\s*(\d+)\s*(d|day|days|w|wk|week|weeks|mo|month|months|y|yr|year|years)$/);
-    if (dateOff) {
+    const relOff = !dateOff ? low.match(/^(\d+)\s*(d|day|days|w|wk|week|weeks|mo|month|months|y|yr|year|years)\s+(from\s+now|from\s+today|ago)$/) : null;
+    if (dateOff || relOff) {
         const d = now instanceof Date ? now : new Date(now);
-        const sign = dateOff[1] === "+" ? 1 : -1;
-        const n = Number(dateOff[2]) * sign;
-        const unit = dateOff[3];
+        const sign = dateOff ? (dateOff[1] === "+" ? 1 : -1) : (relOff[3] === "ago" ? -1 : 1);
+        const n = Number(dateOff ? dateOff[2] : relOff[1]) * sign;
+        const unit = dateOff ? dateOff[3] : relOff[2];
         const target = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
         if (unit.startsWith("d")) target.setUTCDate(target.getUTCDate() + n);
         else if (unit.startsWith("w")) target.setUTCDate(target.getUTCDate() + n * 7);
@@ -698,12 +700,52 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         return { answer: ans, copyValue: isoOut, detail: isoOut, category: "Date", icon: "org.ambrosia.calendar" };
     }
 
-    // Current ISO week number: "week number" / "what week is it"
+    // Weekday lookup: "what day is 2027-01-01" / "what day is dec 25" / "day of week 2026-12-25"
+    const dowM = low.match(/^(?:what\s+day\s+(?:is|was|will\s+be)|day\s+of\s+week(?:\s+(?:for|of))?)\s+(.+?)[\s?]*$/);
+    if (dowM) {
+        const d = now instanceof Date ? now : new Date(now);
+        const targetUtc = parseNaturalDateUtc(dowM[1].trim(), "until", d);
+        if (Number.isFinite(targetUtc)) {
+            const dt = new Date(targetUtc);
+            const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" }).format(dt);
+            const fullFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }).format(dt);
+            return { answer: weekday, copyValue: weekday, detail: fullFmt, category: "Date", icon: "org.ambrosia.calendar" };
+        }
+    }
+
+    // Current ISO week number, day of year, and days remaining in year
     if (low === "week number" || low === "what week is it" || low === "iso week") {
         const d = now instanceof Date ? now : new Date(now);
         const wk = isoWeekNumber(d);
         const fmt = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(d);
         return { answer: `Week ${wk}`, copyValue: String(wk), detail: fmt, category: "Date", icon: "org.ambrosia.calendar" };
+    }
+    if (low === "day of year" || low === "what day of the year is it" || low === "days left in year" || low === "days left in the year") {
+        const d = now instanceof Date ? now : new Date(now);
+        const yr = d.getFullYear();
+        const isLeap = (yr % 4 === 0 && yr % 100 !== 0) || (yr % 400 === 0);
+        const totalDays = isLeap ? 366 : 365;
+        const startUtc = Date.UTC(yr, 0, 1);
+        const todayUtc = Date.UTC(yr, d.getMonth(), d.getDate());
+        const doy = Math.floor((todayUtc - startUtc) / 86400000) + 1;
+        const left = totalDays - doy;
+        if (low.startsWith("days left")) {
+            const ans = `${left} ${left === 1 ? "day" : "days"} left`;
+            return { answer: ans, copyValue: String(left), detail: `Day ${doy} of ${totalDays} in ${yr}`, category: "Date", icon: "org.ambrosia.calendar" };
+        }
+        return { answer: `Day ${doy} of ${totalDays}`, copyValue: String(doy), detail: `${left} ${left === 1 ? "day" : "days"} remaining in ${yr}`, category: "Date", icon: "org.ambrosia.calendar" };
+    }
+    const leapM = low.match(/^(?:is\s+(\d{4})\s+a\s+leap\s+year\??|leap\s+year\s+(\d{4}))$/);
+    if (leapM) {
+        const yr = Number(leapM[1] || leapM[2]);
+        const isLeap = (yr % 4 === 0 && yr % 100 !== 0) || (yr % 400 === 0);
+        return {
+            answer: isLeap ? `Yes · ${yr} is a leap year` : `No · ${yr} is not a leap year`,
+            copyValue: isLeap ? "Yes" : "No",
+            detail: isLeap ? `${yr} has 366 days (Feb 29)` : `${yr} has 365 days`,
+            category: "Date",
+            icon: "org.ambrosia.calendar",
+        };
     }
 
     // Unicode / ASCII lookup: "u+2318", "ascii A", "char 65"
