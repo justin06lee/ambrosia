@@ -111,9 +111,16 @@ Page {
                 width: 152
                 height: 24
                 radius: 6
+                activeFocusOnTab: true
+                Accessible.role: Accessible.ComboBox
+                Accessible.name: qsTr("Modifier key for scroll gesture: ") + zoomModCombo.currentText
+                Keys.onSpacePressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
+                Keys.onDownPressed: (event) => { zoomModMenu.openUnder(zoomModCombo); event.accepted = true; }
                 color: Look.dark ? "#1a1919" : "#fefefe"
-                border.width: 0.5
-                border.color: Look.dark ? "#3a3938" : "#e7e7e7"
+                border.width: zoomModCombo.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
+                border.color: zoomModCombo.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#3a3938" : "#e7e7e7"))
                 Label {
                     x: 8
                     anchors.verticalCenter: parent.verticalCenter
@@ -374,8 +381,24 @@ Page {
     Box {
         visible: page.kind === "display"
         Item {
+            id: textSizeRow
             width: parent.width
             height: 66
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Text size: ") + (Preferences.all.textSize ?? qsTr("Default"))
+            Keys.onSpacePressed: (event) => { textSizeSheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { textSizeSheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { textSizeSheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: textSizeRow.activeFocus
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Look.focusRing
+            }
             Column {
                 x: Look.boxPadding
                 y: 10

@@ -138,6 +138,22 @@ Page {
 
         width: parent.width
         height: 52
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: row.badge !== "" ? (row.name + ", " + row.badge) : row.name
+        Keys.onSpacePressed: (event) => { row.clicked(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { row.clicked(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { row.clicked(); event.accepted = true; }
+
+        Rectangle {
+            visible: row.activeFocus
+            anchors.fill: parent
+            anchors.margins: 2
+            radius: 6
+            color: "transparent"
+            border.width: 2
+            border.color: Look.focusRing
+        }
 
         PaneIcon {
             x: 10
@@ -237,8 +253,25 @@ Page {
 
     Box {
         Item {
+            id: focusStatusRow
             width: parent.width
             height: 68
+            activeFocusOnTab: true
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: qsTr("Focus status")
+            Accessible.checked: page.focusStatusOn
+            Keys.onSpacePressed: (event) => { Preferences.set("focusStatus", !page.focusStatusOn); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { Preferences.set("focusStatus", !page.focusStatusOn); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { Preferences.set("focusStatus", !page.focusStatusOn); event.accepted = true; }
+            Rectangle {
+                visible: focusStatusRow.activeFocus
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Look.focusRing
+            }
             Label {
                 x: Look.boxPadding
                 y: 11

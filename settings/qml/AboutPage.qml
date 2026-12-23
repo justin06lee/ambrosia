@@ -89,13 +89,29 @@ Page {
                 text: About.systemName
             }
             Label {
+                id: versionLabel
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 visible: About.systemVersion !== ""
+                activeFocusOnTab: visible
+                Accessible.role: Accessible.Button
+                Accessible.name: text
+                Keys.onSpacePressed: (event) => { page.showBuild = !page.showBuild; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { page.showBuild = !page.showBuild; event.accepted = true; }
+                Keys.onEnterPressed: (event) => { page.showBuild = !page.showBuild; event.accepted = true; }
                 text: page.showBuild
                     ? ("Version " + About.systemVersion + " (" + About.kernelVersion + ")")
                     : ("Version " + About.systemVersion)
                 color: Theme.color.label.secondary
+                Rectangle {
+                    visible: versionLabel.activeFocus
+                    anchors.fill: parent
+                    anchors.margins: -3
+                    radius: 4
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Look.focusRing
+                }
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -4
