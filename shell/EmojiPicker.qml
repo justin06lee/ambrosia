@@ -52,7 +52,8 @@ Item {
         return base.replace(/\uFE0F/g, "") + tone;
     }
     function displayEmoji(base) {
-        const saved = kept.tones[base];
+        const tones = kept.tones;
+        const saved = (tones && Object.prototype.hasOwnProperty.call(tones, base)) ? tones[base] : "";
         return saved ? applyTone(base, saved) : base;
     }
 
@@ -183,7 +184,8 @@ Item {
         kept.recent = [emoji].concat(kept.recent.filter(e => e !== emoji)).slice(0, size.recent);
     }
     function rememberTone(base, tone) {
-        const next = Object.assign({}, kept.tones || {});
+        if (!base || base === "__proto__" || base === "constructor" || base === "prototype") return;
+        const next = Object.assign(Object.create(null), kept.tones || {});
         if (tone) next[base] = tone;
         else delete next[base];
         kept.tones = next;
@@ -194,7 +196,7 @@ Item {
     readonly property var sections: {
         if (activeCatalog.length === 0) return [];
         if (wanted !== "") return [{ title: "", glyph: "", items: find(wanted) }];
-        const lookup = {};
+        const lookup = Object.create(null);
         for (const group of groups)
             for (const item of group.items) lookup[item.emoji] = item;
         for (const group of mappedSymbolGroups)
@@ -271,7 +273,7 @@ Item {
         const cpMatch = trimmed.match(/^(?:u\+|0x)([0-9a-f]{2,6})$/i) || trimmed.match(/^([0-9a-f]{4,6})$/i);
         if (cpMatch) {
             const parsed = parseInt(cpMatch[1], 16);
-            if (parsed >= 0x21 && parsed <= 0x10FFFF && !(parsed >= 0xD800 && parsed <= 0xDFFF))
+            if (parsed >= 0x21 && parsed <= 0x10FFFF && !(parsed >= 0x7F && parsed <= 0x9F) && !(parsed >= 0xD800 && parsed <= 0xDFFF))
                 exactCp = parsed;
         }
         let cpMatchedCatalog = false;
@@ -349,6 +351,7 @@ Item {
         tonePopup = null;
         remember(emoji);
         Popups.close();
+        if (typist.running) typist.running = false;
         typist.emoji = emoji;
         typist.running = true;
     }

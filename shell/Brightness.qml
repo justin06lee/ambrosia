@@ -17,11 +17,12 @@ Singleton {
     readonly property string service: "org.kde.ScreenBrightness"
 
     function refresh() {
-        displays.running = true;
+        if (!displays.running) displays.running = true;
     }
     function set(fraction) {
-        if (!available) return;
-        value = Math.max(0, Math.min(1, fraction));
+        const f = Number(fraction);
+        if (!available || !isFinite(f)) return;
+        value = Math.max(0, Math.min(1, f));
         Quickshell.execDetached(["busctl", "--user", "call", service, `/org/kde/ScreenBrightness/${display}`,
             "org.kde.ScreenBrightness.Display", "SetBrightness", "iu", String(Math.round(value * max)), "0"]);
     }
@@ -36,8 +37,9 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 const names = text.match(/"([^"]+)"/);
-                brightness.display = names ? names[1] : "";
-                if (brightness.display) level.running = true;
+                const candidate = names ? names[1] : "";
+                brightness.display = /^[A-Za-z0-9_]+$/.test(candidate) ? candidate : "";
+                if (brightness.display && !level.running) level.running = true;
             }
         }
     }
@@ -49,10 +51,10 @@ Singleton {
             "org.kde.ScreenBrightness.Display", "Brightness", "MaxBrightness"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const numbers = text.split("\n").map(line => parseInt(line.split(" ")[1])).filter(n => !isNaN(n));
+                const numbers = text.split("\n").map(line => parseInt(line.split(" ")[1], 10)).filter(n => !isNaN(n));
                 if (numbers.length < 2 || numbers[1] <= 0) return;
                 brightness.max = numbers[1];
-                brightness.value = numbers[0] / numbers[1];
+                brightness.value = Math.max(0, Math.min(1, numbers[0] / numbers[1]));
             }
         }
     }
