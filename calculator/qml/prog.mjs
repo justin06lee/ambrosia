@@ -307,9 +307,12 @@ export function display(state) {
 // The value the bits are of: the result, or the number being typed (none
 // right after an operator: nothing, as a Mac's shows).
 export function current(state) {
-    if (state.result !== null)
+    if (!state || typeof state !== "object")
+        return zero;
+    if (state.result !== null && state.result !== undefined)
         return state.result;
-    const last = state.tokens[state.tokens.length - 1];
+    const tokens = Array.isArray(state.tokens) ? state.tokens : [];
+    const last = tokens[tokens.length - 1];
     return isNumber(last) ? last.n : zero;
 }
 // Its 64 bits, the highest first.
