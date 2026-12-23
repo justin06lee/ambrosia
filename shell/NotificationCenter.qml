@@ -1621,13 +1621,18 @@ Item {
 
             Repeater {
                 model: wc.clocks
-                Column {
+                Item {
                     id: dialCol
                     required property var modelData
                     readonly property bool night: modelData.night
                     readonly property color handInk: night ? "#ffffff" : "#1c1c1e"
                     width: 66
-                    spacing: 4
+                    height: dialInner.implicitHeight
+
+                    Column {
+                        id: dialInner
+                        width: parent.width
+                        spacing: 4
 
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -1705,10 +1710,20 @@ Item {
                     Label {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: dialCol.modelData.offset
+                        text: dialMouse.containsMouse ? NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24) : dialCol.modelData.offset
                         font.pixelSize: 9
                         font.features: ({ "tnum": 1 })
-                        color: Theme.color.label.secondary
+                        color: dialMouse.containsMouse ? Theme.color.label.primary : Theme.color.label.secondary
+                    }
+                    }
+
+                    MouseArea {
+                        id: dialMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Session.copyText(dialCol.modelData.name + ": " + NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24))
+                        onDoubleClicked: { Popups.close(); Session.settings("datetime"); }
                     }
                 }
             }

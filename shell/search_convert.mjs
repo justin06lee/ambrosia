@@ -1093,6 +1093,49 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
         return { answer: out, copyValue: out, detail: "Generated UUID v4 (Return to copy)", category: "Conversion", icon: "accessories-calculator" };
     }
+
+    // Quick text utilities: wc, upper, lower, title, slug, camel, snake, reverse
+    const wcM = s.match(/^(?:wc|count|wordcount)\s+(.+)$/i);
+    if (wcM) {
+        const payload = wcM[1];
+        const words = payload.trim() ? payload.trim().split(/\s+/).length : 0;
+        const chars = payload.length;
+        const ans = `${words} ${words === 1 ? "word" : "words"} · ${chars} ${chars === 1 ? "char" : "chars"}`;
+        return { answer: ans, copyValue: String(words), detail: "Word & character count (Return to copy word count)", category: "Text", icon: "accessories-text-editor" };
+    }
+    const textOpM = s.match(/^(upper(?:case)?|lower(?:case)?|title(?:case)?|slug(?:ify)?|camel(?:case)?|snake(?:case)?|reverse)\s+(.+)$/i);
+    if (textOpM) {
+        const op = textOpM[1].toLowerCase();
+        const payload = textOpM[2];
+        let out = "";
+        let label = "";
+        if (op.startsWith("upper")) {
+            out = payload.toUpperCase();
+            label = "Uppercase";
+        } else if (op.startsWith("lower")) {
+            out = payload.toLowerCase();
+            label = "Lowercase";
+        } else if (op.startsWith("title")) {
+            out = payload.toLowerCase().replace(/(^|[\s\-_/])(\S)/g, (_, pre, ch) => pre + ch.toUpperCase());
+            label = "Title Case";
+        } else if (op.startsWith("slug")) {
+            out = payload.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+            label = "URL Slug";
+        } else if (op.startsWith("camel")) {
+            const parts = payload.trim().split(/[^a-zA-Z0-9]+/).filter(Boolean);
+            out = parts.map((w, idx) => idx === 0 ? w.toLowerCase() : (w[0].toUpperCase() + w.slice(1).toLowerCase())).join("");
+            label = "camelCase";
+        } else if (op.startsWith("snake")) {
+            const parts = payload.replace(/([a-z0-9])([A-Z])/g, "$1 $2").trim().split(/[^a-zA-Z0-9]+/).filter(Boolean);
+            out = parts.map(w => w.toLowerCase()).join("_");
+            label = "snake_case";
+        } else {
+            out = Array.from(payload).reverse().join("");
+            label = "Reversed";
+        }
+        if (out !== "")
+            return { answer: out, copyValue: out, detail: `${label} (Return to copy)`, category: "Text", icon: "accessories-text-editor" };
+    }
     return null;
 }
 

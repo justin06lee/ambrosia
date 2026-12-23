@@ -17,6 +17,16 @@ export const CITY_PRESETS = [
     { label: "TOR", name: "Toronto",       tz: "America/Toronto" },
     { label: "DXB", name: "Dubai",         tz: "Asia/Dubai" },
     { label: "BOM", name: "Mumbai",        tz: "Asia/Kolkata" },
+    { label: "SFO", name: "San Francisco", tz: "America/Los_Angeles" },
+    { label: "SEA", name: "Seattle",       tz: "America/Los_Angeles" },
+    { label: "LAX", name: "Los Angeles",   tz: "America/Los_Angeles" },
+    { label: "TPE", name: "Taipei",        tz: "Asia/Taipei" },
+    { label: "BKK", name: "Bangkok",       tz: "Asia/Bangkok" },
+    { label: "AMS", name: "Amsterdam",     tz: "Europe/Amsterdam" },
+    { label: "ZRH", name: "Zurich",        tz: "Europe/Zurich" },
+    { label: "IST", name: "Istanbul",      tz: "Europe/Istanbul" },
+    { label: "SAO", name: "São Paulo",     tz: "America/Sao_Paulo" },
+    { label: "AKL", name: "Auckland",      tz: "Pacific/Auckland" },
 ];
 
 export const DEFAULT_CITIES = CITY_PRESETS.slice(0, 4);
@@ -69,6 +79,16 @@ export function formatHourDelta(diffMinutes) {
     const hrs = Math.round(diffMinutes / 60);
     if (hrs === 0) return "+0HRS";
     return (hrs > 0 ? "+" : "") + hrs + "HRS";
+}
+
+export function formatDigitalTime(hour, minute, clock24 = false) {
+    const h = ((Math.floor(Number(hour) || 0) % 24) + 24) % 24;
+    const m = String(Math.max(0, Math.min(59, Math.floor(Number(minute) || 0)))).padStart(2, "0");
+    if (clock24)
+        return `${String(h).padStart(2, "0")}:${m}`;
+    const suffix = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:${m} ${suffix}`;
 }
 
 export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined) {
