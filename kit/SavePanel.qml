@@ -475,18 +475,20 @@ Window {
                     }
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     Keys.onPressed: (event) => {
-                        if (tagSuggestions.visible && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))) {
+                        if (tagSuggestions.visible && tagSuggestions.matches.length > 0 && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))) {
                             if (event.key === Qt.Key_Down) {
-                                tagSuggestions.highlight = (tagSuggestions.highlight + 1) % tagSuggestions.matches.length;
+                                const base = tagSuggestions.highlight < 0 ? -1 : tagSuggestions.highlight;
+                                tagSuggestions.highlight = (base + 1) % tagSuggestions.matches.length;
                                 event.accepted = true;
                                 return;
                             }
                             if (event.key === Qt.Key_Up) {
-                                tagSuggestions.highlight = (tagSuggestions.highlight - 1 + tagSuggestions.matches.length) % tagSuggestions.matches.length;
+                                const base = tagSuggestions.highlight < 0 ? 0 : tagSuggestions.highlight;
+                                tagSuggestions.highlight = (base - 1 + tagSuggestions.matches.length) % tagSuggestions.matches.length;
                                 event.accepted = true;
                                 return;
                             }
-                            if (event.key === Qt.Key_Tab && tagSuggestions.matches.length > 0) {
+                            if (event.key === Qt.Key_Tab) {
                                 const idx = Math.max(0, Math.min(tagSuggestions.highlight, tagSuggestions.matches.length - 1));
                                 panel.appendTagSuggestion(tagSuggestions.matches[idx].name);
                                 tagSuggestions.highlight = 0;

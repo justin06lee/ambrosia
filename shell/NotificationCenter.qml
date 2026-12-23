@@ -184,7 +184,7 @@ Item {
         else if (widgetId === "photos") {
             const cur = nc.featuredPhotos[nc.photoIndex];
             if (nc.featuredPhotos.length > 1)
-                items.push({ text: "Next Featured Photo", action: () => { nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length; } });
+                items.push({ text: "Next Featured Photo", action: () => { if (nc.featuredPhotos.length > 0) nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length; } });
             if (cur && cur.path)
                 items.push({ text: "Set Desktop Picture", action: () => { Popups.close(); FileKinds.setDesktopPicture(cur.path); } });
             items.push({ text: "Open Photos", action: () => { Popups.close(); Session.launch("org.ambrosia.photos"); } });
@@ -2781,7 +2781,7 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length
+                onClicked: if (nc.featuredPhotos.length > 0) nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length
             }
         }
     }

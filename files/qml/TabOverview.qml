@@ -98,23 +98,29 @@ Rectangle {
         }
     }
     Keys.onLeftPressed: {
-        if (tabItems.length > 0)
-            highlightedIndex = (highlightedIndex - 1 + tabItems.length) % tabItems.length;
+        if (tabItems.length > 0) {
+            const base = highlightedIndex < 0 ? 0 : highlightedIndex;
+            highlightedIndex = (base - 1 + tabItems.length) % tabItems.length;
+        }
     }
     Keys.onRightPressed: {
-        if (tabItems.length > 0)
-            highlightedIndex = (highlightedIndex + 1) % tabItems.length;
+        if (tabItems.length > 0) {
+            const base = highlightedIndex < 0 ? -1 : highlightedIndex;
+            highlightedIndex = (base + 1) % tabItems.length;
+        }
     }
     Keys.onUpPressed: {
         if (tabItems.length > 0) {
             const cols = Math.max(1, Math.floor((scroller.width - 28) / 244));
-            highlightedIndex = Math.max(0, highlightedIndex - cols);
+            const base = highlightedIndex < 0 ? 0 : highlightedIndex;
+            highlightedIndex = Math.max(0, base - cols);
         }
     }
     Keys.onDownPressed: {
         if (tabItems.length > 0) {
             const cols = Math.max(1, Math.floor((scroller.width - 28) / 244));
-            highlightedIndex = Math.min(tabItems.length - 1, highlightedIndex + cols);
+            const base = highlightedIndex < 0 ? 0 : highlightedIndex;
+            highlightedIndex = Math.min(tabItems.length - 1, base + cols);
         }
     }
     Keys.onPressed: (event) => {
