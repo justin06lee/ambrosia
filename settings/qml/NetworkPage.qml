@@ -140,6 +140,24 @@ Page {
                     }
                 }
             }
+            FormRow {
+                label: qsTr("Block all incoming connections")
+                description: qsTr("Blocks all incoming connections except those required for basic internet services.")
+                Switch {
+                    enabled: page.firewallOn
+                    checked: Preferences.all.firewallBlockAll ?? false
+                    onToggled: Preferences.set("firewallBlockAll", !checked)
+                }
+            }
+            FormRow {
+                label: qsTr("Enable stealth mode")
+                description: qsTr("Do not respond to or acknowledge attempts to access this computer from the network by test applications using ICMP (such as Ping).")
+                Switch {
+                    enabled: page.firewallOn
+                    checked: Preferences.all.firewallStealth ?? false
+                    onToggled: Preferences.set("firewallStealth", !checked)
+                }
+            }
         }
         trailing: [
             PushButton {
