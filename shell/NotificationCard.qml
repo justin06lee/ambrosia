@@ -13,7 +13,7 @@ Item {
 
     property string appName
     Accessible.role: Accessible.AlertMessage
-    Accessible.name: (card.appName ? card.appName + ": " : "") + (card.summary || card.body)
+    Accessible.name: (card.appName ? card.appName + ": " : "") + (card.showPreviews ? (card.summary || card.body) : "Notification")
     property string iconSource
     // The icon is an app's with no tile of its own: it gets a plain one.
     property bool iconPlain: false
@@ -49,6 +49,21 @@ Item {
     readonly property int bodyHeight: Math.max(row.implicitHeight + 2 * 12, 58)
     implicitWidth: 344
     implicitHeight: bodyHeight + (buttons.length && !blank ? actions.height + Theme.space.s3 : 0)
+
+    function sanitizeBody(raw) {
+        const s = String(raw ?? "").replace(/\0/g, "");
+        if (!s) return "";
+        // Allow only safe Freedesktop body-markup inline tags (<b>, <i>, <u>, <br>);
+        // strip/escape everything else (blocking <img src=...>, <font>, <a href=...>, etc.).
+        const tokens = [];
+        const marked = s.replace(/<\/?(?:b|i|u)\s*>|<br\s*\/?>/gi, tag => {
+            const idx = tokens.length;
+            tokens.push(tag.toLowerCase().replace(/\s+/g, ""));
+            return "\u0000" + idx + "\u0000";
+        });
+        const escaped = marked.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+        return escaped.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] ?? "");
+    }
 
     function ago(time, now) {
         if (!time) return "now";
@@ -196,7 +211,7 @@ Item {
             Label {
                 width: Math.max(0, parent.width - 22)
                 visible: text !== ""
-                text: card.showPreviews ? card.body : "Notification"
+                text: card.showPreviews ? card.sanitizeBody(card.body) : "Notification"
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.84)
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
@@ -219,7 +234,7 @@ Item {
             Rectangle {
                 id: actBtn
                 required property var modelData
-                width: (actions.width - (card.buttons.length - 1) * actions.spacing) / card.buttons.length
+                width: (actions.width - (card.buttons.length - 1) * actions.spacing) / Math.max(1, card.buttons.length)
                 height: 26
                 radius: 13
                 color: actArea.pressed

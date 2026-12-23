@@ -244,7 +244,7 @@ Item {
         } else {
             const u = String(link.url ?? "").trim();
             if (/^(https?:\/\/|mailto:|tel:)/i.test(u))
-                Qt.openUrlExternally(link.url);
+                Qt.openUrlExternally(u);
         }
     }
     function undo() {}
