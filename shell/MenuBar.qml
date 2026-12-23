@@ -1219,12 +1219,14 @@ PanelWindow {
                     Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
             }
             // macOS privacy indicator dot (green = camera, orange = mic, purple = screen capture; 0 px when idle).
+            // With Differentiate Without Color: mic becomes a square and screen capture a diamond.
             Rectangle {
                 visible: bar.privacyActive
                 anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 4 }
                 width: 5
                 height: 5
-                radius: 2.5
+                radius: Theme.differentiateWithoutColor && !bar.cameraInUse ? 0.8 : 2.5
+                rotation: Theme.differentiateWithoutColor && !bar.cameraInUse && !bar.micInUse ? 45 : 0
                 color: bar.privacyDotColor
             }
         }
