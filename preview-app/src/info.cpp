@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <sys/stat.h>
 
 #ifdef PREVIEW_EXIF
 #include <libexif/exif-data.h>
@@ -224,7 +225,10 @@ QVariantList Info::pictureMore(const QString &path)
     // What the file itself says: JPEG APP1, raw TIFF (II/MM), PNG eXIf chunk,
     // or WebP EXIF RIFF chunk. (Only what is written there: libexif would add
     // the tags the standard asks for.)
-    ExifData *data = exif_data_new();
+    struct stat st {};
+    const QByteArray nativePath = QFile::encodeName(path);
+    const bool isRegularFile = !nativePath.isEmpty() && ::stat(nativePath.constData(), &st) == 0 && S_ISREG(st.st_mode);
+    ExifData *data = isRegularFile ? exif_data_new() : nullptr;
     if (data) {
         exif_data_unset_option(data, EXIF_DATA_OPTION_FOLLOW_SPECIFICATION);
         const auto loadExifPayload = [&](const char *ptr, int len) {
@@ -242,7 +246,7 @@ QVariantList Info::pictureMore(const QString &path)
         };
         bool loaded = false;
         if (ExifLoader *loader = exif_loader_new()) {
-            exif_loader_write_file(loader, QFile::encodeName(path).constData());
+            exif_loader_write_file(loader, nativePath.constData());
             const unsigned char *bytes = nullptr;
             unsigned int count = 0;
             exif_loader_get_buf(loader, &bytes, &count);

@@ -3612,7 +3612,7 @@ describe("QML runtime hygiene", () => {
             missing.push("shell/nc_weather.mjs missing negative-modulo formatHour guard");
 
         // R2394: Files portal SaveFiles basename, archive symlink escape, places 1MiB cap
-        if (!readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8").includes("QFileInfo(pathOf(name)).fileName()"))
+        if (!readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8").includes("cleanBasename(pathOf(name))"))
             missing.push("files/src/portal.cpp missing SaveFiles basename sanitization");
         if (!readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8").includes("AE_IFLNK"))
             missing.push("files/src/expand.cpp missing archive symlink escape guard");
@@ -4125,7 +4125,7 @@ describe("QML runtime hygiene", () => {
         }
 
         // R2446–R2449: Files places/portal/prefs/app, Calculator, Preview info, Watch daemons, FontBook, DiskUtility, Notes
-        if (!readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8").includes("name = QFileInfo(name).fileName();"))
+        if (!readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8").includes("name = cleanBasename(name);"))
             missing.push("files/src/portal.cpp missing basename sanitization for current_name");
         if (!readFileSync(join(ROOT, "files/src/prefs.cpp"), "utf8").includes("QFileInfo(archivePath).absolutePath()"))
             missing.push("files/src/prefs.cpp missing absolutePath fallback in archiveDestinationDir");
