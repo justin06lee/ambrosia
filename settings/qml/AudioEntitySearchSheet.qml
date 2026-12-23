@@ -87,7 +87,7 @@ Item {
             ctx.fillStyle = barCol;
             ctx.beginPath();
             if (fillW <= 4.5) {
-                ctx.ellipse(2.0, 4.0, 2.0, 3.6, 0, 0, Math.PI * 2);
+                ctx.ellipse(0.0, 0.4, 4.0, 7.2);
             } else {
                 ctx.arc(r, r, r, Math.PI / 2, Math.PI * 1.5);
                 ctx.arc(fillW - r, r, r, -Math.PI / 2, Math.PI / 2);

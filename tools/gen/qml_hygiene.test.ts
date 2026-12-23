@@ -2385,4 +2385,38 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("zero QML files call non-existent ctx.roundRect(), 7-arg HTML5 ctx.ellipse(), or invalid Theme.accent members", () => {
+        const bad: string[] = [];
+        const validAccent = new Set(["bg", "fg", "pressed", "text", "highlight"]);
+        const roots = [
+            "shell", "session", "kit", "settings", "files",
+            "activity-monitor", "calculator", "calendar", "disk-utility", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "textedit", "packaging/sddm-theme",
+        ];
+        for (const r of roots) {
+            const dir = join(ROOT, r);
+            if (!existsSync(dir)) continue;
+            for (const file of collectQml(dir)) {
+                const rel = relative(ROOT, file);
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((line, idx) => {
+                    if (line.trim().startsWith("//")) return;
+                    if (/\bctx\.roundRect\s*\(/.test(line))
+                        bad.push(`${rel}:${idx + 1}: ctx.roundRect (use 6-arg ctx.roundedRect)`);
+                    for (const m of line.matchAll(/\bctx\.ellipse\s*\(([^)]*)\)/g)) {
+                        const argc = (m[1] ?? "").split(",").map(s => s.trim()).filter(Boolean).length;
+                        if (argc !== 4)
+                            bad.push(`${rel}:${idx + 1}: ctx.ellipse argc=${argc} (Qt Context2D takes 4 args)`);
+                    }
+                    for (const m of line.matchAll(/\bTheme\.accent\.(\w+)\b/g)) {
+                        if (!validAccent.has(m[1] ?? ""))
+                            bad.push(`${rel}:${idx + 1}: invalid Theme.accent.${m[1]}`);
+                    }
+                });
+            }
+        }
+        expect(bad).toEqual([]);
+    });
 });

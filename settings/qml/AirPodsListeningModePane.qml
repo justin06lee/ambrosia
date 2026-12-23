@@ -66,7 +66,7 @@ Item {
                 ctx.translate(cx - 8.2, cy + 6.8)
                 ctx.rotate(-0.42)
                 ctx.beginPath()
-                ctx.roundRect(-3.0, -7.2, 5.2, 14.4, 2.2)
+                ctx.roundedRect(-3.0, -7.2, 5.2, 14.4, 2.2, 2.2)
                 ctx.fill()
                 ctx.restore()
 
@@ -75,7 +75,7 @@ Item {
                 ctx.translate(cx + 8.2, cy + 6.8)
                 ctx.rotate(0.42)
                 ctx.beginPath()
-                ctx.roundRect(-2.2, -7.2, 5.2, 14.4, 2.2)
+                ctx.roundedRect(-2.2, -7.2, 5.2, 14.4, 2.2, 2.2)
                 ctx.fill()
                 ctx.restore()
 

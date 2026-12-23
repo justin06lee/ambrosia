@@ -113,7 +113,7 @@ Item {
                         ctx.fillStyle = petals[i];
                         ctx.globalAlpha = 0.85;
                         ctx.beginPath();
-                        ctx.ellipse(0, -13, 6.2, 11.5, 0, 0, Math.PI * 2);
+                        ctx.ellipse(-6.2, -24.5, 12.4, 23.0);
                         ctx.fill();
                         ctx.restore();
                     }
