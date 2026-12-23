@@ -103,6 +103,14 @@ Singleton {
                     Session.run(["ambrosia-messages"]);
                 }
             } },
+            { text: "Notes", action: () => {
+                if (isImg)
+                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-notes >/dev/null 2>&1 &', "sh", path]);
+                else {
+                    Session.copyText(path);
+                    Session.run(["ambrosia-notes"]);
+                }
+            } },
             { separator: true },
             { text: "Copy Pathname", action: copyAction },
         ];

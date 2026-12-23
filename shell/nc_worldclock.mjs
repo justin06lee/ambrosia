@@ -2,12 +2,40 @@
 // World Clock widget (DST-aware via IANA time zones, day/night dial detection,
 // and relative hour offset formatting).
 
-export const DEFAULT_CITIES = [
-    { label: "CUP", name: "Cupertino", tz: "America/Los_Angeles" },
-    { label: "NYC", name: "New York", tz: "America/New_York" },
-    { label: "LON", name: "London", tz: "Europe/London" },
-    { label: "TYO", name: "Tokyo", tz: "Asia/Tokyo" },
+export const CITY_PRESETS = [
+    { label: "CUP", name: "Cupertino",     tz: "America/Los_Angeles" },
+    { label: "NYC", name: "New York",      tz: "America/New_York" },
+    { label: "LON", name: "London",        tz: "Europe/London" },
+    { label: "TYO", name: "Tokyo",         tz: "Asia/Tokyo" },
+    { label: "SEL", name: "Seoul",         tz: "Asia/Seoul" },
+    { label: "PAR", name: "Paris",         tz: "Europe/Paris" },
+    { label: "BER", name: "Berlin",        tz: "Europe/Berlin" },
+    { label: "SYD", name: "Sydney",        tz: "Australia/Sydney" },
+    { label: "SIN", name: "Singapore",     tz: "Asia/Singapore" },
+    { label: "HKG", name: "Hong Kong",     tz: "Asia/Hong_Kong" },
+    { label: "CHI", name: "Chicago",       tz: "America/Chicago" },
+    { label: "TOR", name: "Toronto",       tz: "America/Toronto" },
+    { label: "DXB", name: "Dubai",         tz: "Asia/Dubai" },
+    { label: "BOM", name: "Mumbai",        tz: "Asia/Kolkata" },
 ];
+
+export const DEFAULT_CITIES = CITY_PRESETS.slice(0, 4);
+
+export function resolveCities(codes) {
+    if (!Array.isArray(codes) || codes.length === 0) return DEFAULT_CITIES;
+    const out = [];
+    for (const raw of codes) {
+        const code = String(raw || "").trim().toUpperCase();
+        const found = CITY_PRESETS.find(c => c.label === code);
+        if (found && !out.some(c => c.label === found.label)) out.push(found);
+        if (out.length === 4) break;
+    }
+    for (const fallback of DEFAULT_CITIES) {
+        if (out.length >= 4) break;
+        if (!out.some(c => c.label === fallback.label)) out.push(fallback);
+    }
+    return out;
+}
 
 function zonedParts(date, timeZone) {
     const fmt = new Intl.DateTimeFormat("en-US", {
