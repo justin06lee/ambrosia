@@ -170,7 +170,7 @@ PanelWindow {
         id: localScanner
         command: ["sh", "-c",
             'python3 -c \''
-            + 'import os, re, glob\n'
+            + 'import os, re, glob, json\n'
             + 'base = os.path.expanduser("~/.local/share/ambrosia")\n'
             + 'ndir = os.path.join(base, "notes")\n'
             + 'if os.path.isdir(ndir):\n'
@@ -213,6 +213,44 @@ PanelWindow {
             + '      when = (dm.group(1)[:4]+"-"+dm.group(1)[4:6]+"-"+dm.group(1)[6:8]) if dm else ""\n'
             + '      det = (cname + (" · " + when if when else "")).replace("\\t"," ")\n'
             + '      print(kind + "\\t" + sm.group(1).strip().replace("\\t"," ")[:100] + "\\t" + det + "\\t" + p)\n'
+            + 'for mp in [os.path.expanduser("~/.local/share/ambrosia-mail/messages.json"), os.path.join(base, "mail", "messages.json")]:\n'
+            + '  if not os.path.isfile(mp): continue\n'
+            + '  try: arr = json.load(open(mp, "r", encoding="utf-8", errors="ignore"))\n'
+            + '  except Exception: continue\n'
+            + '  if isinstance(arr, list):\n'
+            + '    for m in arr[:150]:\n'
+            + '      if not isinstance(m, dict) or m.get("mailbox") == "trash": continue\n'
+            + '      subj = str(m.get("subject") or "").strip()\n'
+            + '      who = str(m.get("sender") or m.get("from") or "").strip()\n'
+            + '      if subj: print("mail\\t" + subj.replace("\\t"," ")[:100] + "\\t" + (who or "Mail").replace("\\t"," ") + "\\t" + str(m.get("id") or ""))\n'
+            + '  break\n'
+            + 'cp = os.path.join(base, "contacts", "index.json")\n'
+            + 'if os.path.isfile(cp):\n'
+            + '  try: arr = json.load(open(cp, "r", encoding="utf-8", errors="ignore"))\n'
+            + '  except Exception: arr = []\n'
+            + '  if isinstance(arr, list):\n'
+            + '    for c in arr[:200]:\n'
+            + '      if not isinstance(c, dict): continue\n'
+            + '      nm = str(c.get("name") or "").strip()\n'
+            + '      ems = c.get("emails") or []\n'
+            + '      em = str(ems[0]).strip() if ems else ""\n'
+            + '      if nm and em: print("contact\\t" + nm.replace("\\t"," ")[:80] + "\\t" + em.replace("\\t"," ") + "\\t" + em)\n'
+            + 'mdir = os.path.expanduser("~/Music")\n'
+            + 'if os.path.isdir(mdir):\n'
+            + '  seen_m = 0\n'
+            + '  exts = (".mp3", ".flac", ".m4a", ".aac", ".ogg", ".opus", ".wav")\n'
+            + '  for root, dirs, files in os.walk(mdir):\n'
+            + '    dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
+            + '    rel = os.path.relpath(root, mdir)\n'
+            + '    alb = "Music" if rel == "." else rel.replace(os.sep, " · ")\n'
+            + '    for fn in files:\n'
+            + '      if not fn.lower().endswith(exts): continue\n'
+            + '      title = os.path.splitext(fn)[0].replace("_", " ").strip()\n'
+            + '      p = os.path.join(root, fn)\n'
+            + '      if title: print("music\\t" + title.replace("\\t"," ")[:100] + "\\t" + alb.replace("\\t"," ") + "\\t" + p)\n'
+            + '      seen_m += 1\n'
+            + '      if seen_m >= 250: break\n'
+            + '    if seen_m >= 250: break\n'
             + '\' 2>/dev/null']
         stdout: StdioCollector {
             onStreamFinished: {
@@ -238,6 +276,8 @@ PanelWindow {
         { title: Settings.stageManager ? "Turn Off Stage Manager" : "Turn On Stage Manager", detail: "Desktop Action", icon: "org.ambrosia.settings", quickKey: "stm", keywords: ["stage manager", "windows", "desktop", "workspace"], run: () => { Settings.stageManager = !Settings.stageManager; } },
         { title: Settings.dockAutohide ? "Turn Dock Hiding Off" : "Turn Dock Hiding On", detail: "Dock Action", icon: "org.ambrosia.settings", quickKey: "dh", keywords: ["dock", "autohide", "hide dock", "show dock"], run: () => { Settings.dockAutohide = !Settings.dockAutohide; } },
         { title: Settings.desktopStacks ? "Turn Off Desktop Stacks" : "Turn On Desktop Stacks", detail: "Desktop Action", icon: "org.ambrosia.files", quickKey: "st", keywords: ["stacks", "desktop", "group", "organize"], run: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
+        { title: "Desktop View Options", detail: "Desktop Action", icon: "org.ambrosia.files", quickKey: "dvo", keywords: ["desktop view options", "icon size", "grid spacing", "show item info", "desktop"], run: () => Popups.openDesktopViewOptions(search.home) },
+        { title: "Screen Mirroring", detail: "Display Action", icon: "org.ambrosia.settings", quickKey: "smr", keywords: ["screen mirroring", "displays", "mirror", "extend", "monitor"], run: () => Popups.toggleStatusPopover(search.home, "displays", (search.home?.width ?? 1440) - 160) },
         { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
         { title: Settings.increaseContrast ? "Turn Off Increase Contrast" : "Turn On Increase Contrast", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["contrast", "accessibility", "borders", "high contrast"], run: () => { Settings.increaseContrast = !Settings.increaseContrast; } },
         { title: Settings.showBorders ? "Turn Off Show Borders" : "Turn On Show Borders", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["borders", "accessibility", "outline", "show borders"], run: () => { Settings.showBorders = !Settings.showBorders; } },
@@ -380,14 +420,17 @@ PanelWindow {
                 icon: file.dir ? "ambrosia-folder" : "ambrosia-document", fallback: file.dir ? "folder" : "text-x-generic",
                 category: cat, rank: Math.max(1, score(wanted, folded, [folded])) - 0.25 - shown++ / 1000, open: () => Session.open(file.path) });
         }
-        // Local Ambrosia Notes, Calendar events, and Reminders.
+        // Local Ambrosia Notes, Calendar events, Reminders, Mail, Contacts, and Music.
         if (wanted.length >= 2) {
             let localHits = 0;
             for (const item of localItems) {
-                if (localHits >= 4) break;
+                if (localHits >= 6) break;
                 if (item.kind === "note" && off.includes("notes")) continue;
                 if (item.kind === "event" && off.includes("calendar")) continue;
                 if (item.kind === "reminder" && off.includes("reminders")) continue;
+                if (item.kind === "mail" && off.includes("mail")) continue;
+                if (item.kind === "contact" && off.includes("contacts")) continue;
+                if (item.kind === "music" && off.includes("music")) continue;
                 const lowTitle = fold(item.title);
                 const rank = score(wanted, lowTitle, [lowTitle, fold(item.detail)]);
                 if (rank <= 0) continue;
@@ -398,6 +441,12 @@ PanelWindow {
                     found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.calendar", category: "Events", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.calendar") });
                 } else if (item.kind === "reminder") {
                     found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.reminders", category: "Reminders", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.reminders") });
+                } else if (item.kind === "mail") {
+                    found.push({ name: item.title, detail: "Mail · " + item.detail, icon: "org.ambrosia.mail", category: "Mail", rank: rank - 0.12, open: () => Session.launch("org.ambrosia.mail") });
+                } else if (item.kind === "contact") {
+                    found.push({ name: item.title, detail: item.detail, copyValue: item.extra, icon: "org.ambrosia.mail", category: "Contacts", rank: rank - 0.08, open: () => Session.run(["ambrosia-mail", "mailto:" + item.extra]) });
+                } else if (item.kind === "music") {
+                    found.push({ name: item.title, detail: "Music · " + item.detail, path: item.extra, icon: "org.ambrosia.music", category: "Music", rank: rank - 0.12, open: () => Session.run(["ambrosia-music", item.extra]) });
                 }
             }
         }
@@ -411,7 +460,7 @@ PanelWindow {
         if (sliced.length <= 1) return sliced;
         const top = sliced[0];
         const rest = sliced.slice(1);
-        const order = ["Applications", "Actions", "Websites", "System Settings", "Notes", "Events", "Reminders", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
+        const order = ["Applications", "Actions", "Websites", "System Settings", "Contacts", "Mail", "Notes", "Events", "Reminders", "Music", "Folders", "Documents", "PDF Documents", "Images", "Developer", "Files", "Web Search"];
         rest.sort((a, b) => {
             const ia = order.indexOf(a.category), ib = order.indexOf(b.category);
             return ((ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)) || (b.rank - a.rank) || a.name.localeCompare(b.name);

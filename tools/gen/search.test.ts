@@ -153,4 +153,18 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(parseFilePath("//example.com", "/home/justin")).toBeNull();
         expect(parseFilePath("documents", "/home/justin")).toBeNull();
     });
+
+    test("parses local Spotlight items across Notes, Calendar, Reminders, Mail, Contacts, and Music", () => {
+        const items = parseLocalItems([
+            "note\tDesign Notes\tWork\t/home/u/.local/share/ambrosia/notes/design.md",
+            "mail\tLaunch Plan\tAlice\tmsg-1",
+            "contact\tAlice Chen\talice@example.com\talice@example.com",
+            "music\tMorning Light\tAmbient\t/home/u/Music/Ambient/Morning Light.flac",
+            "unknown\tIgnored\tfoo\tbar",
+        ].join("\n"));
+        expect(items.map((i: { kind: string }) => i.kind)).toEqual(["note", "mail", "contact", "music"]);
+        expect(items[1]).toEqual({ kind: "mail", title: "Launch Plan", detail: "Alice", extra: "msg-1" });
+        expect(items[2]).toEqual({ kind: "contact", title: "Alice Chen", detail: "alice@example.com", extra: "alice@example.com" });
+        expect(items[3]).toEqual({ kind: "music", title: "Morning Light", detail: "Ambient", extra: "/home/u/Music/Ambient/Morning Light.flac" });
+    });
 });
