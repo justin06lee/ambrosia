@@ -139,6 +139,9 @@ public:
     Q_INVOKABLE QString relocate(const QUrl &from, const QUrl &to) const;
     // Reveals a saved document in Files (File ▸ Show in Files).
     Q_INVOKABLE void reveal(const QUrl &file) const;
+    // File ▸ Share: Mail, Messages, Notes.
+    Q_INVOKABLE void shareFile(const QString &target, const QUrl &file) const;
+    Q_INVOKABLE void shareText(const QString &target, const QString &title, const QString &body) const;
     // The documents open when the session ended are open again at the
     // next login (../kit/resume.h): a window closing asks `leaving`, and
     // if the session is (and its windows are wanted back), has its

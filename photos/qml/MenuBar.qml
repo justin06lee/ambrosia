@@ -73,6 +73,13 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show in Files"; enabled: bar.some > 0; onTriggered: bar.photos.reveal() }
         Platform.MenuItem { text: "Set Desktop Picture"; enabled: bar.some === 1 && !bar.photos.filmOpen; onTriggered: bar.photos.setDesktopPicture() }
+        Menu {
+            title: "Share"
+            enabled: bar.some > 0
+            Platform.MenuItem { text: "Mail"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("mail") }
+            Platform.MenuItem { text: "Messages"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("messages") }
+            Platform.MenuItem { text: "Notes"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("notes") }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.some > 0; onTriggered: bar.photos.act("print", bar.photos.printPicked) }
         Platform.MenuSeparator {}

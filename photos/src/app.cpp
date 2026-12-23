@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
+#include "../../kit/share.h"
 #include "../../kit/wallpaper.h"
 #include "shadow.h"
 
@@ -234,4 +235,9 @@ void App::chooseSlideshowTarget(const QString &suggestedName)
         }
     });
     dialog->open();
+}
+
+void App::share(const QString &target, const QStringList &paths) const
+{
+    kitShareFiles(target, paths);
 }

@@ -67,6 +67,8 @@ public:
     Q_INVOKABLE void reveal(const QString &path);
     // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
     Q_INVOKABLE bool setDesktopPicture(const QString &path) const;
+    // File ▸ Share: Mail, Messages, Notes.
+    Q_INVOKABLE void share(const QString &target, const QStringList &paths) const;
     // While a slideshow plays, the screen neither dims nor locks
     // (org.freedesktop.ScreenSaver, as a film's player asks).
     Q_INVOKABLE void stayAwake(bool on);

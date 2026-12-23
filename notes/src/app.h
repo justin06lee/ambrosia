@@ -62,6 +62,8 @@ public:
 
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }
+    // File ▸ Share: Mail, Messages.
+    Q_INVOKABLE void shareText(const QString &target, const QString &title, const QString &body) const;
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     // The window is up: with --grab it is saved a little later and the app

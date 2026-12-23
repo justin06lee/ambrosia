@@ -190,6 +190,10 @@ public:
     Q_INVOKABLE void reveal(const QUrl &file) const;
     // Set Desktop Picture: updates Ambrosia's live wallpaper in settings.json.
     Q_INVOKABLE bool setDesktopPicture(const QUrl &file) const;
+    // File ▸ Share: Mail, Messages, Notes, Add to Photos.
+    Q_INVOKABLE void share(const QString &target, const QUrl &file) const;
+    // File ▸ Take Screenshot: region, window, or screen via Ambrosia shell.
+    Q_INVOKABLE void takeScreenshot(const QString &mode) const;
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }

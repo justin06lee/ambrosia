@@ -554,6 +554,11 @@ Window {
         if (all.length === 1 && !filmOpen)
             App.setDesktopPicture(all[0]);
     }
+    function sharePicked(target) {
+        const all = targets();
+        if (all.length > 0)
+            App.share(target, all);
+    }
     function bringIn(files) {
         if (files.length > 0)
             Library.bringIn(files);

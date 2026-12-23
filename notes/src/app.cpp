@@ -2,6 +2,7 @@
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/placing.h"
+#include "../../kit/share.h"
 #include "shadow.h"
 
 #include <KWindowShadow>
@@ -215,4 +216,9 @@ void App::Show(const QString &token)
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
     Q_EMIT showRequested();
+}
+
+void App::shareText(const QString &target, const QString &title, const QString &body) const
+{
+    kitShareText(target, title, body);
 }

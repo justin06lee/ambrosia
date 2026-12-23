@@ -193,6 +193,12 @@ Window {
         if (cur && showsDocument && !pdf)
             App.setDesktopPicture(cur);
     }
+    function shareDocument(target) {
+        const at = pdf ? 0 : index;
+        const cur = files[at] ?? "";
+        if (cur && showsDocument)
+            App.share(target, cur);
+    }
 
     // File ▸ Save: each changed picture written over its file (App.save
     // says so itself when one can't be). True when all were.
