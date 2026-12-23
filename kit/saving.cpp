@@ -127,7 +127,8 @@ void Places::shade(QQuickWindow *window, int radius)
 {
     if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
-    if (!makeShadow(window, radius, window->devicePixelRatio())->create())
+    KWindowShadow *shadow = makeShadow(window, radius, window->devicePixelRatio());
+    if (!shadow || !shadow->create())
         qWarning("Save panel: KWin took no shadow for the window");
 }
 

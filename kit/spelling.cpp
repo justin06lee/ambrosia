@@ -9,6 +9,7 @@
 #include <QTextLayout>
 
 #include <algorithm>
+#include <cmath>
 
 using namespace Qt::StringLiterals;
 
@@ -26,7 +27,7 @@ bool apostrophe(QChar c)
 int damerauDistance(const QString &a, const QString &b)
 {
     const int n = a.size(), m = b.size();
-    if (qAbs(n - m) > 2)
+    if (n > 64 || m > 64 || qAbs(n - m) > 2)
         return 3;
     QList<QList<int>> d(n + 1, QList<int>(m + 1, 0));
     for (int i = 0; i <= n; ++i)
@@ -227,7 +228,7 @@ bool Spelling::sameWord(int one, int other) const
 
 void Spelling::setViewTop(qreal top)
 {
-    if (qFuzzyCompare(top + 1, m_top + 1))
+    if (!std::isfinite(top) || qFuzzyCompare(top + 1, m_top + 1))
         return;
     m_top = top;
     Q_EMIT viewChanged();
@@ -236,7 +237,7 @@ void Spelling::setViewTop(qreal top)
 
 void Spelling::setAcross(qreal across)
 {
-    if (qFuzzyCompare(across + 1, m_across + 1))
+    if (!std::isfinite(across) || qFuzzyCompare(across + 1, m_across + 1))
         return;
     m_across = across;
     Q_EMIT acrossChanged();
@@ -245,7 +246,7 @@ void Spelling::setAcross(qreal across)
 
 void Spelling::setViewBottom(qreal bottom)
 {
-    if (qFuzzyCompare(bottom + 1, m_bottom + 1))
+    if (!std::isfinite(bottom) || qFuzzyCompare(bottom + 1, m_bottom + 1))
         return;
     m_bottom = bottom;
     Q_EMIT viewChanged();

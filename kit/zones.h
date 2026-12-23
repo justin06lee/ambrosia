@@ -5,6 +5,7 @@
 #include <QString>
 #include <QTimeZone>
 
+#include <cmath>
 #include <limits>
 
 // The named time zones, for the models that run in a script engine
@@ -51,6 +52,8 @@ inline QTimeZone kitZone(const QString &name)
 // name that is no zone.
 inline double kitZoneOffset(const QString &name, double at)
 {
+    if (!std::isfinite(at))
+        return std::numeric_limits<double>::quiet_NaN();
     const QTimeZone zone = kitZone(name);
     if (!zone.isValid())
         return std::numeric_limits<double>::quiet_NaN();

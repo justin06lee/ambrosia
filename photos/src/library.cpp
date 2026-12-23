@@ -1968,13 +1968,15 @@ void Library::bringIn(const QList<QUrl> &files, bool copyFiles)
             if (ok)
                 ++count;
         }
-        QMetaObject::invokeMethod(qApp, [self, count] {
-            if (!self)
-                return;
-            if (count > 0)
-                self->rescan();
-            Q_EMIT self->brought(count);
-        }, Qt::QueuedConnection);
+        if (QCoreApplication *app = QCoreApplication::instance()) {
+            QMetaObject::invokeMethod(app, [self, count] {
+                if (!self)
+                    return;
+                if (count > 0)
+                    self->rescan();
+                Q_EMIT self->brought(count);
+            }, Qt::QueuedConnection);
+        }
     });
 }
 
