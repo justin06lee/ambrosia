@@ -89,16 +89,22 @@ QString profileName(const QString &path)
         if (at <= 0 || at + 12 > icc.size())
             break;
         if (icc.mid(at, 4) == "desc") {
-            const QString text = QString::fromLatin1(icc.mid(at + 12, u32(at + 8))).trimmed().remove(QChar(0));
+            const qsizetype len = std::min<qsizetype>(u32(at + 8), std::min<qsizetype>(icc.size() - (at + 12), 4096));
+            const QString text = len > 0 ? QString::fromLatin1(icc.mid(at + 12, len)).trimmed().remove(QChar(0)) : QString();
             if (!text.isEmpty())
                 return text;
         } else if (icc.mid(at, 4) == "mluc" && u32(at + 8) > 0 && at + 28 <= icc.size()) {
-            const QByteArray utf16 = icc.mid(at + u32(at + 24), u32(at + 20));
-            QString text;
-            for (qsizetype c = 0; c + 1 < utf16.size(); c += 2)
-                text += QChar(qFromBigEndian<quint16>(utf16.constData() + c));
-            if (!text.trimmed().isEmpty())
-                return text.trimmed();
+            const quint32 off = u32(at + 24);
+            const quint32 rawLen = u32(at + 20);
+            if (qsizetype(off) < icc.size() - at && rawLen > 0) {
+                const qsizetype len = std::min<qsizetype>(rawLen, std::min<qsizetype>(icc.size() - at - qsizetype(off), 4096));
+                const QByteArray utf16 = icc.mid(at + qsizetype(off), len);
+                QString text;
+                for (qsizetype c = 0; c + 1 < utf16.size(); c += 2)
+                    text += QChar(qFromBigEndian<quint16>(utf16.constData() + c));
+                if (!text.trimmed().isEmpty())
+                    return text.trimmed();
+            }
         }
         break;
     }
@@ -230,6 +236,8 @@ void Displays::readBrightness()
 
 void Displays::refresh()
 {
+    if (!m_config)
+        return;
     QList<OutputPtr> outputs;
     for (const OutputPtr &output : m_config->outputs()) {
         if (output->isConnected() && output->isEnabled() && output->currentMode())
@@ -345,8 +353,9 @@ void Displays::setShowAsList(bool on)
 
 void Displays::setScale(int id, double scale)
 {
-    if (const OutputPtr out = output(id); out && !qFuzzyCompare(out->scale(), scale)) {
-        out->setScale(scale);
+    const double clamped = std::clamp(scale, 0.5, 4.0);
+    if (const OutputPtr out = output(id); out && !qFuzzyCompare(out->scale(), clamped)) {
+        out->setScale(clamped);
         apply();
     }
 }
