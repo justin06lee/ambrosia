@@ -226,21 +226,30 @@ PanelWindow {
     // The bold menu named for the app. With nothing focused it's the file
     // manager's, as the Mac shows Finder's.
     function appNameMenu() {
+        const alt = Popups.optionHeld;
         if (Apps.activeName === "") return [
+            { text: "About Files", action: () => Session.run(["ambrosia-files"]) },
+            { separator: true },
             { text: "New Window", shortcut: "⌘N", action: () => Session.launch("org.ambrosia.files") },
             { separator: true },
             { text: "Settings…", shortcut: "⌘,", action: () => Session.settings() },
             { separator: true },
-            {
-                text: "Empty Trash…",
-                shortcut: "⇧⌘⌫",
-                action: () => Popups.confirm(bar.screen, {
-                    title: "Are you sure you want to permanently erase the items in the Trash?",
-                    text: "You can't undo this action.",
-                    accept: "Empty Trash",
+            alt
+                ? {
+                    text: "Empty Trash",
+                    shortcut: "⌥⇧⌘⌫",
                     action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
-                })
-            },
+                }
+                : {
+                    text: "Empty Trash…",
+                    shortcut: "⇧⌘⌫",
+                    action: () => Popups.confirm(bar.screen, {
+                        title: "Are you sure you want to permanently erase the items in the Trash?",
+                        text: "You can't undo this action.",
+                        accept: "Empty Trash",
+                        action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                    })
+                },
             { separator: true },
             { text: "Services", submenu: () => bar.servicesMenu() },
             { separator: true },
@@ -939,9 +948,24 @@ PanelWindow {
                 }
                 onRightPressed: {
                     const items = [];
-                    const paneMap = { wifi: "wifi", bluetooth: "bluetooth", sound: "sound", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight" };
-                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", sound: "Sound Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…" };
-                    if (modelData === "battery") {
+                    const paneMap = { wifi: "wifi", bluetooth: "bluetooth", sound: "sound", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight", nowplaying: "sound" };
+                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", sound: "Sound Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…", nowplaying: "Sound Settings…" };
+                    if (modelData === "wifi") {
+                        items.push({ text: Networking.wifiEnabled ? "Turn Wi‑Fi Off" : "Turn Wi‑Fi On", action: () => { Networking.wifiEnabled = !Networking.wifiEnabled; } });
+                        items.push({ separator: true });
+                    } else if (modelData === "bluetooth" && Bluetooth.defaultAdapter) {
+                        items.push({ text: Bluetooth.defaultAdapter.enabled ? "Turn Bluetooth Off" : "Turn Bluetooth On", action: () => { Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled; } });
+                        items.push({ separator: true });
+                    } else if (modelData === "nowplaying" && bar.player) {
+                        if (bar.player.canTogglePlaying)
+                            items.push({ text: bar.player.isPlaying ? "Pause" : "Play", action: () => bar.player.togglePlaying() });
+                        if (bar.player.canGoNext)
+                            items.push({ text: "Next Track", action: () => bar.player.next() });
+                        if (bar.player.canGoPrevious)
+                            items.push({ text: "Previous Track", action: () => bar.player.previous() });
+                        if (items.length > 0)
+                            items.push({ separator: true });
+                    } else if (modelData === "battery") {
                         items.push({ text: "Show Percentage", checked: Settings.batteryPercentage, action: () => { Settings.batteryPercentage = !Settings.batteryPercentage; } });
                         items.push({ separator: true });
                     } else if (modelData === "sound" && Pipewire.defaultAudioSink?.audio) {
@@ -981,6 +1005,7 @@ PanelWindow {
             onRightPressed: {
                 const items = [
                     { text: "Edit Widgets…", action: () => Popups.openEditWidgets(bar.screen) },
+                    { text: "Reset Menu Bar Order", action: () => { Settings.menuBarOrder = bar.defaultStatusOrder.slice(); } },
                     { separator: true },
                     { text: "Menu Bar Settings…", action: () => Session.settings("menubar") },
                     { text: "System Settings…", action: () => Session.settings() },
@@ -1011,6 +1036,7 @@ PanelWindow {
             onRightPressed: {
                 const items = [
                     { text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } },
+                    { text: "Copy Date & Time", action: () => Session.copyText(Qt.formatDateTime(clock.date, bar.clockFormat)) },
                     { separator: true },
                     { text: "Show Seconds", checked: Settings.clockSeconds, action: () => { Settings.clockSeconds = !Settings.clockSeconds; } },
                     { text: "Use 24-Hour Clock", checked: Settings.clock24, action: () => { Settings.clock24 = !Settings.clock24; } },
