@@ -367,12 +367,13 @@ Item {
             anchors.fill: parent
             keys: ["text/uri-list"]
             onEntered: (drag) => {
-                if (drag.urls && drag.urls.length > 0)
+                if (drag.urls && drag.urls.some(u => u.toString().startsWith("file://")))
                     drag.accept(Qt.CopyAction);
             }
             onDropped: (drop) => {
-                if (drop.urls && drop.urls.length > 0) {
-                    bar.finder.newTab(drop.urls[0]);
+                const local = Array.from(drop.urls ?? []).find(u => u.toString().startsWith("file://"));
+                if (local) {
+                    bar.finder.newTab(local);
                     drop.accept(Qt.CopyAction);
                 }
             }

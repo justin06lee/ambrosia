@@ -1265,8 +1265,9 @@ Window {
     // Trash takes none of it. Returns the action taken, for the drag's
     // source.
     function dropOn(urls, dir, offered) {
-        urls = Array.from(urls);
-        if (urls.length === 0)
+        Qt.callLater(springEnd);
+        urls = Array.from(urls ?? []).filter(u => u && u.toString().trim() !== "");
+        if (urls.length === 0 || !dir)
             return Qt.IgnoreAction;
         const mayMove = offered === undefined || (offered & Qt.MoveAction) !== 0;
         if (dir.toString().startsWith("trash:")) {
@@ -1285,7 +1286,6 @@ Window {
         }
         const here = dir.toString() === url.toString();
         run(copy ? FileOps.copy(urls, dir) : FileOps.move(urls, dir), { select: here && !springOrigin });
-        Qt.callLater(springEnd);
         return copy ? Qt.CopyAction : Qt.MoveAction;
     }
 
