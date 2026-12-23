@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QUuid>
 
 #include <cmath>
 #include <cstdio>
@@ -145,7 +146,8 @@ bool Video::rotate(const QString &path, bool left)
     }
     const int next = ((cur + (left ? 90 : 270)) % 360 + 360) % 360;
     const QFileInfo info(path);
-    const QString tmp = info.dir().filePath(QStringLiteral(".amb-rot-%1.%2").arg(info.completeBaseName(), info.suffix()));
+    const QString nonce = QUuid::createUuid().toString(QUuid::Id128).left(8);
+    const QString tmp = info.dir().filePath(QStringLiteral(".amb-rot-%1-%2.%3").arg(nonce, info.completeBaseName(), info.suffix()));
     QFile::remove(tmp);
     QProcess proc;
     proc.setProcessChannelMode(QProcess::SeparateChannels);
@@ -179,7 +181,8 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
     const QString ext = info.suffix();
     QString target;
     if (replaceOriginal) {
-        target = info.dir().filePath(QStringLiteral(".amb-trim-%1.%2").arg(info.completeBaseName(), ext));
+        const QString nonce = QUuid::createUuid().toString(QUuid::Id128).left(8);
+        target = info.dir().filePath(QStringLiteral(".amb-trim-%1-%2.%3").arg(nonce, info.completeBaseName(), ext));
     } else {
         target = info.dir().filePath(QStringLiteral("%1 (Trimmed).%2").arg(info.completeBaseName(), ext));
         for (int n = 2; QFileInfo::exists(target); ++n)
@@ -231,7 +234,7 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     QStringList frames;
     int idx = 0;
     for (const QString &p : paths) {
-        if (!QFileInfo::exists(p))
+        if (!QFileInfo::exists(p) || p.contains(QLatin1Char('\n')) || p.contains(QLatin1Char('\r')))
             continue;
         if (is(p)) {
             const QImage still = frame(p, 0, QSize(w, h));
@@ -265,7 +268,8 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     listFile.close();
 
     const QFileInfo outInfo(outputPath);
-    const QString stagingPath = outInfo.dir().filePath(QStringLiteral(".amb-slide-%1.%2").arg(outInfo.completeBaseName(), outInfo.suffix().isEmpty() ? QStringLiteral("mp4") : outInfo.suffix()));
+    const QString nonce = QUuid::createUuid().toString(QUuid::Id128).left(8);
+    const QString stagingPath = outInfo.dir().filePath(QStringLiteral(".amb-slide-%1-%2.%3").arg(nonce, outInfo.completeBaseName(), outInfo.suffix().isEmpty() ? QStringLiteral("mp4") : outInfo.suffix()));
     QFile::remove(stagingPath);
     QStringList args{
         QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
