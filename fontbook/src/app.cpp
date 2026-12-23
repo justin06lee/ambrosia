@@ -230,10 +230,20 @@ int App::copyFontsTo(const QString &destDir, const QStringList &files) const
             ++copied;
             continue;
         }
-        if (QFile::exists(target))
-            QFile::remove(target);
-        if (QFile::copy(src, target))
+        const QString tmp = target + QStringLiteral(".ambrosia-tmp");
+        QFile::remove(tmp);
+        if (!QFile::copy(src, tmp)) {
+            QFile::remove(tmp);
+            continue;
+        }
+        if (QFile::exists(target) && !QFile::remove(target)) {
+            QFile::remove(tmp);
+            continue;
+        }
+        if (QFile::rename(tmp, target))
             ++copied;
+        else
+            QFile::remove(tmp);
     }
     return copied;
 }
@@ -244,7 +254,7 @@ void App::exportFonts(QQuickWindow *window, const QString &name, const QStringLi
         return;
     QString folderName = name.trimmed();
     folderName.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char(':'), QLatin1Char('-'));
-    if (folderName.isEmpty())
+    if (folderName.isEmpty() || folderName == QLatin1String(".") || folderName == QLatin1String(".."))
         folderName = QStringLiteral("Fonts");
 
     auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Fonts"));

@@ -2578,9 +2578,25 @@ bool Editor::savePicture(const QString &file, const QUrl &to) const
     const QString target = to.toLocalFile();
     if (file.isEmpty() || target.isEmpty() || !QFile::exists(file))
         return false;
-    if (QFile::exists(target) && !QFile::remove(target))
+    const QString srcCanon = QFileInfo(file).canonicalFilePath();
+    const QString dstCanon = QFileInfo(target).canonicalFilePath();
+    if (!srcCanon.isEmpty() && srcCanon == dstCanon)
+        return true;
+    const QString tmp = target + QStringLiteral(".ambrosia-tmp");
+    QFile::remove(tmp);
+    if (!QFile::copy(file, tmp)) {
+        QFile::remove(tmp);
         return false;
-    return QFile::copy(file, target);
+    }
+    if (QFile::exists(target) && !QFile::remove(target)) {
+        QFile::remove(tmp);
+        return false;
+    }
+    if (!QFile::rename(tmp, target)) {
+        QFile::remove(tmp);
+        return false;
+    }
+    return true;
 }
 
 void Editor::copyText(const QString &text) const

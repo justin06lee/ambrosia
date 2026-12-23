@@ -2689,6 +2689,8 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     if (!painter.isActive())
         return false;
     const QSizeF page = copy->pageSize();
+    if (page.width() <= 0 || page.height() <= 0)
+        return false;
     painter.scale(writer.width() / page.width(), writer.height() / page.height());
     const int pages = qMax(1, copy->pageCount());
     const QList<Tables::Box> boxes = Tables::lay(copy.get(), nullptr);

@@ -12,11 +12,15 @@
 # device chosen for alerts hold. Says nothing and plays nothing when there
 # is no such sound or sounds are switched off ([Sounds] Enable=false).
 event=${1:?usage: sound NAME}
+case $event in ''|*/*|.|..) exit 0 ;; esac
 
 # The first config file, the user's own before the session's, that has the key.
 setting() { # key
-  for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" $(printf %s "${XDG_CONFIG_DIRS:-/etc/xdg}" | tr : ' '); do
-    [ -r "$dir/kdeglobals" ] || continue
+  old_ifs=$IFS
+  IFS=:
+  set -f
+  for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" ${XDG_CONFIG_DIRS:-/etc/xdg}; do
+    [ -n "$dir" ] && [ -r "$dir/kdeglobals" ] || continue
     value=$(awk -F= -v key="$1" '
       { sub(/\r$/, "") }
       /^\[/ { on = ($0 == "[Sounds]"); next }
@@ -28,30 +32,56 @@ setting() { # key
         }
       }
     ' "$dir/kdeglobals")
-    [ -z "$value" ] || { printf %s "$value"; return; }
+    if [ -n "$value" ]; then
+      set +f
+      IFS=$old_ifs
+      printf %s "$value"
+      return
+    fi
   done
+  set +f
+  IFS=$old_ifs
 }
 [ "$(setting Enable)" != false ] || exit 0
 theme=$(setting Theme)
 theme=${theme:-ambrosia}
 
-folders="${XDG_DATA_HOME:-$HOME/.local/share} $(printf %s "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" | tr : ' ')"
+data_dirs="${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 # The file for the sound in one theme, wherever the theme is installed.
 find_in() { # theme
-  for dir in $folders; do
+  old_ifs=$IFS
+  IFS=:
+  set -f
+  for dir in $data_dirs; do
+    [ -n "$dir" ] || continue
     for kind in oga ogg wav; do
       file=$dir/sounds/$1/stereo/$event.$kind
-      [ -r "$file" ] && { printf %s "$file"; return 0; }
+      if [ -r "$file" ]; then
+        set +f
+        IFS=$old_ifs
+        printf %s "$file"
+        return 0
+      fi
     done
   done
+  set +f
+  IFS=$old_ifs
   return 1
 }
 inherited() { # theme
-  for dir in $folders; do
-    [ -r "$dir/sounds/$1/index.theme" ] || continue
-    sed -n 's/^Inherits=//p' "$dir/sounds/$1/index.theme" | tr ',' ' '
+  old_ifs=$IFS
+  IFS=:
+  set -f
+  for dir in $data_dirs; do
+    [ -n "$dir" ] && [ -r "$dir/sounds/$1/index.theme" ] || continue
+    out=$(sed -n 's/^Inherits=//p' "$dir/sounds/$1/index.theme" | tr ',' ' ')
+    set +f
+    IFS=$old_ifs
+    printf %s "$out"
     return
   done
+  set +f
+  IFS=$old_ifs
 }
 for name in "$theme" $(inherited "$theme") freedesktop; do
   if file=$(find_in "$name"); then
