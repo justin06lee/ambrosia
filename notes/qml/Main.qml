@@ -21,7 +21,17 @@ QtObject {
             main.window.visible = true;
             App.activate(main.window);
         }
+        function onNewNoteRequested() {
+            main.window.newNote();
+        }
     }
 
-    Component.onCompleted: main.window.visible = true
+    Component.onCompleted: {
+        main.window.visible = true;
+        const files = App.takeFiles();
+        if (files.length > 0)
+            main.window.importExternalFiles(files);
+        if (App.takeNewNote())
+            main.window.newNote();
+    }
 }

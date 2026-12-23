@@ -154,8 +154,10 @@ Item {
             items.push({ text: "Reset Default Cities", action: () => { Settings.ncWorldClockCities = ["CUP", "NYC", "LON", "TYO"]; } });
             items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("datetime"); } });
         }
-        else if (widgetId === "notes")
+        else if (widgetId === "notes") {
+            items.push({ text: "New Note", action: () => { Popups.close(); Session.run(["ambrosia-notes", "--new"]); } });
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
+        }
         else if (widgetId === "weather") {
             const isF = Settings.regionTemperature === "fahrenheit";
             const curLoc = (Settings.ncWeatherLocation || "").trim();

@@ -218,6 +218,31 @@ void App::Show(const QString &token)
     Q_EMIT showRequested();
 }
 
+void App::OpenRequest(bool newNote, const QStringList &files, const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT showRequested();
+    if (!files.isEmpty())
+        Q_EMIT importFilesChosen(files);
+    if (newNote)
+        Q_EMIT newNoteRequested();
+}
+
+bool App::takeNewNote()
+{
+    const bool v = m_options.newNote;
+    m_options.newNote = false;
+    return v;
+}
+
+QStringList App::takeFiles()
+{
+    const QStringList out = m_options.files;
+    m_options.files.clear();
+    return out;
+}
+
 void App::shareText(const QString &target, const QString &title, const QString &body) const
 {
     kitShareText(target, title, body);
