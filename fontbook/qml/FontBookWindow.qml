@@ -348,16 +348,70 @@ Window {
         if (section === "smart:" + id)
             section = "all";
     }
-    function validateSelected() {
-        const targets = infoFamily !== null ? [infoFamily] : listedFamilies;
+    function familiesInSection(sectionKey) {
+        return Book.listed(families, {
+            section: sectionKey,
+            search: "",
+            collections: collections,
+            smartCollections: smartCollections,
+            filter: null
+        });
+    }
+    function filesForFamilies(targets) {
         const files = [];
         for (const fam of targets) {
-            for (const st of (fam.styles ?? [])) {
+            for (const st of (fam?.styles ?? [])) {
                 if (st.file && !files.includes(st.file))
                     files.push(st.file);
             }
         }
+        return files;
+    }
+    function collectionAllDisabled(name) {
+        const list = familiesInSection("collection:" + name);
+        return list.length > 0 && list.every(f => Boolean(f.disabled));
+    }
+    function setCollectionActive(name, active) {
+        const list = familiesInSection("collection:" + name);
+        let failed = 0;
+        for (const fam of list) {
+            if (!Library.setFamilyEnabled(fam.family, active))
+                failed++;
+        }
+        if (failed > 0)
+            say("Couldn’t " + (active ? "activate" : "deactivate") + " all fonts in “" + name + "”.", "Check that your fontconfig directory is writable.");
+    }
+    function validateSection(sectionKey) {
+        const files = filesForFamilies(familiesInSection(sectionKey));
+        if (files.length === 0)
+            return;
         validationSheet.openValidation(Library.validate(files));
+    }
+    function exportSection(sectionKey, label) {
+        const files = filesForFamilies(familiesInSection(sectionKey));
+        if (files.length === 0)
+            return;
+        App.exportFonts(win, label || "Fonts", files);
+    }
+    function validateFamily(family) {
+        const item = families.find(entry => entry.family === family);
+        if (!item)
+            return;
+        const files = filesForFamilies([item]);
+        if (files.length > 0)
+            validationSheet.openValidation(Library.validate(files));
+    }
+    function exportFamily(family) {
+        const item = families.find(entry => entry.family === family);
+        if (!item)
+            return;
+        const files = filesForFamilies([item]);
+        if (files.length > 0)
+            App.exportFonts(win, family, files);
+    }
+    function validateSelected() {
+        const targets = infoFamily !== null ? [infoFamily] : listedFamilies;
+        validationSheet.openValidation(Library.validate(filesForFamilies(targets)));
     }
     function showDuplicates() {
         validationSheet.openDuplicates(Book.findDuplicates(families));
@@ -965,7 +1019,18 @@ Window {
         readonly property string inCollection: win.section.startsWith("collection:") ? win.section.slice(11) : ""
 
         Platform.MenuItem { text: "Open"; onTriggered: win.open(familyMenu.family) }
+        Platform.MenuItem {
+            text: "Get Info"
+            onTriggered: {
+                win.select(familyMenu.family);
+                win.infoShown = true;
+            }
+        }
+        Platform.MenuItem { text: "Copy “" + familyMenu.family + "”"; onTriggered: App.copyText(familyMenu.family) }
         Platform.MenuItem { text: "Show in Files"; onTriggered: App.reveal(win.plain(familyMenu.item).file) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Validate “" + familyMenu.family + "”…"; onTriggered: win.validateFamily(familyMenu.family) }
+        Platform.MenuItem { text: "Export “" + familyMenu.family + "”…"; onTriggered: win.exportFamily(familyMenu.family) }
         Platform.MenuSeparator {}
         Platform.Menu {
             id: addTo
