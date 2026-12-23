@@ -108,7 +108,22 @@ Item {
 
     function useAsDefaults() {
         if (!finder) return;
-        if (finder.iconSize !== undefined) finder.iconSize = finder.iconSize;
+        Prefs.saveViewDefaults({
+            iconSize: finder.iconSize,
+            iconGridSpacing: finder.iconGridSpacing,
+            viewTextSize: finder.viewTextSize,
+            iconShowItemInfo: finder.iconShowItemInfo,
+            showIconPreview: finder.showIconPreview,
+            iconBackgroundMode: finder.iconBackgroundMode,
+            iconBackgroundColor: String(finder.iconBackgroundColor),
+            listShowDate: finder.listShowDate,
+            listShowSize: finder.listShowSize,
+            listShowKind: finder.listShowKind,
+            colShowIcons: finder.colShowIcons,
+            galleryThumbSize: finder.galleryThumbSize,
+            galleryShowFilename: finder.galleryShowFilename,
+            groupBy: finder.model ? finder.model.groupBy : "none",
+        });
     }
 
     visible: false
@@ -846,12 +861,32 @@ Item {
                 MiniPopUp {
                     popupId: "colTextSize"
                     x: 77.5; y: 130; width: 64
-                    current: String(sheet.textSize)
+                    current: String(sheet.finder ? sheet.finder.viewTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
-                    onPicked: (v) => sheet.textSize = parseInt(v, 10)
+                    onPicked: (v) => {
+                        const sz = parseInt(v, 10);
+                        sheet.textSize = sz;
+                        if (sheet.finder) sheet.finder.viewTextSize = sz;
+                    }
                 }
-                MiniCheck { x: 20; y: 158; label: "Show icons"; checked: sheet.colShowIcons; onToggled: sheet.colShowIcons = !sheet.colShowIcons }
-                MiniCheck { x: 20; y: 178; label: "Show icon preview"; checked: sheet.showIconPreview; onToggled: sheet.showIconPreview = !sheet.showIconPreview }
+                MiniCheck {
+                    x: 20; y: 158; label: "Show icons"
+                    checked: sheet.finder ? sheet.finder.colShowIcons : sheet.colShowIcons
+                    onToggled: {
+                        const next = !(sheet.finder ? sheet.finder.colShowIcons : sheet.colShowIcons);
+                        sheet.colShowIcons = next;
+                        if (sheet.finder) sheet.finder.colShowIcons = next;
+                    }
+                }
+                MiniCheck {
+                    x: 20; y: 178; label: "Show icon preview"
+                    checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
+                    onToggled: {
+                        const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
+                        sheet.showIconPreview = next;
+                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                    }
+                }
                 MiniCheck {
                     x: 20; y: 198
                     label: "Show preview column"
