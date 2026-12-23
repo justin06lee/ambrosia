@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import FontBook
 import "fontbook.mjs" as Book
@@ -94,8 +95,10 @@ Item {
         height: body.implicitHeight + 36
         radius: 14
         color: sheet.dark ? "#282726" : "#f6f6f6"
-        border.width: 0.5
-        border.color: sheet.dark ? "#464544" : "#d4d4d4"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (sheet.dark ? "#92908e" : "#6e6e6e")
+            : (sheet.dark ? "#464544" : "#d4d4d4")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -139,7 +142,11 @@ Item {
                     radius: 5
                     color: sheet.dark ? "#171717" : "#ffffff"
                     border.width: 1
-                    border.color: nameInput.activeFocus ? Theme.accent.bg : (sheet.dark ? "#3f3e3e" : "#dcdcdc")
+                    border.color: nameInput.activeFocus
+                        ? Theme.accent.bg
+                        : ((Theme.increaseContrast || Theme.showBorders)
+                            ? (sheet.dark ? "#8e8c8a" : "#707070")
+                            : (sheet.dark ? "#3f3e3e" : "#dcdcdc"))
                     TextInput {
                         id: nameInput
                         anchors.fill: parent
@@ -157,7 +164,26 @@ Item {
                         renderType: Text.NativeRendering
                         onTextEdited: sheet.collectionName = text
                         Keys.onReturnPressed: sheet.submit()
+                        Keys.onEnterPressed: sheet.submit()
                         Keys.onEscapePressed: sheet.dismiss()
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                if (mouse.button === Qt.RightButton) {
+                                    nameInput.forceActiveFocus();
+                                    nameCtxMenu.open();
+                                }
+                            }
+                        }
+                        Platform.Menu {
+                            id: nameCtxMenu
+                            Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.collectionName = nameInput.text; } }
+                            Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                            Platform.MenuItem { text: "Paste"; onTriggered: { nameInput.paste(); sheet.collectionName = nameInput.text; } }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                        }
                     }
                 }
             }
@@ -220,7 +246,11 @@ Item {
                             radius: 5
                             color: sheet.dark ? "#171717" : "#ffffff"
                             border.width: 1
-                            border.color: valInput.activeFocus ? Theme.accent.bg : (sheet.dark ? "#3f3e3e" : "#dcdcdc")
+                            border.color: valInput.activeFocus
+                                ? Theme.accent.bg
+                                : ((Theme.increaseContrast || Theme.showBorders)
+                                    ? (sheet.dark ? "#8e8c8a" : "#707070")
+                                    : (sheet.dark ? "#3f3e3e" : "#dcdcdc"))
                             TextInput {
                                 id: valInput
                                 anchors.fill: parent
@@ -232,11 +262,32 @@ Item {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 color: sheet.dark ? "#fbfbfb" : "#111111"
+                                selectionColor: Theme.textHighlight
+                                selectedTextColor: sheet.dark ? "#ffffff" : "#111111"
                                 selectByMouse: true
                                 renderType: Text.NativeRendering
                                 onTextEdited: sheet.updateRule(ruleRow.index, { value: text })
                                 Keys.onReturnPressed: sheet.submit()
+                                Keys.onEnterPressed: sheet.submit()
                                 Keys.onEscapePressed: sheet.dismiss()
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.RightButton
+                                    onPressed: (mouse) => {
+                                        if (mouse.button === Qt.RightButton) {
+                                            valInput.forceActiveFocus();
+                                            valCtxMenu.open();
+                                        }
+                                    }
+                                }
+                                Platform.Menu {
+                                    id: valCtxMenu
+                                    Platform.MenuItem { text: "Cut"; enabled: valInput.selectedText.length > 0; onTriggered: { valInput.cut(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                    Platform.MenuItem { text: "Copy"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.copy() }
+                                    Platform.MenuItem { text: "Paste"; onTriggered: { valInput.paste(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                    Platform.MenuSeparator {}
+                                    Platform.MenuItem { text: "Select All"; enabled: valInput.text.length > 0; onTriggered: valInput.selectAll() }
+                                }
                             }
                         }
                         PushButton {
@@ -267,4 +318,6 @@ Item {
             }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }

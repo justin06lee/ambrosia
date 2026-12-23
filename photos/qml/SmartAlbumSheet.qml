@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // File ▸ New Smart Album… (⌥⌘N), pixel-matched to macOS 27.3 Photos'
@@ -34,7 +35,9 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
@@ -188,6 +191,25 @@ Item {
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            nameInput.forceActiveFocus();
+                            saNameCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: saNameCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.albumName = nameInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: { nameInput.paste(); sheet.albumName = nameInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                }
             }
         }
 
@@ -267,8 +289,9 @@ Item {
                         Rectangle {
                             x: 280; y: 0; width: 232; height: 24; radius: 6.5
                             color: sheet.fieldFill
-                            border.width: 1; border.color: sheet.fieldRim
+                            border.width: 1; border.color: saValInput.activeFocus ? "#017aff" : sheet.fieldRim
                             TextInput {
+                                id: saValInput
                                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
                                 verticalAlignment: Text.AlignVCenter
                                 text: modelData.value
@@ -278,6 +301,27 @@ Item {
                                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                                 selectByMouse: true
                                 clip: true
+                                Keys.onEscapePressed: sheet.dismiss()
+                                Keys.onReturnPressed: sheet.submit()
+                                Keys.onEnterPressed: sheet.submit()
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.RightButton
+                                    onPressed: (mouse) => {
+                                        if (mouse.button === Qt.RightButton) {
+                                            saValInput.forceActiveFocus();
+                                            saValCtxMenu.open();
+                                        }
+                                    }
+                                }
+                                Platform.Menu {
+                                    id: saValCtxMenu
+                                    Platform.MenuItem { text: "Cut"; enabled: saValInput.selectedText.length > 0; onTriggered: { saValInput.cut(); sheet.setRuleValue(index, saValInput.text); } }
+                                    Platform.MenuItem { text: "Copy"; enabled: saValInput.selectedText.length > 0; onTriggered: saValInput.copy() }
+                                    Platform.MenuItem { text: "Paste"; onTriggered: { saValInput.paste(); sheet.setRuleValue(index, saValInput.text); } }
+                                    Platform.MenuSeparator {}
+                                    Platform.MenuItem { text: "Select All"; enabled: saValInput.text.length > 0; onTriggered: saValInput.selectAll() }
+                                }
                             }
                         }
 
@@ -314,6 +358,8 @@ Item {
         Rectangle {
             x: 462; y: card.height - 44; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -329,6 +375,8 @@ Item {
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "OK"
@@ -339,4 +387,6 @@ Item {
             MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
+
+    Keys.onEscapePressed: sheet.dismiss()
 }
