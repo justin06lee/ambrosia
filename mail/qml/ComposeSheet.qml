@@ -16,6 +16,21 @@ Rectangle {
     color: Look.sheetScrim
     z: 40
 
+    function hasExternalAddress(raw) {
+        if (!Prefs.markExternalDomains) return false;
+        const allowed = String(Prefs.internalDomains || "").split(/[\s,;]+/).map(s => s.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
+        if (allowed.length === 0) return false;
+        const addrs = String(raw || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        for (let i = 0; i < addrs.length; i++) {
+            const m = addrs[i].match(/@([^\s>,;]+)/);
+            if (!m) continue;
+            const dom = m[1].toLowerCase();
+            if (!allowed.some(a => dom === a || dom.endsWith("." + a)))
+                return true;
+        }
+        return false;
+    }
+
     function openWith(toAddr, subj, bodyText, dId, ccAddr) {
         draftId = dId || "";
         toField.text = toAddr || "";
@@ -129,17 +144,18 @@ Rectangle {
             component FieldRow: Item {
                 property alias label: lbl.text
                 property alias input: ti
+                property bool warning: false
                 width: parent.width; height: 30
                 Text { id: lbl; width: 62; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.secondary; renderType: Text.NativeRendering }
                 TextInput {
                     id: ti
                     anchors { left: lbl.right; right: parent.right; verticalCenter: parent.verticalCenter }
-                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                    font.family: Theme.uiFont; font.pixelSize: 13; color: warning ? (Look.dark ? "#ff453a" : "#ff3b30") : Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                 }
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Look.hairline }
             }
 
-            FieldRow { id: toRow; label: "To:"; property alias text: toRow.input.text }
+            FieldRow { id: toRow; label: "To:"; warning: sheet.hasExternalAddress(text); property alias text: toRow.input.text }
             // Live CardDAV iCloud Contacts autocomplete dropdown under To:
             Rectangle {
                 id: contactDrop
@@ -191,7 +207,7 @@ Rectangle {
                     }
                 }
             }
-            FieldRow { id: ccRow; label: "Cc:"; property alias text: ccRow.input.text }
+            FieldRow { id: ccRow; label: "Cc:"; warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text }
             FieldRow { id: subjRow; label: "Subject:"; property alias text: subjRow.input.text }
 
             property alias toField: toRow.input
