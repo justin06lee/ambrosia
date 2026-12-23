@@ -265,6 +265,7 @@ Item {
             if (isDir) {
                 entries.push({ text: "Browse in Stack", action: () => { stack.navStack = stack.navStack.concat([p]); stack.readFolder(); } });
                 entries.push({ text: "Open in Files", action: () => Session.open(p) });
+                entries.push({ text: "New Terminal at Folder", action: () => Session.openTerminal(p) });
             } else {
                 entries.push({ text: "Open", action: () => Session.open(p) });
             }
@@ -341,12 +342,21 @@ Item {
     }
 
     // A line a thing: its kind, a tab, its name.
+    // Supports all 5 macOS Dock Stack sort orders: name, date (Date Added / ctime),
+    // modified (mtime), created (btime with mtime fallback), and kind (MIME + name).
     Process {
         id: list
         command: ["sh", "-c",
             'cd "$1" 2>/dev/null || exit 0;'
-            + ' if [ "$3" = "name" ]; then ls -1 | head -n "$2";'
-            + ' else ls -t | head -n "$2"; fi'
+            + ' case "$3" in'
+            + '   name|kind) ls -1 | head -n "$2";;'
+            + '   modified) ls -t | head -n "$2";;'
+            + '   created) for f in *; do [ -e "$f" ] || [ -L "$f" ] || continue;'
+            + '     t=$(stat -c "%W" -- "$f" 2>/dev/null);'
+            + '     [ -z "$t" ] || [ "$t" -le 0 ] 2>/dev/null && t=$(stat -c "%Y" -- "$f" 2>/dev/null || echo 0);'
+            + '     printf "%012d\\t%s\\n" "$t" "$f"; done | sort -r | head -n "$2" | cut -f2-;;'
+            + '   *) ls -tc | head -n "$2";;'
+            + ' esac'
             + ' | while IFS= read -r name; do [ -e "$name" ] || [ -L "$name" ] || continue;'
             + ' printf "%s\\t%s\\n" "$(file -b --mime-type -- "$name")" "$name"; done',
             "sh", stack.currentFolder, String(Theme.size.stack.newest), Settings.stackSort]
