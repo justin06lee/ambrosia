@@ -7,6 +7,7 @@ import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import QtQuick
 import Ambrosia
+import "nc_batteries.mjs" as NcBat
 
 // macOS 27.3 floating Liquid Glass Menu Bar & Control Center status popover:
 // 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
@@ -154,6 +155,17 @@ Item {
 
     property string wifiIp: ""
     property string wifiIface: ""
+    property var energyApps: []
+
+    Process {
+        id: readEnergyApps
+        command: ["sh", "-c", "ps -eo comm=,pcpu= --sort=-pcpu 2>/dev/null | head -n 40"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                pop.energyApps = NcBat.parseSignificantEnergy(text, 12, 3);
+            }
+        }
+    }
 
     Process {
         id: readWifiDiag
@@ -172,16 +184,20 @@ Item {
     onVisibleChanged: {
         selectedIndex = -1;
         playerIndex = -1;
-        if (visible && kind === "battery")
+        if (visible && kind === "battery") {
             readPowerProfile.running = true;
+            if (!readEnergyApps.running) readEnergyApps.running = true;
+        }
         if (visible && kind === "wifi" && !readWifiDiag.running)
             readWifiDiag.running = true;
     }
     onKindChanged: {
         selectedIndex = -1;
         playerIndex = -1;
-        if (visible && kind === "battery")
+        if (visible && kind === "battery") {
             readPowerProfile.running = true;
+            if (!readEnergyApps.running) readEnergyApps.running = true;
+        }
         if (visible && kind === "wifi" && !readWifiDiag.running)
             readWifiDiag.running = true;
     }
@@ -1264,6 +1280,79 @@ Item {
                     onExited: if (pop.selectedIndex === nearRowItem.flatIndex) pop.selectedIndex = -1
                     onClicked: {
                         if (nearRowItem.modelData.action) nearRowItem.modelData.action();
+                    }
+                }
+            }
+        }
+
+        // macOS Battery popover "Using Significant Energy" live app section
+        Item {
+            id: energyWrap
+            visible: pop.kind === "battery" && pop.demoItems === null
+            width: parent.width
+            height: visible ? energyCol.implicitHeight + 12 : 0
+
+            Rectangle {
+                x: 14
+                y: 4
+                width: parent.width - 28
+                height: 0.5
+                color: pop.ruleColor
+            }
+            Column {
+                id: energyCol
+                x: 6
+                y: 10
+                width: parent.width - 12
+                spacing: 2
+
+                Label {
+                    x: 8
+                    text: pop.energyApps.length > 0 ? "Using Significant Energy" : "No Apps Using Significant Energy"
+                    font.pixelSize: 11
+                    font.weight: pop.energyApps.length > 0 ? Font.DemiBold : Font.Normal
+                    color: pop.subInk
+                }
+                Repeater {
+                    model: pop.energyApps
+                    Item {
+                        id: eRow
+                        required property var modelData
+                        width: energyCol.width
+                        height: 24
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 7
+                            color: eMa.containsMouse ? pop.hoverFill : "transparent"
+                        }
+                        Label {
+                            x: 8
+                            width: parent.width - 54
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: eRow.modelData.name
+                            font.pixelSize: 12
+                            font.weight: Font.Medium
+                            color: pop.ink
+                        }
+                        Label {
+                            anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                            text: eRow.modelData.cpu + "% CPU"
+                            font.pixelSize: 11
+                            font.features: ({ "tnum": 1 })
+                            color: pop.subInk
+                        }
+                        MouseArea {
+                            id: eMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                Popups.close();
+                                Session.run(["ambrosia-activity-monitor"]);
+                            }
+                        }
                     }
                 }
             }
