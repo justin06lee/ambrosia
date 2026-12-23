@@ -128,13 +128,17 @@ Scope {
         screenshot.up = false;
         Quickshell.execDetached(["sh", "-c",
             'p="$1"; dir=$(xdg-user-dir PICTURES 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Pictures";'
-            + ' mkdir -p "$dir/Screenshots"; cp -n -- "$p" "$dir/Screenshots/" 2>/dev/null || true;'
+            + ' out="$dir/Screenshots"; mkdir -p "$out"; base=$(basename -- "$p");'
+            + ' case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
+            + ' dst="$out/$base"; n=2;'
+            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do [ "$n" -ge 10000 ] && exit 1; dst="$out/${stem} ${n}${ext}"; n=$((n + 1)); done;'
+            + ' cp -n -- "$p" "$dst" 2>/dev/null || true;'
             + ' ambrosia-photos >/dev/null 2>&1 &',
             "sh", path]);
     }
 
     function deleteShotImmediately(path) {
-        if (!path) return;
+        if (!path || !Quickshell.screens || Quickshell.screens.length === 0) return;
         screenshot.up = false;
         const name = path.slice(path.lastIndexOf("/") + 1);
         Popups.confirm(Quickshell.screens[0], {
@@ -180,7 +184,7 @@ Scope {
 
     Process {
         id: pickSaveFolder
-        command: ["sh", "-c", 'kdialog --getexistingdirectory "$HOME/Desktop" --title "Choose Screenshot Folder" 2>/dev/null']
+        command: ["sh", "-c", 'dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Desktop"; kdialog --getexistingdirectory "$dir" --title "Choose Screenshot Folder" 2>/dev/null']
         stdout: StdioCollector {
             onStreamFinished: {
                 const chosen = text.trim();
@@ -234,7 +238,7 @@ Scope {
             + ' mkdir -p "$dir"; base=$(basename -- "$src");'
             + ' dst="$dir/$base"; n=2;'
             + ' case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
-            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do dst="$dir/${stem} ${n}${ext}"; n=$((n + 1)); done;'
+            + ' while [ -e "$dst" ] || [ -L "$dst" ]; do [ "$n" -ge 10000 ] && exit 1; dst="$dir/${stem} ${n}${ext}"; n=$((n + 1)); done;'
             + ' mv -n -- "$src" "$dst"',
             "sh", path, xdgName, fallbackSub]);
     }
@@ -324,7 +328,9 @@ Scope {
             + ' case "$kind" in'
             + '   record-screen|record-window|record-region)'
             + '     rmode="s"; [ "$kind" = "record-window" ] && rmode="w"; [ "$kind" = "record-region" ] && rmode="r";'
-            + '     rfile="$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm";'
+            + '     stamp=$(date "+%Y-%m-%d at %H.%M.%S");'
+            + '     rfile="$dir/Screen Recording $stamp.webm"; n=2;'
+            + '     while [ -e "$rfile" ] || [ -L "$rfile" ]; do [ "$n" -ge 1000 ] && exit 1; rfile="$dir/Screen Recording $stamp ($n).webm"; n=$((n + 1)); done;'
             + '     spectacle --background --nonotify --record "$rmode" $ptrflag --output "$rfile" >/dev/null 2>&1;'
             + '     [ -s "$rfile" ] && printf "RECORDING\\t%s" "$rfile";'
             + '     exit 0 ;;'
@@ -336,7 +342,9 @@ Scope {
             + '   spectacle --background --nonotify "$flag" $ptrflag --copy-image >/dev/null 2>&1 && printf CLIPBOARD;'
             + '   exit 0;'
             + ' fi;'
-            + ' file="$dir/Screenshot $(date "+%Y-%m-%d at %H.%M.%S").png";'
+            + ' stamp=$(date "+%Y-%m-%d at %H.%M.%S");'
+            + ' file="$dir/Screenshot $stamp.png"; n=2;'
+            + ' while [ -e "$file" ] || [ -L "$file" ]; do [ "$n" -ge 1000 ] && exit 1; file="$dir/Screenshot $stamp ($n).png"; n=$((n + 1)); done;'
             + ' spectacle --background --nonotify "$flag" $ptrflag --output "$file" >/dev/null 2>&1;'
             + ' [ -s "$file" ] && printf %s "$file"',
             "sh", kind, dest, pointer ? "1" : "0"]
@@ -488,7 +496,7 @@ Scope {
                 property real dragX: 0
                 property bool dragging: false
 
-                source: screenshot.file ? "file://" + screenshot.file.split("/").map(encodeURIComponent).join("/") : ""
+                source: screenshot.file ? FileKinds.url(screenshot.file) : ""
                 hovered: thumbArea.containsMouse && !dragging
                 y: parent.height - height - Theme.size.screenshot.margin
                 // In from the screen's edge, and back out to it (or swiped right).

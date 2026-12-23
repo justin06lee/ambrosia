@@ -47,7 +47,7 @@ Singleton {
 
     property int nextKey: 1
     property double lastChimeMs: 0
-    property var mutedUntil: ({})
+    property var mutedUntil: Object.create(null)
     property bool screenLocked: false
     readonly property int keepLive: 32
     readonly property int keepRecords: 100
@@ -73,18 +73,18 @@ Singleton {
 
     function isAppMuted(app) {
         if (!app) return false;
-        const until = mutedUntil[app] ?? 0;
+        const until = Object.prototype.hasOwnProperty.call(mutedUntil, app) ? mutedUntil[app] : 0;
         return until > Date.now();
     }
     function muteApp(app, durationMs) {
         if (!app) return;
-        const next = Object.assign({}, mutedUntil);
+        const next = Object.assign(Object.create(null), mutedUntil);
         next[app] = Date.now() + durationMs;
         mutedUntil = next;
     }
     function unmuteApp(app) {
-        if (!app || !(app in mutedUntil)) return;
-        const next = Object.assign({}, mutedUntil);
+        if (!app || !Object.prototype.hasOwnProperty.call(mutedUntil, app)) return;
+        const next = Object.assign(Object.create(null), mutedUntil);
         delete next[app];
         mutedUntil = next;
     }
@@ -148,7 +148,7 @@ Singleton {
     function iconOf(notification, entry) {
         const icon = String(notification.appIcon ?? "");
         if (notification.image) return notification.image;
-        if (icon.startsWith("/")) return "file://" + icon;
+        if (icon.startsWith("/")) return FileKinds.url(icon);
         if (icon.includes("://")) return icon;
         // (Calendar's says today's date: Apps.iconName.)
         return (icon ? Quickshell.iconPath(Apps.iconName(icon), true) : "") || Quickshell.iconPath(Apps.iconName(entry?.icon ?? ""), "dialog-information");
@@ -203,7 +203,7 @@ Singleton {
             const waiting = store.live(store.waitingNid);
             if (!waiting) return;
             // KWin lists them a line each, after a bullet.
-            const apps = waiting.body.split("\n").filter(line => line.startsWith("• ")).map(line => line.slice(2).trim());
+            const apps = String(waiting.body ?? "").split("\n").filter(line => line.startsWith("• ")).map(line => line.slice(2).trim());
             waiting.dismiss();
             Session.timedOut(apps);
         }
@@ -381,14 +381,17 @@ Singleton {
         path: Quickshell.statePath("notifications.json")
         printErrors: false
         onLoaded: {
+            const raw = text();
+            if (!raw || raw.length > (8 << 20)) return;
             let saved = [];
             try {
-                saved = JSON.parse(text()) ?? [];
+                saved = JSON.parse(raw) ?? [];
             } catch (e) {
                 saved = [];
             }
             if (!Array.isArray(saved)) return;
             const restored = saved
+                .slice(0, store.keepRecords)
                 .filter(r => r && typeof r === "object")
                 .map(r => Object.assign({}, r, { nid: -1, key: store.nextKey++ }));
             store.history = store.history.concat(restored).slice(0, store.keepRecords);
