@@ -4633,4 +4633,73 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("78. R2511–R2519 desktop %U/StartupWMClass invariant, fuzz/DoS clamps, URL schemes, Mail MIME/Bcc, Messages & Music/Notes hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant: every GUI app desktop entry declares StartupWMClass,
+        // and any desktop entry claiming an x-scheme-handler/* MIME type uses %U in Exec=.
+        const appDesktops = [
+            "activity-monitor/org.ambrosia.activitymonitor.desktop",
+            "calculator/org.ambrosia.calculator.desktop",
+            "calendar/org.ambrosia.calendar.desktop",
+            "disk-utility/org.ambrosia.diskutility.desktop",
+            "files/org.ambrosia.files.desktop",
+            "fontbook/org.ambrosia.fontbook.desktop",
+            "mail/org.ambrosia.mail.desktop",
+            "messages/org.ambrosia.messages.desktop",
+            "music/org.ambrosia.music.desktop",
+            "notes/org.ambrosia.notes.desktop",
+            "photos/org.ambrosia.photos.desktop",
+            "preview-app/org.ambrosia.preview.desktop",
+            "reminders/org.ambrosia.reminders.desktop",
+            "settings/org.ambrosia.settings.desktop",
+            "textedit/org.ambrosia.textedit.desktop",
+        ];
+        for (const rel of appDesktops) {
+            const text = readFileSync(join(ROOT, rel), "utf8");
+            if (!/^StartupWMClass=org\.ambrosia\./m.test(text))
+                missing.push(`${rel} missing StartupWMClass=org.ambrosia.*`);
+            if (text.includes("x-scheme-handler/") && !/^Exec=.*%U\b/m.test(text))
+                missing.push(`${rel} declares x-scheme-handler/* without %U in Exec=`);
+        }
+
+        // R2511–R2513: Search overflow/date fuzz fixes, TextEdit table-span & font-size DoS clamps, Disks sizeText finiteness
+        const searchMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!searchMjs.includes("Number.isFinite(total) && Number.isFinite(gain)") || !searchMjs.includes("Number.isFinite(target.getTime())"))
+            missing.push("shell/search_convert.mjs missing compound/mortgage or date finiteness guard");
+        if (!readFileSync(join(ROOT, "textedit/qml/docx.mjs"), "utf8").includes("Math.min(64"))
+            missing.push("textedit/qml/docx.mjs missing w:gridSpan/w:gridBefore clamp");
+        if (!readFileSync(join(ROOT, "textedit/qml/odt.mjs"), "utf8").includes("Math.min(256"))
+            missing.push("textedit/qml/odt.mjs missing number-columns-repeated clamp");
+        if (!readFileSync(join(ROOT, "textedit/src/editor.cpp"), "utf8").includes("qBound(1.0, size, 2000.0)"))
+            missing.push("textedit/src/editor.cpp missing font-size clamp");
+        if (!readFileSync(join(ROOT, "disk-utility/qml/disks.mjs"), "utf8").includes("!Number.isFinite(bytes)"))
+            missing.push("disk-utility/qml/disks.mjs missing non-finite sizeText guard");
+
+        // R2514–R2517: sms:/imessage:/webcal:/mailto: RFC 6068 parsers, %U file:// decoding, Mail Bcc & Share sms: prefill
+        if (!readFileSync(join(ROOT, "messages/src/app.cpp"), "utf8").includes("App::parseMessageUrl"))
+            missing.push("messages/src/app.cpp missing parseMessageUrl");
+        if (!readFileSync(join(ROOT, "calendar/src/main.cpp"), "utf8").includes("webcals://"))
+            missing.push("calendar/src/main.cpp missing webcal/webcals URL handling");
+        if (!readFileSync(join(ROOT, "mail/src/app.cpp"), "utf8").includes("App::parseMailto"))
+            missing.push("mail/src/app.cpp missing RFC 6068 parseMailto");
+        if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes('QUrl sms(QStringLiteral("sms:"));'))
+            missing.push("kit/share.h missing sms:?body= prefill for Messages sharing");
+
+        // R2518–R2519: Mail RFC 2046 multipart MIME & Bcc, Messages connect/startNewChat, Music PLS/folder/art & Notes .deleted guard
+        const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        if (!mailStore.includes("undisclosed-recipients:;") || !mailStore.includes("extractMimeBody"))
+            missing.push("mail/src/store.cpp missing Bcc undisclosed-recipients or extractMimeBody");
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        if (!msgClient.includes("bool activeExists = false;") || !msgClient.includes('root.value(QStringLiteral("data")).toObject().value(QStringLiteral("guid"))'))
+            missing.push("messages/src/client.cpp missing activeExists connect fix or chat/new guid select");
+        const musicLib = readFileSync(join(ROOT, "music/src/library.cpp"), "utf8");
+        if (!musicLib.includes("plsFileRe") || !musicLib.includes("fi.isDir()"))
+            missing.push("music/src/library.cpp missing PLS playlist or directory import");
+        if (!readFileSync(join(ROOT, "notes/src/store.cpp"), "utf8").includes("name == home || name == deleted"))
+            missing.push("notes/src/store.cpp missing .deleted removeFolder guard");
+
+        expect(missing).toEqual([]);
+    });
 });
