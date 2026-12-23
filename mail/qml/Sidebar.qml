@@ -28,6 +28,8 @@ Item {
 
     width: Look.sidebarWidth
     clip: true
+    Accessible.role: Accessible.List
+    Accessible.name: "Mailboxes"
 
     // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
     Rectangle {
@@ -81,6 +83,20 @@ Item {
             height: 31
             radius: 10
             color: selected ? Look.selectedSidebar : (bm.containsMouse ? Look.hoverRow : "transparent")
+            activeFocusOnTab: true
+            Accessible.role: Accessible.ListItem
+            Accessible.name: br.label + (br.badgeCount > 0 ? (", " + br.badgeCount + " unread") : "")
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    sidebar.selectMailbox(br.key);
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: br.activeFocus && br.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 12; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
 
             Row {
                 anchors { left: parent.left; leftMargin: 10; right: countLbl.visible ? countLbl.left : parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
