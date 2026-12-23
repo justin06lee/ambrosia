@@ -1987,7 +1987,7 @@ void resetExportExifOrientation(QByteArray &payload)
 bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath)
 {
     QFile sf(srcPath);
-    if (!sf.open(QIODevice::ReadOnly))
+    if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > (128 << 20))
         return false;
     const QByteArray src = sf.readAll();
     if (src.size() < 4 || static_cast<quint8>(src[0]) != 0xFF || static_cast<quint8>(src[1]) != 0xD8)
@@ -2031,7 +2031,7 @@ bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath)
         return true;
 
     QFile df(dstPath);
-    if (!df.open(QIODevice::ReadOnly))
+    if (!df.open(QIODevice::ReadOnly) || df.size() <= 0 || df.size() > (128 << 20))
         return false;
     const QByteArray dst = df.readAll();
     df.close();
