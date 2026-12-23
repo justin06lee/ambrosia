@@ -1374,7 +1374,7 @@ Window {
                 target: null
                 onActiveChanged: if (active) win.startSystemMove()
             }
-            TapHandler { onDoubleTapped: win.toggleZoom() }
+            TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
         }
         Rectangle {
             x: win.noteX
@@ -1386,7 +1386,7 @@ Window {
                 target: null
                 onActiveChanged: if (active) win.startSystemMove()
             }
-            TapHandler { onDoubleTapped: win.toggleZoom() }
+            TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
         }
         Toolbar {
             id: toolbar
