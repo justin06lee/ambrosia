@@ -307,6 +307,62 @@ export const appIcons: Record<string, AppIcon> = {
       `<circle cx="86" cy="46" r="8.5" fill="#4d96ff"/><circle cx="138" cy="46" r="8.5" fill="#4d96ff"/>` +
       `<circle cx="170" cy="97" r="14" fill="${white}" stroke="#4d96ff" stroke-width="9"/>`,
   },
+  // Crimson leather-bound dictionary with crisp white page edge & bookmark ribbon.
+  dictionary: {
+    names: ["accessories-dictionary", "org.gnome.Dictionary", "goldendict"],
+    tile: ["#d9413b", "#991f1d"],
+    art:
+      `<rect x="64" y="48" width="128" height="160" rx="14" fill="#ffffff" fill-opacity="0.16"/>` +
+      `<rect x="68" y="48" width="18" height="160" rx="4" fill="#701312"/>` +
+      `<rect x="86" y="180" width="102" height="20" rx="5" fill="#f7f4ec"/>` +
+      `<path d="M150 48v58l12-10l12 10V48z" fill="#ffd666"/>` +
+      `<path d="M104 148L128 84h12l24 64M112 128h44" fill="none" stroke="${white}" stroke-width="11" ${round}/>`,
+  },
+  // Indigo-violet Character Viewer / Emoji & Symbols tile with crisp looped-square ⌘ emblem.
+  "character-map": {
+    names: ["accessories-character-map", "kcharselect", "org.kde.kcharselect", "org.gnome.Characters", "gucharmap"],
+    tile: ["#7a6bf8", "#4b3fd6"],
+    art:
+      `<path d="M106 106V80a18 18 0 1 0-18 18h80a18 18 0 1 0-18-18v96a18 18 0 1 0 18-18H88a18 18 0 1 0 18 18z" fill="none" stroke="${white}" stroke-width="14" ${round}/>`,
+  },
+  // Obsidian dark Clock / Timer tile with white analog dial, dark hands & orange second hand.
+  clock: {
+    names: ["org.gnome.clocks", "org.kde.kclock", "kclock"],
+    tile: ["#323236", "#18181b"],
+    art:
+      `<circle cx="128" cy="128" r="80" fill="#fbfbfd"/>` +
+      Array.from({ length: 12 }, (_, i) => {
+        const a = (i * 30 * Math.PI) / 180;
+        const r1 = i % 3 === 0 ? 60 : 65;
+        const r2 = 72;
+        return `<path d="M${(128 + r1 * Math.sin(a)).toFixed(1)} ${(128 - r1 * Math.cos(a)).toFixed(1)}L${(128 + r2 * Math.sin(a)).toFixed(1)} ${(128 - r2 * Math.cos(a)).toFixed(1)}" stroke="#2c2c2e" stroke-width="${i % 3 === 0 ? 5 : 3}" stroke-linecap="round"/>`;
+      }).join("") +
+      `<path d="M128 128L96 106" stroke="#1c1c1e" stroke-width="9" stroke-linecap="round"/>` +
+      `<path d="M128 128L164 90" stroke="#1c1c1e" stroke-width="6.5" stroke-linecap="round"/>` +
+      `<path d="M128 144L128 74" stroke="#ff9500" stroke-width="3.5" stroke-linecap="round"/>` +
+      `<circle cx="128" cy="128" r="7" fill="#1c1c1e"/><circle cx="128" cy="128" r="3" fill="#ff9500"/>`,
+  },
+  // Sky-blue Weather tile with luminous golden sun peeking behind a crisp white cloud.
+  weather: {
+    names: ["org.gnome.Weather", "org.kde.kweather", "kweather"],
+    tile: ["#57b6ff", "#1c75e8"],
+    art:
+      `<circle cx="154" cy="100" r="36" fill="#ffd43b"/>` +
+      `<path d="M78 182h96a30 30 0 0 0 4-59.7A42 42 0 0 0 97 112a34 34 0 0 0-19 70z" fill="${white}"/>`,
+  },
+  // Warm linen Contacts / Address Book tile with person silhouette & color index tabs.
+  contacts: {
+    names: ["org.gnome.Contacts", "kaddressbook", "org.kde.kaddressbook"],
+    tile: ["#d4c5b2", "#a8947d"],
+    art:
+      `<rect x="194" y="54" width="18" height="34" rx="4" fill="#ff453a"/>` +
+      `<rect x="194" y="94" width="18" height="34" rx="4" fill="#30d158"/>` +
+      `<rect x="194" y="134" width="18" height="34" rx="4" fill="#0a84ff"/>` +
+      `<rect x="194" y="174" width="18" height="28" rx="4" fill="#ff9f0a"/>` +
+      `<rect x="50" y="48" width="146" height="160" rx="14" fill="#fbf9f5"/>` +
+      `<circle cx="123" cy="106" r="24" fill="#8e8a84"/>` +
+      `<path d="M83 176c4-24 20-36 40-36s36 12 40 36z" fill="#8e8a84"/>`,
+  },
 };
 
 /** Icons drawn before this file (assets/icons/), and the other names they

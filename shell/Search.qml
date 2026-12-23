@@ -591,7 +591,7 @@ PanelWindow {
                 name: title,
                 copyValue: timerReq.display,
                 detail: "Countdown shown live in Menu Bar",
-                icon: "preferences-system-time",
+                icon: "org.kde.kclock",
                 category: "Timer",
                 calc: true,
                 expr: timerReq.label || "Countdown Timer",
@@ -603,7 +603,7 @@ PanelWindow {
             found.push({
                 name: (Timers.paused ? "Resume Timer (" : "Pause Timer (") + lbl + ")",
                 detail: "Menu Bar Timer",
-                icon: "preferences-system-time",
+                icon: "org.kde.kclock",
                 category: "Timer",
                 rank: 9.65,
                 open: () => Timers.togglePause()
@@ -611,7 +611,7 @@ PanelWindow {
             found.push({
                 name: "Add 1 Minute to Timer",
                 detail: "Current: " + lbl,
-                icon: "preferences-system-time",
+                icon: "org.kde.kclock",
                 category: "Timer",
                 rank: 9.55,
                 open: () => Timers.addMinute()
@@ -619,7 +619,7 @@ PanelWindow {
             found.push({
                 name: "Cancel Timer",
                 detail: "Stop " + lbl,
-                icon: "preferences-system-time",
+                icon: "org.kde.kclock",
                 category: "Timer",
                 rank: 9.5,
                 open: () => Timers.cancel()
@@ -635,7 +635,7 @@ PanelWindow {
                     name: `${w.glyph} ${w.temp} · ${w.condition}`,
                     copyValue: `${w.city}: ${w.temp} ${w.condition} (${w.high} ${w.low})`,
                     detail: `${w.city} · ${w.high} ${w.low}` + (w.feelsLike ? ` · Feels ${w.feelsLike}` : ""),
-                    icon: "weather-clear",
+                    icon: "org.kde.kweather",
                     category: "Weather",
                     calc: true,
                     expr: `${w.city} Weather`,
@@ -659,7 +659,7 @@ PanelWindow {
                         name: `${w.glyph} ${w.temp} · ${w.condition}`,
                         copyValue: summary,
                         detail: `${w.city} · ${w.high} ${w.low}` + (extra.length ? ` · ${extra.join(" · ")}` : ""),
-                        icon: "weather-clear",
+                        icon: "org.kde.kweather",
                         category: "Weather",
                         calc: true,
                         expr: `${w.city} Weather`,
@@ -672,7 +672,7 @@ PanelWindow {
                             name: outlook,
                             copyValue: `${w.city} Forecast: ${outlook}`,
                             detail: `3-Day Forecast · ${w.city}`,
-                            icon: "weather-clear",
+                            icon: "org.kde.kweather",
                             category: "Weather",
                             rank: 9.25,
                             open: () => { Session.copyText(`${w.city} Forecast: ${outlook}`); }
@@ -682,7 +682,7 @@ PanelWindow {
                     found.push({
                         name: `Weather unavailable for “${wCity}”`,
                         detail: "Search the Web",
-                        icon: "weather-clear",
+                        icon: "org.kde.kweather",
                         category: "Weather",
                         rank: 9.1,
                         open: () => Session.open("https://wttr.in/" + encodeURIComponent(wCity))
@@ -692,7 +692,7 @@ PanelWindow {
                 found.push({
                     name: `Checking weather in ${wCity}…`,
                     detail: "Weather",
-                    icon: "weather-clear",
+                    icon: "org.kde.kweather",
                     category: "Weather",
                     rank: 9.55,
                     open: () => Session.open("https://wttr.in/" + encodeURIComponent(wCity))
