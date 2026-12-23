@@ -201,7 +201,9 @@ Item {
             function openLocationPopup() {
                 const raw = toolbar.finder.url.toString();
                 if (!raw.startsWith("file://")) return;
-                const path = decodeURIComponent(raw.slice(7)).replace(/\/+$/, "") || "/";
+                let dec = raw.slice(7);
+                try { dec = decodeURIComponent(dec); } catch (e) {}
+                const path = dec.replace(/\/+$/, "") || "/";
                 const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
                 const list = [];
                 for (let i = parts.length; i >= 1; i--) {
@@ -437,7 +439,9 @@ Item {
             const raw = toolbar.finder.url.toString();
             if (!raw.startsWith("file://"))
                 return;
-            const path = decodeURIComponent(raw.slice(7)).replace(/\/+$/, "") || "/";
+            let dec = raw.slice(7);
+            try { dec = decodeURIComponent(dec); } catch (e) {}
+            const path = dec.replace(/\/+$/, "") || "/";
             const parts = path === "/" ? [] : path.split("/").filter(s => s.length > 0);
             const list = [];
             for (let i = parts.length; i >= 1; i--) {

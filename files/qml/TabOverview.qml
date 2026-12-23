@@ -38,8 +38,9 @@ Rectangle {
     function shortPath(u) {
         if (!u) return "";
         var s = String(u);
-        if (s.indexOf("file://") === 0)
-            s = decodeURIComponent(s.slice(7));
+        if (s.indexOf("file://") === 0) {
+            try { s = decodeURIComponent(s.slice(7)); } catch (e) { s = s.slice(7); }
+        }
         s = s.replace(/^\/home\/[^\/]+/, "~").replace(/^\/Users\/[^\/]+/, "~");
         return s;
     }

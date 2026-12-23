@@ -318,6 +318,9 @@ Window {
             return { url: to.toString(), view: tab.view, columnRoot: (to.toString() === tab.url.toString() ? tab.columnRoot : to).toString() };
         }) });
     }
+    function safeDecode(s) {
+        try { return decodeURIComponent(s); } catch (e) { return s; }
+    }
     // A tab's name before its folder has been read.
     function nameFor(to) {
         const s = to.toString();
@@ -328,7 +331,7 @@ Window {
                 for (const part of s.slice(qi + 1).split("&")) {
                     const eq = part.indexOf("=");
                     if (eq > 0)
-                        params[part.slice(0, eq)] = decodeURIComponent(part.slice(eq + 1));
+                        params[part.slice(0, eq)] = safeDecode(part.slice(eq + 1));
                 }
                 if (params.title) return params.title;
                 if (params.tag) return params.tag;
@@ -347,12 +350,19 @@ Window {
         const volume = Places.volumeOf(to);
         if (volume.url !== undefined && volume.url.toString().replace(/\/+$/, "") === s.replace(/\/+$/, ""))
             return volume.name;
-        const path = decodeURIComponent(s.replace(/^file:\/\//, "")).replace(/\/+$/, "");
+        const path = safeDecode(s.replace(/^file:\/\//, "")).replace(/\/+$/, "");
         return path === "" ? Places.computer : path.slice(path.lastIndexOf("/") + 1);
     }
     // The window opened on the tab in front; the others are put behind it.
     function takeKept(json) {
-        const state = JSON.parse(json);
+        let state = null;
+        try {
+            state = JSON.parse(json);
+        } catch (e) {
+            return;
+        }
+        if (!state || !Array.isArray(state.tabs))
+            return;
         const all = state.tabs.map(tab => {
             const to = Qt.url(tab.url);
             const hist = Array.isArray(tab.history) && tab.history.length > 0
@@ -595,7 +605,7 @@ Window {
             for (const part of s.slice(s.indexOf("?") + 1).split("&")) {
                 const eq = part.indexOf("=");
                 if (eq > 0)
-                    params[part.slice(0, eq)] = decodeURIComponent(part.slice(eq + 1));
+                    params[part.slice(0, eq)] = safeDecode(part.slice(eq + 1));
             }
             searchOpen = true;
             searchToken = params.mode ? { mode: params.mode, text: params.q ?? "" } : null;
@@ -747,7 +757,7 @@ Window {
         if (cut < 0 || s.endsWith(":") || s === "file://")
             return;
         // Coming up out of a folder selects it, as Finder does.
-        reselect = decodeURIComponent(s.slice(cut + 1));
+        reselect = safeDecode(s.slice(cut + 1));
         go(cut <= 7 && s.startsWith("file://") ? "file:///" : s.slice(0, cut));
     }
     function parentOf(target) {
@@ -762,7 +772,7 @@ Window {
         editing = "";
         pending = null;
         if (from !== "" && from.toString().startsWith(target.toString()))
-            reselect = decodeURIComponent(from.toString().slice(target.toString().replace(/\/+$/, "").length + 1)).split("/")[0];
+            reselect = safeDecode(from.toString().slice(target.toString().replace(/\/+$/, "").length + 1)).split("/")[0];
         columnRoot = target;
         galleryAt = 0;
         url = target;
@@ -1134,7 +1144,7 @@ Window {
         if (cut < 0)
             return;
         const parent = parentOf(target);
-        const name = decodeURIComponent(s.slice(cut + 1));
+        const name = safeDecode(s.slice(cut + 1));
         if (parent.toString() === url.toString()) {
             for (let i = 0; i < model.count; ++i) {
                 if (model.nameAt(i) === name) {
@@ -1206,7 +1216,7 @@ Window {
             const dot = name.lastIndexOf(".");
             return dot > 0 && dot < name.length - 1 && !/\s/.test(name.slice(dot)) ? name.slice(dot) : "";
         };
-        const old = decodeURIComponent(target.toString().replace(/\/$/, "").split("/").pop());
+        const old = safeDecode(target.toString().replace(/\/$/, "").split("/").pop());
         const from = extension(old), to = extension(text);
         if (editingFolder || !Prefs.warnExtension || from.toLowerCase() === to.toLowerCase()) {
             rename(text);
@@ -1684,7 +1694,7 @@ Window {
         for (const path of pendingExpand) {
             let row = -1;
             for (let i = 0; i < folder.count && row < 0; ++i)
-                if (decodeURIComponent(folder.urlAt(i).toString()) === decodeURIComponent(base + "/" + path))
+                if (safeDecode(folder.urlAt(i).toString()) === safeDecode(base + "/" + path))
                     row = i;
             if (row >= 0)
                 folder.setExpanded(row, true, false);

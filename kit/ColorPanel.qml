@@ -1127,7 +1127,9 @@ Window {
                 property point pickPt: Qt.point(-1, -1)
                 readonly property string imageName: {
                     if (panel.paletteImage === "") return "";
-                    const clean = decodeURIComponent(panel.paletteImage.replace(/^file:\/\//, ""));
+                    const stripped = panel.paletteImage.replace(/^file:\/\//, "");
+                    let clean = stripped;
+                    try { clean = decodeURIComponent(stripped); } catch (e) {}
                     const slash = clean.lastIndexOf("/");
                     return slash >= 0 ? clean.slice(slash + 1) : clean;
                 }
