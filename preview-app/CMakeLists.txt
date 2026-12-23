@@ -45,6 +45,7 @@ set_source_files_properties(../kit/SavePanel.qml PROPERTIES QT_RESOURCE_ALIAS Sa
 set_source_files_properties(../kit/AlertWindow.qml PROPERTIES QT_RESOURCE_ALIAS AlertWindow.qml)
 set_source_files_properties(../kit/Saving.qml PROPERTIES QT_RESOURCE_ALIAS Saving.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
+set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS TitlebarRenamePopover.qml)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-preview
     URI Preview
@@ -71,6 +72,7 @@ qt_add_qml_module(ambrosia-preview
         ../kit/AlertWindow.qml
         ../kit/Saving.qml
         ../kit/PrefPopup.qml
+        ../kit/DocumentTitlebarPopover.qml
         qml/Prefs.qml
         qml/SettingsWindow.qml
         qml/Main.qml

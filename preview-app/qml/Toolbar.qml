@@ -102,6 +102,12 @@ Item {
         font.pixelSize: 15
         font.weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
+        MouseArea {
+            anchors.fill: parent
+            enabled: toolbar.window.showsDocument && !toolbar.window.edited
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+            onClicked: toolbar.window.openTitlePopover()
+        }
     }
     Label {
         id: subtitle

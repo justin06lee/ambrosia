@@ -48,7 +48,7 @@ set_source_files_properties(../kit/SpellingPanel.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(../kit/SpellingWindow.qml PROPERTIES QT_RESOURCE_ALIAS SpellingWindow.qml)
 set_source_files_properties(../kit/SubstitutionsPanel.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsPanel.qml)
 set_source_files_properties(../kit/SubstitutionsWindow.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsWindow.qml)
-set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS DocumentTitlebarPopover.qml)
+set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS TitlebarRenamePopover.qml)
 set_source_files_properties(../kit/CustomizeToolbarSheet.qml PROPERTIES QT_RESOURCE_ALIAS CustomizeToolbarSheet.qml)
 set_source_files_properties(../kit/DocumentConflictSheet.qml PROPERTIES QT_RESOURCE_ALIAS DocumentConflictSheet.qml)
 set_source_files_properties(../kit/FindReplacePanel.qml PROPERTIES QT_RESOURCE_ALIAS FindReplacePanel.qml)

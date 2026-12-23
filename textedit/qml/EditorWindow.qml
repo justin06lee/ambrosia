@@ -680,6 +680,58 @@ Window {
     }
     function renameDocument() { relocateDocument("rename"); }
     function moveDocument() { relocateDocument("move"); }
+    property bool titlePopoverOpen: false
+    function openTitlePopover() {
+        if (win.file === "") {
+            win.save(null);
+            return;
+        }
+        const local = decodeURIComponent(String(win.file).replace(/^file:\/\//, ""));
+        const slash = local.lastIndexOf("/");
+        const dir = slash > 0 ? local.slice(0, slash) : "/";
+        const base = slash >= 0 ? local.slice(slash + 1) : local;
+        const dot = base.lastIndexOf(".");
+        const stem = dot > 0 ? base.slice(0, dot) : base;
+        const folderName = dir === "/" ? "/" : dir.slice(dir.lastIndexOf("/") + 1);
+        titlePopover.documentName = stem;
+        titlePopover.tags = "";
+        titlePopover.locationLabel = folderName;
+        titlePopover.locked = win.readOnly;
+        win.titlePopoverOpen = true;
+        Qt.callLater(titlePopover.focusName);
+    }
+    function commitTitlePopover() {
+        win.titlePopoverOpen = false;
+        if (win.file === "")
+            return;
+        const local = decodeURIComponent(String(win.file).replace(/^file:\/\//, ""));
+        const slash = local.lastIndexOf("/");
+        const dir = slash > 0 ? local.slice(0, slash) : "/";
+        const base = slash >= 0 ? local.slice(slash + 1) : local;
+        const dot = base.lastIndexOf(".");
+        const ext = dot > 0 ? base.slice(dot) : "";
+        const stem = dot > 0 ? base.slice(0, dot) : base;
+        const wantedStem = titlePopover.documentName.trim().replace(/\//g, ":");
+        let finalPath = local;
+        if (wantedStem !== "" && wantedStem !== stem) {
+            const targetPath = (dir === "/" ? "" : dir) + "/" + wantedStem + ext;
+            const targetUrl = String(Places.url(targetPath));
+            const err = App.relocate(win.file, targetUrl);
+            if (err !== "") {
+                alert.ask("Could not rename document.", err, [{ text: "OK", role: "ok", primary: true }], () => {});
+                return;
+            }
+            win.file = targetUrl;
+            App.noteRecent(targetUrl);
+            finalPath = targetPath;
+        }
+        const rawTags = titlePopover.tags.trim();
+        if (rawTags !== "") {
+            const tagList = rawTags.split(",").map(s => s.trim()).filter(s => s !== "");
+            if (tagList.length > 0)
+                Places.applyTags(finalPath, tagList);
+        }
+    }
     function trashDocument() {
         if (win.file === "")
             return;
@@ -2052,7 +2104,33 @@ Window {
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -4
-                    onClicked: win.saveAs()
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.openTitlePopover()
+                }
+            }
+        }
+        Item {
+            visible: win.titlePopoverOpen
+            anchors.fill: parent
+            z: 80
+            MouseArea {
+                anchors.fill: parent
+                onPressed: win.titlePopoverOpen = false
+            }
+            TitlebarRenamePopover {
+                id: titlePopover
+                x: Math.max(12, Math.min(parent.width - width - 12, Look.titleX - 18))
+                y: 34
+                canMove: win.file !== ""
+                onCommitted: win.commitTitlePopover()
+                onCancelled: win.titlePopoverOpen = false
+                onLocationClicked: {
+                    win.titlePopoverOpen = false;
+                    win.moveDocument();
+                }
+                onLockToggled: (isLocked) => {
+                    if (isLocked !== win.readOnly)
+                        win.toggleReadOnly();
                 }
             }
         }
