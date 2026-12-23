@@ -27,9 +27,13 @@ Item {
     }
     // The window the arrows are on, as a row of the layout, or -1.
     property int chosen: -1
+    property int hoveredIndex: -1
+    // Spacebar Quick Look enlarged window index in Mission Control, or -1.
+    property int peekedIndex: -1
     // A window is being carried, perhaps to another desktop or onto another window for Split View.
     property bool carrying: false
     property int splitTargetIndex: -1
+    onChosenChanged: if (peekedIndex >= 0 && peekedIndex !== chosen) peekedIndex = -1
 
     function cellIndexAtScene(sx, sy, excludeIndex) {
         for (let i = 0; i < cells.count; i++) {
@@ -67,6 +71,8 @@ Item {
     }
 
     function leave() {
+        peekedIndex = -1;
+        hoveredIndex = -1;
         mission.hide();
     }
 
@@ -133,7 +139,11 @@ Item {
     focus: true
     Keys.onPressed: event => {
         event.accepted = true;
-        if (event.key === Qt.Key_Escape || ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period)) leave();
+        const targetIdx = chosen >= 0 ? chosen : hoveredIndex;
+        if (event.key === Qt.Key_Escape || ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period)) {
+            if (peekedIndex >= 0) peekedIndex = -1;
+            else leave();
+        }
         else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Left) stepDesktop(-1);
         else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Right) stepDesktop(1);
         else if (event.key === Qt.Key_BracketLeft) stepDesktop(-1);
@@ -150,17 +160,27 @@ Item {
             KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "");
             bar.visited = true;
         }
-        else if (event.key === Qt.Key_M && chosen >= 0 && cells.itemAt(chosen)?.wanted) {
-            cells.itemAt(chosen).window.minimized = !cells.itemAt(chosen).window.minimized;
+        else if (event.key === Qt.Key_Space && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
+            peekedIndex = (peekedIndex === targetIdx) ? -1 : targetIdx;
+        }
+        else if (event.key === Qt.Key_F && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
+            const w = cells.itemAt(targetIdx).window;
+            w.fullScreen = !w.fullScreen;
+            leave();
+        }
+        else if (event.key === Qt.Key_M && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
+            cells.itemAt(targetIdx).window.minimized = !cells.itemAt(targetIdx).window.minimized;
             chosen = -1;
+            peekedIndex = -1;
         }
         else if ((event.key === Qt.Key_W || event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace)
-                 && chosen >= 0 && cells.itemAt(chosen)?.wanted) {
-            cells.itemAt(chosen).window.closeWindow();
+                 && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
+            cells.itemAt(targetIdx).window.closeWindow();
             chosen = -1;
+            peekedIndex = -1;
         }
-        else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
-                 && chosen >= 0 && cells.itemAt(chosen)?.wanted) pick(cells.itemAt(chosen).window);
+        else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                 && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) pick(cells.itemAt(targetIdx).window);
         else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && view.all) {
             const idx = event.key - Qt.Key_1;
             if (idx < KWin.Workspace.desktops.length) {
@@ -349,11 +369,14 @@ Item {
                         Behavior on dx { enabled: !carry.active; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
                         Behavior on dy { enabled: !carry.active; NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
 
+                        readonly property bool peeked: view.peekedIndex === cell.index && cell.settled && !carry.active
                         parent: stage
                         visible: cell.wanted
-                        z: carry.active || dx !== 0 || dy !== 0 ? 100000 : cell.window.stackingOrder
+                        z: carry.active || dx !== 0 || dy !== 0 ? 100000 : (peeked ? 99999 : cell.window.stackingOrder)
                         // A minimized window has no place to fly from.
                         opacity: cell.window.minimized ? view.spread : 1
+                        scale: peeked ? Math.min(1.35, Math.max(1.18, 0.85 / Math.max(0.25, face.ratio))) : 1.0
+                        Behavior on scale { NumberAnimation { duration: Theme.spring.snappy.duration; easing.type: Easing.OutCubic } }
                         transform: Translate { x: face.dx; y: face.dy }
 
                         RectangularShadow {
@@ -417,7 +440,14 @@ Item {
 
                         HoverHandler {
                             id: over
-                            onHoveredChanged: if (hovered) view.chosen = -1
+                            onHoveredChanged: {
+                                if (hovered) {
+                                    view.chosen = -1;
+                                    view.hoveredIndex = cell.index;
+                                } else if (view.hoveredIndex === cell.index) {
+                                    view.hoveredIndex = -1;
+                                }
+                            }
                         }
 
                         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: view.pick(cell.window) }
