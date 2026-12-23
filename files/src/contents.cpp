@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <cstddef>
 #include <cstring>
 
 #include <dirent.h>
@@ -128,9 +129,9 @@ struct Searcher {
                 continue;
             if (n <= 0)
                 break;
-            for (long offset = 0; offset < n && !over();) {
+            for (long offset = 0; offset + long(offsetof(Dirent64, name)) <= n && !over();) {
                 const auto *d = reinterpret_cast<const Dirent64 *>(names + offset);
-                if (d->reclen == 0 || offset + long(d->reclen) > n)
+                if (d->reclen < offsetof(Dirent64, name) || offset + long(d->reclen) > n)
                     break;
                 offset += d->reclen;
                 // Hidden items, and the folders rg's ignore files usually leave out.

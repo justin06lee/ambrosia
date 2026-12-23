@@ -4185,7 +4185,7 @@ describe("QML runtime hygiene", () => {
         for (const r of cppRoots) walkCpp(join(ROOT, r));
 
         // R2451: Files contents/thumbnailer/metadata/main
-        if (!readFileSync(join(ROOT, "files/src/contents.cpp"), "utf8").includes("d->reclen == 0 || offset + long(d->reclen) > n"))
+        if (!readFileSync(join(ROOT, "files/src/contents.cpp"), "utf8").includes("d->reclen < offsetof(Dirent64, name) || offset + long(d->reclen) > n"))
             missing.push("files/src/contents.cpp missing getdents64 reclen bounds");
         if (!readFileSync(join(ROOT, "files/src/thumbnailer.cpp"), "utf8").includes("kinds.size() >= 2048"))
             missing.push("files/src/thumbnailer.cpp missing kinds cache cap");

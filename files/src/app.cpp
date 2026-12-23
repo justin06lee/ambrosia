@@ -802,10 +802,19 @@ bool App::toggleDockFolder(const QUrl &url) const
     QJsonObject obj;
     {
         QFile in(settingsPath);
-        if (in.open(QIODevice::ReadOnly)) {
+        if (in.exists()) {
+            if (!in.open(QIODevice::ReadOnly))
+                return false;
             const QByteArray raw = in.read(kMaxSettingsBytes + 1);
-            if (raw.size() <= kMaxSettingsBytes)
-                obj = QJsonDocument::fromJson(raw).object();
+            if (raw.size() > kMaxSettingsBytes)
+                return false;
+            if (!raw.trimmed().isEmpty()) {
+                QJsonParseError err;
+                const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+                if (err.error != QJsonParseError::NoError || !doc.isObject())
+                    return false;
+                obj = doc.object();
+            }
         }
     }
     QJsonArray next;
@@ -859,6 +868,8 @@ bool App::openTerminal(const QUrl &url) const
 
 void App::Trash(const QStringList &urls)
 {
+    if (!m_engine)
+        return;
     QList<QUrl> list;
     for (const QString &url : urls)
         list << QUrl(url);
@@ -868,6 +879,8 @@ void App::Trash(const QStringList &urls)
 
 void App::Expand(const QStringList &urls)
 {
+    if (!m_engine)
+        return;
     QList<QUrl> list;
     for (const QString &url : urls)
         list << QUrl(url);
@@ -877,6 +890,8 @@ void App::Expand(const QStringList &urls)
 
 void App::QuickAction(const QString &action, const QStringList &urls)
 {
+    if (!m_engine)
+        return;
     QList<QUrl> list;
     for (const QString &raw : urls)
         list << (raw.startsWith(QLatin1String("file://")) ? QUrl(raw) : QUrl::fromLocalFile(raw));
@@ -1029,6 +1044,8 @@ namespace {
 // doesn't show through its transparent corners.
 KWindowShadow *makeShadow(QQuickWindow *window, int radius, qreal dpr)
 {
+    radius = std::clamp(radius, 0, 128);
+    dpr = (std::isfinite(dpr) && dpr > 0) ? std::clamp(dpr, 1.0, 4.0) : 1.0;
     struct Layer {
         qreal y, blur, opacity;
     };
@@ -1037,12 +1054,16 @@ KWindowShadow *makeShadow(QQuickWindow *window, int radius, qreal dpr)
     const int core = 2 * radius + 1;
     const int side = 2 * pad + core;
     QImage image(QSize(side, side) * dpr, QImage::Format_ARGB32_Premultiplied);
+    if (image.isNull() || image.width() <= 0 || image.height() <= 0)
+        return nullptr;
     image.setDevicePixelRatio(dpr);
     image.fill(Qt::transparent);
     const QRectF body(pad, pad, core, core);
     for (const Layer &layer : layers) {
         // A box blur three times over approximates a Gaussian.
         QImage mask(image.size(), QImage::Format_Alpha8);
+        if (mask.isNull() || mask.width() <= 0 || mask.height() <= 0)
+            return nullptr;
         mask.fill(0);
         {
             QPainter p(&mask);
