@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Burn Folder to Disc sheet, pixel-matched to macOS 27.3 Finder's
@@ -67,6 +68,21 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: burnMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: burnMenu.targetField && burnMenu.targetField.selectedText.length > 0; onTriggered: burnMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: burnMenu.targetField && burnMenu.targetField.selectedText.length > 0; onTriggered: burnMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: burnMenu.targetField && burnMenu.targetField.canPaste; onTriggered: burnMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: burnMenu.targetField && burnMenu.targetField.text.length > 0; onTriggered: burnMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#66000000" : "#33000000"
@@ -94,7 +110,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         clip: true
 
         // Bold 13pt heading (x=98, y=20, w=370)
@@ -129,8 +149,18 @@ Item {
                 id: discInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: sheet.discName; onTextChanged: sheet.discName = text
-                color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter; clip: true
+                KeyNavigation.tab: burnPathInput
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; burnMenu.targetField = discInput; burnMenu.open(); }
+                }
             }
         }
 
@@ -200,10 +230,20 @@ Item {
             x: 185; y: 172; width: 219; height: 26; radius: 7
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
             TextInput {
+                id: burnPathInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: sheet.burnFolderPath; onTextChanged: sheet.burnFolderPath = text
-                color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter; clip: true
+                Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; burnMenu.targetField = burnPathInput; burnMenu.open(); }
+                }
             }
         }
 

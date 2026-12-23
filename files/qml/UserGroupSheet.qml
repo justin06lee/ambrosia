@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Enter User or Group Name sheet, pixel-matched to macOS 27.3 Finder's
@@ -56,6 +57,12 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#66000000" : "#33000000"
@@ -83,7 +90,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         clip: true
 
         // 16×16 caution badge at (31, 33)
@@ -125,9 +136,25 @@ Item {
                 id: nameInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: sheet.valueText; onTextChanged: sheet.valueText = text
-                color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
+                color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: TextInput.AlignVCenter; clip: true
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; ugNameMenu.open(); }
+                }
+                Platform.Menu {
+                    id: ugNameMenu
+                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                }
             }
         }
 

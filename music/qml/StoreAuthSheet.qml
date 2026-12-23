@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Apple Music / Store Sign-In sheet, pixel-matched to macOS 27.3 Music's
@@ -68,6 +69,21 @@ Item {
     anchors.fill: parent
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+    Platform.Menu {
+        id: storeAuthMenu
+        property var targetField: null
+        Platform.MenuItem { text: "Cut"; enabled: storeAuthMenu.targetField && storeAuthMenu.targetField.selectedText.length > 0 && storeAuthMenu.targetField.echoMode !== TextInput.Password; onTriggered: storeAuthMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: storeAuthMenu.targetField && storeAuthMenu.targetField.selectedText.length > 0 && storeAuthMenu.targetField.echoMode !== TextInput.Password; onTriggered: storeAuthMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: storeAuthMenu.targetField && storeAuthMenu.targetField.canPaste; onTriggered: storeAuthMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: storeAuthMenu.targetField && storeAuthMenu.targetField.text.length > 0; onTriggered: storeAuthMenu.targetField.selectAll() }
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -95,7 +111,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
         // 64×64 icon slot (20, 20)
@@ -159,8 +179,17 @@ Item {
                 id: acctInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: sheet.accountText; onTextChanged: sheet.accountText = text
-                color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter; clip: true
+                KeyNavigation.tab: storePwInput
+                Keys.onReturnPressed: storePwInput.forceActiveFocus()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; storeAuthMenu.targetField = acctInput; storeAuthMenu.open(); }
+                }
             }
         }
 
@@ -176,12 +205,22 @@ Item {
             x: 312; y: 114; width: 191; height: 26; radius: 7
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
             TextInput {
+                id: storePwInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 echoMode: TextInput.Password
                 text: sheet.passwordText; onTextChanged: sheet.passwordText = text
-                color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter; clip: true
+                KeyNavigation.backtab: acctInput
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; storeAuthMenu.targetField = storePwInput; storeAuthMenu.open(); }
+                }
             }
         }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Sidebar Annotations Options panel, pixel-matched to macOS 27.3 Preview's
@@ -41,6 +42,12 @@ Item {
     visible: false
     z: 96
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         color: sheet.dark ? "#66000000" : "#33000000"
@@ -68,7 +75,11 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
@@ -137,16 +148,36 @@ Item {
             border.color: sheet.fieldRim
 
             TextInput {
+                id: linesInput
                 anchors.fill: parent
                 anchors.leftMargin: 5
                 anchors.rightMargin: 5
                 text: sheet.matchNib ? "" : sheet.lineCount
                 onTextChanged: sheet.lineCount = text
                 color: sheet.labelInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.labelInk
+                selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
+                Keys.onUpPressed: sheet.lineCount = String(Math.min(50, (parseInt(sheet.lineCount, 10) || 1) + 1))
+                Keys.onDownPressed: sheet.lineCount = String(Math.max(1, (parseInt(sheet.lineCount, 10) || 1) - 1))
+                Keys.onEscapePressed: sheet.dismiss()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; annotLinesMenu.open(); }
+                }
+                Platform.Menu {
+                    id: annotLinesMenu
+                    Platform.MenuItem { text: "Cut"; enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: linesInput.canPaste; onTriggered: linesInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: linesInput.text.length > 0; onTriggered: linesInput.selectAll() }
+                }
             }
         }
 
