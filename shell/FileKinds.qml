@@ -61,4 +61,50 @@ Singleton {
     function iconFor(kind, path) {
         return isPicture(kind) ? url(path) : icon(kind, path);
     }
+    function setDesktopPicture(path) {
+        if (!path) return;
+        Settings.wallpaper = path;
+        const rec = Array.from(Settings.wallpaperRecent ?? []);
+        if (!rec.includes(path))
+            Settings.wallpaperRecent = [path].concat(rec).slice(0, 12);
+    }
+    function openWithEntries(path, mime) {
+        if (!path) return [];
+        const m = String(mime || "");
+        const isImg = m.startsWith("image/");
+        const isPdf = m === "application/pdf";
+        const isDir = m === "inode/directory";
+        const rows = [];
+        if (isDir) {
+            rows.push({ text: "Files", action: () => Session.open(path) });
+            rows.push({ text: "Terminal", action: () => Session.run(["konsole", "--workdir", path]) });
+        } else {
+            if (isImg || isPdf)
+                rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", path]) });
+            if (isImg)
+                rows.push({ text: "Photos", action: () => Session.run(["ambrosia-photos", path]) });
+            rows.push({ text: "TextEdit", action: () => Session.run(["ambrosia-textedit", path]) });
+            if (!isImg && !isPdf)
+                rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", path]) });
+        }
+        return rows;
+    }
+    function shareEntries(path, mime, copyAction) {
+        if (!path) return [];
+        const base = path.slice(path.lastIndexOf("/") + 1);
+        const isImg = String(mime || "").startsWith("image/");
+        return [
+            { text: "Mail", action: () => Session.run(["ambrosia-mail", "mailto:?subject=" + encodeURIComponent(base) + "&body=file://" + encodeURI(path)]) },
+            { text: "Messages", action: () => {
+                if (isImg)
+                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-messages >/dev/null 2>&1 &', "sh", path]);
+                else {
+                    Session.copyText(path);
+                    Session.run(["ambrosia-messages"]);
+                }
+            } },
+            { separator: true },
+            { text: "Copy Pathname", action: copyAction },
+        ];
+    }
 }

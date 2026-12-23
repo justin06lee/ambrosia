@@ -180,12 +180,60 @@ Item {
         Popups.close();
         if (folder) Session.open(folder);
     }
+    function duplicateItem(path) {
+        if (!path) return;
+        Quickshell.execDetached(["sh", "-c",
+            'src="$1"; dir=$(dirname -- "$src"); base=$(basename -- "$src");'
+            + ' case "$base" in *.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
+            + ' dst="$dir/${stem} copy${ext}"; n=2;'
+            + ' while [ -e "$dst" ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
+            + ' cp -a -- "$src" "$dst"',
+            "sh", path]);
+        stack.readFolder();
+    }
+    function compressItem(path) {
+        if (!path) return;
+        Quickshell.execDetached(["python3", "-c",
+            'import os, sys, zipfile\n'
+            + 'p = sys.argv[1]; d = os.path.dirname(p.rstrip("/")); b = os.path.basename(p.rstrip("/"))\n'
+            + 'stem = os.path.splitext(b)[0] if os.path.isfile(p) else b\n'
+            + 'base = stem or "Archive"; out = os.path.join(d, base + ".zip"); n = 2\n'
+            + 'while os.path.exists(out): out = os.path.join(d, f"{base} {n}.zip"); n += 1\n'
+            + 'with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:\n'
+            + '    if os.path.isdir(p):\n'
+            + '        for dp, _, fns in os.walk(p):\n'
+            + '            rel = os.path.relpath(dp, d)\n'
+            + '            if not fns: zf.writestr(rel + "/", "")\n'
+            + '            for fn in fns: zf.write(os.path.join(dp, fn), os.path.join(rel, fn))\n'
+            + '    elif os.path.exists(p): zf.write(p, b)\n',
+            path]);
+        Session.sound("complete");
+        stack.readFolder();
+    }
+    function deleteItemImmediately(path, name) {
+        if (!path) return;
+        Popups.confirm(Popups.screen ?? Quickshell.screens[0], {
+            title: `Are you sure you want to delete “${name}”?`,
+            text: "This item will be deleted immediately. You can’t undo this action.",
+            accept: "Delete",
+            action: () => {
+                Quickshell.execDetached(["rm", "-rf", "--", path]);
+                Session.sound("trash-empty");
+                stack.readFolder();
+            }
+        });
+    }
     function showItemMenu(index, gx, gy) {
         const item = items[index];
         if (!item) return;
         selectedIndex = index;
         const p = item.path;
-        const isDir = item.kind === "inode/directory";
+        const mime = String(item.kind || "");
+        const isDir = mime === "inode/directory";
+        const isImg = mime.startsWith("image/");
+        const isPdf = mime === "application/pdf";
+        const alt = Popups.optionHeld;
+        const openWithRows = FileKinds.openWithEntries(p, mime);
         const entries = [];
         if (isDir) {
             entries.push({ text: "Browse in Stack", action: () => { stack.navStack = stack.navStack.concat([p]); stack.readFolder(); } });
@@ -193,15 +241,27 @@ Item {
         } else {
             entries.push({ text: "Open", action: () => Session.open(p) });
         }
+        if (openWithRows.length > 0)
+            entries.push({ text: "Open With", submenu: () => openWithRows });
+        if (isImg)
+            entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(p) });
+        if (isImg || isPdf)
+            entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", p]) });
         entries.push({ text: "Quick Look", shortcut: "Space", action: () => Session.quickLook(p) });
         entries.push({ separator: true });
         entries.push({ text: "Get Info", shortcut: "⌘I", action: () => Session.info([p]) });
-        entries.push({ text: "Copy", shortcut: "⌘C", action: () => Session.copyFiles([p]) });
-        entries.push({ text: "Copy as Pathname", shortcut: "⌥⌘C", action: () => Session.copyText(p) });
+        entries.push({ text: "Compress “" + item.name + "”", action: () => stack.compressItem(p) });
+        entries.push({ text: "Duplicate", shortcut: "⌘D", action: () => stack.duplicateItem(p) });
+        entries.push(alt
+            ? { text: "Copy as Pathname", shortcut: "⌥⌘C", action: () => Session.copyText(p) }
+            : { text: "Copy", shortcut: "⌘C", action: () => Session.copyFiles([p]) });
+        entries.push({ text: "Share", submenu: () => FileKinds.shareEntries(p, mime, () => Session.copyText(p)) });
         entries.push({ separator: true });
         entries.push({ text: "Show in Files", shortcut: "⌘R", action: () => Session.reveal(p) });
         entries.push({ separator: true });
-        entries.push({ text: "Move to Trash", shortcut: "⌘⌫", action: () => Session.trash([FileKinds.url(p)]) });
+        entries.push(alt
+            ? { text: "Delete Immediately…", shortcut: "⌥⌘⌫", action: () => stack.deleteItemImmediately(p, item.name) }
+            : { text: "Move to Trash", shortcut: "⌘⌫", action: () => Session.trash([FileKinds.url(p)]) });
         Popups.openMenu(Popups.screen ?? Quickshell.screens[0], "stack-item", entries, gx, gy);
     }
 

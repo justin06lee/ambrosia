@@ -570,38 +570,14 @@ Item {
         const mime = item ? String(item.kind || "") : "";
         const isImg = mime.startsWith("image/");
         const isPdf = mime === "application/pdf";
-        const isDir = mime === "inode/directory";
-        const openWithRows = [];
-        if (one !== "") {
-            if (isDir) {
-                openWithRows.push({ text: "Files", action: () => Session.open(one) });
-                openWithRows.push({ text: "Terminal", action: () => Session.run(["konsole", "--workdir", one]) });
-            } else {
-                if (isImg || isPdf)
-                    openWithRows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", one]) });
-                if (isImg)
-                    openWithRows.push({ text: "Photos", action: () => Session.run(["ambrosia-photos", one]) });
-                openWithRows.push({ text: "TextEdit", action: () => Session.run(["ambrosia-textedit", one]) });
-                if (!isImg && !isPdf)
-                    openWithRows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", one]) });
-            }
-        }
+        const openWithRows = FileKinds.openWithEntries(one, mime);
         const entries = [
             { text: "Open", shortcut: "⌘O", action: () => desk.open() },
         ];
         if (openWithRows.length > 0)
             entries.push({ text: "Open With", submenu: () => openWithRows });
-        if (isImg && one !== "") {
-            entries.push({
-                text: "Set Desktop Picture",
-                action: () => {
-                    Settings.wallpaper = one;
-                    const rec = Array.from(Settings.wallpaperRecent ?? []);
-                    if (!rec.includes(one))
-                        Settings.wallpaperRecent = [one].concat(rec).slice(0, 12);
-                }
-            });
-        }
+        if (isImg && one !== "")
+            entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(one) });
         if ((isImg || isPdf) && one !== "")
             entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", one]) });
         entries.push(
@@ -623,19 +599,7 @@ Item {
             {
                 text: "Share",
                 enabled: one !== "",
-                submenu: () => [
-                    { text: "Mail", action: () => Session.run(["ambrosia-mail", "mailto:?subject=" + encodeURIComponent(oneName) + "&body=file://" + encodeURI(one)]) },
-                    { text: "Messages", action: () => {
-                        if (isImg)
-                            Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-messages >/dev/null 2>&1 &', "sh", one]);
-                        else {
-                            Session.copyText(one);
-                            Session.run(["ambrosia-messages"]);
-                        }
-                    } },
-                    { separator: true },
-                    { text: "Copy Pathname", action: () => desk.copyPathnames(desk.chosen) },
-                ]
+                submenu: () => FileKinds.shareEntries(one, mime, () => desk.copyPathnames(desk.chosen))
             },
             { separator: true },
             { text: "Show in Files", enabled: one !== "", action: () => Session.reveal(one) }
