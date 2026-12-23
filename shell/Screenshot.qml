@@ -92,6 +92,39 @@ Scope {
             "sh", path]);
     }
 
+    function notesShot(path) {
+        if (!path) return;
+        screenshot.up = false;
+        Quickshell.execDetached(["sh", "-c",
+            'p="$1"; wl-copy --type image/png < "$p" 2>/dev/null || true; ambrosia-notes >/dev/null 2>&1 &',
+            "sh", path]);
+    }
+
+    function photosShot(path) {
+        if (!path) return;
+        screenshot.up = false;
+        Quickshell.execDetached(["sh", "-c",
+            'p="$1"; dir=$(xdg-user-dir PICTURES 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Pictures";'
+            + ' mkdir -p "$dir/Screenshots"; cp -n -- "$p" "$dir/Screenshots/" 2>/dev/null || true;'
+            + ' ambrosia-photos >/dev/null 2>&1 &',
+            "sh", path]);
+    }
+
+    function deleteShotImmediately(path) {
+        if (!path) return;
+        screenshot.up = false;
+        const name = path.slice(path.lastIndexOf("/") + 1);
+        Popups.confirm(Quickshell.screens[0], {
+            title: `Are you sure you want to delete “${name}”?`,
+            text: "This screenshot will be deleted immediately. You can’t undo this action.",
+            accept: "Delete",
+            action: () => {
+                Quickshell.execDetached(["rm", "-f", "--", path]);
+                Session.sound("trash-empty");
+            },
+        });
+    }
+
     function show(path) {
         // The shutter, once there is a picture.
         Session.sound("screen-capture");
@@ -105,6 +138,14 @@ Scope {
         }
         if (saveTo === "messages" && path) {
             messagesShot(path);
+            return;
+        }
+        if (saveTo === "notes" && path) {
+            notesShot(path);
+            return;
+        }
+        if (saveTo === "photos" && path) {
+            photosShot(path);
             return;
         }
         if (!showThumbnail || !path) return;
@@ -124,6 +165,8 @@ Scope {
             dest("Clipboard", "clipboard"),
             dest("Mail", "mail"),
             dest("Messages", "messages"),
+            dest("Notes", "notes"),
+            dest("Photos", "photos"),
             dest("Preview", "preview"),
             { separator: true },
             { text: "Timer", heading: true },
@@ -149,11 +192,10 @@ Scope {
 
     function thumbMenu() {
         const p = screenshot.file;
+        const alt = Popups.optionHeld;
         return [
             { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", p]); } },
             { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", p]); } },
-            { text: "Send in Mail", action: () => screenshot.mailShot(p) },
-            { text: "Send in Messages", action: () => screenshot.messagesShot(p) },
             { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
             { separator: true },
             { text: "Save to Desktop", action: () => screenshot.moveShot(p, "DESKTOP", "Desktop") },
@@ -161,10 +203,22 @@ Scope {
             { text: "Save to Downloads", action: () => screenshot.moveShot(p, "DOWNLOAD", "Downloads") },
             { text: "Save to Pictures", action: () => screenshot.moveShot(p, "PICTURES", "Pictures") },
             { separator: true },
-            { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", p]); } },
-            { text: "Copy Pathname", action: () => { screenshot.up = false; Session.copyText(p); } },
+            { text: "Share", submenu: () => [
+                { text: "Mail", action: () => screenshot.mailShot(p) },
+                { text: "Messages", action: () => screenshot.messagesShot(p) },
+                { text: "Notes", action: () => screenshot.notesShot(p) },
+                { separator: true },
+                { text: "Add to Photos", action: () => screenshot.photosShot(p) },
+            ] },
+            { text: "Set Desktop Picture", action: () => { screenshot.up = false; FileKinds.setDesktopPicture(p); } },
             { separator: true },
-            { text: "Move to Trash", action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
+            alt
+                ? { text: "Copy Pathname", action: () => { screenshot.up = false; Session.copyText(p); } }
+                : { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", p]); } },
+            { separator: true },
+            alt
+                ? { text: "Delete Immediately…", action: () => screenshot.deleteShotImmediately(p) }
+                : { text: "Move to Trash", action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
         ];
     }
 
@@ -424,7 +478,7 @@ Scope {
                             linger.stop();
                             const sx = surface.modelData.width - surface.implicitWidth + thumb.x + mouse.x;
                             const sy = surface.modelData.height - surface.implicitHeight + thumb.y + mouse.y - Settings.menuBarHeight;
-                            Popups.openMenu(surface.modelData, "screenshot-thumb", screenshot.thumbMenu(), sx - 160, Math.max(8, sy - 160));
+                            Popups.openMenu(surface.modelData, "screenshot-thumb", () => screenshot.thumbMenu(), sx - 160, Math.max(8, sy - 160));
                             return;
                         }
                         pressX = mouse.x;
