@@ -63,7 +63,12 @@ Window {
         return Logic.countCustomSmartList(lists, def, now);
     }
     function newSmartList() {
+        commitEdit();
         listSheet.makeSmart();
+    }
+    function newSmartListFromTags(tagList) {
+        commitEdit();
+        listSheet.makeSmartFromTags(tagList);
     }
     function editSmartList(id) {
         const def = customSmartLists.find(s => s.id === id);
@@ -468,6 +473,16 @@ Window {
         if (list === null)
             return;
         const fresh = Logic.freshReminder(Date.now(), Logic.startFor(view, now));
+        if (currentCustomSmart !== null) {
+            if (currentCustomSmart.tags && currentCustomSmart.tags.length > 0)
+                fresh.tags = Logic.cleanTags(fresh.tags.concat(currentCustomSmart.tags));
+            if (currentCustomSmart.flaggedOnly)
+                fresh.flagged = true;
+            if (currentCustomSmart.priority && currentCustomSmart.priority !== "any" && currentCustomSmart.priority !== "none")
+                fresh.priority = currentCustomSmart.priority === "high" ? 1 : currentCustomSmart.priority === "medium" ? 5 : 9;
+            if ((currentCustomSmart.dateFilter === "today" || currentCustomSmart.dateFilter === "scheduled") && fresh.due === null)
+                fresh.due = { date: Logic.dayOf(now), time: "" };
+        }
         if (targetSec !== "")
             fresh.section = targetSec;
         else if (beside !== null && beside.list === list && beside.reminder.section)
@@ -1223,6 +1238,8 @@ Window {
             }
         } else if (currentList !== null) {
             listSheet.edit(currentList.id);
+        } else if (currentCustomSmart !== null) {
+            listSheet.editSmart(currentCustomSmart);
         }
     }
 

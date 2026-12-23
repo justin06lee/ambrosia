@@ -65,6 +65,14 @@ Rectangle {
         name.text = "New Smart List";
         open();
     }
+    function makeSmartFromTags(tagList) {
+        const clean = Logic.cleanTags(Array.isArray(tagList) ? tagList : [tagList]);
+        make();
+        smartMode = true;
+        name.text = clean.length > 0 ? clean.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(" & ") : "New Smart List";
+        tagsField.text = clean.map(t => "#" + t).join(" ");
+        open();
+    }
     function edit(id) {
         const list = window.listOf(id);
         if (list === null)
