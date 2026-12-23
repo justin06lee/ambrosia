@@ -279,6 +279,9 @@ function parts(value) {
 const sides = ["top", "right", "bottom", "left"];
 const borderStyles = new Set(["none", "hidden", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"]);
 const borderWidths = { thin: "1px", medium: "3px", thick: "5px" };
+const listTypes = { disc: "disc", circle: "circle", square: "square", decimal: "decimal", "decimal-leading-zero": "decimal",
+    "lower-alpha": "lower-alpha", "lower-latin": "lower-alpha", "upper-alpha": "upper-alpha", "upper-latin": "upper-alpha",
+    "lower-roman": "lower-roman", "upper-roman": "upper-roman", none: "none" };
 
 // Declarations as { property: value }, shorthands spelled out.
 export function declarations(text) {
@@ -391,9 +394,6 @@ export function sheet(text) {
     return rules;
 }
 
-const listTypes = { disc: "disc", circle: "circle", square: "square", decimal: "decimal", "decimal-leading-zero": "decimal",
-    "lower-alpha": "lower-alpha", "lower-latin": "lower-alpha", "upper-alpha": "upper-alpha", "upper-latin": "upper-alpha",
-    "lower-roman": "lower-roman", "upper-roman": "upper-roman", none: "none" };
 const typeAttrs = { "1": "decimal", a: "lower-alpha", A: "upper-alpha", i: "lower-roman", I: "upper-roman" };
 const generic = { serif: "Times", "sans-serif": "Helvetica", monospace: "Courier", cursive: "Apple Chancery", fantasy: "Papyrus",
     "system-ui": "Helvetica", "-apple-system": "Helvetica", "ui-sans-serif": "Helvetica", "ui-serif": "Times", "ui-monospace": "Courier" };

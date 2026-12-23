@@ -87,6 +87,7 @@ export const attachmentChar = "\ufffc";
 
 export const markers = ["disc", "circle", "square", "decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman",
                         "hyphen", "check", "diamond", "box"];
+export const numbered = (marker) => ["decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"].includes(marker);
 
 // A highlighter's color schemes, as AppKit has them (the first is the
 // accent color's; \AppleHilightClrSch counts the others down from -1).
@@ -373,6 +374,7 @@ export function parse(source, decode) {
             return /decimal|octal|hex/.test(named) ? "decimal" : /alpha/.test(named) ? "lower-alpha" : /roman/.test(named) ? "lower-roman" : "disc";
         return numberFormats[level?.nfc] ?? "disc";
     }
+    let read = [];
     // The rows read so far are a table: each cell's paragraphs get its
     // place and look. A cell merged into the one before it (\clmrg) or
     // above it (\clvmrg) is that one grown, and holds nothing of its own.
@@ -445,7 +447,6 @@ export function parse(source, decode) {
             if (paragraph.runs.some(run => run.text !== ""))
                 paragraphs.push(paragraph);
     }
-    let read = [];
     // A cell's side as its row says it: points wide, and its color (black
     // where none is said, and for a side with no line).
     function sideOf(def, k) {
@@ -1067,8 +1068,6 @@ export function ordinal(marker, n) {
     default: return "•";
     }
 }
-
-export const numbered = (marker) => ["decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"].includes(marker);
 
 /** The names of the files a model's text holds, in its order, each once. */
 export function attachments(model) {

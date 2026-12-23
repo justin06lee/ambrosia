@@ -25,6 +25,13 @@ export const deepest = 8;
 export const pictureChar = "\ufffc";
 // Where a note's file finds the pictures, from the folder it is in.
 export const attachments = "../.attachments/";
+// Folders. A folder is a directory; "Notes" is always there; what was
+// deleted waits thirty days in one of its own.
+export const home = "Notes";
+export const deleted = ".deleted";
+export const everything = "*";
+export const smartPrefix = "smart:";
+export const keptDays = 30;
 
 export function isList(kind) {
     return kind === "bullet" || kind === "dash" || kind === "number" || kind === "check";
@@ -1123,14 +1130,7 @@ export function countText(count) {
 }
 
 // ---------------------------------------------------------------------------
-// Folders. A folder is a directory; "Notes" is always there; what was
-// deleted waits thirty days in one of its own.
-
-export const home = "Notes";
-export const deleted = ".deleted";
-export const everything = "*";
-export const smartPrefix = "smart:";
-export const keptDays = 30;
+// Folders (constants declared near top of file).
 
 export function folderDepth(key) {
     if (!key || key === everything || key === deleted || key.startsWith(smartPrefix))
