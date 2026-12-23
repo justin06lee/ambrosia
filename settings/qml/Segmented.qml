@@ -19,7 +19,29 @@ Rectangle {
     border.color: (Theme.increaseContrast || Theme.showBorders)
         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.30))
         : "transparent"
+    activeFocusOnTab: true
     Accessible.role: Accessible.PageTabList
+
+    function step(delta) {
+        if (!items || items.length < 2) return;
+        const idx = items.findIndex(it => it.value === current);
+        const next = ((idx < 0 ? 0 : idx) + delta + items.length) % items.length;
+        chosen(items[next].value);
+    }
+    Keys.onLeftPressed: step(-1)
+    Keys.onRightPressed: step(1)
+
+    Rectangle {
+        visible: control.activeFocus
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: control.radius + 3
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.accentName === "blue"
+            ? (Look.dark ? "#286d9b" : "#97b7fb")
+            : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
+    }
 
     Row {
         anchors.fill: parent

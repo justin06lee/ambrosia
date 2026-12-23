@@ -37,6 +37,22 @@ Rectangle {
     Accessible.role: Accessible.ComboBox
     Accessible.name: text
     Keys.onSpacePressed: open()
+    Keys.onReturnPressed: open()
+    Keys.onEnterPressed: open()
+    Keys.onDownPressed: open()
+    Keys.onUpPressed: open()
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: button.radius + 3
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.accentName === "blue"
+            ? (button.dark ? "#286d9b" : "#97b7fb")
+            : Qt.alpha(Theme.accent.bg, button.dark ? 0.55 : 0.42)
+    }
 
     // Open under the button, not over it: for a list that may be long. A
     // menu can't reach above its window's top on Wayland (a window doesn't
