@@ -350,6 +350,54 @@ void Editor::setDark(bool dark)
     kitRedrawTables(document);
 }
 
+void Editor::setTextScale(qreal scale)
+{
+    const qreal clamped = qBound<qreal>(0.75, scale, 1.8);
+    if (qFuzzyCompare(m_textScale, clamped))
+        return;
+    m_textScale = clamped;
+    Q_EMIT textScaleChanged();
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    struct Piece {
+        int from, to;
+        QTextCharFormat format;
+    };
+    QList<Piece> pieces;
+    for (QTextBlock block = document->begin(); block.isValid(); block = block.next()) {
+        const int kind = kindOf(block.blockFormat());
+        for (auto it = block.begin(); !it.atEnd(); ++it) {
+            const QTextFragment fragment = it.fragment();
+            if (!isPicture(fragment.charFormat()))
+                pieces.append({fragment.position(), fragment.position() + fragment.length(), dress(kind, marksIn(fragment.charFormat()))});
+        }
+    }
+    if (pieces.isEmpty())
+        return;
+    m_loading = true;
+    const bool modified = document->isModified();
+    document->setUndoRedoEnabled(false);
+    QTextCursor cursor(document);
+    for (const Piece &piece : std::as_const(pieces)) {
+        cursor.setPosition(piece.from);
+        cursor.setPosition(piece.to, QTextCursor::KeepAnchor);
+        cursor.setCharFormat(piece.format);
+    }
+    document->setUndoRedoEnabled(true);
+    document->setModified(modified);
+    m_loading = false;
+    kitRedrawTables(document);
+}
+
+void Editor::setSortCheckedItems(bool on)
+{
+    if (m_sortCheckedItems == on)
+        return;
+    m_sortCheckedItems = on;
+    Q_EMIT sortCheckedItemsChanged();
+}
+
 void Editor::setAttachments(const QString &directory)
 {
     if (m_attachments == directory)
@@ -400,7 +448,7 @@ void Editor::setSelectionEnd(int position)
 QTextCharFormat Editor::dress(int kind, const Marks &marks) const
 {
     QTextCharFormat format;
-    format.setProperty(QTextFormat::FontPixelSize, sizeOf(kind));
+    format.setProperty(QTextFormat::FontPixelSize, qMax(9, qRound(sizeOf(kind) * m_textScale)));
     format.setFontWeight(headed(kind) || marks.bold ? QFont::Bold : QFont::Normal);
     format.setProperty(BoldProperty, marks.bold);
     format.setFontItalic(marks.italic);
@@ -947,6 +995,8 @@ void Editor::setChecked(bool on)
         if (kind == Check)
             checked = on;
     });
+    if (m_sortCheckedItems)
+        sortCheckedAround(m_start != m_end ? m_start : m_cursor);
 }
 
 void Editor::toggleChecked(int position)
@@ -960,7 +1010,99 @@ void Editor::toggleChecked(int position)
     const QTextBlockFormat format = block.blockFormat();
     if (kindOf(format) != Check)
         return;
-    QTextCursor(block).setBlockFormat(shape(Check, levelOf(format), !format.boolProperty(CheckedProperty), format.boolProperty(QuoteProperty)));
+    const bool nextChecked = !format.boolProperty(CheckedProperty);
+    QTextCursor(block).setBlockFormat(shape(Check, levelOf(format), nextChecked, format.boolProperty(QuoteProperty)));
+    if (m_sortCheckedItems)
+        sortCheckedAround(block.position());
+}
+
+void Editor::sortCheckedAround(int position)
+{
+    if (!m_sortCheckedItems)
+        return;
+    QTextDocument *document = text_();
+    if (!document)
+        return;
+    const QTextBlock anchor = document->findBlock(position);
+    if (!anchor.isValid() || kindOf(anchor.blockFormat()) != Check || tableAt(anchor.position()) != nullptr)
+        return;
+    QTextBlock first = anchor;
+    while (first.previous().isValid()
+           && kindOf(first.previous().blockFormat()) == Check
+           && tableAt(first.previous().position()) == nullptr) {
+        first = first.previous();
+    }
+    QTextBlock last = anchor;
+    while (last.next().isValid()
+           && kindOf(last.next().blockFormat()) == Check
+           && tableAt(last.next().position()) == nullptr) {
+        last = last.next();
+    }
+    if (first == last)
+        return;
+
+    struct Run {
+        QString text;
+        QTextCharFormat format;
+    };
+    struct Row {
+        QTextBlockFormat blockFormat;
+        bool checked = false;
+        QList<Run> runs;
+    };
+
+    QList<Row> uncheckedRows;
+    QList<Row> checkedRows;
+    bool sawChecked = false;
+    bool needsSort = false;
+    for (QTextBlock b = first; b.isValid(); b = b.next()) {
+        Row row;
+        row.blockFormat = b.blockFormat();
+        row.checked = row.blockFormat.boolProperty(CheckedProperty);
+        if (row.checked)
+            sawChecked = true;
+        else if (sawChecked)
+            needsSort = true;
+        for (auto it = b.begin(); !it.atEnd(); ++it) {
+            const QTextFragment frag = it.fragment();
+            if (frag.isValid())
+                row.runs.append({frag.text(), frag.charFormat()});
+        }
+        if (row.checked)
+            checkedRows.append(row);
+        else
+            uncheckedRows.append(row);
+        if (b == last)
+            break;
+    }
+    if (!needsSort)
+        return;
+
+    QList<Row> ordered;
+    ordered.reserve(uncheckedRows.size() + checkedRows.size());
+    ordered.append(uncheckedRows);
+    ordered.append(checkedRows);
+
+    const int rangeStart = first.position();
+    const int rangeEnd = last.position() + qMax(0, last.length() - 1);
+    QTextCursor cursor(document);
+    cursor.beginEditBlock();
+    cursor.setPosition(rangeStart);
+    cursor.setPosition(rangeEnd, QTextCursor::KeepAnchor);
+    cursor.removeSelectedText();
+    for (int i = 0; i < ordered.size(); ++i) {
+        if (i > 0)
+            cursor.insertBlock();
+        cursor.setBlockFormat(ordered[i].blockFormat);
+        if (ordered[i].runs.isEmpty()) {
+            cursor.setBlockCharFormat(dress(Check, {}));
+        } else {
+            for (const Run &r : std::as_const(ordered[i].runs))
+                cursor.insertText(r.text, r.format);
+        }
+    }
+    cursor.endEditBlock();
+    remark();
 }
 
 bool Editor::indent(int by)

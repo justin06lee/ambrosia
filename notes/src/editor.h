@@ -76,6 +76,10 @@ class Editor : public QObject, public QTextObjectInterface
     Q_PROPERTY(QColor linkColor READ linkColor WRITE setLinkColor NOTIFY linkColorChanged)
     // Dark appearance (selects Dark vs Light tinted highlight colors).
     Q_PROPERTY(bool dark READ dark WRITE setDark NOTIFY darkChanged)
+    // Default text size scale (from Notes Settings slider, 1.0 = default).
+    Q_PROPERTY(qreal textScale READ textScale WRITE setTextScale NOTIFY textScaleChanged)
+    // Automatically move checked checklist items to the bottom of their list.
+    Q_PROPERTY(bool sortCheckedItems READ sortCheckedItems WRITE setSortCheckedItems NOTIFY sortCheckedItemsChanged)
     // The directory pictures are kept in.
     Q_PROPERTY(QString attachments READ attachments WRITE setAttachments NOTIFY attachmentsChanged)
     // At the cursor, or where the selection begins: the characters' marks,
@@ -121,6 +125,10 @@ public:
     void setLinkColor(const QColor &color);
     bool dark() const { return m_dark; }
     void setDark(bool dark);
+    qreal textScale() const { return m_textScale; }
+    void setTextScale(qreal scale);
+    bool sortCheckedItems() const { return m_sortCheckedItems; }
+    void setSortCheckedItems(bool on);
     QString attachments() const { return m_attachments; }
     void setAttachments(const QString &directory);
 
@@ -238,6 +246,8 @@ Q_SIGNALS:
     void monoFamilyChanged();
     void linkColorChanged();
     void darkChanged();
+    void textScaleChanged();
+    void sortCheckedItemsChanged();
     void attachmentsChanged();
     void formatChanged();
     void markersChanged();
@@ -256,6 +266,7 @@ private:
     QTextBlockFormat shape(int kind, int level, bool checked, bool quote) const;
     void changeChars(const std::function<void(Marks &)> &change);
     void changeBlocks(const std::function<void(int &kind, int &level, bool &checked, bool &quote)> &change);
+    void sortCheckedAround(int position);
     void redress(const QTextBlock &block, int kind);
     bool tidy(const QTextBlock &block);
     void contentsChanged(int position, int removed, int added);
@@ -294,6 +305,8 @@ private:
     QString m_mono = QStringLiteral("monospace");
     QColor m_linkColor = QColor(0xff, 0xd6, 0x0a);
     bool m_dark = true;
+    qreal m_textScale = 1.0;
+    bool m_sortCheckedItems = false;
     QString m_attachments;
     // A picture as large as it is ever shown; how large its file says it
     // is; the one last drawn, at the size it was drawn.
