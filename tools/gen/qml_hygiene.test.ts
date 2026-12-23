@@ -1618,4 +1618,96 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("QProxyStyle & GTK a11y sync, hover proxy icons, Search/Find bars, Capsules, PopupMenus, Alerts & Kit windows stay wired (R2171–R2179)", () => {
+        const missing: string[] = [];
+
+        // QProxyStyle & GTK 3/4 a11y sync
+        const styleSrc = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        if (!styleSrc.includes("a11yPrefs()") || !styleSrc.includes("ReduceTransparency"))
+            missing.push("style/src/style.cpp missing mtime-cached a11yPrefs() / ReduceTransparency");
+        const gtkSrc = readFileSync(join(ROOT, "session/gtk-appearance"), "utf8");
+        if (!gtkSrc.includes("ambrosia-a11y-begin") || !gtkSrc.includes("enable-animations"))
+            missing.push("session/gtk-appearance missing a11y CSS/portal sync");
+
+        // Hover-reveal proxy icons + ControlCenter privacy shapes + Calculator popovers
+        for (const rel of ["files/qml/Toolbar.qml", "preview-app/qml/Toolbar.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("titleHoverRevealed") || !src.includes("showWindowTitleIcons"))
+                missing.push(`${rel} missing hover-reveal proxy icon`);
+        }
+        const teApp = readFileSync(join(ROOT, "textedit/src/app.h"), "utf8");
+        const teWin = readFileSync(join(ROOT, "textedit/qml/EditorWindow.qml"), "utf8");
+        if (!teApp.includes("showWindowTitleIcons") || !teWin.includes("App.showWindowTitleIcons"))
+            missing.push("textedit missing showWindowTitleIcons");
+        const ccSrc = readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8");
+        if (!ccSrc.includes("Theme.differentiateWithoutColor"))
+            missing.push("shell/ControlCenter.qml missing Differentiate Without Color privacy shape");
+        const upSrc = readFileSync(join(ROOT, "calculator/qml/UnitPicker.qml"), "utf8");
+        if (!upSrc.includes("Platform.Menu") || !upSrc.includes("showBorders"))
+            missing.push("calculator/qml/UnitPicker.qml missing Platform.Menu or showBorders");
+
+        // Search/Find bars
+        for (const rel of ["notes/qml/FindBar.qml", "textedit/qml/FindBar.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Platform.Menu") || !src.includes("Key_Period") || !src.includes("showBorders"))
+                missing.push(`${rel} missing edit menu, Cmd+. cancel, or a11y borders`);
+        }
+        for (const rel of ["files/qml/SearchField.qml", "settings/qml/SearchField.qml", "activity-monitor/qml/SearchField.qml", "fontbook/qml/SearchField.qml", "preview-app/qml/SearchField.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Key_Period"))
+                missing.push(`${rel} missing Cmd+. cancel`);
+        }
+
+        // All 11 app Capsule.qml components
+        const capsules = [
+            "activity-monitor/qml/Capsule.qml", "calendar/qml/Capsule.qml", "disk-utility/qml/Capsule.qml",
+            "files/qml/Capsule.qml", "fontbook/qml/Capsule.qml", "mail/qml/Capsule.qml",
+            "notes/qml/Capsule.qml", "photos/qml/Capsule.qml", "preview-app/qml/Capsule.qml",
+            "reminders/qml/Capsule.qml", "settings/qml/Capsule.qml",
+        ];
+        for (const rel of capsules) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Theme.increaseContrast || Theme.showBorders"))
+                missing.push(`${rel} missing Increase Contrast / Show Borders overlay`);
+        }
+
+        // All 6 app PopupMenu.qml components
+        const popups = [
+            "activity-monitor/qml/PopupMenu.qml", "files/qml/PopupMenu.qml", "fontbook/qml/PopupMenu.qml",
+            "preview-app/qml/PopupMenu.qml", "settings/qml/PopupMenu.qml", "textedit/qml/PopupMenu.qml",
+        ];
+        for (const rel of popups) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("typeAhead") || !src.includes("Key_Home") || !src.includes("Key_Period") || !src.includes("showBorders"))
+                missing.push(`${rel} missing typeAhead, Home/End, Cmd+., or showBorders`);
+        }
+
+        // All 8 app Alert.qml components
+        const alerts = [
+            "activity-monitor/qml/Alert.qml", "calendar/qml/Alert.qml", "fontbook/qml/Alert.qml",
+            "notes/qml/Alert.qml", "photos/qml/Alert.qml", "preview-app/qml/Alert.qml",
+            "reminders/qml/Alert.qml", "textedit/qml/Alert.qml",
+        ];
+        for (const rel of alerts) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("focusedIndex") || !src.includes("Key_Tab") || !src.includes("showBorders"))
+                missing.push(`${rel} missing FKA focusedIndex Tab/Space or showBorders`);
+        }
+
+        // Shared kit windows & popovers
+        const aboutSrc = readFileSync(join(ROOT, "kit/AboutWindow.qml"), "utf8");
+        if ((aboutSrc.match(/Shortcut\s*\{/g) || []).length !== 2)
+            missing.push("kit/AboutWindow.qml must have exactly 2 non-duplicate Shortcut declarations");
+        for (const rel of ["kit/SpellingWindow.qml", "kit/SubstitutionsWindow.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("differentiateWithoutColor") || !src.includes("showBorders"))
+                missing.push(`${rel} missing differentiateWithoutColor close glyph or showBorders`);
+        }
+        const docPop = readFileSync(join(ROOT, "kit/DocumentTitlebarPopover.qml"), "utf8");
+        if (!docPop.includes("lockBtn") || !docPop.includes("whereBtn") || !docPop.includes("tagsBox"))
+            missing.push("kit/DocumentTitlebarPopover.qml missing FKA Tab/focus ring controls");
+
+        expect(missing).toEqual([]);
+    });
 });
