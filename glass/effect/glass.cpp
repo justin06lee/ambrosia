@@ -70,17 +70,25 @@ static const char s_ownPane[] = "ambrosia_glass_pane";
 /// BlurBehind writes it).
 static std::optional<Pane> ownPane(const QWindow *window)
 {
+    if (!window) {
+        return std::nullopt;
+    }
     const QVariantList named = window->property(s_ownPane).toList();
     if (named.size() != 6 && named.size() != 7) {
         return std::nullopt;
     }
-    Pane pane;
-    pane.rect = RectF(named[0].toReal(), named[1].toReal(), named[2].toReal(), named[3].toReal());
-    if (pane.rect.width() <= 0 || pane.rect.height() <= 0) {
+    const qreal x = named[0].toReal();
+    const qreal y = named[1].toReal();
+    const qreal w = named[2].toReal();
+    const qreal h = named[3].toReal();
+    const qreal r = named[4].toReal();
+    if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(w) || !std::isfinite(h) || !std::isfinite(r) || w <= 0 || h <= 0) {
         return std::nullopt;
     }
+    Pane pane;
+    pane.rect = RectF(x, y, w, h);
     pane.clip = pane.rect;
-    pane.radius = std::clamp(named[4].toReal(), 0.0, std::min(pane.rect.width(), pane.rect.height()) / 2);
+    pane.radius = std::clamp(r, 0.0, std::min(pane.rect.width(), pane.rect.height()) / 2);
     pane.material = Tokens::fallbackMaterial;
     const QByteArray material = named[5].toString().toLatin1();
     for (int i = 0; i < Tokens::materialCount; ++i) {
@@ -251,7 +259,7 @@ void GlassEffect::readGlassTint()
     if (file.open(QIODevice::ReadOnly)) {
         const QJsonObject obj = QJsonDocument::fromJson(file.read(1024 * 1024)).object();
         const QJsonValue v = obj.value(QStringLiteral("glassTint"));
-        if (v.isDouble())
+        if (v.isDouble() && std::isfinite(v.toDouble()))
             next = std::clamp(float(v.toDouble()), 0.0f, 1.0f);
         nextReduceTransparency = obj.value(QStringLiteral("reduceTransparency")).toBool(false);
     }

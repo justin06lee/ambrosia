@@ -75,14 +75,17 @@ const A11yPrefs &a11yPrefs()
         return (base.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : base) + QStringLiteral("/kdeglobals");
     }();
     static qint64 s_mtime = -2;
+    static qint64 s_size = -2;
     static QElapsedTimer s_check;
     static A11yPrefs s_prefs;
     if (!s_check.isValid() || s_check.elapsed() >= 200) {
         s_check.start();
         const QFileInfo fi(cfg);
         const qint64 mt = fi.exists() ? fi.lastModified().toMSecsSinceEpoch() : -1;
-        if (mt != s_mtime) {
+        const qint64 sz = fi.exists() ? fi.size() : -1;
+        if (mt != s_mtime || sz != s_size) {
             s_mtime = mt;
+            s_size = sz;
             s_prefs = A11yPrefs{};
             if (fi.exists()) {
                 QSettings s(cfg, QSettings::IniFormat);
@@ -190,14 +193,17 @@ protected:
         auto *window = qobject_cast<QWidget *>(object);
         if (window && (event->type() == QEvent::Show || event->type() == QEvent::Resize) && window->testAttribute(Qt::WA_WState_Created)) {
             window->winId();
+            QWindow *wh = window->windowHandle();
+            if (!wh)
+                return QObject::eventFilter(object, event);
             if (a11yPrefs().reduceTransparency) {
-                KWindowEffects::enableBlurBehind(window->windowHandle(), false);
+                KWindowEffects::enableBlurBehind(wh, false);
                 window->setProperty(marked, false);
             } else {
                 // The panel's own shape, a pixel in from the window's edge.
                 QPainterPath shape;
                 shape.addRoundedRect(QRectF(window->rect()).adjusted(0.5, 0.5, -0.5, -0.5), Tokens::menuRadius, Tokens::menuRadius);
-                KWindowEffects::enableBlurBehind(window->windowHandle(), true, QRegion(shape.toFillPolygon().toPolygon()));
+                KWindowEffects::enableBlurBehind(wh, true, QRegion(shape.toFillPolygon().toPolygon()));
                 window->setProperty(marked, true);
             }
         }

@@ -46,6 +46,9 @@ static void glassDestroy(wl_client *, wl_resource *resource)
 static void glassClear(wl_client *, wl_resource *resource)
 {
     auto glass = static_cast<GlassResource *>(wl_resource_get_user_data(resource));
+    if (!glass) {
+        return;
+    }
     glass->pending.clear();
     glass->dirty = true;
 }
@@ -55,6 +58,9 @@ static void glassAddPane(wl_client *, wl_resource *resource, wl_fixed_t x, wl_fi
                          wl_fixed_t clipX, wl_fixed_t clipY, wl_fixed_t clipWidth, wl_fixed_t clipHeight)
 {
     auto glass = static_cast<GlassResource *>(wl_resource_get_user_data(resource));
+    if (!glass) {
+        return;
+    }
     glass->dirty = true;
     if (glass->pending.size() >= s_mostPanes) {
         return;
