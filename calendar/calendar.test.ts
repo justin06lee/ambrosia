@@ -1012,4 +1012,17 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         const reparsed = C.parseCalendar(written, "work", now);
         expect(C.pendingInvitations([reparsed])).toEqual([]);
     });
+
+    test("handles 0MO nth-weekday RRULE, malformed time strings, and prototype-named event UIDs safely", () => {
+        const rule = C.readRule("FREQ=MONTHLY;BYDAY=0MO");
+        expect(rule?.odd).toBe(true);
+        expect(rule?.nth).toBeNull();
+        expect(C.minutes("bad")).toBe(0);
+        const cal = C.freshCalendar("work", "Work", C.blue, 0);
+        const base = C.freshEvent(now, "2026-12-10", "10:00", 60, { uid: "constructor", repeat: C.repeatRule("daily") });
+        const override = C.freshEvent(now, "2026-12-11", "11:00", 60, { uid: "constructor", recurrence: { date: "2026-12-11", time: "10:00" } });
+        cal.events.push(base, override);
+        expect(() => C.shown([cal], "2026-12-10", "2026-12-12")).not.toThrow();
+        expect(() => C.alertsDue([cal], now, now + 86400000)).not.toThrow();
+    });
 });

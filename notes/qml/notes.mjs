@@ -344,7 +344,8 @@ function inlineOut(runs) {
     return out;
 }
 
-function inlineIn(source) {
+function inlineIn(source, depth) {
+    const level = depth ?? 0;
     const runs = [];
     let state = { bold: false, italic: false, underline: false, strike: false, highlight: "" };
     let under = false; // italic opened by an underscore
@@ -412,8 +413,12 @@ function inlineIn(source) {
             const link = /^\[((?:\\.|[^\]\\])*)\]\((?:<([^<>]*)>|([^()\s<>]*(?:\([^()\s<>]*\)[^()\s<>]*)*))\)/.exec(source.slice(at));
             const where = link ? (link[2] !== undefined ? link[2] : link[3]) : "";
             if (link && where !== "" && link[1] !== "") {
-                for (const run of inlineIn(link[1]))
-                    special(run.text, { bold: run.bold, italic: run.italic, underline: run.underline, strike: run.strike, highlight: run.highlight, link: where });
+                if (level < 16) {
+                    for (const run of inlineIn(link[1], level + 1))
+                        special(run.text, { bold: run.bold, italic: run.italic, underline: run.underline, strike: run.strike, highlight: run.highlight, link: where });
+                } else {
+                    special(link[1], { link: where });
+                }
                 at += link[0].length;
                 continue;
             }
@@ -584,7 +589,7 @@ function tableOut(paragraphs, at) {
     for (let row = 0; row < rows; ++row)
         grid.push(new Array(columns).fill(""));
     for (let k = at; k < end; ++k) {
-        const row = paragraphs[k].row || 0, column = paragraphs[k].column || 0;
+        const row = Math.max(0, paragraphs[k].row || 0), column = Math.max(0, paragraphs[k].column || 0);
         const text = cellOut(paragraphs[k].runs);
         grid[row][column] = grid[row][column] === "" ? text : grid[row][column] + "\u2028" + text;
     }
@@ -604,7 +609,8 @@ function marked(para) {
 }
 
 function iso(when) {
-    return new Date(when).toISOString();
+    const d = new Date(when);
+    return Number.isFinite(d.getTime()) ? d.toISOString() : new Date(0).toISOString();
 }
 
 // A note as its file's text.
@@ -1069,6 +1075,8 @@ function daysBetween(then, now) {
 
 export function clock(when, hour24) {
     const d = new Date(when);
+    if (!Number.isFinite(d.getTime()))
+        return "";
     const minutes = String(d.getMinutes()).padStart(2, "0");
     if (hour24)
         return String(d.getHours()).padStart(2, "0") + ":" + minutes;
@@ -1079,12 +1087,14 @@ export function clock(when, hour24) {
 // A row's date: the time today, Yesterday, the weekday within the week,
 // then the date in figures.
 export function rowDate(when, now, hour24) {
+    const d = new Date(when);
+    if (!Number.isFinite(d.getTime()))
+        return "";
     const days = daysBetween(when, now);
     if (days <= 0)
         return clock(when, hour24);
     if (days === 1)
         return "Yesterday";
-    const d = new Date(when);
     if (days < 7)
         return weekdays[d.getDay()];
     return (d.getMonth() + 1) + "/" + d.getDate() + "/" + String(d.getFullYear() % 100).padStart(2, "0");
@@ -1093,6 +1103,8 @@ export function rowDate(when, now, hour24) {
 // Over a note: November 28, 2026 at 3:40 AM.
 export function longDate(when, hour24) {
     const d = new Date(when);
+    if (!Number.isFinite(d.getTime()))
+        return "";
     return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " at " + clock(when, hour24);
 }
 
@@ -1264,7 +1276,7 @@ export function sidebar(names, rows, smartFolders, collapsedFolders) {
 
     // Build parent -> sorted child folder tree so subfolders appear indented under their parent.
     const set = new Set(others);
-    const kids = {};
+    const kids = Object.create(null);
     const roots = [];
     for (const name of others) {
         const parent = folderParent(name);

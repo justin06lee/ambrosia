@@ -55,9 +55,11 @@ export const uid = Days.uid;
 // ---- days and times ----
 
 export function minutes(time) {
-    if (time === "")
+    if (!time)
         return 0;
-    const [hour, minute] = time.split(":").map(Number);
+    const [hour, minute] = String(time).split(":").map(Number);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute))
+        return 0;
     return hour * 60 + minute;
 }
 
@@ -202,13 +204,14 @@ export function nextHour(now) {
 // here: a last moment said in UTC is then the day of the last time round
 // that starts by it (without it, that moment's day here).
 export function readRule(value, start) {
-    const said = {};
+    const said = Object.create(null);
     for (const piece of String(value).split(";")) {
         const cut = piece.indexOf("=");
         if (cut > 0)
             said[piece.slice(0, cut).trim().toUpperCase()] = piece.slice(cut + 1).trim();
     }
-    const freq = { DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" }[(said.FREQ ?? "").toUpperCase()];
+    const freqs = Object.assign(Object.create(null), { DAILY: "daily", WEEKLY: "weekly", MONTHLY: "monthly", YEARLY: "yearly" });
+    const freq = freqs[(said.FREQ ?? "").toUpperCase()];
     if (freq === undefined)
         return null;
     const rule = {
@@ -241,8 +244,13 @@ export function readRule(value, start) {
                 rule.odd = true;
             else if (freq === "weekly" && read.every(item => item[1] === undefined))
                 rule.days = read.map(item => codes.indexOf(item[2]));
-            else if ((freq === "monthly" || freq === "yearly") && read.length === 1 && read[0][1] !== undefined)
-                rule.nth = { n: parseInt(read[0][1]), day: codes.indexOf(read[0][2]) };
+            else if ((freq === "monthly" || freq === "yearly") && read.length === 1 && read[0][1] !== undefined) {
+                const n = parseInt(read[0][1], 10);
+                if (n === 0 || n < -5 || n > 5)
+                    rule.odd = true;
+                else
+                    rule.nth = { n: n, day: codes.indexOf(read[0][2]) };
+            }
             else if ((freq === "monthly" || freq === "yearly") && read.every(item => item[1] === undefined))
                 rule.days = read.map(item => codes.indexOf(item[2]));
             else
@@ -336,15 +344,17 @@ export function repeatRule(value, until) {
 
 // The nth of a weekday in a month (-1: the last), or none.
 function nthWeekday(year, month, n, weekday) {
+    if (!n || n < -5 || n > 5)
+        return null;
     const length = daysIn(year, month);
     if (n > 0) {
         const first = weekdayOf(dayString(year, month, 1));
         const date = 1 + ((weekday - first + 7) % 7) + (n - 1) * 7;
-        return date <= length ? dayString(year, month, date) : null;
+        return date >= 1 && date <= length ? dayString(year, month, date) : null;
     }
     const last = weekdayOf(dayString(year, month, length));
     const date = length - ((last - weekday + 7) % 7) + (n + 1) * 7;
-    return date >= 1 ? dayString(year, month, date) : null;
+    return date >= 1 && date <= length ? dayString(year, month, date) : null;
 }
 
 // All days in a month matching any weekday in `days`, narrowed by BYSETPOS when set.
@@ -692,7 +702,7 @@ function offsetsOf(each) {
 // shown or not (a Mac tells of a calendar it hides).
 function eachAlert(calendars, after, until, visit) {
     for (const calendar of calendars) {
-        const taken = {};
+        const taken = Object.create(null);
         for (const each of calendar.events) {
             if (each.recurrence !== null)
                 taken[each.uid] = (taken[each.uid] ?? []).concat([each.recurrence.date]);
@@ -1379,7 +1389,7 @@ export function shown(calendars, from, to, hidden) {
         if (hidden !== undefined && hidden.includes(calendar.id))
             continue;
         // The times round that a changed copy stands for.
-        const taken = {};
+        const taken = Object.create(null);
         for (const each of calendar.events) {
             if (each.recurrence !== null)
                 taken[each.uid] = (taken[each.uid] ?? []).concat([each.recurrence.date]);
@@ -2001,7 +2011,7 @@ export function buildArchiveEntries(calendars) {
 export function buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, doneReminders, firstWeekday, hour24, weekNumbers) {
     const hd = title(view, day);
     const fullTitle = hd.bold ? (hd.bold + " " + hd.light) : hd.light;
-    const calMap = {};
+    const calMap = Object.create(null);
     for (const c of calendars)
         calMap[c.id] = c.name;
 

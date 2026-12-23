@@ -144,11 +144,11 @@ export const repeats = [
     { text: "Weekly", value: "weekly" }, { text: "Biweekly", value: "biweekly" }, { text: "Monthly", value: "monthly" },
     { text: "Every 3 Months", value: "quarterly" }, { text: "Every 6 Months", value: "halfyearly" }, { text: "Yearly", value: "yearly" },
 ];
-const rules = {
+const rules = Object.assign(Object.create(null), {
     hourly: "FREQ=HOURLY", daily: "FREQ=DAILY", weekdays: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", weekends: "FREQ=WEEKLY;BYDAY=SA,SU", weekly: "FREQ=WEEKLY",
     biweekly: "FREQ=WEEKLY;INTERVAL=2", monthly: "FREQ=MONTHLY", quarterly: "FREQ=MONTHLY;INTERVAL=3", halfyearly: "FREQ=MONTHLY;INTERVAL=6",
     yearly: "FREQ=YEARLY",
-};
+});
 const dayCodes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
 
 const dayShortNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -156,7 +156,7 @@ const dayShortNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function parseCustomRule(rule) {
     if (!rule)
         return null;
-    const said = {};
+    const said = Object.create(null);
     for (const piece of String(rule).split(";")) {
         const cut = piece.indexOf("=");
         if (cut > 0)
@@ -198,15 +198,17 @@ function parseCustomRule(rule) {
 }
 
 function nthWeekdayOfMonth(year, month, n, weekday) {
+    if (!n || n < -5 || n > 5)
+        return null;
     const length = new Date(year, month, 0).getDate();
     if (n > 0) {
         const first = weekdayOf(String(year).padStart(4, "0") + "-" + two(month) + "-01");
         const date = 1 + ((weekday - first + 7) % 7) + (n - 1) * 7;
-        return date <= length ? String(year).padStart(4, "0") + "-" + two(month) + "-" + two(date) : null;
+        return date >= 1 && date <= length ? String(year).padStart(4, "0") + "-" + two(month) + "-" + two(date) : null;
     }
     const last = weekdayOf(String(year).padStart(4, "0") + "-" + two(month) + "-" + two(length));
     const date = length - ((last - weekday + 7) % 7) + (n + 1) * 7;
-    return date >= 1 ? String(year).padStart(4, "0") + "-" + two(month) + "-" + two(date) : null;
+    return date >= 1 && date <= length ? String(year).padStart(4, "0") + "-" + two(month) + "-" + two(date) : null;
 }
 
 export function repeatName(value, rule = "") {
@@ -233,7 +235,7 @@ export function repeatName(value, rule = "") {
 // does (every one week, the month's same date) is left out. Null where
 // it holds more than is followed here.
 function plainRule(value) {
-    const said = {};
+    const said = Object.create(null);
     for (const piece of String(value).split(";")) {
         const cut = piece.indexOf("=");
         if (cut > 0)
@@ -310,7 +312,7 @@ function dayAfter(day, repeat) {
     if (repeat === "weekly" || repeat === "biweekly")
         return addDays(day, repeat === "weekly" ? 7 : 14);
     const by = { monthly: 1, quarterly: 3, halfyearly: 6, yearly: 12 }[repeat];
-    return addMonths(day, by);
+    return by ? addMonths(day, by) : day;
 }
 
 export function stepDue(due, repeat, rule) {
@@ -453,7 +455,7 @@ export function makeTemplate(list, name, templateId, now) {
     const out = freshList(templateId, String(name ?? "").trim() || list.name, list.color, 0);
     out.sections = (list.sections ?? []).map(s => ({ id: s.id, name: s.name }));
     const open = (list.reminders ?? []).filter(r => r.completed === 0);
-    const map = {};
+    const map = Object.create(null);
     for (let i = 0; i < open.length; ++i)
         map[open[i].uid] = uid(stamp + i);
     for (let i = 0; i < open.length; ++i) {
@@ -1234,10 +1236,10 @@ function matches(reminder, words) {
 // are put away.
 function nested(rows, sort, folded) {
     const by = compare(sort);
-    const here = {};
+    const here = Object.create(null);
     for (const each of rows)
         here[each.uid] = each;
-    const tops = [], under = {};
+    const tops = [], under = Object.create(null);
     for (const each of rows) {
         const over = topOf(each, here, "parentUid");
         if (over === each)
@@ -1364,11 +1366,11 @@ export function sections(lists, view, now, options) {
         if (userSecs.length === 0)
             return [section("", "", nested(rows, opts.sort, folded))];
         const validIds = new Set(userSecs.map(s => s.id));
-        const byUid = {};
+        const byUid = Object.create(null);
         for (const r of rows)
             byUid[r.uid] = r;
         const unsec = [];
-        const bySec = {};
+        const bySec = Object.create(null);
         for (const s of userSecs)
             bySec[s.id] = [];
         for (const r of rows) {
@@ -1569,7 +1571,7 @@ export function remove(list, uid) {
 
 // What is under a reminder (and under those), in the list's order.
 export function subtasks(list, uid) {
-    const under = {};
+    const under = Object.create(null);
     under[uid] = true;
     for (let grew = true; grew;) {
         grew = false;
@@ -1594,10 +1596,10 @@ export function removeWith(list, uid) {
 // A list's reminders put in the order they are shown: each followed by
 // what is under it.
 export function arrange(list) {
-    const here = {};
+    const here = Object.create(null);
     for (const each of list.reminders)
         here[each.uid] = each;
-    const tops = [], under = {};
+    const tops = [], under = Object.create(null);
     for (const each of list.reminders) {
         const over = topOf(each, here, "parent");
         if (over === each)
@@ -1637,7 +1639,7 @@ export function place(lists, keys, to, now) {
         if (named.length === 0)
             continue;
         arrange(list);
-        const moves = {};
+        const moves = Object.create(null);
         for (const each of named) {
             moves[each.uid] = moves[each.uid] ?? "lead";
             for (const kid of subtasks(list, each.uid))
@@ -1654,7 +1656,7 @@ export function place(lists, keys, to, now) {
     // One level: under a subtask is under its parent.
     let parent = to.parent ?? "";
     if (parent !== "") {
-        const here = {};
+        const here = Object.create(null);
         for (const each of target.reminders)
             here[each.uid] = each;
         if (here[parent] === undefined)
