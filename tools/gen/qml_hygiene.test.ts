@@ -757,4 +757,28 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("no native app, shell, or kit QML leaks an unguarded <DNL> placeholder outside matchNib mode", () => {
+        const dirs = [
+            "shell", "kit", "activity-monitor/qml", "calculator/qml", "calendar/qml",
+            "disk-utility/qml", "files/qml", "fontbook/qml", "mail/qml", "messages/qml",
+            "music/qml", "notes/qml", "photos/qml", "preview-app/qml", "reminders/qml", "textedit/qml",
+        ];
+        const leaks: string[] = [];
+        for (const dir of dirs) {
+            for (const file of collectQml(join(ROOT, dir))) {
+                const src = readFileSync(file, "utf8");
+                const lines = src.split("\n");
+                lines.forEach((line, idx) => {
+                    if (!line.includes("<DNL>")) return;
+                    if (line.includes("matchNib")) return;
+                    const prev = lines.slice(Math.max(0, idx - 10), idx).join("\n");
+                    if (prev.includes("visible: sheet.matchNib") || prev.includes("visible: root.matchNib"))
+                        return;
+                    leaks.push(`${relative(ROOT, file)}:${idx + 1}: ${line.trim()}`);
+                });
+            }
+        }
+        expect(leaks).toEqual([]);
+    });
 });

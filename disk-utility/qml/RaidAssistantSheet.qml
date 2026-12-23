@@ -35,7 +35,7 @@ Item {
     property bool autoRebuild: true
     property real createProgress: 0.0
     property string progressStatus: ""
-    property string finishedHeading: "Success / Failure Message <DNL>"
+    property string finishedHeading: matchNib ? "Success / Failure Message <DNL>" : "RAID Set Created"
     property string failureReason: ""
     property var onFinish: null
 

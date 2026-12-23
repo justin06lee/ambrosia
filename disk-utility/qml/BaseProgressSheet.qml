@@ -7,10 +7,11 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property string sheetTitle: "<DNL>Sheet Title"
-    property string sheetInfo: "<DNL> Sheet Info"
-    property string statusHeading: "<DNL> Status Heading"
-    property string statusText: "<DNL> Status"
+    property bool matchNib: false
+    property string sheetTitle: matchNib ? "<DNL>Sheet Title" : "Operation in Progress"
+    property string sheetInfo: matchNib ? "<DNL> Sheet Info" : ""
+    property string statusHeading: matchNib ? "<DNL> Status Heading" : "Status"
+    property string statusText: matchNib ? "<DNL> Status" : "Preparing…"
     property real progress: 0.0
     property bool detailsExpanded: false
 

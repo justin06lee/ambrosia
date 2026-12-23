@@ -15,11 +15,11 @@ Item {
     implicitWidth: 497
     implicitHeight: 141
 
-    property string titleText: "Delete \"%@\"? <DNL>"
-    property string messageText: "Do you really want to delete \"%@\"?  You can merge this calendar with another calendar instead by dragging it in the sidebar. <DNL>"
+    property string titleText: matchNib ? "Delete \"%@\"? <DNL>" : "Delete Calendar?"
+    property string messageText: matchNib ? "Do you really want to delete \"%@\"?  You can merge this calendar with another calendar instead by dragging it in the sidebar. <DNL>" : "Do you really want to delete this calendar? You can merge this calendar with another calendar instead by dragging it in the sidebar."
     property string alternateLabel: "Alternate"
-    property string cancelLabel: "Cancel <DNL>"
-    property string okLabel: "OK <DNL>"
+    property string cancelLabel: matchNib ? "Cancel <DNL>" : "Cancel"
+    property string okLabel: matchNib ? "OK <DNL>" : "OK"
     property bool showAlternate: true
     property var onChoice: null
 

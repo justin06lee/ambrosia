@@ -7,7 +7,8 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property string message: "Success / Failure Message <DNL>"
+    property bool matchNib: false
+    property string message: matchNib ? "Success / Failure Message <DNL>" : "RAID Set Created"
     property string detail: ""
 
     width: 485
