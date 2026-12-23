@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
@@ -286,7 +287,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
     const qreal H = pagePts.height();
     const qreal margin = 36.0;
     const QRectF body(margin, margin, W - margin * 2.0, H - margin * 2.0);
-    const QString printedAt = QLocale().toString(QDateTime::currentDateTime(), QLocale::ShortFormat);
+    const QString printedAt = kitFormatShortDateTime(QDateTime::currentDateTime());
 
     int pageNum = 1;
     auto drawHeaderFooter = [&](int num, const QString &subtitle) {

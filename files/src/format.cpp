@@ -53,7 +53,7 @@ QString Format::date(qint64 secs, int level)
         : when.date() == today.addDays(-1)    ? QStringLiteral("Yesterday")
         : when.date() == today.addDays(1)     ? QStringLiteral("Tomorrow")
         : level == 0                          ? locale.toString(when.date(), QStringLiteral("MMM d, yyyy"))
-                                              : locale.toString(when.date(), QStringLiteral("M/d/yy"));
+                                              : kitFormatShortDate(when.date(), locale);
     switch (level) {
     case 0:
         return QStringLiteral("%1 at %2").arg(day, time);
