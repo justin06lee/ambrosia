@@ -23,8 +23,24 @@ Rectangle {
     color: !enabled ? (dark ? "#2f2d2d" : "#f2f2f2")
          : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                    : (tap.pressed ? (dark ? "#454343" : "#dcdcdc") : (onAlert ? (dark ? "#565656" : "#e2e2e2") : face))
+    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+    border.color: primary ? (dark ? "#ffffff" : "#1c1c1e") : (dark ? "#9a9a9a" : "#444444")
+    activeFocusOnTab: enabled
     Accessible.role: Accessible.Button
     Accessible.name: text
+    Keys.onSpacePressed: if (enabled) button.clicked()
+    Keys.onReturnPressed: if (enabled) button.clicked()
+    Keys.onEnterPressed: if (enabled) button.clicked()
+
+    Rectangle {
+        visible: button.activeFocus
+        anchors.fill: parent
+        anchors.margins: -3
+        radius: button.radius + 3
+        color: "transparent"
+        border.width: 2.5
+        border.color: Qt.alpha(Theme.accent.bg, 0.65)
+    }
 
     Label {
         id: label
