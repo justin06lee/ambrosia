@@ -13,7 +13,7 @@ Item {
     required property var finder
 
     readonly property bool glassy: pane.available
-    readonly property bool clear: glassy && sidebar.finder.looksActive
+    readonly property bool clear: glassy && !Theme.reduceTransparency && sidebar.finder.looksActive
     property color fillTint: clear ? Finder.sidebarGlass : Finder.sidebar
 
     Behavior on fillTint {
@@ -31,7 +31,7 @@ Item {
         height: sidebar.height
         radius: Finder.windowRadius
         material: "regular"
-        visible: sidebar.fillTint.a < 1
+        visible: !Theme.reduceTransparency && sidebar.fillTint.a < 1
     }
 
     // Rounded where the window is, square against the folder.
@@ -53,7 +53,7 @@ Item {
     }
     Rectangle {
         anchors.right: parent.right
-        width: 0.5
+        width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
         height: parent.height
         color: Finder.sidebarRim
     }

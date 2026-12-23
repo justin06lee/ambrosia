@@ -21,7 +21,7 @@ Item {
     // see-through only in the window in front, as a Mac's sidebar is: the
     // window leaves a hole under it then (Backing.qml). Solid otherwise.
     readonly property bool glassy: pane.available
-    readonly property bool clear: glassy && sidebar.settings.looksActive
+    readonly property bool clear: glassy && !Theme.reduceTransparency && sidebar.settings.looksActive
     readonly property int room: 24
     property color fillTint: clear ? Look.sidebarGlass : Look.sidebar
 
@@ -87,7 +87,7 @@ Item {
         height: sidebar.height
         radius: sidebar.flush ? Look.windowRadius : Look.sidebarRadius
         material: "regular"
-        visible: sidebar.fillTint.a < 1
+        visible: !Theme.reduceTransparency && sidebar.fillTint.a < 1
     }
 
     // Flush sidebar fill: rounded on the left corners, square on the right.
@@ -110,7 +110,7 @@ Item {
     Rectangle {
         visible: sidebar.flush
         anchors.right: parent.right
-        width: 0.5
+        width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
         height: parent.height
         color: Look.sidebarRim
     }
@@ -122,7 +122,7 @@ Item {
         anchors.fill: parent
         radius: Look.sidebarRadius
         color: sidebar.fillTint
-        border.width: 0.5
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
         border.color: Look.sidebarRim
     }
 
