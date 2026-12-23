@@ -377,4 +377,14 @@ describe("QML runtime hygiene", () => {
             expect(mimeapps).toContain(line);
         }
     });
+
+    test("no native app SettingsWindow leaves disabled placeholder controls and shell HUDs are mounted", () => {
+        for (const app of ["calendar", "mail", "music", "photos", "reminders", "preview-app", "textedit", "notes"]) {
+            const path = join(ROOT, app, "qml/SettingsWindow.qml");
+            const src = readFileSync(path, "utf8");
+            expect(src).not.toMatch(/\benabled:\s*false\b/);
+        }
+        expect(readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8")).toContain("DesktopViewOptions {");
+        expect(readFileSync(join(ROOT, "shell/shell.qml"), "utf8")).toContain("StageStrip {");
+    });
 });
