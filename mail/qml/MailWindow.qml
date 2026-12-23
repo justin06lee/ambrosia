@@ -151,6 +151,32 @@ Window {
         saveDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + safe + ".eml";
         saveDialog.open();
     }
+    function importMailboxes() {
+        App.chooseImportMail(win);
+    }
+    function importMailPaths(paths) {
+        let lastId = "";
+        const target = (mailbox === "inbox" || mailbox === "sent" || mailbox === "drafts" || mailbox === "archive" || mailbox === "junk") ? mailbox : "inbox";
+        for (let i = 0; i < paths.length; i++) {
+            const p = String(paths[i] || "");
+            if (p.toLowerCase().endsWith(".mbox")) {
+                MailStore.importMboxFile(p, target);
+            } else {
+                const id = MailStore.importEmlFile(p, target);
+                if (id !== "") lastId = id;
+            }
+        }
+        if (mailbox !== target && mailbox !== "all")
+            mailbox = target;
+        rev += 1;
+        if (lastId !== "")
+            selectedId = lastId;
+    }
+    function exportCurrentMailbox() {
+        const content = MailStore.exportMailboxMbox(mailbox);
+        const label = mailbox.charAt(0).toUpperCase() + mailbox.slice(1);
+        App.chooseExportMailbox(win, label, content);
+    }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
     function selectMailbox(key) { mailbox = key; selectedId = ""; }
     function activeTextField() {
@@ -268,8 +294,12 @@ Window {
             decorated = true;
             App.decorate(win, Look.windowRadius);
             App.shown(win);
-            if (App.initialMailto !== "")
-                openCompose(App.initialMailto.replace(/^mailto:/, ""), "", "", "");
+            if (App.initialMailto !== "") {
+                if (App.isMailFileArg(App.initialMailto))
+                    importMailPaths([App.mailFilePath(App.initialMailto)]);
+                else
+                    openCompose(App.initialMailto.replace(/^mailto:/, ""), "", "", "");
+            }
         }
     }
     onVisibleChanged: ensureShown()
@@ -306,6 +336,8 @@ Window {
         target: App
         function onRaiseRequested() { App.activate(win); }
         function onComposeMailto(uri) { win.openCompose(uri.replace(/^mailto:/, ""), "", "", ""); }
+        function onImportFileRequested(path) { win.importMailPaths([path]); }
+        function onImportFilesChosen(paths) { win.importMailPaths(paths); }
     }
 
     Rectangle {

@@ -7,6 +7,8 @@
 #include <KWindowSystem>
 
 #include <QCoreApplication>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QFont>
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -17,6 +19,7 @@
 #include <QPalette>
 #include <QPdfWriter>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
 
@@ -215,13 +218,78 @@ bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF 
     return true;
 }
 
+bool App::isMailFileArg(const QString &arg) const
+{
+    const QString path = mailFilePath(arg);
+    const QString low = path.toLower();
+    return !path.isEmpty() && (low.endsWith(QLatin1String(".eml")) || low.endsWith(QLatin1String(".mbox"))) && QFileInfo::exists(path);
+}
+
+QString App::mailFilePath(const QString &arg) const
+{
+    const QString trimmed = arg.trimmed();
+    if (trimmed.isEmpty() || trimmed.startsWith(QLatin1String("mailto:"), Qt::CaseInsensitive))
+        return {};
+    if (trimmed.startsWith(QLatin1String("file://"), Qt::CaseInsensitive))
+        return QUrl(trimmed).toLocalFile();
+    return trimmed;
+}
+
 void App::Show(const QString &mailto, const QString &token)
 {
     if (!token.isEmpty())
         KWindowSystem::setCurrentXdgActivationToken(token);
     Q_EMIT raiseRequested();
-    if (!mailto.isEmpty())
-        Q_EMIT composeMailto(mailto);
+    if (!mailto.isEmpty()) {
+        if (isMailFileArg(mailto))
+            Q_EMIT importFileRequested(mailFilePath(mailto));
+        else
+            Q_EMIT composeMailto(mailto);
+    }
+}
+
+void App::chooseImportMail(QQuickWindow *parent)
+{
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Import Mailboxes"));
+    dialog->setFileMode(QFileDialog::ExistingFiles);
+    dialog->setNameFilter(QStringLiteral("Mail Files (*.eml *.mbox);;All Files (*)"));
+    dialog->setDirectory(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+    dialog->winId();
+    if (parent && dialog->windowHandle())
+        dialog->windowHandle()->setTransientParent(parent);
+    connect(dialog, &QFileDialog::filesSelected, this, [this](const QStringList &files) {
+        if (!files.isEmpty())
+            Q_EMIT importFilesChosen(files);
+    });
+    dialog->open();
+}
+
+void App::chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName, const QString &mboxContent)
+{
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Export Mailbox"));
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    dialog->setDefaultSuffix(QStringLiteral("mbox"));
+    dialog->setNameFilter(QStringLiteral("Mailbox Archive (*.mbox);;All Files (*)"));
+    const QString base = suggestedName.isEmpty() ? QStringLiteral("Mailbox") : suggestedName;
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    dialog->selectFile(dir + QLatin1Char('/') + base + QStringLiteral(".mbox"));
+    dialog->winId();
+    if (parent && dialog->windowHandle())
+        dialog->windowHandle()->setTransientParent(parent);
+    connect(dialog, &QFileDialog::fileSelected, this, [mboxContent](const QString &path) {
+        if (path.isEmpty())
+            return;
+        QSaveFile out(path);
+        if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
+            return;
+        out.write(mboxContent.toUtf8());
+        out.commit();
+    });
+    dialog->open();
 }
 
 bool App::saveTextFile(const QUrl &url, const QString &text) const

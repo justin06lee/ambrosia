@@ -25,6 +25,7 @@ Platform.MenuBar {
     Menu {
         title: "File"
         Platform.MenuItem { text: "New Message"; shortcut: "Ctrl+N"; onTriggered: bar.win.openCompose("", "", "", "") }
+        Platform.MenuItem { text: "Import Mailboxes…"; onTriggered: bar.win.importMailboxes() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Save As…"; shortcut: "Ctrl+Shift+S"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.saveSelectedAs() }
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.printSelected() }
@@ -99,6 +100,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "New Mailbox…"; onTriggered: bar.win.openNewMailbox() }
         Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: bar.win.openNewSmartMailbox() }
+        Platform.MenuItem { text: "Export Mailbox…"; onTriggered: bar.win.exportCurrentMailbox() }
         Platform.MenuItem { text: "Add Favorite…"; onTriggered: bar.win.openNewFavorite() }
         Platform.MenuItem { text: "Out of Office…"; onTriggered: bar.win.openOutOfOffice() }
         Platform.MenuItem { text: "Quota Limits…"; onTriggered: bar.win.openQuotaLimits() }
