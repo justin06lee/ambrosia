@@ -82,6 +82,6 @@ Item {
         style: Theme.text.title3
         color: toolbar.settings.looksActive ? Theme.color.label.primary : Theme.color.label.tertiary
         opacity: toolbar.showsTitle ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.fade.base } }
+        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
     }
 }

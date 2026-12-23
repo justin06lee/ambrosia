@@ -139,7 +139,7 @@ Page {
                             Rectangle {
                                 visible: page.previewGesture === "secondary"
                                 opacity: stage.phase > 0.35 ? 1 : 0
-                                Behavior on opacity { NumberAnimation { duration: 150 } }
+                                Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 150 } }
                                 x: 40; y: 18; width: 38; height: 28; radius: 4
                                 color: Look.dark ? "#3b3c40" : "#f7f7f9"
                                 border.width: 0.5

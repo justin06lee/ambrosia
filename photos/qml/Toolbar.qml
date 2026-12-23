@@ -199,7 +199,7 @@ Item {
         height: Look.circle
         visible: opacity > 0
         opacity: shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160 } }
         Accessible.role: Accessible.PageTabList
         Accessible.name: "View"
         Item {
@@ -251,7 +251,7 @@ Item {
         width: Math.min(room, Math.max(day.implicitWidth, time.implicitWidth))
         visible: opacity > 0
         opacity: toolbar.window.viewing && photo.stamp !== undefined ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160 } }
         Label {
             id: day
             anchors.horizontalCenter: parent.horizontalCenter

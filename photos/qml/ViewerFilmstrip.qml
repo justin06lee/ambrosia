@@ -30,7 +30,7 @@ Item {
     height: 56
     visible: opacity > 0
     opacity: shown && list.count > 1 ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
 
     onCurrentRowChanged: {
         if (currentRow >= 0 && currentRow < list.count) {

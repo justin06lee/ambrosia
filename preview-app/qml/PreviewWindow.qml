@@ -1411,7 +1411,7 @@ Window {
                 border.color: Qt.rgba(1, 1, 1, 0.16)
                 opacity: win.slideshowHudVisible ? 1 : 0
                 visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 200 } }
+                Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200 } }
 
                 component HudBtn: Item {
                     id: btn
