@@ -11,6 +11,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSet>
+
+#include <algorithm>
 
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
@@ -61,6 +64,14 @@ QVariantMap app(const QString &id, const QString &kind, bool allowed)
     };
 }
 
+QVariantList sortApps(QVariantList list)
+{
+    std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(u"name"_s).toString().localeAwareCompare(b.toMap().value(u"name"_s).toString()) < 0;
+    });
+    return list;
+}
+
 QVariantList granted(const QString &table, const QString &id, const QString &kind)
 {
     QVariantList list;
@@ -68,19 +79,27 @@ QVariantList granted(const QString &table, const QString &id, const QString &kin
     for (auto it = permissions.cbegin(); it != permissions.cend(); ++it)
         if (!it.key().isEmpty())
             list.append(app(it.key(), kind, it.value().value(0) == u"yes"));
-    return list;
+    return sortApps(list);
 }
 
-// Whether a block device, or one under it (LVM on LUKS), is a dm-crypt one.
-bool encrypted(const QString &sys)
+// Whether a block device, its parent (partition on dm-crypt), or one under it
+// (LVM/btrfs on LUKS) is a dm-crypt device. Guarded against symlink cycles.
+bool encrypted(const QString &sys, QSet<QString> &visited)
 {
-    QFile uuid(sys + u"/dm/uuid"_s);
-    if (uuid.open(QIODevice::ReadOnly) && uuid.readAll().startsWith("CRYPT-"))
-        return true;
-    const QDir slaves(sys + u"/slaves"_s);
-    for (const QString &slave : slaves.entryList(QDir::Dirs | QDir::NoDotAndDotDot))
-        if (encrypted(slaves.filePath(slave)))
+    const QString canon = QFileInfo(sys).canonicalFilePath();
+    if (canon.isEmpty() || visited.contains(canon) || visited.size() > 64)
+        return false;
+    visited.insert(canon);
+    for (const QString &probe : {canon + u"/dm/uuid"_s, canon + u"/../dm/uuid"_s}) {
+        QFile uuid(probe);
+        if (uuid.open(QIODevice::ReadOnly) && uuid.readAll().startsWith("CRYPT-"))
             return true;
+    }
+    const QDir slaves(canon + u"/slaves"_s);
+    for (const QString &slave : slaves.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        if (encrypted(slaves.filePath(slave), visited))
+            return true;
+    }
     return false;
 }
 }
@@ -108,7 +127,7 @@ void Privacy::read()
     m_apps = {
         {u"camera"_s, granted(u"devices"_s, u"camera"_s, u"camera"_s)},
         {u"microphone"_s, granted(u"devices"_s, u"microphone"_s, u"microphone"_s)},
-        {u"screen"_s, screen},
+        {u"screen"_s, sortApps(screen)},
     };
     if (m_ready)
         Q_EMIT changed();
@@ -154,5 +173,6 @@ QString Privacy::diskEncryption() const
     const QString sys = u"/sys/dev/block/%1:%2"_s.arg(major(info.st_rdev)).arg(minor(info.st_rdev));
     if (!QFileInfo::exists(sys))
         return {};
-    return encrypted(sys) ? u"on"_s : u"off"_s;
+    QSet<QString> visited;
+    return encrypted(sys, visited) ? u"on"_s : u"off"_s;
 }

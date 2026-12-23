@@ -123,6 +123,10 @@ void Sharing::setPrinterSharing(bool on)
         proc->deleteLater();
         read();
     });
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError) {
+        proc->deleteLater();
+        read();
+    });
     proc->start(u"pkexec"_s, {u"cupsctl"_s, on ? u"--share-printers"_s : u"--no-share-printers"_s});
 }
 
