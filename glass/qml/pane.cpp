@@ -220,7 +220,7 @@ private:
     void sync()
     {
         ambrosia_glass_manager_v1 *manager = GlassConnection::self()->manager();
-        if (!manager) {
+        if (!manager || !m_window) {
             return;
         }
         // The glass belongs to the window's Wayland surface, which comes
@@ -243,9 +243,12 @@ private:
         }
 
         QList<Sent> now;
+        const auto finiteRect = [](const QRectF &r) {
+            return std::isfinite(r.x()) && std::isfinite(r.y()) && std::isfinite(r.width()) && std::isfinite(r.height());
+        };
         const QRectF all(0, 0, m_window->width(), m_window->height());
         for (GlassPane *pane : std::as_const(m_panes)) {
-            if (!pane->isVisible() || pane->width() <= 0 || pane->height() <= 0) {
+            if (!pane->isVisible() || !std::isfinite(pane->width()) || !std::isfinite(pane->height()) || pane->width() <= 0 || pane->height() <= 0) {
                 continue;
             }
             qreal opacity = 1;
@@ -253,12 +256,18 @@ private:
             for (QQuickItem *item = pane; item; item = item->parentItem()) {
                 opacity *= item->opacity();
                 if (item != pane && item->clip()) {
-                    clip &= item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+                    const QRectF parentClip = item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+                    if (finiteRect(parentClip)) {
+                        clip &= parentClip;
+                    }
                 }
             }
             const QRectF rect = pane->mapRectToScene(QRectF(0, 0, pane->width(), pane->height()));
+            if (!finiteRect(rect)) {
+                continue;
+            }
             clip &= rect;
-            if (opacity < 0.004 || clip.isEmpty()) {
+            if (!std::isfinite(opacity) || opacity < 0.004 || !finiteRect(clip) || clip.isEmpty()) {
                 continue;
             }
             // A pane scaled by something above it has its corners scaled too.
@@ -286,6 +295,9 @@ private:
                 return;
             }
             m_glass = ambrosia_glass_manager_v1_get_glass(manager, surface);
+            if (!m_glass) {
+                return;
+            }
         }
         if (m_told && now == m_sent) {
             return;
@@ -342,7 +354,10 @@ qreal GlassPane::radius() const
 
 void GlassPane::setRadius(qreal radius)
 {
-    if (qFuzzyCompare(m_radius, radius)) {
+    if (!std::isfinite(radius) || radius < 0) {
+        radius = 0;
+    }
+    if (m_radius == radius || qFuzzyCompare(m_radius + 1.0, radius + 1.0)) {
         return;
     }
     m_radius = radius;

@@ -33,6 +33,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
@@ -46,6 +47,7 @@
 enum { QUIET_MS = 40, LONG_QUIET_MS = 250, ROUND_MS = 25, GIVE_UP_MS = 1500 };
 
 static struct zwp_input_method_v1 *method;
+static uint32_t method_name;
 static struct zwp_input_method_context_v1 *context;
 static uint32_t serial;
 
@@ -181,12 +183,24 @@ static void on_global(void *data, struct wl_registry *registry, uint32_t name, c
     (void)data, (void)version;
     if (!method && strcmp(interface, zwp_input_method_v1_interface.name) == 0) {
         method = wl_registry_bind(registry, name, &zwp_input_method_v1_interface, 1);
-        zwp_input_method_v1_add_listener(method, &method_listener, NULL);
+        if (method) {
+            method_name = name;
+            zwp_input_method_v1_add_listener(method, &method_listener, NULL);
+        }
     }
 }
 static void on_global_remove(void *data, struct wl_registry *registry, uint32_t name)
 {
-    (void)data, (void)registry, (void)name;
+    (void)data, (void)registry;
+    if (method && name == method_name) {
+        if (context) {
+            zwp_input_method_context_v1_destroy(context);
+            context = NULL;
+        }
+        zwp_input_method_v1_destroy(method);
+        method = NULL;
+        method_name = 0;
+    }
 }
 static const struct wl_registry_listener registry_listener = {
     .global = on_global,
@@ -210,6 +224,31 @@ static bool write_all(int fd, const char *buf, size_t len)
     return true;
 }
 
+// Trim any trailing truncated UTF-8 multibyte sequence when clamping a buffer.
+static size_t trim_utf8_tail(const char *buf, size_t len)
+{
+    if (len == 0)
+        return 0;
+    size_t i = len;
+    while (i > 0 && ((unsigned char)buf[i - 1] & 0xC0) == 0x80)
+        i--;
+    if (i == 0)
+        return 0;
+    const unsigned char lead = (unsigned char)buf[i - 1];
+    size_t need = 1;
+    if ((lead & 0x80) == 0)
+        need = 1;
+    else if ((lead & 0xE0) == 0xC0)
+        need = 2;
+    else if ((lead & 0xF0) == 0xE0)
+        need = 3;
+    else if ((lead & 0xF8) == 0xF0)
+        need = 4;
+    else
+        return i - 1;
+    return (len - (i - 1) >= need) ? len : (i - 1);
+}
+
 static int type(int count, char **words)
 {
     struct sockaddr_un address;
@@ -218,17 +257,24 @@ static int type(int count, char **words)
         return 2;
     }
     const int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    if (fd < 0 || connect(fd, (struct sockaddr *)&address, sizeof address) < 0) {
-        if (fd >= 0)
-            close(fd);
+    if (fd < 0) {
+        fputs("ambrosia-input: the input method isn't running (KWin starts it: kwinrc, [Wayland] InputMethod)\n", stderr);
+        return 2;
+    }
+    const struct timeval snd_tv = { .tv_sec = 2, .tv_usec = 0 };
+    const struct timeval rcv_tv = { .tv_sec = 5, .tv_usec = 0 };
+    (void)setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &snd_tv, sizeof snd_tv);
+    (void)setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &rcv_tv, sizeof rcv_tv);
+    if (connect(fd, (struct sockaddr *)&address, sizeof address) < 0) {
+        close(fd);
         fputs("ambrosia-input: the input method isn't running (KWin starts it: kwinrc, [Wayland] InputMethod)\n", stderr);
         return 2;
     }
     for (int i = 0; i < count; i++) {
-        if (i > 0 && !write_all(fd, " ", 1))
-            break;
-        if (!write_all(fd, words[i], strlen(words[i])))
-            break;
+        if ((i > 0 && !write_all(fd, " ", 1)) || !write_all(fd, words[i], strlen(words[i]))) {
+            close(fd);
+            return 1;
+        }
     }
     shutdown(fd, SHUT_WR);
     char reply[8] = "";
@@ -282,6 +328,7 @@ int main(int argc, char **argv)
     struct sockaddr_un address;
     if (!socket_path(&address)) {
         fputs("ambrosia-input: no XDG_RUNTIME_DIR\n", stderr);
+        zwp_input_method_v1_destroy(method);
         wl_registry_destroy(registry);
         wl_display_disconnect(display);
         return 1;
@@ -293,8 +340,11 @@ int main(int argc, char **argv)
     umask(prev_umask);
     if (listener < 0 || bound < 0 || listen(listener, 4) < 0) {
         perror("ambrosia-input: socket");
+        if (bound == 0)
+            unlink(address.sun_path);
         if (listener >= 0)
             close(listener);
+        zwp_input_method_v1_destroy(method);
         wl_registry_destroy(registry);
         wl_display_disconnect(display);
         return 1;
@@ -356,8 +406,11 @@ int main(int argc, char **argv)
                     answer("no\n");
             }
             if (length >= sizeof text - 1) {
+                length = trim_utf8_tail(text, length);
                 text[length] = '\0';
                 complete = true;
+                if (length == 0)
+                    answer("no\n");
             }
         }
 

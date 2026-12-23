@@ -142,6 +142,9 @@ GlassProtocol::GlassProtocol()
 void GlassProtocol::announce(bool up)
 {
     if (up && !m_global) {
+        if (!KWin::waylandServer() || !KWin::waylandServer()->display()) {
+            return;
+        }
         wl_display *display = *KWin::waylandServer()->display();
         m_global = wl_global_create(display, &ambrosia_glass_manager_v1_interface, 3, nullptr, managerBind);
     } else if (!up && m_global) {
@@ -169,6 +172,7 @@ QVariantList GlassProtocol::panesOf(QObject *window) const
         if (seen.isEmpty()) {
             continue;
         }
+        const int mat = (pane.material >= 0 && pane.material < Tokens::materialCount) ? pane.material : Tokens::fallbackMaterial;
         list.append(QVariantMap{
             {QStringLiteral("x"), pane.rect.x()},
             {QStringLiteral("y"), pane.rect.y()},
@@ -176,7 +180,7 @@ QVariantList GlassProtocol::panesOf(QObject *window) const
             {QStringLiteral("height"), pane.rect.height()},
             {QStringLiteral("radius"), pane.radius},
             {QStringLiteral("opacity"), pane.opacity},
-            {QStringLiteral("material"), QString::fromLatin1(Tokens::materials[pane.material].name)},
+            {QStringLiteral("material"), QString::fromLatin1(Tokens::materials[mat].name)},
         });
     }
     return list;

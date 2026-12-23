@@ -488,6 +488,10 @@ void GlassEffect::slotWindowDeleted(EffectWindow *w)
         disconnect(*it);
         windowBlurChangedConnections.erase(it);
     }
+    if (auto it = windowDecorationConnections.find(w); it != windowDecorationConnections.end()) {
+        disconnect(*it);
+        windowDecorationConnections.erase(it);
+    }
 }
 
 void GlassEffect::slotViewRemoved(KWin::RenderView *view)
@@ -513,11 +517,15 @@ void GlassEffect::slotPropertyNotify(EffectWindow *w, long atom)
 
 void GlassEffect::setupDecorationConnections(EffectWindow *w)
 {
+    if (auto it = windowDecorationConnections.find(w); it != windowDecorationConnections.end()) {
+        disconnect(*it);
+        windowDecorationConnections.erase(it);
+    }
     if (!w->decoration()) {
         return;
     }
 
-    connect(w->decoration(), &KDecoration3::Decoration::blurRegionChanged, this, [this, w]() {
+    windowDecorationConnections[w] = connect(w->decoration(), &KDecoration3::Decoration::blurRegionChanged, this, [this, w]() {
         updateWindow(w);
     });
 }
@@ -629,8 +637,14 @@ bool GlassEffect::drawWindow(const RenderTarget &renderTarget, const RenderViewp
 
 void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, const RenderViewport &viewport, EffectWindow *w, const Region &deviceRegion, WindowPaintData &data)
 {
+    if (sheet.material < 0 || sheet.material >= Tokens::materialCount) {
+        return;
+    }
     const Tokens::Material &material = Tokens::materials[sheet.material];
     const size_t iterationCount = material.iterations;
+    if (iterationCount == 0) {
+        return;
+    }
     GlassRender &renderInfo = sheet.render[m_currentView];
 
     // Compute the effective blur shape. Note that if the window is transformed, so will be the blur shape.
@@ -895,12 +909,12 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         QMatrix4x4 projectionMatrix = viewport.projectionMatrix();
         projectionMatrix.translate(scaledBackgroundRect.x(), scaledBackgroundRect.y());
 
-        GLFramebuffer::popFramebuffer();
         if (renderInfo.framebuffers.size() < 2) {
             ShaderManager::instance()->popShader();
             vbo->unbindArrays();
             return;
         }
+        GLFramebuffer::popFramebuffer();
         const auto &read = renderInfo.framebuffers[1];
 
         const QVector2D halfpixel(0.5 / read->colorAttachment()->width(),
@@ -978,19 +992,21 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
             const float radius = sheet.radius * viewport.scale() * std::min(data.xScale(), data.yScale());
             box = QVector4D(nativeBox.x() + nativeBox.width() * 0.5, nativeBox.y() + nativeBox.height() * 0.5, nativeBox.width() * 0.5, nativeBox.height() * 0.5);
             corners = QVector4D(radius, radius, radius, radius);
-        } else if (const BorderRadius cornerRadius = w->window()->borderRadius(); !cornerRadius.isNull()) {
-            const RectF transformedRect = RectF{
-                w->frameGeometry().x() + data.xTranslation(),
-                w->frameGeometry().y() + data.yTranslation(),
-                w->frameGeometry().width() * data.xScale(),
-                w->frameGeometry().height() * data.yScale(),
-            };
-            const RectF nativeBox = transformedRect
-                                        .scaled(viewport.scale())
-                                        .rounded()
-                                        .translated(-scaledBackgroundRect.topLeft());
-            box = QVector4D(nativeBox.horizontalCenter(), nativeBox.verticalCenter(), nativeBox.width() * 0.5, nativeBox.height() * 0.5);
-            corners = cornerRadius.scaled(viewport.scale()).rounded().toVector();
+        } else if (w->window()) {
+            if (const BorderRadius cornerRadius = w->window()->borderRadius(); !cornerRadius.isNull()) {
+                const RectF transformedRect = RectF{
+                    w->frameGeometry().x() + data.xTranslation(),
+                    w->frameGeometry().y() + data.yTranslation(),
+                    w->frameGeometry().width() * data.xScale(),
+                    w->frameGeometry().height() * data.yScale(),
+                };
+                const RectF nativeBox = transformedRect
+                                            .scaled(viewport.scale())
+                                            .rounded()
+                                            .translated(-scaledBackgroundRect.topLeft());
+                box = QVector4D(nativeBox.horizontalCenter(), nativeBox.verticalCenter(), nativeBox.width() * 0.5, nativeBox.height() * 0.5);
+                corners = cornerRadius.scaled(viewport.scale()).rounded().toVector();
+            }
         }
 
         const float paneScale = float(viewport.scale() * std::min(data.xScale(), data.yScale()));
