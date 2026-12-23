@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Notes
 import "notes.mjs" as Logic
@@ -42,8 +43,14 @@ Rectangle {
     visible: false
     radius: window.corner
     color: Look.dim
-    // Nothing under the card takes a click while it asks.
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
+    // Nothing under the card takes a click while it asks; clicking outside dismisses.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        hoverEnabled: true
+        onPressed: sheet.done(null)
+        onWheel: (wheel) => wheel.accepted = true
+    }
 
     component Field: Rectangle {
         id: field
@@ -58,7 +65,10 @@ Rectangle {
         radius: 6
         color: Look.field
         border.width: 1
-        border.color: entry.activeFocus ? "transparent" : Look.fieldRim
+        border.color: entry.activeFocus ? "transparent"
+            : Theme.increaseContrast ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+            : Look.fieldRim
         Rectangle {
             visible: entry.activeFocus
             anchors.fill: parent
@@ -94,6 +104,25 @@ Rectangle {
             Keys.onReturnPressed: sheet.done({ link: sheet.address, name: named.text.trim() })
             Keys.onEnterPressed: sheet.done({ link: sheet.address, name: named.text.trim() })
             Keys.onEscapePressed: sheet.done(null)
+            Keys.onPressed: (event) => {
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                    sheet.done(null);
+                    event.accepted = true;
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; linkFieldMenu.open(); }
+            }
+            Platform.Menu {
+                id: linkFieldMenu
+                Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+            }
         }
     }
 
@@ -105,7 +134,12 @@ Rectangle {
         radius: 16
         color: Look.sheetFill
         border.width: 1
-        border.color: Theme.dark ? "#3c3833" : "#e8e8e8"
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? "#3c3833" : "#e8e8e8")
+        MouseArea { anchors.fill: parent; z: -1 }
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true

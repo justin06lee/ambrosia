@@ -128,6 +128,15 @@ Item {
 
     visible: false
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: {
+            if (sheet.openPopup !== "") sheet.openPopup = "";
+            else sheet.dismiss();
+        }
+    }
+
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
@@ -413,7 +422,10 @@ Item {
             height: sheet.titleBarHeight + sheet.bodyHeight
             radius: sheet.matchNib ? 0 : 17
             color: sheet.ground
-            border.width: 0
+            border.width: !sheet.matchNib && (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.increaseContrast
+                ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+                : (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
             clip: true
             layer.enabled: !sheet.matchNib
             layer.effect: MultiEffect {
