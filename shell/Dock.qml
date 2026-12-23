@@ -745,7 +745,7 @@ PanelWindow {
                     highlighted: folderDrop.containsDrag
                     FolderListModel {
                         id: folderFiles
-                        folder: "file://" + folderTile.folder
+                        folder: FileKinds.url(folderTile.folder)
                         showHidden: false
                         showDirs: true
                         showDotAndDotDot: false

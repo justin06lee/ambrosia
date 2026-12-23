@@ -524,15 +524,16 @@ Item {
             return;
         }
         if (cmd && shift && !alt && homeDir !== "") {
-            if (event.key === Qt.Key_H) { Session.open("file://" + homeDir); event.accepted = true; return; }
-            if (event.key === Qt.Key_O) { Session.open("file://" + homeDir + "/Documents"); event.accepted = true; return; }
-            if (event.key === Qt.Key_D) { Session.open("file://" + desk.folder); event.accepted = true; return; }
+            if (event.key === Qt.Key_H) { Session.open(FileKinds.url(homeDir)); event.accepted = true; return; }
+            if (event.key === Qt.Key_O) { Session.open(FileKinds.url(homeDir + "/Documents")); event.accepted = true; return; }
+            if (event.key === Qt.Key_D) { Session.open(FileKinds.url(desk.folder)); event.accepted = true; return; }
             if (event.key === Qt.Key_A) { Session.open("applications:/"); event.accepted = true; return; }
             if (event.key === Qt.Key_F) { Session.open("recentlyused:/"); event.accepted = true; return; }
             if (event.key === Qt.Key_C) { Session.open("file:///"); event.accepted = true; return; }
             if (event.key === Qt.Key_K) { Session.open("remote:/"); event.accepted = true; return; }
             if (event.key === Qt.Key_Backspace) {
-                Popups.confirm(desk.screen ?? Quickshell.screens[0], {
+                const targetScreen = desk.screen ?? ((Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null);
+                Popups.confirm(targetScreen, {
                     title: "Are you sure you want to permanently erase the items in the Trash?",
                     text: "You can't undo this action.",
                     accept: "Empty Trash",
@@ -554,12 +555,12 @@ Item {
             return;
         }
         if (cmd && !shift && !alt && event.key === Qt.Key_Up && homeDir !== "") {
-            Session.open("file://" + homeDir);
+            Session.open(FileKinds.url(homeDir));
             event.accepted = true;
             return;
         }
         if (cmd && alt && !shift && event.key === Qt.Key_L && homeDir !== "") {
-            Session.open("file://" + homeDir + "/Downloads");
+            Session.open(FileKinds.url(homeDir + "/Downloads"));
             event.accepted = true;
             return;
         }
