@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Exact Scale / Zoom percentage sheet, pixel-matched to macOS 27.3 Preview's
@@ -26,7 +27,7 @@ Item {
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a8a" : "#8c8c8c") : (dark ? "#383636" : "#d9d9d9")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color primaryFill: activeControls ? (Theme.accentName === "blue" ? "#0078fb" : Theme.accent.bg) : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
@@ -143,7 +144,31 @@ Item {
                 renderType: Text.NativeRendering
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
+                Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onUpPressed: {
+                    const cur = Math.max(10, Math.min(1600, Math.round((parseFloat(text) || 100) + 10)));
+                    sheet.scaleText = String(cur);
+                    selectAll();
+                }
+                Keys.onDownPressed: {
+                    const cur = Math.max(10, Math.min(1600, Math.round((parseFloat(text) || 100) - 10)));
+                    sheet.scaleText = String(cur);
+                    selectAll();
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; scaleInputMenu.open(); }
+                }
+                Platform.Menu {
+                    id: scaleInputMenu
+                    Platform.MenuItem { text: "Cut"; enabled: scaleInput.selectedText.length > 0; onTriggered: { scaleInput.cut(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuItem { text: "Copy"; enabled: scaleInput.selectedText.length > 0; onTriggered: scaleInput.copy() }
+                    Platform.MenuItem { text: "Paste"; enabled: scaleInput.canPaste; onTriggered: { scaleInput.paste(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: scaleInput.text.length > 0; onTriggered: scaleInput.selectAll() }
+                }
             }
         }
 

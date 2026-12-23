@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import "calendar.mjs" as Logic
 
@@ -19,9 +20,9 @@ Item {
     signal submitted(var parsed)
 
     readonly property color bgColor: Theme.dark ? "#2c2a29" : "#ffffff"
-    readonly property color rimColor: Theme.dark ? "#474544" : "#dcdcdc"
+    readonly property color rimColor: Theme.increaseContrast ? (Theme.dark ? "#8c8a88" : "#8c8c8c") : (Theme.dark ? "#474544" : "#dcdcdc")
     readonly property color fieldBg: Theme.dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: Theme.dark ? "#3b3a3a" : "#d6d6d6"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#8c8b8b" : "#8c8c8c") : (Theme.dark ? "#3b3a3a" : "#d6d6d6")
     readonly property color previewBg: Theme.dark ? "#353332" : "#f5f5f5"
     readonly property color inkPrimary: Theme.dark ? "#fbfbfb" : "#050505"
     readonly property color inkSecondary: Theme.dark ? "#a8a6a5" : "#6b6b6b"
@@ -134,10 +135,25 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: pop.inkPrimary
+                    selectionColor: Theme.textHighlight
+                    selectedTextColor: pop.inkPrimary
                     selectByMouse: true
                     Keys.onReturnPressed: pop.commit()
                     Keys.onEnterPressed: pop.commit()
                     Keys.onEscapePressed: pop.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; quickEventMenu.open(); }
+                    }
+                    Platform.Menu {
+                        id: quickEventMenu
+                        Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                    }
                 }
             }
 

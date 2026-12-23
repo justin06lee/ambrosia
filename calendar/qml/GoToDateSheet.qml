@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Calendar "Go to date" sheet (⇧⌘T), pixel-matched to macOS 27.3's
@@ -73,9 +74,10 @@ Rectangle {
         radius: 6
         color: root.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#2e2c2c" : "#ebebeb"
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (root.dark ? "#858383" : "#8c8c8c") : (root.dark ? "#2e2c2c" : "#ebebeb")
 
         TextInput {
+            id: dateInput
             anchors.fill: parent
             anchors.leftMargin: 15
             anchors.rightMargin: 8
@@ -83,10 +85,30 @@ Rectangle {
             text: root.dateText
             onTextEdited: root.dateText = text
             color: root.inkPrimary
+            selectionColor: Theme.textHighlight
+            selectedTextColor: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
             renderType: Text.NativeRendering
             selectByMouse: true
+            Keys.onReturnPressed: root.showDate(text)
+            Keys.onEnterPressed: root.showDate(text)
+            Keys.onEscapePressed: root.cancelled()
+            Keys.onUpPressed: root.stepUp()
+            Keys.onDownPressed: root.stepDown()
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => { mouse.accepted = true; dateInputMenu.open(); }
+            }
+            Platform.Menu {
+                id: dateInputMenu
+                Platform.MenuItem { text: "Cut"; enabled: dateInput.selectedText.length > 0; onTriggered: { dateInput.cut(); root.dateText = dateInput.text; } }
+                Platform.MenuItem { text: "Copy"; enabled: dateInput.selectedText.length > 0; onTriggered: dateInput.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: dateInput.canPaste; onTriggered: { dateInput.paste(); root.dateText = dateInput.text; } }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: dateInput.text.length > 0; onTriggered: dateInput.selectAll() }
+            }
         }
     }
 
