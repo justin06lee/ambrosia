@@ -316,4 +316,39 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(comp?.answer).toBe("$19,671.51");
         expect(comp?.detail).toContain("+$9,671.51");
     });
+
+    test("evaluates Spotlight mortgage/loan payments, resolution scaling, salary/hourly wage, and dice/random", () => {
+        const mort = evaluateQuickInfo("mortgage $400000 at 6.5% for 30 years");
+        expect(mort?.answer).toBe("$2,528.27/mo");
+        expect(mort?.detail).toContain("360 mo");
+
+        const zeroLoan = evaluateQuickInfo("loan $12000 at 0% for 2 years");
+        expect(zeroLoan?.answer).toBe("$500.00/mo");
+
+        const sc1 = evaluateQuickInfo("scale 1920x1080 to width 1280");
+        expect(sc1?.answer).toBe("1280×720");
+        expect(sc1?.copyValue).toBe("1280x720");
+        const sc2 = evaluateQuickInfo("scale 3840x2160 to height 1080");
+        expect(sc2?.answer).toBe("1920×1080");
+        expect(sc2?.detail).toContain("50%");
+
+        const hr = evaluateQuickInfo("$104k salary to hourly");
+        expect(hr?.answer).toBe("$50.00/hr");
+        const yr = evaluateQuickInfo("$50/hr to yearly");
+        expect(yr?.answer).toBe("$104,000.00/yr");
+
+        const coin = evaluateQuickInfo("flip coin");
+        expect(["Heads", "Tails"]).toContain(coin?.answer ?? "");
+
+        const dice = evaluateQuickInfo("roll 2d6+3");
+        const diceVal = Number(dice?.answer);
+        expect(diceVal).toBeGreaterThanOrEqual(5);
+        expect(diceVal).toBeLessThanOrEqual(15);
+        expect(dice?.detail).toContain("2d6 + 3");
+
+        const rnd = evaluateQuickInfo("random 10 to 20");
+        const rndVal = Number(rnd?.answer);
+        expect(rndVal).toBeGreaterThanOrEqual(10);
+        expect(rndVal).toBeLessThanOrEqual(20);
+    });
 });
