@@ -22,7 +22,8 @@ Rectangle {
     property bool multiStyle: false
     property bool styleCard: false
 
-    height: styleCard ? (134.5 + Math.round(1.3 * (size - 34))) : Math.round(196 + 1.3 * (size - 34))
+    readonly property bool waterfall: Prefs.waterfallSample && !styleCard
+    height: waterfall ? 256 : (styleCard ? (134.5 + Math.round(1.3 * (size - 34))) : Math.round(196 + 1.3 * (size - 34)))
     radius: 14
     color: chosen ? (window.looksActive ? (styleCard ? Look.styleSelectedFill : Look.sampleSelectedFill) : Look.chosenInactive) : Look.sampleFill
     border.width: Look.dark ? 1 : 0
@@ -83,6 +84,7 @@ Rectangle {
         height: parent.height - (card.styleCard ? 46 : 90)
         clip: true
         Text {
+            visible: !card.waterfall
             width: parent.width
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: card.styleCard ? 6 : 4
@@ -92,6 +94,37 @@ Rectangle {
             font.pixelSize: card.size
             color: card.window.looksActive ? Look.text : Look.textInactive
             opacity: card.disabled ? 0.38 : 1.0
+        }
+        Column {
+            visible: card.waterfall
+            anchors.fill: parent
+            spacing: 4
+            Repeater {
+                model: [10, 12, 14, 18, 24, 32]
+                Row {
+                    required property int modelData
+                    width: parent.width
+                    spacing: 8
+                    Label {
+                        width: 24
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.modelData + "pt"
+                        font.pixelSize: 10
+                        color: Look.note
+                    }
+                    Text {
+                        width: parent.width - 32
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: card.sample
+                        font.family: card.family
+                        font.styleName: card.styleName
+                        font.pixelSize: parent.modelData
+                        color: card.window.looksActive ? Look.text : Look.textInactive
+                        opacity: card.disabled ? 0.38 : 1.0
+                    }
+                }
+            }
         }
     }
     Rectangle {
