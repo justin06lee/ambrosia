@@ -22,6 +22,8 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color segSelected: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
     Text {
         x: -2; y: 15; width: 70; height: 16
@@ -35,8 +37,20 @@ Rectangle {
     }
 
     Rectangle {
+        id: paperPop
         x: 76; y: 11; width: 102; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.ComboBox
+        Accessible.name: "Paper Size"
+        Accessible.description: root.paperSize
+        Keys.onSpacePressed: event => { root.paperSizeClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.paperSizeClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.paperSizeClicked(); event.accepted = true; }
+        Keys.onDownPressed: event => { root.paperSizeClicked(); event.accepted = true; }
+        Rectangle { visible: paperPop.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: paperPop.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
         Text {
             x: 11; y: 0; width: parent.width - 28; height: 24
             text: root.paperSize
@@ -81,8 +95,19 @@ Rectangle {
     }
 
     Rectangle {
+        id: orientSeg
         x: 76; y: 44.5; width: 64; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Grouping
+        Accessible.name: "Orientation"
+        Accessible.description: root.orientation === 0 ? "Portrait" : "Landscape"
+        Keys.onLeftPressed: event => { root.orientation = 0; event.accepted = true; }
+        Keys.onRightPressed: event => { root.orientation = 1; event.accepted = true; }
+        Keys.onSpacePressed: event => { root.orientation = root.orientation === 0 ? 1 : 0; event.accepted = true; }
+        Rectangle { visible: orientSeg.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: orientSeg.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
 
         Rectangle {
             x: root.orientation === 0 ? 0 : 32

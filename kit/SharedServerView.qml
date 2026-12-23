@@ -24,6 +24,8 @@ Rectangle {
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color mutedInk: dark ? "#8b8b8b" : "#6c6c6c"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
     Rectangle {
         anchors.fill: parent
@@ -94,8 +96,18 @@ Rectangle {
         }
 
         Rectangle {
+            id: connectBtn
             x: 76; y: 125; width: 104; height: 24; radius: 7
             color: root.btnFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.a11yRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Connect As"
+            Keys.onSpacePressed: event => { root.connectAsClicked(); event.accepted = true; }
+            Keys.onReturnPressed: event => { root.connectAsClicked(); event.accepted = true; }
+            Keys.onEnterPressed: event => { root.connectAsClicked(); event.accepted = true; }
+            Rectangle { visible: connectBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: connectBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
             Text {
                 anchors.centerIn: parent
                 text: "Connect As..."
@@ -109,8 +121,18 @@ Rectangle {
         }
 
         Rectangle {
+            id: shareBtn
             x: 76; y: 157; width: 104; height: 24; radius: 7
             color: root.btnFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: root.a11yRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Share Screen"
+            Keys.onSpacePressed: event => { root.shareScreenClicked(); event.accepted = true; }
+            Keys.onReturnPressed: event => { root.shareScreenClicked(); event.accepted = true; }
+            Keys.onEnterPressed: event => { root.shareScreenClicked(); event.accepted = true; }
+            Rectangle { visible: shareBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: shareBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
             Text {
                 anchors.centerIn: parent
                 text: "Share Screen..."
