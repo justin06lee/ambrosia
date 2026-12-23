@@ -15,6 +15,7 @@ Rectangle {
 
     property bool activeControls: false
     property string lineWidthText: "10"
+    onLineWidthTextChanged: if (lineWidthInput.text !== lineWidthText) lineWidthInput.text = lineWidthText
     property real lineWidthSlider: 0.20
     property int capStyle: 0
     property int joinStyle: 0
@@ -40,6 +41,7 @@ Rectangle {
         x: 83.5; y: 5; width: 39; height: 24; radius: 5
         color: root.fieldBg; border.width: 1; border.color: root.fieldBorder
         TextInput {
+            id: lineWidthInput
             anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 4
             text: root.lineWidthText; onTextChanged: root.lineWidthText = text
             color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
