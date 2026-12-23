@@ -63,6 +63,8 @@ case $dbl in
   ''|*[!0-9]*) gtk_dbl=400 ;;
   *) gtk_dbl=$dbl ;;
 esac
+[ "$gtk_dbl" -lt 100 ] && gtk_dbl=100
+[ "$gtk_dbl" -gt 2000 ] && gtk_dbl=2000
 
 csize=$(read_ini_group "$kcminput" Mouse cursorSize)
 case $csize in
@@ -72,6 +74,8 @@ case $csize in
   ''|*[!0-9]*) gtk_cursor_size=24 ;;
   *) gtk_cursor_size=$csize ;;
 esac
+[ "$gtk_cursor_size" -lt 16 ] && gtk_cursor_size=16
+[ "$gtk_cursor_size" -gt 128 ] && gtk_cursor_size=128
 
 gtk_sounds=true
 if [ -f "$amb" ] && grep -q '"uiSoundEffects"[[:space:]]*:[[:space:]]*false' "$amb" 2>/dev/null; then
@@ -132,12 +136,12 @@ sync_a11y_css() {
     /\/\* ambrosia-a11y-end \*\// { skip=0; next }
     !skip { print }
   ' "$css" > "$tmp"; then
-    rm -f "$tmp"
+    rm -f -- "$tmp"
     return 1
   fi
 
   if [ "$inc_contrast" = false ] && [ "$show_borders" = false ] && [ "$red_trans" = false ] && [ "$diff_color" = false ]; then
-    mv -f "$tmp" "$css" || rm -f "$tmp"
+    mv -f -- "$tmp" "$css" || rm -f -- "$tmp"
     return 0
   fi
 
@@ -183,7 +187,7 @@ sync_a11y_css() {
       fi
     fi
     printf '/* ambrosia-a11y-end */\n'
-  } >> "$tmp" && mv -f "$tmp" "$css" || rm -f "$tmp"
+  } >> "$tmp" && mv -f -- "$tmp" "$css" || rm -f -- "$tmp"
 }
 
 for dir in "$gtk3" "$gtk4"; do
