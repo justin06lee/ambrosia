@@ -79,7 +79,8 @@ Item {
     }
 
     function pick(window) {
-        KWin.Workspace.activeWindow = window;
+        if (window && !window.deleted)
+            KWin.Workspace.activeWindow = window;
         leave();
     }
 
@@ -213,7 +214,7 @@ Item {
             const xhr = new XMLHttpRequest();
             xhr.open("GET", url);
             xhr.onreadystatechange = function() {
-                if (xhr.readyState !== XMLHttpRequest.DONE || !xhr.responseText) return;
+                if (xhr.readyState !== XMLHttpRequest.DONE || !xhr.responseText || xhr.responseText.length > (8 << 20)) return;
                 try {
                     const data = JSON.parse(xhr.responseText);
                     if (!data || typeof data !== "object") return;
