@@ -67,6 +67,18 @@ Window {
             rename(nameInput.text);
     }
 
+    function copySummary() {
+        const rows = [
+            ["Name:", info.name],
+            ["Kind:", info.kind],
+            ["Size:", info.sizeDetail || info.size],
+            ["Where:", info.where],
+            ["Created:", info.created],
+            ["Modified:", info.modified],
+        ].filter(r => r[1] !== "");
+        FileOps.copyText(rows.map(r => r[0] + " " + r[1]).join("\n"));
+    }
+
     Shortcut {
         sequences: ["Ctrl+W", "Meta+W"]
         onActivated: win.close()
@@ -74,6 +86,52 @@ Window {
     Shortcut {
         sequences: ["Ctrl+Alt+C", "Meta+Alt+C"]
         onActivated: FileOps.copyPathnames([info.url])
+    }
+
+    Platform.Menu {
+        id: fieldMenu
+        property string valueText: ""
+        property url pathUrl: ""
+        Platform.MenuItem {
+            text: "Copy Value"
+            enabled: fieldMenu.valueText !== ""
+            onTriggered: FileOps.copyText(fieldMenu.valueText)
+        }
+        Platform.MenuItem {
+            text: "Copy Pathname"
+            visible: fieldMenu.pathUrl.toString() !== ""
+            onTriggered: FileOps.copyPathnames([fieldMenu.pathUrl])
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Copy All Info"
+            onTriggered: win.copySummary()
+        }
+    }
+    Platform.Menu {
+        id: inputMenu
+        property var field: null
+        Platform.MenuItem {
+            text: "Cut"
+            enabled: inputMenu.field !== null && !inputMenu.field.readOnly && inputMenu.field.selectedText.length > 0
+            onTriggered: inputMenu.field.cut()
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            enabled: inputMenu.field !== null && inputMenu.field.selectedText.length > 0
+            onTriggered: inputMenu.field.copy()
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            enabled: inputMenu.field !== null && !inputMenu.field.readOnly && inputMenu.field.canPaste
+            onTriggered: inputMenu.field.paste()
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Select All"
+            enabled: inputMenu.field !== null && inputMenu.field.text.length > 0
+            onTriggered: inputMenu.field.selectAll()
+        }
     }
 
     onVisibleChanged: if (visible) App.decorate(win, Finder.infoRadius)
@@ -113,10 +171,17 @@ Window {
         }
         MouseArea {
             anchors.fill: valLbl
-            visible: field.copyUrl.toString() !== ""
-            cursorShape: Qt.PointingHandCursor
+            cursorShape: field.copyUrl.toString() !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: FileOps.copyPathnames([field.copyUrl])
+            onClicked: (mouse) => {
+                if (mouse.button === Qt.RightButton) {
+                    fieldMenu.valueText = field.value;
+                    fieldMenu.pathUrl = field.copyUrl;
+                    fieldMenu.open();
+                } else if (field.copyUrl.toString() !== "") {
+                    FileOps.copyPathnames([field.copyUrl]);
+                }
+            }
         }
     }
 
@@ -382,6 +447,15 @@ Window {
                                 text = info.name;
                                 focus = false;
                             }
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                onPressed: (mouse) => {
+                                    mouse.accepted = true;
+                                    inputMenu.field = nameInput;
+                                    inputMenu.open();
+                                }
+                            }
                         }
                     }
                     Item { width: 1; height: 6; visible: !info.isDir && info.url.toString().startsWith("file:") }
@@ -418,6 +492,15 @@ Window {
                             selectByMouse: true
                             renderType: Text.NativeRendering
                             onActiveFocusChanged: if (!activeFocus && text !== info.comment) info.comment = text
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.RightButton
+                                onPressed: (mouse) => {
+                                    mouse.accepted = true;
+                                    inputMenu.field = comments;
+                                    inputMenu.open();
+                                }
+                            }
                         }
                     }
                 }

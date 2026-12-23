@@ -166,6 +166,7 @@ public:
     Q_INVOKABLE void copyToClipboard(const QList<QUrl> &urls);
     // Copies the selected items' full POSIX pathnames as plain text (⌥⌘C).
     Q_INVOKABLE void copyPathnames(const QList<QUrl> &urls);
+    Q_INVOKABLE void copyText(const QString &text) const;
     // The clipboard's files into dir: copied, or moved (Move Item Here, or
     // files another app cut).
     Q_INVOKABLE int paste(const QUrl &dir, bool move);
