@@ -15,6 +15,7 @@
 #include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTemporaryFile>
 #include <QTimer>
 #include <QUrl>
 #include <QUuid>
@@ -580,17 +581,40 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
         const QString email = acc.value(QStringLiteral("email")).toString();
         const QString pass = acc.value(QStringLiteral("password")).toString();
         if (!smtp.isEmpty() && !email.isEmpty()) {
+            auto stripCrlf = [](QString s) {
+                s.remove(QLatin1Char('\r'));
+                s.remove(QLatin1Char('\n'));
+                return s;
+            };
+            auto escCurl = [&stripCrlf](QString s) {
+                s = stripCrlf(s);
+                s.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+                s.replace(QLatin1Char('"'), QStringLiteral("\\\""));
+                return s;
+            };
+            const QString cleanEmail = stripCrlf(email.trimmed());
+            const QString cleanTo = stripCrlf(to.trimmed());
+            const QString cleanCc = stripCrlf(cc.trimmed());
+            const QString cleanSubj = stripCrlf(subject);
             const QString raw = QStringLiteral("From: %1\r\nTo: %2\r\n%3Subject: %4\r\nDate: %5\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%6\r\n")
-                                    .arg(email, to.trimmed(),
-                                         cc.trimmed().isEmpty() ? QString() : QStringLiteral("Cc: %1\r\n").arg(cc.trimmed()),
-                                         subject, QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date), body);
+                                    .arg(cleanEmail, cleanTo,
+                                         cleanCc.isEmpty() ? QString() : QStringLiteral("Cc: %1\r\n").arg(cleanCc),
+                                         cleanSubj, QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date), body);
+            QTemporaryFile authCfg;
+            if (!authCfg.open())
+                return QStringLiteral("Could not create temporary authentication config.");
+            authCfg.write(QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(cleanEmail), escCurl(pass)).toUtf8());
+            authCfg.flush();
             QProcess proc;
             QStringList args = {QStringLiteral("--silent"), QStringLiteral("--show-error"),
-                                QStringLiteral("--ssl-reqd"), QStringLiteral("--url"),
+                                QStringLiteral("--ssl-reqd"),
+                                QStringLiteral("--connect-timeout"), QStringLiteral("10"),
+                                QStringLiteral("--max-time"), QStringLiteral("15"),
+                                QStringLiteral("--config"), authCfg.fileName(),
+                                QStringLiteral("--url"),
                                 smtp.startsWith(QLatin1String("smtp")) ? smtp : (QStringLiteral("smtps://") + smtp),
-                                QStringLiteral("--user"), email + QLatin1Char(':') + pass,
-                                QStringLiteral("--mail-from"), email};
-            for (const QString &rcpt : (to + QLatin1Char(',') + cc).split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
+                                QStringLiteral("--mail-from"), cleanEmail};
+            for (const QString &rcpt : (cleanTo + QLatin1Char(',') + cleanCc).split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
                 const QString clean = rcpt.trimmed();
                 if (!clean.isEmpty())
                     args << QStringLiteral("--mail-rcpt") << clean;
@@ -599,7 +623,7 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             proc.start(QStringLiteral("curl"), args);
             proc.write(raw.toUtf8());
             proc.closeWriteChannel();
-            if (!proc.waitForFinished(15000) || proc.exitCode() != 0)
+            if (!proc.waitForFinished(15000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0)
                 return QString::fromUtf8(proc.readAllStandardError()).trimmed();
         }
     }
@@ -661,17 +685,30 @@ void MailStore::syncAll()
         return;
     }
 
+    auto escCurl = [](QString s) {
+        s.remove(QLatin1Char('\r'));
+        s.remove(QLatin1Char('\n'));
+        s.replace(QLatin1Char('\\'), QStringLiteral("\\\\"));
+        s.replace(QLatin1Char('"'), QStringLiteral("\\\""));
+        return s;
+    };
+    const QByteArray authCfg = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(email), escCurl(pass)).toUtf8();
+
     auto *proc = new QProcess(this);
     const QString baseUrl = imap.startsWith(QLatin1String("imap")) ? imap : (QStringLiteral("imaps://") + imap);
-    proc->start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
-                                         QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX"),
-                                         QStringLiteral("--user"), email + QLatin1Char(':') + pass,
-                                         QStringLiteral("-X"), QStringLiteral("SEARCH ALL")});
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err != QProcess::FailedToStart)
+            return;
+        proc->deleteLater();
+        m_syncing = false;
+        m_statusText.clear();
+        Q_EMIT syncingChanged();
+    });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
-            [this, proc, baseUrl, email, pass, accName](int code, QProcess::ExitStatus) {
+            [this, proc, baseUrl, email, authCfg, accName](int code, QProcess::ExitStatus status) {
         const QString out = QString::fromUtf8(proc->readAllStandardOutput()).trimmed();
         proc->deleteLater();
-        if (code == 0 && out.contains(QStringLiteral("SEARCH"))) {
+        if (status == QProcess::NormalExit && code == 0 && out.contains(QStringLiteral("SEARCH"))) {
             const QStringList nums = out.section(QStringLiteral("SEARCH"), 1).trimmed().split(QLatin1Char(' '), Qt::SkipEmptyParts);
             const int take = std::min<int>(10, int(nums.size()));
             for (int k = 0; k < take; ++k) {
@@ -681,9 +718,13 @@ void MailStore::syncAll()
                     continue;
                 QProcess fp;
                 fp.start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
-                                                  QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX/;MAILINDEX=") + seq,
-                                                  QStringLiteral("--user"), email + QLatin1Char(':') + pass});
-                if (fp.waitForFinished(8000) && fp.exitCode() == 0) {
+                                                  QStringLiteral("--connect-timeout"), QStringLiteral("10"),
+                                                  QStringLiteral("--max-time"), QStringLiteral("15"),
+                                                  QStringLiteral("--config"), QStringLiteral("-"),
+                                                  QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX/;MAILINDEX=") + seq});
+                fp.write(authCfg);
+                fp.closeWriteChannel();
+                if (fp.waitForFinished(8000) && fp.exitStatus() == QProcess::NormalExit && fp.exitCode() == 0) {
                     const QString raw = QString::fromUtf8(fp.readAllStandardOutput());
                     QVariantMap m = parseRfc5322Message(raw, QStringLiteral("inbox"), accName);
                     m[QStringLiteral("id")] = msgId;
@@ -702,6 +743,14 @@ void MailStore::syncAll()
         m_statusText.clear();
         Q_EMIT syncingChanged();
     });
+    proc->start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
+                                         QStringLiteral("--connect-timeout"), QStringLiteral("10"),
+                                         QStringLiteral("--max-time"), QStringLiteral("25"),
+                                         QStringLiteral("--config"), QStringLiteral("-"),
+                                         QStringLiteral("--url"), baseUrl + QStringLiteral("/INBOX"),
+                                         QStringLiteral("-X"), QStringLiteral("SEARCH ALL")});
+    proc->write(authCfg);
+    proc->closeWriteChannel();
 }
 
 namespace {

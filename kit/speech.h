@@ -101,7 +101,9 @@ public:
             }
             proc->deleteLater();
         });
-        QObject::connect(proc, &QProcess::errorOccurred, m_owner, [this, proc](QProcess::ProcessError) {
+        QObject::connect(proc, &QProcess::errorOccurred, m_owner, [this, proc](QProcess::ProcessError err) {
+            if (err != QProcess::FailedToStart)
+                return;
             if (m_proc == proc) {
                 m_proc = nullptr;
                 setSpeaking(false);

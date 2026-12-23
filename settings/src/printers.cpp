@@ -268,7 +268,10 @@ void Printers::run(const QString &program, const QStringList &arguments, const c
         process->deleteLater();
         read();
     });
-    connect(process, &QProcess::errorOccurred, this, [process] { process->deleteLater(); });
+    connect(process, &QProcess::errorOccurred, this, [process](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart)
+            process->deleteLater();
+    });
     process->start(program, arguments);
 }
 

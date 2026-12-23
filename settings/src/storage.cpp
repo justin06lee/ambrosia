@@ -216,7 +216,10 @@ void Storage::emptyTrashNow()
         loadCategory(tr("Trash"));
         start();
     });
-    connect(proc, &QProcess::errorOccurred, this, [proc] { proc->deleteLater(); });
+    connect(proc, &QProcess::errorOccurred, this, [proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart)
+            proc->deleteLater();
+    });
     proc->start(u"ktrash6"_s, {u"--empty"_s});
 }
 
