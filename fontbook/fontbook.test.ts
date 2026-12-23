@@ -134,6 +134,15 @@ describe("the info pane", () => {
     test("a typeface nothing was read of still has its name", () => {
         expect(Book.info(fonts[1], { styles: [], languages: [] }).identifiers[0].values[0].text).toBe("JetBrains Mono");
     });
+    test("variable font variation axes appear in details when present and are omitted for static fonts", () => {
+        expect(told.details.some(r => r.label === "Variation Axes")).toBe(false);
+        const varInfo = Book.info(fonts[0], {
+            languages: ["English"],
+            styles: [{ name: "Regular", format: "OpenType TrueType", axes: "Weight (wght): 100–900, Optical Size (opsz): 14–32" }],
+        });
+        expect(varInfo.details.find(r => r.label === "Variation Axes").values[0].text)
+            .toBe("Weight (wght): 100–900, Optical Size (opsz): 14–32");
+    });
 });
 
 describe("collections", () => {
