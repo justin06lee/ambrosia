@@ -34,6 +34,46 @@ QtObject {
     property var modes: ({})
     // Per-document PDF bookmarks ({ file: [{ page, label }] }), latest 200.
     property var bookmarks: ({})
+    // Per-document PDF text highlights ({ file: [{ id, page, style, text, rects }] }), latest 100.
+    property var highlights: ({})
+    function highlightsFor(file) {
+        if (!file) return [];
+        const list = highlights[file];
+        return Array.isArray(list) ? list : [];
+    }
+    function addHighlight(file, page, rects, style, text) {
+        if (!file || page < 0 || !Array.isArray(rects) || rects.length === 0)
+            return "";
+        const id = String(Date.now()) + "-" + Math.floor(Math.random() * 10000);
+        const cleanRects = rects.map(r => ({ x: Number(r.x) || 0, y: Number(r.y) || 0, width: Number(r.width) || 0, height: Number(r.height) || 0 }));
+        const entry = {
+            id: id,
+            page: page,
+            style: style || "yellow",
+            text: String(text || "").slice(0, 200),
+            rects: cleanRects,
+        };
+        const cur = highlightsFor(file);
+        const next = {};
+        const names = Object.keys(highlights).filter(n => n !== file);
+        for (const n of names.slice(Math.max(0, names.length - 99)))
+            next[n] = highlights[n];
+        next[file] = cur.concat([entry]);
+        highlights = next;
+        saved.highlights = JSON.stringify(next);
+        return id;
+    }
+    function removeHighlight(file, id) {
+        if (!file || !id) return;
+        const cur = highlightsFor(file);
+        const updated = cur.filter(h => h.id !== id);
+        if (updated.length === cur.length) return;
+        const next = Object.assign({}, highlights);
+        if (updated.length > 0) next[file] = updated;
+        else delete next[file];
+        highlights = next;
+        saved.highlights = JSON.stringify(next);
+    }
     function bookmarksFor(file) {
         if (!file) return [];
         const list = bookmarks[file];
@@ -115,6 +155,7 @@ QtObject {
         property string places: "{}"
         property string modes: "{}"
         property string bookmarks: "{}"
+        property string highlights: "{}"
     }
     Component.onCompleted: {
         try {
@@ -155,6 +196,20 @@ QtObject {
             bookmarks = nextBm;
         } catch (error) {
             bookmarks = {};
+        }
+        try {
+            const readHl = JSON.parse(saved.highlights || "{}");
+            const nextHl = {};
+            for (const name of Object.keys(readHl)) {
+                if (Array.isArray(readHl[name])) {
+                    const clean = readHl[name].filter(h => h && typeof h.page === "number" && Array.isArray(h.rects) && h.rects.length > 0);
+                    if (clean.length > 0)
+                        nextHl[name] = clean;
+                }
+            }
+            highlights = nextHl;
+        } catch (error) {
+            highlights = {};
         }
     }
 }
