@@ -231,9 +231,27 @@ Page {
                             : (Theme.color.accents[modelData.id]?.bg ?? modelData.color)
                         width: 36
                         height: 32
+                        activeFocusOnTab: true
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: modelData.name
                         Accessible.checked: chosen
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                if (swatch.isMulti) {
+                                    Preferences.set("accentMode", "multicolor");
+                                    Preferences.accent = "blue";
+                                } else {
+                                    Preferences.set("accentMode", "color");
+                                    Preferences.accent = swatch.modelData.id;
+                                }
+                                event.accepted = true;
+                            }
+                        }
+                        Rectangle {
+                            visible: swatch.activeFocus && swatch.focusReason === Qt.TabFocusReason
+                            x: -2; y: 0; width: 32; height: 32; radius: 16
+                            color: "transparent"; border.width: 2; border.color: Look.focusRing
+                        }
 
                         // Solid accent swatch (all except Multicolor)
                         Rectangle {
@@ -359,9 +377,22 @@ Page {
                         readonly property bool chosen: page.iconStyle === modelData.id
                         width: 48
                         height: 60
+                        activeFocusOnTab: true
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: modelData.name
                         Accessible.checked: chosen
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                Preferences.set("iconStyle", styleTile.modelData.id);
+                                event.accepted = true;
+                            }
+                        }
+                        Rectangle {
+                            visible: styleTile.activeFocus && styleTile.focusReason === Qt.TabFocusReason
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            y: 0; width: 39; height: 39; radius: 11
+                            color: "transparent"; border.width: 2; border.color: Look.focusRing
+                        }
 
                         // Blue focus ring around chosen icon
                         Rectangle {

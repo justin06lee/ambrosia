@@ -13,9 +13,16 @@ Item {
 
     implicitWidth: 21 + label.implicitWidth
     implicitHeight: 22.5
+    activeFocusOnTab: enabled
     Accessible.role: Accessible.RadioButton
     Accessible.name: text
     Accessible.checked: checked
+    Keys.onPressed: (event) => {
+        if (enabled && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+            row.clicked();
+            event.accepted = true;
+        }
+    }
 
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
@@ -23,7 +30,18 @@ Item {
         height: 16
         radius: 8
         color: row.checked && row.enabled ? Look.accentBlue : Look.face
+        border.width: !row.checked && (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.dark ? "#8e8d8b" : "#5c5b5a"
         opacity: row.enabled ? 1 : 0.6
+        Rectangle {
+            visible: row.activeFocus && row.focusReason === Qt.TabFocusReason
+            anchors.fill: parent
+            anchors.margins: -2.5
+            radius: width / 2
+            color: "transparent"
+            border.width: 2
+            border.color: Look.focusRing
+        }
         Rectangle {
             visible: row.checked
             anchors.centerIn: parent
