@@ -1212,8 +1212,11 @@ Window {
             anchors.fill: parent
             enabled: !win.dragging
             onDropped: (drop) => {
-                if (drop.hasUrls) {
-                    win.bringIn(drop.urls);
+                if (!drop.hasUrls)
+                    return;
+                const local = Array.from(drop.urls ?? []).filter(u => u.toString().startsWith("file://"));
+                if (local.length > 0) {
+                    win.bringIn(local);
                     drop.accept();
                 }
             }

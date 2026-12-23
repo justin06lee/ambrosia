@@ -953,8 +953,11 @@ Window {
             anchors.fill: parent
             keys: ["text/uri-list"]
             onDropped: (drop) => {
-                if (drop.hasUrls) {
-                    win.install(drop.urls);
+                if (!drop.hasUrls)
+                    return;
+                const local = Array.from(drop.urls ?? []).filter(u => u.toString().startsWith("file://"));
+                if (local.length > 0) {
+                    win.install(local);
                     drop.accept();
                 }
             }
