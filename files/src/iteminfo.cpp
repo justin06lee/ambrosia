@@ -14,7 +14,9 @@
 #include <QImageReader>
 #include <QLocale>
 #include <QMimeDatabase>
+#include <QProcess>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QThreadPool>
@@ -145,6 +147,45 @@ void ItemInfo::refresh()
     read(true);
 }
 
+bool ItemInfo::setDefaultApp(const QString &desktopId)
+{
+    if (desktopId.isEmpty() || m_mimeType.isEmpty())
+        return false;
+    const int rc = QProcess::execute(QStringLiteral("xdg-mime"), {QStringLiteral("default"), desktopId, m_mimeType});
+    if (rc != 0)
+        return false;
+    read(false);
+    return true;
+}
+
+bool ItemInfo::setPrivilege(int who, const QString &priv)
+{
+    if (!m_url.isLocalFile() || who < 0 || who > 2)
+        return false;
+    const QString path = m_url.toLocalFile();
+    const QByteArray native = QFile::encodeName(path);
+    struct stat st;
+    if (::stat(native.constData(), &st) != 0)
+        return false;
+
+    const bool wantRead = priv == QLatin1String("Read & Write") || priv == QLatin1String("Read only");
+    const bool wantWrite = priv == QLatin1String("Read & Write") || priv == QLatin1String("Write only (Drop Box)");
+    mode_t mode = st.st_mode & 07777;
+    const mode_t rBit = who == 0 ? S_IRUSR : who == 1 ? S_IRGRP : S_IROTH;
+    const mode_t wBit = who == 0 ? S_IWUSR : who == 1 ? S_IWGRP : S_IWOTH;
+    const mode_t xBit = who == 0 ? S_IXUSR : who == 1 ? S_IXGRP : S_IXOTH;
+
+    mode = wantRead ? (mode | rBit) : (mode & ~rBit);
+    mode = wantWrite ? (mode | wBit) : (mode & ~wBit);
+    if (S_ISDIR(st.st_mode))
+        mode = (wantRead || wantWrite) ? (mode | xBit) : (mode & ~xBit);
+
+    if (::chmod(native.constData(), mode) != 0)
+        return false;
+    read(false);
+    return true;
+}
+
 void ItemInfo::read(bool recount)
 {
     if (recount) {
@@ -158,6 +199,10 @@ void ItemInfo::read(bool recount)
     m_created = m_modified = m_modifiedSeconds = m_opened = QStringLiteral("--");
     m_appName.clear();
     m_appIcon.clear();
+    m_appId.clear();
+    m_mimeType.clear();
+    m_openWithApps.clear();
+    m_canChmod = false;
     m_entryName.clear();
     m_entryIcon.clear();
     m_comment.clear();
@@ -268,9 +313,23 @@ void ItemInfo::read(bool recount)
             file.seek(0);
             m_text = QString::fromUtf8(file.read(128 * 1024));
         }
+        m_mimeType = mime.name();
         if (const KService::Ptr app = KApplicationTrader::preferredService(mime.name())) {
             m_appName = app->name();
             m_appIcon = app->icon();
+            m_appId = app->storageId();
+        }
+        QSet<QString> seenApps;
+        const KService::List offered = KApplicationTrader::queryByMimeType(mime.name());
+        for (const KService::Ptr &svc : offered) {
+            if (!svc || svc->storageId().isEmpty() || seenApps.contains(svc->storageId()))
+                continue;
+            seenApps.insert(svc->storageId());
+            m_openWithApps.append(QVariantMap{
+                {QStringLiteral("id"), svc->storageId()},
+                {QStringLiteral("name"), svc->name()},
+                {QStringLiteral("icon"), svc->icon()},
+            });
         }
     }
 
@@ -288,14 +347,15 @@ void ItemInfo::read(bool recount)
     const group *grp = getgrgid(sx.stx_gid);
     const uint mode = sx.stx_mode;
     m_locked = (mode & S_IWUSR) == 0;
+    m_canChmod = m_url.isLocalFile() && sx.stx_uid == getuid();
     QString ownerName = owner ? QString::fromLocal8Bit(owner->pw_name) : QString::number(sx.stx_uid);
     if (sx.stx_uid == getuid())
         ownerName += QStringLiteral(" (Me)");
     m_permissions = {
-        QVariantMap{{QStringLiteral("name"), ownerName}, {QStringLiteral("privilege"), privilege(mode & S_IRUSR, mode & S_IWUSR)}},
-        QVariantMap{{QStringLiteral("name"), grp ? QString::fromLocal8Bit(grp->gr_name) : QString::number(sx.stx_gid)},
+        QVariantMap{{QStringLiteral("who"), 0}, {QStringLiteral("name"), ownerName}, {QStringLiteral("privilege"), privilege(mode & S_IRUSR, mode & S_IWUSR)}},
+        QVariantMap{{QStringLiteral("who"), 1}, {QStringLiteral("name"), grp ? QString::fromLocal8Bit(grp->gr_name) : QString::number(sx.stx_gid)},
                     {QStringLiteral("privilege"), privilege(mode & S_IRGRP, mode & S_IWGRP)}},
-        QVariantMap{{QStringLiteral("name"), QStringLiteral("everyone")}, {QStringLiteral("privilege"), privilege(mode & S_IROTH, mode & S_IWOTH)}},
+        QVariantMap{{QStringLiteral("who"), 2}, {QStringLiteral("name"), QStringLiteral("everyone")}, {QStringLiteral("privilege"), privilege(mode & S_IROTH, mode & S_IWOTH)}},
     };
     const bool canRead = ::access(native.constData(), R_OK) == 0;
     const bool canWrite = ::access(native.constData(), W_OK) == 0;
