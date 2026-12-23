@@ -988,6 +988,9 @@ PanelWindow {
                     } else if (modelData === "mirror" || modelData === "display") {
                         Popups.close();
                         Session.settings("displays");
+                    } else if (modelData === "hearing") {
+                        Popups.close();
+                        Session.settings("accessibility");
                     } else if (modelData === "input") {
                         InputSources.next();
                     } else if (modelData === "search") {
@@ -1012,14 +1015,16 @@ PanelWindow {
                         Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off";
                     } else if (modelData === "display") {
                         Appearance.setNightLight(!Appearance.nightLight);
+                    } else if (modelData === "hearing") {
+                        Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled;
                     } else if (modelData === "input") {
                         InputSources.next();
                     }
                 }
                 onRightPressed: {
                     const items = [];
-                    const paneMap = { wifi: "wifi", bluetooth: "bluetooth", airdrop: "sharing", mirror: "displays", display: "displays", sound: "sound", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight", nowplaying: "sound" };
-                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", airdrop: "AirDrop & Handoff Settings…", mirror: "Display Settings…", display: "Display Settings…", sound: "Sound Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…", nowplaying: "Sound Settings…" };
+                    const paneMap = { wifi: "wifi", bluetooth: "bluetooth", airdrop: "sharing", mirror: "displays", display: "displays", sound: "sound", hearing: "accessibility", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight", nowplaying: "sound" };
+                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", airdrop: "AirDrop & Handoff Settings…", mirror: "Display Settings…", display: "Display Settings…", sound: "Sound Settings…", hearing: "Audio Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…", nowplaying: "Sound Settings…" };
                     if (modelData === "wifi") {
                         items.push({ text: Networking.wifiEnabled ? "Turn Wi‑Fi Off" : "Turn Wi‑Fi On", action: () => { Networking.wifiEnabled = !Networking.wifiEnabled; } });
                         items.push({ separator: true });
@@ -1050,6 +1055,17 @@ PanelWindow {
                     } else if (modelData === "sound" && Pipewire.defaultAudioSink?.audio) {
                         items.push({ text: Pipewire.defaultAudioSink.audio.muted ? "Unmute" : "Mute", action: () => { Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; } });
                         items.push({ separator: true });
+                    } else if (modelData === "hearing") {
+                        items.push({ text: Settings.bgSoundsEnabled ? "Turn Off Background Sounds" : "Play Background Sounds", action: () => { Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled; } });
+                        items.push({
+                            text: "Sound",
+                            submenu: () => ["Rain", "Ocean", "Stream", "Balanced Noise", "Bright Noise", "Dark Noise"].map(s => ({
+                                text: s,
+                                checked: Settings.bgSoundKind === s,
+                                action: () => { Settings.bgSoundKind = s; Settings.bgSoundsEnabled = true; }
+                            }))
+                        });
+                        items.push({ separator: true });
                     } else if (modelData === "focus") {
                         items.push({ text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } });
                         items.push({ separator: true });
@@ -1072,6 +1088,8 @@ PanelWindow {
                         Session.sound("audio-volume-change");
                     } else if (modelData === "display" && Brightness.available) {
                         Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
+                    } else if (modelData === "hearing") {
+                        Settings.bgSoundVolume = Math.max(0, Math.min(1, Settings.bgSoundVolume + delta * 0.05));
                     }
                 }
                 onReordered: delta => bar.moveStatusItem(modelData, delta)
