@@ -936,8 +936,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     // Unix epoch timestamps: "epoch", "unix time", "epoch 1700000000"
     if (low === "epoch" || low === "unix" || low === "unix time" || low === "timestamp") {
         const d = now instanceof Date ? now : new Date(now);
-        const secs = Math.floor(d.getTime() / 1000);
-        return { answer: String(secs), copyValue: String(secs), detail: d.toISOString(), category: "Date", icon: "org.kde.kclock" };
+        if (Number.isFinite(d.getTime())) {
+            const secs = Math.floor(d.getTime() / 1000);
+            return { answer: String(secs), copyValue: String(secs), detail: d.toISOString(), category: "Date", icon: "org.kde.kclock" };
+        }
+        return null;
     }
     const epochM = low.match(/^(?:epoch|unix|timestamp)\s+(-?\d{1,13})$/);
     if (epochM) {

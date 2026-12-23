@@ -421,7 +421,7 @@ export function parse(parts) {
     };
     // A style's word laid over what is there (a size as a share of it).
     const over = (into, props) => {
-        for (const key in props) {
+        for (const key of Object.keys(props)) {
             if (key === "scale")
                 into.size = hundredth(into.size * props.scale);
             else

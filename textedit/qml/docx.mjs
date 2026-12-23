@@ -357,7 +357,7 @@ function relations(parts, of) {
 export function parse(parts) {
     const top = relations(parts, "");
     let main = "word/document.xml";
-    for (const id in top) {
+    for (const id of Object.keys(top)) {
         if (/\/officeDocument$/.test(top[id].type) && parts[top[id].target] !== undefined)
             main = top[id].target;
     }
@@ -372,7 +372,7 @@ export function parse(parts) {
     const folder = main.slice(0, main.lastIndexOf("/") + 1);
     // Where a part of a kind is: the one the text names, or its usual place.
     const pathOf = (kind, usual) => {
-        for (const id in rels) {
+        for (const id of Object.keys(rels)) {
             if (rels[id].type.endsWith("/" + kind) && !rels[id].external && parts[rels[id].target] !== undefined)
                 return rels[id].target;
         }

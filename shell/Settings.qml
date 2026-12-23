@@ -191,8 +191,7 @@ Singleton {
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
             const kept = Object.create(null);
             const known = new Set(managedKeys);
-            for (const key in parsed) {
-                if (!Object.prototype.hasOwnProperty.call(parsed, key)) continue;
+            for (const key of Object.keys(parsed)) {
                 if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
                 if (!known.has(key))
                     kept[key] = parsed[key];
