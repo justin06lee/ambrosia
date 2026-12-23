@@ -28,15 +28,15 @@ QtObject {
 
     readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
     readonly property color sidebarFill: dark ? "#2f2b28" : "#f0efee"
-    readonly property color sidebarRim: dark ? "#4e4946" : "#dad9d8"
+    readonly property color sidebarRim: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8a") : (dark ? "#4e4946" : "#dad9d8")
     readonly property color selectedSidebar: dark ? "#464646" : "#dedede"
     readonly property color hoverRow: dark ? "#333333" : "#e5e5e5"
     readonly property color selectedMsg: dark ? "#1e3a5f" : "#dceaff"
     readonly property color pillFill: dark ? "#363636" : "#efefef"
-    readonly property color hairline: dark ? "#424242" : "#e8e8e8"
+    readonly property color hairline: Theme.increaseContrast ? (dark ? "#828282" : "#9c9c9c") : (dark ? "#424242" : "#e8e8e8")
 
     readonly property color capsuleFill: dark ? "#363636" : "#fdfdfd"
-    readonly property color capsuleRim: dark ? "#525252" : "#18000000"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#9c9c9c" : "#66000000") : (dark ? "#525252" : "#18000000")
 
     readonly property color ink: dark ? "#f5f5f7" : "#1d1d1f"
     readonly property color secondary: dark ? "#98989d" : "#6e6e73"
@@ -45,9 +45,9 @@ QtObject {
     // macOS 27.3 Golden Gate modal form sheets (Add Account, Compose) — true sRGB
     readonly property color sheetScrim: dark ? "#20000000" : "#2d000000"
     readonly property color sheetFill: dark ? "#2c2823" : "#ffffff"
-    readonly property color sheetRim: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color sheetRim: Theme.increaseContrast ? (dark ? "#808080" : "#8e8e8e") : (dark ? "#3a3a3a" : "#e0e0e0")
     readonly property color fieldFill: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#3a3a3a" : "#e0e0e0"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#828282" : "#8c8c8c") : (dark ? "#3a3a3a" : "#e0e0e0")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color formPush: dark ? "#3f3b36" : "#efefef"
 }

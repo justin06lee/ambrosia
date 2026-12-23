@@ -49,7 +49,7 @@ Item {
     height: 48
 
     Behavior on fillColor {
-        ColorAnimation { duration: 80 }
+        ColorAnimation { duration: Theme.reduceMotion ? 0 : 80 }
     }
 
     // Exact rounded-rect / circle SVG path for the 45-degree diagonal Liquid Glass rim.
@@ -86,6 +86,8 @@ Item {
         anchors.margins: 1
         radius: Math.max(0, key.cornerRadius - 1)
         color: key.fillColor
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(1, 1, 1, 0.42) : "transparent"
     }
 
     Text {

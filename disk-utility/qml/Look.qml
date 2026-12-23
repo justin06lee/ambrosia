@@ -112,14 +112,14 @@ QtObject {
     readonly property color sidebarFill: dark ? "#2f2b29" : "#f1f0ef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color ground: dark ? "#262322" : "#ffffff"
-    readonly property color hairline: dark ? "#4d4948" : "#dbdbd9"
-    readonly property color toolbarHairline: dark ? "#383735" : "#e8e8e8"
-    readonly property color rule: dark ? "#464443" : "#e8e8e8"
-    readonly property color rim: dark ? "#28ffffff" : "#20000000"
+    readonly property color hairline: Theme.increaseContrast ? (dark ? "#8b8786" : "#8c8c8a") : (dark ? "#4d4948" : "#dbdbd9")
+    readonly property color toolbarHairline: Theme.increaseContrast ? (dark ? "#7c7b79" : "#9c9c9c") : (dark ? "#383735" : "#e8e8e8")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#82807f" : "#9c9c9c") : (dark ? "#464443" : "#e8e8e8")
+    readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
-    readonly property color capsuleRim: dark ? "#7b7978" : "#eeeeee"
-    readonly property color capsuleRimBottom: dark ? "#81807f" : "#eeeeee"
-    readonly property color capsuleDivider: dark ? "#858482" : "#cfcfcf"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#aeacab" : "#8c8c8c") : (dark ? "#7b7978" : "#eeeeee")
+    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b0af" : "#8c8c8c") : (dark ? "#81807f" : "#eeeeee")
+    readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#aeadaa" : "#8a8a8a") : (dark ? "#858482" : "#cfcfcf")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, its name and the title: in the window in front,
     // behind, and when what it does can't be done.
@@ -139,7 +139,7 @@ QtObject {
     readonly property color faint: dark ? "#717171" : "#7e7e7e"
     readonly property color boxRim: dark ? "#a6a5a4" : "#8b8b8b"
     readonly property color tableFill: dark ? "#312e2d" : "#ffffff"
-    readonly property color tableRim: dark ? "#808080" : "#d1d1d1"
+    readonly property color tableRim: Theme.increaseContrast ? (dark ? "#b4b4b4" : "#858585") : (dark ? "#808080" : "#d1d1d1")
     // The bar: true sRGB borders and fills measured from live macOS 26 Disk Utility (Dark & Light).
     readonly property var partColors: dark
         ? ({ blue: "#19adf8", red: "#ff3a30", orange: "#ff9500", yellow: "#fbd300", green: "#2fd157", purple: "#c163f0", pink: "#f85396", teal: "#39cbd1", other: "#b2b2b2" })
