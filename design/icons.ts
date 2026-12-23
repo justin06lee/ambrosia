@@ -708,3 +708,219 @@ export const fileKinds: Record<string, FileKind> = {
     names: ["application-vnd.sqlite3", "application-x-sqlite3", "application-x-sqlite2"],
   },
 };
+
+export type DeviceIcon = {
+  /** Large 128×128 SVG body (no outer <svg>; Qt-safe shapes & linearGradients only). */
+  art: string;
+  /** Optional <defs> gradients for the 128×128 drawing. */
+  defs?: string;
+  /** Crisp 16×16 SVG body for sidebars and list rows. */
+  small: string;
+  /** Freedesktop icon names: first is the canonical file, rest are symlinks. */
+  names: string[];
+};
+
+const aluDefs = `<linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ececf0"/><stop offset="0.55" stop-color="#d2d2d8"/><stop offset="1" stop-color="#b4b4bc"/></linearGradient><linearGradient id="aluSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcbcc4"/><stop offset="1" stop-color="#8e8e96"/></linearGradient>`;
+const extDefs = `<linearGradient id="ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5c678"/><stop offset="0.6" stop-color="#e39d34"/><stop offset="1" stop-color="#c67d1a"/></linearGradient><linearGradient id="extSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#be7716"/><stop offset="1" stop-color="#965b0e"/></linearGradient>`;
+const screenDefs = `<linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ba8ff"/><stop offset="0.5" stop-color="#2b6be6"/><stop offset="1" stop-color="#6b46d9"/></linearGradient>`;
+const discDefs = `<linearGradient id="disc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8ecf8"/><stop offset="0.32" stop-color="#d8f0f6"/><stop offset="0.55" stop-color="#f2e0f6"/><stop offset="0.78" stop-color="#dce8fb"/><stop offset="1" stop-color="#c8ccd6"/></linearGradient>`;
+
+/** Original Apple-style hardware device icons on a 128×128 grid (+ crisp 16×16 small forms).
+ *  Names are verified against tools/gen/breeze-names.txt so none shadow Breeze status/action icons. */
+export const deviceIcons: Record<string, DeviceIcon> = {
+  // Brushed-aluminum internal desktop SSD/HDD drive.
+  harddisk: {
+    defs: aluDefs,
+    art:
+      `<rect x="18" y="20" width="92" height="88" rx="14" fill="url(#aluSide)" stroke="#7a7a82" stroke-width="2"/>` +
+      `<rect x="18" y="16" width="92" height="74" rx="13" fill="url(#alu)" stroke="#8e8e96" stroke-width="1.8"/>` +
+      `<circle cx="64" cy="52" r="21" fill="none" stroke="#a2a2aa" stroke-width="2.2"/>` +
+      `<circle cx="64" cy="52" r="6" fill="#9a9aa2"/>` +
+      `<rect x="30" y="96" width="46" height="5" rx="2.5" fill="#5e5e66"/>` +
+      `<circle cx="94" cy="98.5" r="3.5" fill="#30d158"/>`,
+    small:
+      `<rect x="2" y="2.2" width="12" height="11.6" rx="2" fill="#d4d4da" stroke="#787880" stroke-width="0.9"/>` +
+      `<rect x="2" y="10.2" width="12" height="3.6" rx="1.2" fill="#aeaeb6" stroke="#787880" stroke-width="0.8"/>` +
+      `<rect x="4" y="11.5" width="5" height="1" rx="0.5" fill="#54545c"/>` +
+      `<circle cx="11.6" cy="12" r="0.8" fill="#30d158"/>`,
+    names: [
+      "drive-harddisk", "drive-harddisk-root", "drive-harddisk-system",
+      "drive-harddisk-solidstate", "drive-multidisk", "drive-partition",
+    ],
+  },
+  // Encrypted internal drive with graphite lock emblem.
+  encryptedDisk: {
+    defs: aluDefs,
+    art:
+      `<rect x="18" y="20" width="92" height="88" rx="14" fill="url(#aluSide)" stroke="#7a7a82" stroke-width="2"/>` +
+      `<rect x="18" y="16" width="92" height="74" rx="13" fill="url(#alu)" stroke="#8e8e96" stroke-width="1.8"/>` +
+      `<path d="M53 50v-6a11 11 0 0 1 22 0v6" fill="none" stroke="#5c5c64" stroke-width="5" ${round}/>` +
+      `<rect x="47" y="49" width="34" height="25" rx="5" fill="#5c5c64"/>` +
+      `<circle cx="64" cy="60" r="3.2" fill="#ececf0"/>` +
+      `<rect x="62.5" y="61" width="3" height="6" rx="1.5" fill="#ececf0"/>` +
+      `<rect x="30" y="96" width="46" height="5" rx="2.5" fill="#5e5e66"/>` +
+      `<circle cx="94" cy="98.5" r="3.5" fill="#ff9f0a"/>`,
+    small:
+      `<rect x="2" y="2.2" width="12" height="11.6" rx="2" fill="#d4d4da" stroke="#787880" stroke-width="0.9"/>` +
+      `<path d="M6.2 7V5.8a1.8 1.8 0 0 1 3.6 0V7" fill="none" stroke="#52525a" stroke-width="1"/>` +
+      `<rect x="5.3" y="6.8" width="5.4" height="4.2" rx="1" fill="#52525a"/>`,
+    names: ["drive-harddisk-encrypted"],
+  },
+  // Warm amber anodized external USB drive (classic macOS external volume color cue).
+  removableDisk: {
+    defs: extDefs,
+    art:
+      `<rect x="18" y="20" width="92" height="88" rx="14" fill="url(#extSide)" stroke="#8c540c" stroke-width="2"/>` +
+      `<rect x="18" y="16" width="92" height="74" rx="13" fill="url(#ext)" stroke="#b87318" stroke-width="1.8"/>` +
+      `<path d="M64 73V34M64 34l-6 8h12zM64 60l-12-8v-6M64 56l12-8v-5" fill="none" stroke="#fff7e6" stroke-width="4" ${round}/>` +
+      `<circle cx="64" cy="75" r="4.5" fill="#fff7e6"/><circle cx="52" cy="44" r="3.5" fill="#fff7e6"/><rect x="73" y="39" width="6.5" height="6.5" rx="1.2" fill="#fff7e6"/>` +
+      `<rect x="30" y="96" width="46" height="5" rx="2.5" fill="#6e4109"/>` +
+      `<circle cx="94" cy="98.5" r="3.5" fill="#fff3d1"/>`,
+    small:
+      `<rect x="2" y="2.2" width="12" height="11.6" rx="2" fill="#e69e32" stroke="#9e6212" stroke-width="0.9"/>` +
+      `<path d="M8 10.6V4.6M8 4.6l-1.3 1.6h2.6z" fill="none" stroke="#ffffff" stroke-width="1" ${round}/>` +
+      `<circle cx="8" cy="11.2" r="1" fill="#ffffff"/>`,
+    names: [
+      "drive-removable-media", "drive-removable-media-usb",
+      "drive-removable-media-usb-pendrive", "drive-harddisk-usb",
+    ],
+  },
+  // Luminous optical disc.
+  optical: {
+    defs: discDefs,
+    art:
+      `<circle cx="64" cy="64" r="50" fill="url(#disc)" stroke="#9a9ea8" stroke-width="2"/>` +
+      `<circle cx="64" cy="64" r="34" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="6"/>` +
+      `<circle cx="64" cy="64" r="17" fill="#d6d8e0" stroke="#a0a4ae" stroke-width="1.8"/>` +
+      `<circle cx="64" cy="64" r="10" fill="#ffffff" stroke="#969aa4" stroke-width="1.6"/>`,
+    small:
+      `<circle cx="8" cy="8" r="6.2" fill="#dde4f4" stroke="#848894" stroke-width="0.9"/>` +
+      `<circle cx="8" cy="8" r="2.1" fill="#ffffff" stroke="#848894" stroke-width="0.8"/>`,
+    names: [
+      "drive-optical", "media-optical", "media-optical-data",
+      "media-optical-audio", "media-optical-dvd", "media-optical-blu-ray",
+    ],
+  },
+  // Notched graphite SD memory card with gold pins.
+  sdCard: {
+    art:
+      `<path d="M40 16h54a8 8 0 0 1 8 8v80a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8V34z" fill="#3a3b40" stroke="#222327" stroke-width="2.2" stroke-linejoin="round"/>` +
+      [44, 56, 68, 80].map((x) => `<rect x="${x}" y="22" width="8" height="22" rx="1.8" fill="#eab543"/>`).join("") +
+      `<rect x="34" y="54" width="60" height="48" rx="5" fill="#1d7bf5"/>` +
+      `<rect x="42" y="64" width="44" height="6" rx="3" fill="#ffffff" fill-opacity="0.85"/>` +
+      `<rect x="42" y="76" width="28" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.55"/>`,
+    small:
+      `<path d="M5.4 1.8h6.4a1.2 1.2 0 0 1 1.2 1.2v10a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 13V4.4z" fill="#3e3f45" stroke="#24252a" stroke-width="0.8"/>` +
+      `<rect x="5.4" y="3" width="1.2" height="2.8" fill="#eab543"/><rect x="7.4" y="3" width="1.2" height="2.8" fill="#eab543"/><rect x="9.4" y="3" width="1.2" height="2.8" fill="#eab543"/>` +
+      `<rect x="4.4" y="7.2" width="7.2" height="5.4" rx="0.8" fill="#1d7bf5"/>`,
+    names: ["media-flash-sd-mmc", "media-flash", "media-flash-memory-stick"],
+  },
+  // Anodized silver notebook computer.
+  laptop: {
+    defs: aluDefs + screenDefs,
+    art:
+      `<rect x="20" y="24" width="88" height="60" rx="6" fill="#232428" stroke="#8c8c94" stroke-width="2.5"/>` +
+      `<rect x="26" y="30" width="76" height="48" rx="2.5" fill="url(#scr)"/>` +
+      `<path d="M10 86h108l-5 12a6 6 0 0 1-5.5 4H20.5a6 6 0 0 1-5.5-4z" fill="url(#alu)" stroke="#84848c" stroke-width="2"/>` +
+      `<rect x="52" y="86" width="24" height="4" rx="2" fill="#9a9aa2"/>`,
+    small:
+      `<rect x="2.5" y="3" width="11" height="7.5" rx="1" fill="#2b2d32" stroke="#7c7c84" stroke-width="0.8"/>` +
+      `<rect x="3.5" y="4" width="9" height="5.5" fill="#3a86f2"/>` +
+      `<path d="M1.2 11h13.6l-0.8 1.8H2z" fill="#c8c8d0" stroke="#7c7c84" stroke-width="0.7"/>`,
+    names: ["computer-laptop"],
+  },
+  // Studio bezel-less aluminum display.
+  display: {
+    defs: aluDefs + screenDefs,
+    art:
+      `<path d="M52 88h24l4 18H48z" fill="url(#aluSide)" stroke="#7c7c84" stroke-width="1.8"/>` +
+      `<rect x="40" y="104" width="48" height="6" rx="3" fill="url(#alu)" stroke="#84848c" stroke-width="1.6"/>` +
+      `<rect x="14" y="18" width="100" height="72" rx="7" fill="#1e1f22" stroke="#8e8e96" stroke-width="2.5"/>` +
+      `<rect x="20" y="24" width="88" height="60" rx="2.5" fill="url(#scr)"/>`,
+    small:
+      `<rect x="1.8" y="2.2" width="12.4" height="8.6" rx="1.1" fill="#232428" stroke="#7c7c84" stroke-width="0.8"/>` +
+      `<rect x="2.8" y="3.2" width="10.4" height="6.6" fill="#3a86f2"/>` +
+      `<path d="M6.4 11h3.2l0.5 2.4H5.9zM4.6 13.4h6.8" fill="#b4b4bc" stroke="#787880" stroke-width="0.8"/>`,
+    names: ["video-display"],
+  },
+  // Minimalist desktop printer with output sheet.
+  printer: {
+    defs: aluDefs,
+    art:
+      `<rect x="36" y="18" width="56" height="28" rx="4" fill="#ffffff" stroke="#a6a6ae" stroke-width="2"/>` +
+      `<rect x="16" y="42" width="96" height="46" rx="10" fill="url(#alu)" stroke="#86868e" stroke-width="2"/>` +
+      `<rect x="26" y="54" width="76" height="6" rx="3" fill="#4c4c52"/>` +
+      `<circle cx="96" cy="51" r="3.2" fill="#30d158"/>` +
+      `<rect x="34" y="70" width="60" height="40" rx="3" fill="#ffffff" stroke="#a6a6ae" stroke-width="2"/>` +
+      line("M44 82h40M44 91h34M44 100h26", "#9a9aa2", 3.5),
+    small:
+      `<rect x="4.5" y="2" width="7" height="3.5" rx="0.6" fill="#ffffff" stroke="#84848c" stroke-width="0.8"/>` +
+      `<rect x="2" y="5.2" width="12" height="5.8" rx="1.4" fill="#d4d4da" stroke="#787880" stroke-width="0.8"/>` +
+      `<rect x="4.5" y="8.8" width="7" height="5.2" rx="0.6" fill="#ffffff" stroke="#84848c" stroke-width="0.8"/>`,
+    names: ["cupsprinter", "printer-network"],
+  },
+  // Studio over-ear headphones.
+  headphones: {
+    defs: aluDefs,
+    art:
+      `<path d="M26 68V58a38 38 0 0 1 76 0v10" fill="none" stroke="url(#aluSide)" stroke-width="10" ${round}/>` +
+      `<path d="M26 68V58a38 38 0 0 1 76 0v10" fill="none" stroke="#ececf0" stroke-width="4" ${round}/>` +
+      `<rect x="18" y="64" width="22" height="42" rx="11" fill="#38393e" stroke="#222328" stroke-width="2"/>` +
+      `<rect x="88" y="64" width="22" height="42" rx="11" fill="#38393e" stroke="#222328" stroke-width="2"/>` +
+      `<rect x="22" y="70" width="6" height="30" rx="3" fill="#70727a"/><rect x="100" y="70" width="6" height="30" rx="3" fill="#70727a"/>`,
+    small:
+      `<path d="M3.2 9V7.8a4.8 4.8 0 0 1 9.6 0V9" fill="none" stroke="#7a7a84" stroke-width="1.3" ${round}/>` +
+      `<rect x="2.2" y="8.4" width="2.8" height="5.2" rx="1.3" fill="#3a3b40"/>` +
+      `<rect x="11" y="8.4" width="2.8" height="5.2" rx="1.3" fill="#3a3b40"/>`,
+    names: ["audio-headphones", "audio-headset"],
+  },
+  // Anodized studio speaker with dual cones.
+  speakers: {
+    defs: aluDefs,
+    art:
+      `<rect x="28" y="14" width="72" height="100" rx="14" fill="url(#alu)" stroke="#82828a" stroke-width="2.2"/>` +
+      `<circle cx="64" cy="42" r="14" fill="#3a3b40" stroke="#787880" stroke-width="2.2"/>` +
+      `<circle cx="64" cy="42" r="5.5" fill="#7c7e86"/>` +
+      `<circle cx="64" cy="84" r="22" fill="#2c2d32" stroke="#6c6d74" stroke-width="2.5"/>` +
+      `<circle cx="64" cy="84" r="9" fill="#64666e"/>`,
+    small:
+      `<rect x="3.5" y="1.8" width="9" height="12.4" rx="1.8" fill="#d4d4da" stroke="#787880" stroke-width="0.9"/>` +
+      `<circle cx="8" cy="5.2" r="1.6" fill="#42434a"/>` +
+      `<circle cx="8" cy="10.2" r="2.5" fill="#34353c"/>`,
+    names: ["audio-speakers"],
+  },
+  // Dark-glass & aluminum network server tower.
+  server: {
+    defs: aluDefs,
+    art:
+      `<rect x="22" y="16" width="84" height="96" rx="12" fill="url(#alu)" stroke="#808088" stroke-width="2.2"/>` +
+      [30, 56, 82].map((y) =>
+        `<rect x="30" y="${y}" width="68" height="18" rx="4" fill="#2c2d32"/>` +
+        `<rect x="37" y="${y + 7}" width="32" height="4" rx="2" fill="#5e6068"/>` +
+        `<circle cx="88" cy="${y + 9}" r="3" fill="${y === 30 ? "#30d158" : "#409cff"}"/>`
+      ).join(""),
+    small:
+      `<rect x="2.5" y="2" width="11" height="12" rx="1.6" fill="#d0d0d8" stroke="#787880" stroke-width="0.9"/>` +
+      `<rect x="4" y="3.8" width="8" height="2.2" rx="0.5" fill="#34353c"/><rect x="4" y="7" width="8" height="2.2" rx="0.5" fill="#34353c"/><rect x="4" y="10.2" width="8" height="2.2" rx="0.5" fill="#34353c"/>`,
+    names: ["network-server", "network-workgroup"],
+  },
+  // Minimalist anodized silver & dark-glass camera with multi-ring lens.
+  camera: {
+    defs: aluDefs,
+    art:
+      `<path d="M44 30h40l6 12H38z" fill="url(#aluSide)" stroke="#7c7c84" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<rect x="16" y="38" width="96" height="66" rx="12" fill="url(#alu)" stroke="#82828a" stroke-width="2.2"/>` +
+      `<rect x="16" y="54" width="96" height="36" fill="#2e2f34"/>` +
+      `<circle cx="64" cy="72" r="24" fill="#d8d8de" stroke="#7c7c84" stroke-width="2.2"/>` +
+      `<circle cx="64" cy="72" r="18" fill="#1e222e"/>` +
+      `<circle cx="64" cy="72" r="10.5" fill="#2c4e8a"/>` +
+      `<circle cx="59" cy="67" r="3.5" fill="#8cc4ff" fill-opacity="0.7"/>` +
+      `<circle cx="98" cy="48" r="3.2" fill="#ff453a"/>`,
+    small:
+      `<rect x="1.8" y="4.2" width="12.4" height="9" rx="1.6" fill="#d2d2da" stroke="#74747c" stroke-width="0.8"/>` +
+      `<rect x="5.2" y="2.6" width="5.6" height="2" rx="0.6" fill="#a8a8b2"/>` +
+      `<circle cx="8" cy="8.7" r="2.8" fill="#262b38" stroke="#8a8a94" stroke-width="0.7"/>` +
+      `<circle cx="8" cy="8.7" r="1.2" fill="#3b78d6"/>`,
+    names: ["camera-photo", "camera-web"],
+  },
+};
