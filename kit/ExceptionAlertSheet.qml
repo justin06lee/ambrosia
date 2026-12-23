@@ -28,6 +28,18 @@ Rectangle {
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
+
+    Keys.onEscapePressed: root.continueClicked()
+    Keys.onReturnPressed: root.continueClicked()
+    Keys.onEnterPressed: root.continueClicked()
+    Keys.onPressed: event => {
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+            root.continueClicked();
+            event.accepted = true;
+        }
+    }
 
     // App icon slot (64×64)
     Canvas {
@@ -97,8 +109,26 @@ Rectangle {
     }
 
     Rectangle {
+        id: detailsBtn
         x: 92; y: 289; width: 102.5; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Show Details"
+        Keys.onSpacePressed: event => { root.showDetailsToggled(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.showDetailsToggled(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.showDetailsToggled(); event.accepted = true; }
+        Rectangle {
+            visible: detailsBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: detailsBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Show Details"
@@ -112,8 +142,26 @@ Rectangle {
     }
 
     Rectangle {
+        id: crashBtn
         x: 308.5; y: 289; width: 60; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Crash"
+        Keys.onSpacePressed: event => { root.crashClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.crashClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.crashClicked(); event.accepted = true; }
+        Rectangle {
+            visible: crashBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: crashBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Crash"
@@ -127,8 +175,26 @@ Rectangle {
     }
 
     Rectangle {
+        id: continueBtn
         x: 380.5; y: 289; width: 78.5; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Continue"
+        Keys.onSpacePressed: event => { root.continueClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.continueClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.continueClicked(); event.accepted = true; }
+        Rectangle {
+            visible: continueBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: continueBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Continue"

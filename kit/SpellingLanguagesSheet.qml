@@ -24,6 +24,18 @@ Rectangle {
     readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
     readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
+    readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
+
+    Keys.onEscapePressed: root.cancelClicked()
+    Keys.onReturnPressed: root.doneClicked()
+    Keys.onEnterPressed: root.doneClicked()
+    Keys.onPressed: event => {
+        if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+            root.cancelClicked();
+            event.accepted = true;
+        }
+    }
 
     Text {
         x: 20; y: 20; width: 314; height: 48
@@ -58,8 +70,12 @@ Rectangle {
             ListView {
                 anchors.fill: parent
                 model: root.languages
+                Accessible.role: Accessible.List
+                Accessible.name: "Spelling Languages"
                 delegate: Item {
                     width: ListView.view.width; height: 20
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: typeof modelData === "string" ? modelData : (modelData.name || "")
                     Text {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
                         text: typeof modelData === "string" ? modelData : (modelData.name || "")
@@ -83,8 +99,26 @@ Rectangle {
     }
 
     Rectangle {
+        id: cancelBtn
         x: 190; y: 364; width: 66; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Cancel"
+        Keys.onSpacePressed: event => { root.cancelClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.cancelClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.cancelClicked(); event.accepted = true; }
+        Rectangle {
+            visible: cancelBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: cancelBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Cancel"
@@ -98,8 +132,26 @@ Rectangle {
     }
 
     Rectangle {
+        id: doneBtn
         x: 268; y: 364; width: 66; height: 24; radius: 7
         color: root.ctrlFill
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: root.a11yRim
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Button
+        Accessible.name: "Done"
+        Keys.onSpacePressed: event => { root.doneClicked(); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.doneClicked(); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.doneClicked(); event.accepted = true; }
+        Rectangle {
+            visible: doneBtn.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: doneBtn.radius + 3
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
         Text {
             anchors.centerIn: parent
             text: "Done"
