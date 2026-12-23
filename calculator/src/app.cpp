@@ -130,7 +130,7 @@ void App::decorate(QQuickWindow *window, int radius)
     if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
     auto *shadow = makeShadow(window, radius, window->devicePixelRatio());
-    if (!shadow->create())
+    if (!shadow || !shadow->create())
         qWarning("Calculator: KWin took no shadow for the window");
 }
 
@@ -162,9 +162,13 @@ void App::saveText(const QString &suggestedName, const QString &content)
 {
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     const QString base = docs.isEmpty() ? QDir::homePath() : docs;
-    const QString name = suggestedName.trimmed().isEmpty()
+    QString name = suggestedName.trimmed().isEmpty()
         ? QStringLiteral("Calculator History.txt")
         : suggestedName.trimmed();
+    name.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-'));
+    name.remove(QChar(0));
+    if (name == QLatin1String(".") || name == QLatin1String(".."))
+        name = QStringLiteral("Calculator History.txt");
     auto *dialog = new QFileDialog(nullptr, QStringLiteral("Save History"),
         QDir(base).filePath(name),
         QStringLiteral("Plain Text (*.txt);;All Files (*)"));
@@ -241,7 +245,8 @@ void App::readRates()
         return;
     const QJsonObject kept = QJsonDocument::fromJson(file.read(4 << 20)).object();
     m_rates = kept.value(QStringLiteral("rates")).toObject().toVariantMap();
-    m_ratesAt = m_rates.isEmpty() ? 0 : kept.value(QStringLiteral("at")).toDouble();
+    const double at = kept.value(QStringLiteral("at")).toDouble(0.0);
+    m_ratesAt = (!m_rates.isEmpty() && std::isfinite(at) && at > 0.0) ? at : 0.0;
 }
 
 bool App::saveRates(const QVariantMap &rates)

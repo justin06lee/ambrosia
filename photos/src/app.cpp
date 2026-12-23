@@ -133,7 +133,7 @@ void App::decorate(QQuickWindow *window, int radius)
     if (!window || offscreen())
         return;
     auto *shadow = makeShadow(window, radius, window->devicePixelRatio());
-    if (!shadow->create())
+    if (!shadow || !shadow->create())
         qWarning("Photos: KWin took no shadow for the window");
 }
 

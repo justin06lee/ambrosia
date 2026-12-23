@@ -123,6 +123,8 @@ QVariantMap group(const QString &title, const QVariantList &rows)
 
 QString Info::bytes(qint64 count)
 {
+    if (count < 0)
+        count = 0;
     const QLocale locale;
     if (count < 1000)
         return count == 1 ? QStringLiteral("1 byte") : QStringLiteral("%1 bytes").arg(count);

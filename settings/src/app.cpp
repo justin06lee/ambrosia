@@ -229,7 +229,7 @@ void App::decorate(QQuickWindow *window, int radius)
     if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
     auto *shadow = makeShadow(window, radius, window->devicePixelRatio());
-    if (!shadow->create())
+    if (!shadow || !shadow->create())
         qWarning("Settings: KWin took no shadow for the window");
 }
 
