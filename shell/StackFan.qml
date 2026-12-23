@@ -103,9 +103,13 @@ Item {
         width: emptyLabel.implicitWidth + 32
         height: 36
         radius: 18
-        color: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.78) : Qt.rgba(0.98, 0.98, 0.99, 0.86)
-        border.width: 0.75
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.12)
+        color: Theme.reduceTransparency
+            ? (Theme.dark ? "#2c2b2a" : "#ececec")
+            : (Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.78) : Qt.rgba(0.98, 0.98, 0.99, 0.86))
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.12))
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -142,10 +146,12 @@ Item {
             anchors.fill: parent
             radius: 14
             color: moreArea.containsMouse
-                ? (Theme.dark ? Qt.rgba(0.24, 0.24, 0.26, 0.88) : Qt.rgba(1, 1, 1, 0.95))
-                : (Theme.dark ? Qt.rgba(0.12, 0.12, 0.13, 0.76) : Qt.rgba(0.97, 0.97, 0.98, 0.86))
-            border.width: 0.75
-            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
+                ? (Theme.reduceTransparency ? (Theme.dark ? "#3e3d3c" : "#ffffff") : (Theme.dark ? Qt.rgba(0.24, 0.24, 0.26, 0.88) : Qt.rgba(1, 1, 1, 0.95)))
+                : (Theme.reduceTransparency ? (Theme.dark ? "#2c2b2a" : "#ececec") : (Theme.dark ? Qt.rgba(0.12, 0.12, 0.13, 0.76) : Qt.rgba(0.97, 0.97, 0.98, 0.86)))
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
+            border.color: (Theme.increaseContrast || Theme.showBorders)
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14))
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
@@ -282,9 +288,17 @@ Item {
                 anchors.verticalCenter: iconBox.verticalCenter
                 color: row.hot
                     ? Theme.accent.bg
-                    : (Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.78) : Qt.rgba(0.98, 0.98, 0.99, 0.88))
-                border.width: row.hot ? 0 : 0.75
-                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.13)
+                    : (Theme.reduceTransparency
+                        ? (Theme.dark ? "#2c2b2a" : "#ececec")
+                        : (Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.78) : Qt.rgba(0.98, 0.98, 0.99, 0.88)))
+                border.width: row.hot
+                    ? ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+                    : ((Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75)
+                border.color: row.hot
+                    ? Theme.accent.fg
+                    : ((Theme.increaseContrast || Theme.showBorders)
+                        ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.13)))
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true

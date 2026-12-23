@@ -225,8 +225,10 @@ Item {
                     : actArea.containsMouse
                         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.13))
                         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08))
-                border.width: 0.5
-                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.72)
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+                border.color: (Theme.increaseContrast || Theme.showBorders)
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.36))
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.72))
 
                 Label {
                     anchors.centerIn: parent
@@ -254,10 +256,12 @@ Item {
         height: 20
         radius: 10
         color: closeArea.containsMouse
-            ? (Theme.dark ? Qt.rgba(0.28, 0.28, 0.30, 0.92) : Qt.rgba(1, 1, 1, 0.98))
-            : (Theme.dark ? Qt.rgba(0.18, 0.18, 0.20, 0.86) : Qt.rgba(0.96, 0.96, 0.97, 0.92))
-        border.width: 0.5
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.14)
+            ? (Theme.reduceTransparency ? (Theme.dark ? "#3e3d3c" : "#ffffff") : (Theme.dark ? Qt.rgba(0.28, 0.28, 0.30, 0.92) : Qt.rgba(1, 1, 1, 0.98)))
+            : (Theme.reduceTransparency ? (Theme.dark ? "#2c2b2a" : "#ececec") : (Theme.dark ? Qt.rgba(0.18, 0.18, 0.20, 0.86) : Qt.rgba(0.96, 0.96, 0.97, 0.92)))
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.14))
 
         Icon {
             anchors.centerIn: parent
