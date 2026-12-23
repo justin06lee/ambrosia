@@ -22,7 +22,20 @@ Window {
     property bool showAllHeaders: false
     property bool showRawSource: false
     property bool sidebarShown: true
-    property int bodyFontSize: 14
+    property int bodyFontOffset: 0
+    readonly property var parsedMessageFont: parsePrefFont(Prefs.fixedWidthPlain ? Prefs.fixedFont : Prefs.messageFont, Prefs.fixedWidthPlain ? Theme.monoFont : Theme.uiFont, 14)
+    readonly property int bodyFontSize: Math.max(10, Math.min(28, parsedMessageFont.size + bodyFontOffset))
+    function parsePrefFont(spec, fallbackFamily, fallbackSize) {
+        const raw = String(spec || "").trim();
+        const m = raw.match(/^(.*?)\s+(\d+)$/);
+        if (!m) return { family: fallbackFamily, size: fallbackSize };
+        const fam = m[1].trim();
+        const sz = parseInt(m[2], 10);
+        const mapped = (fam === "Inter" || fam === "SF Pro" || fam === "Helvetica" || fam === "Helvetica Neue") ? Theme.uiFont
+            : (fam === "JetBrains Mono" || fam === "Menlo" || fam === "SF Mono") ? Theme.monoFont
+            : fam;
+        return { family: mapped || fallbackFamily, size: Number.isFinite(sz) ? Math.max(10, Math.min(28, sz)) : fallbackSize };
+    }
     property int rev: 0
 
     property int menusOpen: 0
@@ -197,8 +210,8 @@ Window {
         Qt.callLater(() => { searchInput.forceActiveFocus(); searchInput.selectAll(); });
     }
     function zoomBody(delta) {
-        if (delta === 0) bodyFontSize = 14;
-        else bodyFontSize = Math.max(10, Math.min(28, bodyFontSize + delta));
+        if (delta === 0) bodyFontOffset = 0;
+        else bodyFontOffset = Math.max(-4, Math.min(14, bodyFontOffset + delta));
     }
     function rawSourceFor(m) {
         if (!m || !m.id) return "";
@@ -921,7 +934,7 @@ Window {
                         selectByMouse: true
                         wrapMode: TextEdit.Wrap
                         text: win.showRawSource ? win.rawSourceFor(win.currentMsg) : (win.currentMsg.body || "")
-                        font.family: win.showRawSource ? Theme.monoFont : Theme.uiFont
+                        font.family: win.showRawSource ? Theme.monoFont : win.parsedMessageFont.family
                         font.pixelSize: win.showRawSource ? Math.max(11, win.bodyFontSize - 2) : win.bodyFontSize
                         color: Look.ink
                         selectionColor: Theme.textHighlight

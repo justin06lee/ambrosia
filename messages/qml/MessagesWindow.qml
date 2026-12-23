@@ -960,7 +960,8 @@ Window {
                             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }
                             text: modelData.text || ""
                             wrapMode: Text.Wrap
-                            font.family: Theme.uiFont; font.pixelSize: 14
+                            font.family: Theme.uiFont
+                            font.pixelSize: [11, 12, 13, 14, 16, 18, 20][Math.max(0, Math.min(6, Prefs.textSize))]
                             color: msgRow.fromMe ? "#ffffff" : Look.ink
                             renderType: Text.NativeRendering
                         }
