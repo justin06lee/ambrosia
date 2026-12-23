@@ -87,6 +87,15 @@ Item {
         }
     }
 
+    Rectangle {
+        visible: Theme.increaseContrast || Theme.showBorders
+        anchors.fill: parent
+        radius: capsule.cornerRadius
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.dark ? "#9a9a9a" : "#444444"
+    }
+
     Row {
         id: row
         height: parent.height
