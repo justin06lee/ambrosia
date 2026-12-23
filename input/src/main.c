@@ -149,7 +149,9 @@ static const struct zwp_input_method_context_v1_listener context_listener = {
 static void on_activate(void *data, struct zwp_input_method_v1 *m, struct zwp_input_method_context_v1 *c)
 {
     (void)data, (void)m;
-    if (context)
+    if (!c)
+        return;
+    if (context && context != c)
         zwp_input_method_context_v1_destroy(context);
     context = c;
     serial = 0;
@@ -161,6 +163,8 @@ static void on_activate(void *data, struct zwp_input_method_v1 *m, struct zwp_in
 static void on_deactivate(void *data, struct zwp_input_method_v1 *m, struct zwp_input_method_context_v1 *c)
 {
     (void)data, (void)m;
+    if (!c)
+        return;
     LOG("deactivate %p", (void *)c);
     if (c == context)
         context = NULL;
@@ -228,10 +232,18 @@ static int type(int count, char **words)
     }
     shutdown(fd, SHUT_WR);
     char reply[8] = "";
-    ssize_t got;
-    do {
-        got = read(fd, reply, sizeof reply - 1);
-    } while (got < 0 && errno == EINTR);
+    size_t got = 0;
+    while (got < 2 && got < sizeof reply - 1) {
+        const ssize_t n = read(fd, reply + got, sizeof reply - 1 - got);
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            break;
+        }
+        if (n == 0)
+            break;
+        got += (size_t)n;
+    }
     close(fd);
     return got >= 2 && strncmp(reply, "ok", 2) == 0 ? 0 : 1;
 }
@@ -262,12 +274,16 @@ int main(int argc, char **argv)
     wl_display_roundtrip(display);
     if (!method) {
         fputs("ambrosia-input: this connection isn't offered the input method (KWin gives it only to the program its own settings start)\n", stderr);
+        wl_registry_destroy(registry);
+        wl_display_disconnect(display);
         return 1;
     }
 
     struct sockaddr_un address;
     if (!socket_path(&address)) {
         fputs("ambrosia-input: no XDG_RUNTIME_DIR\n", stderr);
+        wl_registry_destroy(registry);
+        wl_display_disconnect(display);
         return 1;
     }
     unlink(address.sun_path);
@@ -277,6 +293,10 @@ int main(int argc, char **argv)
     umask(prev_umask);
     if (listener < 0 || bound < 0 || listen(listener, 4) < 0) {
         perror("ambrosia-input: socket");
+        if (listener >= 0)
+            close(listener);
+        wl_registry_destroy(registry);
+        wl_display_disconnect(display);
         return 1;
     }
     chmod(address.sun_path, 0600);
@@ -356,6 +376,14 @@ int main(int argc, char **argv)
             }
         }
     }
+    answer("no\n");
+    close(listener);
     unlink(address.sun_path);
+    if (context)
+        zwp_input_method_context_v1_destroy(context);
+    if (method)
+        zwp_input_method_v1_destroy(method);
+    wl_registry_destroy(registry);
+    wl_display_disconnect(display);
     return 0;
 }

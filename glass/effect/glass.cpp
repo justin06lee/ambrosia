@@ -272,6 +272,7 @@ void GlassEffect::readGlassTint()
 
 void GlassEffect::reconfigure(ReconfigureFlags flags)
 {
+    Q_UNUSED(flags);
     // KWin loads its blur again when it reads its settings again.
     readGlassTint();
     retireBlur();
@@ -280,6 +281,9 @@ void GlassEffect::reconfigure(ReconfigureFlags flags)
 
 void GlassEffect::updateWindow(EffectWindow *w)
 {
+    if (!w) {
+        return;
+    }
     std::optional<RegionF> content;
     std::optional<RegionF> frame;
 
@@ -430,6 +434,9 @@ void GlassEffect::forget(EffectWindow *w)
 
 void GlassEffect::slotWindowAdded(EffectWindow *w)
 {
+    if (!w) {
+        return;
+    }
     SurfaceInterface *surf = w->surface();
 
     if (surf) {
@@ -628,6 +635,9 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         return;
     }
     const Rect scaledBackgroundRect = backgroundRect.scaled(viewport.scale()).rounded();
+    if (scaledBackgroundRect.isEmpty()) {
+        return;
+    }
     const Rect deviceBackgroundRect = viewport.mapToDeviceCoordinates(backgroundRect).rounded();
     const auto opacity = w->opacity() * data.opacity() * sheet.opacity;
 
@@ -664,7 +674,7 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         textureFormat = renderTarget.texture()->internalFormat();
     }
 
-    if (renderInfo.framebuffers.size() != (iterationCount + 1) || renderInfo.textures[0]->size() != backgroundRect.size() || renderInfo.textures[0]->internalFormat() != textureFormat) {
+    if (renderInfo.textures.empty() || renderInfo.framebuffers.size() != (iterationCount + 1) || renderInfo.textures[0]->size() != backgroundRect.size() || renderInfo.textures[0]->internalFormat() != textureFormat) {
         renderInfo.framebuffers.clear();
         renderInfo.textures.clear();
 
@@ -870,6 +880,11 @@ void GlassEffect::drawSheet(Sheet &sheet, const RenderTarget &renderTarget, cons
         projectionMatrix.translate(scaledBackgroundRect.x(), scaledBackgroundRect.y());
 
         GLFramebuffer::popFramebuffer();
+        if (renderInfo.framebuffers.size() < 2) {
+            ShaderManager::instance()->popShader();
+            vbo->unbindArrays();
+            return;
+        }
         const auto &read = renderInfo.framebuffers[1];
 
         const QVector2D halfpixel(0.5 / read->colorAttachment()->width(),
