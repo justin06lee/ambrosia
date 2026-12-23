@@ -773,6 +773,30 @@ void App::Expand(const QStringList &urls)
         ops->expand(list);
 }
 
+void App::QuickAction(const QString &action, const QStringList &urls)
+{
+    QList<QUrl> list;
+    for (const QString &raw : urls)
+        list << (raw.startsWith(QLatin1String("file://")) ? QUrl(raw) : QUrl::fromLocalFile(raw));
+    if (list.isEmpty())
+        return;
+    auto *ops = m_engine->singletonInstance<FileOps *>("Files", "FileOps");
+    if (!ops)
+        return;
+    if (action == QLatin1String("rotateLeft"))
+        ops->rotateLeft(list);
+    else if (action == QLatin1String("createPdf"))
+        ops->createPdf(list);
+    else if (action == QLatin1String("removeBackground"))
+        ops->removeBackground(list);
+    else if (action == QLatin1String("convertPng"))
+        ops->convertImages(list, QStringLiteral("png"), 0, true);
+    else if (action == QLatin1String("convertJpeg"))
+        ops->convertImages(list, QStringLiteral("jpeg"), 0, true);
+    else if (action == QLatin1String("convertHeic"))
+        ops->convertImages(list, QStringLiteral("heif"), 0, true);
+}
+
 bool App::expands(const QUrl &url) const
 {
     if (!url.isLocalFile())

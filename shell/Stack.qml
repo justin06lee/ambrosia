@@ -283,6 +283,9 @@ Item {
                 ? { text: "Copy as Pathname", shortcut: "⌥⌘C", action: () => Session.copyText(p) }
                 : { text: "Copy", shortcut: "⌘C", action: () => Session.copyFiles([p]) });
             entries.push({ text: "Share", submenu: () => FileKinds.shareEntries(p, mime, () => Session.copyText(p)) });
+            const qaRows = FileKinds.quickActionEntries([p], mime, () => rereadTimer.restart());
+            if (qaRows.length > 0)
+                entries.push({ text: "Quick Actions", submenu: () => qaRows });
             entries.push({ separator: true });
             entries.push({ text: "Show in Files", shortcut: "⌘R", action: () => Session.reveal(p) });
             entries.push({ separator: true });
