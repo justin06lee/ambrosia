@@ -234,7 +234,7 @@ Scope {
 
                 Behavior on opacity {
                     NumberAnimation {
-                        duration: hud.up ? Theme.choreography.hud.fadeIn : Theme.choreography.hud.fadeOut
+                        duration: Settings.reduceMotion ? 0 : (hud.up ? Theme.choreography.hud.fadeIn : Theme.choreography.hud.fadeOut)
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: [...Theme.fade.curve, 1, 1]
                     }

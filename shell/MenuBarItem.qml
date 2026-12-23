@@ -52,7 +52,7 @@ Item {
         opacity: hover.hovered || item.active ? 1 : 0
         // Lights at once while a menu is open, so switching titles is crisp.
         Behavior on opacity {
-            enabled: !Popups.menuOpen
+            enabled: !Popups.menuOpen && !Settings.reduceMotion
             NumberAnimation { duration: Theme.fade.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: [...Theme.fade.curve, 1, 1] }
         }
     }
