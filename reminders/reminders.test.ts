@@ -997,4 +997,17 @@ describe("custom smart lists", () => {
         const anySecs = R.sections([work], "smart:sm-2", now, { customSmartLists: defs });
         expect(anySecs[0].rows.map(r => r.title)).toEqual(["Ship v1", "Read paper", "Buy coffee"]);
     });
+
+    test("prototype-named repeat kinds and reminder UIDs do not throw or corrupt hierarchy", () => {
+        expect(R.stepDue({ date: "2026-12-10", time: "" }, "constructor", "")).toBeNull();
+        const l = list("work", "Work", [
+            reminder("Parent", { uid: "constructor" }),
+            reminder("Child", { uid: "toString", parent: "constructor" }),
+        ]);
+        expect(() => R.arrange(l)).not.toThrow();
+        expect(R.subtasks(l, "constructor").map((r: any) => r.uid)).toEqual(["toString"]);
+        expect(R.sections([l], "list:work", now, {})[0].rows.length).toBe(2);
+        const tmpl = R.makeTemplate(l, "Copy", "copy", now);
+        expect(tmpl.reminders[1].parent).toBe(tmpl.reminders[0].uid);
+    });
 });

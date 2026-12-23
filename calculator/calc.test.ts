@@ -293,3 +293,13 @@ test("pasted accepts currency symbols, leading +, Unicode minus, and grouped spa
   expect(Calc.pasted(Calc.start(), "1 + 2")).toBeNull();
   expect(Calc.pasted(Calc.start(), "--5")).toBeNull();
 });
+
+test("prototype keys, non-finite factorials, and deep nesting do not corrupt state or overflow", () => {
+  const s0 = Calc.start();
+  expect(Calc.press(s0, "constructor")).toBe(s0);
+  expect(Calc.press(s0, "toString")).toBe(s0);
+  expect(Number.isNaN(Calc.factorial(-Infinity))).toBe(true);
+  expect(Number.isNaN(Calc.factorial(NaN))).toBe(true);
+  const deep = Array.from({ length: 200 }, () => ({ open: "" })).concat([{ digits: "5", neg: false, pct: false }]);
+  expect(Number.isNaN(Calc.evaluate(deep))).toBe(true);
+});

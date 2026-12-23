@@ -23,13 +23,13 @@
 
 export const operators = ["+", "−", "×", "÷"];
 // Every key that stands between two values, and what the display says for it.
-const infix = { "+": "+", "−": "−", "×": "×", "÷": "÷", "^": "^", "root": "ʸ√", "ypow": "yˣ", "logy": "logᵧ" };
-const functions = {
+const infix = Object.assign(Object.create(null), { "+": "+", "−": "−", "×": "×", "÷": "÷", "^": "^", "root": "ʸ√", "ypow": "yˣ", "logy": "logᵧ" });
+const functions = Object.assign(Object.create(null), {
     "": "(", sqrt: "√(", cbrt: "∛(", ln: "ln(", log10: "log₁₀(", log2: "log₂(",
     sin: "sin(", cos: "cos(", tan: "tan(", sinh: "sinh(", cosh: "cosh(", tanh: "tanh(",
     asin: "sin⁻¹(", acos: "cos⁻¹(", atan: "tan⁻¹(", asinh: "sinh⁻¹(", acosh: "cosh⁻¹(", atanh: "tanh⁻¹(",
-};
-const posts = { sq: "²", cube: "³", fact: "!", inv: "⁻¹" };
+});
+const posts = Object.assign(Object.create(null), { sq: "²", cube: "³", fact: "!", inv: "⁻¹" });
 const most = 15; // digits a number can be typed to: what a result keeps
 
 export function start() {
@@ -62,6 +62,8 @@ export function tidy(x) {
 
 // x! for whole numbers, the gamma function between them.
 export function factorial(x) {
+    if (!Number.isFinite(x))
+        return x === Infinity ? Infinity : NaN;
     if (x < 0 && Number.isInteger(x))
         return NaN;
     if (Number.isInteger(x)) {
@@ -152,6 +154,8 @@ export function evaluate(tokens, radians = false) {
     if (list.length === 0)
         return 0;
     let at = 0;
+    let recDepth = 0;
+    const MAX_DEPTH = 64;
     const next = (...ops) => list[at] !== undefined && ops.includes(list[at].op);
 
     // { value, share }: `share` is the bare figure of a percentage standing alone.
@@ -161,10 +165,18 @@ export function evaluate(tokens, radians = false) {
         if (token === undefined)
             return { value: NaN };
         if (token.open !== undefined) {
-            v = sum();
-            if (list[at] !== undefined && list[at].close)
-                ++at;
-            v = tidy(applied(token.open, v, radians));
+            if (++recDepth > MAX_DEPTH) {
+                --recDepth;
+                return { value: NaN };
+            }
+            try {
+                v = sum();
+                if (list[at] !== undefined && list[at].close)
+                    ++at;
+                v = tidy(applied(token.open, v, radians));
+            } finally {
+                --recDepth;
+            }
         } else if (isNumber(token)) {
             v = valueOf(token);
             if (token.pct) {
@@ -183,9 +195,17 @@ export function evaluate(tokens, radians = false) {
         const base = value();
         if (!next("^", "root", "ypow", "logy"))
             return base;
-        const op = list[at++].op, by = power().value;
-        return { value: op === "^" ? Math.pow(base.value, by) : op === "root" ? rootOf(base.value, by)
-                      : op === "ypow" ? Math.pow(by, base.value) : Math.log(base.value) / Math.log(by) };
+        if (++recDepth > MAX_DEPTH) {
+            --recDepth;
+            return { value: NaN };
+        }
+        try {
+            const op = list[at++].op, by = power().value;
+            return { value: op === "^" ? Math.pow(base.value, by) : op === "root" ? rootOf(base.value, by)
+                          : op === "ypow" ? Math.pow(by, base.value) : Math.log(base.value) / Math.log(by) };
+        } finally {
+            --recDepth;
+        }
     }
     function product() {
         const first = power();

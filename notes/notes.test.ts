@@ -606,4 +606,15 @@ describe("locked notes", () => {
         expect(Notes.isSafeExternalUrl("smb://evil/share")).toBe(false);
         expect(Notes.isSafeExternalUrl("")).toBe(false);
     });
+
+    test("folder named constructor, invalid timestamps, and deeply nested markdown links do not throw", () => {
+        const rows = Notes.sidebar(["Notes", "constructor", "constructor/sub"], []);
+        expect(rows.some((r: any) => r.key === "constructor/sub")).toBe(true);
+        expect(Notes.clock(NaN, false)).toBe("");
+        expect(Notes.rowDate(NaN, Date.now(), false)).toBe("");
+        expect(Notes.longDate(NaN, false)).toBe("");
+        const bad = note([para("body", "Hi")]);
+        bad.created = NaN;
+        expect(() => Notes.serialize(bad)).not.toThrow();
+    });
 });
