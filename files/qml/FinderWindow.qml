@@ -21,13 +21,22 @@ Window {
             columnRoot = url;
         galleryKeep();
     }
-    // View > Show Preview: the pane on the gallery's right, and the Columns
-    // view's last column for a file. The pane hides when the window is too
-    // narrow for it.
+    // View > Show Preview (⇧⌘P): on by default in Gallery & Columns, toggled
+    // independently in Icon & List views (matching macOS Finder). The pane
+    // hides automatically when the window is too narrow for it.
     property bool showPreview: true
+    property bool showPreviewSide: false
+    readonly property bool previewEnabledForView: (view === "column" || view === "gallery") ? showPreview : showPreviewSide
+    function togglePreview() {
+        if (view === "column" || view === "gallery")
+            showPreview = !showPreview;
+        else
+            showPreviewSide = !showPreviewSide;
+    }
     // The preview's Information with Show More open, for every item after.
     property bool previewMore: false
-    readonly property bool previewShown: view === "gallery" && showPreview
+    readonly property bool previewShown: ((view === "gallery" && showPreview)
+            || ((view === "icon" || view === "list" || (searching && view === "column")) && showPreviewSide))
         && main.width - Finder.previewPane >= Finder.previewPaneMinContent
 
     // Back and forward, as Finder keeps them per window.
@@ -1886,7 +1895,7 @@ Window {
             if (ctrl) win.act("gallery", () => win.view = "gallery");
             break;
         case Qt.Key_P:
-            if (ctrl && shift) win.act("preview", () => win.showPreview = !win.showPreview);
+            if (ctrl && shift) win.act("preview", win.togglePreview);
             else if (ctrl && alt) win.act("pathBar", () => Prefs.pathBar = !Prefs.pathBar);
             break;
         case Qt.Key_S:
