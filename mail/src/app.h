@@ -56,6 +56,7 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE bool makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF &paper) const;
+    Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text) const;
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }

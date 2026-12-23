@@ -55,6 +55,7 @@ public:
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE void openUrl(const QString &url);
     Q_INVOKABLE bool makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const;
+    Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text) const;
     bool speaking() const { return m_speech.speaking(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
     Q_INVOKABLE void stopSpeaking() { m_speech.stop(); }

@@ -51,6 +51,12 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
+            text: "Export Transcript…"
+            shortcut: "Ctrl+Shift+S"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: bar.win.exportTranscript()
+        }
+        Platform.MenuItem {
             text: "Print…"
             shortcut: "Ctrl+P"
             enabled: MessagesClient.activeChatGuid !== ""

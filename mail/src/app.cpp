@@ -16,6 +16,7 @@
 #include <QPainter>
 #include <QPalette>
 #include <QPdfWriter>
+#include <QSaveFile>
 #include <QStyleHints>
 #include <QTimer>
 
@@ -221,4 +222,16 @@ void App::Show(const QString &mailto, const QString &token)
     Q_EMIT raiseRequested();
     if (!mailto.isEmpty())
         Q_EMIT composeMailto(mailto);
+}
+
+bool App::saveTextFile(const QUrl &url, const QString &text) const
+{
+    const QString path = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    if (path.isEmpty())
+        return false;
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
+        return false;
+    out.write(text.toUtf8());
+    return out.commit();
 }

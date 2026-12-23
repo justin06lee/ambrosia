@@ -1,5 +1,7 @@
+import QtCore
 import QtQuick
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -127,6 +129,27 @@ Window {
             title: snapshot.subject || "Mail Message",
             make: (file, size) => App.makePrintPdf(snapshot, file, size)
         }, win);
+    }
+    property var pendingSaveMsg: null
+    function plainTextFor(m) {
+        if (!m || !m.id) return "";
+        const lines = [
+            "Subject: " + (m.subject || "(No Subject)"),
+            "From: " + (m.sender && m.from && m.sender !== m.from ? (m.sender + " <" + m.from + ">") : (m.from || m.sender || "")),
+        ];
+        if (m.to) lines.push("To: " + m.to);
+        if (m.cc) lines.push("Cc: " + m.cc);
+        if (m.dateLabel) lines.push("Date: " + m.dateLabel);
+        lines.push("");
+        lines.push(m.body || "");
+        return lines.join("\n") + "\n";
+    }
+    function saveSelectedAs() {
+        if (!currentMsg || !currentMsg.id) return;
+        pendingSaveMsg = Object.assign({}, currentMsg);
+        const safe = String(pendingSaveMsg.subject || "Message").replace(/[\/\\:]/g, "-").slice(0, 80);
+        saveDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + safe + ".eml";
+        saveDialog.open();
     }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
     function selectMailbox(key) { mailbox = key; selectedId = ""; }
@@ -261,6 +284,19 @@ Window {
     Shortcut { sequences: ["Meta+Ctrl+A"]; enabled: win.selectedId !== ""; onActivated: win.archiveSelected(); onActivatedAmbiguously: win.archiveSelected() }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.composing; onActivated: win.openAddLink(); onActivatedAmbiguously: win.openAddLink() }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: win.selectedId !== ""; onActivated: win.printSelected(); onActivatedAmbiguously: win.printSelected() }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: win.selectedId !== ""; onActivated: win.saveSelectedAs(); onActivatedAmbiguously: win.saveSelectedAs() }
+    Platform.FileDialog {
+        id: saveDialog
+        title: "Save Message"
+        fileMode: Platform.FileDialog.SaveFile
+        nameFilters: ["Email Message (*.eml)", "Plain Text (*.txt)", "All Files (*)"]
+        onAccepted: {
+            if (!win.pendingSaveMsg) return;
+            const path = String(file).toLowerCase();
+            const content = path.endsWith(".txt") ? win.plainTextFor(win.pendingSaveMsg) : (win.rawSourceFor(win.pendingSaveMsg) + "\n");
+            App.saveTextFile(file, content);
+        }
+    }
 
     Connections {
         target: MailStore
