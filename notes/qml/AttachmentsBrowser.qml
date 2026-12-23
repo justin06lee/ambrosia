@@ -49,24 +49,40 @@ Item {
                         { key: "links", label: "Links (" + browser.collected.links.length + ")" }
                     ]
                     Rectangle {
+                        id: tabBtn
                         required property var modelData
                         readonly property bool active: browser.tab === modelData.key
                         width: tabTxt.implicitWidth + 20
                         height: 24
                         radius: 12
                         color: active ? Look.tint : "transparent"
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: modelData.label
+                        Accessible.checked: active
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                browser.tab = tabBtn.modelData.key;
+                                event.accepted = true;
+                            }
+                        }
+                        Rectangle {
+                            visible: tabBtn.activeFocus && tabBtn.focusReason === Qt.TabFocusReason
+                            anchors.fill: parent; anchors.margins: -2
+                            radius: 14; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                        }
                         Label {
                             id: tabTxt
                             anchors.centerIn: parent
-                            text: parent.modelData.label
+                            text: tabBtn.modelData.label
                             font.pixelSize: 12
-                            font.weight: active ? Font.DemiBold : Font.Medium
-                            color: active ? "#1c1c1e" : Look.title
+                            font.weight: tabBtn.active ? Font.DemiBold : Font.Medium
+                            color: tabBtn.active ? "#1c1c1e" : Look.title
                         }
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: browser.tab = parent.modelData.key
+                            onClicked: browser.tab = tabBtn.modelData.key
                         }
                     }
                 }
@@ -74,6 +90,7 @@ Item {
         }
 
         Rectangle {
+            id: doneBtn
             anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
             width: doneLbl.implicitWidth + 20
             height: 26
@@ -81,6 +98,20 @@ Item {
             color: Look.capsule
             border.width: 0.5
             border.color: Look.capsuleRim
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: "Done"
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    browser.window.setViewMode("list");
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: doneBtn.activeFocus && doneBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 15; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Label {
                 id: doneLbl
                 anchors.centerIn: parent

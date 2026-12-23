@@ -63,6 +63,8 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
+        Accessible.role: Accessible.List
+        Accessible.name: "Notes gallery"
 
         Column {
             id: sectionsCol
@@ -100,6 +102,8 @@ Item {
                                 readonly property string pic: Logic.firstImageOf(modelData.pictures)
                                 width: gallery.cardWidth
                                 height: gallery.cardPreviewH + 46
+                                Accessible.role: Accessible.ListItem
+                                Accessible.name: modelData.title || "Note"
 
                                 // Preview sheet
                                 Rectangle {

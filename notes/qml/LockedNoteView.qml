@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Notes
 
@@ -116,9 +117,32 @@ Item {
                 selectedTextColor: view.ink
                 selectByMouse: true
                 clip: true
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Note password"
+                Accessible.passwordEdit: true
                 onTextEdited: view.errorText = ""
                 Keys.onReturnPressed: view.tryUnlock()
                 Keys.onEnterPressed: view.tryUnlock()
+                Keys.onEscapePressed: { pw.text = ""; view.errorText = ""; }
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Period) {
+                        pw.text = "";
+                        view.errorText = "";
+                        event.accepted = true;
+                    }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { pw.forceActiveFocus(); pwMenu.open(); mouse.accepted = true; }
+                }
+                Platform.Menu {
+                    id: pwMenu
+                    Platform.MenuItem { text: "Paste"; enabled: pw.canPaste; onTriggered: pw.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: pw.text.length > 0; onTriggered: pw.selectAll() }
+                    Platform.MenuItem { text: "Clear"; enabled: pw.text.length > 0; onTriggered: { pw.text = ""; view.errorText = ""; } }
+                }
 
                 Text {
                     visible: pw.text === ""
@@ -144,6 +168,7 @@ Item {
         }
 
         Rectangle {
+            id: unlockBtn
             width: 108
             height: 28
             radius: 14
@@ -151,6 +176,20 @@ Item {
             color: pw.text.length === 0
                 ? (view.dark ? "#302f2e" : "#ecebea")
                 : unlockMa.pressed ? "#0066d6" : "#017aff"
+            activeFocusOnTab: pw.text.length > 0
+            Accessible.role: Accessible.Button
+            Accessible.name: "Unlock note"
+            Keys.onPressed: (event) => {
+                if (pw.text.length > 0 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    view.tryUnlock();
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: unlockBtn.activeFocus && unlockBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 16; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Text {
                 anchors.centerIn: parent
                 text: "Unlock"

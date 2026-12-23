@@ -74,6 +74,8 @@ Item {
         contentHeight: Math.max(height, stack.height + 124)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        Accessible.role: Accessible.List
+        Accessible.name: "Duplicate photos"
         Controls.ScrollBar.vertical: Controls.ScrollBar { policy: Controls.ScrollBar.AsNeeded }
 
         Column {
@@ -128,6 +130,20 @@ Item {
                         height: 28
                         radius: 14
                         color: mergeAllMouse.containsMouse ? Qt.lighter(Theme.accent.bg, 1.08) : Theme.accent.bg
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: mergeAllText.text
+                        Keys.onPressed: (event) => {
+                            if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                                view.mergeAllRequested();
+                                event.accepted = true;
+                            }
+                        }
+                        Rectangle {
+                            visible: mergeAllBtn.activeFocus && mergeAllBtn.focusReason === Qt.TabFocusReason
+                            anchors.fill: parent; anchors.margins: -2
+                            radius: 16; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                        }
                         Text {
                             id: mergeAllText
                             anchors.centerIn: parent

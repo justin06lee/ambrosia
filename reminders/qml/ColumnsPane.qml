@@ -13,6 +13,8 @@ Item {
     id: columnsPane
 
     required property var window
+    Accessible.role: Accessible.Pane
+    Accessible.name: (window.viewTitle || "Reminders") + " columns"
     readonly property bool front: window.looksActive
     readonly property bool dragging: false
     readonly property real rowsTop: Look.toolbar + Look.rowsTop
@@ -76,23 +78,39 @@ Item {
             Repeater {
                 model: [{ key: false, label: "List" }, { key: true, label: "Columns" }]
                 Rectangle {
+                    id: modePill
                     required property var modelData
                     readonly property bool active: Prefs.columnsView === modelData.key
                     width: 59
                     height: 20
                     radius: 4
                     color: active ? (Look.dark ? "#545352" : "#ffffff") : "transparent"
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: modelData.label + " view"
+                    Accessible.checked: active
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            Prefs.columnsView = modePill.modelData.key;
+                            event.accepted = true;
+                        }
+                    }
+                    Rectangle {
+                        visible: modePill.activeFocus && modePill.focusReason === Qt.TabFocusReason
+                        anchors.fill: parent; anchors.margins: -2
+                        radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                    }
                     Label {
                         anchors.centerIn: parent
-                        text: parent.modelData.label
+                        text: modePill.modelData.label
                         font.pixelSize: 11
-                        font.weight: parent.active ? 600 : 500
-                        color: parent.active ? Look.text : Look.second
+                        font.weight: modePill.active ? 600 : 500
+                        color: modePill.active ? Look.text : Look.second
                     }
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Prefs.columnsView = parent.modelData.key
+                        onClicked: Prefs.columnsView = modePill.modelData.key
                     }
                 }
             }
