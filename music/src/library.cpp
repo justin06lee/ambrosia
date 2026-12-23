@@ -270,9 +270,9 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
     if (!imgBytes.isEmpty()) {
         QSaveFile out(cached);
         if (out.open(QIODevice::WriteOnly)) {
-            out.write(imgBytes);
-            if (out.commit())
+            if (out.write(imgBytes) == imgBytes.size() && out.commit())
                 return QUrl::fromLocalFile(cached).toString();
+            out.cancelWriting();
         }
     }
     // Check folder cover.jpg / folder.png beside the audio file.
@@ -708,8 +708,11 @@ void Library::savePlaylists() const
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     QSaveFile f(m_playlistFile);
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
-        f.commit();
+        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+        if (f.write(payload) == payload.size())
+            f.commit();
+        else
+            f.cancelWriting();
     }
 }
 
@@ -814,7 +817,11 @@ bool Library::exportPlaylistM3u(const QString &id, const QString &targetPath) co
     QSaveFile out(targetPath);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Text))
         return false;
-    out.write((lines.join(QLatin1Char('\n')) + QLatin1Char('\n')).toUtf8());
+    const QByteArray payload = (lines.join(QLatin1Char('\n')) + QLatin1Char('\n')).toUtf8();
+    if (out.write(payload) != payload.size()) {
+        out.cancelWriting();
+        return false;
+    }
     return out.commit();
 }
 
@@ -956,8 +963,11 @@ void Library::saveFavorites() const
         arr.append(s);
     QSaveFile f(m_favoritesFile);
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
-        f.commit();
+        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+        if (f.write(payload) == payload.size())
+            f.commit();
+        else
+            f.cancelWriting();
     }
 }
 

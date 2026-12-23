@@ -30,6 +30,7 @@
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QWindow>
 
 App *App::s_instance = nullptr;
 
@@ -164,8 +165,10 @@ void App::reveal(const QString &path)
 
 void App::copyText(const QString &text) const
 {
-    if (!text.isEmpty())
-        QGuiApplication::clipboard()->setText(text);
+    if (!text.isEmpty()) {
+        if (QClipboard *cb = QGuiApplication::clipboard())
+            cb->setText(text);
+    }
 }
 
 void App::Open(const QStringList &files, const QString &token)
@@ -199,6 +202,11 @@ void App::chooseFonts()
         if (result == QDialog::Accepted && !dialog->selectedUrls().isEmpty())
             Q_EMIT addRequested(dialog->selectedUrls());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -217,7 +225,11 @@ int App::copyFontsTo(const QString &destDir, const QStringList &files) const
         const QFileInfo info(src);
         if (!info.isFile())
             continue;
-        QString target = destDir + QLatin1Char('/') + info.fileName();
+        const QString target = destDir + QLatin1Char('/') + info.fileName();
+        if (QDir::cleanPath(info.absoluteFilePath()) == QDir::cleanPath(QFileInfo(target).absoluteFilePath())) {
+            ++copied;
+            continue;
+        }
         if (QFile::exists(target))
             QFile::remove(target);
         if (QFile::copy(src, target))

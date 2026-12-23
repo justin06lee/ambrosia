@@ -165,8 +165,11 @@ void MailStore::saveVips() const
         arr.append(k);
     QSaveFile f(m_vipsFile);
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
-        f.commit();
+        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
+        if (f.write(payload) == payload.size())
+            f.commit();
+        else
+            f.cancelWriting();
     }
 }
 
@@ -217,8 +220,10 @@ void MailStore::save() const
     m_lastMsgBytes = raw;
     QSaveFile f(m_msgFile);
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(raw);
-        f.commit();
+        if (f.write(raw) == raw.size())
+            f.commit();
+        else
+            f.cancelWriting();
     }
 }
 
@@ -244,9 +249,12 @@ void MailStore::saveAccounts() const
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     QSaveFile f(m_accFile);
     if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+        const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-        f.commit();
+        if (f.write(payload) == payload.size())
+            f.commit();
+        else
+            f.cancelWriting();
     }
 }
 

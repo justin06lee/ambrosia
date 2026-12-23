@@ -386,8 +386,11 @@ void Library::save() const
     kept.insert(QLatin1String("edits"), editsObj);
     QSaveFile file(m_kept);
     if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(kept).toJson());
-        file.commit();
+        const QByteArray payload = QJsonDocument(kept).toJson();
+        if (file.write(payload) == payload.size())
+            file.commit();
+        else
+            file.cancelWriting();
     }
 }
 
@@ -431,9 +434,12 @@ void Library::saveIndex() const
     }
     QSaveFile file(m_cache + QStringLiteral("/index.json"));
     if (file.open(QIODevice::WriteOnly)) {
-        file.write(QJsonDocument(QJsonObject{{QLatin1String("version"), 1}, {QLatin1String("root"), m_root}, {QLatin1String("photos"), photos}})
-                       .toJson(QJsonDocument::Compact));
-        file.commit();
+        const QByteArray payload = QJsonDocument(QJsonObject{{QLatin1String("version"), 1}, {QLatin1String("root"), m_root}, {QLatin1String("photos"), photos}})
+                                       .toJson(QJsonDocument::Compact);
+        if (file.write(payload) == payload.size())
+            file.commit();
+        else
+            file.cancelWriting();
     }
 }
 
