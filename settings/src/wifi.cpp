@@ -443,7 +443,21 @@ void WiFi::join(const QString &ssid, const QString &password, const QString &use
                 map[QStringLiteral("802-11-wireless-security")].insert(QStringLiteral("wep-key0"), password);
             else
                 map[QStringLiteral("802-11-wireless-security")].insert(QStringLiteral("psk"), password);
-            connection->update(map).waitForFinished();
+            const QString connPath = connection->path();
+            const QString devUni = m_device->uni();
+            auto *watcher = new QDBusPendingCallWatcher(connection->update(map), this);
+            connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid, connPath, devUni, apPath](QDBusPendingCallWatcher *call) {
+                const bool failed = call->isError();
+                call->deleteLater();
+                if (failed) {
+                    if (m_joining == ssid)
+                        m_joining.clear();
+                    Q_EMIT joinFailed(ssid, true);
+                    return;
+                }
+                activateConnection(connPath, devUni, apPath);
+            });
+            return;
         }
         activateConnection(connection->path(), m_device->uni(), apPath);
         return;
@@ -555,16 +569,24 @@ void WiFi::copyPassword(const QString &uuid)
     const Connection::Ptr connection = findConnectionByUuid(uuid);
     if (!connection)
         return;
-    static const QString security = QStringLiteral("802-11-wireless-security");
-    auto *watcher = new QDBusPendingCallWatcher(connection->secrets(security), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [uuid](QDBusPendingCallWatcher *call) {
+    const QString secKind = savedSecurity(connection->settings());
+    const bool isEnterprise = secKind == QLatin1String("enterprise")
+        || secKind == QLatin1String("wpa-wpa2-enterprise")
+        || secKind == QLatin1String("enterprise3")
+        || secKind == QLatin1String("dynamic-wep");
+    const QString section = isEnterprise ? QStringLiteral("802-1x") : QStringLiteral("802-11-wireless-security");
+    const QString key = isEnterprise ? QStringLiteral("password")
+        : secKind == QLatin1String("wep") ? QStringLiteral("wep-key0")
+        : QStringLiteral("psk");
+    auto *watcher = new QDBusPendingCallWatcher(connection->secrets(section), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [uuid, section, key](QDBusPendingCallWatcher *call) {
         const QDBusPendingReply<NMVariantMapMap> reply = *call;
         call->deleteLater();
         if (reply.isError()) {
             qWarning("Settings: no password for %s: %s", qPrintable(uuid), qPrintable(reply.error().message()));
             return;
         }
-        const QString password = reply.value().value(security).value(QStringLiteral("psk")).toString();
+        const QString password = reply.value().value(section).value(key).toString();
         if (password.isEmpty())
             qWarning("Settings: no password saved for %s", qPrintable(uuid));
         else

@@ -20,8 +20,10 @@
 #include <QUrl>
 
 #include <algorithm>
+#include <cerrno>
 #include <crypt.h>
 #include <csignal>
+#include <grp.h>
 #include <memory>
 #include <pty.h>
 #include <pwd.h>
@@ -71,6 +73,10 @@ Accounts::~Accounts()
     }
     if (m_pty >= 0)
         ::close(m_pty);
+    m_old.fill('\0');
+    m_new.fill('\0');
+    m_old.clear();
+    m_new.clear();
 }
 
 void Accounts::read()
@@ -103,6 +109,13 @@ void Accounts::read()
             }
         }
     }
+    std::sort(others.begin(), others.end(), [](const QVariant &a, const QVariant &b) {
+        const QVariantMap ma = a.toMap();
+        const QVariantMap mb = b.toMap();
+        const QString na = ma.value(u"fullName"_s).toString().isEmpty() ? ma.value(u"name"_s).toString() : ma.value(u"fullName"_s).toString();
+        const QString nb = mb.value(u"fullName"_s).toString().isEmpty() ? mb.value(u"name"_s).toString() : mb.value(u"fullName"_s).toString();
+        return na.localeAwareCompare(nb) < 0;
+    });
     m_users = mine + others;
     readGroups();
     if (m_ready)
@@ -279,6 +292,8 @@ void Accounts::ptyReady()
 {
     char buffer[512];
     const ssize_t got = ::read(m_pty, buffer, sizeof buffer);
+    if (got < 0 && errno == EINTR)
+        return;
     if (got <= 0) {
         finishPassword(false);
         return;
@@ -391,6 +406,13 @@ void Accounts::setAutoLogin(const QString &username)
         return;
     }
     auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            readAutoLogin();
+            Q_EMIT autoLoginChanged();
+            proc->deleteLater();
+        }
+    });
     connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
         readAutoLogin();
         Q_EMIT autoLoginChanged();
@@ -466,6 +488,8 @@ QString Accounts::groupNameProblem(const QString &name) const
         if (g.toMap().value(u"name"_s).toString() == clean)
             return tr("A group with this name already exists.");
     }
+    if (::getgrnam(clean.toLatin1().constData()))
+        return tr("This name is already used by the system.");
     return {};
 }
 
@@ -480,6 +504,12 @@ void Accounts::createGroup(const QString &name)
         return;
     }
     auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            readGroups();
+            proc->deleteLater();
+        }
+    });
     connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
         readGroups();
         proc->deleteLater();
@@ -499,6 +529,12 @@ void Accounts::deleteGroup(const QString &name)
         return;
     }
     auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            readGroups();
+            proc->deleteLater();
+        }
+    });
     connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
         readGroups();
         proc->deleteLater();
@@ -530,6 +566,12 @@ void Accounts::setGroupMember(const QString &group, const QString &username, boo
         return;
     }
     auto *proc = new QProcess(this);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        if (err == QProcess::FailedToStart) {
+            readGroups();
+            proc->deleteLater();
+        }
+    });
     connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
         readGroups();
         proc->deleteLater();
