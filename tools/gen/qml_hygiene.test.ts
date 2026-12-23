@@ -3851,4 +3851,81 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("69. R2421–R2429 100% Settings backends, install/packaging scripts, KWin/LockScreen & Kit headers hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // R2421–R2425: Settings C++ backends
+        if (!readFileSync(join(ROOT, "settings/src/wifi.cpp"), "utf8").includes("if (!settings || settings->connectionType() != ConnectionSettings::Wireless)"))
+            missing.push("settings/src/wifi.cpp missing null ConnectionSettings guard");
+        const soundCpp = readFileSync(join(ROOT, "settings/src/sound.cpp"), "utf8");
+        if (!soundCpp.includes("std::isfinite(fraction)") || !soundCpp.includes('QStringLiteral("pw-play")'))
+            missing.push("settings/src/sound.cpp missing finiteness guard or pw-play fallback");
+        if (!readFileSync(join(ROOT, "settings/src/bluetooth.cpp"), "utf8").includes("if (m_manager->rfkill())"))
+            missing.push("settings/src/bluetooth.cpp missing rfkill null check");
+        const printersCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8");
+        if (!printersCpp.includes("static bool validPrinterName(") || !printersCpp.includes("QCoreApplication::instance()"))
+            missing.push("settings/src/printers.cpp missing validPrinterName or QCoreApplication null guard");
+        if (!readFileSync(join(ROOT, "settings/src/power.cpp"), "utf8").includes("std::isfinite(pct)"))
+            missing.push("settings/src/power.cpp missing battery finiteness guards");
+        const accountsCpp = readFileSync(join(ROOT, "settings/src/accounts.cpp"), "utf8");
+        if (!accountsCpp.includes("::explicit_bzero(utf8.data()") || !accountsCpp.includes("FD_CLOEXEC"))
+            missing.push("settings/src/accounts.cpp missing explicit_bzero secret wipe or PTY FD_CLOEXEC");
+        if (!readFileSync(join(ROOT, "settings/src/sharing.cpp"), "utf8").includes("validHost.match(wanted)"))
+            missing.push("settings/src/sharing.cpp missing RFC 1123 hostname validation");
+        if (!readFileSync(join(ROOT, "settings/src/privacy.cpp"), "utf8").includes("mounts.read(4 << 20)"))
+            missing.push("settings/src/privacy.cpp missing bounded mountinfo read");
+        if (!readFileSync(join(ROOT, "settings/src/about.cpp"), "utf8").includes("file.read(2 << 20)"))
+            missing.push("settings/src/about.cpp missing bounded readFile");
+        if (!readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8").includes('QStringLiteral("1 byte")'))
+            missing.push("settings/src/storage.cpp missing singular 1 byte formatting");
+        if (!readFileSync(join(ROOT, "settings/src/datetime.cpp"), "utf8").includes("--max-filesize"))
+            missing.push("settings/src/datetime.cpp missing curl max-filesize cap");
+        if (!readFileSync(join(ROOT, "settings/src/loginitems.cpp"), "utf8").includes("p.kill();"))
+            missing.push("settings/src/loginitems.cpp missing QProcess timeout reap");
+        if (!readFileSync(join(ROOT, "settings/src/access.cpp"), "utf8").includes("if (!std::isfinite(value))"))
+            missing.push("settings/src/access.cpp missing pointerSize finiteness guard");
+        if (!readFileSync(join(ROOT, "settings/src/region.cpp"), "utf8").includes("locales.kill();"))
+            missing.push("settings/src/region.cpp missing locale QProcess timeout reap");
+        if (!readFileSync(join(ROOT, "settings/src/windowing.cpp"), "utf8").includes("if (!validCorners.contains(corner))"))
+            missing.push("settings/src/windowing.cpp missing hot-corner allowlist");
+        if (!readFileSync(join(ROOT, "settings/src/mouse.cpp"), "utf8").includes("if (!std::isfinite(value))"))
+            missing.push("settings/src/mouse.cpp missing finiteness guards");
+        if (!readFileSync(join(ROOT, "settings/src/trackpad.cpp"), "utf8").includes("if (!std::isfinite(value))"))
+            missing.push("settings/src/trackpad.cpp missing finiteness guard");
+        if (!readFileSync(join(ROOT, "settings/src/nightshift.cpp"), "utf8").includes("if (!std::isfinite(warmth))"))
+            missing.push("settings/src/nightshift.cpp missing warmth finiteness guard");
+        if (!readFileSync(join(ROOT, "settings/src/connectiondetails.cpp"), "utf8").includes("if (address.isNull())"))
+            missing.push("settings/src/connectiondetails.cpp missing invalid DNS address filter");
+
+        // R2426–R2429: Packaging/install scripts, KWin effects/scripts, LockScreen, Kit headers
+        if (!readFileSync(join(ROOT, "tools/install.sh"), "utf8").includes("if command -v fc-cache >/dev/null 2>&1; then"))
+            missing.push("tools/install.sh missing set-e-safe fc-cache check");
+        if (!readFileSync(join(ROOT, "packaging/ambrosia-keyring.install"), "utf8").includes("if [ -x usr/bin/pacman-key ] && usr/bin/pacman-key -l"))
+            missing.push("packaging/ambrosia-keyring.install missing pacman-key check in populate_ambrosia");
+        if (!readFileSync(join(ROOT, "packaging/plymouth/boot-picture"), "utf8").includes("set -euo pipefail"))
+            missing.push("packaging/plymouth/boot-picture missing pipefail");
+        if (!readFileSync(join(ROOT, "tools/build-iso.sh"), "utf8").includes("trap 'rm -rf \"$profile\"' EXIT"))
+            missing.push("tools/build-iso.sh missing profile cleanup trap");
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8").includes("leftWin.deleted || rightWin.deleted"))
+            missing.push("MissionScreen.qml missing deleted-window guards");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8").includes("const previousGeometry = Object.create(null);"))
+            missing.push("ambrosia_tiles missing null-proto state maps");
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_windows/contents/code/main.js"), "utf8").includes("const alive = windows.filter(w => w && !w.deleted);"))
+            missing.push("ambrosia_windows missing deleted-window filter in bringBack");
+        if (!readFileSync(join(ROOT, "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/LockScreen.qml"), "utf8").includes("if (Number.isFinite(rem) && rem > 0)"))
+            missing.push("LockScreen.qml missing finite timer remaining guard");
+        if (!readFileSync(join(ROOT, "kit/speech.h"), "utf8").includes("mt != s_mtime || sz != s_size"))
+            missing.push("kit/speech.h missing mtime+size cache");
+        if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes("QFileDevice::ReadOwner | QFileDevice::WriteOwner"))
+            missing.push("kit/share.h missing 0600 temp file permissions");
+        if (!readFileSync(join(ROOT, "kit/livetext.h"), "utf8").includes("mt != s_mtime || sz != s_size"))
+            missing.push("kit/livetext.h missing mtime+size cache");
+        if (!readFileSync(join(ROOT, "kit/clock.h"), "utf8").includes("mt != s_mtime || sz != s_size"))
+            missing.push("kit/clock.h missing mtime+size cache");
+        if (!readFileSync(join(ROOT, "kit/highlight.h"), "utf8").includes("inline QString kitConfigDir()"))
+            missing.push("kit/highlight.h missing kitConfigDir() XDG fallback");
+
+        expect(missing).toEqual([]);
+    });
 });
