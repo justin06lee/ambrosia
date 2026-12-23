@@ -17,6 +17,7 @@
 #include <QDir>
 #include <QFile>
 #include <algorithm>
+#include <cmath>
 
 using namespace Qt::StringLiterals;
 
@@ -94,7 +95,7 @@ int sysfsBatteryCycleCount()
         QFile f(ps.filePath(entry + u"/cycle_count"_s));
         if (f.open(QIODevice::ReadOnly)) {
             bool ok = false;
-            const int n = QString::fromLatin1(f.readAll()).trimmed().toInt(&ok);
+            const int n = QString::fromLatin1(f.read(64)).trimmed().toInt(&ok);
             if (ok && n > 0)
                 return n;
         }
@@ -142,17 +143,19 @@ void Power::read()
     }
     m_onBattery = busProperty(upower, upowerPath, upower, u"OnBattery"_s).toBool();
     if (!m_battery.isEmpty()) {
-        m_percentage = qRound(busProperty(upower, m_battery, device, u"Percentage"_s).toDouble());
+        const double pct = busProperty(upower, m_battery, device, u"Percentage"_s).toDouble();
+        m_percentage = std::isfinite(pct) ? qBound(0, qRound(pct), 100) : 0;
         static const QStringList states = {u"unknown"_s, u"charging"_s, u"discharging"_s, u"empty"_s, u"full"_s, u"pending"_s, u"discharging"_s};
         m_state = states.value(busProperty(upower, m_battery, device, u"State"_s).toInt(), u"unknown"_s);
         const double capacity = busProperty(upower, m_battery, device, u"Capacity"_s).toDouble();
-        m_capacity = capacity > 0 ? qRound(capacity) : -1;
+        m_capacity = (std::isfinite(capacity) && capacity > 0) ? qRound(capacity) : -1;
         const QVariant cyclesVar = busProperty(upower, m_battery, device, u"ChargeCycles"_s);
         int cycles = cyclesVar.isValid() ? cyclesVar.toInt() : -1;
         if (cycles < 0)
             cycles = sysfsBatteryCycleCount();
         m_chargeCycles = cycles >= 0 ? cycles : -1;
-        m_energyRate = busProperty(upower, m_battery, device, u"EnergyRate"_s).toDouble();
+        const double rate = busProperty(upower, m_battery, device, u"EnergyRate"_s).toDouble();
+        m_energyRate = std::isfinite(rate) ? rate : 0.0;
         m_chargeLimitSupported = busProperty(upower, m_battery, device, u"ChargeThresholdSupported"_s).toBool();
         m_chargeLimit = busProperty(upower, m_battery, device, u"ChargeThresholdEnabled"_s).toBool();
         m_chargeLimitPercent = busProperty(upower, m_battery, device, u"ChargeEndThreshold"_s).toInt();
