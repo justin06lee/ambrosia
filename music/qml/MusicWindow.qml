@@ -738,7 +738,15 @@ Window {
                             id: cardMouse
                             anchors.fill: parent
                             hoverEnabled: true
-                            onClicked: win.selectedAlbum = albumCard.modelData.key
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: (mouse) => {
+                                if (mouse.button === Qt.RightButton) {
+                                    albumContextMenu.album = albumCard.modelData;
+                                    albumContextMenu.open();
+                                    return;
+                                }
+                                win.selectedAlbum = albumCard.modelData.key;
+                            }
                         }
                     }
                 }
@@ -2459,6 +2467,94 @@ Window {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: win.setSleepTimer("")
             }
+        }
+    }
+
+    Platform.Menu {
+        id: albumContextMenu
+        property var album: null
+        readonly property string albumKey: album?.key ?? ""
+        readonly property var albumTracks: albumKey !== "" ? Library.tracksForAlbum(albumKey) : []
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+
+        Platform.MenuItem {
+            text: "Open Album"
+            enabled: albumContextMenu.albumKey !== ""
+            onTriggered: win.selectedAlbum = albumContextMenu.albumKey
+        }
+        Platform.MenuItem {
+            text: "Play"
+            enabled: albumContextMenu.albumTracks.length > 0
+            onTriggered: Library.playFromList(albumContextMenu.albumTracks, 0)
+        }
+        Platform.MenuItem {
+            text: "Shuffle"
+            enabled: albumContextMenu.albumTracks.length > 0
+            onTriggered: {
+                Library.shuffle = true;
+                Library.playFromList(albumContextMenu.albumTracks, 0);
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Play Next"
+            enabled: albumContextMenu.albumTracks.length > 0
+            onTriggered: {
+                const list = albumContextMenu.albumTracks;
+                for (let i = list.length - 1; i >= 0; --i)
+                    if (list[i]?.path) Library.playNext(list[i].path);
+            }
+        }
+        Platform.MenuItem {
+            text: "Play Later"
+            enabled: albumContextMenu.albumTracks.length > 0
+            onTriggered: {
+                const list = albumContextMenu.albumTracks;
+                for (let i = 0; i < list.length; ++i)
+                    if (list[i]?.path) Library.addToQueue(list[i].path);
+            }
+        }
+        Platform.Menu {
+            id: albumAddPlMenu
+            title: "Add to Playlist"
+            enabled: albumContextMenu.albumTracks.length > 0
+            Instantiator {
+                model: Library.playlists
+                delegate: Platform.MenuItem {
+                    required property var modelData
+                    text: modelData.name
+                    onTriggered: {
+                        for (const tr of albumContextMenu.albumTracks)
+                            if (tr.path) Library.addToPlaylist(modelData.id, tr.path);
+                    }
+                }
+                onObjectAdded: (idx, obj) => albumAddPlMenu.insertItem(idx, obj)
+                onObjectRemoved: (idx, obj) => albumAddPlMenu.removeItem(obj)
+            }
+            Platform.MenuSeparator { visible: Library.playlists.length > 0 }
+            Platform.MenuItem {
+                text: "New Playlist"
+                onTriggered: {
+                    const plName = (albumContextMenu.album?.album || "New Playlist");
+                    const plId = Library.createPlaylist(plName);
+                    if (plId) {
+                        for (const tr of albumContextMenu.albumTracks)
+                            if (tr.path) Library.addToPlaylist(plId, tr.path);
+                    }
+                }
+            }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Show in Files"
+            enabled: albumContextMenu.albumTracks.length > 0 && !!(albumContextMenu.albumTracks[0].path)
+            onTriggered: App.revealInFiles(albumContextMenu.albumTracks[0].path)
+        }
+        Platform.MenuItem {
+            text: "Copy Album Info"
+            enabled: albumContextMenu.album !== null
+            onTriggered: App.copyText((albumContextMenu.album.album || "") + (albumContextMenu.album.artist ? (" — " + albumContextMenu.album.artist) : ""))
         }
     }
 }
