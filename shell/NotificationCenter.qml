@@ -9,6 +9,7 @@ import "nc_batteries.mjs" as NcBat
 import "nc_worldclock.mjs" as NcClock
 import "nc_notes.mjs" as NcNotes
 import "nc_weather.mjs" as NcWeather
+import "focus_schedule.mjs" as FocusSched
 
 // Notification Center, which the clock opens as on macOS 26: a column down
 // the right of the screen, on the glass of its cards alone. At the top, the
@@ -430,6 +431,8 @@ Item {
 
     function cardAreas() {
         const list = [];
+        if (liveTimerCard.visible) list.push(liveTimerCard.blurArea);
+        if (activeFocusPill.visible) list.push(activeFocusPill.blurArea);
         for (let i = 0; i < groups.count; i++) {
             const group = groups.itemAt(i);
             if (group) list.push(...group.areas);
@@ -538,6 +541,202 @@ Item {
                 spacing: Theme.space.s2
                 onHeightChanged: nc.moved()
                 onYChanged: nc.moved()
+
+                // macOS 27 Live Activity Timer card (only shown while a Spotlight countdown timer is active).
+                Item {
+                    id: liveTimerCard
+                    visible: Timers.active
+                    width: nc.width
+                    height: visible ? 76 : 0
+                    readonly property Region blurArea: Region { item: liveTimerCard; radius: 22 }
+                    readonly property real progress: Timers.totalSeconds > 0 ? Math.max(0, Math.min(1, Timers.remainingSeconds / Timers.totalSeconds)) : 0
+                    onVisibleChanged: nc.moved()
+
+                    Glass {
+                        anchors.fill: parent
+                        material: "clear"
+                        radius: 22
+                        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.36)
+                        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.62)
+                        edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(0, 0, 0, 0.14)
+                        shadow: Theme.color.shadow.popover
+                        ring: true
+                    }
+
+                    // Amber clock disc
+                    Rectangle {
+                        id: timerDisc
+                        x: 14
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 40
+                        height: 40
+                        radius: 20
+                        color: Timers.paused ? Qt.rgba(1, 0.62, 0.04, 0.35) : "#ff9f0a"
+                        Icon {
+                            anchors.centerIn: parent
+                            name: "clock"
+                            size: 20
+                            color: "#ffffff"
+                        }
+                    }
+
+                    Column {
+                        anchors { left: timerDisc.right; leftMargin: 12; right: timerCtrls.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        spacing: 1
+                        Label {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: (Timers.label !== "" ? Timers.label : "Timer") + (Timers.paused ? " · Paused" : "")
+                            font.pixelSize: 12
+                            font.weight: Font.Medium
+                            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.68) : Qt.rgba(0, 0, 0, 0.56)
+                        }
+                        Label {
+                            text: Timers.formatted
+                            font.pixelSize: 22
+                            font.weight: Font.DemiBold
+                            font.features: ({ "tnum": 1 })
+                            color: Theme.dark ? "#ffffff" : "#1c1c1e"
+                        }
+                    }
+
+                    Row {
+                        id: timerCtrls
+                        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                        spacing: 6
+
+                        Rectangle {
+                            width: 30; height: 30; radius: 15
+                            color: Theme.dark ? Qt.rgba(1, 0.62, 0.04, 0.24) : Qt.rgba(1, 0.62, 0.04, 0.18)
+                            Icon {
+                                anchors.centerIn: parent
+                                name: Timers.paused ? "play" : "pause"
+                                size: 15
+                                color: "#ff9f0a"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Timers.togglePause()
+                            }
+                        }
+                        Rectangle {
+                            width: 32; height: 30; radius: 15
+                            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
+                            Label {
+                                anchors.centerIn: parent
+                                text: "+1m"
+                                font.pixelSize: 11
+                                font.weight: Font.DemiBold
+                                color: Theme.dark ? "#ffffff" : "#1c1c1e"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Timers.addMinute()
+                            }
+                        }
+                        Rectangle {
+                            width: 30; height: 30; radius: 15
+                            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
+                            Label {
+                                anchors.centerIn: parent
+                                text: "×"
+                                font.pixelSize: 15
+                                font.weight: Font.Medium
+                                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.85) : Qt.rgba(0, 0, 0, 0.68)
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Timers.cancel()
+                            }
+                        }
+                    }
+
+                    // Bottom progress strip
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18; bottom: parent.bottom; bottomMargin: 7 }
+                        height: 3
+                        radius: 2
+                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+                        Rectangle {
+                            width: parent.width * liveTimerCard.progress
+                            height: parent.height
+                            radius: 2
+                            color: "#ff9f0a"
+                            Behavior on width { NumberAnimation { duration: 250 } }
+                        }
+                    }
+                }
+
+                // Active Focus status pill (only shown while a Focus mode is active).
+                Item {
+                    id: activeFocusPill
+                    visible: Settings.doNotDisturb
+                    width: nc.width
+                    height: visible ? 38 : 0
+                    readonly property Region blurArea: Region { item: activeFocusPill; radius: 19 }
+                    onVisibleChanged: nc.moved()
+
+                    Glass {
+                        anchors.fill: parent
+                        material: "clear"
+                        radius: 19
+                        tint: Theme.dark ? Qt.rgba(0.35, 0.34, 0.84, 0.18) : Qt.rgba(0.35, 0.34, 0.84, 0.14)
+                        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.56)
+                        edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.48) : Qt.rgba(0, 0, 0, 0.12)
+                        shadow: Theme.color.shadow.popover
+                        ring: true
+                    }
+
+                    Icon {
+                        id: focusGlyph
+                        x: 13
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "moonSolid"
+                        size: 16
+                        color: Theme.dark ? "#a5a3ff" : "#5856d6"
+                    }
+                    Label {
+                        anchors { left: focusGlyph.right; leftMargin: 8; right: focusOffBtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        elide: Text.ElideRight
+                        text: {
+                            const lbl = FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList) || "Do Not Disturb";
+                            if (Settings.dndUntil > Date.now())
+                                return lbl + " · Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm AP");
+                            return lbl + " On";
+                        }
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                        color: Theme.dark ? "#ffffff" : "#1c1c1e"
+                    }
+                    Rectangle {
+                        id: focusOffBtn
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        width: focusOffLbl.implicitWidth + 16
+                        height: 24
+                        radius: 12
+                        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
+                        Label {
+                            id: focusOffLbl
+                            anchors.centerIn: parent
+                            text: "Turn Off"
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            color: Theme.dark ? "#ffffff" : "#1c1c1e"
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                Settings.doNotDisturb = false;
+                                Settings.dndUntil = 0;
+                                Settings.focusMode = "";
+                            }
+                        }
+                    }
+                }
 
                 Repeater {
                     id: groups
