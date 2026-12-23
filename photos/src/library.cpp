@@ -177,6 +177,20 @@ QString kindName(const QString &suffix)
 
 bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath);
 
+bool runBoundedProcess(const QString &program, const QStringList &args, int timeoutMs = 60000)
+{
+    QProcess proc;
+    proc.start(program, args);
+    if (!proc.waitForStarted(5000))
+        return false;
+    if (!proc.waitForFinished(timeoutMs)) {
+        proc.kill();
+        proc.waitForFinished(2000);
+        return false;
+    }
+    return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
+}
+
 // The picture at path a quarter turn, in its place: a JPEG's blocks
 // turned as they are where its sides are whole blocks (jpegtran; nothing
 // decoded, the camera's notes kept), else read and written again whole.
@@ -191,13 +205,14 @@ bool turnWhole(const QString &path, bool left)
     const QByteArray format = formats.value(suffix);
     if (format.isEmpty() || !QImageWriter::supportedImageFormats().contains(format))
         return false;
-    const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName() + QStringLiteral(".turning");
+    const QString made = info.absolutePath() + QStringLiteral("/.") + info.fileName()
+        + QStringLiteral(".turning-") + QUuid::createUuid().toString(QUuid::Id128);
     QFile::remove(made);
     bool ok = false;
     if (format == "jpeg") {
-        ok = QProcess::execute(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), left ? QStringLiteral("270") : QStringLiteral("90"),
-                                                             QStringLiteral("-copy"), QStringLiteral("all"), QStringLiteral("-perfect"),
-                                                             QStringLiteral("-outfile"), made, path}) == 0
+        ok = runBoundedProcess(QStringLiteral("jpegtran"), {QStringLiteral("-rotate"), left ? QStringLiteral("270") : QStringLiteral("90"),
+                                                            QStringLiteral("-copy"), QStringLiteral("all"), QStringLiteral("-perfect"),
+                                                            QStringLiteral("-outfile"), made, path}, 30000)
             && QFileInfo(made).size() > 0;
     }
     if (!ok) {
@@ -2252,7 +2267,8 @@ int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVarian
         }
 
         const QString target = unique(destDir, stem + QLatin1Char('.') + outExt);
-        const QString making = destDir + QLatin1String("/.") + QFileInfo(target).fileName() + QStringLiteral(".making");
+        const QString making = destDir + QLatin1String("/.") + QFileInfo(target).fileName()
+            + QStringLiteral(".making-") + QUuid::createUuid().toString(QUuid::Id128);
         bool wrote = false;
         if (outFormat == "heic") {
             const QByteArray qtFmt = writable.contains("heic") ? QByteArray("heic")
@@ -2272,7 +2288,7 @@ int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVarian
                         if (!includeMetadata)
                             heifArgs << QStringLiteral("--no-exif");
                         heifArgs << QStringLiteral("-o") << making << tmpPng;
-                        wrote = (QProcess::execute(heifEnc, heifArgs) == 0 && QFileInfo(making).size() > 0);
+                        wrote = (runBoundedProcess(heifEnc, heifArgs, 60000) && QFileInfo(making).size() > 0);
                     }
                     QFile::remove(tmpPng);
                 }
@@ -2513,7 +2529,9 @@ int Shelf::videosAmong(const QStringList &paths) const
 
 bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const QSizeF &paper) const
 {
-    if (paths.isEmpty() || paper.isEmpty())
+    if (paths.isEmpty() || paper.isEmpty()
+        || !std::isfinite(paper.width()) || !std::isfinite(paper.height())
+        || paper.width() > 14400 || paper.height() > 14400)
         return false;
     const QString outPath = target.isLocalFile() ? target.toLocalFile() : target.toString();
     if (outPath.isEmpty())

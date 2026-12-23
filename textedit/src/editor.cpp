@@ -2651,11 +2651,14 @@ bool Editor::exportPdf(const QUrl &file, const QString &title, const QSizeF &pap
     QPdfWriter writer(tmpDest);
     writer.setTitle(title);
     writer.setCreator(QStringLiteral("TextEdit"));
-    if (paper.isEmpty())
+    const bool validPaper = !paper.isEmpty()
+        && std::isfinite(paper.width()) && std::isfinite(paper.height())
+        && paper.width() <= 14400 && paper.height() <= 14400;
+    if (!validPaper)
         writer.setPageSize(QPageSize(QLocale().measurementSystem() == QLocale::MetricSystem ? QPageSize::A4 : QPageSize::Letter));
     else
         writer.setPageSize(QPageSize(paper.width() > paper.height() ? paper.transposed() : paper, QPageSize::Point, QString(), QPageSize::ExactMatch));
-    writer.setPageOrientation(paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait);
+    writer.setPageOrientation(validPaper && paper.width() > paper.height() ? QPageLayout::Landscape : QPageLayout::Portrait);
     // An inch all round, as a Mac's TextEdit prints (less on a paper too
     // small for that, as the window's pages have it). Page Setup's scale:
     // the page is laid out on a paper that much larger or smaller, margins
