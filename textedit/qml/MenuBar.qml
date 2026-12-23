@@ -284,6 +284,13 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "List…"; enabled: bar.styled; onTriggered: bar.doc.showList() }
         Platform.MenuItem { text: "Table…"; enabled: bar.styled; onTriggered: bar.doc.showTable() }
+        Platform.MenuSeparator {}
+        Menu {
+            title: "Math Results"
+            Platform.MenuItem { text: "Insert Results"; checkable: true; checked: Prefs.mathResults === "insert"; onTriggered: Prefs.mathResults = "insert" }
+            Platform.MenuItem { text: "Suggest Results"; checkable: true; checked: Prefs.mathResults === "suggest"; onTriggered: Prefs.mathResults = "suggest" }
+            Platform.MenuItem { text: "Off"; checkable: true; checked: Prefs.mathResults === "off"; onTriggered: Prefs.mathResults = "off" }
+        }
     }
     // View, as a Mac's TextEdit has it between Format and Window. The
     // first row is there in Dark alone, as on a Mac: the paper dark as

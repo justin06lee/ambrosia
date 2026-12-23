@@ -28,6 +28,7 @@ set_source_files_properties(../kit/PrefCheck.qml PROPERTIES QT_RESOURCE_ALIAS Pr
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../calculator/qml/mathnotes.mjs PROPERTIES QT_RESOURCE_ALIAS mathnotes.mjs)
 
 qt_add_qml_module(ambrosia-messages
     URI Messages
@@ -45,6 +46,7 @@ qt_add_qml_module(ambrosia-messages
         ../kit/PrefPopup.qml
         ../kit/PrintPanel.qml
         ../kit/Printing.qml
+        ../calculator/qml/mathnotes.mjs
         qml/Main.qml
         qml/MessagesWindow.qml
         qml/Look.qml
