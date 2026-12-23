@@ -146,7 +146,8 @@ export function schemeName(table) {
 // each has its own length, and FAT's is in capitals.
 export function labelFor(type, name) {
     const typed = String(name).trim();
-    const most = { vfat: 11, exfat: 15, ext2: 16, ext3: 16, ext4: 16, xfs: 12, ntfs: 32, btrfs: 255, f2fs: 127 }[type] ?? 16;
+    const limits = Object.assign(Object.create(null), { vfat: 11, exfat: 15, ext2: 16, ext3: 16, ext4: 16, xfs: 12, ntfs: 32, btrfs: 255, f2fs: 127 });
+    const most = limits[type] ?? 16;
     let label = "";
     // By bytes, as the file systems count: a letter outside ASCII takes
     // more than one.
@@ -170,15 +171,18 @@ export function parseSize(text) {
     const found = /^\s*(\d+(?:[.,]\d+)?)\s*([kmgt]?)(?:i?b)?\s*$/i.exec(String(text));
     if (!found)
         return 0;
-    const unit = { k: 1e3, m: 1e6, g: 1e9, t: 1e12 }[found[2].toLowerCase() || "m"];
+    const units = Object.assign(Object.create(null), { k: 1e3, m: 1e6, g: 1e9, t: 1e12 });
+    const unit = units[found[2].toLowerCase() || "m"] ?? 1e6;
     const bytes = Math.round(Number(found[1].replace(",", ".")) * unit);
+    if (!Number.isFinite(bytes) || bytes <= 0 || bytes > Number.MAX_SAFE_INTEGER)
+        return 0;
     // Whole sectors.
-    return bytes > 0 ? Math.ceil(bytes / 512) * 512 : 0;
+    return Math.ceil(bytes / 512) * 512;
 }
 
 // The smallest disk image each file system can be made on (its own tool
 // refuses less), with room for a partition map when there is one.
-const leastBytes = { ext4: 8e6, ext3: 8e6, ext2: 2e6, vfat: 2e6, exfat: 2e6, ntfs: 8e6, btrfs: 120e6, xfs: 310e6, f2fs: 60e6 };
+const leastBytes = Object.assign(Object.create(null), { ext4: 8e6, ext3: 8e6, ext2: 2e6, vfat: 2e6, exfat: 2e6, ntfs: 8e6, btrfs: 120e6, xfs: 310e6, f2fs: 60e6 });
 export function leastImage(type, scheme) {
     return (leastBytes[type] ?? 8e6) + (scheme ? 3e6 : 0);
 }
@@ -210,10 +214,14 @@ export function imageOutputPath(sourcePath, format, isConvert) {
 // Convert ResizeImageSheet's (numericValue, unit) pair to 512-byte sector-aligned bytes.
 export function resizeBytes(value, unit) {
     const num = Number(value);
-    if (!(num > 0) || !isFinite(num))
+    if (!(num > 0) || !Number.isFinite(num))
         return 0;
-    const mult = { KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12 }[String(unit || "GB").toUpperCase()] || 1e9;
-    return Math.ceil((num * mult) / 512) * 512;
+    const units = Object.assign(Object.create(null), { KB: 1e3, MB: 1e6, GB: 1e9, TB: 1e12 });
+    const mult = units[String(unit || "GB").toUpperCase()] ?? 1e9;
+    const raw = num * mult;
+    if (!Number.isFinite(raw) || raw > Number.MAX_SAFE_INTEGER)
+        return 0;
+    return Math.ceil(raw / 512) * 512;
 }
 
 // Resolve the backing file path for a loop disk image item (or its parent disk).

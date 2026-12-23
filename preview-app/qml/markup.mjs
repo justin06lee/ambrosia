@@ -457,6 +457,8 @@ export function thinned(points, least) {
 // A mark with one of its looks changed: a line's width/dash/ends, the color,
 // a box's fill, or text's size/bold/italic/underline/align/font (only what the kind has).
 export function styled(mark, key, value) {
+    if (!mark || key === "__proto__" || key === "constructor" || key === "prototype")
+        return mark;
     if (key === "fill" && !isBox(mark))
         return mark;
     if ((key === "size" || key === "bold" || key === "italic" || key === "underline" || key === "align" || key === "font") && mark.kind !== "text")
