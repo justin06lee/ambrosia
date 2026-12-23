@@ -509,10 +509,23 @@ Item {
             width: Math.max(84, quitLabel.implicitWidth + 20)
             height: 28
             radius: 14
+            activeFocusOnTab: panel.running.length > 0
             opacity: panel.running.length > 0 ? 1.0 : 0.45
             color: quitHit.pressed ? Theme.accent.pressed : Theme.accent.bg
             Accessible.role: Accessible.Button
             Accessible.name: panel.isFiles ? "Relaunch" : "Force Quit"
+            Keys.onSpacePressed: (event) => { if (panel.running.length > 0) { panel.accept(false); event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
+            Keys.onEnterPressed: (event) => { if (panel.running.length > 0) { panel.accept((event.modifiers & Qt.AltModifier) !== 0); event.accepted = true; } }
+            Rectangle {
+                visible: quit.activeFocus
+                anchors.fill: parent
+                anchors.margins: -3
+                radius: 17
+                color: "transparent"
+                border.width: 2
+                border.color: Theme.accent.bg
+            }
 
             Text {
                 id: quitLabel
