@@ -17,6 +17,7 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
+    property string editingId: ""
     property string albumName: ""
     property string matchMode: "all" // "all" | "any"
     property var rules: [{ field: "Photo", op: "is", value: "favorite" }]
@@ -28,6 +29,7 @@ Item {
     readonly property int sheetHeight: 145 + extraHeight
 
     signal created(string name, string matchMode, var rules)
+    signal updated(string id, string name, string matchMode, var rules)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
@@ -42,10 +44,27 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
     function open() {
+        editingId = "";
         albumName = "Untitled Smart Album";
         nameInput.text = albumName;
         matchMode = "all";
         rules = [{ field: "Photo", op: "is", value: "favorite" }];
+        visible = true;
+        Qt.callLater(() => {
+            nameInput.forceActiveFocus();
+            nameInput.selectAll();
+        });
+    }
+
+    function openEdit(album) {
+        if (!album || !album.id)
+            return;
+        editingId = album.id;
+        albumName = album.name || "Untitled Smart Album";
+        nameInput.text = albumName;
+        matchMode = album.matchMode === "any" ? "any" : "all";
+        const src = Array.isArray(album.rules) && album.rules.length > 0 ? album.rules : [{ field: "Photo", op: "is", value: "favorite" }];
+        rules = src.map(r => ({ field: r.field || "Photo", op: r.op || "is", value: r.value || "" }));
         visible = true;
         Qt.callLater(() => {
             nameInput.forceActiveFocus();
@@ -94,8 +113,12 @@ Item {
         const nm = nameInput.text.trim() || "Untitled Smart Album";
         const r = rules.slice();
         const m = matchMode;
+        const editId = editingId;
         dismiss();
-        created(nm, m, r);
+        if (editId !== "")
+            updated(editId, nm, m, r);
+        else
+            created(nm, m, r);
     }
 
     anchors.fill: parent

@@ -170,6 +170,8 @@ Rectangle {
                                 sidebar.window.renaming = row.modelData.album;
                             else if (row.modelData.albumFolder !== undefined)
                                 sidebar.window.renaming = "af:" + row.modelData.albumFolder;
+                            else if (row.modelData.smart !== undefined)
+                                sidebar.window.editSmartAlbum(row.modelData.smart);
                         }
                     }
                     Glyph {
@@ -260,6 +262,15 @@ Rectangle {
         readonly property bool albumFolder: about !== null && about.albumFolder !== undefined
         readonly property bool smart: about !== null && about.smart !== undefined
         readonly property bool folder: about !== null && about.folder !== undefined
+        Platform.MenuItem {
+            visible: menu.album || menu.smart
+            text: "Play Slideshow"
+            onTriggered: {
+                if (menu.about?.source)
+                    sidebar.window.go(menu.about.source);
+                Qt.callLater(sidebar.window.playSlideshow);
+            }
+        }
         Platform.MenuItem { visible: menu.album; text: "Rename Album"; onTriggered: sidebar.window.renaming = menu.about.album }
         Platform.Menu {
             id: moveFolderMenu
@@ -285,6 +296,7 @@ Rectangle {
         Platform.MenuItem { visible: menu.album; text: "Delete Album"; onTriggered: sidebar.window.deleteAlbum(menu.about.album) }
         Platform.MenuItem { visible: menu.albumFolder; text: "Rename Folder"; onTriggered: sidebar.window.renaming = "af:" + menu.about.albumFolder }
         Platform.MenuItem { visible: menu.albumFolder; text: "Delete Folder"; onTriggered: sidebar.window.deleteAlbumFolder(menu.about.albumFolder) }
+        Platform.MenuItem { visible: menu.smart; text: "Edit Smart Album…"; onTriggered: sidebar.window.editSmartAlbum(menu.about.smart) }
         Platform.MenuItem { visible: menu.smart; text: "Delete Smart Album"; onTriggered: sidebar.window.deleteSmartAlbum(menu.about.smart) }
         Platform.MenuItem { visible: menu.folder; text: "Show in Files"; onTriggered: App.reveal(menu.about.folder) }
         Platform.MenuSeparator { visible: menu.album || menu.albumFolder || menu.smart || menu.folder }
