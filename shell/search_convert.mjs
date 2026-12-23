@@ -1487,6 +1487,143 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             };
         }
     }
+
+    // Mortgage / loan amortized monthly payment:
+    // "mortgage $400000 at 6.5% for 30 years", "loan 25000 at 5% for 5y"
+    const loanM = low.match(/^(?:mortgage|loan)\s+(\$|€|£)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)(k)?\s+(?:at\s+)?(\d+(?:\.\d+)?)\s*%\s+(?:for\s+)?(\d+(?:\.\d+)?)\s*(?:y|yr|yrs|year|years)$/);
+    if (loanM) {
+        const cur = loanM[1] || "$";
+        const principal = parseFloat(loanM[2].replace(/,/g, "")) * (loanM[3] ? 1000 : 1);
+        const annualRate = parseFloat(loanM[4]) / 100;
+        const years = parseFloat(loanM[5]);
+        const months = Math.round(years * 12);
+        if (principal > 0 && annualRate >= 0 && months > 0 && months <= 1200) {
+            const r = annualRate / 12;
+            const monthly = r === 0
+                ? principal / months
+                : principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+            const totalPaid = monthly * months;
+            const totalInterest = totalPaid - principal;
+            const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            return {
+                answer: `${fmtCur(monthly)}/mo`,
+                copyValue: monthly.toFixed(2),
+                detail: `Total ${fmtCur(totalPaid)} · ${fmtCur(totalInterest)} interest (${loanM[4]}% · ${months} mo)`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // Proportional resolution scaling:
+    // "scale 1920x1080 to width 1280", "scale 3840x2160 to height 1080"
+    const scaleM = low.match(/^scale\s+(\d+)\s*[x×]\s*(\d+)\s+(?:to\s+)?(w|width|h|height)\s+(\d+)$/);
+    if (scaleM) {
+        const w = parseInt(scaleM[1], 10);
+        const h = parseInt(scaleM[2], 10);
+        const byWidth = scaleM[3].startsWith("w");
+        const target = parseInt(scaleM[4], 10);
+        if (w > 0 && h > 0 && target > 0) {
+            const factor = byWidth ? (target / w) : (target / h);
+            const outW = byWidth ? target : Math.round(w * factor);
+            const outH = byWidth ? Math.round(h * factor) : target;
+            const pct = (factor * 100).toFixed(1).replace(/\.0$/, "");
+            return {
+                answer: `${outW}×${outH}`,
+                copyValue: `${outW}x${outH}`,
+                detail: `${pct}% scale of ${w}×${h} (aspect preserved)`,
+                category: "Conversion",
+                icon: "preferences-desktop-display",
+            };
+        }
+    }
+
+    // Annual salary <-> hourly wage converter (2080 work hours/year):
+    // "$120k salary to hourly", "120000/yr to hourly", "$50/hr to yearly"
+    const salToHrM = low.match(/^(\$|€|£)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)(k)?\s*(?:\/?\s*(?:yr|year|annual|salary))\s+(?:to|in)\s+(?:hr|hour|hourly)$/);
+    if (salToHrM) {
+        const cur = salToHrM[1] || "$";
+        const annual = parseFloat(salToHrM[2].replace(/,/g, "")) * (salToHrM[3] ? 1000 : 1);
+        if (annual > 0) {
+            const hourly = annual / 2080;
+            const monthly = annual / 12;
+            const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            return {
+                answer: `${fmtCur(hourly)}/hr`,
+                copyValue: hourly.toFixed(2),
+                detail: `${fmtCur(monthly)}/mo · based on 40 hr/wk (2,080 hr/yr)`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+    const hrToSalM = low.match(/^(\$|€|£)?\s*(\d+(?:\.\d+)?)\s*(?:\/?\s*(?:hr|hour|hourly))\s+(?:to|in)\s+(?:yr|year|yearly|annual|salary)$/);
+    if (hrToSalM) {
+        const cur = hrToSalM[1] || "$";
+        const hourly = parseFloat(hrToSalM[2]);
+        if (hourly > 0) {
+            const annual = hourly * 2080;
+            const monthly = annual / 12;
+            const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            return {
+                answer: `${fmtCur(annual)}/yr`,
+                copyValue: annual.toFixed(2),
+                detail: `${fmtCur(monthly)}/mo · based on 40 hr/wk (2,080 hr/yr)`,
+                category: "Calculator",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // Coin flip, dice roller ("roll 2d6", "roll d20+3"), and random integer ("random 1-100"):
+    if (low === "flip coin" || low === "flip a coin" || low === "coin flip" || low === "toss coin") {
+        const side = Math.random() < 0.5 ? "Heads" : "Tails";
+        return {
+            answer: side,
+            copyValue: side,
+            detail: "Fair 50/50 coin toss",
+            category: "Utility",
+            icon: "accessories-calculator",
+        };
+    }
+    const diceM = low.match(/^roll\s+(\d{1,2})?d(\d{1,4})(?:\s*([+-])\s*(\d{1,4}))?$/);
+    if (diceM) {
+        const count = diceM[1] ? parseInt(diceM[1], 10) : 1;
+        const sides = parseInt(diceM[2], 10);
+        const mod = diceM[4] ? (diceM[3] === "-" ? -parseInt(diceM[4], 10) : parseInt(diceM[4], 10)) : 0;
+        if (count >= 1 && count <= 20 && sides >= 2 && sides <= 1000) {
+            const rolls = [];
+            let sum = mod;
+            for (let i = 0; i < count; i++) {
+                const v = 1 + Math.floor(Math.random() * sides);
+                rolls.push(v);
+                sum += v;
+            }
+            const modStr = mod !== 0 ? (mod > 0 ? ` + ${mod}` : ` − ${Math.abs(mod)}`) : "";
+            return {
+                answer: String(sum),
+                copyValue: String(sum),
+                detail: `${count}d${sides}${modStr} → [${rolls.join(", ")}]`,
+                category: "Utility",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+    const randM = low.match(/^(?:random|rand)\s+(-?\d+)\s*(?:to|-|\.\.)\s*(-?\d+)$/);
+    if (randM) {
+        const lo = parseInt(randM[1], 10);
+        const hi = parseInt(randM[2], 10);
+        if (Number.isFinite(lo) && Number.isFinite(hi) && hi > lo && (hi - lo) <= 1000000000) {
+            const v = lo + Math.floor(Math.random() * (hi - lo + 1));
+            return {
+                answer: String(v),
+                copyValue: String(v),
+                detail: `Random integer in [${lo}, ${hi}]`,
+                category: "Utility",
+                icon: "accessories-calculator",
+            };
+        }
+    }
     return null;
 }
 
