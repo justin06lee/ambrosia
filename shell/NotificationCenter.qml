@@ -46,6 +46,7 @@ Item {
     // item's own geometry only, not its parents' moving or scrolling.
     property int revision: 0
     property real maxHeight: 600
+    property var calChunks: []
     property var todayEvents: []
     property var dueReminders: []
     property var batteries: []
@@ -312,7 +313,8 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
-                nc.todayEvents = NcCal.parseTodayEvents(chunks, nc.todayIso());
+                nc.calChunks = chunks;
+                nc.todayEvents = NcCal.parseTodayEvents(chunks, nc.todayIso(), Settings.clock24);
             }
         }
     }
@@ -833,12 +835,30 @@ Item {
         }
     }
 
-    // Today and this month's days, today ringed in red.
+    // Today and this month's days, today ringed in red. Clicking any day in
+    // the month grid previews that day's events; double-clicking opens Calendar.
     component CalendarWidget: Item {
         id: widget
         readonly property date today: clock.date
+        property int selectedDay: 0
+        readonly property date shownDate: selectedDay > 0
+            ? new Date(today.getFullYear(), today.getMonth(), selectedDay)
+            : today
+        readonly property string shownIso: {
+            const d = shownDate;
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+        readonly property var shownEvents: selectedDay > 0
+            ? NcCal.parseTodayEvents(nc.calChunks, shownIso, Settings.clock24)
+            : nc.todayEvents
         readonly property date first: new Date(today.getFullYear(), today.getMonth(), 1)
         readonly property int days: new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()
+        Connections {
+            target: nc
+            function onOpenChanged() {
+                if (!nc.open) widget.selectedDay = 0;
+            }
+        }
         // The grid starts on the System Settings › Language & Region first day of week, or locale default.
         readonly property int weekStart: {
             const pref = (Settings.regionFirstDay || "").toLowerCase();
@@ -878,31 +898,31 @@ Item {
             y: Theme.space.s4
             width: 132
             Label {
-                text: Qt.formatDate(widget.today, "dddd").toUpperCase()
+                text: Qt.formatDate(widget.shownDate, "dddd").toUpperCase()
                 style: Theme.text.footnote
                 font.weight: Font.DemiBold
-                color: Theme.color.palette.red
+                color: widget.selectedDay > 0 && widget.selectedDay !== widget.today.getDate() ? Theme.accent.bg : Theme.color.palette.red
             }
             Label {
-                text: widget.today.getDate()
+                text: widget.shownDate.getDate()
                 style: Theme.text.largeTitle
                 font.pixelSize: 38
                 font.weight: Font.Normal
             }
             Label {
-                visible: nc.todayEvents.length === 0
+                visible: widget.shownEvents.length === 0
                 topPadding: Theme.space.s1
-                text: "No events today"
+                text: widget.selectedDay > 0 && widget.selectedDay !== widget.today.getDate() ? "No events" : "No events today"
                 style: Theme.text.callout
                 color: Theme.color.label.secondary
             }
             Column {
-                visible: nc.todayEvents.length > 0
+                visible: widget.shownEvents.length > 0
                 topPadding: 4
                 width: parent.width
                 spacing: 4
                 Repeater {
-                    model: nc.todayEvents.slice(0, 2)
+                    model: widget.shownEvents.slice(0, 2)
                     Item {
                         required property var modelData
                         width: parent.width
@@ -931,8 +951,8 @@ Item {
                     }
                 }
                 Label {
-                    visible: nc.todayEvents.length > 2
-                    text: "+" + (nc.todayEvents.length - 2) + " more"
+                    visible: widget.shownEvents.length > 2
+                    text: "+" + (widget.shownEvents.length - 2) + " more"
                     font.pixelSize: 10
                     color: Theme.color.label.secondary
                 }
@@ -969,27 +989,44 @@ Item {
                 Repeater {
                     model: widget.lead + widget.days
                     Item {
+                        id: dayCell
                         required property int index
                         readonly property int day: index - widget.lead + 1
                         readonly property bool isToday: day === widget.today.getDate()
+                        readonly property bool isPicked: day > 0 && day === widget.selectedDay && !isToday
                         width: 22
                         height: 17
                         Rectangle {
-                            visible: parent.isToday
+                            visible: dayCell.isToday || dayCell.isPicked
                             anchors.centerIn: parent
                             width: 18
                             height: 18
                             radius: 9
-                            color: Theme.color.palette.red
+                            color: dayCell.isToday ? Theme.color.palette.red : Theme.accent.bg
                         }
                         Label {
-                            visible: parent.day > 0
+                            visible: dayCell.day > 0
                             anchors.centerIn: parent
-                            text: parent.day
+                            text: dayCell.day
                             style: Theme.text.footnote
-                            font.weight: parent.isToday ? Font.DemiBold : Font.Medium
+                            font.weight: (dayCell.isToday || dayCell.isPicked) ? Font.DemiBold : Font.Medium
                             font.features: ({ "tnum": 1 })
-                            color: parent.isToday ? "white" : Theme.color.label.primary
+                            color: (dayCell.isToday || dayCell.isPicked) ? "white" : Theme.color.label.primary
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: dayCell.day > 0
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                if (dayCell.isToday || widget.selectedDay === dayCell.day)
+                                    widget.selectedDay = 0;
+                                else
+                                    widget.selectedDay = dayCell.day;
+                            }
+                            onDoubleClicked: {
+                                Popups.close();
+                                Session.run(["ambrosia-calendar"]);
+                            }
                         }
                     }
                 }
