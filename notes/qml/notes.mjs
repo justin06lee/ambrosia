@@ -1291,3 +1291,28 @@ export function filterByTags(rows, selectedTags) {
         return wanted.every(w => mine.includes(w));
     });
 }
+
+// Resolve a filesystem path inside Store.root into { folder, id } so launching
+// `ambrosia-notes <stored-note.md>` opens the existing note instead of importing a duplicate.
+export function resolveStoredNotePath(filePath, storeRoot) {
+    if (!filePath || !storeRoot)
+        return null;
+    const normRoot = String(storeRoot).replace(/\/+$/, "");
+    const raw = String(filePath).replace(/^file:\/\//, "");
+    if (!normRoot || !raw.startsWith(normRoot + "/") || !raw.endsWith(".md"))
+        return null;
+    const rel = raw.slice(normRoot.length + 1, -3);
+    const slash = rel.lastIndexOf("/");
+    if (slash <= 0 || slash === rel.length - 1)
+        return null;
+    const folder = rel.slice(0, slash);
+    const id = rel.slice(slash + 1);
+    if (!id || id.startsWith(".") || id.includes(".."))
+        return null;
+    if (folder === ".attachments" || folder.startsWith(".attachments/"))
+        return null;
+    const segs = folder.split("/");
+    if (segs.some(s => !s || s === "." || s === ".."))
+        return null;
+    return { folder, id };
+}

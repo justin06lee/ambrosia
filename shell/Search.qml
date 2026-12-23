@@ -436,7 +436,7 @@ PanelWindow {
                 if (rank <= 0) continue;
                 localHits++;
                 if (item.kind === "note") {
-                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.notes") });
+                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => item.extra ? Session.run(["ambrosia-notes", item.extra]) : Session.launch("org.ambrosia.notes") });
                 } else if (item.kind === "event") {
                     found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.calendar", category: "Events", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.calendar") });
                 } else if (item.kind === "reminder") {

@@ -1028,13 +1028,41 @@ Window {
         endSearch();
         formatShown = false;
         leave();
+        const toImport = [];
+        let openedKey = "";
+        for (const p of paths) {
+            const stored = Logic.resolveStoredNotePath(p, Store.root);
+            if (stored !== null) {
+                const candidate = keyOf(stored.folder, stored.id);
+                if (rowOf(candidate) === null)
+                    sync();
+                const hit = rowOf(candidate);
+                if (hit !== null) {
+                    selectedTags = [];
+                    allTagsMode = false;
+                    folder = hit.folder;
+                    openedKey = hit.key;
+                    continue;
+                }
+            }
+            toImport.push(p);
+        }
+        if (toImport.length === 0) {
+            if (openedKey !== "") {
+                setViewMode("list");
+                choose(openedKey);
+                App.activate(win);
+                focusNote();
+            }
+            return;
+        }
         if (folder === Logic.deleted || folder.startsWith(Logic.smartPrefix))
             folder = Logic.home;
         const target = folder === Logic.everything ? Logic.home : folder;
         let lastKey = "";
         let lastNote = null;
         let offset = 0;
-        for (const p of paths) {
+        for (const p of toImport) {
             const read = Store.readExternalFile(p);
             if (!read.ok)
                 continue;

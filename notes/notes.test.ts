@@ -506,4 +506,21 @@ describe("locked notes", () => {
         expect(Notes.found([row], "4829")).toEqual([]);
         expect(Notes.found([row], "Tax").map((r: any) => r.id)).toEqual(["n1"]);
     });
+
+    test("resolveStoredNotePath identifies existing notes inside Store.root and rejects external/invalid paths", () => {
+        const root = "/home/user/.local/share/ambrosia/notes";
+        expect(Notes.resolveStoredNotePath(`${root}/Notes/20261223-120000-abc.md`, root)).toEqual({
+            folder: "Notes",
+            id: "20261223-120000-abc",
+        });
+        expect(Notes.resolveStoredNotePath(`file://${root}/Work/Projects/n1.md`, `${root}/`)).toEqual({
+            folder: "Work/Projects",
+            id: "n1",
+        });
+        expect(Notes.resolveStoredNotePath("/tmp/external.md", root)).toBeNull();
+        expect(Notes.resolveStoredNotePath(`${root}/.attachments/pic.md`, root)).toBeNull();
+        expect(Notes.resolveStoredNotePath(`${root}/Notes/.hidden.md`, root)).toBeNull();
+        expect(Notes.resolveStoredNotePath(`${root}/Notes/../escape.md`, root)).toBeNull();
+        expect(Notes.resolveStoredNotePath(`${root}/top.md`, root)).toBeNull();
+    });
 });

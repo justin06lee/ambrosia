@@ -1209,17 +1209,48 @@ Item {
             Item {
                 width: parent.width; height: 20
                 Label {
+                    anchors.verticalCenter: parent.verticalCenter
                     text: "REMINDERS"
                     style: Theme.text.footnote
                     font.weight: Font.DemiBold
                     color: Theme.accent.bg
                 }
-                Label {
-                    anchors.right: parent.right
-                    text: String(nc.dueReminders.length)
-                    style: Theme.text.footnote
-                    font.weight: Font.DemiBold
-                    color: Theme.color.label.secondary
+                Row {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    spacing: 6
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: String(nc.dueReminders.length)
+                        style: Theme.text.footnote
+                        font.weight: Font.DemiBold
+                        color: Theme.color.label.secondary
+                    }
+                    Rectangle {
+                        width: 18
+                        height: 18
+                        radius: 9
+                        color: addRemMa.containsMouse
+                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10))
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05))
+                        Label {
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: -1
+                            text: "+"
+                            font.pixelSize: 13
+                            font.weight: Font.Medium
+                            color: Theme.accent.bg
+                        }
+                        MouseArea {
+                            id: addRemMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                Popups.close();
+                                Session.run(["ambrosia-reminders", "--new"]);
+                            }
+                        }
+                    }
                 }
             }
             Repeater {
@@ -1510,6 +1541,12 @@ Item {
             ring: true
         }
 
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: { Popups.close(); Session.launch("org.ambrosia.notes"); }
+        }
+
         // Amber macOS Notes widget top strip.
         Rectangle {
             anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -1526,20 +1563,48 @@ Item {
                 font.weight: Font.Bold
                 color: "#ffffff"
             }
-            Label {
-                anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-                text: nc.recentNotes.length + (nc.recentNotes.length === 1 ? " Note" : " Notes")
-                font.pixelSize: 11
-                font.weight: Font.Medium
-                color: Qt.rgba(1, 1, 1, 0.88)
+            Row {
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                spacing: 6
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: nc.recentNotes.length + (nc.recentNotes.length === 1 ? " Note" : " Notes")
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    color: Qt.rgba(1, 1, 1, 0.88)
+                }
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 10
+                    color: addNoteMa.containsMouse ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.16)
+                    Label {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: -1
+                        text: "+"
+                        font.pixelSize: 14
+                        font.weight: Font.DemiBold
+                        color: "#ffffff"
+                    }
+                    MouseArea {
+                        id: addNoteMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Popups.close();
+                            Session.run(["ambrosia-notes", "--new"]);
+                        }
+                    }
+                }
             }
         }
 
         Column {
             id: nwCol
-            x: 16
+            x: 10
             y: 40
-            width: parent.width - 32
+            width: parent.width - 20
             spacing: 0
 
             Repeater {
@@ -1552,17 +1617,27 @@ Item {
                     height: 36
 
                     Rectangle {
+                        anchors.fill: parent
+                        anchors.topMargin: 1
+                        anchors.bottomMargin: 1
+                        radius: 8
+                        color: noteRowMa.containsMouse
+                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+                            : "transparent"
+                    }
+
+                    Rectangle {
                         visible: nRow.index > 0
-                        anchors { left: parent.left; right: parent.right; top: parent.top }
+                        anchors { left: parent.left; leftMargin: 6; right: parent.right; rightMargin: 6; top: parent.top }
                         height: 0.5
                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
                     }
 
                     Label {
                         id: nTitle
-                        x: 0
+                        x: 6
                         y: 5
-                        width: parent.width - nWhen.implicitWidth - 8
+                        width: parent.width - 12 - nWhen.implicitWidth - 8
                         elide: Text.ElideRight
                         text: nRow.modelData.title
                         font.pixelSize: 12
@@ -1571,29 +1646,37 @@ Item {
                     }
                     Label {
                         id: nWhen
-                        anchors { right: parent.right; baseline: nTitle.baseline }
+                        anchors { right: parent.right; rightMargin: 6; baseline: nTitle.baseline }
                         text: nRow.modelData.when
                         font.pixelSize: 10
                         font.features: ({ "tnum": 1 })
                         color: Theme.color.label.secondary
                     }
                     Label {
-                        x: 0
+                        x: 6
                         y: 20
-                        width: parent.width
+                        width: parent.width - 12
                         elide: Text.ElideRight
                         text: nRow.modelData.snippet !== "" ? (nRow.modelData.folder + " · " + nRow.modelData.snippet) : nRow.modelData.folder
                         font.pixelSize: 11
                         color: Theme.color.label.secondary
                     }
+
+                    MouseArea {
+                        id: noteRowMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            Popups.close();
+                            if (nRow.modelData.path)
+                                Session.run(["ambrosia-notes", nRow.modelData.path]);
+                            else
+                                Session.launch("org.ambrosia.notes");
+                        }
+                    }
                 }
             }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: { Popups.close(); Session.launch("org.ambrosia.notes"); }
         }
     }
 
