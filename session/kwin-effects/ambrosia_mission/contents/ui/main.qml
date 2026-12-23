@@ -125,6 +125,10 @@ KWin.SceneEffect {
         method: "invokeShortcut"
     }
     Press { id: search; path: "/component/org_ambrosia_search_desktop"; arguments: ["_launch"] }
+    Press { id: notifications; path: "/component/org_ambrosia_notifications_desktop"; arguments: ["_launch"] }
+    Press { id: quicknote; path: "/component/org_ambrosia_quicknote_desktop"; arguments: ["_launch"] }
+    Press { id: controlcenter; path: "/component/org_ambrosia_controlcenter_desktop"; arguments: ["_launch"] }
+    Press { id: sleepDisplay; path: "/component/org_ambrosia_sleepdisplay_desktop"; arguments: ["_launch"] }
     Press { id: aside; path: "/component/kwin"; arguments: ["Ambrosia Windows Aside"] }
     Press { id: back; path: "/component/kwin"; arguments: ["Ambrosia Windows Back"] }
 
@@ -168,12 +172,18 @@ KWin.SceneEffect {
     readonly property string cornerBottomRight: String(configuration.CornerBottomRight ?? "none")
 
     function isMissionCorner(action) {
-        return action === "overview" || action === "windows" || action === "search";
+        return action === "overview" || action === "windows" || action === "search"
+            || action === "notifications" || action === "quicknote"
+            || action === "controlcenter" || action === "sleep";
     }
     function runHotCorner(action) {
         if (action === "overview") effect.show("all");
         else if (action === "windows") effect.show("app");
         else if (action === "search") search.call();
+        else if (action === "notifications") notifications.call();
+        else if (action === "quicknote") quicknote.call();
+        else if (action === "controlcenter") controlcenter.call();
+        else if (action === "sleep") sleepDisplay.call();
     }
 
     KWin.ScreenEdgeHandler {

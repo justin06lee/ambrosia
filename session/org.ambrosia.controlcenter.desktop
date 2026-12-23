@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Control Center
+Comment=Open or close Control Center
+Icon=org.ambrosia.settings
+Exec=/usr/bin/ambrosia control-center
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=

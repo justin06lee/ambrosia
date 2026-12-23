@@ -179,6 +179,12 @@ ShellRoot {
         function notificationCenter(): void {
             Popups.toggleNotificationCenter(Quickshell.screens[0]);
         }
+        function quickNote(): void {
+            Session.run(["ambrosia-notes", "--new"]);
+        }
+        function sleepDisplay(): void {
+            Quickshell.execDetached(["kscreen-doctor", "--dpms", "off"]);
+        }
         function forceQuit(): void {
             Popups.toggleForceQuit(Quickshell.screens[0]);
         }

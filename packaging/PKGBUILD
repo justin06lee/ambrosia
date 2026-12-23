@@ -218,6 +218,8 @@ package_ambrosia-shell() {
   # The shell's grant to KWin's window list, Super+Space for Search and
   # Super+Ctrl+F for full screen.
   install -Dm644 session/org.ambrosia.shell.desktop session/org.ambrosia.search.desktop \
+    session/org.ambrosia.notifications.desktop session/org.ambrosia.quicknote.desktop \
+    session/org.ambrosia.controlcenter.desktop session/org.ambrosia.sleepdisplay.desktop \
     session/org.ambrosia.fullscreen.desktop session/org.ambrosia.screenshot.desktop \
     session/org.ambrosia.screenshot-region.desktop session/org.ambrosia.screenshot-bar.desktop \
     session/org.ambrosia.force-quit.desktop \

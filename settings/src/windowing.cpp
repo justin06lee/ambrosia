@@ -206,10 +206,17 @@ void Windowing::setBrowser(const QString &desktopFile)
     Q_EMIT changed();
 }
 
+static bool isMissionCornerAction(const QString &action)
+{
+    return action == "overview"_L1 || action == "windows"_L1 || action == "search"_L1
+        || action == "notifications"_L1 || action == "quicknote"_L1
+        || action == "controlcenter"_L1 || action == "sleep"_L1;
+}
+
 QString Windowing::hotCorner(const QString &corner) const
 {
     const QString custom = kwinrc()->group(mission).readEntry(u"Corner"_s + corner, QString()).toLower();
-    if (custom == "overview"_L1 || custom == "windows"_L1 || custom == "search"_L1)
+    if (isMissionCornerAction(custom))
         return custom;
     const int border = borderNumber(corner);
     if (borders(overview, u"BorderActivate"_s).contains(border))
@@ -224,10 +231,11 @@ void Windowing::setHotCorner(const QString &corner, const QString &action)
 {
     const int border = borderNumber(corner);
     // Clear any legacy stock overview/windowview bindings; Ambrosia's own
-    // ambrosia_mission effect owns Mission Control, App Exposé and Spotlight corners.
+    // ambrosia_mission effect owns Mission Control, App Exposé, Spotlight,
+    // Notification Center, Quick Note, Control Center, and Display Sleep corners.
     setBorder(overview, u"BorderActivate"_s, border, false);
     setBorder(windowView, u"BorderActivateClass"_s, border, false);
-    const QString missionAction = (action == "overview"_L1 || action == "windows"_L1 || action == "search"_L1) ? action : u"none"_s;
+    const QString missionAction = isMissionCornerAction(action) ? action : u"none"_s;
     write(mission, u"Corner"_s + corner, missionAction);
     write(u"ElectricBorders"_s, corner,
           action == "desktop"_L1 ? u"ShowDesktop"_s : action == "lock"_L1 ? u"LockScreen"_s : u"None"_s);

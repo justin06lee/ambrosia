@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Notification Center
+Comment=Open or close Notification Center
+Icon=preferences-desktop-notifications
+Exec=/usr/bin/ambrosia notification-center
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=
