@@ -15,6 +15,7 @@ Item {
     readonly property real side: window.sidebarShown ? Look.sidebarWidth : 0
     readonly property bool ready: view !== null && window.showsDocument
     property alias search: field
+    property string activeHighlight: "yellow"
 
     readonly property real titleLeft: window.sidebarShown ? side + Look.titleAfterSidebar : Look.titleX
     readonly property bool searchWide: field.editing || field.text !== ""
@@ -42,8 +43,16 @@ Item {
         width: Look.sidebarButtonWidth
 
         Item {
+            id: sidebarBtn
             width: Look.sidebarButtonWidth
             height: Look.control
+            activeFocusOnTab: toolbar.ready
+            Accessible.role: Accessible.Button
+            Accessible.name: "Sidebar"
+            Keys.onSpacePressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
+            Keys.onEnterPressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
+            Keys.onDownPressed: (event) => { if (toolbar.ready) { sidebarMenu.openUnder(sidebarButton); event.accepted = true; } }
             Rectangle {
                 anchors.centerIn: parent
                 width: parent.width - 6
@@ -51,6 +60,16 @@ Item {
                 radius: height / 2
                 color: Look.pressed
                 visible: sidebarArea.pressed || sidebarMenu.visible
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width - 6
+                height: 28
+                radius: height / 2
+                color: "transparent"
+                border.width: 2
+                border.color: Theme.accent.bg
+                visible: sidebarBtn.activeFocus && toolbar.ready
             }
             Glyph {
                 x: 8.5
@@ -263,7 +282,12 @@ Item {
                 glyph: "highlighter"
                 glyphSize: 19
                 usable: toolbar.ready && toolbar.window.pdf
-                onClicked: highlightMenu.openUnder(highlightCapsule)
+                onClicked: {
+                    if (toolbar.view && toolbar.view.selectedText && toolbar.view.selectedText.trim() !== "")
+                        toolbar.view.highlightSelection(toolbar.activeHighlight);
+                    else
+                        highlightMenu.openUnder(highlightCapsule);
+                }
             }
             Item {
                 width: 37.5
@@ -294,7 +318,8 @@ Item {
                 width: 40
                 glyph: "removeBg"
                 glyphSize: 21
-                usable: false
+                usable: toolbar.ready && toolbar.window.editable
+                onClicked: toolbar.view.removeBackground()
             }
             ToolButton {
                 window: toolbar.window
@@ -417,7 +442,12 @@ Item {
             { text: "Underline", value: "underline" },
             { text: "Strikethrough", value: "strike" },
         ]
-        current: "yellow"
+        current: toolbar.activeHighlight
+        onChosen: (value) => {
+            toolbar.activeHighlight = value;
+            if (toolbar.view && toolbar.view.selectedText && toolbar.view.selectedText.trim() !== "")
+                toolbar.view.highlightSelection(value);
+        }
         onClosed: toolbar.window.takeKeys()
     }
 
