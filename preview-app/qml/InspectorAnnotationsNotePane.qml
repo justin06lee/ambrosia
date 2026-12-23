@@ -15,6 +15,7 @@ Rectangle {
     property bool dark: Theme.dark
     property var annotations: []
     property string noteText: ""
+    onNoteTextChanged: if (noteEdit.text !== noteText) noteEdit.text = noteText
     property string placeholderText: "Click to add note"
 
     readonly property color borderColor: dark ? "#3a3939" : "#e5e5e5"
@@ -81,6 +82,7 @@ Rectangle {
         }
 
         TextEdit {
+            id: noteEdit
             anchors.fill: parent
             anchors.margins: 8
             text: root.noteText

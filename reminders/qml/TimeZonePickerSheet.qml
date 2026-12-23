@@ -16,6 +16,7 @@ Item {
 
     property string selectedTimeZone: "Pacific Standard Time"
     property string selectedCity: "Cupertino — United States"
+    onSelectedCityChanged: if (remCityInput.text !== selectedCity) remCityInput.text = selectedCity
     property var cities: [
         { city: "Cupertino — United States", tz: "Pacific Standard Time", x: 0.16, y: 0.38 },
         { city: "New York — United States", tz: "Eastern Standard Time", x: 0.28, y: 0.36 },
