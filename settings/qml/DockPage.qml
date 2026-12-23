@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import Ambrosia
 import Settings
@@ -11,6 +12,16 @@ import Settings
 // Mission Control's options, Shortcuts… and the help button.
 Page {
     id: page
+
+    readonly property var pinnedFolders: Array.from(Preferences.all.dockFolders ?? [])
+    function localStdPath(loc) {
+        return String(StandardPaths.writableLocation(loc) ?? "").replace(/^file:\/\//, "").replace(/\/+$/, "");
+    }
+    function toggleDockFolder(path) {
+        if (!path) return;
+        const cur = Array.from(Preferences.all.dockFolders ?? []);
+        Preferences.set("dockFolders", cur.includes(path) ? cur.filter(p => p !== path) : cur.concat([path]));
+    }
 
     SectionHeading {
         first: true
@@ -201,6 +212,39 @@ Page {
                 onToggled: Preferences.set("dockRecents", !checked)
             }
         }
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Pinned Dock folders")
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                CheckBox {
+                    readonly property string dirPath: page.localStdPath(StandardPaths.DocumentsLocation)
+                    text: qsTr("Documents")
+                    checked: page.pinnedFolders.includes(dirPath)
+                    onToggled: page.toggleDockFolder(dirPath)
+                }
+                CheckBox {
+                    readonly property string dirPath: page.localStdPath(StandardPaths.DesktopLocation)
+                    text: qsTr("Desktop")
+                    checked: page.pinnedFolders.includes(dirPath)
+                    onToggled: page.toggleDockFolder(dirPath)
+                }
+                CheckBox {
+                    readonly property string dirPath: page.localStdPath(StandardPaths.PicturesLocation)
+                    text: qsTr("Pictures")
+                    checked: page.pinnedFolders.includes(dirPath)
+                    onToggled: page.toggleDockFolder(dirPath)
+                }
+            }
+        }
     }
 
     SectionHeading { text: qsTr("Desktop & Stage Manager") }
@@ -286,6 +330,36 @@ Page {
                 items: Windowing.browsers
                 current: Windowing.browser
                 onChosen: (value) => Windowing.browser = value
+            }
+        }
+    }
+
+    SectionHeading { text: qsTr("Widgets") }
+    Box {
+        FormRow {
+            label: qsTr("Widget style")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Automatic"), value: "default" },
+                    { text: qsTr("Dark"), value: "dark" },
+                    { text: qsTr("Clear"), value: "clear" },
+                    { text: qsTr("Tinted"), value: "tinted" },
+                ]
+                current: Preferences.all.iconStyle ?? "default"
+                onChosen: (v) => Preferences.set("iconStyle", v)
+            }
+        }
+        FormRow {
+            label: qsTr("Notification Center widgets")
+            PushButton {
+                text: qsTr("Reset Widgets")
+                enabled: (Preferences.all.ncHiddenWidgets ?? []).length > 0
+                    || JSON.stringify(Preferences.all.ncWidgetOrder ?? ["calendar", "weather", "reminders", "batteries", "worldclock", "notes"])
+                        !== JSON.stringify(["calendar", "weather", "reminders", "batteries", "worldclock", "notes"])
+                onClicked: {
+                    Preferences.set("ncHiddenWidgets", []);
+                    Preferences.set("ncWidgetOrder", ["calendar", "weather", "reminders", "batteries", "worldclock", "notes"]);
+                }
             }
         }
     }
