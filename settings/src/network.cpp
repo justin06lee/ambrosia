@@ -143,12 +143,16 @@ Network::Network(QObject *parent)
     connect(&m_refresh, &QTimer::timeout, this, &Network::refresh);
 
     const auto later = qOverload<>(&QTimer::start);
-    connect(notifier(), &Notifier::deviceAdded, &m_refresh, later);
-    connect(notifier(), &Notifier::deviceRemoved, &m_refresh, later);
-    connect(notifier(), &Notifier::wirelessEnabledChanged, &m_refresh, later);
-    connect(notifier(), &Notifier::activeConnectionsChanged, &m_refresh, later);
-    connect(settingsNotifier(), &SettingsNotifier::connectionAdded, &m_refresh, later);
-    connect(settingsNotifier(), &SettingsNotifier::connectionRemoved, &m_refresh, later);
+    if (auto *n = notifier()) {
+        connect(n, &Notifier::deviceAdded, &m_refresh, later);
+        connect(n, &Notifier::deviceRemoved, &m_refresh, later);
+        connect(n, &Notifier::wirelessEnabledChanged, &m_refresh, later);
+        connect(n, &Notifier::activeConnectionsChanged, &m_refresh, later);
+    }
+    if (auto *sn = settingsNotifier()) {
+        connect(sn, &SettingsNotifier::connectionAdded, &m_refresh, later);
+        connect(sn, &SettingsNotifier::connectionRemoved, &m_refresh, later);
+    }
     refresh();
 }
 
@@ -156,10 +160,12 @@ Network::Network(QObject *parent)
 void Network::watch()
 {
     const auto later = qOverload<>(&QTimer::start);
-    for (const Device::Ptr &device : networkInterfaces())
-        connect(device.data(), &Device::stateChanged, &m_refresh, later, Qt::UniqueConnection);
+    for (const Device::Ptr &device : networkInterfaces()) {
+        if (device)
+            connect(device.data(), &Device::stateChanged, &m_refresh, later, Qt::UniqueConnection);
+    }
     for (const ActiveConnection::Ptr &active : activeConnections()) {
-        if (isVpn(active->type()))
+        if (active && isVpn(active->type()))
             connect(active.data(), &ActiveConnection::stateChanged, &m_refresh, later, Qt::UniqueConnection);
     }
 }
@@ -207,7 +213,7 @@ void Network::refresh()
         vpn.insert(QStringLiteral("state"), QStringLiteral("disconnected"));
         QString state = QStringLiteral("disconnected");
         for (const ActiveConnection::Ptr &active : activeConnections()) {
-            if (active->uuid() == connection->uuid())
+            if (active && active->uuid() == connection->uuid())
                 state = active->state() == ActiveConnection::Activated ? QStringLiteral("connected") : QStringLiteral("connecting");
         }
         vpns << QVariantMap{
@@ -221,7 +227,7 @@ void Network::refresh()
     });
     if (!vpn.isEmpty()) {
         for (const ActiveConnection::Ptr &active : activeConnections()) {
-            if (!isVpn(active->type()))
+            if (!active || !isVpn(active->type()))
                 continue;
             if (active->state() == ActiveConnection::Activated) {
                 vpn.insert(QStringLiteral("state"), QStringLiteral("connected"));
@@ -273,7 +279,7 @@ void Network::setVpnActive(const QString &uuid, bool on)
         return;
     }
     for (const ActiveConnection::Ptr &active : activeConnections()) {
-        if (active->uuid() == uuid)
+        if (active && active->uuid() == uuid)
             deactivateConnection(active->path());
     }
 }
@@ -301,7 +307,7 @@ void Network::readFirewall()
                 {QStringLiteral("is-active"), QStringLiteral("firewalld.service"),
                  QStringLiteral("ufw.service"), QStringLiteral("nftables.service")});
     if (probe.waitForFinished(1000)) {
-        const QStringList states = QString::fromUtf8(probe.readAllStandardOutput()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        const QStringList states = QString::fromUtf8(probe.read(8192)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
         for (int i = 0; i < units.size() && i < states.size(); ++i) {
             if (states.at(i).trimmed() == QLatin1String("active")) {
                 backend = units.at(i);
@@ -309,6 +315,9 @@ void Network::readFirewall()
                 break;
             }
         }
+    } else {
+        probe.kill();
+        probe.waitForFinished(200);
     }
     if (backend.isEmpty()) {
         if (!QStandardPaths::findExecutable(QStringLiteral("firewall-cmd")).isEmpty())
@@ -334,6 +343,9 @@ void Network::setFirewallActive(bool on)
         Q_EMIT firewallChanged();
         return;
     }
+    static const QStringList allowed = {QStringLiteral("firewalld"), QStringLiteral("ufw"), QStringLiteral("nftables")};
+    if (!allowed.contains(m_firewallBackend))
+        return;
     if (dryRun(qPrintable(QStringLiteral("set %1 firewall %2").arg(m_firewallBackend, on ? QStringLiteral("on") : QStringLiteral("off"))))) {
         m_firewallActive = on;
         Q_EMIT firewallChanged();
@@ -350,9 +362,6 @@ void Network::setFirewallActive(bool on)
         proc->deleteLater();
         readFirewall();
     });
-    static const QStringList allowed = {QStringLiteral("firewalld"), QStringLiteral("ufw"), QStringLiteral("nftables")};
-    if (!allowed.contains(m_firewallBackend))
-        return;
     const QString unit = m_firewallBackend + QStringLiteral(".service");
     proc->start(QStringLiteral("pkexec"),
                 {QStringLiteral("systemctl"), on ? QStringLiteral("enable") : QStringLiteral("disable"), QStringLiteral("--now"), unit});

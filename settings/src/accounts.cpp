@@ -345,7 +345,8 @@ void Accounts::finishPassword(bool killed)
     if (killed)
         ::kill(m_child, SIGKILL);
     int status = 0;
-    ::waitpid(m_child, &status, 0);
+    pid_t waited = -1;
+    while ((waited = ::waitpid(m_child, &status, 0)) < 0 && errno == EINTR) {}
     m_child = 0;
     delete m_notifier;
     m_notifier = nullptr;
@@ -353,13 +354,15 @@ void Accounts::finishPassword(bool killed)
     m_deadline = nullptr;
     ::close(m_pty);
     m_pty = -1;
-    m_old.fill('\0');
-    m_new.fill('\0');
+    if (!m_old.isEmpty())
+        ::explicit_bzero(m_old.data(), size_t(m_old.size()));
+    if (!m_new.isEmpty())
+        ::explicit_bzero(m_new.data(), size_t(m_new.size()));
     m_old.clear();
     m_new.clear();
     Q_EMIT changingPasswordChanged();
 
-    const bool ok = !killed && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    const bool ok = !killed && waited > 0 && WIFEXITED(status) && WEXITSTATUS(status) == 0;
     if (ok) {
         Q_EMIT passwordDone(true, {});
         read();
@@ -441,7 +444,7 @@ void Accounts::setAutoLogin(const QString &username)
     } else {
         proc->start(u"pkexec"_s, {
             u"sh"_s, u"-c"_s,
-            u"mkdir -p /etc/sddm.conf.d && printf '[Autologin]\\nUser=%s\\nSession=ambrosia\\n' \"$1\" > /etc/sddm.conf.d/autologin.conf"_s,
+            u"mkdir -p /etc/sddm.conf.d && tmp=\"/etc/sddm.conf.d/.autologin.conf.$$.tmp\" && printf '[Autologin]\\nUser=%s\\nSession=ambrosia\\n' \"$1\" > \"$tmp\" && mv -f -- \"$tmp\" /etc/sddm.conf.d/autologin.conf"_s,
             u"sh"_s, clean,
         });
     }
@@ -455,9 +458,9 @@ void Accounts::readGroups()
 
     QVariantList found;
     QFile file(u"/etc/group"_s);
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    if (QFileInfo(u"/etc/group"_s).isFile() && file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         while (!file.atEnd()) {
-            const QString line = QString::fromUtf8(file.readLine()).trimmed();
+            const QString line = QString::fromUtf8(file.readLine(65536)).trimmed();
             if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
                 continue;
             const QStringList parts = line.split(QLatin1Char(':'));
