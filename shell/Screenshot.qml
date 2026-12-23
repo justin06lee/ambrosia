@@ -257,6 +257,16 @@ Scope {
             alt
                 ? { text: "Copy Pathname", action: () => { screenshot.up = false; Session.copyText(p); } }
                 : { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", p]); } },
+            { text: "Copy Text (Live Text)", action: () => {
+                screenshot.up = false;
+                Quickshell.execDetached(["sh", "-c",
+                    'txt=$(tesseract "$1" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//");'
+                    + ' if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; /usr/lib/ambrosia/sound complete; notify-send -a "Screenshot" "Copied Live Text" "$(printf "%s" "$txt" | head -c 120)";'
+                    + ' else notify-send -a "Screenshot" "Live Text" "No text found in screenshot."; fi',
+                    "sh", p]);
+            } },
+            { text: "Copy Subject", action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("copySubject", [p]); } },
+            { text: "Remove Background", action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("removeBackground", [p]); } },
             { separator: true },
             alt
                 ? { text: "Delete Immediately…", action: () => screenshot.deleteShotImmediately(p) }
