@@ -242,6 +242,8 @@ PanelWindow {
                 })
             },
             { separator: true },
+            { text: "Services", submenu: () => bar.servicesMenu() },
+            { separator: true },
             { text: "Hide Others", shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
             { text: "Show All", action: () => Apps.showAll() },
         ];
@@ -267,6 +269,8 @@ PanelWindow {
             { text: "Settings…", shortcut: own.settings.shortcut, enabled: own.settings.enabled, action: () => own.settings.triggered() },
             { separator: true });
         return list.concat([
+            { text: "Services", submenu: () => bar.servicesMenu() },
+            { separator: true },
             { text: `Hide ${Apps.activeName}`, shortcut: "⌘H", action: () => Apps.hideFront() },
             { text: "Hide Others", shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
             { text: "Show All", action: () => Apps.showAll() },
@@ -275,6 +279,29 @@ PanelWindow {
                 ? { text: `Force Quit ${Apps.activeName}`, shortcut: "⌥⌘Q", action: () => Apps.forceQuit(row) }
                 : { text: `Quit ${Apps.activeName}`, shortcut: "⌘Q", action: () => own.quit ? own.quit.triggered() : Apps.quit(row) },
         ]);
+    }
+
+    function servicesMenu() {
+        return [
+            { text: "New Note", action: () => Session.launch("org.ambrosia.notes") },
+            { text: "New TextEdit Document", action: () => Session.launch("org.ambrosia.textedit") },
+            { text: "New Email from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+                'body=$(wl-paste --no-newline 2>/dev/null | head -c 4000); '
+                + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))" "$body" 2>/dev/null || printf "%s" "$body"); '
+                + 'ambrosia-mail "mailto:?body=$enc" >/dev/null 2>&1 &']) },
+            { text: "Open Image from Clipboard in Preview", action: () => Quickshell.execDetached(["sh", "-c",
+                'out=$(mktemp --suffix=.png /tmp/ambrosia-clip-XXXXXX.png); '
+                + 'if wl-paste --type image/png > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview "$out" >/dev/null 2>&1 & '
+                + 'else rm -f "$out"; ambrosia-preview >/dev/null 2>&1 & fi']) },
+            { text: "Speak Clipboard Text", action: () => Quickshell.execDetached(["sh", "-c",
+                'txt=$(wl-paste --no-newline 2>/dev/null | head -c 4000); [ -n "$txt" ] || exit 0; '
+                + 'if command -v spd-say >/dev/null 2>&1; then spd-say -- "$txt"; elif command -v espeak-ng >/dev/null 2>&1; then espeak-ng -- "$txt"; fi']) },
+            { separator: true },
+            { text: "Capture Screen…", shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+            { text: "Search with Spotlight", shortcut: "⌘Space", action: () => Popups.toggleSearch(bar.screen) },
+            { separator: true },
+            { text: "Services Settings…", action: () => Session.settings("keyboard") },
+        ];
     }
 
     function windowMenu() {
@@ -404,10 +431,13 @@ PanelWindow {
             "Photos": "Space Open Viewer · ⌘E Auto Enhance · ⌘R Rotate Left · ⌘I Info · File ▸ Set Desktop Picture.",
             "Calendar": "⌘N New Event · ⌘T Today · ⌘1/2/3/4 Day/Week/Month/Year · ⌘P Print.",
             "Reminders": "⌘N New Reminder · ⇧⌘I Show Info · ⌘F Search · ⌘P Print.",
-            "Mail": "⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⌘P Print.",
-            "Messages": "⌘N New Message · ⌘F Search Conversations · ⌘P Print · Edit ▸ Speech to read aloud.",
-            "Music": "Space Play/Pause · ⌘←/→ Previous/Next · ⌘↑/↓ Volume · ⌘I Get Info.",
-            "Calculator": "⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌥⌘C Convert · ⌃⌘S Show History.",
+            "Mail": "⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⇧⌘S Save As · ⌘P Print.",
+            "Messages": "⌘N New Message · ⌘F Search Conversations · ⇧⌘S Export Transcript · ⌘P Print · Edit ▸ Speech to read aloud.",
+            "Music": "Space Play/Pause · ⌘←/→ Previous/Next · ⌘↑/↓ Volume · ⌘I Get Info · ⇧⌘O Import Playlist.",
+            "Calculator": "⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌥⌘C Convert · ⌃⌘S Show History · ⇧⌘S Save History.",
+            "Activity Monitor": "⌘1–4 Monitor Windows · ⌘I Inspect Process · ⌘R Refresh · ⌥⌘Q Quit Process · ⌘S Export Process List.",
+            "Disk Utility": "⌘1 Volumes / ⌘2 All Devices · ⇧⌘F Run First Aid · ⌘I Get Info · ⌘N Blank Image · ⌘E Eject.",
+            "Font Book": "⌘1 Grid · ⌘2 Samples · ⌘3 List · ⌘O Add Fonts · ⇧⌘E Export Fonts · ⌘I Info Pane · ⌘P Print.",
         };
         Popups.confirm(bar.screen, {
             glyph: "bowl",

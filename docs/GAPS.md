@@ -444,7 +444,10 @@ it is a copy.
     where the app had them; Help is the last title, after Window; ⌘, opens
     a KDE app's settings. Seen in the test VM (2026-11-27) on Kate and
     Konsole: the three rows, each doing the app's own thing, the key, and
-    Files' menus as they were. Short of a Mac's: no Services; an app that names
+    Files' menus as they were. Since round 1889 the app menu also includes a
+    macOS-style Services submenu (New Note, New TextEdit Document, New
+    Email/Preview/Speak from Clipboard, Capture Screen, Spotlight, and
+    Services Settings). Short of a Mac's: an app that names
     the rows some other way keeps them where they are; only the rows right
     under a title are looked at. Since round 55 our own six apps each
     publish a menu under their own name, which the bar shows as the app
