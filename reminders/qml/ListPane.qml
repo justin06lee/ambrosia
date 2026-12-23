@@ -1107,6 +1107,18 @@ Item {
         Platform.MenuItem { text: "Add Tag…"; enabled: !rowMenu.several; onTriggered: pane.window.addTag() }
         Platform.MenuItem { text: "Show Info"; enabled: !rowMenu.several; onTriggered: pane.window.showInfo() }
         Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Copy"; onTriggered: pane.window.copyPicked() }
+        Platform.MenuItem {
+            text: rowMenu.several ? "Duplicate " + pane.window.picked.length + " Reminders" : "Duplicate"
+            onTriggered: pane.window.duplicatePicked()
+        }
+        Platform.Menu {
+            title: "Share"
+            Platform.MenuItem { text: "Mail"; onTriggered: pane.window.sharePicked("mail") }
+            Platform.MenuItem { text: "Messages"; onTriggered: pane.window.sharePicked("messages") }
+            Platform.MenuItem { text: "Notes"; onTriggered: pane.window.sharePicked("notes") }
+        }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Delete"; onTriggered: pane.window.deleteChosen() }
     }
 }

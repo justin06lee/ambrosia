@@ -166,9 +166,15 @@ Item {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: {
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: (mouse) => {
                             sidebar.window.show(tile.modelData.key);
                             sidebar.window.takeKeys();
+                            if (mouse.button === Qt.RightButton) {
+                                smartTileMenu.aboutKey = tile.modelData.key;
+                                smartTileMenu.aboutName = tile.modelData.name;
+                                smartTileMenu.open();
+                            }
                         }
                     }
                 }
@@ -496,6 +502,24 @@ Item {
     }
 
     Platform.Menu {
+        id: smartTileMenu
+        property string aboutKey: ""
+        property string aboutName: ""
+        Platform.MenuItem {
+            visible: smartTileMenu.aboutKey !== ""
+            text: "Hide “" + smartTileMenu.aboutName + "”"
+            onTriggered: sidebar.window.setSmart(smartTileMenu.aboutKey, false)
+        }
+        Platform.MenuItem {
+            visible: sidebar.window.smartShown.length < Logic.smart.length
+            text: "Show All Smart Lists"
+            onTriggered: {
+                for (const s of Logic.smart)
+                    sidebar.window.setSmart(s.key, true);
+            }
+        }
+    }
+    Platform.Menu {
         id: tagMenu
         property string about: ""
         Platform.MenuItem { text: "Rename Tag…"; onTriggered: sidebar.window.renamingTag = tagMenu.about }
@@ -514,6 +538,24 @@ Item {
         property string aboutGroup: ""
         Platform.MenuItem { visible: listMenu.about !== ""; text: "Show List Info"; onTriggered: sidebar.window.listInfo(listMenu.about) }
         Platform.MenuItem { visible: listMenu.about !== ""; text: "Rename"; onTriggered: sidebar.window.renaming = listMenu.about }
+        Platform.Menu {
+            title: "List Type"
+            visible: listMenu.about !== ""
+            Platform.MenuItem {
+                text: "Standard"
+                checkable: true
+                checked: sidebar.window.currentList !== null && sidebar.window.currentList.listType !== "groceries"
+                onTriggered: sidebar.window.setListType("standard")
+            }
+            Platform.MenuItem {
+                text: "Groceries (Auto-Categorize)"
+                checkable: true
+                checked: sidebar.window.currentList !== null && sidebar.window.currentList.listType === "groceries"
+                onTriggered: sidebar.window.setListType("groceries")
+            }
+        }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: "Save as Template…"; onTriggered: sidebar.window.saveAsTemplate() }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: "Print…"; onTriggered: sidebar.window.printCurrent() }
         Platform.Menu {
             id: moveGroupMenu
             visible: listMenu.about !== ""
