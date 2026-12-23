@@ -249,10 +249,13 @@ Item {
                     model: pane.told?.language ?? []
                     Label {
                         required property var modelData
+                        function esc(s) {
+                            return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                        }
                         width: pane.inner
                         wrapMode: Text.Wrap
                         textFormat: Text.StyledText
-                        text: "<b>" + modelData.label + ":</b> " + modelData.text
+                        text: "<b>" + esc(modelData.label) + ":</b> " + esc(modelData.text)
                         color: pane.ink
                     }
                 }
