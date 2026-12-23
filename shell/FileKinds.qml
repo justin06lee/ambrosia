@@ -90,29 +90,31 @@ Singleton {
         return rows;
     }
     function shareEntries(path, mime, copyAction) {
-        if (!path) return [];
-        const base = path.slice(path.lastIndexOf("/") + 1);
-        const isImg = String(mime || "").startsWith("image/");
+        const target = Array.isArray(path) ? String(path[0] || "") : String(path || "");
+        if (!target) return [];
+        const base = target.slice(target.lastIndexOf("/") + 1);
+        const isImg = String(mime || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|heic|heif|tiff?)$/i.test(target);
+        const onCopy = typeof copyAction === "function" ? copyAction : (() => Session.copyText(target));
         return [
-            { text: "Mail", action: () => Session.run(["ambrosia-mail", "mailto:?subject=" + encodeURIComponent(base) + "&body=file://" + encodeURI(path)]) },
+            { text: "Mail", action: () => Session.run(["ambrosia-mail", "mailto:?subject=" + encodeURIComponent(base) + "&body=file://" + encodeURI(target)]) },
             { text: "Messages", action: () => {
                 if (isImg)
-                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-messages >/dev/null 2>&1 &', "sh", path]);
+                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-messages >/dev/null 2>&1 &', "sh", target]);
                 else {
-                    Session.copyText(path);
+                    Session.copyText(target);
                     Session.run(["ambrosia-messages"]);
                 }
             } },
             { text: "Notes", action: () => {
                 if (isImg)
-                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-notes >/dev/null 2>&1 &', "sh", path]);
+                    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1" 2>/dev/null || true; ambrosia-notes >/dev/null 2>&1 &', "sh", target]);
                 else {
-                    Session.copyText(path);
+                    Session.copyText(target);
                     Session.run(["ambrosia-notes"]);
                 }
             } },
             { separator: true },
-            { text: "Copy Pathname", action: copyAction },
+            { text: "Copy Pathname", action: onCopy },
         ];
     }
 }

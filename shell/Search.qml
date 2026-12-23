@@ -947,7 +947,7 @@ PanelWindow {
                                     items.push({ text: "Show in Files", shortcut: "⌘R", action: () => search.launch(hit, true) });
                                     items.push({ text: "Get Info", shortcut: "⌘I", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.info([hit.path]); } });
                                     if (!hit.dir) {
-                                        items.push({ text: "Share", submenu: () => FileKinds.shareEntries([hit.path]) });
+                                        items.push({ text: "Share", submenu: () => FileKinds.shareEntries(hit.path, "", () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; }) });
                                         if (/\.(png|jpe?g|webp|heic|heif|bmp|tiff?)$/i.test(hit.path))
                                             items.push({ text: "Set Desktop Picture", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; FileKinds.setDesktopPicture(hit.path); } });
                                     }
