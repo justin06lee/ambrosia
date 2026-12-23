@@ -89,7 +89,12 @@ Page {
             label: qsTr("Set time zone automatically using your current location")
             Switch {
                 checked: page.autoZone
-                onToggled: Preferences.set("autoTimeZone", !page.autoZone)
+                onToggled: {
+                    const next = !page.autoZone;
+                    Preferences.set("autoTimeZone", next);
+                    if (next)
+                        DateTime.detectZone();
+                }
             }
         }
         FormRow {
@@ -140,7 +145,9 @@ Page {
         sheetWidth: 400
         below: 24
         onAccepted: {
-            Preferences.set("timeServer", sourceField.text.trim());
+            const srv = sourceField.text.trim();
+            Preferences.set("timeServer", srv);
+            DateTime.setSource(srv);
             close();
         }
         Box {

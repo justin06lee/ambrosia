@@ -14,6 +14,7 @@ Page {
 
     readonly property bool showUser: Preferences.all.lockShowUser ?? true
     readonly property bool showHints: Preferences.all.lockShowHints ?? false
+    readonly property string passwordHint: Preferences.all.lockPasswordHint ?? ""
     readonly property bool showMessage: Preferences.all.lockShowMessage ?? false
     readonly property string lockMessage: Preferences.all.lockMessage ?? ""
     readonly property bool showLiveActivities: Preferences.all.lockShowLiveActivities ?? true
@@ -134,9 +135,23 @@ Page {
         FormRow {
             height: 36.5
             label: qsTr("Show password hints")
-            Switch {
-                checked: page.showHints
-                onToggled: Preferences.set("lockShowHints", !page.showHints)
+            Row {
+                spacing: 10
+                Switch {
+                    anchors.verticalCenter: parent.verticalCenter
+                    checked: page.showHints
+                    onToggled: Preferences.set("lockShowHints", !page.showHints)
+                }
+                PushButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    minimumWidth: 55
+                    text: qsTr("Set…")
+                    visible: page.showHints
+                    onClicked: {
+                        hintSheet.draft = page.passwordHint;
+                        hintSheet.open = true;
+                    }
+                }
             }
         }
         FormRow {
@@ -250,6 +265,41 @@ Page {
                 text: qsTr("OK")
                 primary: true
                 onClicked: messageSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: hintSheet
+        settings: page.settings
+        sheetWidth: 420
+        property string draft: ""
+        onAccepted: {
+            Preferences.set("lockPasswordHint", hintSheet.draft.trim());
+            hintSheet.close();
+        }
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Password hint")
+                NameField {
+                    width: 240
+                    value: hintSheet.draft
+                    placeholder: qsTr("Enter password hint")
+                    onTextChanged: hintSheet.draft = text
+                    onCommitted: (text) => hintSheet.draft = text
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Cancel")
+                onClicked: hintSheet.close()
+            },
+            PushButton {
+                text: qsTr("OK")
+                primary: true
+                onClicked: hintSheet.accepted()
             }
         ]
     }

@@ -22,12 +22,15 @@ Item {
 
     property bool lockScreen: false
     property bool showUser: true
+    property bool showHints: false
+    property string passwordHint: ""
     property string lockMessage: ""
     property bool showPowerButtons: true
     property bool showLargeClock: true
     property int clock24Mode: -1
     property bool reduceTransparency: false
     property bool increaseContrast: false
+    property int failedAttempts: 0
 
     // Night from six to six, unless theme.conf says which.
     property date now: new Date()
@@ -72,6 +75,7 @@ Item {
     function choose(index) {
         if (busy || index < 0 || index >= users.count) return;
         userIndex = index;
+        failedAttempts = 0;
         password.text = "";
         password.forceActiveFocus();
     }
@@ -83,11 +87,13 @@ Item {
         target: sddm
         function onLoginFailed() {
             root.busy = false;
+            root.failedAttempts += 1;
             password.text = "";
             shake.restart();
             password.forceActiveFocus();
         }
         function onLoginSucceeded() {
+            root.failedAttempts = 0;
             leave.start();
         }
     }
@@ -545,12 +551,13 @@ Item {
                 }
             }
 
-            // Quiet macOS 26 Lock Screen hint under the password pill.
+            // Quiet macOS 26 Lock Screen hint under the password pill (or password hint after 3 failed attempts).
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: root.lockScreen && !root.busy
-                text: "Your password is required to unlock"
-                color: Qt.rgba(1, 1, 1, 0.72)
+                readonly property bool revealHint: root.showHints && root.failedAttempts >= 3 && root.passwordHint.trim() !== ""
+                visible: (root.lockScreen && !root.busy) || revealHint
+                text: revealHint ? ("Hint: " + root.passwordHint.trim()) : "Your password is required to unlock"
+                color: revealHint ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(1, 1, 1, 0.72)
                 font.family: Theme.uiFont
                 font.pixelSize: 11 * root.u
                 font.weight: Font.Medium

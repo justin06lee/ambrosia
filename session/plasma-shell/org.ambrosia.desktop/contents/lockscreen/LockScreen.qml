@@ -40,6 +40,8 @@ Item {
 
     // User preferences from System Settings -> Lock Screen, Wallpaper & Accessibility (~/.config/ambrosia/settings.json).
     property bool prefShowUser: true
+    property bool prefShowHints: false
+    property string prefPasswordHint: ""
     property bool prefShowMessage: false
     property string prefLockMessage: ""
     property bool prefShowLiveActivities: true
@@ -60,6 +62,8 @@ Item {
                 try {
                     const data = JSON.parse(xhr.responseText);
                     if (typeof data.lockShowUser === "boolean") lock.prefShowUser = data.lockShowUser;
+                    if (typeof data.lockShowHints === "boolean") lock.prefShowHints = data.lockShowHints;
+                    if (typeof data.lockPasswordHint === "string") lock.prefPasswordHint = data.lockPasswordHint;
                     if (typeof data.lockShowMessage === "boolean") lock.prefShowMessage = data.lockShowMessage;
                     if (typeof data.lockMessage === "string") lock.prefLockMessage = data.lockMessage;
                     if (typeof data.lockShowLiveActivities === "boolean") lock.prefShowLiveActivities = data.lockShowLiveActivities;
@@ -210,6 +214,8 @@ Item {
         focus: true
         lockScreen: true
         showUser: lock.prefShowUser
+        showHints: lock.prefShowHints
+        passwordHint: lock.prefPasswordHint
         lockMessage: lock.prefShowMessage ? lock.prefLockMessage : ""
         showPowerButtons: lock.prefShowPowerButtons
         showLargeClock: lock.prefShowLargeClock
