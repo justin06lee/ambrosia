@@ -8,6 +8,7 @@ import Quickshell.Services.UPower
 import QtQuick
 import Ambrosia
 import "nc_batteries.mjs" as NcBat
+import "focus_schedule.mjs" as FocusSched
 
 // macOS 27.3 floating Liquid Glass Menu Bar & Control Center status popover:
 // 308 pt wide, radius 20, crystal-clear glass with bright top/bottom specular
@@ -344,26 +345,63 @@ Item {
             });
         }
         if (kind === "focus") {
+            const curMode = Settings.doNotDisturb ? (Settings.focusMode || "dnd") : "";
             const untilLabel = Settings.doNotDisturb ? pop.formatUntil(Settings.dndUntil) : "";
             const eveningLabel = (new Date().getHours() >= 19) ? "Until Tomorrow Morning" : "Until This Evening";
-            return [
+            const toggleMode = modeKey => {
+                if (Settings.doNotDisturb && (Settings.focusMode || "dnd") === modeKey) {
+                    Settings.doNotDisturb = false;
+                    Settings.dndUntil = 0;
+                    Settings.focusMode = "";
+                } else {
+                    Settings.focusMode = modeKey;
+                    Settings.dndUntil = 0;
+                    Settings.doNotDisturb = true;
+                }
+            };
+            const list = [
                 {
                     label: "Do Not Disturb",
                     icon: "moonSolid",
-                    active: Settings.doNotDisturb,
-                    detail: untilLabel,
-                    action: () => {
-                        Settings.doNotDisturb = !Settings.doNotDisturb;
-                        if (!Settings.doNotDisturb)
-                            Settings.dndUntil = 0;
-                    }
+                    active: curMode === "dnd",
+                    detail: curMode === "dnd" ? untilLabel : "",
+                    action: () => toggleMode("dnd")
                 },
+                {
+                    label: "Reduce Interruptions",
+                    icon: "moon",
+                    active: curMode === "reduce",
+                    detail: curMode === "reduce" ? untilLabel : "",
+                    action: () => toggleMode("reduce")
+                },
+                {
+                    label: "Sleep",
+                    icon: "nightlight",
+                    active: curMode === "sleep",
+                    detail: curMode === "sleep" ? untilLabel : "",
+                    action: () => toggleMode("sleep")
+                },
+            ];
+            const customs = FocusSched.parseCustomFocusList(Settings.focusCustomList);
+            for (let i = 0; i < customs.length; i++) {
+                const c = customs[i];
+                const key = "custom:" + c.id;
+                list.push({
+                    label: c.name,
+                    icon: "moonSolid",
+                    active: curMode === key,
+                    detail: curMode === key ? untilLabel : "",
+                    action: () => toggleMode(key)
+                });
+            }
+            list.push(
                 {
                     label: "For 1 Hour",
                     icon: "clock",
                     active: Settings.doNotDisturb && Settings.dndUntil > Date.now() && (Settings.dndUntil - Date.now()) <= 3700000,
                     detail: "",
                     action: () => {
+                        if (!Settings.focusMode) Settings.focusMode = "dnd";
                         Settings.doNotDisturb = true;
                         Settings.dndUntil = Date.now() + 3600000;
                     }
@@ -374,11 +412,13 @@ Item {
                     active: Settings.doNotDisturb && Settings.dndUntil > Date.now() + 3700000,
                     detail: "",
                     action: () => {
+                        if (!Settings.focusMode) Settings.focusMode = "dnd";
                         Settings.doNotDisturb = true;
                         Settings.dndUntil = pop.eveningTargetMs();
                     }
-                },
-            ];
+                }
+            );
+            return list;
         }
         if (kind === "airdrop") {
             return [

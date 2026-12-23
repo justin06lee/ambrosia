@@ -10,6 +10,7 @@ import QtQuick.Shapes
 import Ambrosia
 import org.ambrosia.glass
 import "icons.js" as Icons
+import "focus_schedule.mjs" as FocusSched
 
 // The control center: one capsule module per control, on a grid of
 // size.controlCenter.unit cells, floating on a pure blur with no panel.
@@ -500,12 +501,16 @@ Item {
             title: "Focus"
             detail: !on ? "" : (Settings.dndUntil > Date.now()
                 ? "Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm AP")
-                : "Do Not Disturb")
+                : FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList))
             on: Settings.doNotDisturb
             onToggled: {
                 Settings.doNotDisturb = !Settings.doNotDisturb;
-                if (!Settings.doNotDisturb)
+                if (!Settings.doNotDisturb) {
                     Settings.dndUntil = 0;
+                    Settings.focusMode = "";
+                } else if (Settings.focusMode === "") {
+                    Settings.focusMode = "dnd";
+                }
             }
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "focus", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("focus"); }
