@@ -2077,9 +2077,25 @@ Window {
             }
         }
         Row {
+            id: titleRow
             x: icon.visible ? Look.titleX : Look.titleIconX
             height: 32
             spacing: 4
+            function openPathPopup() {
+                if (win.file === "")
+                    return;
+                const local = decodeURIComponent(String(win.file).replace(/^file:\/\//, "")).replace(/\/+$/, "") || "/";
+                const parts = local === "/" ? [] : local.split("/").filter(s => s.length > 0);
+                const list = [];
+                for (let i = parts.length; i >= 1; i--) {
+                    const sub = "/" + parts.slice(0, i).join("/");
+                    list.push({ value: sub, text: parts[i - 1] });
+                }
+                list.push({ value: "/", text: "/" });
+                titlePathMenu.items = list;
+                titlePathMenu.current = local;
+                titlePathMenu.openUnder(titleRow);
+            }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 text: win.name
@@ -2087,6 +2103,23 @@ Window {
                 elide: Text.ElideMiddle
                 width: Math.min(implicitWidth, win.width - parent.x - 104)
                 color: win.looksActive ? Look.title : Look.titleInactive
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onPressed: (mouse) => {
+                        const cmd = (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                        if (win.file !== "" && (mouse.button === Qt.RightButton || cmd)) {
+                            titleRow.openPathPopup();
+                            mouse.accepted = true;
+                        } else {
+                            mouse.accepted = false;
+                        }
+                    }
+                }
+            }
+            PopupMenu {
+                id: titlePathMenu
+                onChosen: (value) => App.reveal(Places.url(value))
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter

@@ -102,11 +102,40 @@ Item {
         font.pixelSize: 15
         font.weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
+        function openPathPopup() {
+            const cur = toolbar.window.activeFile;
+            if (!cur)
+                return;
+            const local = decodeURIComponent(String(cur).replace(/^file:\/\//, "")).replace(/\/+$/, "") || "/";
+            const parts = local === "/" ? [] : local.split("/").filter(s => s.length > 0);
+            const list = [];
+            for (let i = parts.length; i >= 1; i--) {
+                const sub = "/" + parts.slice(0, i).join("/");
+                list.push({ value: sub, text: parts[i - 1] });
+            }
+            list.push({ value: "/", text: "/" });
+            titlePathMenu.items = list;
+            titlePathMenu.current = local;
+            titlePathMenu.openUnder(title);
+        }
         MouseArea {
             anchors.fill: parent
-            enabled: toolbar.window.showsDocument && !toolbar.window.edited
+            enabled: toolbar.window.showsDocument
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: toolbar.window.openTitlePopover()
+            onClicked: (mouse) => {
+                const cmd = (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                if (mouse.button === Qt.RightButton || cmd) {
+                    title.openPathPopup();
+                } else if (!toolbar.window.edited) {
+                    toolbar.window.openTitlePopover();
+                }
+            }
+        }
+        PopupMenu {
+            id: titlePathMenu
+            onChosen: (value) => App.reveal(Places.url(value))
+            onClosed: toolbar.window.takeKeys()
         }
     }
     Label {
