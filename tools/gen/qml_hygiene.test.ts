@@ -1336,4 +1336,54 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("zero ungated Behavior on animations exist repo-wide and all 14 main app search fields provide native right-click context menus", () => {
+        const ungated: string[] = [];
+        const roots = [
+            "shell", "session", "kit", "settings", "files",
+            "activity-monitor", "calculator", "calendar", "disk-utility", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "textedit",
+        ];
+        for (const r of roots) {
+            const dir = join(ROOT, r);
+            if (!existsSync(dir)) continue;
+            for (const file of collectQml(dir)) {
+                const rel = relative(ROOT, file);
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((line, idx) => {
+                    if (line.includes("Behavior on")) {
+                        const chunk = lines.slice(idx, idx + 6).join("\n");
+                        if (!chunk.includes("reduceMotion") && !chunk.includes("ReduceMotion") && !chunk.includes("longDuration"))
+                            ungated.push(`${rel}:${idx + 1}: ${line.trim()}`);
+                    }
+                });
+            }
+        }
+        expect(ungated).toEqual([]);
+
+        const searchFiles = [
+            "files/qml/SearchField.qml",
+            "settings/qml/SearchField.qml",
+            "activity-monitor/qml/SearchField.qml",
+            "fontbook/qml/SearchField.qml",
+            "preview-app/qml/SearchField.qml",
+            "textedit/qml/FindBar.qml",
+            "calendar/qml/Toolbar.qml",
+            "reminders/qml/Toolbar.qml",
+            "photos/qml/Toolbar.qml",
+            "notes/qml/Toolbar.qml",
+            "mail/qml/MailWindow.qml",
+            "messages/qml/MessagesWindow.qml",
+            "music/qml/MusicWindow.qml",
+            "calculator/qml/HistorySidebar.qml",
+        ];
+        const missingMenu: string[] = [];
+        for (const rel of searchFiles) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Qt.RightButton") || !src.includes("Platform.Menu"))
+                missingMenu.push(`${rel} missing right-click Platform.Menu`);
+        }
+        expect(missingMenu).toEqual([]);
+    });
 });
