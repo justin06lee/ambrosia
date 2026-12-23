@@ -530,6 +530,80 @@ void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &op
         QProcess::startDetached(u"ambrosia-preview"_s, {copy});
 }
 
+QUrl Cups::defaultPdfFolder() const
+{
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    return QUrl::fromLocalFile(docs.isEmpty() ? QDir::homePath() + u"/Documents"_s : docs);
+}
+
+QUrl Cups::defaultPdfTarget(const QString &title) const
+{
+    QString name = title.trimmed();
+    name.replace(u'/', u'-');
+    if (name.isEmpty())
+        name = u"Untitled"_s;
+    if (!name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
+        name += u".pdf"_s;
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QDir dir(docs.isEmpty() ? QDir::homePath() + u"/Documents"_s : docs);
+    return QUrl::fromLocalFile(dir.filePath(name));
+}
+
+bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, const QVariantMap &options)
+{
+    const QString src = file.toLocalFile();
+    QString dest = target.toLocalFile();
+    if (src.isEmpty() || dest.isEmpty() || !QFileInfo::exists(src))
+        return false;
+    if (!dest.endsWith(u".pdf"_s, Qt::CaseInsensitive))
+        dest += u".pdf"_s;
+    const QFileInfo destInfo(dest);
+    if (!destInfo.dir().mkpath(u"."_s))
+        return false;
+    const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
+    const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
+    const bool sameFile = destInfo.exists() && destInfo.canonicalFilePath() == QFileInfo(src).canonicalFilePath();
+    bool ok = false;
+    if (scalePercent != 100 || headerFooter) {
+        const QString tmp = dest + u".ambrosia-tmp"_s;
+        QFile::remove(tmp);
+        ok = composePrintPdf(src, tmp, title, scalePercent, headerFooter);
+        if (ok) {
+            QFile::remove(dest);
+            ok = QFile::rename(tmp, dest);
+            if (!ok)
+                QFile::remove(tmp);
+        }
+    } else if (sameFile) {
+        ok = true;
+    } else {
+        if (QFileInfo::exists(dest))
+            QFile::remove(dest);
+        ok = QFile::copy(src, dest);
+    }
+    if (ok)
+        QProcess::startDetached(u"/usr/lib/ambrosia/sound"_s, {u"complete"_s});
+    return ok;
+}
+
+bool Cups::savePdfToDesktop(const QUrl &file, const QString &title, const QVariantMap &options)
+{
+    QString name = title.trimmed();
+    name.replace(u'/', u'-');
+    if (name.isEmpty())
+        name = u"Untitled"_s;
+    if (name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
+        name.chop(4);
+    const QString desktop = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+    QDir dir(desktop.isEmpty() ? QDir::homePath() + u"/Desktop"_s : desktop);
+    if (!dir.mkpath(u"."_s))
+        return false;
+    QString dest = dir.filePath(name + u".pdf"_s);
+    for (int n = 2; QFileInfo::exists(dest); ++n)
+        dest = dir.filePath(QStringLiteral("%1 %2.pdf").arg(name).arg(n));
+    return savePdf(file, QUrl::fromLocalFile(dest), title, options);
+}
+
 bool Cups::saveWebReceipt(const QUrl &file, const QString &title, const QVariantMap &options)
 {
     QString name = title.trimmed();
