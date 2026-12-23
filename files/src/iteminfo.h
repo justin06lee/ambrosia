@@ -58,6 +58,10 @@ class ItemInfo : public QObject
     Q_PROPERTY(QString sizeSummary READ sizeSummary NOTIFY sizeChanged)
     Q_PROPERTY(QString appName READ appName NOTIFY changed)
     Q_PROPERTY(QString appIcon READ appIcon NOTIFY changed)
+    Q_PROPERTY(QString appId READ appId NOTIFY changed)
+    Q_PROPERTY(QString mimeType READ mimeType NOTIFY changed)
+    Q_PROPERTY(QVariantList openWithApps READ openWithApps NOTIFY changed)
+    Q_PROPERTY(bool canChangePermissions READ canChangePermissions NOTIFY changed)
     // Get Info's Comments, kept where Dolphin keeps them (user.xdg.comment).
     Q_PROPERTY(QString comment READ comment WRITE setComment NOTIFY changed)
     // General checkboxes: Locked toggles owner write permission; Stationery pad
@@ -104,6 +108,10 @@ public:
     QString sizeSummary() const;
     QString appName() const { return m_appName; }
     QString appIcon() const { return m_appIcon; }
+    QString appId() const { return m_appId; }
+    QString mimeType() const { return m_mimeType; }
+    QVariantList openWithApps() const { return m_openWithApps; }
+    bool canChangePermissions() const { return m_canChmod; }
     QString comment() const { return m_comment; }
     QStringList tags() const { return m_tags; }
     QString tint() const { return m_isDir ? Tags::instance()->colorsOf(m_tags).value(0) : QString(); }
@@ -119,6 +127,8 @@ public:
     QVariantList permissions() const { return m_permissions; }
 
     Q_INVOKABLE void refresh();
+    Q_INVOKABLE bool setDefaultApp(const QString &desktopId);
+    Q_INVOKABLE bool setPrivilege(int who, const QString &priv);
 
 Q_SIGNALS:
     void urlChanged();
@@ -139,11 +149,12 @@ private:
     QUrl m_fileUrl;
     QSize m_pictureSize;
     QString m_created, m_modified, m_modifiedSeconds, m_opened;
-    QString m_appName, m_appIcon, m_comment, m_access;
+    QString m_appName, m_appIcon, m_appId, m_mimeType, m_comment, m_access;
     QString m_entryName, m_entryIcon; // an application's desktop entry: the application's name and icon
-    QVariantList m_permissions, m_details;
+    QVariantList m_permissions, m_details, m_openWithApps;
     QStringList m_tags;
     bool m_isDir = false;
+    bool m_canChmod = false;
     bool m_locked = false;
     bool m_stationery = false;
     bool m_hideExtension = false;

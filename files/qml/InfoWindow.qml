@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Files
 
@@ -422,25 +423,118 @@ Window {
                 }
 
                 InfoSection {
+                    id: openWithSection
                     visible: !info.isDir && info.appName !== ""
                     title: "Open with:"
                     open: false
                     width: parent.width
-                    Row {
+                    property string pickedAppId: ""
+                    property bool appliedFlash: false
+                    readonly property var shownApp: {
+                        const list = info.openWithApps ?? [];
+                        const target = pickedAppId !== "" ? pickedAppId : info.appId;
+                        return list.find(a => a.id === target) ?? { id: info.appId, name: info.appName, icon: info.appIcon };
+                    }
+                    Timer {
+                        id: appAppliedTimer
+                        interval: 1400
+                        onTriggered: openWithSection.appliedFlash = false
+                    }
+                    Rectangle {
                         x: 12
-                        height: 18
-                        spacing: 5
-                        Image {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 16
-                            height: 16
-                            source: info.appIcon !== "" ? "image://icon/" + info.appIcon : ""
-                            sourceSize: Qt.size(32, 32)
+                        width: parent.width - 24
+                        height: 22
+                        radius: 5
+                        color: openWithMa.pressed ? (Theme.dark ? "#3d3c3a" : "#e5e5e5") : (Theme.dark ? "#333230" : "#ffffff")
+                        border.width: 0.5
+                        border.color: Finder.infoRule
+                        Row {
+                            anchors { left: parent.left; leftMargin: 6; right: parent.right; rightMargin: 22; verticalCenter: parent.verticalCenter }
+                            spacing: 5
+                            Image {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 15
+                                height: 15
+                                source: openWithSection.shownApp.icon ? ("image://icon/" + openWithSection.shownApp.icon) : ""
+                                sourceSize: Qt.size(30, 30)
+                            }
+                            Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 20
+                                elide: Text.ElideRight
+                                font.pixelSize: 11
+                                text: openWithSection.shownApp.name + (openWithSection.shownApp.id === info.appId ? " (default)" : "")
+                            }
                         }
+                        Glyph {
+                            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                            name: "chevronDown"
+                            size: 10
+                            color: Theme.color.label.secondary
+                        }
+                        MouseArea {
+                            id: openWithMa
+                            anchors.fill: parent
+                            enabled: (info.openWithApps ?? []).length > 0
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: openWithMenu.open()
+                        }
+                    }
+                    Item { width: 1; height: 6; visible: (info.openWithApps ?? []).length > 1 }
+                    Label {
+                        visible: (info.openWithApps ?? []).length > 1
+                        x: 12
+                        width: parent.width - 24
+                        font.pixelSize: 10
+                        color: Theme.color.label.secondary
+                        wrapMode: Text.WordWrap
+                        text: "Use this application to open all documents like this one."
+                    }
+                    Item { width: 1; height: 5; visible: (info.openWithApps ?? []).length > 1 }
+                    Rectangle {
+                        visible: (info.openWithApps ?? []).length > 1
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.max(88, changeAllLbl.implicitWidth + 20)
+                        height: 20
+                        radius: 5
+                        color: changeAllMa.pressed ? (Theme.dark ? "#494846" : "#dedede") : (Theme.dark ? "#3a3937" : "#f0f0f0")
+                        border.width: 0.5
+                        border.color: Finder.infoRule
+                        opacity: openWithSection.pickedAppId !== "" && openWithSection.pickedAppId !== info.appId ? 1.0 : 0.65
                         Label {
-                            anchors.verticalCenter: parent.verticalCenter
+                            id: changeAllLbl
+                            anchors.centerIn: parent
                             font.pixelSize: 11
-                            text: info.appName + " (default)"
+                            font.weight: 500
+                            text: openWithSection.appliedFlash ? "Updated" : "Change All…"
+                        }
+                        MouseArea {
+                            id: changeAllMa
+                            anchors.fill: parent
+                            enabled: openWithSection.pickedAppId !== "" && openWithSection.pickedAppId !== info.appId
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onClicked: {
+                                if (info.setDefaultApp(openWithSection.pickedAppId)) {
+                                    openWithSection.pickedAppId = "";
+                                    openWithSection.appliedFlash = true;
+                                    appAppliedTimer.restart();
+                                }
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: openWithMenu
+                        Instantiator {
+                            model: info.openWithApps ?? []
+                            delegate: Platform.MenuItem {
+                                required property var modelData
+                                text: modelData.name + (modelData.id === info.appId ? " (default)" : "")
+                                checkable: true
+                                checked: openWithSection.shownApp.id === modelData.id
+                                onTriggered: openWithSection.pickedAppId = modelData.id
+                            }
+                            onObjectAdded: (index, object) => openWithMenu.insertItem(index, object)
+                            onObjectRemoved: (index, object) => openWithMenu.removeItem(object)
                         }
                     }
                 }
@@ -553,14 +647,44 @@ Window {
                                     }
                                     Label {
                                         x: Math.round(parent.width * 0.58)
+                                        width: parent.width - x - (info.canChangePermissions && !parent.modelData.head ? 16 : 6)
                                         anchors.verticalCenter: parent.verticalCenter
+                                        elide: Text.ElideRight
                                         font.pixelSize: 11
                                         text: parent.modelData.privilege
                                         color: parent.modelData.head ? Theme.color.label.secondary : Theme.color.label.primary
                                     }
+                                    Glyph {
+                                        visible: info.canChangePermissions && !parent.modelData.head
+                                        anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter }
+                                        name: "chevronDown"
+                                        size: 9
+                                        color: Theme.color.label.tertiary
+                                    }
+                                    MouseArea {
+                                        visible: info.canChangePermissions && !parent.modelData.head
+                                        x: Math.round(parent.width * 0.54)
+                                        width: parent.width - x
+                                        height: parent.height
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            permMenu.who = parent.modelData.who;
+                                            permMenu.currentPriv = parent.modelData.privilege;
+                                            permMenu.open();
+                                        }
+                                    }
                                 }
                             }
                         }
+                    }
+                    Platform.Menu {
+                        id: permMenu
+                        property int who: 0
+                        property string currentPriv: ""
+                        Platform.MenuItem { text: "Read & Write"; checkable: true; checked: permMenu.currentPriv === "Read & Write"; onTriggered: info.setPrivilege(permMenu.who, "Read & Write") }
+                        Platform.MenuItem { text: "Read only"; checkable: true; checked: permMenu.currentPriv === "Read only"; onTriggered: info.setPrivilege(permMenu.who, "Read only") }
+                        Platform.MenuItem { visible: info.isDir; text: "Write only (Drop Box)"; checkable: true; checked: permMenu.currentPriv === "Write only (Drop Box)"; onTriggered: info.setPrivilege(permMenu.who, "Write only (Drop Box)") }
+                        Platform.MenuItem { visible: permMenu.who !== 0; text: "No Access"; checkable: true; checked: permMenu.currentPriv === "No Access"; onTriggered: info.setPrivilege(permMenu.who, "No Access") }
                     }
                     Item { width: 1; height: 4 }
                 }
