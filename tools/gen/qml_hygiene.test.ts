@@ -610,4 +610,69 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("every app CMakeLists.txt QML_FILES entry exists on disk and every app .mjs/.js import resolves", () => {
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files",
+            "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const missingFiles: string[] = [];
+        const missingImports: string[] = [];
+
+        for (const app of apps) {
+            const appDir = join(ROOT, app);
+            const cmakePath = join(appDir, "CMakeLists.txt");
+            let cmake: string;
+            try {
+                cmake = readFileSync(cmakePath, "utf8");
+            } catch {
+                continue;
+            }
+            const aliases = new Set<string>();
+            for (const m of cmake.matchAll(/QT_RESOURCE_ALIAS\s+([^\s)]+)/g)) {
+                aliases.add(m[1] ?? "");
+            }
+            let inQmlFiles = false;
+            for (const raw of cmake.split("\n")) {
+                const trimmed = raw.trim();
+                if (trimmed === "QML_FILES") {
+                    inQmlFiles = true;
+                    continue;
+                }
+                if (inQmlFiles) {
+                    if (trimmed === ")" || /^[A-Z_]+$/.test(trimmed)) {
+                        inQmlFiles = false;
+                        continue;
+                    }
+                    if (!trimmed || trimmed.startsWith("#")) continue;
+                    if (/\.(?:qml|mjs|js)$/.test(trimmed)) {
+                        const target = join(appDir, trimmed);
+                        try {
+                            statSync(target);
+                        } catch {
+                            missingFiles.push(`${app}/CMakeLists.txt: missing ${trimmed}`);
+                        }
+                    }
+                }
+            }
+
+            for (const file of collectQml(join(appDir, "qml"))) {
+                const src = readFileSync(file, "utf8");
+                for (const m of src.matchAll(/import\s+"([^"]+\.(?:mjs|js))"\s+as\s+\w+/g)) {
+                    const rel = m[1] ?? "";
+                    if (aliases.has(rel)) continue;
+                    const target = join(appDir, "qml", rel);
+                    try {
+                        statSync(target);
+                    } catch {
+                        missingImports.push(`${relative(ROOT, file)}: unresolved import "${rel}"`);
+                    }
+                }
+            }
+        }
+
+        expect(missingFiles).toEqual([]);
+        expect(missingImports).toEqual([]);
+    });
 });
