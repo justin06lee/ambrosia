@@ -35,6 +35,8 @@ qt_add_qml_module(ambrosia-calculator
         qml/calc.mjs
         qml/prog.mjs
         qml/ProgrammerPanel.qml
+        qml/mathnotes.mjs
+        qml/MathNotesPanel.qml
         qml/history.mjs
         qml/HistorySidebar.qml
         qml/RoundButton.qml

@@ -1,0 +1,216 @@
+import QtQuick
+import QtQuick.Controls.Basic as Controls
+import Ambrosia
+import Calculator
+import "mathnotes.mjs" as MathNotes
+
+// macOS 26/27 Calculator Math Notes mode (View ▸ Math Notes, ⌘4):
+// Multi-line equation & variable scratchpad with live right-aligned amber results.
+Item {
+    id: panel
+
+    required property var window
+    readonly property var solved: MathNotes.evaluateMathNotes(window.mathNotesText, window.look)
+    readonly property int rowHeight: 26
+
+    function focusEditor() {
+        editor.forceActiveFocus();
+    }
+
+    Component.onCompleted: Qt.callLater(focusEditor)
+
+    // Subtle header row below Calculator's traffic lights & mode button
+    Item {
+        id: header
+        x: 16
+        y: 48
+        width: parent.width - 32
+        height: 28
+
+        Text {
+            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+            text: "Math Notes"
+            color: "#e6e5e4"
+            font.family: Theme.uiFont
+            font.pixelSize: 15
+            font.weight: Font.DemiBold
+            renderType: Text.NativeRendering
+        }
+
+        Row {
+            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+            spacing: 6
+
+            Rectangle {
+                width: copyBtnTxt.implicitWidth + 16
+                height: 22
+                radius: 11
+                color: copyMa.containsMouse ? "#4d4a48" : "#3a3836"
+                Text {
+                    id: copyBtnTxt
+                    anchors.centerIn: parent
+                    text: "Copy Results"
+                    color: "#e6e5e4"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    id: copyMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: App.copy(MathNotes.formatNotesExport(panel.window.mathNotesText, panel.window.look))
+                }
+            }
+
+            Rectangle {
+                visible: panel.window.mathNotesText.trim().length > 0
+                width: clrBtnTxt.implicitWidth + 16
+                height: 22
+                radius: 11
+                color: clrMa.containsMouse ? "#4d4a48" : "#3a3836"
+                Text {
+                    id: clrBtnTxt
+                    anchors.centerIn: parent
+                    text: "Clear"
+                    color: "#e6e5e4"
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                    renderType: Text.NativeRendering
+                }
+                MouseArea {
+                    id: clrMa
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        panel.window.mathNotesText = "";
+                        editor.forceActiveFocus();
+                    }
+                }
+            }
+        }
+    }
+
+    // Main scratchpad well
+    Rectangle {
+        x: 12
+        y: 82
+        width: parent.width - 24
+        height: parent.height - 96
+        radius: 14
+        color: "#1e1c1b"
+        border.width: 0.5
+        border.color: "#383533"
+        clip: true
+
+        Flickable {
+            id: flick
+            anchors { fill: parent; margins: 12 }
+            contentWidth: width
+            contentHeight: Math.max(height, Math.max(editor.contentHeight, resultCol.implicitHeight) + 24)
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            // Subtle placeholder example when empty
+            Text {
+                visible: editor.text.length === 0
+                x: 2
+                y: 2
+                width: flick.width - 4
+                text: "rent = 1850\nutilities = 140\nrent + utilities =\n(rent + utilities) * 12 ="
+                color: "#5f5d5b"
+                font.family: Theme.monoFont
+                font.pixelSize: 14
+                renderType: Text.NativeRendering
+            }
+
+            TextEdit {
+                id: editor
+                x: 2
+                y: 2
+                width: flick.width - 118
+                height: Math.max(flick.height, contentHeight + 24)
+                text: panel.window.mathNotesText
+                onTextChanged: {
+                    if (panel.window.mathNotesText !== text)
+                        panel.window.mathNotesText = text;
+                }
+                color: "#ecebea"
+                selectionColor: "#ff9f0a"
+                selectedTextColor: "#141414"
+                font.family: Theme.monoFont
+                font.pixelSize: 14
+                wrapMode: TextEdit.NoWrap
+                selectByMouse: true
+                renderType: Text.NativeRendering
+                cursorDelegate: Rectangle {
+                    width: 2
+                    radius: 1
+                    color: "#ff9f0a"
+                    visible: editor.activeFocus && editor.cursorVisible
+                }
+                // Match the fixed line height of the live results gutter
+                Component.onCompleted: {
+                    if (editor.text !== panel.window.mathNotesText)
+                        editor.text = panel.window.mathNotesText;
+                }
+                Connections {
+                    target: panel.window
+                    function onMathNotesTextChanged() {
+                        if (editor.text !== panel.window.mathNotesText)
+                            editor.text = panel.window.mathNotesText;
+                    }
+                }
+            }
+
+            // Live amber results gutter aligned to each line
+            Column {
+                id: resultCol
+                anchors { right: parent.right; rightMargin: 2; top: parent.top; topMargin: 2 }
+                width: 112
+
+                Repeater {
+                    model: panel.solved.lines
+
+                    Item {
+                        required property var modelData
+                        width: resultCol.width
+                        height: Math.max(18, Math.round(editorMetrics.height))
+
+                        Text {
+                            visible: parent.modelData.showInline && parent.modelData.formatted !== ""
+                            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                            width: parent.width
+                            horizontalAlignment: Text.AlignRight
+                            elide: Text.ElideLeft
+                            text: parent.modelData.formatted
+                            color: resMa.containsMouse ? "#ffd166" : "#ff9f0a"
+                            font.family: Theme.monoFont
+                            font.pixelSize: 14
+                            font.weight: Font.DemiBold
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: resMa
+                            anchors.fill: parent
+                            visible: parent.modelData.showInline && parent.modelData.formatted !== ""
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: App.copy(parent.modelData.formatted)
+                        }
+                    }
+                }
+            }
+
+            FontMetrics {
+                id: editorMetrics
+                font.family: Theme.monoFont
+                font.pixelSize: 14
+            }
+        }
+    }
+}
