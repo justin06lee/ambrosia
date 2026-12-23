@@ -129,14 +129,14 @@ bool rational(ExifData *data, ExifIfd ifd, ExifTag tag, double *value)
         if (r.denominator == 0)
             return false;
         *value = double(r.numerator) / r.denominator;
-        return true;
+        return std::isfinite(*value);
     }
     if (entry->format == EXIF_FORMAT_SRATIONAL && entry->size >= 8) {
         const ExifSRational r = exif_get_srational(entry->data, order);
         if (r.denominator == 0)
             return false;
         *value = double(r.numerator) / r.denominator;
-        return true;
+        return std::isfinite(*value);
     }
     if (entry->format == EXIF_FORMAT_SHORT && entry->size >= 2) {
         *value = exif_get_short(entry->data, order);
@@ -204,15 +204,16 @@ QVariantMap Shot::values(const QString &path)
         values.insert(QStringLiteral("ev"), QStringLiteral("%1 ev").arg(number(value, 1)));
     if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_FNUMBER, &value) && value > 0)
         values.insert(QStringLiteral("aperture"), QStringLiteral("ƒ%1").arg(number(value, 2)));
-    else if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_APERTURE_VALUE, &value) && value >= 0)
+    else if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_APERTURE_VALUE, &value) && value >= 0 && value <= 64.0)
         values.insert(QStringLiteral("aperture"), QStringLiteral("ƒ%1").arg(number(std::pow(2.0, value / 2.0), 2)));
-    if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_EXPOSURE_TIME, &value) && value > 0) {
-        values.insert(QStringLiteral("shutter"), value < 1 ? QStringLiteral("1/%1 s").arg(qRound(1 / value))
+    if (rational(data, EXIF_IFD_EXIF, EXIF_TAG_EXPOSURE_TIME, &value) && value >= 1e-6) {
+        values.insert(QStringLiteral("shutter"), value < 1 ? QStringLiteral("1/%1 s").arg(qRound64(1.0 / value))
                                                            : QStringLiteral("%1 s").arg(number(value, 1)));
     }
     double lat = 0, lon = 0;
     if (gpsCoord(data, static_cast<ExifTag>(EXIF_TAG_GPS_LATITUDE), &lat)
-        && gpsCoord(data, static_cast<ExifTag>(EXIF_TAG_GPS_LONGITUDE), &lon)) {
+        && gpsCoord(data, static_cast<ExifTag>(EXIF_TAG_GPS_LONGITUDE), &lon)
+        && std::fabs(lat) <= 90.0 && std::fabs(lon) <= 180.0) {
         const QString latRef = text(data, EXIF_IFD_GPS, static_cast<ExifTag>(EXIF_TAG_GPS_LATITUDE_REF)).toUpper();
         const QString lonRef = text(data, EXIF_IFD_GPS, static_cast<ExifTag>(EXIF_TAG_GPS_LONGITUDE_REF)).toUpper();
         values.insert(QStringLiteral("gps"), QStringLiteral("%1° %2, %3° %4")
