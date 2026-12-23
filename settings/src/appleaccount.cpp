@@ -82,7 +82,7 @@ void AppleAccount::loadFromDisk()
         }
         return;
     }
-    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20));
     if (!doc.isObject())
         return;
     const QJsonObject obj = doc.object();

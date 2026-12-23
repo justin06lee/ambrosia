@@ -190,16 +190,18 @@ namespace
 {
 QString replacementsFilePath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/text-replacements.json");
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
+    return cfg + QStringLiteral("/ambrosia/text-replacements.json");
 }
 
 QJsonObject loadReplacementsObject()
 {
     QFile f(replacementsFilePath());
     if (f.exists()) {
-        if (f.open(QIODevice::ReadOnly)) {
-            const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+        if (f.open(QIODevice::ReadOnly) && f.size() <= (1 << 20)) {
+            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20));
             if (doc.isObject())
                 return doc.object();
         }

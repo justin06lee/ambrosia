@@ -635,8 +635,10 @@ bool Cups::savePdfToDesktop(const QUrl &file, const QString &title, const QVaria
     if (!dir.mkpath(u"."_s))
         return false;
     QString dest = dir.filePath(name + u".pdf"_s);
-    for (int n = 2; QFileInfo::exists(dest); ++n)
+    for (int n = 2; QFileInfo::exists(dest) && n < 10000; ++n)
         dest = dir.filePath(QStringLiteral("%1 %2.pdf").arg(name).arg(n));
+    if (QFileInfo::exists(dest))
+        return false;
     return savePdf(file, QUrl::fromLocalFile(dest), title, options);
 }
 
@@ -651,8 +653,10 @@ bool Cups::saveWebReceipt(const QUrl &file, const QString &title, const QVariant
     if (!dir.mkpath(u"."_s))
         return false;
     QString dest = dir.filePath(name + u".pdf"_s);
-    for (int n = 2; QFileInfo::exists(dest); ++n)
+    for (int n = 2; QFileInfo::exists(dest) && n < 10000; ++n)
         dest = dir.filePath(QStringLiteral("%1 %2.pdf").arg(name).arg(n));
+    if (QFileInfo::exists(dest))
+        return false;
     return savePdf(file, QUrl::fromLocalFile(dest), title, options);
 }
 

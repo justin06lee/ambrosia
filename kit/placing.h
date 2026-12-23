@@ -133,7 +133,7 @@ public:
         if (!fp.isEmpty()) {
             QFile file(fp);
             if (file.open(QIODevice::ReadOnly)) {
-                m_full = QString::fromUtf8(file.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+                m_full = QString::fromUtf8(file.read(64 << 10)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
                 file.close();
                 file.remove();
             }

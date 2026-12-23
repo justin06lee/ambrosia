@@ -31,7 +31,7 @@ bool hasTouchpad()
         QFile f(inputDir.filePath(ev + QStringLiteral("/device/name")));
         if (!f.open(QIODevice::ReadOnly))
             continue;
-        const QString name = QString::fromUtf8(f.readAll()).trimmed().toLower();
+        const QString name = QString::fromUtf8(f.read(4096)).trimmed().toLower();
         if (name.contains(QLatin1String("touchpad")) || name.contains(QLatin1String("trackpad")))
             return true;
     }
@@ -76,7 +76,7 @@ void Preferences::read()
     if (!file.open(QIODevice::ReadOnly))
         return;
     m_watcher.addPath(m_path);
-    const QJsonObject settings = QJsonDocument::fromJson(file.readAll()).object();
+    const QJsonObject settings = QJsonDocument::fromJson(file.read(1 << 20)).object();
     if (settings.isEmpty() || settings == m_settings)
         return;
     m_settings = settings;

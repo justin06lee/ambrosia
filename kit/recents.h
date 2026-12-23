@@ -35,12 +35,14 @@ inline QString kitRecentsFile(const QString &app)
 // (~/.config/ambrosia/settings.json "recentItemsLimit", default 10, clamped 0..50).
 inline int kitRecentItemsLimit()
 {
-    const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
     QFile f(cfg);
     if (!f.open(QIODevice::ReadOnly))
         return 10;
-    const QJsonValue v = QJsonDocument::fromJson(f.readAll()).object().value(QStringLiteral("recentItemsLimit"));
+    const QJsonValue v = QJsonDocument::fromJson(f.read(1 << 20)).object().value(QStringLiteral("recentItemsLimit"));
     if (!v.isDouble())
         return 10;
     return qBound(0, v.toInt(10), 50);
@@ -52,10 +54,10 @@ inline QStringList kitRecents(const QString &app)
     if (limit <= 0)
         return {};
     QFile file(kitRecentsFile(app));
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return {};
     QStringList out;
-    const QJsonArray files = QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("files")).toArray();
+    const QJsonArray files = QJsonDocument::fromJson(file.read(4 << 20)).object().value(QStringLiteral("files")).toArray();
     for (const QJsonValue &one : files) {
         const QUrl url(one.toString());
         if (url.isLocalFile() && QFileInfo::exists(url.toLocalFile()) && !out.contains(url.toString())) {
