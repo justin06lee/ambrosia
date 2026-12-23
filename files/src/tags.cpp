@@ -25,7 +25,10 @@ const char key[] = "user.xdg.tags";
 
 QString storePath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/files/tags.json");
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
+    return cfg + QStringLiteral("/ambrosia/files/tags.json");
 }
 
 }
@@ -61,7 +64,7 @@ void Tags::load()
     QFile file(storePath());
     if (!file.open(QIODevice::ReadOnly))
         return;
-    const QJsonObject store = QJsonDocument::fromJson(file.readAll()).object();
+    const QJsonObject store = QJsonDocument::fromJson(file.read(4 << 20)).object();
     const QJsonArray list = store.value(QStringLiteral("tags")).toArray();
     if (list.isEmpty())
         return;
