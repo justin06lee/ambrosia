@@ -431,7 +431,7 @@ package_ambrosia-music() {
 
 package_ambrosia-mail() {
   pkgdesc="Mail, Ambrosia's: native macOS-style 3-pane IMAP/SMTP email client"
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font curl)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font curl)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-mail"
 }
 

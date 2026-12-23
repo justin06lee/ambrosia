@@ -120,6 +120,14 @@ Window {
     function openTrackingProtection() { trackingProtectionSheet.open(); }
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
     function openPreviousRecipients() { previousRecipientsSheet.open(); }
+    function printSelected() {
+        if (!currentMsg || !currentMsg.id) return;
+        const snapshot = Object.assign({}, currentMsg);
+        Printing.show({
+            title: snapshot.subject || "Mail Message",
+            make: (file, size) => App.makePrintPdf(snapshot, file, size)
+        }, win);
+    }
     function openAddLink() { if (composeSheet.visible) composeSheet.openAddLink(); }
     function selectMailbox(key) { mailbox = key; selectedId = ""; }
     function activeTextField() {
@@ -243,6 +251,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+N", "Meta+Shift+N"]; onActivated: MailStore.syncAll(); onActivatedAmbiguously: MailStore.syncAll() }
     Shortcut { sequences: ["Meta+Ctrl+A"]; enabled: win.selectedId !== ""; onActivated: win.archiveSelected(); onActivatedAmbiguously: win.archiveSelected() }
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.composing; onActivated: win.openAddLink(); onActivatedAmbiguously: win.openAddLink() }
+    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: win.selectedId !== ""; onActivated: win.printSelected(); onActivatedAmbiguously: win.printSelected() }
 
     Connections {
         target: MailStore
