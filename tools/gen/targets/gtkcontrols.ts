@@ -391,6 +391,38 @@ calendar > grid > label.day-number:selected { background-color: ${k.accent}; col
 calendar:indeterminate { color: ${k.fg3}; }
 calendar:selected { background-color: ${k.accent}; color: ${k.accentFg}; border-radius: 9999px; }`}
 
+/* Navigation sidebars: macOS flush inset selection pills and 1px paned hairlines. */
+${g4
+    ? `paned > separator { min-width: 1px; min-height: 1px; background-color: ${k.separator}; background-image: none; }
+list.navigation-sidebar > row {
+  min-height: ${C.row.height + 6}px; margin: 1px 6px; padding: 0 8px; border-radius: ${push.radius}px; color: ${k.fg};
+}
+list.navigation-sidebar > row:selected, list.navigation-sidebar > row:selected:hover { background-color: ${k.accent}; color: ${k.accentFg}; }
+list.navigation-sidebar > row:selected label, list.navigation-sidebar > row:selected image { color: ${k.accentFg}; }
+list.navigation-sidebar > row:selected:backdrop { background-color: ${k.rowUnfocused}; color: ${k.fg}; }
+list.navigation-sidebar > row:selected:backdrop label, list.navigation-sidebar > row:selected:backdrop image { color: ${k.fg}; }`
+    : `placessidebar row, stacksidebar row, .navigation-sidebar row {
+  min-height: ${C.row.height + 6}px; margin: 1px 6px; padding: 0 8px; border-radius: ${push.radius}px; color: ${k.fg};
+}
+placessidebar row:selected, stacksidebar row:selected, .navigation-sidebar row:selected { background-color: ${k.accent}; color: ${k.accentFg}; }
+placessidebar row:selected label, placessidebar row:selected image, stacksidebar row:selected label, .navigation-sidebar row:selected label { color: ${k.accentFg}; }
+placessidebar row:selected:backdrop, stacksidebar row:selected:backdrop, .navigation-sidebar row:selected:backdrop { background-color: ${k.rowUnfocused}; color: ${k.fg}; }
+placessidebar row:selected:backdrop label, stacksidebar row:selected:backdrop label, .navigation-sidebar row:selected:backdrop label { color: ${k.fg}; }`}
+
+/* Disclosure expanders and floating OSD / alert dialog surfaces. */
+${g4
+    ? `expander > title { padding: 2px 4px; border-radius: ${C.tool.radius}px; color: ${k.fg}; }
+expander > title:hover { background-color: ${k.face}; }
+expander > title > arrow { color: ${k.fg2}; }
+toast {
+  background-color: ${k.menu}; color: ${k.fg}; border-radius: 9999px;
+  box-shadow: 0 0 0 0.5px ${k.menuRim}, 0 6px 20px ${k.menuShadow};
+}`
+    : `expander title { padding: 2px 4px; border-radius: ${C.tool.radius}px; color: ${k.fg}; }
+expander title:hover { background-color: ${k.face}; }
+expander arrow { color: ${k.fg2}; }`}
+messagedialog .dialog-action-area button, dialog .dialog-action-area button { border-radius: ${push.radius}px; }
+
 /* Menus. */
 ${g4
     ? `popover > contents, popover > arrow {
