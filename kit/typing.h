@@ -178,8 +178,12 @@ public:
             s_userMap = {};
             if (fi.exists() && sz > 0 && sz <= (1 << 20)) {
                 QFile f(userPath);
-                if (f.open(QIODevice::ReadOnly))
-                    s_userMap = QJsonDocument::fromJson(f.read(1 << 20)).object();
+                if (f.open(QIODevice::ReadOnly)) {
+                    QJsonParseError err;
+                    const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
+                    if (err.error == QJsonParseError::NoError && doc.isObject())
+                        s_userMap = doc.object();
+                }
             }
         }
         const QJsonValue hit = s_userMap.value(token);

@@ -84,7 +84,11 @@ inline QJsonArray kitKeptWindows(const QString &app)
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return {};
-    return QJsonDocument::fromJson(file.read(4 << 20)).object().value(QLatin1String("windows")).toArray();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(file.read(4 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return {};
+    return doc.object().value(QLatin1String("windows")).toArray();
 }
 
 // One more window to open next time: the documents it shows (URLs).

@@ -42,7 +42,12 @@ QVariantMap Apps::badges() const
     if (!file.open(QIODevice::ReadOnly) || file.size() > 65536) {
         return {};
     }
-    return QJsonDocument::fromJson(file.read(65536)).object().toVariantMap();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(file.read(65536), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+        return {};
+    }
+    return doc.object().toVariantMap();
 }
 
 void Apps::invokeKWin(const QString &shortcut) const
