@@ -115,11 +115,16 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
     Q_EMIT busyChanged();
 
     auto *proc = new QProcess(this);
-    proc->start(executable(), args);
-    if (!stdinData.isEmpty())
-        proc->write(stdinData);
-    proc->closeWriteChannel();
-
+    connect(proc, &QProcess::errorOccurred, this, [this, proc, tag](QProcess::ProcessError err) {
+        if (err != QProcess::FailedToStart)
+            return;
+        const QString msg = proc->errorString();
+        proc->deleteLater();
+        m_busy = false;
+        Q_EMIT busyChanged();
+        if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa"))
+            Q_EMIT authFinished(false, msg.isEmpty() ? QStringLiteral("iCloud helper could not be started") : msg);
+    });
     connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this, proc, tag](int code, QProcess::ExitStatus) {
         const QByteArray out = proc->readAllStandardOutput().trimmed();
         const QByteArray err = proc->readAllStandardError().trimmed();
@@ -145,6 +150,10 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
                 syncNow();
         }
     });
+    proc->start(executable(), args);
+    if (!stdinData.isEmpty())
+        proc->write(stdinData);
+    proc->closeWriteChannel();
 }
 
 void AppleAccount::loginApp(const QString &appleId, const QString &name, const QString &appPassword)
