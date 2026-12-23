@@ -685,7 +685,7 @@ export function freshEvent(now, day, time, length, more) {
         start: start, end: start.time === "" ? { date: day, time: "" } : plus(start, length ?? 60),
         repeat: null, rule: "", excluded: [], added: [], recurrence: null, kept: null,
         zone: "", alert: null, extraAlerts: [], alarm: null, alarmParts: [],
-        availability: "busy", availabilityKept: "", attendees: [], travelMinutes: 0,
+        availability: "busy", availabilityKept: "", organizer: null, attendees: [], travelMinutes: 0,
         created: now, modified: now, extra: [], parts: [],
     }, more ?? {});
 }
@@ -763,6 +763,52 @@ export function removeAttendee(each, index) {
 
 export function attendeeLabel(a) {
     return a.name ? (a.email ? a.name + " <" + a.email + ">" : a.name) : a.email;
+}
+
+// Pending calendar invitations across all calendars: events with an ORGANIZER
+// and at least one ATTENDEE still in PARTSTAT=NEEDS-ACTION.
+export function pendingInvitations(calendars) {
+    const out = [];
+    for (const cal of (calendars ?? [])) {
+        for (const ev of (cal.events ?? [])) {
+            if (!ev.organizer)
+                continue;
+            const waiting = (ev.attendees ?? []).some(a => a.status === "NEEDS-ACTION");
+            if (!waiting)
+                continue;
+            out.push({
+                key: keyOf(cal, ev, ev.start.date),
+                calendarId: cal.id,
+                calendarName: cal.name,
+                color: cal.color,
+                uid: ev.uid,
+                title: ev.title || "Untitled Event",
+                organizer: ev.organizer.name || ev.organizer.email || "Organizer",
+                location: ev.location || "",
+                start: ev.start,
+                end: ev.end,
+                allDay: ev.allDay,
+            });
+        }
+    }
+    out.sort((a, b) => order(a.start, b.start) || a.title.localeCompare(b.title));
+    return out;
+}
+
+// Update pending ATTENDEE PARTSTAT to ACCEPTED, TENTATIVE, or DECLINED.
+export function respondInvitation(ev, response) {
+    const next = String(response ?? "").toUpperCase();
+    if (!["ACCEPTED", "TENTATIVE", "DECLINED"].includes(next) || !ev || !Array.isArray(ev.attendees))
+        return false;
+    let changed = false;
+    ev.attendees = ev.attendees.map(a => {
+        if (a.status === "NEEDS-ACTION") {
+            changed = true;
+            return { email: a.email, name: a.name, status: next, kept: null };
+        }
+        return a;
+    });
+    return changed;
 }
 
 export function setAvailability(each, value) {
@@ -863,6 +909,11 @@ function event(part, fallback) {
     const transpRaw = text("TRANSP").trim().toUpperCase();
     const travelRaw = text("X-APPLE-TRAVEL-DURATION").trim();
     const travelMinutes = travelRaw !== "" ? duration(travelRaw) : 0;
+    const orgLine = Cal.find(part, "ORGANIZER");
+    const organizer = orgLine === null ? null : {
+        name: Cal.unescape(Cal.param(orgLine, "CN")).trim(),
+        email: String(orgLine.value ?? "").trim().replace(/^mailto:/i, "").trim(),
+    };
     const attendees = [];
     for (const line of part.props) {
         if (line.name !== "ATTENDEE")
@@ -881,6 +932,7 @@ function event(part, fallback) {
         url: text("URL"),
         availability: transpRaw === "TRANSPARENT" ? "free" : "busy",
         availabilityKept: transpRaw,
+        organizer: organizer,
         attendees: attendees,
         travelMinutes: travelMinutes,
         allDay: allDay,

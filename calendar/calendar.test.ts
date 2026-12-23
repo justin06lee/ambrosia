@@ -913,4 +913,35 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         }
         expect(C.alternateDayLabel("2026-12-23", "")).toBe("");
     });
+
+    test("lists pending ORGANIZER/NEEDS-ACTION invitations and persists Accept/Maybe/Decline PARTSTAT", () => {
+        const inviteIcs = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "X-WR-CALNAME:Work",
+            "BEGIN:VEVENT",
+            "UID:inv-1",
+            "SUMMARY:Design Review",
+            "DTSTART:20261215T140000",
+            "DTEND:20261215T150000",
+            "ORGANIZER;CN=Alice Chen:mailto:alice@example.com",
+            "ATTENDEE;CN=Justin;PARTSTAT=NEEDS-ACTION:mailto:justin@example.com",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ].join("\r\n");
+        const cal = C.parseCalendar(inviteIcs, "work", now);
+        const pending = C.pendingInvitations([cal]);
+        expect(pending.length).toBe(1);
+        expect(pending[0].title).toBe("Design Review");
+        expect(pending[0].organizer).toBe("Alice Chen");
+
+        expect(C.respondInvitation(cal.events[0], "ACCEPTED")).toBe(true);
+        expect(C.pendingInvitations([cal])).toEqual([]);
+
+        const written = C.writeCalendar(cal);
+        expect(written).toContain("ORGANIZER;CN=Alice Chen:mailto:alice@example.com");
+        expect(written).toContain("PARTSTAT=ACCEPTED");
+        const reparsed = C.parseCalendar(written, "work", now);
+        expect(C.pendingInvitations([reparsed])).toEqual([]);
+    });
 });
