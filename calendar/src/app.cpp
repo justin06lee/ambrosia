@@ -49,7 +49,7 @@ App::App(const Options &options)
     s_instance = this;
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
-    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
+    kitWatchPalette(this, [this] { emit appearanceChanged(); });
     kitWatchHighlight(this, [this] { emit appearanceChanged(); });
     // Reminders' lists: where Reminders keeps them. Its directory says
     // when a list is made, renamed or removed, which is how they are

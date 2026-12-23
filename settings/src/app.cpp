@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 
 #include <KWindowShadow>
@@ -175,7 +176,7 @@ App::App(const Options &options)
     m_battery = findBattery();
     findPointers(&m_mouse, &m_trackpad);
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
-    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
+    kitWatchPalette(this, [this] { emit appearanceChanged(); });
 }
 
 App *App::create(QQmlEngine *, QJSEngine *)

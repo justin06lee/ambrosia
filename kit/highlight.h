@@ -3,7 +3,9 @@
 // written by shell/Appearance.qml. Returns "auto" (follow accent) or an accent name.
 #pragma once
 
+#include <QCoreApplication>
 #include <QDir>
+#include <QEvent>
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
@@ -197,4 +199,27 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     };
     QObject::connect(watcher, &QFileSystemWatcher::fileChanged, owner, [check](const QString &) { check(); });
     QObject::connect(watcher, &QFileSystemWatcher::directoryChanged, owner, [check](const QString &) { check(); });
+}
+
+inline void kitWatchPalette(QObject *owner, std::function<void()> onChanged)
+{
+    if (!owner || !onChanged)
+        return;
+    QCoreApplication *app = QCoreApplication::instance();
+    if (!app)
+        return;
+    struct PaletteFilter : QObject {
+        std::function<void()> cb;
+        PaletteFilter(QObject *parent, std::function<void()> fn)
+            : QObject(parent), cb(std::move(fn))
+        {
+        }
+        bool eventFilter(QObject *watched, QEvent *event) override
+        {
+            if (event->type() == QEvent::ApplicationPaletteChange)
+                cb();
+            return QObject::eventFilter(watched, event);
+        }
+    };
+    app->installEventFilter(new PaletteFilter(owner, std::move(onChanged)));
 }

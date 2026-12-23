@@ -64,7 +64,7 @@ App::App(const Options &options)
 {
     s_instance = this;
     connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, &App::appearanceChanged);
-    connect(qGuiApp, &QGuiApplication::paletteChanged, this, &App::appearanceChanged);
+    kitWatchPalette(this, [this] { emit appearanceChanged(); });
     kitWatchHighlight(this, [this] { emit appearanceChanged(); });
     readRates();
 }
