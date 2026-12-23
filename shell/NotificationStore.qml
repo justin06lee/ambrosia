@@ -201,8 +201,9 @@ Singleton {
             if (Settings.notificationsOff.includes(app)) return;
         }
         const urgent = notification.urgency === NotificationUrgency.Critical;
-        // Focus (DND), per-app temporary mute, or "Deliver Quietly" hold back banners & sounds while still keeping non-transient items in Notification Center.
-        const quiet = (Settings.doNotDisturb || isAppMuted(app) || (Settings.notificationsQuiet ?? []).includes(app)) && !urgent;
+        // Focus (DND), mirroring suppression, per-app temporary mute, or "Deliver Quietly" hold back banners & sounds while still keeping non-transient items in Notification Center.
+        const mirroringQuiet = Quickshell.screens.length > 1 && Settings.notificationsWhenMirroring !== "allow";
+        const quiet = (Settings.doNotDisturb || mirroringQuiet || isAppMuted(app) || (Settings.notificationsQuiet ?? []).includes(app)) && !urgent;
         if (quiet && notification.transient) return;
 
         notification.tracked = true;

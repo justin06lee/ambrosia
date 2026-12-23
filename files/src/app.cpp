@@ -141,6 +141,27 @@ bool App::differentiateWithoutColor() const
     return kitDifferentiateWithoutColor();
 }
 
+bool App::springLoading() const
+{
+    if (!m_options.appearance.isEmpty())
+        return true;
+    return kitSpringLoading();
+}
+
+int App::springLoadingDelayMs() const
+{
+    if (!m_options.appearance.isEmpty())
+        return 750;
+    return kitSpringLoadingDelayMs();
+}
+
+bool App::showWindowTitleIcons() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitShowWindowTitleIcons();
+}
+
 void App::titleBarDoubleClick(QQuickWindow *window) const
 {
     kitTitleBarDoubleClick(window);

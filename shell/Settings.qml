@@ -77,6 +77,7 @@ Singleton {
     property alias notificationApps: adapter.notificationApps
     property alias notificationsOff: adapter.notificationsOff
     property alias notificationsQuiet: adapter.notificationsQuiet
+    property alias notificationsWhenMirroring: adapter.notificationsWhenMirroring
     property alias ncHiddenWidgets: adapter.ncHiddenWidgets
     property alias ncWidgetOrder: adapter.ncWidgetOrder
     property alias ncWorldClockCities: adapter.ncWorldClockCities
@@ -147,7 +148,7 @@ Singleton {
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
         "clockWeekday", "clock24", "clockAmPm", "clockSeconds", "clockAnalog", "clockFlash",
-        "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
+        "notificationPreviews", "notificationPreviewsMode", "notificationsSummarize", "notificationApps", "notificationsOff", "notificationsQuiet", "notificationsWhenMirroring", "ncHiddenWidgets", "ncWidgetOrder", "ncWorldClockCities", "ncWeatherLocation",
         "regionTemperature", "regionMeasurement", "regionFirstDay",
         "searchOff", "searchHistory", "searchRelatedContent", "searchQuickKeys", "desktopSort", "desktopStacks", "desktopStackGroup", "desktopIconSize", "desktopGridSpacing", "desktopTextSize", "desktopShowItemInfo", "desktopShowPreview", "desktopShowItems",
         "stageManagerShowItems", "clickWallpaperToShowDesktop",
@@ -281,6 +282,7 @@ Singleton {
             property list<string> notificationApps: []
             property list<string> notificationsOff: []
             property list<string> notificationsQuiet: []
+            property string notificationsWhenMirroring: "off"
             property list<string> ncHiddenWidgets: []
             property list<string> ncWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes"]
             property list<string> ncWorldClockCities: ["CUP", "NYC", "LON", "TYO"]
