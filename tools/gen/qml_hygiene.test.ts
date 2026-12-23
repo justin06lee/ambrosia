@@ -3443,4 +3443,108 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("65. R2381–R2389 zero unguarded QML decodeURIComponent/JSON.parse, KWin script safety, all MJS engines & atomic Preview relocate stay wired", () => {
+        const missing: string[] = [];
+
+        const qmlRoots = [
+            "shell", "kit", "files", "textedit", "preview-app", "notes",
+            "calendar", "reminders", "photos", "calculator", "mail", "messages",
+            "music", "activity-monitor", "disk-utility", "fontbook", "packaging", "session",
+        ];
+        const walkQml = (dir: string): string[] => {
+            const out: string[] = [];
+            if (!existsSync(dir)) return out;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                if (ent.name === "build" || ent.name === "out" || ent.name.startsWith(".")) continue;
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) out.push(...walkQml(full));
+                else if (ent.name.endsWith(".qml")) out.push(full);
+            }
+            return out;
+        };
+
+        // Permanent repo-wide invariant: every decodeURIComponent( and JSON.parse( in QML must live inside a try { block
+        for (const root of qmlRoots) {
+            for (const file of walkQml(join(ROOT, root))) {
+                const lines = readFileSync(file, "utf8").split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    if (!line) continue;
+                    const trimmed = line.trim();
+                    if (trimmed.startsWith("//")) continue;
+                    if (line.includes("decodeURIComponent(") || line.includes("JSON.parse(")) {
+                        const ctx = lines.slice(Math.max(0, i - 25), i + 1).join("\n");
+                        if (!/\btry\s*\{/.test(ctx)) {
+                            const kind = line.includes("decodeURIComponent(") ? "decodeURIComponent" : "JSON.parse";
+                            missing.push(`${file.slice(ROOT.length + 1)}:${i + 1} unguarded ${kind}`);
+                        }
+                    }
+                }
+            }
+        }
+
+        // R2381: integer font.pixelSize rounding in FileIcon & GridPane
+        if (!readFileSync(join(ROOT, "files/qml/FileIcon.qml"), "utf8").includes("Math.max(1, Math.round("))
+            missing.push("files/qml/FileIcon.qml missing Math.round integer pixelSize");
+        if (!readFileSync(join(ROOT, "fontbook/qml/GridPane.qml"), "utf8").includes("Math.max(1, Math.round("))
+            missing.push("fontbook/qml/GridPane.qml missing Math.round integer pixelSize");
+
+        // R2383: KWin scripts/effects try/finally & generation token safety
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_windows/contents/code/main.js"), "utf8").includes("finally {"))
+            missing.push("ambrosia_windows missing try/finally guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_spaces/contents/code/main.js"), "utf8").includes("finally {"))
+            missing.push("ambrosia_spaces missing try/finally timer destroy guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8").includes("placingGen"))
+            missing.push("ambrosia_tiles missing placingGen timer token guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_desktop/contents/code/main.js"), "utf8").includes("finally {"))
+            missing.push("ambrosia_desktop missing try/finally ours guard");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_anchor/contents/code/main.js"), "utf8").includes("if (window.deleted || !old"))
+            missing.push("ambrosia_anchor missing null/deleted window guard");
+
+        // R2384–R2388: All app JS/MJS engines hardened against prototype lookup, invalid bases/dates/RRULEs & deep recursion
+        if (!readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs"), "utf8").includes("MAX_DEPTH"))
+            missing.push("calculator/qml/mathnotes.mjs missing MAX_DEPTH guard");
+        if (!readFileSync(join(ROOT, "calculator/qml/prog.mjs"), "utf8").includes("base < 2 || base > 16"))
+            missing.push("calculator/qml/prog.mjs missing base < 2 || base > 16 infinite-loop guard");
+        if (!readFileSync(join(ROOT, "calculator/qml/calc.mjs"), "utf8").includes("const MAX_DEPTH = 64;"))
+            missing.push("calculator/qml/calc.mjs missing MAX_DEPTH guard");
+        if (!readFileSync(join(ROOT, "calculator/qml/units.mjs"), "utf8").includes("const byId = Object.create(null);"))
+            missing.push("calculator/qml/units.mjs missing Object.create(null) byId map");
+        if (!readFileSync(join(ROOT, "calculator/qml/rpn.mjs"), "utf8").includes("const list = state?.rows ?? [];"))
+            missing.push("calculator/qml/rpn.mjs missing null-safe copied() rows guard");
+        if (!readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8").includes("const kids = Object.create(null);"))
+            missing.push("notes/qml/notes.mjs missing Object.create(null) kids map");
+        if (!readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8").includes("const taken = Object.create(null);"))
+            missing.push("calendar/qml/calendar.mjs missing Object.create(null) taken map");
+        if (!readFileSync(join(ROOT, "reminders/qml/reminders.mjs"), "utf8").includes("const rules = Object.assign(Object.create(null)"))
+            missing.push("reminders/qml/reminders.mjs missing Object.create(null) rules map");
+        if (!readFileSync(join(ROOT, "textedit/qml/xml.mjs"), "utf8").includes("Object.assign(Object.create(null), { amp:"))
+            missing.push("textedit/qml/xml.mjs missing null-proto entities map");
+        if (!readFileSync(join(ROOT, "textedit/qml/docx.mjs"), "utf8").includes("byId: Object.create(null)"))
+            missing.push("textedit/qml/docx.mjs missing null-proto styles.byId");
+        if (!readFileSync(join(ROOT, "textedit/qml/odt.mjs"), "utf8").includes("const pictures = Object.assign(Object.create(null)"))
+            missing.push("textedit/qml/odt.mjs missing null-proto pictures map");
+        if (!readFileSync(join(ROOT, "textedit/qml/rtf.mjs"), "utf8").includes('name.includes("..")'))
+            missing.push("textedit/qml/rtf.mjs missing .. attachment traversal guard");
+        if (!readFileSync(join(ROOT, "preview-app/qml/view.mjs"), "utf8").includes("Math.max(1, Math.floor(across || 1))"))
+            missing.push("preview-app/qml/view.mjs missing cols >= 1 infinite-loop guard");
+        if (!readFileSync(join(ROOT, "activity-monitor/qml/monitor.mjs"), "utf8").includes("(!isFinite(value) || value < 0)"))
+            missing.push("activity-monitor/qml/monitor.mjs missing non-finite sort/format guard");
+
+        // R2389: Atomic Preview relocate, canonical same-file guard & bounded JPEG/index reads
+        const prevApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
+        if (!prevApp.includes(".ambrosia-replace-") || !prevApp.includes("sf.size() > (128 << 20)"))
+            missing.push("preview-app/src/app.cpp missing atomic relocate staging or 128MiB JPEG metadata cap");
+        if (!readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8").includes("srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath()"))
+            missing.push("textedit/src/app.cpp missing canonical same-file relocate guard");
+        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("sf.size() > (128 << 20)"))
+            missing.push("photos/src/library.cpp missing 128MiB JPEG metadata cap");
+        if (!readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8").includes("sf.size() > (128 << 20)"))
+            missing.push("files/src/fileops.cpp missing 128MiB JPEG metadata cap");
+        if (!readFileSync(join(ROOT, "files/src/index.cpp"), "utf8").includes("file.size() > (256 << 20)"))
+            missing.push("files/src/index.cpp missing 256MiB index snapshot cap");
+
+        expect(missing).toEqual([]);
+    });
 });
