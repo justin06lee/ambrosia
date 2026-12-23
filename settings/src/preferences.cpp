@@ -18,7 +18,9 @@ namespace
 {
 KConfigGroup desktop()
 {
-    return KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("KDE"));
+    static KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    config->reparseConfiguration();
+    return config->group(QStringLiteral("KDE"));
 }
 
 bool hasTouchpad()

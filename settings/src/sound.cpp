@@ -316,7 +316,9 @@ QString Sound::alertDevice() const
 
 QString Sound::theme() const
 {
-    return KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("Sounds")).readEntry("Theme", QStringLiteral("ocean"));
+    const KSharedConfigPtr cfg = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    cfg->reparseConfiguration();
+    return cfg->group(QStringLiteral("Sounds")).readEntry("Theme", QStringLiteral("ocean"));
 }
 
 bool Sound::feedback() const
@@ -383,7 +385,9 @@ void Sound::setAlertDevice(const QString &name)
 
 void Sound::setTheme(const QString &name)
 {
-    KConfigGroup group = KSharedConfig::openConfig(QStringLiteral("kdeglobals"))->group(QStringLiteral("Sounds"));
+    const KSharedConfigPtr cfg = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
+    cfg->reparseConfiguration();
+    KConfigGroup group = cfg->group(QStringLiteral("Sounds"));
     group.writeEntry("Theme", name, KConfig::Notify);
     group.sync();
     Q_EMIT themeChanged();

@@ -19,7 +19,9 @@ namespace
 {
 KSharedConfigPtr config()
 {
-    return KSharedConfig::openConfig(u"plasma-localerc"_s);
+    const KSharedConfigPtr cfg = KSharedConfig::openConfig(u"plasma-localerc"_s);
+    cfg->reparseConfiguration();
+    return cfg;
 }
 
 QString currentRegion()
@@ -88,6 +90,9 @@ QVariantList Region::available() const
             continue;
         list.append(languageEntry(code));
     }
+    std::sort(list.begin(), list.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(u"text"_s).toString().localeAwareCompare(b.toMap().value(u"text"_s).toString()) < 0;
+    });
     return list;
 }
 
@@ -105,7 +110,7 @@ QVariantList Region::regions() const
     const QStringList names = QString::fromLocal8Bit(locales.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts);
     QSet<QString> seen;
     for (const QString &name : names) {
-        if (!name.contains(u'_') || !name.contains("utf8"_L1, Qt::CaseInsensitive) && !name.contains("utf-8"_L1, Qt::CaseInsensitive))
+        if (!name.contains(u'_') || (!name.contains("utf8"_L1, Qt::CaseInsensitive) && !name.contains("utf-8"_L1, Qt::CaseInsensitive)))
             continue;
         const QString base = name.section(u'.', 0, 0);
         if (seen.contains(base))
