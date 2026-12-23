@@ -21,9 +21,15 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Theme.dark ? Qt.rgba(0.16, 0.15, 0.15, 0.84) : Qt.rgba(0.98, 0.98, 0.98, 0.88)
+        color: Theme.reduceTransparency
+            ? (Theme.dark ? "#242322" : "#f7f7f7")
+            : (Theme.dark ? Qt.rgba(0.16, 0.15, 0.15, 0.84) : Qt.rgba(0.98, 0.98, 0.98, 0.88))
         border.width: 1
-        border.color: Theme.dark ? "#43403e" : "#18000000"
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? "#43403e" : "#18000000")
     }
 
     Loader {

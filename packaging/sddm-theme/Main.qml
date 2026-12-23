@@ -32,6 +32,7 @@ Item {
     property int clock24Mode: -1
     property bool reduceTransparency: false
     property bool increaseContrast: false
+    property bool showBorders: false
     property bool reduceMotion: false
     property int failedAttempts: 0
     property bool hintRevealed: false
@@ -61,8 +62,10 @@ Item {
         : Qt.rgba(1, 1, 1, root.night ? 0.22 : 0.28)
     readonly property color rim: root.increaseContrast
         ? Qt.rgba(1, 1, 1, 0.86)
-        : Qt.rgba(1, 1, 1, root.night ? 0.44 : 0.62)
-    readonly property real rimWidth: root.increaseContrast ? 1.25 : 0.75
+        : root.showBorders
+            ? Qt.rgba(1, 1, 1, 0.68)
+            : Qt.rgba(1, 1, 1, root.night ? 0.44 : 0.62)
+    readonly property real rimWidth: (root.increaseContrast || root.showBorders) ? 1.25 : 0.75
 
     // Who is logging in, and into what: the last of each to start with.
     property int userIndex: Math.max(0, userModel.lastIndex)
@@ -713,15 +716,15 @@ Item {
                 height: 20 * root.u
                 radius: 5 * root.u
                 color: layoutArea.pressed ? Qt.rgba(1, 1, 1, 0.28) : (layoutArea.containsMouse ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.12))
-                border.width: 0.75
-                border.color: Qt.rgba(1, 1, 1, 0.36)
+                border.width: root.rimWidth
+                border.color: (root.increaseContrast || root.showBorders) ? root.rim : Qt.rgba(1, 1, 1, 0.36)
                 Text {
                     id: layoutText
                     anchors.centerIn: parent
                     text: parent.parent.layoutShort
                     color: root.ink
                     font.family: Theme.uiFont
-                    font.pixelSize: 10.5 * root.u
+                    font.pixelSize: Math.round(11 * root.u)
                     font.weight: Font.DemiBold
                 }
                 MouseArea {
@@ -771,7 +774,7 @@ Item {
         target: content
         property: "opacity"
         to: 0
-        duration: Theme.fade.base
+        duration: root.reduceMotion ? 0 : Theme.fade.base
     }
 
     Component.onCompleted: password.forceActiveFocus()

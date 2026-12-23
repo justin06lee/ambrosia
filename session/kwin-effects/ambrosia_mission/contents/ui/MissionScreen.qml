@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Effects
 import org.kde.kwin as KWin
@@ -195,6 +196,29 @@ Item {
     // KWin's colors are the color scheme's: dark when its window color is, accent from highlight.
     SystemPalette { id: system }
     Binding { target: Theme; property: "dark"; value: system.window.hslLightness < 0.5 }
+    function loadA11yPrefs() {
+        try {
+            const url = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/settings.json";
+            const xhr = new XMLHttpRequest();
+            xhr.open("GET", url);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState !== XMLHttpRequest.DONE || !xhr.responseText) return;
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (typeof data.reduceTransparency === "boolean") Theme.reduceTransparency = data.reduceTransparency;
+                    if (typeof data.increaseContrast === "boolean") Theme.increaseContrast = data.increaseContrast;
+                    if (typeof data.showBorders === "boolean") Theme.showBorders = data.showBorders;
+                    if (typeof data.glassTint === "number") Theme.glassTint = data.glassTint;
+                } catch (e) {}
+            };
+            xhr.send();
+        } catch (e) {}
+    }
+    Component.onCompleted: loadA11yPrefs()
+    Connections {
+        target: view.mission
+        function onShownChanged() { if (view.mission.shown) view.loadA11yPrefs(); }
+    }
     Binding {
         target: Theme
         property: "accentName"
