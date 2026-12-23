@@ -18,9 +18,17 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
+QString configBase()
+{
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + u"/.config"_s;
+    return cfg;
+}
+
 QString autostartFolder()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/autostart"_s;
+    return configBase() + u"/autostart"_s;
 }
 
 bool isSafeDesktopFile(const QString &file)
@@ -110,7 +118,7 @@ QVariantList LoginItems::background() const
     QVariantList list;
     QSet<QString> seen;
     QStringList units;
-    const QString userUnits = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/systemd/user"_s;
+    const QString userUnits = configBase() + u"/systemd/user"_s;
     const QStringList dirs = {userUnits, u"/usr/lib/systemd/user"_s};
     for (const QString &dir : dirs) {
         const QStringList filter = dir == userUnits ? QStringList{u"*.service"_s} : QStringList{u"ambrosia-*-watch.service"_s};

@@ -375,13 +375,16 @@ static QString escapeIcsText(QString s)
 
 bool App::scheduleReminder(const QString &subject, const QString &sender, const QString &dueIso) const
 {
-    const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/ambrosia/reminders");
+    QString dataDir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+    if (dataDir.isEmpty())
+        dataDir = QDir::homePath() + QStringLiteral("/.local/share");
+    const QString dirPath = dataDir + QStringLiteral("/ambrosia/reminders");
     if (!QDir().mkpath(dirPath))
         return false;
     const QString icsPath = dirPath + QStringLiteral("/reminders.ics");
     QString existing;
-    if (QFile in(icsPath); in.open(QIODevice::ReadOnly | QIODevice::Text))
-        existing = QString::fromUtf8(in.readAll());
+    if (QFile in(icsPath); in.open(QIODevice::ReadOnly | QIODevice::Text) && in.size() <= (16 << 20))
+        existing = QString::fromUtf8(in.read(16 << 20));
 
     const QString nowUtc = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd'T'HHmmss'Z'"));
     const QString uid = QUuid::createUuid().toString(QUuid::WithoutBraces) + QStringLiteral("@ambrosia-mail");

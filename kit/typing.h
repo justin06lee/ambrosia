@@ -2,6 +2,7 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QGuiApplication>
 #include <QJsonDocument>
@@ -157,10 +158,13 @@ public:
             {QStringLiteral("+-"), QStringLiteral(u"±")},
             {QStringLiteral("omw"), QStringLiteral("On my way!")},
         };
-        const QString userPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/text-replacements.json");
+        QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (cfg.isEmpty())
+            cfg = QDir::homePath() + QStringLiteral("/.config");
+        const QString userPath = cfg + QStringLiteral("/ambrosia/text-replacements.json");
         QFile f(userPath);
-        if (f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
+        if (f.open(QIODevice::ReadOnly) && f.size() <= (1 << 20)) {
+            const QJsonObject obj = QJsonDocument::fromJson(f.read(1 << 20)).object();
             const QJsonValue hit = obj.value(token);
             if (hit.isString() && !hit.toString().isEmpty())
                 return hit.toString();

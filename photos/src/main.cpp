@@ -77,11 +77,17 @@ int main(int argc, char *argv[])
     // else this user's Pictures.
     QString root = parser.value(library);
     if (root.isEmpty()) {
-        const QSettings kept(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ambrosia/photos.conf"),
+        QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+        if (cfgDir.isEmpty())
+            cfgDir = QDir::homePath() + QStringLiteral("/.config");
+        const QSettings kept(cfgDir + QStringLiteral("/ambrosia/photos.conf"),
                              QSettings::IniFormat);
         root = kept.value(QStringLiteral("photos/library")).toString();
-        if (root.isEmpty() || !QFileInfo(root).isDir())
+        if (root.isEmpty() || !QFileInfo(root).isDir()) {
             root = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+            if (root.isEmpty())
+                root = QDir::homePath() + QStringLiteral("/Pictures");
+        }
     }
     QDir().mkpath(root);
 

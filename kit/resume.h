@@ -52,8 +52,10 @@ inline bool kitLeaving()
 inline bool kitReopens()
 {
     // KConfig's file as an INI: QSettings reads [General]'s keys bare.
-    const QSettings plasma(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/ksmserverrc"),
-                           QSettings::IniFormat);
+    QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfg.isEmpty())
+        cfg = QDir::homePath() + QStringLiteral("/.config");
+    const QSettings plasma(cfg + QStringLiteral("/ksmserverrc"), QSettings::IniFormat);
     return plasma.value(QStringLiteral("loginMode")).toString() != QLatin1String("emptySession");
 }
 
@@ -75,9 +77,9 @@ inline QString kitKeptPath(const QString &app)
 inline QJsonArray kitKeptWindows(const QString &app)
 {
     QFile file(kitKeptPath(app));
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
         return {};
-    return QJsonDocument::fromJson(file.readAll()).object().value(QLatin1String("windows")).toArray();
+    return QJsonDocument::fromJson(file.read(4 << 20)).object().value(QLatin1String("windows")).toArray();
 }
 
 // One more window to open next time: the documents it shows (URLs).
