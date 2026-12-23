@@ -591,6 +591,8 @@ Item {
     Platform.Menu {
         id: tagMenu
         property string about: ""
+        Platform.MenuItem { text: "Create Smart List…"; enabled: tagMenu.about !== ""; onTriggered: sidebar.window.newSmartListFromTags([tagMenu.about]) }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Rename Tag…"; onTriggered: sidebar.window.renamingTag = tagMenu.about }
         Platform.MenuItem { text: "Delete Tag"; onTriggered: sidebar.window.deleteTag(tagMenu.about) }
     }

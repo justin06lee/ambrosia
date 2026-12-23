@@ -88,7 +88,11 @@ Platform.MenuBar {
         title: "File"
         Platform.MenuItem { text: "New Reminder"; shortcut: "Ctrl+N"; enabled: bar.reminders.canAdd; onTriggered: bar.reminders.act("new", bar.reminders.newReminder) }
         Platform.MenuItem { text: "New List"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.reminders.act("newList", bar.reminders.newList) }
-        Platform.MenuItem { text: "New Smart List…"; shortcut: "Ctrl+Alt+Shift+N"; onTriggered: bar.reminders.act("newSmartList", bar.reminders.newSmartList) }
+        Platform.MenuItem {
+            text: bar.reminders.selectedTags.length > 0 ? "Create Smart List…" : "New Smart List…"
+            shortcut: "Ctrl+Alt+Shift+N"
+            onTriggered: bar.reminders.act("newSmartList", () => bar.reminders.selectedTags.length > 0 ? bar.reminders.newSmartListFromTags(bar.reminders.selectedTags) : bar.reminders.newSmartList())
+        }
         Platform.MenuItem { text: "New Group"; onTriggered: bar.reminders.newGroup() }
         Platform.MenuItem { text: "New Section"; shortcut: "Ctrl+Alt+N"; enabled: bar.reminders.currentList !== null; onTriggered: bar.reminders.act("newSection", bar.reminders.newSection) }
         Menu {
@@ -128,7 +132,7 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Show Info"
             shortcut: "Ctrl+I"
-            enabled: bar.one || bar.reminders.currentList !== null
+            enabled: bar.one || bar.reminders.currentList !== null || bar.reminders.currentCustomSmart !== null
             onTriggered: bar.reminders.act("info", bar.reminders.showInfo)
         }
         Platform.MenuSeparator {}
