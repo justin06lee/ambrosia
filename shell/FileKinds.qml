@@ -45,7 +45,8 @@ Singleton {
         const base = path.split("/").pop() || "";
         const dot = base.lastIndexOf(".");
         if (dot <= 0) return "";
-        return extIcons[base.slice(dot + 1).toLowerCase()] || "";
+        const ext = base.slice(dot + 1).toLowerCase();
+        return Object.prototype.hasOwnProperty.call(extIcons, ext) ? extIcons[ext] : "";
     }
     // By the icon theme's names: text/plain is text-plain, falling back safely
     // to Ambrosia's document page (text-plain) so unknown/empty files never hit
@@ -87,7 +88,7 @@ Singleton {
         const rows = [];
         if (isDir) {
             rows.push({ text: "Files", action: () => Session.open(path) });
-            rows.push({ text: "Terminal", action: () => Session.run(["konsole", "--workdir", path]) });
+            rows.push({ text: "Terminal", action: () => Session.openTerminal(path) });
         } else {
             if (isImg || isPdf)
                 rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", path]) });
@@ -172,7 +173,7 @@ Singleton {
         } else if (isPdf) {
             rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", one]); done(); } });
         } else if (isDir) {
-            rows.push({ text: "Open in Terminal", action: () => { Session.run(["konsole", "--workdir", one]); done(); } });
+            rows.push({ text: "Open in Terminal", action: () => { Session.openTerminal(one); done(); } });
             const pinned = Array.from(Settings.dockFolders ?? []).includes(one);
             rows.push({
                 text: pinned ? "Remove from Dock" : "Add to Dock",
