@@ -41,7 +41,8 @@ Singleton {
     }
 
     function accentHex() {
-        const entry = Theme.color.accents[Settings.accent] || Theme.color.accents.blue;
+        const accents = Theme.color.accents;
+        const entry = accents && Object.prototype.hasOwnProperty.call(accents, Settings.accent) ? accents[Settings.accent] : accents?.blue;
         return entry ? entry.bg : "#007aff";
     }
 
@@ -149,7 +150,10 @@ Singleton {
         repeat: true
         triggeredOnStart: true
         running: Settings.appearance === "auto"
-        onTriggered: nightTime.running = true
+        onTriggered: {
+            if (!nightTime.running)
+                nightTime.running = true;
+        }
     }
     // Each day [noon, morning's start and end, evening's start and end], in
     // ms: dark from the middle of evening to the middle of morning.
@@ -168,7 +172,7 @@ Singleton {
                 if (!Array.isArray(days))
                     return;
                 const now = Date.now();
-                const day = days.find(d => Array.isArray(d) && d.length >= 5 && now < (d[3] + d[4]) / 2);
+                const day = days.find(d => Array.isArray(d) && d.length >= 5 && Number.isFinite(d[1]) && Number.isFinite(d[2]) && Number.isFinite(d[3]) && Number.isFinite(d[4]) && now < (d[3] + d[4]) / 2);
                 if (day && Settings.appearance === "auto")
                     Settings.dark = now < (day[1] + day[2]) / 2;
             }

@@ -44,13 +44,12 @@ Singleton {
     }
 
     function select(index) {
-        const idx = Number(index);
-        if (!isFinite(idx) || idx < 0 || idx >= layouts.length) return;
+        const idx = Math.floor(Number(index));
+        if (!Number.isInteger(idx) || idx < 0 || idx >= layouts.length) return;
         const changed = idx !== current;
         current = idx;
-        switcher.command = ["busctl", "--user", "call", "org.kde.keyboard", "/Layouts",
-            "org.kde.KeyboardLayouts", "setLayout", "u", String(idx)];
-        switcher.running = true;
+        Quickshell.execDetached(["busctl", "--user", "call", "org.kde.keyboard", "/Layouts",
+            "org.kde.KeyboardLayouts", "setLayout", "u", String(idx)]);
         if (changed && initialized && layouts[idx])
             switched(layouts[idx].badge, layouts[idx].longName);
     }
@@ -87,7 +86,7 @@ Singleton {
         let parsed;
         try { parsed = JSON.parse(raw); } catch (e) { return; }
         const val = parsed?.data?.[0];
-        if (typeof val === "number" && isFinite(val)) {
+        if (typeof val === "number" && Number.isInteger(val) && val >= 0) {
             const changed = initialized && val !== current;
             current = val;
             initialized = true;
@@ -101,7 +100,7 @@ Singleton {
         try { call = JSON.parse(line); } catch (e) { return; }
         if (call?.member === "layoutChanged") {
             const idx = call?.payload?.data?.[0];
-            if (typeof idx === "number" && isFinite(idx)) {
+            if (typeof idx === "number" && Number.isInteger(idx) && idx >= 0) {
                 const changed = initialized && idx !== current;
                 current = idx;
                 initialized = true;
@@ -133,10 +132,6 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: sources.parseCurrent(text)
         }
-    }
-
-    Process {
-        id: switcher
     }
 
     Process {
