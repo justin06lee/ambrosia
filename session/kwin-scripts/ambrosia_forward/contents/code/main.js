@@ -14,7 +14,7 @@ function watch(window) {
     window.demandsAttentionChanged.connect(() => {
         if (!window.demandsAttention) return;
         const front = workspace.activeWindow;
-        if (!front || front === window || front.pid !== window.pid) return;
+        if (!front || front === window || front.pid <= 0 || front.pid !== window.pid) return;
         workspace.activeWindow = window;
     });
 }

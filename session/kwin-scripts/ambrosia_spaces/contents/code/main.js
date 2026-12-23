@@ -101,7 +101,8 @@ function fits(window) {
 }
 
 function sameApp(one, other) {
-    return one.pid === other.pid || (one.resourceClass !== "" && String(one.resourceClass) === String(other.resourceClass));
+    return (one.pid > 0 && one.pid === other.pid)
+        || (one.resourceClass !== "" && String(one.resourceClass) === String(other.resourceClass));
 }
 
 function watch(window) {
