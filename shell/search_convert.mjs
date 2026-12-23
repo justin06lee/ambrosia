@@ -589,7 +589,7 @@ const WORLD_CITIES = nullMap({
 });
 
 function tzOffsetMinutes(date, timeZone) {
-    const parts = {};
+    const parts = Object.create(null);
     for (const p of new Intl.DateTimeFormat("en-US", {
         timeZone, year: "numeric", month: "2-digit", day: "2-digit",
         hour: "2-digit", minute: "2-digit", hour12: false,
@@ -2947,7 +2947,7 @@ export function parseSystemStatus(raw) {
         diskSummary: "",
         diskDetail: "",
     };
-    const kv = {};
+    const kv = Object.create(null);
     for (const line of String(raw ?? "").split(/\r?\n/)) {
         const eq = line.indexOf("=");
         if (eq <= 0) continue;

@@ -9,7 +9,7 @@ function unescaped(text) {
     return text.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (whole, name) => {
         if (name[0] === "#") {
             const code = name[1] === "x" || name[1] === "X" ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-            return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : "";
+            return Number.isFinite(code) && code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : "";
         }
         return entities[name] ?? whole;
     });
@@ -26,7 +26,7 @@ function unescaped(text) {
  *  paragraphs are words and elements in turn. */
 export function xml(source, namespaces, mixed) {
     namespaces = namespaces ?? {};
-    const root = { n: "", a: {}, c: [], t: "" };
+    const root = { n: "", a: Object.create(null), c: [], t: "" };
     if (typeof source !== "string" || source.length === 0)
         return root;
     const open = [root];
@@ -108,7 +108,7 @@ export function xml(source, namespaces, mixed) {
         const closed = source.charCodeAt(gt - 1) === 47;
         const inner = source.slice(lt + 1, closed ? gt - 1 : gt);
         const space = inner.search(/\s/);
-        const node = { n: space < 0 ? inner : inner.slice(0, space), a: {}, c: [], t: "" };
+        const node = { n: space < 0 ? inner : inner.slice(0, space), a: Object.create(null), c: [], t: "" };
         let scope = scopes[scopes.length - 1];
         if (space >= 0) {
             attribute.lastIndex = 0;
@@ -145,7 +145,7 @@ export function xml(source, namespaces, mixed) {
         }
         if (any) {
             node.n = named(node.n, scope, false);
-            const renamed = {};
+            const renamed = Object.create(null);
             for (const key in node.a) {
                 const target = key.startsWith("xmlns") ? key : named(key, scope, true);
                 if (target === "__proto__")
@@ -155,7 +155,7 @@ export function xml(source, namespaces, mixed) {
             node.a = renamed;
         }
         top.c.push(node);
-        if (!closed) {
+        if (!closed && open.length < 256) {
             open.push(node);
             scopes.push(scope);
         }
