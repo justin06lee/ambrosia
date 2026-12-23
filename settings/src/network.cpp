@@ -86,8 +86,8 @@ Connection::Ptr connectionOf(const Device::Ptr &device)
         return available.first();
     if (device->type() == Device::Ethernet) {
         for (const Connection::Ptr &connection : listConnections()) {
-            const ConnectionSettings::Ptr settings = connection->settings();
-            if (settings->connectionType() == ConnectionSettings::Wired
+            const ConnectionSettings::Ptr settings = connection ? connection->settings() : ConnectionSettings::Ptr();
+            if (settings && settings->connectionType() == ConnectionSettings::Wired
                 && (settings->interfaceName().isEmpty() || settings->interfaceName() == device->interfaceName()))
                 return connection;
         }
@@ -110,7 +110,7 @@ QString stateOf(const Device::Ptr &device)
         return QStringLiteral("off");
     const Connection::Ptr saved = connectionOf(device);
     const auto idle = [&saved] {
-        return !saved ? QStringLiteral("unconfigured") : saved->settings()->autoconnect() ? QStringLiteral("disconnected") : QStringLiteral("inactive");
+        return (!saved || !saved->settings()) ? QStringLiteral("unconfigured") : saved->settings()->autoconnect() ? QStringLiteral("disconnected") : QStringLiteral("inactive");
     };
     switch (device->state()) {
     case Device::Activated:
@@ -202,7 +202,7 @@ void Network::refresh()
     QVariantMap vpn;
     QVariantList vpns;
     for (const Connection::Ptr &connection : listConnections()) {
-        if (!isVpn(connection->settings()->connectionType()))
+        if (!connection || !connection->settings() || !isVpn(connection->settings()->connectionType()))
             continue;
         vpn.insert(QStringLiteral("state"), QStringLiteral("disconnected"));
         QString state = QStringLiteral("disconnected");
@@ -350,6 +350,9 @@ void Network::setFirewallActive(bool on)
         proc->deleteLater();
         readFirewall();
     });
+    static const QStringList allowed = {QStringLiteral("firewalld"), QStringLiteral("ufw"), QStringLiteral("nftables")};
+    if (!allowed.contains(m_firewallBackend))
+        return;
     const QString unit = m_firewallBackend + QStringLiteral(".service");
     proc->start(QStringLiteral("pkexec"),
                 {QStringLiteral("systemctl"), on ? QStringLiteral("enable") : QStringLiteral("disable"), QStringLiteral("--now"), unit});

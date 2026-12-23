@@ -106,7 +106,7 @@ static long long ready_at(void)
 static void on_surrounding_text(void *data, struct zwp_input_method_context_v1 *c, const char *t, uint32_t cursor, uint32_t anchor)
 {
     (void)data, (void)c, (void)cursor, (void)anchor;
-    LOG("surrounding_text %zu bytes", strlen(t));
+    LOG("surrounding_text %zu bytes", t ? strlen(t) : 0);
 }
 static void on_reset(void *data, struct zwp_input_method_context_v1 *c)
 {
@@ -189,6 +189,23 @@ static const struct wl_registry_listener registry_listener = {
     .global_remove = on_global_remove,
 };
 
+static bool write_all(int fd, const char *buf, size_t len)
+{
+    size_t sent = 0;
+    while (sent < len) {
+        const ssize_t n = write(fd, buf + sent, len - sent);
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            return false;
+        }
+        if (n == 0)
+            return false;
+        sent += (size_t)n;
+    }
+    return true;
+}
+
 static int type(int count, char **words)
 {
     struct sockaddr_un address;
@@ -204,13 +221,17 @@ static int type(int count, char **words)
         return 2;
     }
     for (int i = 0; i < count; i++) {
-        if (i > 0)
-            (void)!write(fd, " ", 1);
-        (void)!write(fd, words[i], strlen(words[i]));
+        if (i > 0 && !write_all(fd, " ", 1))
+            break;
+        if (!write_all(fd, words[i], strlen(words[i])))
+            break;
     }
     shutdown(fd, SHUT_WR);
     char reply[8] = "";
-    const ssize_t got = read(fd, reply, sizeof reply - 1);
+    ssize_t got;
+    do {
+        got = read(fd, reply, sizeof reply - 1);
+    } while (got < 0 && errno == EINTR);
     close(fd);
     return got >= 2 && strncmp(reply, "ok", 2) == 0 ? 0 : 1;
 }
@@ -251,7 +272,10 @@ int main(int argc, char **argv)
     }
     unlink(address.sun_path);
     const int listener = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
-    if (listener < 0 || bind(listener, (struct sockaddr *)&address, sizeof address) < 0 || listen(listener, 4) < 0) {
+    const mode_t prev_umask = umask(0077);
+    const int bound = listener >= 0 ? bind(listener, (struct sockaddr *)&address, sizeof address) : -1;
+    umask(prev_umask);
+    if (listener < 0 || bound < 0 || listen(listener, 4) < 0) {
         perror("ambrosia-input: socket");
         return 1;
     }
