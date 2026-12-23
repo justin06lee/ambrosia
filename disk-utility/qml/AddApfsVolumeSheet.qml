@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Add APFS Volume modal sheet, pixel-matched to macOS 27.3 Golden Gate Disk Utility
@@ -31,7 +32,9 @@ Item {
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#286d9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color focusInnerRim: Theme.accentName === "blue" ? (dark ? "#2f72a1" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
     readonly property color selectionFill: Theme.textHighlight
@@ -202,10 +205,30 @@ Item {
                     color: sheet.labelInk
                     selectionColor: sheet.selectionFill
                     selectedTextColor: sheet.selectionInk
+                    selectByMouse: true
                     cursorVisible: activeFocus && selectedText.length === 0
                     clip: true
                     Keys.onReturnPressed: sheet.submit()
+                    Keys.onEnterPressed: sheet.submit()
                     Keys.onEscapePressed: sheet.dismiss()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                nameInput.forceActiveFocus();
+                                apfsNameCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: apfsNameCtxMenu
+                        Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                        Platform.MenuItem { text: "Paste"; onTriggered: { nameInput.paste(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                    }
                 }
             }
         }
@@ -325,6 +348,8 @@ Item {
             height: 24
             radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
 
             Text {
                 anchors.centerIn: parent
@@ -351,6 +376,8 @@ Item {
             height: 24
             radius: 6
             color: addArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
 
             Text {
                 anchors.centerIn: parent

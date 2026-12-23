@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Images ▸ Resize…, pixel-matched to macOS 27.3 Golden Gate Disk Utility's
@@ -27,7 +28,9 @@ Item {
     }
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
+        ? (dark ? "#8e8c8a" : "#707070")
+        : (dark ? "#383636" : "#d9d9d9")
     readonly property color focusOuter: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color focusInner: Theme.accentName === "blue" ? (dark ? "#2e71a0" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
     readonly property color selFill: Theme.textHighlight
@@ -169,11 +172,38 @@ Item {
                 color: sheet.ink
                 selectionColor: sheet.selFill
                 selectedTextColor: sheet.ink
+                selectByMouse: true
                 renderType: Text.NativeRendering
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onUpPressed: {
+                    const v = parseFloat(text);
+                    if (!isNaN(v)) text = String(Math.round((v + 1) * 100) / 100);
+                }
+                Keys.onDownPressed: {
+                    const v = parseFloat(text);
+                    if (!isNaN(v) && v > 1) text = String(Math.max(1, Math.round((v - 1) * 100) / 100));
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        if (mouse.button === Qt.RightButton) {
+                            sizeInput.forceActiveFocus();
+                            resSizeCtxMenu.open();
+                        }
+                    }
+                }
+                Platform.Menu {
+                    id: resSizeCtxMenu
+                    Platform.MenuItem { text: "Cut"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.cut() }
+                    Platform.MenuItem { text: "Copy"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
+                    Platform.MenuItem { text: "Paste"; onTriggered: sizeInput.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: "Select All"; enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
+                }
             }
         }
 
@@ -279,6 +309,8 @@ Item {
         Rectangle {
             x: 224; y: 64; width: 66.5; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
@@ -301,6 +333,8 @@ Item {
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canSubmit ? sheet.btnDisabled
                 : okMa.pressed ? Theme.accent.pressed : Theme.accent.bg
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
                 text: "Resize"
@@ -318,5 +352,10 @@ Item {
                 onClicked: sheet.submit()
             }
         }
+    }
+
+    Keys.onEscapePressed: {
+        if (sheet.unitMenuOpen) sheet.unitMenuOpen = false;
+        else sheet.dismiss();
     }
 }
