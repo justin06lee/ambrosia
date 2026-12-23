@@ -92,8 +92,8 @@ Item {
             height: Look.sliderKnobHeight
             radius: height / 2
             color: "white"
-            border.width: 0.5
-            border.color: "#1a000000"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            border.color: (Theme.increaseContrast || Theme.showBorders) ? "#59000000" : "#1a000000"
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
