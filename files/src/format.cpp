@@ -111,20 +111,42 @@ const QHash<QString, QString> &finderKinds()
         {QStringLiteral("application/vnd.openxmlformats-officedocument.wordprocessingml.document"), QStringLiteral("Word 2007 (.docx) Document")},
         {QStringLiteral("application/msword"), QStringLiteral("Word 97 (.doc) Document")},
         {QStringLiteral("application/vnd.oasis.opendocument.text"), QStringLiteral("OpenDocument Text (.odt) Document")},
+        {QStringLiteral("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), QStringLiteral("Excel (.xlsx) Spreadsheet")},
+        {QStringLiteral("application/vnd.ms-excel"), QStringLiteral("Excel (.xls) Spreadsheet")},
+        {QStringLiteral("application/vnd.oasis.opendocument.spreadsheet"), QStringLiteral("OpenDocument Spreadsheet")},
+        {QStringLiteral("application/vnd.openxmlformats-officedocument.presentationml.presentation"), QStringLiteral("PowerPoint (.pptx) Presentation")},
+        {QStringLiteral("application/vnd.ms-powerpoint"), QStringLiteral("PowerPoint (.ppt) Presentation")},
+        {QStringLiteral("application/vnd.oasis.opendocument.presentation"), QStringLiteral("OpenDocument Presentation")},
         {QStringLiteral("text/plain"), QStringLiteral("Plain Text")},
         {QStringLiteral("text/markdown"), QStringLiteral("Markdown Document")},
         {QStringLiteral("text/html"), QStringLiteral("HTML text")},
+        {QStringLiteral("text/css"), QStringLiteral("CSS style sheet")},
         {QStringLiteral("text/csv"), QStringLiteral("comma-separated values")},
+        {QStringLiteral("text/tab-separated-values"), QStringLiteral("tab-separated values")},
         {QStringLiteral("application/json"), QStringLiteral("JSON File")},
+        {QStringLiteral("application/yaml"), QStringLiteral("YAML Document")},
+        {QStringLiteral("text/yaml"), QStringLiteral("YAML Document")},
+        {QStringLiteral("application/x-yaml"), QStringLiteral("YAML Document")},
+        {QStringLiteral("application/toml"), QStringLiteral("TOML Document")},
         {QStringLiteral("application/xml"), QStringLiteral("XML text")},
+        {QStringLiteral("application/sql"), QStringLiteral("SQL Script")},
+        {QStringLiteral("application/x-sqlite3"), QStringLiteral("SQLite Database")},
+        {QStringLiteral("application/vnd.sqlite3"), QStringLiteral("SQLite Database")},
+        {QStringLiteral("application/x-ipynb+json"), QStringLiteral("Jupyter Notebook")},
+        {QStringLiteral("application/wasm"), QStringLiteral("WebAssembly Module")},
         {QStringLiteral("application/x-shellscript"), QStringLiteral("Shell Script")},
         {QStringLiteral("text/x-makefile"), QStringLiteral("Makefile")},
         {QStringLiteral("text/x-python3"), QStringLiteral("Python Script")},
         {QStringLiteral("text/x-python"), QStringLiteral("Python Script")},
         {QStringLiteral("text/x-c++src"), QStringLiteral("C++ Source")},
+        {QStringLiteral("text/x-c++hdr"), QStringLiteral("C++ Header Source")},
         {QStringLiteral("text/x-csrc"), QStringLiteral("C Source")},
         {QStringLiteral("text/x-chdr"), QStringLiteral("C Header Source")},
         {QStringLiteral("text/rust"), QStringLiteral("Rust Source")},
+        {QStringLiteral("text/x-go"), QStringLiteral("Go Source")},
+        {QStringLiteral("text/x-qml"), QStringLiteral("QML Source")},
+        {QStringLiteral("application/typescript"), QStringLiteral("TypeScript Source")},
+        {QStringLiteral("text/x-typescript"), QStringLiteral("TypeScript Source")},
         {QStringLiteral("application/javascript"), QStringLiteral("JavaScript script")},
         {QStringLiteral("text/javascript"), QStringLiteral("JavaScript script")},
         {QStringLiteral("image/png"), QStringLiteral("PNG image")},
@@ -132,23 +154,52 @@ const QHash<QString, QString> &finderKinds()
         {QStringLiteral("image/gif"), QStringLiteral("GIF image")},
         {QStringLiteral("image/heif"), QStringLiteral("HEIF image")},
         {QStringLiteral("image/heic"), QStringLiteral("HEIF image")},
+        {QStringLiteral("image/avif"), QStringLiteral("AVIF image")},
+        {QStringLiteral("image/jxl"), QStringLiteral("JPEG XL image")},
         {QStringLiteral("image/webp"), QStringLiteral("WebP image")},
         {QStringLiteral("image/svg+xml"), QStringLiteral("SVG image")},
         {QStringLiteral("image/tiff"), QStringLiteral("TIFF image")},
+        {QStringLiteral("image/bmp"), QStringLiteral("Windows BMP image")},
+        {QStringLiteral("image/vnd.adobe.photoshop"), QStringLiteral("Adobe Photoshop document")},
+        {QStringLiteral("image/x-adobe-dng"), QStringLiteral("Digital Negative image")},
         {QStringLiteral("application/zip"), QStringLiteral("ZIP archive")},
         {QStringLiteral("application/x-tar"), QStringLiteral("tar archive")},
         {QStringLiteral("application/gzip"), QStringLiteral("gzip compressed archive")},
         {QStringLiteral("application/x-compressed-tar"), QStringLiteral("gzip tar archive")},
+        {QStringLiteral("application/zstd"), QStringLiteral("Zstandard archive")},
+        {QStringLiteral("application/x-zstd-compressed-tar"), QStringLiteral("Zstandard tar archive")},
+        {QStringLiteral("application/x-xz"), QStringLiteral("XZ archive")},
+        {QStringLiteral("application/x-xz-compressed-tar"), QStringLiteral("XZ tar archive")},
+        {QStringLiteral("application/x-bzip2"), QStringLiteral("bzip2 archive")},
         {QStringLiteral("application/x-7z-compressed"), QStringLiteral("7-Zip archive")},
         {QStringLiteral("application/x-iso9660-image"), QStringLiteral("Disk Image")},
+        {QStringLiteral("application/x-apple-diskimage"), QStringLiteral("Disk Image")},
+        {QStringLiteral("application/vnd.debian.binary-package"), QStringLiteral("Debian Package")},
+        {QStringLiteral("application/x-rpm"), QStringLiteral("RPM Package")},
+        {QStringLiteral("application/vnd.flatpak.ref"), QStringLiteral("Flatpak Reference")},
+        {QStringLiteral("application/x-bittorrent"), QStringLiteral("BitTorrent Document")},
         {QStringLiteral("audio/mpeg"), QStringLiteral("MP3 audio")},
         {QStringLiteral("audio/flac"), QStringLiteral("FLAC audio")},
         {QStringLiteral("audio/x-wav"), QStringLiteral("Waveform audio")},
         {QStringLiteral("audio/mp4"), QStringLiteral("MPEG-4 audio")},
+        {QStringLiteral("audio/aac"), QStringLiteral("AAC audio")},
+        {QStringLiteral("audio/ogg"), QStringLiteral("Ogg Vorbis audio")},
+        {QStringLiteral("audio/opus"), QStringLiteral("Opus audio")},
+        {QStringLiteral("audio/aiff"), QStringLiteral("AIFF audio")},
+        {QStringLiteral("audio/x-aiff"), QStringLiteral("AIFF audio")},
         {QStringLiteral("video/mp4"), QStringLiteral("MPEG-4 movie")},
         {QStringLiteral("video/quicktime"), QStringLiteral("QuickTime movie")},
         {QStringLiteral("video/x-matroska"), QStringLiteral("Matroska video")},
         {QStringLiteral("video/webm"), QStringLiteral("WebM video")},
+        {QStringLiteral("text/calendar"), QStringLiteral("iCalendar Event")},
+        {QStringLiteral("text/vcard"), QStringLiteral("vCard Contact")},
+        {QStringLiteral("message/rfc822"), QStringLiteral("Email Message")},
+        {QStringLiteral("application/epub+zip"), QStringLiteral("EPUB Publication")},
+        {QStringLiteral("font/ttf"), QStringLiteral("TrueType font")},
+        {QStringLiteral("font/otf"), QStringLiteral("OpenType font")},
+        {QStringLiteral("font/woff2"), QStringLiteral("WOFF2 Web Font")},
+        {QStringLiteral("application/pkix-cert"), QStringLiteral("X.509 Certificate")},
+        {QStringLiteral("application/x-x509-ca-cert"), QStringLiteral("X.509 Certificate")},
         {QStringLiteral("application/x-executable"), QStringLiteral("Unix executable")},
         {QStringLiteral("application/x-desktop"), QStringLiteral("Application")},
     };
@@ -171,8 +222,23 @@ QString Format::kind(const QString &name, bool dir)
 {
     if (isPackage(name))
         return QStringLiteral("Rich Text Document with Attachments");
-    if (dir)
+    if (dir) {
+        if (name.endsWith(QLatin1String(".icbu"), Qt::CaseInsensitive))
+            return QStringLiteral("Calendar Archive");
         return QStringLiteral("Folder");
+    }
+    if (name.endsWith(QLatin1String(".icbu"), Qt::CaseInsensitive))
+        return QStringLiteral("Calendar Archive");
+    if (name.endsWith(QLatin1String(".pages"), Qt::CaseInsensitive))
+        return QStringLiteral("Pages Document");
+    if (name.endsWith(QLatin1String(".numbers"), Qt::CaseInsensitive))
+        return QStringLiteral("Numbers Spreadsheet");
+    if (name.endsWith(QLatin1String(".key"), Qt::CaseInsensitive))
+        return QStringLiteral("Keynote Presentation");
+    if (name.endsWith(QLatin1String(".ipynb"), Qt::CaseInsensitive))
+        return QStringLiteral("Jupyter Notebook");
+    if (name.endsWith(QLatin1String(".pcap"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".pcapng"), Qt::CaseInsensitive))
+        return QStringLiteral("Packet Capture");
     static const QMimeDatabase mimes;
     const QMimeType mime = mimes.mimeTypeForFile(name, QMimeDatabase::MatchExtension);
     if (!mime.isValid() || mime.isDefault())
