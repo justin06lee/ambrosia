@@ -200,6 +200,16 @@ Item {
         Popups.close();
         Session.trash([FileKinds.url(item.path)]);
     }
+    function duplicateSelected() {
+        const item = selectedIndex >= 0 ? items[selectedIndex] : null;
+        if (!item) return;
+        duplicateItem(item.path);
+    }
+    function deleteSelectedImmediately() {
+        const item = selectedIndex >= 0 ? items[selectedIndex] : null;
+        if (!item) return;
+        deleteItemImmediately(item.path, item.name);
+    }
     function openFolder() {
         const folder = currentFolder;
         Popups.close();

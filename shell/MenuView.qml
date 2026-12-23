@@ -246,6 +246,8 @@ Item {
         TextInput {
             id: field
             anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 6; rightMargin: 6; verticalCenter: parent.verticalCenter }
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Search Help"
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
             color: Theme.dark ? "#ffffff" : "#1c1c1e"
@@ -273,6 +275,8 @@ Item {
         Rectangle {
             id: clearBtn
             visible: field.text !== ""
+            Accessible.role: Accessible.Button
+            Accessible.name: "Clear search"
             anchors.right: parent.right
             anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter

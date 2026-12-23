@@ -12,6 +12,14 @@ Item {
     readonly property Region blurArea: Region { item: hud; radius: 16 }
     Accessible.role: Accessible.Dialog
     Accessible.name: "Desktop View Options"
+    Keys.onEscapePressed: (event) => { Popups.close(); event.accepted = true; }
+    Keys.onPressed: (event) => {
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        if (cmd && (event.key === Qt.Key_Period || event.key === Qt.Key_J)) {
+            Popups.close();
+            event.accepted = true;
+        }
+    }
 
     readonly property int curIconSize: Settings.desktopIconSize > 0 ? Settings.desktopIconSize : Theme.size.desktop.icon
     readonly property int curSpacing: Settings.desktopGridSpacing || 0

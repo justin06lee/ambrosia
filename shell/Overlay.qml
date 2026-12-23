@@ -114,6 +114,7 @@ PopupWindow {
                 switch (event.key) {
                 case Qt.Key_Escape:
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
+                    else if (fielded && depth === 1 && Popups.query !== "") Popups.query = "";
                     else if (notificationCenter.open && notificationCenter.handleEscape()) {}
                     else if (stack.visible && stack.canGoBack) stack.goBack();
                     else Popups.close();
@@ -129,6 +130,7 @@ PopupWindow {
                     break;
                 case Qt.Key_Down:
                     if (menu) menu.move(1);
+                    else if (stack.visible && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) stack.openSelected();
                     else if (stack.visible) stack.move(0, 1);
                     else if (tilePopover.visible) tilePopover.move(0, 1);
                     else if (statusPopover.visible) statusPopover.move(1);
@@ -215,7 +217,10 @@ PopupWindow {
                     break;
                 case Qt.Key_Backspace:
                 case Qt.Key_Delete:
-                    if (stack.visible && (event.modifiers & Qt.ControlModifier)) stack.trashSelected();
+                    if (stack.visible && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
+                        if (event.modifiers & Qt.AltModifier) stack.deleteSelectedImmediately();
+                        else stack.trashSelected();
+                    }
                     else if (stack.visible && stack.canGoBack) stack.goBack();
                     else if (notificationCenter.open) {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && (event.modifiers & Qt.ShiftModifier))
@@ -254,14 +259,29 @@ PopupWindow {
                     }
                     if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                         if (depth > 1) Popups.closeSubmenus(depth - 2);
+                        else if (fielded && depth === 1 && Popups.query !== "") Popups.query = "";
+                        else if (notificationCenter.open && notificationCenter.handleEscape()) {}
+                        else if (stack.visible && stack.canGoBack) stack.goBack();
                         else Popups.close();
+                        break;
+                    }
+                    if (desktopViewOptions.visible && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_J) {
+                        Popups.close();
                         break;
                     }
                     if (confirm.visible && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_C) {
                         confirm.copyAlertText();
                         break;
                     }
-                    if (stack.visible && !menu && (event.modifiers & Qt.ControlModifier)) {
+                    if (stack.visible && !menu && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) {
+                        if (event.key === Qt.Key_O) {
+                            stack.openSelected();
+                            break;
+                        }
+                        if (event.key === Qt.Key_D) {
+                            stack.duplicateSelected();
+                            break;
+                        }
                         if (event.key === Qt.Key_C) {
                             stack.copySelected(Boolean(event.modifiers & Qt.AltModifier));
                             break;
@@ -368,7 +388,7 @@ PopupWindow {
             z: 100
 
             SequentialAnimation on bounce {
-                running: helpArrow.visible
+                running: helpArrow.visible && !Theme.reduceMotion
                 loops: Animation.Infinite
                 NumberAnimation { from: 0; to: 6; duration: 480; easing.type: Easing.InOutSine }
                 NumberAnimation { from: 6; to: 0; duration: 480; easing.type: Easing.InOutSine }
