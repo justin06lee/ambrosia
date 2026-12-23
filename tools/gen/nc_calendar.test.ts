@@ -134,4 +134,35 @@ describe("Notification Center Calendar & Reminders widgets", () => {
         // Sat Dec 26: none (BYDAY is weekdays only)
         expect(parseTodayEvents([ics], "2026-12-26")).toEqual([]);
     });
+
+    test("supports MONTHLY BYDAY/BYMONTHDAY=-1 and YEARLY BYMONTH+BYDAY recurrences", () => {
+        const ics = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "SUMMARY:Month-End Close",
+            "DTSTART;VALUE=DATE:20260131",
+            "RRULE:FREQ=MONTHLY;BYMONTHDAY=-1",
+            "END:VEVENT",
+            "BEGIN:VEVENT",
+            "SUMMARY:Last Friday Demo",
+            "DTSTART:20260130T160000",
+            "RRULE:FREQ=MONTHLY;BYDAY=-1FR",
+            "END:VEVENT",
+            "BEGIN:VEVENT",
+            "SUMMARY:Thanksgiving",
+            "DTSTART;VALUE=DATE:20251127",
+            "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=4TH",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ].join("\r\n");
+
+        // Feb 28, 2026 (last day of Feb)
+        expect(parseTodayEvents([ics], "2026-02-28").map((e: any) => e.title)).toEqual(["Month-End Close"]);
+        // Feb 27, 2026 (last Friday of Feb 2026)
+        expect(parseTodayEvents([ics], "2026-02-27").map((e: any) => e.title)).toEqual(["Last Friday Demo"]);
+        // Nov 26, 2026 (4th Thursday of Nov 2026)
+        expect(parseTodayEvents([ics], "2026-11-26").map((e: any) => e.title)).toEqual(["Thanksgiving"]);
+        // Nov 19, 2026 (3rd Thursday) -> not Thanksgiving
+        expect(parseTodayEvents([ics], "2026-11-19")).toEqual([]);
+    });
 });
