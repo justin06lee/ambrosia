@@ -239,7 +239,15 @@ bool Shot::turn(const QString &path, bool left)
     if (n < 4 || p[0] != 0xFF || p[1] != 0xD8)
         return false;
     for (qsizetype at = 2; at + 4 <= n && p[at] == 0xFF;) {
+        while (at + 1 < n && p[at + 1] == 0xFF)
+            ++at;
+        if (at + 4 > n)
+            break;
         const uchar marker = p[at + 1];
+        if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7)) {
+            at += 2;
+            continue;
+        }
         const qsizetype length = (qsizetype(p[at + 2]) << 8) | p[at + 3];
         if (marker == 0xDA || marker == 0xD9 || length < 2)
             break;
@@ -247,7 +255,10 @@ bool Shot::turn(const QString &path, bool left)
             const qsizetype tiff = at + 10, end = std::min(n, at + 2 + length);
             if (tiff + 8 > end)
                 return false;
-            const bool little = p[tiff] == 'I';
+            const bool little = p[tiff] == 'I' && p[tiff + 1] == 'I';
+            const bool big = p[tiff] == 'M' && p[tiff + 1] == 'M';
+            if (!little && !big)
+                return false;
             auto u16 = [&](qsizetype o) -> quint32 { return o + 2 > end ? 0 : little ? p[o] | (p[o + 1] << 8) : (p[o] << 8) | p[o + 1]; };
             auto u32 = [&](qsizetype o) -> quint32 {
                 return o + 4 > end ? 0
@@ -256,7 +267,9 @@ bool Shot::turn(const QString &path, bool left)
             };
             if (u16(tiff + 2) != 42)
                 return false;
-            const qsizetype base = tiff + u32(tiff + 4);
+            const qsizetype base = tiff + qsizetype(u32(tiff + 4));
+            if (base < tiff || base + 2 > end)
+                return false;
             const quint32 count = std::min<quint32>(u16(base), 512);
             for (quint32 i = 0; i < count; ++i) {
                 const qsizetype entry = base + 2 + 12 * i;
