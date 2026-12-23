@@ -537,8 +537,10 @@ Item {
                         }
 
                         MouseArea {
+                            id: pageMouse
                             anchors.fill: parent
                             hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
                             // Over a link the pointer is a hand, and a
                             // click that didn't drag follows it.
                             readonly property var links: slot.near ? view.doc.linksOn(slot.index) : []
@@ -556,14 +558,19 @@ Item {
                                 return null;
                             }
                             onPressed: (mouse) => {
+                                view.window.takeKeys();
+                                if (mouse.button === Qt.RightButton) {
+                                    const pt = pageMouse.mapToItem(view, mouse.x, mouse.y);
+                                    view.openPdfContextMenu(pt.x, pt.y);
+                                    return;
+                                }
                                 from = Qt.point(mouse.x / view.zoom, mouse.y / view.zoom);
                                 pressedOn = linkAt(mouse.x, mouse.y);
                                 dragged = false;
                                 view.clearSelection();
-                                view.window.takeKeys();
                             }
                             onPositionChanged: (mouse) => {
-                                if (pressed) {
+                                if (pressed && (mouse.buttons & Qt.LeftButton)) {
                                     const to = Qt.point(mouse.x / view.zoom, mouse.y / view.zoom);
                                     if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) > 3 / view.zoom)
                                         dragged = true;
@@ -574,6 +581,8 @@ Item {
                                 }
                             }
                             onReleased: (mouse) => {
+                                if (mouse.button !== Qt.LeftButton)
+                                    return;
                                 const link = pressedOn;
                                 pressedOn = null;
                                 if (link && !dragged)
@@ -584,6 +593,65 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    function openPdfContextMenu(vx, vy) {
+        const items = [];
+        const sel = (view.selectedText || "").trim();
+        if (view.hasSelection) {
+            items.push({ text: "Copy", value: "copy" });
+            if (sel !== "") {
+                const shortTxt = sel.length > 22 ? (sel.slice(0, 22) + "…") : sel;
+                items.push({ text: "Look Up “" + shortTxt + "”", value: "lookup" });
+                items.push({ text: "Search with DuckDuckGo", value: "searchWeb" });
+                items.push({ text: "Start Speaking", value: "speak" });
+            }
+            items.push({});
+        }
+        items.push({ text: view.window.currentPageBookmarked ? "Remove Bookmark" : "Add Bookmark", value: "bookmark" });
+        items.push({});
+        items.push({ text: "Continuous Scroll", value: "mode:continuous" });
+        items.push({ text: "Single Page", value: "mode:single" });
+        items.push({ text: "Two Pages", value: "mode:two" });
+        items.push({});
+        items.push({ text: "Actual Size", value: "actualSize" });
+        items.push({ text: "Zoom to Fit", value: "zoomToFit" });
+        items.push({ text: "Zoom In", value: "zoomIn" });
+        items.push({ text: "Zoom Out", value: "zoomOut" });
+        items.push({});
+        items.push({ text: "Rotate Left", value: "rotateLeft" });
+        items.push({ text: "Rotate Right", value: "rotateRight" });
+        items.push({});
+        items.push({ text: view.window.inspecting ? "Hide Inspector" : "Show Inspector", value: "inspect" });
+        pdfContextMenu.current = "mode:" + view.mode;
+        pdfContextMenu.items = items;
+        pdfContextMenu.x = Math.max(6, Math.min(view.width - pdfContextMenu.implicitWidth - 6, vx));
+        pdfContextMenu.y = Math.max(6, Math.min(view.height - pdfContextMenu.implicitHeight - 6, vy));
+        pdfContextMenu.open();
+    }
+
+    PopupMenu {
+        id: pdfContextMenu
+        parent: view
+        minimumWidth: 196
+        onChosen: (value) => {
+            const sel = (view.selectedText || "").trim();
+            if (value === "copy") view.copy();
+            else if (value === "lookup" && sel !== "") Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]));
+            else if (value === "searchWeb" && sel !== "") Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel));
+            else if (value === "speak" && sel !== "") App.speak(sel);
+            else if (value === "bookmark") view.window.toggleBookmark();
+            else if (value === "mode:continuous") view.setMode("continuous");
+            else if (value === "mode:single") view.setMode("single");
+            else if (value === "mode:two") view.setMode("two");
+            else if (value === "actualSize") view.actualSize();
+            else if (value === "zoomToFit") view.zoomToFit();
+            else if (value === "zoomIn") view.zoomIn();
+            else if (value === "zoomOut") view.zoomOut();
+            else if (value === "rotateLeft") view.rotate(-1);
+            else if (value === "rotateRight") view.rotate(1);
+            else if (value === "inspect") view.window.inspect();
         }
     }
 
