@@ -548,3 +548,26 @@ export function foldAppEnergy(processes) {
     }
     return order.map(pid => folded[pid]);
 }
+
+// Export the visible process table as CSV (RFC 4180) or TSV with column headers.
+export function formatProcessTable(processes, columns, format) {
+    const list = processes || [];
+    const cols = columns || [];
+    const isCsv = format === "csv";
+    const escapeCell = (raw) => {
+        const s = String(raw ?? "");
+        if (!isCsv)
+            return s.replace(/[\t\r\n]+/g, " ");
+        if (/[",\r\n]/.test(s))
+            return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+    };
+    const sep = isCsv ? "," : "\t";
+    const header = ["Process Name"].concat(cols.map(c => c.title)).map(escapeCell).join(sep);
+    const lines = [header];
+    for (const proc of list) {
+        const vals = [proc.name].concat(cols.map(c => cell(proc, c)));
+        lines.push(vals.map(escapeCell).join(sep));
+    }
+    return lines.join("\n") + "\n";
+}

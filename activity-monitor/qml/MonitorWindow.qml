@@ -2,6 +2,7 @@ import QtCore
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import ActivityMonitor
 import "monitor.mjs" as Monitor
@@ -254,6 +255,21 @@ Window {
         const lines = selectedProcesses.map(proc => [proc.name].concat(columns.map(column => Monitor.cell(proc, column))).join("\t"));
         App.copy(lines.join("\n"));
     }
+    function copyAllRows() {
+        if (rows.length === 0)
+            return;
+        App.copy(Monitor.formatProcessTable(rows, columns, "tsv"));
+    }
+    property var pendingExportRows: []
+    property var pendingExportColumns: []
+    function exportProcessList() {
+        if (rows.length === 0)
+            return;
+        pendingExportRows = rows.slice();
+        pendingExportColumns = columns.slice();
+        exportDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/Activity Monitor " + tabKey.toUpperCase() + ".csv";
+        exportDialog.open();
+    }
     function filter() {
         toolbar.search.focusField();
     }
@@ -313,6 +329,17 @@ Window {
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { monitor: win }
+    Platform.FileDialog {
+        id: exportDialog
+        title: "Export Process List"
+        fileMode: Platform.FileDialog.SaveFile
+        nameFilters: ["CSV Files (*.csv)", "Tab-Separated Text (*.txt)", "All Files (*)"]
+        onAccepted: {
+            const path = String(file);
+            const fmt = path.toLowerCase().endsWith(".txt") || path.toLowerCase().endsWith(".tsv") ? "tsv" : "csv";
+            App.saveTextFile(file, Monitor.formatProcessTable(win.pendingExportRows, win.pendingExportColumns, fmt));
+        }
+    }
 
     // What is kept from one launch to the next (not for grabs, which ask
     // for a tab).
@@ -392,6 +419,7 @@ Window {
     onClosing: if (remembers && category !== "selected") kept.view = category
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
+    Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.rows.length > 0; onActivated: win.act("exportList", win.exportProcessList); onActivatedAmbiguously: win.act("exportList", win.exportProcessList) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.close); onActivatedAmbiguously: win.act("quit", win.close) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !toolbar.search.editing; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
