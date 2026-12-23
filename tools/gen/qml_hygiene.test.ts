@@ -2447,4 +2447,60 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("100% Kit panels/sheets FKA+AT-SPI, 8 pro Linux app icons, macOS GTK settings sync, MenuBar Services, mimeapps & Desktop shortcuts stay wired (R2261–R2269)", () => {
+        const missing: string[] = [];
+
+        // R2261–R2262: Remaining 9 Kit sheets/panes/banners FKA + AT-SPI
+        for (const rel of [
+            "kit/CertDisplaySheet.qml",
+            "kit/CertGroupSheet.qml",
+            "kit/CertTrustSheet.qml",
+            "kit/ChooseIdentitySheet.qml",
+            "kit/PasswordAssistantPane.qml",
+            "kit/PdfExportAccessory.qml",
+            "kit/ProgressPanel.qml",
+            "kit/SharedServerBanner.qml",
+            "kit/SharedServerView.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab:") || !src.includes("Accessible.role:") || !src.includes("focusRing"))
+                missing.push(`${rel} missing FKA focusRing or AT-SPI Accessible.role`);
+        }
+
+        // R2266: 8 pro Linux app icons
+        const iconsSrc = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        for (const k of ["vpn:", "ftpClient:", "markdown:", "cad3d:", "photoRaw:", "apiClient:", "colorMeter:", "hexEditor:"]) {
+            if (!iconsSrc.includes(k))
+                missing.push(`design/icons.ts missing ${k}`);
+        }
+
+        // R2267: session/gtk-appearance macOS mnemonics, dialog button order, cursor size & portal sync
+        const gtkApp = readFileSync(join(ROOT, "session/gtk-appearance"), "utf8");
+        for (const marker of ["gtk-enable-mnemonics false", "gtk-alternative-button-order true", "gtk-cursor-theme-size", "accent-color", "clock-format"]) {
+            if (!gtkApp.includes(marker))
+                missing.push(`session/gtk-appearance missing ${marker}`);
+        }
+
+        // R2268: MenuBar Services & mimeapps.list URL schemes/formats
+        const mbQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        for (const marker of ['"Extract Text from Screen"', '"Pick Screen Color"', '"Search Web for Clipboard"']) {
+            if (!mbQml.includes(marker))
+                missing.push(`shell/MenuBar.qml Services missing ${marker}`);
+        }
+        const mimeList = readFileSync(join(ROOT, "session/xdg/mimeapps.list"), "utf8");
+        for (const marker of ["x-scheme-handler/webcal=", "x-scheme-handler/sms=", "application/json=", "audio/aiff="]) {
+            if (!mimeList.includes(marker))
+                missing.push(`session/xdg/mimeapps.list missing ${marker}`);
+        }
+
+        // R2269: DesktopIcons natural sorting & Finder shortcuts
+        const deskQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        for (const marker of ['numeric: true, sensitivity: "base"', '"applications:/"', '"recentlyused:/"', "Qt.Key_Backspace"]) {
+            if (!deskQml.includes(marker))
+                missing.push(`shell/DesktopIcons.qml missing ${marker}`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
