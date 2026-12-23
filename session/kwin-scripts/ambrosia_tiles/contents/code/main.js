@@ -114,11 +114,13 @@ function placeRect(window, x, y, width, height) {
         saveGeometry(window, false);
     arrangedWindows[k] = true;
     placingWindows[k] = true;
+    if (window.fullScreen)
+        window.fullScreen = false;
     if (window.tile)
         window.tile = null;
     if (window.setMaximize)
         window.setMaximize(false, false);
-    window.frameGeometry = Qt.rect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+    window.frameGeometry = Qt.rect(Math.round(x), Math.round(y), Math.max(100, Math.round(width)), Math.max(80, Math.round(height)));
     const timer = new QTimer();
     timer.singleShot = true;
     timer.timeout.connect(() => {
@@ -195,11 +197,13 @@ function returnPreviousSize() {
         return;
     placingWindows[k] = true;
     delete arrangedWindows[k];
+    if (active.fullScreen)
+        active.fullScreen = false;
     if (active.tile)
         active.tile = null;
     if (active.setMaximize)
         active.setMaximize(false, false);
-    active.frameGeometry = Qt.rect(Math.round(prev.x), Math.round(prev.y), Math.round(prev.width), Math.round(prev.height));
+    active.frameGeometry = Qt.rect(Math.round(prev.x), Math.round(prev.y), Math.max(100, Math.round(prev.width)), Math.max(80, Math.round(prev.height)));
     const timer = new QTimer();
     timer.singleShot = true;
     timer.timeout.connect(() => {

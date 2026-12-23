@@ -113,7 +113,7 @@ let busy = false;
 
 // An app is the class of its windows: its id on Wayland.
 function appOf(window) {
-    return window.windowClass.split(" ").pop();
+    return String(window && window.windowClass || "").trim().split(" ").pop() || "";
 }
 
 // The windows an app is hidden by: not the shell's own, which no switcher
@@ -221,6 +221,10 @@ registerShortcut("Ambrosia Hide App", "Hide the App in Front", "Meta+Ctrl+Alt+H"
         return;
     }
     const app = appOf(front);
+    if (!app) {
+        putAway([front]);
+        return;
+    }
     putAway(effects.stackingOrder.filter(window => hides(window) && appOf(window) == app));
 });
 
@@ -249,6 +253,9 @@ registerShortcut("Ambrosia Show Without Motion", "Bring the Next Windows Back at
 // is brought forward in turn, as the Dock does it.
 function forward(front) {
     const app = appOf(front);
+    if (!app) {
+        return;
+    }
     const rest = effects.stackingOrder.filter(other => other != front && hides(other)
         && appOf(other) == app && !other.minimized && other.onCurrentDesktop);
     if (rest.length == 0) {
@@ -329,7 +336,9 @@ function wayOut(window) {
     const room = 48;
     const x = frame.x + frame.width / 2 - (screen.x + screen.width / 2);
     const y = frame.y + frame.height / 2 - (screen.y + screen.height / 2);
-    if (Math.abs(x) / screen.width >= Math.abs(y) / screen.height) {
+    const sw = Math.max(1, screen.width);
+    const sh = Math.max(1, screen.height);
+    if (Math.abs(x) / sw >= Math.abs(y) / sh) {
         return x >= 0 ? { x: screen.x + screen.width - frame.x + room, y: 0 }
             : { x: -(frame.x + frame.width - screen.x) - room, y: 0 };
     }
