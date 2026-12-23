@@ -10,6 +10,7 @@ let margin = readConfig("Margin", 8);
 const previousGeometry = {};
 const arrangedWindows = {};
 const placingWindows = {};
+const placingGen = {};
 
 function reloadMargin() {
     margin = readConfig("Margin", 8);
@@ -77,6 +78,7 @@ function watch(window) {
         delete previousGeometry[k];
         delete arrangedWindows[k];
         delete placingWindows[k];
+        delete placingGen[k];
     });
     pad(window);
 }
@@ -114,6 +116,8 @@ function placeRect(window, x, y, width, height) {
         saveGeometry(window, false);
     arrangedWindows[k] = true;
     placingWindows[k] = true;
+    const gen = (placingGen[k] || 0) + 1;
+    placingGen[k] = gen;
     if (window.fullScreen)
         window.fullScreen = false;
     if (window.tile)
@@ -124,8 +128,12 @@ function placeRect(window, x, y, width, height) {
     const timer = new QTimer();
     timer.singleShot = true;
     timer.timeout.connect(() => {
-        delete placingWindows[k];
-        timer.destroy();
+        try {
+            if (placingGen[k] === gen)
+                delete placingWindows[k];
+        } finally {
+            timer.destroy();
+        }
     });
     timer.start(0);
 }
@@ -196,6 +204,8 @@ function returnPreviousSize() {
     if (!prev)
         return;
     placingWindows[k] = true;
+    const gen = (placingGen[k] || 0) + 1;
+    placingGen[k] = gen;
     delete arrangedWindows[k];
     if (active.fullScreen)
         active.fullScreen = false;
@@ -207,8 +217,12 @@ function returnPreviousSize() {
     const timer = new QTimer();
     timer.singleShot = true;
     timer.timeout.connect(() => {
-        delete placingWindows[k];
-        timer.destroy();
+        try {
+            if (placingGen[k] === gen)
+                delete placingWindows[k];
+        } finally {
+            timer.destroy();
+        }
     });
     timer.start(0);
 }

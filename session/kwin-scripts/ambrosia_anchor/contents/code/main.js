@@ -12,10 +12,10 @@
 // Dock or off the screen is moved up or left to fit, as on a Mac.
 
 function anchor(window) {
-    if (!window.normalWindow && !window.dialog && !window.utility) return;
+    if (!window || (!window.normalWindow && !window.dialog && !window.utility)) return;
     window.frameGeometryChanged.connect((old) => {
+        if (window.deleted || !old || old.width < 1 || old.height < 1) return; // just placed
         const now = window.frameGeometry;
-        if (old.width < 1 || old.height < 1) return; // just placed
         if (now.width === old.width && now.height === old.height) return;
         if (window.resizeable || window.move || window.resize || window.fullScreen) return;
         const area = workspace.clientArea(KWin.PlacementArea, window);

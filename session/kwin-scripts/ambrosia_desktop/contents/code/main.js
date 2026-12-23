@@ -17,8 +17,11 @@ after.singleShot = true;
 after.interval = 0;
 after.timeout.connect(() => {
     ours = true;
-    workspace.slotToggleShowDesktop();
-    ours = false;
+    try {
+        workspace.slotToggleShowDesktop();
+    } finally {
+        ours = false;
+    }
     callDBus("org.kde.kglobalaccel", "/component/kwin", "org.kde.kglobalaccel.Component",
         "invokeShortcut", "Ambrosia Show Desktop");
 });
