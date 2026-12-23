@@ -178,7 +178,7 @@ PanelWindow {
         running: true
         command: ["mkdir", "-p", dock.trashDir]
         onExited: {
-            trashFiles.folder = "file://" + dock.trashDir;
+            trashFiles.folder = FileKinds.url(dock.trashDir);
             dock.trashWatched = true;
         }
     }
@@ -191,7 +191,7 @@ PanelWindow {
         : Settings.stackSort === "kind" ? FolderListModel.Type : FolderListModel.Time
     FolderListModel {
         id: downloadsFiles
-        folder: "file://" + dock.downloadsDir
+        folder: FileKinds.url(dock.downloadsDir)
         showHidden: false
         showDirs: true
         showDotAndDotDot: false
@@ -266,8 +266,14 @@ PanelWindow {
         const paths = [];
         for (let i = 0; i < urls.length; i++) {
             const raw = String(urls[i] || "");
-            if (raw.startsWith("file://"))
-                paths.push(decodeURIComponent(raw.slice(7)));
+            if (raw.startsWith("file://")) {
+                const stripped = raw.replace(/^file:\/\/(?:localhost)?/, "");
+                try {
+                    paths.push(decodeURIComponent(stripped));
+                } catch (e) {
+                    paths.push(stripped);
+                }
+            }
         }
         if (paths.length === 0 || pinFolderProbe.running) return;
         pinFolderProbe.candidatePaths = paths;
@@ -883,7 +889,7 @@ PanelWindow {
                     { separator: true },
                     (alt || Popups.optionHeld)
                         ? { text: "Empty Trash", enabled: dock.trashFull, action: () => {
-                            if (dock.trashFull)
+                            if (dock.trashFull && Settings.uiSoundEffects)
                                 Session.sound("trash-empty");
                             Quickshell.execDetached(["ktrash6", "--empty"]);
                         } }
@@ -892,7 +898,7 @@ PanelWindow {
                             text: "You can't undo this action.", accept: "Empty Trash",
                             // Paper crumpled, when there was anything to crumple.
                             action: () => {
-                                if (dock.trashFull)
+                                if (dock.trashFull && Settings.uiSoundEffects)
                                     Session.sound("trash-empty");
                                 Quickshell.execDetached(["ktrash6", "--empty"]);
                             } }) },
@@ -962,9 +968,9 @@ PanelWindow {
 
         onOverChanged: {
             if (!over) return;
-            followX.enabled = followY.enabled = opacity > 0;
+            followX.enabled = followY.enabled = !Settings.reduceMotion && opacity > 0;
             at = over;
-            followX.enabled = followY.enabled = true;
+            followX.enabled = followY.enabled = !Settings.reduceMotion;
         }
 
         // How far the icon it's on reaches past the Dock (macOS 26 measured:

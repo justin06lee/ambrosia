@@ -242,7 +242,7 @@ PanelWindow {
                 ? {
                     text: "Empty Trash",
                     shortcut: "⌥⇧⌘⌫",
-                    action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                    action: () => { if (Settings.uiSoundEffects) Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
                 }
                 : {
                     text: "Empty Trash…",
@@ -251,7 +251,7 @@ PanelWindow {
                         title: "Are you sure you want to permanently erase the items in the Trash?",
                         text: "You can't undo this action.",
                         accept: "Empty Trash",
-                        action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                        action: () => { if (Settings.uiSoundEffects) Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
                     })
                 },
             { separator: true },
@@ -1199,7 +1199,7 @@ PanelWindow {
                         const a = Pipewire.defaultAudioSink.audio;
                         a.muted = false;
                         a.volume = Math.max(0, Math.min(1, a.volume + delta * 0.05));
-                        Session.sound("audio-volume-change");
+                        if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
                     } else if (modelData === "display" && Brightness.available) {
                         Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
                     } else if (modelData === "hearing") {

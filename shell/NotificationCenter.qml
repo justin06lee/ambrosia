@@ -373,14 +373,14 @@ Item {
     function completeReminder(item) {
         if (!item) return;
         nc.dueReminders = nc.dueReminders.filter(r => !(r.uid && item.uid ? r.uid === item.uid : (r.title === item.title && r.dueDate === item.dueDate)));
-        Session.sound("complete");
+        if (Settings.uiSoundEffects) Session.sound("complete");
         if (!item.file || !item.uid)
             return;
-        const stamp = Qt.formatDateTime(new Date(), "yyyyMMdd'T'HHmmss'Z'");
+        const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
         Quickshell.execDetached(["python3", "-c",
             'import os, sys\n'
             + 'path, uid, stamp = sys.argv[1], sys.argv[2], sys.argv[3]\n'
-            + 'txt = open(path, "r", encoding="utf-8").read()\n'
+            + 'with open(path, "r", encoding="utf-8") as rf: txt = rf.read()\n'
             + 'eol = "\\r\\n" if "\\r\\n" in txt else "\\n"\n'
             + 'lines = txt.splitlines()\n'
             + 'out, block, in_t, match = [], [], False, False\n'
@@ -400,9 +400,15 @@ Item {
             + '    if ln.startswith("UID:") and ln[4:].strip() == uid: match = True\n'
             + '    block.append(ln)\n'
             + '  else: out.append(ln)\n'
-            + 'tmp = path + ".tmp"\n'
-            + 'open(tmp, "w", encoding="utf-8").write(eol.join(out) + eol)\n'
-            + 'os.replace(tmp, path)\n',
+            + 'tmp = f"{path}.{os.getpid()}.tmp"\n'
+            + 'try:\n'
+            + '  with open(tmp, "w", encoding="utf-8") as wf: wf.write(eol.join(out) + eol)\n'
+            + '  os.replace(tmp, path)\n'
+            + 'except Exception:\n'
+            + '  try:\n'
+            + '    if os.path.exists(tmp): os.remove(tmp)\n'
+            + '  except OSError: pass\n'
+            + '  raise\n',
             item.file, item.uid, stamp]);
         nc.moved();
     }
@@ -456,7 +462,7 @@ Item {
     }
     function markMailRead(msgId) {
         nc.mailSummary = NcMail.applyMarkReadSummary(nc.mailSummary, msgId);
-        Session.sound("complete");
+        if (Settings.uiSoundEffects) Session.sound("complete");
         Quickshell.execDetached(["python3", "-c",
             'import json, os, sys\n'
             + 'mid = sys.argv[1]\n'
@@ -464,7 +470,7 @@ Item {
             + 'cands = [os.path.join(base, "ambrosia", "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia", "mail", "messages.json")]\n'
             + 'path = next((p for p in cands if os.path.isfile(p)), "")\n'
             + 'if not path: raise SystemExit(0)\n'
-            + 'data = json.load(open(path, "r", encoding="utf-8"))\n'
+            + 'with open(path, "r", encoding="utf-8") as rf: data = json.load(rf)\n'
             + 'if not isinstance(data, list): raise SystemExit(0)\n'
             + 'changed = False\n'
             + 'for m in data:\n'
@@ -474,9 +480,15 @@ Item {
             + '    m["read"] = True\n'
             + '    changed = True\n'
             + 'if changed:\n'
-            + '  tmp = path + ".tmp"\n'
-            + '  open(tmp, "w", encoding="utf-8").write(json.dumps(data, indent=4))\n'
-            + '  os.replace(tmp, path)\n',
+            + '  tmp = f"{path}.{os.getpid()}.tmp"\n'
+            + '  try:\n'
+            + '    with open(tmp, "w", encoding="utf-8") as wf: wf.write(json.dumps(data, indent=4))\n'
+            + '    os.replace(tmp, path)\n'
+            + '  except Exception:\n'
+            + '    try:\n'
+            + '      if os.path.exists(tmp): os.remove(tmp)\n'
+            + '    except OSError: pass\n'
+            + '    raise\n',
             String(msgId || "")]);
     }
     Process {
