@@ -106,7 +106,10 @@ QVariantList Region::regions() const
     QVariantList list;
     QProcess locales;
     locales.start(u"locale"_s, {u"-a"_s});
-    locales.waitForFinished(3000);
+    if (!locales.waitForFinished(3000)) {
+        locales.kill();
+        locales.waitForFinished(200);
+    }
     const QStringList names = QString::fromLocal8Bit(locales.readAllStandardOutput()).split(u'\n', Qt::SkipEmptyParts);
     QSet<QString> seen;
     for (const QString &name : names) {
@@ -179,9 +182,12 @@ QString Region::numberFormat() const
 
 void Region::addLanguage(const QString &code)
 {
+    const QString clean = code.trimmed();
+    if (clean.isEmpty() || clean.contains(u':') || clean.contains(u'\n') || clean.contains(u'\r'))
+        return;
     QStringList chosen = chosenLanguages();
-    if (!chosen.contains(code))
-        chosen.append(code);
+    if (!chosen.contains(clean))
+        chosen.append(clean);
     saveLanguages(chosen);
     Q_EMIT changed();
 }
@@ -198,8 +204,11 @@ void Region::removeLanguage(const QString &code)
 
 void Region::setRegion(const QString &value)
 {
+    const QString clean = value.trimmed();
+    if (clean.isEmpty() || clean.contains(u'\n') || clean.contains(u'\r'))
+        return;
     KConfigGroup group = config()->group(u"Formats"_s);
-    group.writeEntry("LANG", value, KConfig::Notify);
+    group.writeEntry("LANG", clean, KConfig::Notify);
     // A single region here, not one per format.
     for (const auto key : {"LC_ADDRESS", "LC_MEASUREMENT", "LC_MONETARY", "LC_NAME", "LC_NUMERIC", "LC_PAPER", "LC_TELEPHONE", "LC_TIME"})
         group.deleteEntry(key);

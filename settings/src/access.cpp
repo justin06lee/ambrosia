@@ -212,6 +212,8 @@ qreal Access::pointerSize() const
 }
 void Access::setPointerSize(qreal value)
 {
+    if (!std::isfinite(value))
+        return;
     // In twelves, the sizes cursor themes are drawn at: 24 … 72.
     const int size = 24 + 12 * int(std::lround(std::clamp(value, 0.0, 1.0) * 4));
     if (!dryRun(qPrintable(u"set the pointer's size to %1 (kcminputrc)"_s.arg(size)))) {

@@ -129,7 +129,7 @@ void DateTime::detectZone()
         if (tz != m_zone && QTimeZone::isTimeZoneIdAvailable(raw))
             setZone(tz);
     });
-    proc->start(u"curl"_s, {u"-fsS"_s, u"--max-time"_s, u"4"_s, u"https://ipapi.co/timezone/"_s});
+    proc->start(u"curl"_s, {u"-fsS"_s, u"--max-time"_s, u"4"_s, u"--max-filesize"_s, u"256"_s, u"https://ipapi.co/timezone/"_s});
 }
 
 void DateTime::setSource(const QString &server)
@@ -154,7 +154,7 @@ void DateTime::setSource(const QString &server)
     });
     const QString script = cleaned.isEmpty()
         ? u"rm -f /etc/systemd/timesyncd.conf.d/ambrosia.conf && systemctl restart systemd-timesyncd.service"_s
-        : u"mkdir -p /etc/systemd/timesyncd.conf.d && printf '[Time]\\nNTP=%s\\n' \"$1\" > /etc/systemd/timesyncd.conf.d/ambrosia.conf && systemctl restart systemd-timesyncd.service"_s;
+        : u"mkdir -p /etc/systemd/timesyncd.conf.d && tmp=\"/etc/systemd/timesyncd.conf.d/.ambrosia.conf.$$.tmp\" && printf '[Time]\\nNTP=%s\\n' \"$1\" > \"$tmp\" && mv -f -- \"$tmp\" /etc/systemd/timesyncd.conf.d/ambrosia.conf && systemctl restart systemd-timesyncd.service"_s;
     QStringList args = {u"/bin/sh"_s, u"-c"_s, script, u"sh"_s};
     if (!cleaned.isEmpty())
         args << cleaned;
@@ -164,7 +164,7 @@ void DateTime::setSource(const QString &server)
 bool DateTime::setTime(const QString &text)
 {
     const QDateTime time = QDateTime::fromString(text.trimmed(), u"yyyy-MM-dd HH:mm:ss"_s);
-    if (!time.isValid())
+    if (!time.isValid() || time.toMSecsSinceEpoch() < 0)
         return false;
     if (dryRun(qPrintable(u"set the clock to "_s + time.toString(Qt::ISODate) + u" (timedated SetTime)"_s)))
         return true;
