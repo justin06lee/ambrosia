@@ -3282,7 +3282,7 @@ describe("QML runtime hygiene", () => {
         const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
         if (!dockQml.includes("FileKinds.url(dock.trashDir)") || !dockQml.includes("!Settings.reduceMotion && opacity > 0"))
             missing.push("shell/Dock.qml missing FileKinds.url() or reduceMotion tooltip preservation");
-        for (const sf of ["shell/ControlCenter.qml", "shell/StatusPopover.qml", "shell/Screenshot.qml", "shell/MenuBar.qml", "shell/Search.qml"]) {
+        for (const sf of ["shell/StatusPopover.qml", "shell/Screenshot.qml", "shell/MenuBar.qml", "shell/Search.qml"]) {
             if (!readFileSync(join(ROOT, sf), "utf8").includes("Settings.uiSoundEffects"))
                 missing.push(`${sf} missing Settings.uiSoundEffects gating`);
         }
@@ -4949,6 +4949,84 @@ describe("QML runtime hygiene", () => {
             missing.push("shell/Popups.qml missing defaultScreen null guard");
         if (!readFileSync(join(ROOT, "shell/Badges.qml"), "utf8").includes("if (!line || line.length > 65536)"))
             missing.push("shell/Badges.qml missing D-Bus badge line cap");
+
+        expect(missing).toEqual([]);
+    });
+
+    test("82. R2551–R2559 100% shell busctl line caps, Shell interactive/timer/dialog hardening, Session/KWin/LockScreen/SDDM & iCloud/Installer hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Repo-wide invariant: every shell/*.qml file spawning `busctl monitor` must cap incoming lines at 65536 bytes
+        for (const rel of readdirSync(join(ROOT, "shell")).filter(f => f.endsWith(".qml"))) {
+            const src = readFileSync(join(ROOT, "shell", rel), "utf8");
+            if (src.includes('"busctl", "monitor"') && !src.includes("65536"))
+                missing.push(`shell/${rel} runs busctl monitor without 65536-byte line cap`);
+        }
+
+        // R2551–R2557: Shell QML hardening
+        const ccQml = readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8");
+        if (ccQml.includes('if (Settings.uiSoundEffects) Session.sound("audio-volume-change")'))
+            missing.push("shell/ControlCenter.qml regressed bogus uiSoundEffects gate on volumeFeedback");
+        if (!readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8").includes('!p.startsWith("stack://")'))
+            missing.push("shell/DesktopIcons.qml missing stack:// virtual path filter");
+        if (!readFileSync(join(ROOT, "shell/Dock.qml"), "utf8").includes("Math.max(16, Math.min(128"))
+            missing.push("shell/Dock.qml missing Dock.icon [16,128] clamp");
+        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes("property var spread: Object.create(null)"))
+            missing.push("shell/NotificationCenter.qml missing null-proto spread map");
+        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes("if (Array.isArray(items))"))
+            missing.push("shell/Search.qml missing Array.isArray guard on D-Bus Find parse");
+        if (!readFileSync(join(ROOT, "shell/Wallpaper.qml"), "utf8").includes("/^#[0-9a-fA-F]{6}$/.test("))
+            missing.push("shell/Wallpaper.qml missing strict hex color validation");
+        if (!readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8").includes("function safeHighlightKey("))
+            missing.push("shell/Appearance.qml missing safeHighlightKey guard");
+        if (!readFileSync(join(ROOT, "shell/Timers.qml"), "utf8").includes("endsAtMs"))
+            missing.push("shell/Timers.qml missing wall-clock sleep-accurate endsAtMs tracking");
+        if (!readFileSync(join(ROOT, "shell/InputSources.qml"), "utf8").includes("if (!line || line.length > 65536)"))
+            missing.push("shell/InputSources.qml missing 64 KiB busctl line cap");
+        if (!readFileSync(join(ROOT, "shell/BackgroundSounds.qml"), "utf8").includes('!k.startsWith("-")'))
+            missing.push("shell/BackgroundSounds.qml missing dash-prefix CLI guard");
+        if (!readFileSync(join(ROOT, "shell/ClipboardHistory.qml"), "utf8").includes("65536"))
+            missing.push("shell/ClipboardHistory.qml missing 64 KiB clip entry cap");
+        if (!readFileSync(join(ROOT, "shell/Hud.qml"), "utf8").includes("if (!line || line.length > 65536)"))
+            missing.push("shell/Hud.qml missing 64 KiB busctl line cap");
+        if (!readFileSync(join(ROOT, "shell/Stack.qml"), "utf8").includes('path.includes("/../")'))
+            missing.push("shell/Stack.qml missing path traversal confinement in deleteItemImmediately");
+        if (!readFileSync(join(ROOT, "shell/EmojiPicker.qml"), "utf8").includes("function isSafeGlyph("))
+            missing.push("shell/EmojiPicker.qml missing isSafeGlyph input guard");
+        const instQml = readFileSync(join(ROOT, "shell/Installer.qml"), "utf8");
+        if (!instQml.includes("if (Number.isFinite(f))") || !instQml.includes('password.text = "";'))
+            missing.push("shell/Installer.qml missing finite progress clamp or password clear");
+        if (!readFileSync(join(ROOT, "shell/ConfirmDialog.qml"), "utf8").includes('password.text = visible ? (confirmation?.initial ?? "") : "";'))
+            missing.push("shell/ConfirmDialog.qml missing password clear on close");
+        if (!readFileSync(join(ROOT, "shell/Welcome.qml"), "utf8").includes("mini.look.accents[Settings.accent]?.bg"))
+            missing.push("shell/Welcome.qml missing null-safe accent lookup");
+        if (!readFileSync(join(ROOT, "shell/ForceQuit.qml"), "utf8").includes("if (!Apps.tasks) {"))
+            missing.push("shell/ForceQuit.qml missing Apps.tasks null guard");
+
+        // R2558: Session scripts, KWin effects/scripts, LockScreen & SDDM
+        if (!readFileSync(join(ROOT, "session/startambrosia"), "utf8").includes('ENVIRON["AMB_NAME"]'))
+            missing.push("session/startambrosia missing escape-safe ENVIRON awk name substitution");
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8").includes("if (!w || w.deleted || w.onAllDesktops"))
+            missing.push("MissionScreen.qml missing w.deleted guard in onReordered");
+        if (!readFileSync(join(ROOT, "session/kwin-effects/ambrosia_windows/contents/code/main.js"), "utf8").includes("if (!window || window.deleted) {\n        return false;"))
+            missing.push("ambrosia_windows/main.js missing deleted guard in opens()");
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_tiles/contents/code/main.js"), "utf8").includes("if (!active || active.deleted || !active.normalWindow)"))
+            missing.push("ambrosia_tiles/main.js missing active.deleted guards");
+        if (!readFileSync(join(ROOT, "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/LockScreen.qml"), "utf8").includes("lock.pending = \"\";\n            lock.held = false;\n            lock.asked = false;"))
+            missing.push("LockScreen.qml missing pending password clear on unlock");
+        if (!readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8").includes("root.hintRevealed = false;\n            password.text = \"\";\n            leave.start();"))
+            missing.push("packaging/sddm-theme/Main.qml missing password clear on loginSucceeded");
+
+        // R2559: iCloud redirect SSRF block, ISO installer & boot-picture hardening
+        const icloudPy = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        if (!icloudPy.includes("class _SafeRedirectHandler(") || !icloudPy.includes("def _env_port("))
+            missing.push("icloud/ambrosia-icloud missing _SafeRedirectHandler SSRF guard or _env_port");
+        if (!readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install"), "utf8").includes("nmcli -- device wifi connect"))
+            missing.push("ambrosia-install missing nmcli -- separator");
+        if (!readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install-system"), "utf8").includes('! -L "$1"'))
+            missing.push("ambrosia-install-system missing symlink rejection on answers file");
+        if (!readFileSync(join(ROOT, "packaging/plymouth/boot-picture"), "utf8").includes('[[ -f "$hooks" ]] ||'))
+            missing.push("boot-picture missing mkinitcpio hooks file existence guard");
 
         expect(missing).toEqual([]);
     });
