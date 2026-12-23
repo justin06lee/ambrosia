@@ -1,0 +1,73 @@
+// Pure parser for Notification Center's Mail Inbox widget.
+// Reads Ambrosia Mail's JSON store (~/.local/share/ambrosia/mail/messages.json)
+// and returns unread count + newest inbox messages for display.
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function formatWhen(tsSec, fallbackLabel, nowDate, clock24) {
+    const ts = Number(tsSec);
+    if (!Number.isFinite(ts) || ts <= 0)
+        return String(fallbackLabel || "");
+    const d = new Date(ts * 1000);
+    const now = nowDate instanceof Date ? nowDate : new Date();
+    const sameDay = d.getFullYear() === now.getFullYear()
+        && d.getMonth() === now.getMonth()
+        && d.getDate() === now.getDate();
+    if (sameDay) {
+        const h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, "0");
+        if (clock24)
+            return `${String(h).padStart(2, "0")}:${m}`;
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        return `${h12}:${m} ${h < 12 ? "AM" : "PM"}`;
+    }
+    return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+export function parseInboxSummary(rawJson, limit, nowDate, clock24) {
+    const maxItems = Math.max(1, Math.min(10, Number(limit) || 3));
+    const empty = { unreadCount: 0, totalCount: 0, items: [] };
+    if (!rawJson || typeof rawJson !== "string")
+        return empty;
+    let parsed;
+    try {
+        parsed = JSON.parse(rawJson);
+    } catch (e) {
+        return empty;
+    }
+    if (!Array.isArray(parsed))
+        return empty;
+
+    const inbox = [];
+    let unreadCount = 0;
+    for (let i = 0; i < parsed.length; i++) {
+        const m = parsed[i];
+        if (!m || typeof m !== "object")
+            continue;
+        if (String(m.mailbox || "").toLowerCase() !== "inbox")
+            continue;
+        const unread = m.read === false;
+        if (unread)
+            unreadCount += 1;
+        const sender = String(m.sender || m.from || "Unknown").trim() || "Unknown";
+        const subject = String(m.subject || "(No Subject)").trim() || "(No Subject)";
+        const preview = String(m.preview || "").replace(/\s+/g, " ").trim();
+        const ts = Number(m.timestamp) || 0;
+        inbox.push({
+            id: String(m.id || ""),
+            sender,
+            subject,
+            preview,
+            unread,
+            flagged: m.flagged === true,
+            timestamp: ts,
+            when: formatWhen(ts, m.dateLabel, nowDate, clock24),
+        });
+    }
+    inbox.sort((a, b) => b.timestamp - a.timestamp);
+    return {
+        unreadCount,
+        totalCount: inbox.length,
+        items: inbox.slice(0, maxItems),
+    };
+}

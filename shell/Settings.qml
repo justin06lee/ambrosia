@@ -297,7 +297,7 @@ Singleton {
             property bool notificationsWhenLocked: true
             property bool notificationsWhenSleeping: false
             property list<string> ncHiddenWidgets: []
-            property list<string> ncWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "photos", "music"]
+            property list<string> ncWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "mail", "photos", "music"]
             property list<string> ncWorldClockCities: ["CUP", "NYC", "LON", "TYO"]
             property string ncWeatherLocation: ""
             property string regionTemperature: "celsius"
