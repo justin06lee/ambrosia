@@ -13,6 +13,13 @@ Page {
     readonly property bool relatedContent: Preferences.all.searchRelatedContent ?? true
     readonly property bool improveSearch: Preferences.all.searchImprove ?? true
 
+    function showPrivacyHelp() {
+        page.settings.showHelp(
+            qsTr("About Search & Privacy"),
+            qsTr("Spotlight searches your apps, files, folders, Calendar events, Reminders, Notes, System Settings, calculations, and unit conversions locally on this computer. Optional web searches and live currency lookups only run when you explicitly invoke them.")
+        );
+    }
+
     function allow(kind, on) {
         Preferences.set("searchOff", on ? off.filter(each => each !== kind) : off.concat([kind]));
     }
@@ -75,8 +82,10 @@ Page {
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
                 textFormat: Text.RichText
+                linkColor: Look.dark ? "#429cff" : "#007aff"
                 text: qsTr("Allow content from partners to be shown when searching or when looking up text or objects and photos.")
-                    + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("About Search & Privacy…") + "</font>"
+                    + " <a href='privacy' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("About Search & Privacy…") + "</a>"
+                onLinkActivated: page.showPrivacyHelp()
             }
         }
     }
@@ -103,7 +112,7 @@ Page {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Reset Quick Keys…")
-                onClicked: Preferences.set("searchQuickKeys", [])
+                onClicked: confirmSheet.ask("keys", qsTr("Reset Spotlight Quick Keys?"), qsTr("This restores all custom Spotlight Quick Keys to their default settings."), qsTr("Reset"))
             }
         }
         Item {
@@ -118,7 +127,7 @@ Page {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Delete Search History…")
-                onClicked: Preferences.set("searchHistory", [])
+                onClicked: confirmSheet.ask("history", qsTr("Delete Spotlight Search History?"), qsTr("All recent Spotlight searches stored on this computer will be permanently cleared."), qsTr("Delete"))
             }
         }
     }
@@ -152,8 +161,10 @@ Page {
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13.5
                 textFormat: Text.RichText
+                linkColor: Look.dark ? "#429cff" : "#007aff"
                 text: qsTr("Help improve Search by allowing local search ranking to learn from your Spotlight and Lookup queries. The information stays private and is used to improve search results.<br>Searches include general knowledge queries and requests to do things like play music and get directions.")
-                    + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("About Search & Privacy…") + "</font>"
+                    + " <a href='privacy' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("About Search & Privacy…") + "</a>"
+                onLinkActivated: page.showPrivacyHelp()
             }
         }
     }
@@ -251,5 +262,55 @@ Page {
         settings: page.settings
         off: page.off
         onAllow: (kind, on) => page.allow(kind, on)
+    }
+
+    Sheet {
+        id: confirmSheet
+        settings: page.settings
+        sheetWidth: 380
+        property string actionKind: ""
+        property string titleText: ""
+        property string bodyText: ""
+        property string acceptText: qsTr("OK")
+        function ask(k, title, body, accept) {
+            actionKind = k;
+            titleText = title;
+            bodyText = body;
+            acceptText = accept;
+            open = true;
+        }
+        onAccepted: {
+            if (actionKind === "keys") Preferences.set("searchQuickKeys", []);
+            else if (actionKind === "history") Preferences.set("searchHistory", []);
+            close();
+        }
+        Column {
+            width: parent.width
+            spacing: 6
+            Label {
+                width: parent.width
+                text: confirmSheet.titleText
+                font.weight: 600
+                wrapMode: Text.WordWrap
+            }
+            Label {
+                width: parent.width
+                text: confirmSheet.bodyText
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                wrapMode: Text.WordWrap
+            }
+        }
+        trailing: [
+            PushButton {
+                text: qsTr("Cancel")
+                onClicked: confirmSheet.close()
+            },
+            PushButton {
+                text: confirmSheet.acceptText
+                primary: true
+                onClicked: confirmSheet.accepted()
+            }
+        ]
     }
 }
