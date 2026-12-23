@@ -126,8 +126,10 @@ it is a copy.
    ends), a tool box's pages don't slide. A menu's shortcuts read as a Mac
    prints them since round 14 (⇧⌘S for Ctrl+Shift+S, as in the menu bar);
    a shortcut named anywhere else (a tooltip, a shortcuts dialog, a Qt
-   Quick app's menu) is still Qt's spelling. Scroll bars always show, which is a Mac with a
-   mouse; one with a trackpad hides them until you scroll.
+   Quick app's menu) is still Qt's spelling. Scroll bars follow System
+   Settings › Appearance › Show scroll bars (`Automatically`, `When
+   scrolling`, `Always`) via `SH_ScrollBar_Transient` in Qt and
+   `gtk-overlay-scrolling` in GTK 3/4.
 4. **GTK apps' controls: ours, seen in the test VM and on tenet.** Since round 32 GTK 3
    and GTK 4 apps draw their controls as the Qt widget style does, from
    the same tokens (`tools/gen/targets/gtkcontrols.ts`, into the two

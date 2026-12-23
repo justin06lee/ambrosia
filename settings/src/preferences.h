@@ -24,6 +24,8 @@ class Preferences : public QObject
     Q_PROPERTY(QString accent READ accent WRITE setAccent NOTIFY changed)
     // A click in a scroll bar jumps to the spot, rather than to the next page.
     Q_PROPERTY(bool jumpToClick READ jumpToClick WRITE setJumpToClick NOTIFY changed)
+    // "auto", "whenScrolling" or "always".
+    Q_PROPERTY(QString scrollBarVisibility READ scrollBarVisibility WRITE setScrollBarVisibility NOTIFY changed)
     // The desktop picture, which the shell draws: "nectar", a picture's path
     // or a color as "#rrggbb"; a picture that's gone reads as "nectar".
     Q_PROPERTY(QString wallpaper READ wallpaper WRITE setWallpaper NOTIFY changed)
@@ -53,6 +55,8 @@ public:
     void setAccent(const QString &accent);
     bool jumpToClick() const;
     void setJumpToClick(bool on);
+    QString scrollBarVisibility() const;
+    void setScrollBarVisibility(const QString &mode);
     QString wallpaper() const;
     void setWallpaper(const QString &wallpaper);
     QString wallpaperFit() const;

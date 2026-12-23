@@ -914,6 +914,22 @@ int Style::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *
     // No underlined letters: a Mac's menus and buttons don't have them.
     case SH_UnderlineShortcut:
         return false;
+    case SH_ScrollBar_Transient: {
+        // Follows System Settings › Appearance › Show scroll bars
+        // (kdeglobals [KDE] ScrollBarTransient: true = when scrolling / overlay, false = always).
+        const QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/kdeglobals");
+        static qint64 s_transMtime = -1;
+        static bool s_transient = false;
+        const qint64 mt = QFileInfo(cfg).lastModified().toMSecsSinceEpoch();
+        if (mt != s_transMtime) {
+            s_transMtime = mt;
+            QSettings s(cfg, QSettings::IniFormat);
+            s.beginGroup(QStringLiteral("KDE"));
+            s_transient = s.value(QStringLiteral("ScrollBarTransient"), false).toBool();
+            s.endGroup();
+        }
+        return s_transient;
+    }
     case SH_ScrollBar_MiddleClickAbsolutePosition:
         return true;
     case SH_ScrollBar_LeftClickAbsolutePosition: {

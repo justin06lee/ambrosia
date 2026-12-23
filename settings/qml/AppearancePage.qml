@@ -421,6 +421,32 @@ Page {
     Box {
         Column {
             x: Look.boxPadding
+            width: parent.width - 2 * Look.boxPadding
+            topPadding: Look.boxPadding
+            bottomPadding: 8
+            Label {
+                height: 22
+                text: qsTr("Show scroll bars")
+            }
+            RadioRow {
+                text: qsTr("Automatically based on mouse or trackpad")
+                checked: Preferences.scrollBarVisibility === "auto"
+                onClicked: Preferences.scrollBarVisibility = "auto"
+            }
+            RadioRow {
+                text: qsTr("When scrolling")
+                checked: Preferences.scrollBarVisibility === "whenScrolling"
+                onClicked: Preferences.scrollBarVisibility = "whenScrolling"
+            }
+            RadioRow {
+                text: qsTr("Always")
+                checked: Preferences.scrollBarVisibility === "always"
+                onClicked: Preferences.scrollBarVisibility = "always"
+            }
+        }
+        Column {
+            x: Look.boxPadding
+            width: parent.width - 2 * Look.boxPadding
             topPadding: Look.boxPadding
             bottomPadding: 8
             Label {
