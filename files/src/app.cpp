@@ -148,6 +148,27 @@ bool App::reduceMotion() const
     return kitReduceMotion();
 }
 
+bool App::increaseContrast() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitIncreaseContrast();
+}
+
+bool App::showBorders() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitShowBorders();
+}
+
+bool App::reduceTransparency() const
+{
+    if (!m_options.appearance.isEmpty())
+        return false;
+    return kitReduceTransparency();
+}
+
 bool App::springLoading() const
 {
     if (!m_options.appearance.isEmpty())

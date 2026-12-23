@@ -73,6 +73,24 @@ Window {
         restoreMode: Binding.RestoreNone
         value: App.reduceMotion
     }
+    Binding {
+        target: Theme
+        property: "increaseContrast"
+        restoreMode: Binding.RestoreNone
+        value: App.increaseContrast
+    }
+    Binding {
+        target: Theme
+        property: "showBorders"
+        restoreMode: Binding.RestoreNone
+        value: App.showBorders
+    }
+    Binding {
+        target: Theme
+        property: "reduceTransparency"
+        restoreMode: Binding.RestoreNone
+        value: App.reduceTransparency
+    }
 
     readonly property int radius: 26
     readonly property int keySize: 48

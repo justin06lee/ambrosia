@@ -88,6 +88,21 @@ bool App::reduceMotion() const
     return kitReduceMotion();
 }
 
+bool App::increaseContrast() const
+{
+    return kitIncreaseContrast();
+}
+
+bool App::showBorders() const
+{
+    return kitShowBorders();
+}
+
+bool App::reduceTransparency() const
+{
+    return kitReduceTransparency();
+}
+
 void App::titleBarDoubleClick(QQuickWindow *window) const
 {
     kitTitleBarDoubleClick(window, false);

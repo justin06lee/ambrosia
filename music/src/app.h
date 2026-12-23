@@ -18,6 +18,9 @@ class App : public QObject {
     Q_PROPERTY(QString highlightColor READ highlightColor NOTIFY accentChanged)
     Q_PROPERTY(bool differentiateWithoutColor READ differentiateWithoutColor NOTIFY accentChanged)
     Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY accentChanged)
+    Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY accentChanged)
+    Q_PROPERTY(bool showBorders READ showBorders NOTIFY accentChanged)
+    Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY accentChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(QString userName READ userName CONSTANT)
@@ -43,6 +46,9 @@ public:
     QString highlightColor() const;
     bool differentiateWithoutColor() const;
     bool reduceMotion() const;
+    bool increaseContrast() const;
+    bool showBorders() const;
+    bool reduceTransparency() const;
     Q_INVOKABLE void titleBarDoubleClick(QQuickWindow *window) const;
     Q_INVOKABLE void offerWindowMenu(int localX, int localY) const;
     bool active() const { return m_options.active; }
