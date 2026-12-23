@@ -57,6 +57,20 @@ function formatAstroTime(raw, clock24) {
     return `${String(h).padStart(2, "0")}:${min}`;
 }
 
+function minutesOfClock(raw) {
+    const m = /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i.exec(String(raw || "").trim());
+    if (!m) return -1;
+    let h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    if (!Number.isFinite(h) || !Number.isFinite(min)) return -1;
+    if (m[3]) {
+        const pm = m[3].toUpperCase() === "PM";
+        if (pm && h < 12) h += 12;
+        if (!pm && h === 12) h = 0;
+    }
+    return h * 60 + min;
+}
+
 export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     if (!raw || typeof raw !== "string") return null;
     let data;
@@ -85,15 +99,45 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     const highVal = day0 ? parseInt(useFahrenheit ? day0.maxtempF : day0.maxtempC, 10) : tempVal;
     const lowVal = day0 ? parseInt(useFahrenheit ? day0.mintempF : day0.mintempC, 10) : tempVal;
 
+    const obs = String(cur.localObsDateTime || "");
+    const pm = obs.toUpperCase().includes("PM");
+    const am = obs.toUpperCase().includes("AM");
+    const hmMatch = obs.match(/(\d{1,2}):(\d{2})/);
+    let hour = hmMatch ? parseInt(hmMatch[1], 10) : 12;
+    const obsMinute = hmMatch ? parseInt(hmMatch[2], 10) : 0;
+    if (pm && hour < 12) hour += 12;
+    if (am && hour === 12) hour = 0;
+    const obsTotalMin = hour * 60 + obsMinute;
+
+    const astro = day0?.astronomy?.[0];
+    const sunriseMin = minutesOfClock(astro?.sunrise);
+    const sunsetMin = minutesOfClock(astro?.sunset);
+    const night = sunriseMin >= 0 && sunsetMin > sunriseMin
+        ? (obsTotalMin < sunriseMin || obsTotalMin >= sunsetMin)
+        : (hour < 6 || hour >= 19);
+
     const hourlyRaw = Array.isArray(day0?.hourly) ? day0.hourly : [];
-    const hourly = hourlyRaw.slice(0, 5).map(slot => {
+    let selectedSlots = hourlyRaw.slice(0, 5);
+    if (hourlyRaw.length > 5) {
+        const bucket = Math.floor(hour / 3) * 3;
+        let startIdx = hourlyRaw.findIndex(slot => Math.floor((parseInt(slot.time, 10) || 0) / 100) >= bucket);
+        if (startIdx < 0) startIdx = hourlyRaw.length;
+        const day1Hourly = Array.isArray(daysRaw[1]?.hourly) ? daysRaw[1].hourly : [];
+        selectedSlots = hourlyRaw.slice(startIdx).concat(day1Hourly).slice(0, 5);
+    }
+    const hourly = selectedSlots.map(slot => {
         const t = parseInt(useFahrenheit ? slot.tempF : slot.tempC, 10);
         const k = weatherKind(slot.weatherCode);
+        const slotHour = Math.floor((parseInt(slot.time, 10) || 0) / 100) % 24;
+        const slotMin = slotHour * 60;
+        const slotNight = sunriseMin >= 0 && sunsetMin > sunriseMin
+            ? (slotMin < sunriseMin || slotMin >= sunsetMin)
+            : (slotHour < 6 || slotHour >= 19);
         return {
             label: formatHour(slot.time, clock24),
             temp: Number.isFinite(t) ? `${t}°` : "--",
             kind: k,
-            glyph: weatherGlyph(k, false),
+            glyph: weatherGlyph(k, slotNight),
         };
     });
 
@@ -133,16 +177,6 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         barEnd: Math.max(0, Math.min(1, (d.highVal - spanMin) / (spanMax - spanMin))),
     }));
 
-    const obs = String(cur.localObsDateTime || "");
-    const pm = obs.toUpperCase().includes("PM");
-    const am = obs.toUpperCase().includes("AM");
-    const hMatch = obs.match(/(\d{1,2}):\d{2}/);
-    let hour = hMatch ? parseInt(hMatch[1], 10) : 12;
-    if (pm && hour < 12) hour += 12;
-    if (am && hour === 12) hour = 0;
-    const night = hour < 6 || hour >= 19;
-
-    const astro = day0?.astronomy?.[0];
     const sunrise = formatAstroTime(astro?.sunrise, clock24);
     const sunset = formatAstroTime(astro?.sunset, clock24);
     const maxRain = hourlyRaw.reduce((best, slot) => {

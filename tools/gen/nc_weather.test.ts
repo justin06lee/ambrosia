@@ -102,4 +102,43 @@ describe("Notification Center Weather widget parser", () => {
         expect(parseWttrJson("")).toBeNull();
         expect(parseWttrJson("{invalid")).toBeNull();
     });
+
+    test("slices upcoming 5 hourly slots wrapping into tomorrow and uses sunrise/sunset for night glyphs", () => {
+        const fullDay = JSON.stringify({
+            current_condition: [{
+                temp_C: "9",
+                temp_F: "48",
+                weatherCode: "113",
+                weatherDesc: [{ value: "Clear" }],
+                localObsDateTime: "2026-12-23 05:30 PM",
+            }],
+            nearest_area: [{ areaName: [{ value: "Seoul" }] }],
+            weather: [
+                {
+                    date: "2026-12-23",
+                    maxtempC: "12",
+                    mintempC: "2",
+                    astronomy: [{ sunrise: "07:44 AM", sunset: "05:17 PM" }],
+                    hourly: [0, 300, 600, 900, 1200, 1500, 1800, 2100].map(t => ({
+                        time: String(t), tempC: "9", tempF: "48", weatherCode: "113",
+                    })),
+                },
+                {
+                    date: "2026-12-24",
+                    maxtempC: "10",
+                    mintempC: "1",
+                    hourly: [0, 300, 600, 900].map(t => ({
+                        time: String(t), tempC: "3", tempF: "37", weatherCode: "113",
+                    })),
+                },
+            ],
+        });
+        const w = parseWttrJson(fullDay, false, false);
+        expect(w?.night).toBe(true); // 5:30 PM > 5:17 PM sunset
+        expect(w?.glyph).toBe("☽");
+        expect(w?.hourly.map((h: any) => h.label)).toEqual(["3PM", "6PM", "9PM", "12AM", "3AM"]);
+        expect(w?.hourly[0]?.glyph).toBe("☀"); // 3PM daytime
+        expect(w?.hourly[1]?.glyph).toBe("☽"); // 6PM after 5:17 PM sunset
+        expect(w?.hourly[3]?.glyph).toBe("☽"); // 12AM tomorrow night
+    });
 });
