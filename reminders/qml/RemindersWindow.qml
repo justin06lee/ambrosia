@@ -450,9 +450,12 @@ Window {
         info = "";
         draft = "";
         draftNotes = "";
+        skipAutoDate = false;
         editing = key;
         activePane.reveal(key);
     }
+    property bool skipAutoDate: false
+
     function startEdit(key) {
         if (editing === key)
             return;
@@ -464,6 +467,7 @@ Window {
         info = "";
         draft = at.reminder.title;
         draftNotes = at.reminder.notes;
+        skipAutoDate = false;
         editing = key;
     }
     // What was typed is kept; a reminder left with no title goes. Says
@@ -476,9 +480,9 @@ Window {
         const at = find(key);
         let kept = "";
         if (at !== null) {
-            // (Words typed with a # before them are its tags; dates/times are extracted if not already due.)
+            // (Words typed with a # before them are its tags; dates/times/recurrences are extracted if not already due.)
             const typed = Logic.takeTags(draft);
-            const dated = at.reminder.due === null ? Logic.takeDate(typed.title, now) : { title: typed.title, due: null };
+            const dated = (!skipAutoDate && at.reminder.due === null) ? Logic.takeDate(typed.title, now) : { title: typed.title, due: null };
             const title = dated.title, notes = draftNotes.trim();
             const top = undone.length > 0 ? undone[undone.length - 1] : null;
             const fresh = top !== null && top.fresh === key;
@@ -491,8 +495,11 @@ Window {
                         at.reminder.title = title;
                         at.reminder.notes = notes;
                         at.reminder.tags = Logic.cleanTags(at.reminder.tags.concat(typed.tags));
-                        if (dated.due !== null)
+                        if (dated.due !== null) {
                             at.reminder.due = dated.due;
+                            if (dated.repeat && at.reminder.repeat === "none")
+                                Logic.setRepeat(at.reminder, dated.repeat);
+                        }
                         if (at.list.listType === "groceries" && at.reminder.parent === "") {
                             const aisle = Logic.groceryCategory(title);
                             if (aisle !== "") {
