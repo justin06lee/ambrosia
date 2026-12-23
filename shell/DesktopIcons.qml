@@ -1012,7 +1012,7 @@ Item {
                 return;
             const copy = drop.proposedAction === Qt.CopyAction;
             drop.accept(copy ? Qt.CopyAction : Qt.MoveAction);
-            Quickshell.execDetached(["kioclient", copy ? "copy" : "move"].concat(urls).concat([here]));
+            Quickshell.execDetached(["kioclient", copy ? "copy" : "move", "--"].concat(urls).concat([here]));
         }
     }
 

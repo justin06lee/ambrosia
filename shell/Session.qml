@@ -23,16 +23,18 @@ Singleton {
     // Opens a file, folder or URL in the app that handles it.
     function open(url) {
         if (!url) return;
-        Quickshell.execDetached(["kioclient", "exec", String(url)]);
+        Quickshell.execDetached(["kioclient", "exec", "--", String(url)]);
     }
     // Opens dropped file URLs with a specific desktop application (Dock drag-drop).
     function openWith(desktopId, urls) {
         if (!desktopId || !urls || urls.length === 0) return;
         const cleanId = String(desktopId).replace(/\.desktop$/, "");
         if (!cleanId || cleanId.startsWith("-") || cleanId.includes("/") || cleanId.includes("\\") || cleanId.includes("..")) return;
+        const cleanUrls = urls.map(u => String(u ?? "")).filter(u => u !== "" && !u.startsWith("-"));
+        if (cleanUrls.length === 0) return;
         Quickshell.execDetached(["sh", "-c",
             'id="$1"; shift; if command -v gtk-launch >/dev/null 2>&1; then exec gtk-launch "$id" "$@"; else exec kstart --application "$id" -- "$@"; fi',
-            "sh", cleanId].concat(urls));
+            "sh", cleanId].concat(cleanUrls));
     }
     // Moves or copies dropped file URLs into a target folder (e.g. Dock Downloads stack).
     function dropIntoFolder(urls, folder, copyOnly) {
@@ -40,7 +42,7 @@ Singleton {
         const dest = "file://" + folder.split("/").map(encodeURIComponent).join("/") + "/";
         const op = copyOnly ? "copy" : "move";
         Quickshell.execDetached(["sh", "-c",
-            'op="$1"; dest="$2"; sfx="$3"; shift 3; kioclient "$op" "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; }',
+            'op="$1"; dest="$2"; sfx="$3"; shift 3; kioclient "$op" -- "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; }',
             "sh", op, dest, Settings.uiSoundEffects ? "1" : "0"].concat(urls));
     }
     // Shows a file or folder in the folder it's in, selected: in Files,
@@ -81,7 +83,7 @@ Singleton {
     // Quick Look preview of a file (Space on the Desktop).
     function quickLook(path) {
         if (!path) return;
-        run(["ambrosia-preview", path]);
+        run(["ambrosia-preview", "--", String(path)]);
     }
     // Copies plain text (such as a file pathname) to the Qt & Wayland clipboards.
     function copyText(text) {
@@ -105,7 +107,7 @@ Singleton {
             + ' [ -n "$uris" ] || exit 0;'
             + ' set --; set -f; IFS=$(printf "\\r\\n."); IFS=${IFS%.};'
             + ' for u in $uris; do case "$u" in file://*) set -- "$@" "$u" ;; esac; done;'
-            + ' [ "$#" -gt 0 ] && kioclient "$op" "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; }',
+            + ' [ "$#" -gt 0 ] && kioclient "$op" -- "$@" "$dest" && { [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; }',
             "sh", op, dest, Settings.uiSoundEffects ? "1" : "0"]);
     }
     // Moves files (URLs) to the trash. While Files runs it does the moving,
@@ -113,16 +115,18 @@ Singleton {
     // can't be undone. Either way they land with the Trash's thump: Files
     // plays it itself.
     function trash(urls) {
+        if (!urls || urls.length === 0) return;
         Quickshell.execDetached(["sh", "-c",
             'sfx="$1"; shift;'
             + ' busctl --user --auto-start=no call org.ambrosia.files /org/ambrosia/files org.ambrosia.Files Trash as "$#" "$@" >/dev/null 2>&1'
-            + ' || { kioclient move "$@" trash:/ && { [ "$sfx" = "1" ] && exec /usr/lib/ambrosia/sound trash-fill || true; }; }',
+            + ' || { kioclient move -- "$@" trash:/ && { [ "$sfx" = "1" ] && exec /usr/lib/ambrosia/sound trash-fill || true; }; }',
             "sh", Settings.uiSoundEffects ? "1" : "0"].concat(urls));
     }
     // System Settings (ambrosia-settings), on one of its panes: general,
     // about, wifi, network, bluetooth, sound, battery, datetime…
     function settings(pane) {
-        run(pane ? ["ambrosia-settings", "--pane", pane] : ["ambrosia-settings"]);
+        const clean = String(pane ?? "").trim();
+        run(clean && !clean.startsWith("-") ? ["ambrosia-settings", "--pane", clean] : ["ambrosia-settings"]);
     }
 
     function openTerminal(path) {
@@ -303,7 +307,7 @@ Singleton {
         command: ["getent", "passwd", Quickshell.env("USER") ?? ""]
         stdout: StdioCollector {
             onStreamFinished: {
-                const gecos = (text.split(":")[4] ?? "").split(",")[0].trim();
+                const gecos = ((text.split(":")[4] ?? "").split(",")[0] ?? "").trim();
                 if (gecos) session.userName = gecos;
             }
         }
