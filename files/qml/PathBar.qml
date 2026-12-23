@@ -113,7 +113,21 @@ Rectangle {
                     font.letterSpacing: 0
                     font.weight: Font.Normal
                     color: drop.containsDrag ? Theme.accent.bg : Finder.pathBarInk
-                    TapHandler { onTapped: crumb.modelData.item === true ? bar.finder.openSelection() : bar.finder.go(crumb.modelData.url) }
+                    TapHandler {
+                        id: crumbTap
+                        onTapped: {
+                            if (crumb.modelData.item === true)
+                                bar.finder.openSelection();
+                            else if (!bar.finder.isPanel && (crumbTap.point.modifiers & (Qt.ControlModifier | Qt.MetaModifier)))
+                                bar.finder.openFolderBeside(Qt.url(crumb.modelData.url));
+                            else
+                                bar.finder.go(crumb.modelData.url);
+                        }
+                    }
+                    TapHandler {
+                        acceptedButtons: Qt.RightButton
+                        onTapped: (point) => bar.finder.pathCrumbMenu(crumb.modelData, point.scenePosition.x, point.scenePosition.y)
+                    }
                     // Each folder takes drops, as Finder's path bar does.
                     DropArea {
                         id: drop
