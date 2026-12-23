@@ -2,12 +2,16 @@
 
 #include "dryrun.h"
 
+#include <QClipboard>
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusReply>
+#include <QGuiApplication>
+#include <QProcess>
+#include <QStandardPaths>
 
 using namespace Qt::StringLiterals;
 
@@ -45,6 +49,32 @@ void Sharing::read()
     } else {
         m_available = false;
     }
+
+    // Printer Sharing via CUPS (`cupsctl`).
+    const QString cupsctl = QStandardPaths::findExecutable(u"cupsctl"_s);
+    m_printerAvailable = !cupsctl.isEmpty();
+    m_printerSharing = false;
+    if (m_printerAvailable) {
+        QProcess p;
+        p.start(cupsctl, {});
+        if (p.waitForFinished(1200) && p.exitCode() == 0) {
+            const QString out = QString::fromUtf8(p.readAllStandardOutput());
+            m_printerSharing = out.contains(u"_share_printers=1"_s);
+        }
+    }
+
+    // Screen Sharing via KDE's krdpserver user unit when installed.
+    QDBusInterface userSystemd(systemd, managerPath, manager, QDBusConnection::sessionBus());
+    const QDBusReply<QDBusObjectPath> rdpPath = userSystemd.call(u"LoadUnit"_s, u"app-org.kde.krdpserver.service"_s);
+    if (rdpPath.isValid()) {
+        QDBusInterface unit(systemd, rdpPath.value().path(), u"org.freedesktop.systemd1.Unit"_s, QDBusConnection::sessionBus());
+        m_screenAvailable = unit.property("LoadState").toString() == "loaded"_L1;
+        m_screenSharing = unit.property("ActiveState").toString() == "active"_L1;
+    } else {
+        m_screenAvailable = false;
+        m_screenSharing = false;
+    }
+
     Q_EMIT changed();
 }
 
@@ -80,6 +110,41 @@ void Sharing::setRemoteLogin(bool on)
             read();
         });
     });
+}
+
+void Sharing::setPrinterSharing(bool on)
+{
+    if (!m_printerAvailable)
+        return;
+    if (dryRun(on ? "enable CUPS printer sharing (cupsctl --share-printers)" : "disable CUPS printer sharing (cupsctl --no-share-printers)"))
+        return;
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int, QProcess::ExitStatus) {
+        proc->deleteLater();
+        read();
+    });
+    proc->start(u"pkexec"_s, {u"cupsctl"_s, on ? u"--share-printers"_s : u"--no-share-printers"_s});
+}
+
+void Sharing::setScreenSharing(bool on)
+{
+    if (!m_screenAvailable)
+        return;
+    if (dryRun(on ? "start krdpserver screen sharing" : "stop krdpserver screen sharing"))
+        return;
+    QDBusMessage msg = QDBusMessage::createMethodCall(systemd, managerPath, manager, on ? u"StartUnit"_s : u"StopUnit"_s);
+    msg.setArguments({u"app-org.kde.krdpserver.service"_s, u"replace"_s});
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(msg, 30000), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        read();
+    });
+}
+
+void Sharing::copyAddress(const QString &text) const
+{
+    if (!text.isEmpty() && QGuiApplication::clipboard())
+        QGuiApplication::clipboard()->setText(text);
 }
 
 void Sharing::setHostname(const QString &name)

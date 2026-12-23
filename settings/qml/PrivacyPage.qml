@@ -66,7 +66,8 @@ Page {
                     lineHeight: 14
                     textFormat: Text.RichText
                     text: qsTr("Control which apps can access your data, location, camera, and microphone, and manage safety protections.")
-                        + " <font color='" + (Look.dark ? "#429cff" : "#007aff") + "'>" + qsTr("Learn more…") + "</font>"
+                        + " <a href='help' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("Learn more…") + "</a>"
+                    onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("privacy")
                 }
             }
         }
@@ -147,10 +148,7 @@ Page {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: {
-                        if (row.modelData.portal)
-                            page.settings.choose("privacy-apps?" + row.modelData.id);
-                    }
+                    onClicked: page.settings.choose("privacy-apps?" + row.modelData.id)
                 }
             }
         }
