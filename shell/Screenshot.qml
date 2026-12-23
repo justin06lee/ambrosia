@@ -272,8 +272,8 @@ Scope {
                 screenshot.up = false;
                 Quickshell.execDetached(["sh", "-c",
                     'sfx="$2"; txt=$(tesseract "$1" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//");'
-                    + ' if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; notify-send -a "Screenshot" -- "Copied Live Text" "$(printf "%s" "$txt" | head -c 120)";'
-                    + ' else notify-send -a "Screenshot" -- "Live Text" "No text found in screenshot."; fi',
+                    + ' if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; command -v notify-send >/dev/null 2>&1 && notify-send -a "Screenshot" -- "Copied Live Text" "$(printf "%s" "$txt" | cut -c1-120)";'
+                    + ' else command -v notify-send >/dev/null 2>&1 && notify-send -a "Screenshot" -- "Live Text" "No text found in screenshot."; fi',
                     "sh", p, Settings.uiSoundEffects ? "1" : "0"]);
             } },
             { text: "Copy Subject", action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("copySubject", [p]); } },

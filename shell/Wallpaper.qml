@@ -142,13 +142,13 @@ PanelWindow {
             ] },
             { separator: true },
             { text: "Show View Options", shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(window.screen) },
-            { text: "New Terminal at Folder", action: () => Session.openTerminal((Quickshell.env("HOME") || "") + "/Desktop") },
+            { text: "New Terminal at Folder", action: () => Session.openTerminal(icons.item ? icons.item.folder : ((Quickshell.env("HOME") || "") + "/Desktop")) },
         ];
     }
     Process {
         id: newFolder
         command: ["sh", "-c",
-            'dir="$HOME/Desktop"; mkdir -p "$dir" || exit 1; name="untitled folder"; n=2;'
+            'dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Desktop"; mkdir -p "$dir" || exit 1; name="untitled folder"; n=2;'
             + ' while { [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; } && [ "$n" -lt 10000 ]; do name="untitled folder $n"; n=$((n + 1)); done;'
             + ' mkdir -p "$dir/$name" && printf %s "$dir/$name"']
         stdout: StdioCollector {
