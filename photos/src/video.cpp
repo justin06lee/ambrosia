@@ -14,6 +14,7 @@
 #include <QTextStream>
 
 #include <cmath>
+#include <cstdio>
 
 namespace
 {
@@ -153,12 +154,12 @@ bool Video::rotate(const QString &path, bool left)
                {QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
                 QStringLiteral("-i"), path, QStringLiteral("-c"), QStringLiteral("copy"),
                 QStringLiteral("-metadata:s:v:0"), QStringLiteral("rotate=%1").arg(next), tmp});
-    if (!proc.waitForFinished(30000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || !QFileInfo::exists(tmp)) {
+    if (!proc.waitForFinished(30000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || QFileInfo(tmp).size() <= 0) {
         QFile::remove(tmp);
         return false;
     }
-    QFile::remove(path);
-    if (!QFile::rename(tmp, path)) {
+    QFile::setPermissions(tmp, info.permissions());
+    if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(path).constData()) != 0) {
         QFile::remove(tmp);
         return false;
     }
@@ -190,13 +191,13 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
                 QStringLiteral("-ss"), startSec, QStringLiteral("-to"), endSec,
                 QStringLiteral("-i"), path, QStringLiteral("-c"), QStringLiteral("copy"),
                 QStringLiteral("-avoid_negative_ts"), QStringLiteral("make_zero"), target});
-    if (!proc.waitForFinished(60000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || !QFileInfo::exists(target)) {
+    if (!proc.waitForFinished(60000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || QFileInfo(target).size() <= 0) {
         QFile::remove(target);
         return {};
     }
     if (replaceOriginal) {
-        QFile::remove(path);
-        if (!QFile::rename(target, path)) {
+        QFile::setPermissions(target, info.permissions());
+        if (std::rename(QFile::encodeName(target).constData(), QFile::encodeName(path).constData()) != 0) {
             QFile::remove(target);
             return {};
         }
@@ -253,7 +254,9 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     ts << "file " << quote(frames.last()) << "\n";
     listFile.close();
 
-    QFile::remove(outputPath);
+    const QFileInfo outInfo(outputPath);
+    const QString stagingPath = outInfo.dir().filePath(QStringLiteral(".amb-slide-%1.%2").arg(outInfo.completeBaseName(), outInfo.suffix().isEmpty() ? QStringLiteral("mp4") : outInfo.suffix()));
+    QFile::remove(stagingPath);
     QStringList args{
         QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
         QStringLiteral("-f"), QStringLiteral("concat"), QStringLiteral("-safe"), QStringLiteral("0"),
@@ -274,14 +277,18 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
              << QStringLiteral("-b:a") << QStringLiteral("160k")
              << QStringLiteral("-shortest");
     }
-    args << outputPath;
+    args << stagingPath;
 
     QProcess proc;
     proc.setProcessChannelMode(QProcess::SeparateChannels);
     proc.setStandardErrorFile(QProcess::nullDevice());
     proc.start(QStringLiteral("ffmpeg"), args);
-    if (!proc.waitForFinished(300000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
-        QFile::remove(outputPath);
+    if (!proc.waitForFinished(300000) || proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0 || QFileInfo(stagingPath).size() <= 0) {
+        QFile::remove(stagingPath);
+        return false;
+    }
+    if (std::rename(QFile::encodeName(stagingPath).constData(), QFile::encodeName(outputPath).constData()) != 0) {
+        QFile::remove(stagingPath);
         return false;
     }
     return QFileInfo(outputPath).size() > 0;
