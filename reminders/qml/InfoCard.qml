@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Reminders
 import "reminders.mjs" as Logic
@@ -112,6 +113,22 @@ Item {
         onWheel: (wheel) => wheel.accepted = true
     }
 
+    Platform.Menu {
+        id: infoEditMenu
+        property var field: null
+        Platform.MenuItem { text: "Cut"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: infoEditMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: infoEditMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: infoEditMenu.field !== null && infoEditMenu.field.canPaste; onTriggered: infoEditMenu.field.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: infoEditMenu.field !== null && infoEditMenu.field.text.length > 0; onTriggered: infoEditMenu.field.selectAll() }
+        Platform.MenuSeparator { visible: infoEditMenu.field === urlField && urlField.text.trim() !== "" }
+        Platform.MenuItem {
+            text: "Open URL"
+            visible: infoEditMenu.field === urlField && urlField.text.trim() !== ""
+            onTriggered: { card.commit(); App.openUrl(urlField.text); }
+        }
+    }
+
     FocusScope {
         id: box
 
@@ -212,6 +229,11 @@ Item {
                     Keys.onReturnPressed: done()
                     Keys.onEnterPressed: done()
                     onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; infoEditMenu.field = titleField; infoEditMenu.open(); }
+                    }
                 }
                 Item {
                     x: parent.width - 22
@@ -242,6 +264,11 @@ Item {
                 Accessible.role: Accessible.EditableText
                 Accessible.name: "Notes"
                 onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; infoEditMenu.field = notesField; infoEditMenu.open(); }
+                }
                 Label {
                     visible: notesField.text === ""
                     text: "Notes"
@@ -271,6 +298,11 @@ Item {
                 Keys.onReturnPressed: done()
                 Keys.onEnterPressed: done()
                 onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; infoEditMenu.field = tagsField; infoEditMenu.open(); }
+                }
                 Label {
                     visible: tagsField.text === ""
                     height: parent.height
@@ -305,6 +337,11 @@ Item {
                     Keys.onReturnPressed: done()
                     Keys.onEnterPressed: done()
                     onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; infoEditMenu.field = urlField; infoEditMenu.open(); }
+                    }
                     Label {
                         visible: urlField.text === ""
                         height: parent.height
