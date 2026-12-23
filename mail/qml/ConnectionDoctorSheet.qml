@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -81,6 +82,12 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         visible: !sheet.matchNib
         anchors.fill: parent
@@ -101,7 +108,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (Theme.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -378,6 +389,7 @@ Item {
             clip: true
 
             TextEdit {
+                id: logEdit
                 anchors.fill: parent
                 anchors.margins: 8
                 readOnly: true
@@ -387,6 +399,18 @@ Item {
                 font.family: Theme.monoFont
                 font.pixelSize: 11
                 color: sheet.bodyInk
+                selectionColor: Theme.textHighlight
+                selectedTextColor: sheet.bodyInk
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; logMenu.open(); }
+                }
+                Platform.Menu {
+                    id: logMenu
+                    Platform.MenuItem { text: "Copy"; enabled: logEdit.selectedText.length > 0; onTriggered: logEdit.copy() }
+                    Platform.MenuItem { text: "Select All"; enabled: logEdit.text.length > 0; onTriggered: logEdit.selectAll() }
+                }
             }
         }
     }

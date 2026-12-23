@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Music
 
@@ -80,6 +81,20 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: {
+            if (sheet.editingIndex >= 0) sheet.editingIndex = -1;
+            else sheet.dismiss();
+        }
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: sheet.visible && !sheet.matchNib && sheet.editingIndex < 0
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
@@ -101,7 +116,11 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -155,6 +174,7 @@ Item {
                     }
 
                     TextInput {
+                        id: eqRenameInput
                         visible: sheet.editingIndex === row.index
                         x: 8
                         width: parent.width - 16
@@ -176,6 +196,19 @@ Item {
                         Keys.onReturnPressed: sheet.commitRename(row.index, text)
                         Keys.onEnterPressed: sheet.commitRename(row.index, text)
                         Keys.onEscapePressed: sheet.editingIndex = -1
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => { mouse.accepted = true; eqRenameMenu.open(); }
+                        }
+                        Platform.Menu {
+                            id: eqRenameMenu
+                            Platform.MenuItem { text: "Cut"; enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.cut() }
+                            Platform.MenuItem { text: "Copy"; enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.copy() }
+                            Platform.MenuItem { text: "Paste"; enabled: eqRenameInput.canPaste; onTriggered: eqRenameInput.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: eqRenameInput.text.length > 0; onTriggered: eqRenameInput.selectAll() }
+                        }
                     }
 
                     MouseArea {
