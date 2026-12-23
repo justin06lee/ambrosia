@@ -62,6 +62,15 @@ ShellRoot {
             screen: modelData
         }
     }
+    // Stage Manager side strip (Settings.stageManager).
+    Variants {
+        model: Quickshell.screens.slice(0, 1)
+
+        StageStrip {
+            required property ShellScreen modelData
+            screen: modelData
+        }
+    }
     // A new account's first minutes: a welcome, and the look it wants.
     Variants {
         model: Quickshell.screens.slice(0, 1)

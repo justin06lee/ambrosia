@@ -34,6 +34,8 @@ Singleton {
     // Minimized windows across all open apps, for the Dock's right-hand section
     // when System Settings ▸ Desktop & Dock ▸ Minimize windows into application icon is off.
     property var minimizedWindows: []
+    // Recent inactive apps for the Stage Manager side strip (StageStrip.qml).
+    property var stageApps: []
     // Which keyboard layer the focused app has (from KeyLayer.qml): menus
     // write a terminal's shortcuts by it.
     property string keyLayer: "default"
@@ -85,6 +87,71 @@ Singleton {
             }
         }
         minimizedWindows = out;
+        refreshStageApps();
+    }
+
+    function refreshStageApps() {
+        if (!Settings.stageManager) {
+            if (stageApps.length > 0)
+                stageApps = [];
+            return;
+        }
+        const out = [];
+        for (let row = 0; row < tasksModel.rowCount(); row++) {
+            if (row === activeRow)
+                continue;
+            const wins = windowsOf(row);
+            if (wins.length === 0)
+                continue;
+            const top = tasksModel.makeModelIndex(row);
+            const appId = (get(top, TaskManager.AbstractTasksModel.AppId) ?? "").replace(/\.desktop$/, "");
+            const rawApp = get(top, TaskManager.AbstractTasksModel.AppName) || "";
+            const entry = entryFor(appId, rawApp);
+            const appName = entry?.name || rawApp || appId || "App";
+            const icon = entry?.icon || appId || "";
+            let bestTitle = appName;
+            let newest = 0;
+            for (const w of wins) {
+                const ts = Number(get(w, TaskManager.AbstractTasksModel.LastActivated) || 0);
+                if (ts >= newest) {
+                    newest = ts;
+                    const raw = String(get(w, Qt.DisplayRole) || "");
+                    if (raw !== "")
+                        bestTitle = raw;
+                }
+            }
+            const suffix = appName ? " — " + appName : "";
+            if (suffix && bestTitle.endsWith(suffix) && bestTitle.length > suffix.length)
+                bestTitle = bestTitle.slice(0, -suffix.length);
+            out.push({
+                row: row,
+                appId: appId,
+                appName: appName,
+                icon: icon,
+                title: bestTitle,
+                windowCount: wins.length,
+                lastActivated: newest,
+            });
+        }
+        out.sort((a, b) => b.lastActivated - a.lastActivated);
+        stageApps = out.slice(0, 5);
+    }
+
+    Timer {
+        id: stageSettle
+        interval: 120
+        onTriggered: {
+            if (Settings.stageManager)
+                apps.hideOthers();
+        }
+    }
+
+    function switchStage(row, addToCurrent) {
+        if (row < 0)
+            return;
+        activate(row);
+        if (!addToCurrent && Settings.stageManager)
+            stageSettle.restart();
     }
 
     function restoreWindow(row, child) {
@@ -580,6 +647,18 @@ Singleton {
         target: Settings
         function onDockChanged() { noteSoon.restart(); }
         function onDockRecentsChanged() { noteSoon.restart(); }
+        function onStageManagerChanged() {
+            apps.refreshStageApps();
+            if (!Settings.loaded)
+                return;
+            if (Settings.stageManager) {
+                if (apps.activeRow >= 0)
+                    stageSettle.restart();
+            } else {
+                stageSettle.stop();
+                apps.showAll();
+            }
+        }
     }
     FileView {
         id: recentFile
