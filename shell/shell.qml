@@ -98,6 +98,8 @@ ShellRoot {
     Screenshot { id: shots }
     // Which keyboard layer the focused app gets (the Mac-first keyboard).
     KeyLayer {}
+    // Accessibility ▸ Audio ▸ Background Sounds procedural ambient synthesizer.
+    BackgroundSounds {}
 
     // Programs' requests for the password (polkit).
     Authorization {}
