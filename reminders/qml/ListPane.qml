@@ -876,6 +876,15 @@ Item {
                         event.accepted = true;
                 }
                 Keys.onDownPressed: if (editor.plainNotes) notesInput.forceActiveFocus()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        mouse.accepted = true;
+                        editMenu.field = titleInput;
+                        editMenu.open();
+                    }
+                }
             }
             TextInput {
                 id: notesInput
@@ -900,6 +909,15 @@ Item {
                 Keys.onEscapePressed: editor.done()
                 Keys.onBacktabPressed: titleInput.forceActiveFocus()
                 Keys.onUpPressed: titleInput.forceActiveFocus()
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        mouse.accepted = true;
+                        editMenu.field = notesInput;
+                        editMenu.open();
+                    }
+                }
                 Label {
                     visible: notesInput.text === ""
                     height: parent.height
@@ -996,6 +1014,57 @@ Item {
 
     component Tick: Platform.MenuItem {
         checkable: true
+    }
+    Platform.Menu {
+        id: editMenu
+        property var field: null
+        function syncField() {
+            if (field === titleInput)
+                pane.window.draft = titleInput.text;
+            else if (field === notesInput)
+                pane.window.draftNotes = notesInput.text;
+        }
+        function transformSelection(mode) {
+            if (!field || field.selectedText.length === 0)
+                return;
+            const s = field.selectionStart, e = field.selectionEnd;
+            const raw = field.selectedText;
+            const out = mode === "upper" ? raw.toUpperCase()
+                : mode === "lower" ? raw.toLowerCase()
+                : raw.replace(/\b\w/g, (ch) => ch.toUpperCase());
+            field.remove(s, e);
+            field.insert(s, out);
+            field.select(s, s + out.length);
+            syncField();
+        }
+        Platform.MenuItem {
+            text: "Cut"
+            enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
+            onTriggered: { editMenu.field.cut(); editMenu.syncField(); }
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
+            onTriggered: editMenu.field.copy()
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            enabled: editMenu.field !== null && editMenu.field.canPaste
+            onTriggered: { editMenu.field.paste(); editMenu.syncField(); }
+        }
+        Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Select All"
+            enabled: editMenu.field !== null && editMenu.field.text.length > 0
+            onTriggered: editMenu.field.selectAll()
+        }
+        Platform.Menu {
+            title: "Transformations"
+            enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
+            Platform.MenuItem { text: "Make Upper Case"; onTriggered: editMenu.transformSelection("upper") }
+            Platform.MenuItem { text: "Make Lower Case"; onTriggered: editMenu.transformSelection("lower") }
+            Platform.MenuItem { text: "Capitalize"; onTriggered: editMenu.transformSelection("cap") }
+        }
     }
     Platform.Menu {
         id: blankMenu
