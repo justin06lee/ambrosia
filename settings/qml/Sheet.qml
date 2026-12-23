@@ -50,7 +50,7 @@ Item {
     // Escape puts back a field being typed in (a NameField's revert) and
     // closes; Return keeps what's typed, then presses the default button.
     Shortcut {
-        sequence: "Esc"
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.open && sheet.onTop
         onActivated: {
             const field = sheet.settings.activeFocusItem;
@@ -108,8 +108,12 @@ Item {
         height: body.height + foot
         radius: 24
         color: Look.sheet
-        border.width: 0.5
-        border.color: Look.sheetOutline
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : Look.sheetOutline
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -137,8 +141,12 @@ Item {
             height: parent.height - 2 * Look.sidebarInset
             radius: parent.radius - Look.sidebarInset
             color: Look.sidebar
-            border.width: 0.5
-            border.color: Look.sidebarRim
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+            border.color: Theme.increaseContrast
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : Theme.showBorders
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                    : Look.sidebarRim
         }
         Flickable {
             id: body

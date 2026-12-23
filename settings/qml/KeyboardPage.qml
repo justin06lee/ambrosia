@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Settings
 
@@ -296,7 +297,11 @@ Page {
             radius: 6
             color: Theme.dark ? "#1e1e1e" : "#ffffff"
             border.width: 1
-            border.color: Theme.dark ? "#3e3e3e" : "#dcdcdc"
+            border.color: Theme.increaseContrast
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : Theme.showBorders
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                    : (Theme.dark ? "#3e3e3e" : "#dcdcdc")
             clip: true
 
             // Header row
@@ -363,28 +368,66 @@ Page {
             Rectangle {
                 width: 126; height: 24; radius: 5
                 color: Theme.dark ? "#171717" : "#ffffff"
-                border.width: 1; border.color: repKeyField.activeFocus ? Theme.accent.bg : (Theme.dark ? "#3f3e3e" : "#d8d8d8")
+                border.width: 1
+                border.color: repKeyField.activeFocus ? Theme.accent.bg
+                    : Theme.increaseContrast ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                    : Theme.showBorders ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                    : (Theme.dark ? "#3f3e3e" : "#d8d8d8")
                 TextInput {
                     id: repKeyField
                     anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.uiFont; font.pixelSize: 12
-                    color: Theme.color.label.primary; clip: true; selectByMouse: true
+                    color: Theme.color.label.primary; selectionColor: Theme.textHighlight; selectedTextColor: Theme.color.label.primary
+                    clip: true; selectByMouse: true; activeFocusOnTab: true
                     Keys.onReturnPressed: repValField.forceActiveFocus()
+                    Keys.onTabPressed: repValField.forceActiveFocus()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; repKeyMenu.open(); }
+                    }
+                    Platform.Menu {
+                        id: repKeyMenu
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: repKeyField.selectedText.length > 0; onTriggered: repKeyField.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: repKeyField.selectedText.length > 0; onTriggered: repKeyField.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: repKeyField.canPaste; onTriggered: repKeyField.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: repKeyField.text.length > 0; onTriggered: repKeyField.selectAll() }
+                    }
                     Text { visible: repKeyField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Replace"); font: repKeyField.font; color: Theme.color.label.tertiary }
                 }
             }
             Rectangle {
                 width: parent.width - 126 - 68 - 24; height: 24; radius: 5
                 color: Theme.dark ? "#171717" : "#ffffff"
-                border.width: 1; border.color: repValField.activeFocus ? Theme.accent.bg : (Theme.dark ? "#3f3e3e" : "#d8d8d8")
+                border.width: 1
+                border.color: repValField.activeFocus ? Theme.accent.bg
+                    : Theme.increaseContrast ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                    : Theme.showBorders ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                    : (Theme.dark ? "#3f3e3e" : "#d8d8d8")
                 TextInput {
                     id: repValField
                     anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.uiFont; font.pixelSize: 12
-                    color: Theme.color.label.primary; clip: true; selectByMouse: true
+                    color: Theme.color.label.primary; selectionColor: Theme.textHighlight; selectedTextColor: Theme.color.label.primary
+                    clip: true; selectByMouse: true; activeFocusOnTab: true
                     Keys.onReturnPressed: replacementsSheet.addCurrent()
+                    Keys.onBacktabPressed: repKeyField.forceActiveFocus()
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => { mouse.accepted = true; repValMenu.open(); }
+                    }
+                    Platform.Menu {
+                        id: repValMenu
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: repValField.selectedText.length > 0; onTriggered: repValField.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: repValField.selectedText.length > 0; onTriggered: repValField.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: repValField.canPaste; onTriggered: repValField.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: repValField.text.length > 0; onTriggered: repValField.selectAll() }
+                    }
                     Text { visible: repValField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("With phrase"); font: repValField.font; color: Theme.color.label.tertiary }
                 }
             }

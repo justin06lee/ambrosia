@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
 
@@ -46,7 +47,13 @@ Rectangle {
     radius: 6
     color: dark ? "#181818" : "#ffffff"
     border.width: 1
-    border.color: (input.activeFocus || forceFocus) ? (dark ? "#2f72a1" : "#8daef2") : (dark ? "#383636" : "#d9d9d9")
+    border.color: (input.activeFocus || forceFocus)
+        ? (dark ? "#2f72a1" : "#8daef2")
+        : Theme.increaseContrast
+            ? (dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (dark ? "#383636" : "#d9d9d9")
 
     // The ring a Mac draws round the field that has the keys.
     Rectangle {
@@ -79,7 +86,21 @@ Rectangle {
         selectedTextColor: Theme.color.label.primary
         renderType: Text.NativeRendering
         selectByMouse: true
+        activeFocusOnTab: true
         onActiveFocusChanged: if (!activeFocus) field.commit()
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.RightButton
+            onPressed: (mouse) => { mouse.accepted = true; sheetFieldMenu.open(); }
+        }
+        Platform.Menu {
+            id: sheetFieldMenu
+            Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+            Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+            Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
+        }
         Keys.onTabPressed: {
             field.commit();
             if (field.next)

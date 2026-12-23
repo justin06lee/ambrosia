@@ -48,8 +48,12 @@ Rectangle {
         height: sheet.cardHeight
         radius: sheet.matchNib ? 0 : sheet.cardRadius
         color: sheet.cardColor
-        border.width: !sheet.matchNib && sheet.cardBorder ? 1 : 0
-        border.color: sheet.dark ? "#3f3d3d" : "#e5e5e5"
+        border.width: !sheet.matchNib && (sheet.cardBorder || Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.increaseContrast
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
+            : Theme.showBorders
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         focus: true
         Keys.onReturnPressed: sheet.accepted()
         Keys.onEnterPressed: sheet.accepted()
