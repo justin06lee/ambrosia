@@ -76,6 +76,8 @@ PanelWindow {
 
                 width: strip.cardWidth
                 height: strip.cardHeight
+                Accessible.role: Accessible.Button
+                Accessible.name: card.modelData.appName + (card.modelData.windowCount > 1 ? (", " + card.modelData.windowCount + " windows") : "")
                 scale: Settings.reduceMotion ? 1.0 : (cardMa.pressed ? 0.96 : (hovered ? 1.05 : 1.0))
                 Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
 
@@ -134,6 +136,8 @@ PanelWindow {
                     height: 15
                     radius: 7.5
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.34)
                     Label {
                         id: countLbl
                         anchors.centerIn: parent

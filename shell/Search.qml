@@ -1054,6 +1054,8 @@ PanelWindow {
 
             TextInput {
                 id: field
+                Accessible.role: Accessible.EditableText
+                Accessible.name: "Spotlight Search"
                 anchors {
                     left: scopeChip.visible ? scopeChip.right : magnifier.right
                     right: topHitTile.visible ? topHitTile.left : parent.right

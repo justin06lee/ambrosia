@@ -10,6 +10,8 @@ Item {
     width: 280
     height: contentCol.implicitHeight + 28
     readonly property Region blurArea: Region { item: hud; radius: 16 }
+    Accessible.role: Accessible.Dialog
+    Accessible.name: "Desktop View Options"
 
     readonly property int curIconSize: Settings.desktopIconSize > 0 ? Settings.desktopIconSize : Theme.size.desktop.icon
     readonly property int curSpacing: Settings.desktopGridSpacing || 0
@@ -35,6 +37,13 @@ Item {
         signal clicked()
         height: 22
         radius: 6
+        activeFocusOnTab: canClick
+        Accessible.role: Accessible.Button
+        Accessible.name: text
+        Accessible.checked: active
+        Keys.onSpacePressed: (event) => { if (pill.canClick) { pill.clicked(); event.accepted = true; } }
+        Keys.onReturnPressed: (event) => { if (pill.canClick) { pill.clicked(); event.accepted = true; } }
+        Keys.onEnterPressed: (event) => { if (pill.canClick) { pill.clicked(); event.accepted = true; } }
         color: active
             ? Theme.accent.bg
             : (pillMa.containsMouse && canClick
@@ -45,6 +54,15 @@ Item {
             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.32))
             : "transparent"
         opacity: canClick ? 1 : 0.45
+        Rectangle {
+            visible: pill.activeFocus
+            anchors.fill: parent
+            anchors.margins: -2
+            radius: 8
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
         Label {
             anchors.centerIn: parent
             text: pill.text
@@ -64,6 +82,7 @@ Item {
 
     component OptionSlider: Item {
         id: sl
+        property string label: ""
         property real minVal: 0
         property real maxVal: 100
         property real value: 50
@@ -71,6 +90,20 @@ Item {
         signal moved(real nextVal)
         readonly property real frac: Math.max(0, Math.min(1, (value - minVal) / Math.max(0.001, maxVal - minVal)))
         height: 20
+        activeFocusOnTab: true
+        Accessible.role: Accessible.Slider
+        Accessible.name: label
+
+        function nudge(dir) {
+            const next = Math.max(sl.minVal, Math.min(sl.maxVal, Math.round((sl.value + dir * sl.stepSize) / sl.stepSize) * sl.stepSize));
+            sl.moved(next);
+        }
+        Keys.onLeftPressed: (event) => { nudge(-1); event.accepted = true; }
+        Keys.onRightPressed: (event) => { nudge(1); event.accepted = true; }
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Home) { sl.moved(sl.minVal); event.accepted = true; }
+            else if (event.key === Qt.Key_End) { sl.moved(sl.maxVal); event.accepted = true; }
+        }
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
@@ -86,6 +119,7 @@ Item {
             }
         }
         Rectangle {
+            id: slKnob
             x: Math.round((parent.width - width) * sl.frac)
             anchors.verticalCenter: parent.verticalCenter
             width: 14
@@ -94,6 +128,26 @@ Item {
             color: "#ffffff"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
             border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(0, 0, 0, 0.25)
+        }
+        Rectangle {
+            visible: sl.activeFocus
+            x: slKnob.x - 2
+            y: slKnob.y - 2
+            width: slKnob.width + 4
+            height: slKnob.height + 4
+            radius: height / 2
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
+        WheelHandler {
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            onWheel: (wheel) => {
+                if (wheel.angleDelta.y !== 0) {
+                    sl.nudge(wheel.angleDelta.y > 0 ? 1 : -1);
+                    wheel.accepted = true;
+                }
+            }
         }
         MouseArea {
             anchors.fill: parent
@@ -115,6 +169,13 @@ Item {
         property bool checked: false
         signal toggled()
         height: 22
+        activeFocusOnTab: true
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: text
+        Accessible.checked: checked
+        Keys.onSpacePressed: (event) => { chk.toggled(); event.accepted = true; }
+        Keys.onReturnPressed: (event) => { chk.toggled(); event.accepted = true; }
+        Keys.onEnterPressed: (event) => { chk.toggled(); event.accepted = true; }
         Row {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
@@ -124,8 +185,8 @@ Item {
                 radius: 4
                 anchors.verticalCenter: parent.verticalCenter
                 color: chk.checked ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.06))
-                border.width: chk.checked ? 0 : 1
-                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
+                border.width: chk.activeFocus ? 2 : (chk.checked ? 0 : 1)
+                border.color: chk.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
                 Label {
                     visible: chk.checked
                     anchors.centerIn: parent
@@ -166,13 +227,22 @@ Item {
                 color: Theme.color.label.primary
             }
             Rectangle {
+                id: closeHudBtn
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 width: 18
                 height: 18
                 radius: 9
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Close Desktop View Options"
+                Keys.onSpacePressed: (event) => { Popups.close(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { Popups.close(); event.accepted = true; }
+                Keys.onEnterPressed: (event) => { Popups.close(); event.accepted = true; }
                 color: closeMa.containsMouse
                     ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14))
                     : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+                border.width: closeHudBtn.activeFocus ? 2 : 0
+                border.color: Theme.accent.bg
                 Label {
                     anchors.centerIn: parent
                     text: "×"
@@ -308,6 +378,7 @@ Item {
             }
             OptionSlider {
                 width: parent.width
+                label: "Icon size"
                 minVal: 32
                 maxVal: 96
                 stepSize: 4
@@ -339,6 +410,7 @@ Item {
             }
             OptionSlider {
                 width: parent.width
+                label: "Grid spacing"
                 minVal: -12
                 maxVal: 28
                 stepSize: 4

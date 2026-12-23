@@ -24,6 +24,8 @@ Item {
     property int selectedIndex: -1
     property int playerIndex: -1
     property bool showTotalTime: false
+    Accessible.role: Accessible.Dialog
+    Accessible.name: pop.kind + " Popover"
 
     readonly property int totalNavItems: rows.length + inputRows.length + nearbyRows.length + 1 // +1 for Settings footer
 
@@ -1017,6 +1019,8 @@ Item {
             visible: pop.kind === "sound"
             width: parent.width
             height: visible ? 28 : 0
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Sound Volume"
 
             property real value: pop.sink?.audio ? (pop.sink.audio.muted ? 0 : Math.min(1, pop.sink.audio.volume)) : 0.48
             function setVol(v) {
@@ -1114,6 +1118,8 @@ Item {
             visible: pop.kind === "display"
             width: parent.width
             height: visible ? 28 : 0
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Display Brightness"
 
             readonly property real value: Brightness.available ? Brightness.value : 0.75
             function setBright(v) {
@@ -1202,6 +1208,8 @@ Item {
             visible: pop.kind === "hearing"
             width: parent.width
             height: visible ? 28 : 0
+            Accessible.role: Accessible.Slider
+            Accessible.name: "Background Sounds Volume"
 
             readonly property real value: Math.max(0, Math.min(1, Settings.bgSoundVolume))
             function setBgVol(v) {

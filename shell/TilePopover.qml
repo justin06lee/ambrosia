@@ -133,6 +133,8 @@ Item {
 
     width: bodyW
     height: caretH + bodyH
+    Accessible.role: Accessible.Dialog
+    Accessible.name: "Window Tiling Options"
 
     // Soft elevation shadow behind the popover body.
     RectangularShadow {
@@ -232,6 +234,8 @@ Item {
         required property int sectionIndex
         width: 48
         height: 36
+        Accessible.role: Accessible.Button
+        Accessible.name: spec.name
 
         readonly property bool hot: cellArea.containsMouse || popover.selectedIndex === cell.flatIndex
         readonly property bool mutedFrame: spec.muted === true && !hot
@@ -506,6 +510,8 @@ Item {
             width: parent.width - 12
             height: 24
             radius: 6
+            Accessible.role: Accessible.Button
+            Accessible.name: popover.optionHeld ? "Zoom" : (Apps.activeFullScreen ? "Exit Full Screen" : "Full Screen")
             color: fsRow.fsHot ? Theme.accent.bg : "transparent"
             border.width: (Theme.increaseContrast || Theme.showBorders) && fsRow.fsHot ? 1 : 0
             border.color: Theme.dark ? "#ffffff" : "#000000"
