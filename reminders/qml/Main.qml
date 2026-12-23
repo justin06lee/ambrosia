@@ -11,13 +11,30 @@ QtObject {
         onClosing: Qt.callLater(Qt.quit)
     }
 
+    function openFiles(urls) {
+        if (!urls || urls.length === 0) return;
+        const parsed = [];
+        for (let i = 0; i < urls.length; i++) {
+            const f = App.readIcsFile(urls[i]);
+            if (f && f.text) parsed.push(f);
+        }
+        if (parsed.length > 0)
+            main.window.importIcsFiles(parsed);
+    }
+
     property Connections app: Connections {
         target: App
         function onShowRequested() {
             main.window.visible = true;
             App.activate(main.window);
         }
+        function onFilesGiven(urls) {
+            main.openFiles(urls);
+        }
     }
 
-    Component.onCompleted: main.window.visible = true
+    Component.onCompleted: {
+        main.window.visible = true;
+        main.openFiles(App.takeFiles());
+    }
 }

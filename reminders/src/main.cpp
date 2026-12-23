@@ -11,6 +11,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
+#include <QFileInfo>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 
@@ -63,6 +64,7 @@ int main(int argc, char *argv[])
     parser.setApplicationDescription(QStringLiteral("Ambrosia's Reminders: lists of things to do, each kept as an iCalendar file"));
     parser.addHelpOption();
     parser.addVersionOption();
+    parser.addPositionalArgument(QStringLiteral("files"), QStringLiteral("iCalendar (.ics) files to import."), QStringLiteral("[files...]"));
     const QCommandLineOption appearance(QStringLiteral("appearance"), QStringLiteral("Force light or dark."), QStringLiteral("mode"));
     const QCommandLineOption grab(QStringLiteral("grab"), QStringLiteral("Save the window to a PNG once it has drawn, then quit."), QStringLiteral("file"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw windows as the active one (for grabs)."));
@@ -74,18 +76,27 @@ int main(int argc, char *argv[])
     options.appearance = parser.value(appearance);
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
+    for (const QString &f : parser.positionalArguments())
+        options.files.append(QFileInfo(f).absoluteFilePath());
     const QString root = parser.isSet(store) ? QDir(parser.value(store)).absolutePath() : QString();
 
     // One Reminders over the usual lists: a second launch brings the first
-    // forward (with its activation token) and leaves. One started on a
-    // directory of its own, or for a grab, stands apart.
+    // forward (with its activation token and any .ics files) and leaves. One
+    // started on a directory of its own, or for a grab, stands apart.
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty() && root.isEmpty();
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.reminders"))) {
-        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.reminders"), QStringLiteral("/org/ambrosia/reminders"),
-                                                           QStringLiteral("org.ambrosia.Reminders"), QStringLiteral("Show"));
-        call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
-        bus.call(call);
+        if (!options.files.isEmpty()) {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.reminders"), QStringLiteral("/org/ambrosia/reminders"),
+                                                               QStringLiteral("org.ambrosia.Reminders"), QStringLiteral("OpenFiles"));
+            call << options.files << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        } else {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.reminders"), QStringLiteral("/org/ambrosia/reminders"),
+                                                               QStringLiteral("org.ambrosia.Reminders"), QStringLiteral("Show"));
+            call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        }
         return 0;
     }
 
