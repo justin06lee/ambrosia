@@ -105,9 +105,10 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     const am = obs.toUpperCase().includes("AM");
     const hmMatch = obs.match(/(\d{1,2}):(\d{2})/);
     let hour = hmMatch ? parseInt(hmMatch[1], 10) : 12;
-    const obsMinute = hmMatch ? parseInt(hmMatch[2], 10) : 0;
+    const obsMinute = hmMatch ? Math.max(0, Math.min(59, parseInt(hmMatch[2], 10) || 0)) : 0;
     if (pm && hour < 12) hour += 12;
     if (am && hour === 12) hour = 0;
+    hour = Math.max(0, Math.min(23, Number.isFinite(hour) ? hour : 12));
     const obsTotalMin = hour * 60 + obsMinute;
 
     const astro = day0?.astronomy?.[0];
