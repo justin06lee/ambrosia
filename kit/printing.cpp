@@ -31,6 +31,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cups/cups.h>
 #include <sys/socket.h>
@@ -112,9 +113,14 @@ struct Reached {
 };
 
 // The PDFs being shown, and their pictures: a page on white at the size asked
-// for, drawn off the main thread (as Preview's pages.cpp).
+// for, drawn off the main thread (as Preview's pages.cpp). Each QPdfDocument
+// carries a mutex so concurrent async requests never race inside PDFium.
+struct ShownDoc {
+    std::shared_ptr<QPdfDocument> doc;
+    std::shared_ptr<QMutex> mutex;
+};
 QMutex s_lock;
-QHash<QString, std::shared_ptr<QPdfDocument>> s_shown;
+QHash<QString, ShownDoc> s_shown;
 
 class Printed : public QQuickImageProvider
 {
@@ -128,30 +134,39 @@ public:
         const qsizetype slash = id.lastIndexOf(QLatin1Char('/'));
         if (slash <= 0)
             return {};
-        std::shared_ptr<QPdfDocument> document;
+        ShownDoc entry;
         {
             QMutexLocker locker(&s_lock);
-            document = s_shown.value(id.left(slash));
+            entry = s_shown.value(id.left(slash));
         }
         bool okPage = false;
         const int page = id.mid(slash + 1).toInt(&okPage);
-        if (!okPage || !document || page < 0 || page >= document->pageCount())
+        if (!okPage || !entry.doc || !entry.mutex || page < 0)
             return {};
-        const QSizeF points = document->pagePointSize(page);
-        if (points.isEmpty())
-            return {};
-        QSize want = requested;
-        if (want.width() <= 0 && want.height() <= 0)
-            want = points.toSize();
-        else if (want.height() <= 0)
-            want.setHeight(qMax(1, qRound(want.width() * points.height() / points.width())));
-        else if (want.width() <= 0)
-            want.setWidth(qMax(1, qRound(want.height() * points.width() / points.height())));
-        const QImage drawn = document->render(page, want.boundedTo(QSize(2400, 2400)));
+        QImage drawn;
+        {
+            QMutexLocker docLock(entry.mutex.get());
+            if (page >= entry.doc->pageCount())
+                return {};
+            const QSizeF points = entry.doc->pagePointSize(page);
+            if (!std::isfinite(points.width()) || !std::isfinite(points.height()) || points.width() <= 0 || points.height() <= 0)
+                return {};
+            QSize want = requested.boundedTo(QSize(2400, 2400));
+            if (want.width() <= 0 && want.height() <= 0)
+                want = points.toSize();
+            else if (want.height() <= 0)
+                want.setHeight(std::clamp(qRound(want.width() * points.height() / points.width()), 1, 2400));
+            else if (want.width() <= 0)
+                want.setWidth(std::clamp(qRound(want.height() * points.width() / points.height()), 1, 2400));
+            want = QSize(std::clamp(want.width(), 1, 2400), std::clamp(want.height(), 1, 2400));
+            drawn = entry.doc->render(page, want);
+        }
         if (drawn.isNull())
             return {};
         // PDFium leaves what the page doesn't paint transparent.
         QImage paper(drawn.size(), QImage::Format_RGB32);
+        if (paper.isNull())
+            return {};
         paper.fill(Qt::white);
         QPainter painter(&paper);
         painter.drawImage(0, 0, drawn);
@@ -179,7 +194,7 @@ bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QS
     writer.setTitle(title);
     writer.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
     const QSizeF firstPts = doc.pagePointSize(0);
-    if (!firstPts.isEmpty())
+    if (std::isfinite(firstPts.width()) && std::isfinite(firstPts.height()) && firstPts.width() > 0 && firstPts.height() > 0)
         writer.setPageSize(QPageSize(firstPts, QPageSize::Point));
 
     QPainter painter(&writer);
@@ -189,7 +204,7 @@ bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QS
     for (int i = 0; i < pages; ++i) {
         const QSizeF pts = doc.pagePointSize(i);
         if (i > 0) {
-            if (!pts.isEmpty())
+            if (std::isfinite(pts.width()) && std::isfinite(pts.height()) && pts.width() > 0 && pts.height() > 0)
                 writer.setPageSize(QPageSize(pts, QPageSize::Point));
             if (!writer.newPage())
                 return false;
@@ -420,16 +435,21 @@ QVariantMap Cups::open(const QUrl &file)
 {
     auto document = std::make_shared<QPdfDocument>();
     QVariantList pages;
-    if (document->load(file.toLocalFile()) == QPdfDocument::Error::None) {
-        for (int page = 0; page < document->pageCount(); page++) {
+    const QString local = file.toLocalFile();
+    if (QFileInfo(local).isFile() && document->load(local) == QPdfDocument::Error::None) {
+        const int count = std::min(document->pageCount(), 100000);
+        for (int page = 0; page < count; page++) {
             const QSizeF size = document->pagePointSize(page);
-            pages.append(QVariantMap{{u"width"_s, size.width()}, {u"height"_s, size.height()}});
+            if (std::isfinite(size.width()) && std::isfinite(size.height()) && size.width() > 0 && size.height() > 0)
+                pages.append(QVariantMap{{u"width"_s, size.width()}, {u"height"_s, size.height()}});
+            else
+                pages.append(QVariantMap{{u"width"_s, 612.0}, {u"height"_s, 792.0}});
         }
     }
     const QString id = QString::number(++m_opened);
     {
         QMutexLocker locker(&s_lock);
-        s_shown.insert(id, document);
+        s_shown.insert(id, ShownDoc{document, std::make_shared<QMutex>()});
     }
     return {{u"id"_s, id}, {u"pages"_s, pages}};
 }
@@ -467,7 +487,7 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
         }
 
         QFile pdf(sendPath);
-        if (!pdf.open(QIODevice::ReadOnly)) {
+        if (!QFileInfo(sendPath).isFile() || !pdf.open(QIODevice::ReadOnly)) {
             said(false, u"The document could not be read."_s);
             return;
         }

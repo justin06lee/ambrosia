@@ -164,13 +164,25 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     auto lastContrast = std::make_shared<bool>(kitIncreaseContrast(initial));
     auto lastBorders = std::make_shared<bool>(kitShowBorders(initial));
     auto lastReduceTrans = std::make_shared<bool>(kitReduceTransparency(initial));
-    auto check = [watcher, file, ambDir, ambFile, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, cb = std::move(onChanged)]() {
+    auto statSig = [](const QString &p) -> QPair<qint64, qint64> {
+        const QFileInfo fi(p);
+        return fi.exists() ? QPair<qint64, qint64>{fi.lastModified().toMSecsSinceEpoch(), fi.size()} : QPair<qint64, qint64>{-1, -1};
+    };
+    auto lastKdeSig = std::make_shared<QPair<qint64, qint64>>(statSig(file));
+    auto lastAmbSig = std::make_shared<QPair<qint64, qint64>>(statSig(ambFile));
+    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         if (QFileInfo::exists(ambDir) && !watcher->directories().contains(ambDir))
             watcher->addPath(ambDir);
         if (QFileInfo::exists(ambFile) && !watcher->files().contains(ambFile))
             watcher->addPath(ambFile);
+        const auto kdeSig = statSig(file);
+        const auto ambSig = statSig(ambFile);
+        if (kdeSig == *lastKdeSig && ambSig == *lastAmbSig)
+            return;
+        *lastKdeSig = kdeSig;
+        *lastAmbSig = ambSig;
         const QJsonObject cur = kitAmbrosiaSettings();
         const QString now = kitHighlightColor();
         const bool nowDiff = kitDifferentiateWithoutColor();

@@ -31,11 +31,16 @@ inline bool kitLiveTextEnabled()
     if (mt != s_mtime || sz != s_size) {
         s_mtime = mt;
         s_size = sz;
-        s_enabled = true;
-        QFile f(cfg);
-        if (f.open(QIODevice::ReadOnly)) {
-            const QJsonObject obj = QJsonDocument::fromJson(f.read(1024 * 1024)).object();
-            s_enabled = obj.value(QStringLiteral("liveText")).toBool(true);
+        if (!fi.exists()) {
+            s_enabled = true;
+        } else if (fi.isFile() && fi.size() <= (1 << 20)) {
+            QFile f(cfg);
+            if (f.open(QIODevice::ReadOnly)) {
+                QJsonParseError err;
+                const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
+                if (err.error == QJsonParseError::NoError && doc.isObject())
+                    s_enabled = doc.object().value(QStringLiteral("liveText")).toBool(true);
+            }
         }
     }
     return s_enabled;
