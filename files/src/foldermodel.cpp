@@ -16,6 +16,8 @@
 
 #include <QCollator>
 #include <QCoreApplication>
+#include <QDate>
+#include <QDateTime>
 #include <QDBusConnection>
 #include <QDir>
 #include <QFile>
@@ -73,9 +75,10 @@ OpenListings &openListings()
     static OpenListings listings;
     return listings;
 }
-QString listingKey(const QUrl &url, const QString &column, bool ascending, bool hidden)
+QString listingKey(const QUrl &url, const QString &column, bool ascending, bool hidden, const QString &groupBy = QStringLiteral("none"))
 {
-    return url.toString() + QLatin1Char('\n') + column + QLatin1Char(ascending ? '+' : '-') + QLatin1Char(hidden ? 'h' : ' ');
+    return url.toString() + QLatin1Char('\n') + column + QLatin1Char(ascending ? '+' : '-')
+        + QLatin1Char(hidden ? 'h' : ' ') + QLatin1Char('/') + groupBy;
 }
 
 // FILES_TRACE=1 prints how long each stage of a listing takes.
@@ -301,11 +304,90 @@ std::atomic<bool> foldersOnTop{false};
 
 // The listing's order by a column, or only its first `limit` rows. Big
 // folders sort in parallel: chunks on threads, then merged pairwise.
-std::vector<quint32> sortedOrder(const Listing &l, const Keys &keys, Column column, bool ascending, size_t limit = SIZE_MAX)
+enum class GroupMode { None, Name, Kind, Date, Size };
+
+GroupMode groupModeOf(const QString &g)
+{
+    if (g == QLatin1String("name")) return GroupMode::Name;
+    if (g == QLatin1String("kind")) return GroupMode::Kind;
+    if (g == QLatin1String("date")) return GroupMode::Date;
+    if (g == QLatin1String("size")) return GroupMode::Size;
+    return GroupMode::None;
+}
+
+std::pair<int, QString> groupInfoOf(const Entry &e, const QString &displayName, const QString &kindText, GroupMode mode, const QDate &today)
+{
+    switch (mode) {
+    case GroupMode::None:
+        return {0, QString()};
+    case GroupMode::Name: {
+        const QChar ch = displayName.isEmpty() ? QChar() : displayName.at(0).toUpper();
+        if (ch.isLetter())
+            return {int(ch.unicode()), QString(ch)};
+        return {0, QStringLiteral("#")};
+    }
+    case GroupMode::Kind: {
+        if (e.flags & FolderModel::App) return {1, QStringLiteral("Applications")};
+        if (e.flags & FolderModel::Dir) return {0, QStringLiteral("Folders")};
+        if (e.flags & FolderModel::Symlink) return {9, QStringLiteral("Aliases")};
+        const QString k = kindText.toLower();
+        if (k.contains(QLatin1String("image")) || k.contains(QLatin1String("picture")) || k.contains(QLatin1String("jpeg"))
+            || k.contains(QLatin1String("png")) || k.contains(QLatin1String("gif")) || k.contains(QLatin1String("webp"))
+            || k.contains(QLatin1String("svg")) || k.contains(QLatin1String("tiff")) || k.contains(QLatin1String("heic"))
+            || k.contains(QLatin1String("bitmap")) || k.contains(QLatin1String("icon")))
+            return {2, QStringLiteral("Images")};
+        if (k.contains(QLatin1String("pdf")))
+            return {3, QStringLiteral("PDF Documents")};
+        if (k.contains(QLatin1String("audio")) || k.contains(QLatin1String("music")) || k.contains(QLatin1String("mp3"))
+            || k.contains(QLatin1String("flac")) || k.contains(QLatin1String("wav")) || k.contains(QLatin1String("aac"))
+            || k.contains(QLatin1String("playlist")))
+            return {4, QStringLiteral("Music")};
+        if (k.contains(QLatin1String("video")) || k.contains(QLatin1String("movie")) || k.contains(QLatin1String("quicktime"))
+            || k.contains(QLatin1String("mpeg-4")) || k.contains(QLatin1String("matroska")))
+            return {5, QStringLiteral("Movies")};
+        if (k.contains(QLatin1String("archive")) || k.contains(QLatin1String("zip")) || k.contains(QLatin1String("tar"))
+            || k.contains(QLatin1String("compressed")) || k.contains(QLatin1String("disk image")))
+            return {6, QStringLiteral("Archives")};
+        if (k.contains(QLatin1String("source")) || k.contains(QLatin1String("script")) || k.contains(QLatin1String("json"))
+            || k.contains(QLatin1String("xml")) || k.contains(QLatin1String("yaml")) || k.contains(QLatin1String("html"))
+            || k.contains(QLatin1String("css")) || k.contains(QLatin1String("qml")) || k.contains(QLatin1String("code"))
+            || k.contains(QLatin1String("python")) || k.contains(QLatin1String("javascript")) || k.contains(QLatin1String("c++")))
+            return {7, QStringLiteral("Developer")};
+        if (k.contains(QLatin1String("document")) || k.contains(QLatin1String("text")) || k.contains(QLatin1String("spreadsheet"))
+            || k.contains(QLatin1String("presentation")) || k.contains(QLatin1String("markdown")) || k.contains(QLatin1String("word")))
+            return {8, QStringLiteral("Documents")};
+        return {10, QStringLiteral("Other")};
+    }
+    case GroupMode::Date: {
+        if (e.mtime <= 0)
+            return {99999, QStringLiteral("Earlier")};
+        const QDate d = QDateTime::fromSecsSinceEpoch(e.mtime).date();
+        const qint64 days = d.daysTo(today);
+        if (days <= 0) return {0, QStringLiteral("Today")};
+        if (days == 1) return {1, QStringLiteral("Yesterday")};
+        if (days <= 7) return {2, QStringLiteral("Previous 7 Days")};
+        if (days <= 30) return {3, QStringLiteral("Previous 30 Days")};
+        if (d.year() == today.year()) return {4, QStringLiteral("Earlier This Year")};
+        return {10000 - d.year(), QString::number(d.year())};
+    }
+    case GroupMode::Size: {
+        if (e.flags & FolderModel::Dir) return {0, QStringLiteral("Folders")};
+        if (e.size <= 0) return {6, QStringLiteral("Zero Bytes")};
+        if (e.size < 100LL * 1024) return {5, QStringLiteral("Under 100 KB")};
+        if (e.size < 1024LL * 1024) return {4, QStringLiteral("100 KB to 1 MB")};
+        if (e.size < 100LL * 1024 * 1024) return {3, QStringLiteral("1 MB to 100 MB")};
+        if (e.size < 1024LL * 1024 * 1024) return {2, QStringLiteral("100 MB to 1 GB")};
+        return {1, QStringLiteral("1 GB and Larger")};
+    }
+    }
+    return {0, QString()};
+}
+
+std::vector<quint32> sortedOrder(const Listing &l, const Keys &keys, Column column, bool ascending, size_t limit = SIZE_MAX, GroupMode groupMode = GroupMode::None)
 {
     const size_t n = l.entries.size();
     std::vector<QString> kinds;
-    if (column == Column::Kind) {
+    if (column == Column::Kind || groupMode == GroupMode::Kind) {
         QHash<QString, QString> cache;
         kinds.reserve(n);
         for (size_t i = 0; i < n; ++i) {
@@ -322,8 +404,20 @@ std::vector<quint32> sortedOrder(const Listing &l, const Keys &keys, Column colu
             kinds.push_back(*it);
         }
     }
-    const bool foldersFirst = column == Column::Name && foldersOnTop.load();
+    std::vector<int> groupRanks;
+    if (groupMode != GroupMode::None) {
+        groupRanks.reserve(n);
+        const QDate today = QDate::currentDate();
+        for (size_t i = 0; i < n; ++i) {
+            const QString display = groupMode == GroupMode::Name ? QString::fromUtf8(l.strings.data() + l.entries[i].display) : QString();
+            const QString &kind = groupMode == GroupMode::Kind ? kinds[i] : QString();
+            groupRanks.push_back(groupInfoOf(l.entries[i], display, kind, groupMode, today).first);
+        }
+    }
+    const bool foldersFirst = groupMode == GroupMode::None && column == Column::Name && foldersOnTop.load();
     auto less = [&](quint32 a, quint32 b) {
+        if (groupMode != GroupMode::None && groupRanks[a] != groupRanks[b])
+            return groupRanks[a] < groupRanks[b];
         const Entry &x = l.entries[a], &y = l.entries[b];
         if (foldersFirst && ((x.flags ^ y.flags) & FolderModel::Dir))
             return bool(x.flags & FolderModel::Dir);
@@ -402,13 +496,13 @@ void permute(Listing &l, const std::vector<quint32> &order)
     }
 }
 
-void sortListing(Listing &l, const QString &column, bool ascending)
+void sortListing(Listing &l, const QString &column, bool ascending, const QString &groupBy = QStringLiteral("none"))
 {
     QElapsedTimer clock;
     clock.start();
     const Keys keys = makeKeys(l);
     stage(clock, "keys");
-    const auto order = sortedOrder(l, keys, columnOf(column), ascending);
+    const auto order = sortedOrder(l, keys, columnOf(column), ascending, SIZE_MAX, groupModeOf(groupBy));
     stage(clock, "sort");
     permute(l, order);
 }
@@ -452,7 +546,8 @@ std::vector<qint32> matchListings(const Listing &before, const Listing &after)
 // A local folder, sorted. A big one sorted by name shows its first
 // screenful (`first`) before every entry is stat'ed and sorted.
 std::shared_ptr<Listing> listLocal(const QString &path, bool showHidden, const QString &column, bool ascending,
-                                   const std::function<void(std::shared_ptr<Listing>)> &first)
+                                   const std::function<void(std::shared_ptr<Listing>)> &first,
+                                   const QString &groupBy = QStringLiteral("none"))
 {
     QElapsedTimer clock;
     clock.start();
@@ -464,9 +559,10 @@ std::shared_ptr<Listing> listLocal(const QString &path, bool showHidden, const Q
     const Keys keys = makeKeys(*l);
     stage(clock, "keys");
     const Column by = columnOf(column);
-    if (l->entries.size() > 20000 && by == Column::Name) {
+    const GroupMode gm = groupModeOf(groupBy);
+    if (l->entries.size() > 20000 && by == Column::Name && gm == GroupMode::None) {
         auto top = std::make_shared<Listing>();
-        for (quint32 i : sortedOrder(*l, keys, by, ascending, 256)) {
+        for (quint32 i : sortedOrder(*l, keys, by, ascending, 256, GroupMode::None)) {
             Entry e = l->entries[i];
             e.name = e.display = addString(*top, l->strings.data() + e.name, strlen(l->strings.data() + e.name));
             top->entries.push_back(e);
@@ -478,7 +574,7 @@ std::shared_ptr<Listing> listLocal(const QString &path, bool showHidden, const Q
     statAll(fd, *l);
     ::close(fd);
     stage(clock, "stat");
-    const auto order = sortedOrder(*l, keys, by, ascending);
+    const auto order = sortedOrder(*l, keys, by, ascending, SIZE_MAX, gm);
     stage(clock, "sort");
     permute(*l, order);
     return l;
@@ -831,7 +927,7 @@ void FolderModel::load(bool reread)
     // A folder another model has open shows at once, and is read again
     // behind it in case it changed since.
     if (!reread) {
-        const auto open = openListings().value(listingKey(m_url, m_sortColumn, m_ascending, m_showHidden)).lock();
+        const auto open = openListings().value(listingKey(m_url, m_sortColumn, m_ascending, m_showHidden, m_groupBy)).lock();
         if (open && open != m_listing) {
             m_clock.start();
             m_firstMs = 0;
@@ -865,11 +961,12 @@ void FolderModel::load(bool reread)
     QPointer<FolderModel> self(this);
     const QString path = m_url.toLocalFile();
     const QString column = m_sortColumn;
+    const QString group = m_groupBy;
     const bool ascending = m_ascending, hidden = m_showHidden;
     const std::shared_ptr<const Listing> before = reread ? m_listing : nullptr;
-    QThreadPool::globalInstance()->start([self, generation, path, column, ascending, hidden, before] {
+    QThreadPool::globalInstance()->start([self, generation, path, column, group, ascending, hidden, before] {
         if (before) {
-            auto listing = listLocal(path, hidden, column, ascending, [](std::shared_ptr<Listing>) {});
+            auto listing = listLocal(path, hidden, column, ascending, [](std::shared_ptr<Listing>) {}, group);
             auto from = matchListings(*before, *listing);
             QMetaObject::invokeMethod(
                 qApp, [self, listing, generation, before, from] {
@@ -887,7 +984,7 @@ void FolderModel::load(bool reread)
                 },
                 Qt::QueuedConnection);
         };
-        auto listing = listLocal(path, hidden, column, ascending, [&](std::shared_ptr<Listing> top) { deliver(top, true); });
+        auto listing = listLocal(path, hidden, column, ascending, [&](std::shared_ptr<Listing> top) { deliver(top, true); }, group);
         deliver(listing, false);
     });
 }
@@ -903,9 +1000,10 @@ void FolderModel::listRemote(bool reread)
             m_job = nullptr;
         QPointer<FolderModel> self(this);
         const QString column = m_sortColumn;
+        const QString group = m_groupBy;
         const bool ascending = m_ascending;
-        QThreadPool::globalInstance()->start([self, listing, generation, column, ascending, before] {
-            sortListing(*listing, column, ascending);
+        QThreadPool::globalInstance()->start([self, listing, generation, column, group, ascending, before] {
+            sortListing(*listing, column, ascending, group);
             const auto from = before ? matchListings(*before, *listing) : std::vector<qint32>();
             QMetaObject::invokeMethod(
                 qApp, [self, listing, generation, before, from] {
@@ -927,11 +1025,12 @@ void FolderModel::listApps(bool reread)
     const std::shared_ptr<const Listing> before = reread ? m_listing : nullptr;
     QPointer<FolderModel> self(this);
     const QString column = m_sortColumn;
+    const QString group = m_groupBy;
     const bool ascending = m_ascending;
     // Off the GUI thread: KService may have its cache to rebuild first.
-    QThreadPool::globalInstance()->start([self, generation, before, column, ascending] {
+    QThreadPool::globalInstance()->start([self, generation, before, column, group, ascending] {
         auto listing = listApplications();
-        sortListing(*listing, column, ascending);
+        sortListing(*listing, column, ascending, group);
         const auto from = before ? matchListings(*before, *listing) : std::vector<qint32>();
         QMetaObject::invokeMethod(
             qApp, [self, listing, generation, before, from] {
@@ -982,8 +1081,9 @@ void FolderModel::listSearch(bool reread)
     const bool ascending = m_ascending;
     const std::vector<std::string> contents = m_contentHits;
     // In name order the rows show first and their sizes and dates follow.
-    const bool later = column == QLatin1String("name");
-    QThreadPool::globalInstance()->start([self, spec, names, contents, generation, before, column, ascending, later] {
+    const bool later = column == QLatin1String("name") && m_groupBy == QLatin1String("none");
+    const QString group = m_groupBy;
+    QThreadPool::globalInstance()->start([self, spec, names, contents, generation, before, column, group, ascending, later] {
         Index::Result found;
         if (names && (!spec.query.words.isEmpty() || !spec.query.tag.isEmpty()))
             found = Index::instance()->find(spec.query);
@@ -999,7 +1099,7 @@ void FolderModel::listSearch(bool reread)
                 }
         }
         auto listing = listPaths(paths, dirs, spec.kind, !later);
-        sortListing(*listing, column, ascending);
+        sortListing(*listing, column, ascending, group);
         const auto from = before ? matchListings(*before, *listing) : std::vector<qint32>();
         const double ms = found.ms;
         QMetaObject::invokeMethod(
@@ -1140,9 +1240,10 @@ void FolderModel::resort()
         if (node->listing)
             open.emplace_back(node->id, std::make_shared<Listing>(*node->listing));
     const QString column = m_sortColumn;
+    const QString group = m_groupBy;
     const bool ascending = m_ascending;
-    QThreadPool::globalInstance()->start([self, copy, open, generation, column, ascending] {
-        sortListing(*copy, column, ascending);
+    QThreadPool::globalInstance()->start([self, copy, open, generation, column, group, ascending] {
+        sortListing(*copy, column, ascending, group);
         for (const auto &[id, listing] : open)
             sortListing(*listing, column, ascending);
         QMetaObject::invokeMethod(
@@ -1212,7 +1313,7 @@ void FolderModel::share()
     OpenListings &open = openListings();
     if (open.size() > 64)
         open.removeIf([](OpenListings::iterator it) { return it.value().expired(); });
-    open.insert(listingKey(m_url, m_sortColumn, m_ascending, m_showHidden), m_listing);
+    open.insert(listingKey(m_url, m_sortColumn, m_ascending, m_showHidden, m_groupBy), m_listing);
 }
 
 QVariantMap FolderModel::infoAt(int row) const
@@ -1273,6 +1374,7 @@ QHash<int, QByteArray> FolderModel::roleNames() const
         {OpenedRole, "opened"},
         {OpenedTextRole, "openedText"},
         {DisplayNameRole, "displayName"},
+        {GroupRole, "group"},
     };
 }
 
@@ -1346,6 +1448,27 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const
         if (app)
             return QStringLiteral("image://icon/") + QString::fromLatin1(QUrl::toPercentEncoding(QString::fromUtf8(listingOf(r.node).strings.data() + e.icon), "/"));
         return Thumbnailer::source(urlAt(index.row()), displayOf(r), dir, e.mtime);
+    case GroupRole: {
+        const GroupMode gm = groupModeOf(m_groupBy);
+        if (gm == GroupMode::None)
+            return QString();
+        const QString name = displayOf(r);
+        QString kind;
+        if (gm == GroupMode::Kind) {
+            if (app)
+                kind = QStringLiteral("Application");
+            else if (e.flags & Symlink)
+                kind = QStringLiteral("Alias");
+            else {
+                const QString ext = dir ? QString() : name.section(QLatin1Char('.'), -1).toLower();
+                auto it = m_kinds.find(ext);
+                if (it == m_kinds.end())
+                    it = m_kinds.insert(ext, Format::kind(name, dir));
+                kind = *it;
+            }
+        }
+        return groupInfoOf(e, name, kind, gm, QDate::currentDate()).second;
+    }
     }
     return {};
 }
@@ -1893,6 +2016,19 @@ void FolderModel::setAscending(bool ascending)
         return;
     m_ascending = ascending;
     Q_EMIT sortChanged();
+    resort();
+}
+
+void FolderModel::setGroupBy(const QString &group)
+{
+    const QString clean = (group == QLatin1String("name") || group == QLatin1String("kind")
+                           || group == QLatin1String("date") || group == QLatin1String("size"))
+        ? group
+        : QStringLiteral("none");
+    if (clean == m_groupBy)
+        return;
+    m_groupBy = clean;
+    Q_EMIT groupByChanged();
     resort();
 }
 

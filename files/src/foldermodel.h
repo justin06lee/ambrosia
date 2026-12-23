@@ -56,6 +56,7 @@ class FolderModel : public QAbstractListModel
     Q_PROPERTY(QString error READ error NOTIFY loaded)
     Q_PROPERTY(QString sortColumn READ sortColumn WRITE setSortColumn NOTIFY sortChanged)
     Q_PROPERTY(bool ascending READ ascending WRITE setAscending NOTIFY sortChanged)
+    Q_PROPERTY(QString groupBy READ groupBy WRITE setGroupBy NOTIFY groupByChanged)
     Q_PROPERTY(bool showHidden READ showHidden WRITE setShowHidden NOTIFY showHiddenChanged)
     // Milliseconds from asking for the folder to having it, sorted.
     Q_PROPERTY(double loadMs READ loadMs NOTIFY loaded)
@@ -90,6 +91,7 @@ public:
         OpenedRole, // when it was last opened (its access time)
         OpenedTextRole,
         DisplayNameRole, // filename with extension hidden when Hide extension is set and Show all extensions is off
+        GroupRole, // section heading when Use Groups / Group By is active
     };
     Q_ENUM(Role)
 
@@ -129,6 +131,8 @@ public:
     void setSortColumn(const QString &column);
     bool ascending() const { return m_ascending; }
     void setAscending(bool ascending);
+    QString groupBy() const { return m_groupBy; }
+    void setGroupBy(const QString &group);
     bool showHidden() const { return m_showHidden; }
     void setShowHidden(bool show);
     double loadMs() const { return m_loadMs; }
@@ -168,6 +172,7 @@ Q_SIGNALS:
     void countChanged();
     void loadingChanged();
     void sortChanged();
+    void groupByChanged();
     void showHiddenChanged();
     void loaded();
     void dateLevelChanged();
@@ -236,6 +241,7 @@ private:
     std::shared_ptr<const Listing> m_listing;
     QString m_sortColumn = QStringLiteral("name");
     bool m_ascending = true;
+    QString m_groupBy = QStringLiteral("none");
     bool m_showHidden = false;
     bool m_loading = false;
     double m_loadMs = 0;

@@ -36,6 +36,14 @@ Item {
     readonly property string viewLabel: mode === "icon" ? "icon view"
         : mode === "list" ? "list view"
         : mode === "column" ? "column view" : "gallery view"
+    readonly property string groupLabel: {
+        const g = finder && finder.model ? finder.model.groupBy : "none";
+        if (g === "name") return "Name";
+        if (g === "kind") return "Kind";
+        if (g === "date") return "Date Modified";
+        if (g === "size") return "Size";
+        return "None";
+    }
     readonly property string sortLabel: {
         const col = finder && finder.model ? finder.model.sortColumn : "name";
         if (col === "none") return "None";
@@ -78,6 +86,16 @@ Item {
         openPopup = "";
         visible = false;
         if (finder && finder.panelFocus) finder.panelFocus();
+    }
+
+    function applyGroup(label) {
+        groupBy = label;
+        if (!finder || !finder.setGroupBy) return;
+        if (label === "Name") finder.setGroupBy("name");
+        else if (label === "Kind") finder.setGroupBy("kind");
+        else if (label === "Date Modified") finder.setGroupBy("date");
+        else if (label === "Size") finder.setGroupBy("size");
+        else finder.setGroupBy("none");
     }
 
     function applySort(label) {
@@ -477,9 +495,9 @@ Item {
             MiniPopUp {
                 popupId: "groupBy"
                 x: 82; y: 65; width: 134
-                current: sheet.groupBy
+                current: sheet.groupLabel
                 items: ["None", "Name", "Kind", "Date Modified", "Size"]
-                onPicked: (v) => sheet.groupBy = v
+                onPicked: (v) => sheet.applyGroup(v)
             }
 
             Label {

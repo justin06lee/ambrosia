@@ -958,12 +958,22 @@ Window {
         shortcuts.items = quickActionsItems([item]);
         shortcuts.openAt(x, y);
     }
-    // Finder's Sort By: names and kinds from A, dates and sizes from the
+    // Finder's Sort By & Group By: names and kinds from A, dates and sizes from the
     // newest and the largest.
     readonly property var sortings: [["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
+    readonly property var groupings: [["none", "None"], ["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
+    property string lastGroupBy: "kind"
     function sortBy(column) {
         model.ascending = column === "name" || column === "kind";
         model.sortColumn = column;
+    }
+    function setGroupBy(mode) {
+        if (mode && mode !== "none")
+            lastGroupBy = mode;
+        model.groupBy = mode || "none";
+    }
+    function toggleGroups() {
+        setGroupBy(model.groupBy === "none" ? lastGroupBy : "none");
     }
     // Open With's rows: the app that opens it anyway first, then the
     // others, then KDE's window for any app at all.
@@ -1268,6 +1278,9 @@ Window {
             { text: FileOps.clipboardCount > 1 ? "Paste " + FileOps.clipboardCount + " Items" : "Paste Item",
               enabled: FileOps.clipboardCount > 0 && local, run: () => paste(false) },
             { separator: true },
+            { text: "Use Groups", enabled: !searching, checked: model.groupBy !== "none", run: () => toggleGroups() },
+            { text: "Group By", enabled: !searching, submenu: () => groupings.map(([mode, title]) =>
+                ({ text: title, checked: model.groupBy === mode, run: () => setGroupBy(mode) })) },
             { text: "Sort By", enabled: !searching, submenu: () => sortings.map(([column, title]) =>
                 ({ text: title, checked: model.sortColumn === column, run: () => sortBy(column) })) },
             { text: "View", submenu: () => [
@@ -1881,6 +1894,10 @@ Window {
             break;
         case Qt.Key_BracketRight:
             if (ctrl) win.act("forward", win.forward);
+            break;
+        case Qt.Key_0:
+            if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.MetaModifier) && !win.searching)
+                win.act("useGroups", win.toggleGroups);
             break;
         case Qt.Key_1:
             if (ctrl) win.act("icons", () => win.view = "icon");

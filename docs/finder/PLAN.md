@@ -791,7 +791,9 @@ D-Bus side. `--panel open|save|folder` opens one to look at.
 **Still short of Finder** (listed 2026-11-10, after search and the
 shortcut menu; v1 scope unless marked):
 - on empty space Show
-  View Options, View and Use Groups (Share is in since 2026-12-03,
+  View Options, View, and Use Groups / Group By (wired to `FolderModel.groupBy`
+  with List view section headers, `⌃⌘0`, empty-space menu, View menu, and
+  View Options panel since round 1915; Share is in since 2026-12-03,
   round 89: KDE's Purpose plugins behind the toolbar's button and the
   shortcut menu, `App::shareWays`; Open With, Compress, Make Alias and
   Sort By are in since 2026-11-25: below; Quick Actions for pictures,

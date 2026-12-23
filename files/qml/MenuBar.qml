@@ -180,6 +180,24 @@ Platform.MenuBar {
         Platform.MenuItem { text: "as Columns"; shortcut: "Ctrl+3"; checkable: true; checked: bar.finder.view === "column"; onTriggered: bar.finder.act("columns", () => bar.finder.view = "column") }
         Platform.MenuItem { text: "as Gallery"; shortcut: "Ctrl+4"; checkable: true; checked: bar.finder.view === "gallery"; onTriggered: bar.finder.act("gallery", () => bar.finder.view = "gallery") }
         Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Use Groups"
+            shortcut: "Meta+Ctrl+0"
+            enabled: !bar.finder.searching
+            checkable: true
+            checked: bar.finder.model.groupBy !== "none"
+            onTriggered: bar.finder.act("useGroups", bar.finder.toggleGroups)
+        }
+        Platform.Menu {
+            title: "Group By"
+            enabled: !bar.finder.searching
+            Platform.MenuItem { text: "None"; checkable: true; checked: bar.finder.model.groupBy === "none"; onTriggered: bar.finder.act("groupNone", () => bar.finder.setGroupBy("none")) }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Name"; checkable: true; checked: bar.finder.model.groupBy === "name"; onTriggered: bar.finder.act("groupName", () => bar.finder.setGroupBy("name")) }
+            Platform.MenuItem { text: "Kind"; checkable: true; checked: bar.finder.model.groupBy === "kind"; onTriggered: bar.finder.act("groupKind", () => bar.finder.setGroupBy("kind")) }
+            Platform.MenuItem { text: "Date Modified"; checkable: true; checked: bar.finder.model.groupBy === "date"; onTriggered: bar.finder.act("groupDate", () => bar.finder.setGroupBy("date")) }
+            Platform.MenuItem { text: "Size"; checkable: true; checked: bar.finder.model.groupBy === "size"; onTriggered: bar.finder.act("groupSize", () => bar.finder.setGroupBy("size")) }
+        }
         Platform.Menu {
             title: "Sort By"
             enabled: !bar.finder.searching
