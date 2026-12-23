@@ -1247,6 +1247,79 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         if (out !== "")
             return { answer: out, copyValue: out, detail: `${label} (Return to copy)`, category: "Text", icon: "accessories-text-editor" };
     }
+
+    // CSS & typography conversions: "24px to rem", "1.5rem to px", "16pt to px", "32px to pt"
+    const cssM = low.match(/^(-?\d+(?:\.\d+)?)\s*(px|rem|em|pt)\s+(?:to|in|as)\s+(px|rem|em|pt)$/);
+    if (cssM) {
+        const val = parseFloat(cssM[1]);
+        const fromU = cssM[2];
+        const toU = cssM[3];
+        if (Number.isFinite(val) && fromU !== toU) {
+            const toPx = (v, u) => u === "px" ? v : (u === "pt" ? v * (96 / 72) : v * 16);
+            const fromPx = (p, u) => u === "px" ? p : (u === "pt" ? p * (72 / 96) : p / 16);
+            const px = toPx(val, fromU);
+            const outVal = fromPx(px, toU);
+            const fmtVal = String(Number(outVal.toFixed(4)));
+            const ans = `${fmtVal}${toU}`;
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${cssM[1]}${fromU} = ${ans} (16px root · 72pt = 96px)`,
+                category: "Conversion",
+                icon: "accessories-calculator",
+            };
+        }
+    }
+
+    // Display PPI & Retina density calculator: "ppi 3840x2160 27" / "dpi 2560x1600 13.3"
+    const ppiM = low.match(/^(?:ppi|dpi)\s+(\d{3,5})\s*[x×]\s*(\d{3,5})\s+(?:at\s+|on\s+)?(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")?$/);
+    if (ppiM) {
+        const w = parseInt(ppiM[1], 10);
+        const h = parseInt(ppiM[2], 10);
+        const diag = parseFloat(ppiM[3]);
+        if (w > 0 && h > 0 && diag > 0) {
+            const ppi = Math.sqrt(w * w + h * h) / diag;
+            const mp = (w * h) / 1e6;
+            const ans = `${ppi.toFixed(1)} PPI`;
+            return {
+                answer: ans,
+                copyValue: ppi.toFixed(1),
+                detail: `${w}×${h} on ${diag}" (${mp.toFixed(2)} MP · 2× logical ${Math.round(w / 2)}×${Math.round(h / 2)})`,
+                category: "Conversion",
+                icon: "preferences-desktop-display",
+            };
+        }
+    }
+
+    // MIME type quick lookup: "mime pdf", "mime .webp", "mime json"
+    const mimeM = low.match(/^mime\s+\.?([a-z0-9]{1,8})$/);
+    if (mimeM) {
+        const ext = mimeM[1];
+        const mimes = {
+            pdf: "application/pdf", json: "application/json", xml: "application/xml",
+            zip: "application/zip", gz: "application/gzip", tar: "application/x-tar",
+            wasm: "application/wasm", js: "text/javascript", mjs: "text/javascript",
+            ts: "text/typescript", html: "text/html", css: "text/css", csv: "text/csv",
+            txt: "text/plain", md: "text/markdown", ics: "text/calendar", vcf: "text/vcard",
+            png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
+            webp: "image/webp", avif: "image/avif", heic: "image/heic", svg: "image/svg+xml",
+            ico: "image/x-icon", tiff: "image/tiff",
+            mp3: "audio/mpeg", flac: "audio/flac", wav: "audio/wav", ogg: "audio/ogg",
+            m4a: "audio/mp4", aac: "audio/aac", opus: "audio/opus",
+            mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", mkv: "video/x-matroska",
+            woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf",
+        };
+        const hit = mimes[ext];
+        if (hit) {
+            return {
+                answer: hit,
+                copyValue: hit,
+                detail: `MIME type for .${ext} (Return to copy)`,
+                category: "Reference",
+                icon: "text-x-generic",
+            };
+        }
+    }
     return null;
 }
 
