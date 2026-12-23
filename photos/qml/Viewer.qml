@@ -429,7 +429,7 @@ Item {
         border.width: 1
         border.color: "#24ffffff"
         opacity: !viewer.playing || viewer.stirred || viewer.trimming || over.hovered || scrub.pressed || volScrub.pressed ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200 } }
         HoverHandler { id: over }
 
         component Press: Item {
@@ -762,7 +762,7 @@ Item {
     // macOS 27 Photos bottom-right hover Live Text & Copy Subject pills (0 px at rest).
     HoverHandler { id: viewerHover }
     Row {
-        visible: !viewer.film && !viewer.animated && !viewer.editing && (viewer.photo.path ?? "") !== "" && viewerHover.hovered
+        visible: Prefs.visualSearch && !viewer.film && !viewer.animated && !viewer.editing && (viewer.photo.path ?? "") !== "" && viewerHover.hovered
         anchors.right: parent.right
         anchors.rightMargin: 18
         anchors.bottom: parent.bottom
