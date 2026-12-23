@@ -31,7 +31,7 @@ namespace {
 QString readFile(const QString &path)
 {
     QFile file(path);
-    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).trimmed() : QString();
+    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.read(4096)).trimmed() : QString();
 }
 
 // A battery that powers the computer (not a mouse's or a headset's).

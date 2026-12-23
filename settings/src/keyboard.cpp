@@ -40,19 +40,24 @@ const auto backlightInterface = u"org.freedesktop.UPower.KbdBacklight"_s;
 // "us" → "English (US)", from xkb's own list.
 QString layoutName(const QString &layout, const QString &variant)
 {
-    QFile list(u"/usr/share/X11/xkb/rules/evdev.lst"_s);
-    if (!list.open(QIODevice::ReadOnly))
+    static const QStringList lines = [] {
+        QFile list(u"/usr/share/X11/xkb/rules/evdev.lst"_s);
+        if (!list.open(QIODevice::ReadOnly))
+            return QStringList();
+        return QString::fromUtf8(list.read(2 << 20)).split(u'\n');
+    }();
+    if (lines.isEmpty())
         return layout;
     QString section;
     QString found;
-    const QStringList lines = QString::fromUtf8(list.readAll()).split(u'\n');
+    static const QRegularExpression wsRe(u"\\s"_s);
     for (const QString &line : lines) {
         if (line.startsWith(u'!')) {
             section = line.mid(1).trimmed();
             continue;
         }
         const QString trimmed = line.trimmed();
-        const int gap = trimmed.indexOf(QRegularExpression(u"\\s"_s));
+        const int gap = trimmed.indexOf(wsRe);
         if (gap < 0)
             continue;
         const QString key = trimmed.left(gap);

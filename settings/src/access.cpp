@@ -382,8 +382,8 @@ void Access::setMonoAudio(bool on)
         ours.sync();
         if (on) {
             QProcess::startDetached(u"sh"_s, {u"-c"_s,
-                u"pactl list short sinks | grep -q ambrosia_mono || "
-                "pactl load-module module-remap-sink sink_name=ambrosia_mono channels=2 channel_map=mono,mono remix=yes && "
+                u"(pactl list short sinks | awk '$2 == \"ambrosia_mono\" { found=1 } END { exit !found }' || "
+                "pactl load-module module-remap-sink sink_name=ambrosia_mono channels=2 channel_map=mono,mono remix=yes) && "
                 "pactl set-default-sink ambrosia_mono"_s});
         } else {
             QProcess::startDetached(u"sh"_s, {u"-c"_s,

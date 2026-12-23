@@ -140,9 +140,10 @@ void NightShift::setManual(bool on)
     const QDate targetDate = now.time() < QTime(7, 0) ? now.date() : now.date().addDays(1);
     const QString at = QDateTime(targetDate, QTime(7, 0)).toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
     const bool scheduled = m_schedule != QLatin1String("off");
-    const QString back = QStringLiteral("kwriteconfig6 --file kwinrc --group NightColor --key Mode DarkLight --notify && "
-                                        "kwriteconfig6 --file kwinrc --group NightColor --key Active %1 --notify")
-                             .arg(scheduled ? QStringLiteral("true") : QStringLiteral("false"));
+    const QString modeStr = m_schedule == QLatin1String("custom") ? QStringLiteral("Times") : QStringLiteral("DarkLight");
+    const QString back = QStringLiteral("kwriteconfig6 --file kwinrc --group NightColor --key Mode %1 --notify && "
+                                        "kwriteconfig6 --file kwinrc --group NightColor --key Active %2 --notify")
+                             .arg(modeStr, scheduled ? QStringLiteral("true") : QStringLiteral("false"));
     QProcess::startDetached(QStringLiteral("systemd-run"),
                             {QStringLiteral("--user"), QStringLiteral("--unit=") + kTimer,
                              QStringLiteral("--on-calendar=") + at, QStringLiteral("--timer-property=AccuracySec=1min"),

@@ -80,7 +80,7 @@ public:
         QFile file(QStringLiteral(":/qt/qml/Files/art/folder.svg"));
         if (!file.open(QIODevice::ReadOnly))
             return {};
-        QString svg = QString::fromUtf8(file.readAll());
+        QString svg = QString::fromUtf8(file.read(2 << 20));
         if (const QColor tag = tags.value(id); tag.isValid()) {
             const QColor middle(0x63c4f0); // the front's middle blue
             static const QRegularExpression hex(QStringLiteral("#[0-9a-fA-F]{6}"));
