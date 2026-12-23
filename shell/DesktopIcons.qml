@@ -66,8 +66,7 @@ Item {
                 const parsed = JSON.parse(raw);
                 if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
                     const clean = Object.create(null);
-                    for (const k in parsed) {
-                        if (!Object.prototype.hasOwnProperty.call(parsed, k)) continue;
+                    for (const k of Object.keys(parsed)) {
                         if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
                         const pt = parsed[k];
                         if (pt && typeof pt === "object" && typeof pt.x === "number" && typeof pt.y === "number" && Number.isFinite(pt.x) && Number.isFinite(pt.y))

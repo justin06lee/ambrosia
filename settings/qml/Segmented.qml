@@ -51,7 +51,7 @@ Rectangle {
                 id: segment
                 required property var modelData
                 readonly property bool chosen: control.current === modelData.value
-                width: control.width / control.items.length
+                width: control.width / Math.max(1, control.items.length)
                 height: control.height
                 Accessible.role: Accessible.PageTab
                 Accessible.name: modelData.text

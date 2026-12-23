@@ -43,7 +43,7 @@ Page {
                     id: slot
                     required property var modelData
                     required property int index
-                    width: Math.min(304, page.width / Displays.list.length)
+                    width: Math.min(304, page.width / Math.max(1, Displays.list.length))
                     height: Look.displayBand
 
                     // Sleek vector monitor / laptop preview silhouette (120×76 pt),

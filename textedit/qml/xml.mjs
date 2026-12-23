@@ -120,7 +120,7 @@ export function xml(source, namespaces, mixed) {
             // A namespace named here, for this element and those in it.
             if (inner.indexOf("xmlns") >= 0) {
                 let fresh = null;
-                for (const key in node.a) {
+                for (const key of Object.keys(node.a)) {
                     if (key !== "xmlns" && !key.startsWith("xmlns:"))
                         continue;
                     const prefix = key.slice(6);
@@ -138,15 +138,11 @@ export function xml(source, namespaces, mixed) {
             }
         }
         // (Nothing to rename in nearly every document: its names are ours.)
-        let any = false;
-        for (const key in scope) {
-            any = true;
-            break;
-        }
+        const any = Object.keys(scope).length > 0;
         if (any) {
             node.n = named(node.n, scope, false);
             const renamed = Object.create(null);
-            for (const key in node.a) {
+            for (const key of Object.keys(node.a)) {
                 const target = key.startsWith("xmlns") ? key : named(key, scope, true);
                 if (target === "__proto__")
                     continue;

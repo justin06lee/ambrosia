@@ -547,7 +547,7 @@ Window {
                             Item {
                                 required property string modelData
                                 required property int index
-                                width: well.width / panel.exposure.length
+                                width: well.width / Math.max(1, panel.exposure.length)
                                 height: 28
                                 Rectangle { visible: parent.index > 0; width: 1; height: parent.height; color: Look.wellLine }
                                 Words { anchors.centerIn: parent; text: parent.modelData; color: Look.text }

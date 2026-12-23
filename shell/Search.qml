@@ -101,7 +101,7 @@ PanelWindow {
     })
     readonly property var kindByEnding: {
         const map = Object.create(null);
-        for (const kind in kinds)
+        for (const kind of Object.keys(kinds))
             for (const ending of kinds[kind].split(" ")) map[ending] = kind;
         return map;
     }
