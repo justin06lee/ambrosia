@@ -20,6 +20,7 @@ Window {
 
     property int menusOpen: 0
     property bool shellOpen: false
+    property bool keepOnTop: false
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
 
     function toggleZoom() {}
@@ -32,7 +33,7 @@ Window {
     maximumHeight: contentH
     visible: false
     color: "transparent"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    flags: Qt.Window | Qt.FramelessWindowHint | (keepOnTop ? Qt.WindowStaysOnTopHint : 0)
     title: "CPU Usage"
 
     readonly property Appearance appearance: Appearance {}
@@ -45,10 +46,12 @@ Window {
         Platform.Menu {
             title: "Window"
             Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: win.showMinimized() }
+            Platform.MenuItem { text: "Keep CPU Usage on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Activity Monitor"; shortcut: "Ctrl+1"; onTriggered: App.activate(win.monitor) }
             Platform.MenuItem { text: "CPU Usage"; shortcut: "Ctrl+2"; checkable: true; checked: true; onTriggered: App.activate(win) }
             Platform.MenuItem { text: "CPU History"; shortcut: "Ctrl+3"; onTriggered: win.monitor.cpuHistoryRequested() }
+            Platform.MenuItem { text: "GPU History"; shortcut: "Ctrl+4"; onTriggered: win.monitor.gpuHistoryRequested() }
         }
     }
 
@@ -126,5 +129,21 @@ Window {
                 }
             }
         }
+
+        TapHandler {
+            acceptedButtons: Qt.RightButton
+            onTapped: ctxMenu.open()
+        }
+    }
+
+    Platform.Menu {
+        id: ctxMenu
+        Platform.MenuItem { text: "Keep CPU Usage on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "CPU History"; onTriggered: win.monitor.cpuHistoryRequested() }
+        Platform.MenuItem { text: "GPU History"; onTriggered: win.monitor.gpuHistoryRequested() }
+        Platform.MenuItem { text: "Activity Monitor"; onTriggered: App.activate(win.monitor) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Close"; onTriggered: win.close() }
     }
 }

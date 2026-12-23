@@ -15,6 +15,7 @@ Window {
 
     property int menusOpen: 0
     property bool shellOpen: false
+    property bool keepOnTop: false
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
 
     function toggleZoom() {
@@ -30,7 +31,7 @@ Window {
     minimumHeight: Look.titleBar + 72
     visible: false
     color: "transparent"
-    flags: Qt.Window | Qt.FramelessWindowHint
+    flags: Qt.Window | Qt.FramelessWindowHint | (keepOnTop ? Qt.WindowStaysOnTopHint : 0)
     title: "GPU History"
 
     readonly property Appearance appearance: Appearance {}
@@ -43,6 +44,7 @@ Window {
         Platform.Menu {
             title: "Window"
             Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: win.showMinimized() }
+            Platform.MenuItem { text: "Keep GPU History on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
             Platform.MenuSeparator {}
             Platform.MenuItem { text: "Activity Monitor"; shortcut: "Ctrl+1"; onTriggered: App.activate(win.monitor) }
             Platform.MenuItem { text: "CPU Usage"; shortcut: "Ctrl+2"; onTriggered: win.monitor.cpuUsageRequested() }
@@ -126,6 +128,44 @@ Window {
                     samples: modelData
                 }
             }
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: ctxMenu.open()
+            }
         }
+
+        // Edge resize handles
+        Repeater {
+            model: [
+                { edges: Qt.LeftEdge, x: 0, y: 8, w: 5, h: -16, shape: Qt.SizeHorCursor },
+                { edges: Qt.RightEdge, x: -5, y: 8, w: 5, h: -16, shape: Qt.SizeHorCursor },
+                { edges: Qt.BottomEdge, x: 8, y: -5, w: -16, h: 5, shape: Qt.SizeVerCursor },
+                { edges: Qt.BottomEdge | Qt.LeftEdge, x: 0, y: -10, w: 10, h: 10, shape: Qt.SizeBDiagCursor },
+                { edges: Qt.BottomEdge | Qt.RightEdge, x: -10, y: -10, w: 10, h: 10, shape: Qt.SizeFDiagCursor },
+            ]
+            Item {
+                required property var modelData
+                x: modelData.x < 0 ? frame.width + modelData.x : modelData.x
+                y: modelData.y < 0 ? frame.height + modelData.y : modelData.y
+                width: modelData.w < 0 ? frame.width + modelData.w : modelData.w
+                height: modelData.h < 0 ? frame.height + modelData.h : modelData.h
+                HoverHandler { cursorShape: parent.modelData.shape }
+                DragHandler {
+                    target: null
+                    onActiveChanged: if (active) win.startSystemResize(parent.modelData.edges)
+                }
+            }
+        }
+    }
+
+    Platform.Menu {
+        id: ctxMenu
+        Platform.MenuItem { text: "Keep GPU History on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "CPU Usage"; onTriggered: win.monitor.cpuUsageRequested() }
+        Platform.MenuItem { text: "CPU History"; onTriggered: win.monitor.cpuHistoryRequested() }
+        Platform.MenuItem { text: "Activity Monitor"; onTriggered: App.activate(win.monitor) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Close"; onTriggered: win.close() }
     }
 }
