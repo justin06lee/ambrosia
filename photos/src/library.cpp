@@ -165,6 +165,8 @@ QString kindName(const QString &suffix)
     return names.value(lower, lower.toUpper());
 }
 
+bool spliceExportJpegMetadata(const QString &srcPath, const QString &dstPath);
+
 // The picture at path a quarter turn, in its place: a JPEG's blocks
 // turned as they are where its sides are whole blocks (jpegtran; nothing
 // decoded, the camera's notes kept), else read and written again whole.
@@ -202,6 +204,8 @@ bool turnWhole(const QString &path, bool left)
             QFile::remove(made);
             return false;
         }
+        if (format == "jpeg")
+            spliceExportJpegMetadata(path, made);
     }
     QFile::setPermissions(made, info.permissions());
     if (std::rename(QFile::encodeName(made).constData(), QFile::encodeName(path).constData()) != 0) {
@@ -2230,9 +2234,13 @@ int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVarian
                 const QString heifEnc = QStandardPaths::findExecutable(QStringLiteral("heif-enc"));
                 if (!heifEnc.isEmpty()) {
                     const QString tmpPng = making + QStringLiteral(".png");
-                    if (QImageWriter(tmpPng, "png").write(image))
-                        wrote = (QProcess::execute(heifEnc, {QStringLiteral("-q"), QString::number(quality), QStringLiteral("-o"), making, tmpPng}) == 0
-                                 && QFileInfo(making).size() > 0);
+                    if (QImageWriter(tmpPng, "png").write(image)) {
+                        QStringList heifArgs{QStringLiteral("-q"), QString::number(quality)};
+                        if (!includeMetadata)
+                            heifArgs << QStringLiteral("--no-exif");
+                        heifArgs << QStringLiteral("-o") << making << tmpPng;
+                        wrote = (QProcess::execute(heifEnc, heifArgs) == 0 && QFileInfo(making).size() > 0);
+                    }
                     QFile::remove(tmpPng);
                 }
             }

@@ -43,6 +43,7 @@
 #include <QQmlEngine>
 #include <QStandardPaths>
 #include <QStyleHints>
+#include <QTemporaryFile>
 #include <QThreadPool>
 #include <QTimer>
 #include <QTransform>
@@ -1499,12 +1500,29 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
     };
     const QString qpdf = QStandardPaths::findExecutable(QStringLiteral("qpdf"));
     if (!qpdf.isEmpty()) {
-        QProcess proc;
-        proc.start(qpdf, {QStringLiteral("--encrypt"), password, password, QStringLiteral("256"),
-                          QStringLiteral("--"), pdfPath, tmp});
-        if (proc.waitForFinished(30000) && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
-            return true;
-        QFile::remove(tmp);
+        QTemporaryFile argFile;
+        if (argFile.open()) {
+            // Pass credentials via 0600 @argfile so the password is never exposed in /proc/pid/cmdline.
+            QString cleanPass = password;
+            cleanPass.remove(QLatin1Char('\r'));
+            cleanPass.remove(QLatin1Char('\n'));
+            argFile.write("--encrypt\n");
+            argFile.write(cleanPass.toUtf8());
+            argFile.write("\n");
+            argFile.write(cleanPass.toUtf8());
+            argFile.write("\n256\n--\n");
+            argFile.flush();
+            QProcess proc;
+            proc.start(qpdf, {QStringLiteral("@") + argFile.fileName(), pdfPath, tmp});
+            const bool done = proc.waitForFinished(30000);
+            if (!done) {
+                proc.kill();
+                proc.waitForFinished(1000);
+            }
+            if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+                return true;
+            QFile::remove(tmp);
+        }
     }
     const QString gs = QStandardPaths::findExecutable(QStringLiteral("gs"));
     if (!gs.isEmpty()) {
@@ -1514,7 +1532,12 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
                         QStringLiteral("-sUserPassword=") + password,
                         QStringLiteral("-sOwnerPassword=") + password,
                         QStringLiteral("-sOutputFile=") + tmp, pdfPath});
-        if (proc.waitForFinished(30000) && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+        const bool done = proc.waitForFinished(30000);
+        if (!done) {
+            proc.kill();
+            proc.waitForFinished(1000);
+        }
+        if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
             return true;
         QFile::remove(tmp);
     }
