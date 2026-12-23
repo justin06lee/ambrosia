@@ -215,9 +215,7 @@ Page {
                 onWindow: true
                 onClicked: if (page.settings && page.settings.choose) page.settings.choose("accessibility")
             }
-            HelpButton {
-                onClicked: {}
-            }
+            HelpButton {}
         }
     }
 
