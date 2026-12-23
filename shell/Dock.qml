@@ -459,6 +459,7 @@ PanelWindow {
                                         items.push({ text: "Previous Track", action: () => player.previous() });
                                 }
                             } else if (id === "org.ambrosia.notes") {
+                                items.push({ text: "Quick Note", action: () => Session.run(["ambrosia-notes", "--quicknote"]) });
                                 items.push({ text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) });
                             } else if (id === "org.ambrosia.mail") {
                                 items.push({ text: "New Message", action: () => Session.run(["ambrosia-mail", "mailto:"]) });

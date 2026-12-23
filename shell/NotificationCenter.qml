@@ -8,6 +8,7 @@ import "nc_calendar.mjs" as NcCal
 import "nc_batteries.mjs" as NcBat
 import "nc_worldclock.mjs" as NcClock
 import "nc_notes.mjs" as NcNotes
+import "nc_photos.mjs" as NcPhotos
 import "nc_weather.mjs" as NcWeather
 import "focus_schedule.mjs" as FocusSched
 
@@ -52,6 +53,8 @@ Item {
     property var dueReminders: []
     property var batteries: []
     property var recentNotes: []
+    property var featuredPhotos: []
+    property int photoIndex: 0
     property string weatherRaw: ""
     readonly property var weather: NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24)
     property bool editingWidgets: false
@@ -74,8 +77,9 @@ Item {
         { id: "batteries",  name: "Batteries",   detail: "Mac & Accessories", accent: "#34c759" },
         { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
         { id: "notes",      name: "Notes",       detail: "Recent Notes",      accent: "#f5b800" },
+        { id: "photos",     name: "Photos",      detail: "Featured Photos",   accent: "#ff2d55" },
     ]
-    readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes"]
+    readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "photos"]
     readonly property var orderedWidgets: {
         const raw = Array.from(Settings.ncWidgetOrder ?? []);
         const valid = defaultWidgetOrder;
@@ -159,8 +163,17 @@ Item {
             items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("datetime"); } });
         }
         else if (widgetId === "notes") {
+            items.push({ text: "Quick Note", action: () => { Popups.close(); Session.run(["ambrosia-notes", "--quicknote"]); } });
             items.push({ text: "New Note", action: () => { Popups.close(); Session.run(["ambrosia-notes", "--new"]); } });
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
+        }
+        else if (widgetId === "photos") {
+            const cur = nc.featuredPhotos[nc.photoIndex];
+            if (nc.featuredPhotos.length > 1)
+                items.push({ text: "Next Featured Photo", action: () => { nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length; } });
+            if (cur && cur.path)
+                items.push({ text: "Set Desktop Picture", action: () => { Popups.close(); FileKinds.setDesktopPicture(cur.path); } });
+            items.push({ text: "Open Photos", action: () => { Popups.close(); Session.launch("org.ambrosia.photos"); } });
         }
         else if (widgetId === "weather") {
             const isF = Settings.regionTemperature === "fahrenheit";
@@ -294,6 +307,7 @@ Item {
             if (!remReader.running) remReader.running = true;
             if (!batReader.running) batReader.running = true;
             if (!notesReader.running) notesReader.running = true;
+            if (!photosReader.running && nc.widgetShown("photos")) photosReader.running = true;
             if (!weatherReader.running && nc.widgetShown("weather")) weatherReader.running = true;
         }
     }
@@ -401,6 +415,37 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 nc.recentNotes = NcNotes.parseRecentNotes(text, 3, clock.date, Settings.clock24);
+            }
+        }
+    }
+    Process {
+        id: photosReader
+        command: ["python3", "-c",
+            'import os\n'
+            + 'pdir = os.path.expanduser("~/Pictures")\n'
+            + 'if not os.path.isdir(pdir): raise SystemExit(0)\n'
+            + 'exts = {".jpg", ".jpeg", ".png", ".webp", ".heic"}\n'
+            + 'rows = []\n'
+            + 'for root, dirs, files in os.walk(pdir):\n'
+            + '    dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
+            + '    rel = os.path.relpath(root, pdir)\n'
+            + '    folder = "Pictures" if rel == "." else rel.split(os.sep)[-1]\n'
+            + '    for fn in files:\n'
+            + '        if os.path.splitext(fn)[1].lower() not in exts: continue\n'
+            + '        p = os.path.join(root, fn)\n'
+            + '        try: mt = int(os.path.getmtime(p))\n'
+            + '        except Exception: continue\n'
+            + '        rows.append((mt, f"{mt}\\t{folder}\\t{fn}\\t{p}"))\n'
+            + 'rows.sort(key=lambda r: r[0], reverse=True)\n'
+            + 'for _, ln in rows[:12]: print(ln)\n']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const parsed = NcPhotos.parseFeaturedPhotos(text, 12);
+                nc.featuredPhotos = parsed;
+                if (parsed.length > 0 && nc.photoIndex >= parsed.length)
+                    nc.photoIndex = NcPhotos.dailyFeaturedIndex(parsed.length, clock.date);
+                else if (parsed.length > 0 && nc.photoIndex === 0)
+                    nc.photoIndex = NcPhotos.dailyFeaturedIndex(parsed.length, clock.date);
             }
         }
     }
@@ -761,6 +806,7 @@ Item {
                             : modelData === "reminders" ? remindersComp
                             : modelData === "batteries" ? batteriesComp
                             : modelData === "worldclock" ? worldClockComp
+                            : modelData === "photos" ? photosComp
                             : notesComp
                         onVisibleChanged: nc.moved()
                         onItemChanged: nc.moved()
@@ -825,6 +871,16 @@ Item {
                         readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("notes", notesWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "notes" }
+                    }
+                }
+                Component {
+                    id: photosComp
+                    PhotosWidget {
+                        id: photosWidget
+                        visible: nc.widgetShown("photos") && (nc.featuredPhotos.length > 0 || nc.editingWidgets)
+                        readonly property Region blurArea: Region { item: photosWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("photos", photosWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "photos" }
                     }
                 }
 
@@ -1890,6 +1946,137 @@ Item {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    // macOS 27.3 Photos Featured Memory widget: full-bleed rounded 22 pt photo card
+    // with bottom scrim, title & date, and hover next/prev cycling.
+    component PhotosWidget: Item {
+        id: pw
+        readonly property var photo: nc.featuredPhotos.length > 0
+            ? nc.featuredPhotos[Math.max(0, Math.min(nc.featuredPhotos.length - 1, nc.photoIndex))]
+            : null
+        width: nc.width
+        height: 168
+        onYChanged: nc.moved()
+        onHeightChanged: nc.moved()
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: nc.widgetStyleTint(0.46)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+
+        Item {
+            anchors.fill: parent
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: pwMask
+            }
+
+            Image {
+                anchors.fill: parent
+                source: pw.photo ? pw.photo.url : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize: Qt.size(688, 336)
+            }
+
+            // Bottom contrast scrim for legible white title & date.
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 78
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.72) }
+                }
+            }
+        }
+        Item {
+            id: pwMask
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+            Rectangle { anchors.fill: parent; radius: 22 }
+        }
+
+        MouseArea {
+            id: pwHover
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                Popups.close();
+                Session.launch("org.ambrosia.photos");
+            }
+        }
+
+        // Empty-state prompt only visible while editing widgets with no ~/Pictures files.
+        Label {
+            visible: pw.photo === null
+            anchors.centerIn: parent
+            text: "No Featured Photos"
+            font.pixelSize: 13
+            font.weight: Font.Medium
+            color: Theme.color.label.secondary
+        }
+
+        Column {
+            visible: pw.photo !== null
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 16; rightMargin: 52; bottomMargin: 13 }
+            spacing: 1
+
+            Label {
+                text: "FEATURED PHOTO"
+                font.pixelSize: 10
+                font.weight: Font.Bold
+                color: Qt.rgba(1, 1, 1, 0.80)
+            }
+            Label {
+                width: parent.width
+                elide: Text.ElideRight
+                text: pw.photo ? pw.photo.title : ""
+                font.pixelSize: 15
+                font.weight: Font.Bold
+                color: "#ffffff"
+            }
+            Label {
+                visible: text !== ""
+                width: parent.width
+                elide: Text.ElideRight
+                text: pw.photo ? (pw.photo.date || pw.photo.folder) : ""
+                font.pixelSize: 11
+                color: Qt.rgba(1, 1, 1, 0.82)
+            }
+        }
+
+        // Subtle next-photo chevron on hover when multiple local photos exist.
+        Rectangle {
+            visible: pw.photo !== null && nc.featuredPhotos.length > 1 && (pwHover.containsMouse || nextPhotoMa.containsMouse)
+            anchors { right: parent.right; rightMargin: 12; bottom: parent.bottom; bottomMargin: 14 }
+            width: 26
+            height: 26
+            radius: 13
+            color: nextPhotoMa.containsMouse ? Qt.rgba(0, 0, 0, 0.56) : Qt.rgba(0, 0, 0, 0.36)
+            Icon {
+                anchors.centerIn: parent
+                name: "right"
+                size: 12
+                color: "#ffffff"
+            }
+            MouseArea {
+                id: nextPhotoMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length
             }
         }
     }
