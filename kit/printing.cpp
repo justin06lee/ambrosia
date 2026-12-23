@@ -255,10 +255,38 @@ void Cups::look()
                     continue;
                 const QString name = QString::fromUtf8(dest.name);
                 const QString title = QString::fromUtf8(cupsGetOption("printer-info", dest.num_options, dest.options));
+                QVariantList markers;
+                const char *mNamesRaw = cupsGetOption("marker-names", dest.num_options, dest.options);
+                const char *mLevelsRaw = cupsGetOption("marker-levels", dest.num_options, dest.options);
+                const char *mColorsRaw = cupsGetOption("marker-colors", dest.num_options, dest.options);
+                if (mNamesRaw && mLevelsRaw) {
+                    const QStringList names = QString::fromUtf8(mNamesRaw).split(QLatin1Char(','));
+                    const QStringList levels = QString::fromUtf8(mLevelsRaw).split(QLatin1Char(','));
+                    const QStringList colors = mColorsRaw ? QString::fromUtf8(mColorsRaw).split(QLatin1Char(',')) : QStringList{};
+                    const qsizetype n = qMin(names.size(), levels.size());
+                    for (qsizetype k = 0; k < n && markers.size() < 6; ++k) {
+                        bool ok = false;
+                        const int pct = levels.at(k).trimmed().toInt(&ok);
+                        if (!ok || pct < 0 || pct > 100)
+                            continue;
+                        QString col = (k < colors.size()) ? colors.at(k).trimmed() : QString();
+                        if (col.isEmpty() || col.compare(QLatin1String("none"), Qt::CaseInsensitive) == 0)
+                            col = QStringLiteral("#636366");
+                        QString label = names.at(k).trimmed();
+                        if (label.isEmpty())
+                            label = QStringLiteral("Supply %1").arg(k + 1);
+                        markers.append(QVariantMap{
+                            {u"name"_s, label},
+                            {u"level"_s, pct},
+                            {u"color"_s, col},
+                        });
+                    }
+                }
                 found.append(QVariantMap{
                     {u"name"_s, name},
                     {u"title"_s, title.isEmpty() ? name : title},
                     {u"isDefault"_s, dest.is_default != 0},
+                    {u"markers"_s, markers},
                 });
             }
             cupsFreeDests(count, dests);
