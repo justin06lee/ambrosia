@@ -421,7 +421,8 @@ Singleton {
     // windows by name (a window's title without the app's), the one in
     // front checked, one in the Dock with a diamond; choosing one brings
     // it forward.
-    function windowEntries() {
+    function windowEntries(includeBringAll) {
+        const withBringAll = includeBringAll !== false;
         const row = activeRow;
         const windows = row < 0 ? [] : windowsOf(row);
         if (windows.length === 0) return [];
@@ -434,13 +435,13 @@ Singleton {
         const shown = windows.filter(window => !get(window, TaskManager.AbstractTasksModel.IsMinimized));
         // The window in front stays the one in front.
         const front = windows.find(window => get(window, TaskManager.AbstractTasksModel.IsActive) === true);
-        const rows = [
+        const rows = withBringAll ? [
             { text: "Bring All to Front", enabled: shown.length > 0, action: () => {
                 apps.raise(shown);
                 if (front) tasksModel.requestActivate(front);
             } },
             { separator: true },
-        ];
+        ] : [];
         for (const window of windows) {
             const title = String(get(window, Qt.DisplayRole) ?? "");
             const name = (tail ? title.replace(tail, "") : title).trim();
