@@ -3865,7 +3865,7 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "settings/src/bluetooth.cpp"), "utf8").includes("if (m_manager->rfkill())"))
             missing.push("settings/src/bluetooth.cpp missing rfkill null check");
         const printersCpp = readFileSync(join(ROOT, "settings/src/printers.cpp"), "utf8");
-        if (!printersCpp.includes("static bool validPrinterName(") || !printersCpp.includes("QCoreApplication::instance()"))
+        if (!printersCpp.includes("bool validPrinterName(") || !printersCpp.includes("QCoreApplication::instance()"))
             missing.push("settings/src/printers.cpp missing validPrinterName or QCoreApplication null guard");
         if (!readFileSync(join(ROOT, "settings/src/power.cpp"), "utf8").includes("std::isfinite(pct)"))
             missing.push("settings/src/power.cpp missing battery finiteness guards");

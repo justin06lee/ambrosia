@@ -134,35 +134,38 @@ Sound::Sound(QObject *parent)
 {
     Context::setApplicationId(QStringLiteral("org.ambrosia.settings"));
     Context *context = Context::instance();
-
-    connect(context, &Context::sinkAdded, this, [this](Sink *sink) {
-        watch(sink, true);
-        Q_EMIT devicesChanged();
-    });
-    connect(context, &Context::sinkRemoved, this, &Sound::devicesChanged);
-    connect(context, &Context::sourceAdded, this, [this](Source *source) {
-        watch(source, false);
-        Q_EMIT devicesChanged();
-    });
-    connect(context, &Context::sourceRemoved, this, &Sound::devicesChanged);
-    connect(context, &Context::streamRestoreAdded, this, &Sound::watchAlerts);
-    connect(context, &Context::streamRestoreRemoved, this, &Sound::alertChanged);
-    connect(context, &Context::stateChanged, this, &Sound::reconnectLevel);
-    connect(context->server(), &Server::defaultSinkChanged, this, [this] {
-        Q_EMIT devicesChanged();
-        Q_EMIT outputChanged();
-    });
-    connect(context->server(), &Server::defaultSourceChanged, this, [this] {
-        Q_EMIT devicesChanged();
-        Q_EMIT inputChanged();
-        reconnectLevel();
-    });
-    for (Sink *sink : context->sinks())
-        watch(sink, true);
-    for (Source *source : context->sources())
-        watch(source, false);
-    for (StreamRestore *restore : context->streamRestores())
-        watchAlerts(restore);
+    if (context) {
+        connect(context, &Context::sinkAdded, this, [this](Sink *sink) {
+            watch(sink, true);
+            Q_EMIT devicesChanged();
+        });
+        connect(context, &Context::sinkRemoved, this, &Sound::devicesChanged);
+        connect(context, &Context::sourceAdded, this, [this](Source *source) {
+            watch(source, false);
+            Q_EMIT devicesChanged();
+        });
+        connect(context, &Context::sourceRemoved, this, &Sound::devicesChanged);
+        connect(context, &Context::streamRestoreAdded, this, &Sound::watchAlerts);
+        connect(context, &Context::streamRestoreRemoved, this, &Sound::alertChanged);
+        connect(context, &Context::stateChanged, this, &Sound::reconnectLevel);
+        if (Server *server = context->server()) {
+            connect(server, &Server::defaultSinkChanged, this, [this] {
+                Q_EMIT devicesChanged();
+                Q_EMIT outputChanged();
+            });
+            connect(server, &Server::defaultSourceChanged, this, [this] {
+                Q_EMIT devicesChanged();
+                Q_EMIT inputChanged();
+                reconnectLevel();
+            });
+        }
+        for (Sink *sink : context->sinks())
+            watch(sink, true);
+        for (Source *source : context->sources())
+            watch(source, false);
+        for (StreamRestore *restore : context->streamRestores())
+            watchAlerts(restore);
+    }
 
     // The sound themes: each folder of a sounds directory with an index.theme.
     QStringList seen;
@@ -231,7 +234,10 @@ Source *Sound::input() const
 
 StreamRestore *Sound::alerts() const
 {
-    const QList<StreamRestore *> restores = Context::instance()->streamRestores();
+    Context *ctx = Context::instance();
+    if (!ctx)
+        return nullptr;
+    const QList<StreamRestore *> restores = ctx->streamRestores();
     const auto it = std::find_if(restores.begin(), restores.end(), [](StreamRestore *restore) {
         return restore->name() == alertRole;
     });
@@ -241,7 +247,10 @@ StreamRestore *Sound::alerts() const
 QVariantList Sound::outputs() const
 {
     QVariantList list;
-    for (const Sink *sink : Context::instance()->sinks()) {
+    Context *ctx = Context::instance();
+    if (!ctx)
+        return list;
+    for (const Sink *sink : ctx->sinks()) {
         if (usable(sink))
             list << row(sink);
     }
@@ -255,7 +264,10 @@ QVariantList Sound::outputs() const
 QVariantList Sound::inputs() const
 {
     QVariantList list;
-    for (const Source *source : Context::instance()->sources()) {
+    Context *ctx = Context::instance();
+    if (!ctx)
+        return list;
+    for (const Source *source : ctx->sources()) {
         if (!isMonitor(source) && usable(source))
             list << row(source);
     }
@@ -298,6 +310,8 @@ qreal Sound::balance() const
         else if (isRight(channels[i]))
             right = std::max(right, volumes[i]);
     }
+    if (left <= 0 && right <= 0)
+        return 0.5;
     if (left == right)
         return 0.5;
     return right < left ? 0.5 * qreal(right) / qreal(left) : 1 - 0.5 * qreal(left) / qreal(right);
@@ -332,19 +346,21 @@ bool Sound::feedback() const
 
 void Sound::setDefaultOutput(const QString &name)
 {
-    Context::instance()->setDefaultSink(name);
+    if (Context *ctx = Context::instance())
+        ctx->setDefaultSink(name);
 }
 
 void Sound::setDefaultInput(const QString &name)
 {
-    Context::instance()->setDefaultSource(name);
+    if (Context *ctx = Context::instance())
+        ctx->setDefaultSource(name);
 }
 
 void Sound::setOutputVolume(qreal volume)
 {
     if (Sink *sink = output()) {
         sink->setVolume(volumeOf(volume));
-        if (sink->isMuted() && volume > 0)
+        if (sink->isMuted() && std::isfinite(volume) && volume > 0)
             sink->setMuted(false);
     }
 }
@@ -361,6 +377,8 @@ void Sound::setBalance(qreal balance)
         return;
     balance = std::clamp(balance, 0.0, 1.0);
     Sink *sink = output();
+    if (!sink)
+        return;
     const qint64 loudest = sink->volume();
     const qint64 left = balance > 0.5 ? qRound64(loudest * (2 - 2 * balance)) : loudest;
     const qint64 right = balance < 0.5 ? qRound64(loudest * 2 * balance) : loudest;
@@ -390,7 +408,8 @@ void Sound::setAlertDevice(const QString &name)
 
 void Sound::setTheme(const QString &name)
 {
-    if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || name == QLatin1String(".") || name == QLatin1String(".."))
+    if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\'))
+        || name.contains(QChar(0)) || name == QLatin1String(".") || name == QLatin1String(".."))
         return;
     const KSharedConfigPtr cfg = KSharedConfig::openConfig(QStringLiteral("kdeglobals"), KConfig::NoGlobals);
     cfg->reparseConfiguration();
@@ -413,7 +432,8 @@ void Sound::playAlert()
 {
     // The theme's bell, else its warning, else the freedesktop theme's.
     for (const QString &name : {theme(), QStringLiteral("freedesktop")}) {
-        if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || name == QLatin1String(".") || name == QLatin1String(".."))
+        if (name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\'))
+            || name.contains(QChar(0)) || name == QLatin1String(".") || name == QLatin1String(".."))
             continue;
         for (const char *sound : {"bell", "dialog-warning"}) {
             for (const char *type : {"oga", "ogg", "wav"}) {
@@ -447,7 +467,8 @@ void Sound::reconnectLevel()
     if (m_stream && source && source->name() == m_streamSource && m_monitoring)
         return;
     stopLevel();
-    pa_context *context = Context::instance()->context();
+    Context *ctx = Context::instance();
+    pa_context *context = ctx ? ctx->context() : nullptr;
     if (!m_monitoring || !source || !context || pa_context_get_state(context) != PA_CONTEXT_READY)
         return;
     // A peak-detecting record stream of one float, 25 times a second.
