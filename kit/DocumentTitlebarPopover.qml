@@ -30,6 +30,12 @@ Rectangle {
     signal locationClicked()
     signal committed()
     signal cancelled()
+    signal lockToggled(bool locked)
+
+    function focusName() {
+        nameInput.forceActiveFocus();
+        nameInput.selectAll();
+    }
 
     readonly property color titleInk: Theme.dark ? "#fafafa" : "#060606"
     readonly property color labelInk: Theme.dark ? "#9e9d9d" : "#6c6c6c"
@@ -285,6 +291,13 @@ Rectangle {
             ctx.roundedRect(3.2, 7.8, 8.8, 6.8, 1.5, 1.5)
             ctx.fill()
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.locked = !root.locked }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                root.locked = !root.locked;
+                root.lockToggled(root.locked);
+            }
+        }
     }
 }

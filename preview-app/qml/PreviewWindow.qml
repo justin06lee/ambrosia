@@ -258,6 +258,63 @@ Window {
     }
     function renameDocument() { relocateDocument("rename"); }
     function moveDocument() { relocateDocument("move"); }
+    property bool titlePopoverOpen: false
+    function openTitlePopover() {
+        const at = pdf ? 0 : index;
+        const cur = files[at] ?? "";
+        if (!cur || !showsDocument || edited)
+            return;
+        const local = decodeURIComponent(String(cur).replace(/^file:\/\//, ""));
+        const slash = local.lastIndexOf("/");
+        const dir = slash > 0 ? local.slice(0, slash) : "/";
+        const base = slash >= 0 ? local.slice(slash + 1) : local;
+        const dot = base.lastIndexOf(".");
+        const stem = dot > 0 ? base.slice(0, dot) : base;
+        const folderName = dir === "/" ? "/" : dir.slice(dir.lastIndexOf("/") + 1);
+        titlePopover.documentName = stem;
+        titlePopover.tags = "";
+        titlePopover.locationLabel = folderName;
+        titlePopover.locked = false;
+        win.titlePopoverOpen = true;
+        Qt.callLater(titlePopover.focusName);
+    }
+    function commitTitlePopover() {
+        win.titlePopoverOpen = false;
+        const at = pdf ? 0 : index;
+        const cur = files[at] ?? "";
+        if (!cur || !showsDocument || edited)
+            return;
+        const local = decodeURIComponent(String(cur).replace(/^file:\/\//, ""));
+        const slash = local.lastIndexOf("/");
+        const dir = slash > 0 ? local.slice(0, slash) : "/";
+        const base = slash >= 0 ? local.slice(slash + 1) : local;
+        const dot = base.lastIndexOf(".");
+        const ext = dot > 0 ? base.slice(dot) : "";
+        const stem = dot > 0 ? base.slice(0, dot) : base;
+        const wantedStem = titlePopover.documentName.trim().replace(/\//g, ":");
+        let finalPath = local;
+        if (wantedStem !== "" && wantedStem !== stem) {
+            const targetPath = (dir === "/" ? "" : dir) + "/" + wantedStem + ext;
+            const targetUrl = String(Places.url(targetPath));
+            const err = App.relocate(cur, targetUrl);
+            if (err !== "") {
+                alert.ask("Could not rename document.", err, [{ text: "OK", role: "ok", primary: true }], () => {});
+                return;
+            }
+            const next = files.slice();
+            next[at] = targetUrl;
+            win.files = next;
+            App.noteRecent(next);
+            finalPath = targetPath;
+        }
+        const rawTags = titlePopover.tags.trim();
+        if (rawTags !== "") {
+            const tagList = rawTags.split(",").map(s => s.trim()).filter(s => s !== "");
+            if (tagList.length > 0)
+                Places.applyTags(finalPath, tagList);
+        }
+        takeKeys();
+    }
     function duplicateDocument() {
         const at = pdf ? 0 : index;
         const cur = files[at] ?? "";
@@ -1041,6 +1098,35 @@ Window {
             id: searchPanelSheet
             anchors.fill: parent
             window: win
+        }
+
+        // Document Titlebar Rename/Tags/Move popover (click document title).
+        Item {
+            visible: win.titlePopoverOpen
+            anchors.fill: parent
+            z: 80
+            MouseArea {
+                anchors.fill: parent
+                onPressed: {
+                    win.titlePopoverOpen = false;
+                    win.takeKeys();
+                }
+            }
+            TitlebarRenamePopover {
+                id: titlePopover
+                x: Math.max(12, Math.min(parent.width - width - 12, toolbar.titleLeft - 14))
+                y: Look.toolbar + 2
+                canMove: win.showsDocument && !win.edited
+                onCommitted: win.commitTitlePopover()
+                onCancelled: {
+                    win.titlePopoverOpen = false;
+                    win.takeKeys();
+                }
+                onLocationClicked: {
+                    win.titlePopoverOpen = false;
+                    win.moveDocument();
+                }
+            }
         }
 
         // Full-screen Slideshow overlay (View ▸ Slideshow, ⇧⌘F).
