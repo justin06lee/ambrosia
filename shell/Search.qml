@@ -345,7 +345,7 @@ PanelWindow {
             + '      when = (dm.group(1)[:4]+"-"+dm.group(1)[4:6]+"-"+dm.group(1)[6:8]) if dm else ""\n'
             + '      det = (cname + (" · " + when if when else "")).replace("\\t"," ")\n'
             + '      print(kind + "\\t" + sm.group(1).strip().replace("\\t"," ")[:100] + "\\t" + det + "\\t" + p)\n'
-            + 'for mp in [os.path.expanduser("~/.local/share/ambrosia-mail/messages.json"), os.path.join(base, "mail", "messages.json")]:\n'
+            + 'for mp in [os.path.join(base, "ambrosia-mail", "messages.json"), os.path.expanduser("~/.local/share/ambrosia-mail/messages.json"), os.path.join(base, "mail", "messages.json")]:\n'
             + '  if not os.path.isfile(mp): continue\n'
             + '  try: arr = json.load(open(mp, "r", encoding="utf-8", errors="ignore"))\n'
             + '  except Exception: continue\n'

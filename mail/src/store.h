@@ -77,6 +77,7 @@ private:
     QString m_contactsFile;
     QString m_vipsFile;
     QFileSystemWatcher m_watcher;
+    mutable QByteArray m_lastMsgBytes;
     QVariantList m_messages;
     QVariantList m_accounts;
     QVariantList m_contacts;

@@ -445,7 +445,7 @@ Item {
     }
     Process {
         id: mailReader
-        command: ["sh", "-c", 'f="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/mail/messages.json"; [ -f "$f" ] && cat "$f" || true']
+        command: ["sh", "-c", 'base="${XDG_DATA_HOME:-$HOME/.local/share}"; for f in "$base/ambrosia/ambrosia-mail/messages.json" "$base/ambrosia-mail/messages.json" "$base/ambrosia/mail/messages.json"; do if [ -f "$f" ]; then cat "$f"; break; fi; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 nc.mailSummary = NcMail.parseInboxSummary(text, 3, clock.date, Settings.clock24);
@@ -459,8 +459,9 @@ Item {
             'import json, os, sys\n'
             + 'mid = sys.argv[1]\n'
             + 'base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")\n'
-            + 'path = os.path.join(base, "ambrosia", "mail", "messages.json")\n'
-            + 'if not os.path.isfile(path): raise SystemExit(0)\n'
+            + 'cands = [os.path.join(base, "ambrosia", "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia", "mail", "messages.json")]\n'
+            + 'path = next((p for p in cands if os.path.isfile(p)), "")\n'
+            + 'if not path: raise SystemExit(0)\n'
             + 'data = json.load(open(path, "r", encoding="utf-8"))\n'
             + 'if not isinstance(data, list): raise SystemExit(0)\n'
             + 'changed = False\n'
