@@ -2660,4 +2660,63 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Thunderbolt/app icons, Calculator paste, TextEdit CSS4/HSL, atomic Photos/PDF ops, QMacStyle hints & Shell NC/XBEL/Clipboard fixes stay wired (R2291–R2299)", () => {
+        const missing: string[] = [];
+
+        // R2291: Thunderbolt drive alias + 6 app squircles
+        const iconsTs = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        for (const name of ["drive-thunderbolt", "docker-desktop", "ollama", "spotify", "musescore", "texstudio", "kget"]) {
+            if (!iconsTs.includes(name))
+                missing.push(`design/icons.ts missing ${name}`);
+        }
+
+        // R2292: Calculator currency/signed/octal paste across calc, rpn, prog
+        for (const rel of ["calculator/qml/calc.mjs", "calculator/qml/rpn.mjs"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("[$€£¥₩]"))
+                missing.push(`${rel} missing currency paste support`);
+        }
+        const progMjs = readFileSync(join(ROOT, "calculator/qml/prog.mjs"), "utf8");
+        if (!progMjs.includes("parsePastedForBase") || !progMjs.includes("^0o"))
+            missing.push("calculator/qml/prog.mjs missing parsePastedForBase / 0o support");
+
+        // R2293: TextEdit HTML CSS4 named colors, hsl/hsla, Win-1252 numeric refs
+        const htmlMjs = readFileSync(join(ROOT, "textedit/qml/html.mjs"), "utf8");
+        if (!htmlMjs.includes("cornflowerblue:") || !htmlMjs.includes("hsla?") || !htmlMjs.includes("win1252"))
+            missing.push("textedit/qml/html.mjs missing CSS4 named colors, hsl/hsla, or win1252 remapping");
+
+        // R2294 & R2296: Atomic std::rename in Photos Video, Kit Printing & Preview PDF ops
+        for (const rel of ["photos/src/video.cpp", "kit/printing.cpp", "preview-app/src/app.cpp"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("std::rename("))
+                missing.push(`${rel} missing atomic std::rename`);
+        }
+        const phLib = readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8");
+        if (!phLib.includes('"avif"') || !phLib.includes('"panorama"'))
+            missing.push("photos/src/library.cpp missing AVIF kindName or panorama Smart Album rule");
+
+        // R2295: QMacStyle style hints
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        for (const hint of ["SH_ItemView_ArrowKeysNavigateIntoChildren", "SH_Menu_SelectionWrap", "SH_ComboBox_AllowWheelScrolling", "SH_Menu_AllowActiveAndDisabled"]) {
+            if (!styleCpp.includes(hint))
+                missing.push(`style/src/style.cpp missing ${hint}`);
+        }
+
+        // R2297–R2299: NC Calendar MONTHLY/YEARLY BYDAY/BYMONTHDAY, XBEL single-pass/localhost, Clipboard Phone/UUID/IP, NC Weather upcoming/astro
+        const ncCal = readFileSync(join(ROOT, "shell/nc_calendar.mjs"), "utf8");
+        if (!ncCal.includes("matchesNthWeekday") || !ncCal.includes("matchesMonthDays"))
+            missing.push("shell/nc_calendar.mjs missing MONTHLY/YEARLY BYDAY/BYMONTHDAY helpers");
+        const recentMjs = readFileSync(join(ROOT, "shell/recent_docs.mjs"), "utf8");
+        if (!recentMjs.includes("file://localhost/") || !recentMjs.includes("XML_ENTITIES"))
+            missing.push("shell/recent_docs.mjs missing file://localhost/ or single-pass XML_ENTITIES");
+        const clipMjs = readFileSync(join(ROOT, "shell/clipboard_history.mjs"), "utf8");
+        if (!clipMjs.includes('"Phone"') || !clipMjs.includes('"UUID"') || !clipMjs.includes("oklch"))
+            missing.push("shell/clipboard_history.mjs missing Phone/UUID/oklch classification");
+        const weatherMjs = readFileSync(join(ROOT, "shell/nc_weather.mjs"), "utf8");
+        if (!weatherMjs.includes("minutesOfClock") || !weatherMjs.includes("day1Hourly"))
+            missing.push("shell/nc_weather.mjs missing astro sunrise/sunset night check or tomorrow hourly wrap");
+
+        expect(missing).toEqual([]);
+    });
 });
