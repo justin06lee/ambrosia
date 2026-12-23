@@ -38,9 +38,11 @@ public:
         QString program;
         QStringList args;
         bool useStdin = false;
+        m_usedSpdSay = false;
         if (const QString p = QStandardPaths::findExecutable(QStringLiteral("spd-say")); !p.isEmpty()) {
             program = p;
             args << QStringLiteral("--wait") << QStringLiteral("--") << trimmed.left(16384);
+            m_usedSpdSay = true;
         } else if (const QString p = QStandardPaths::findExecutable(QStringLiteral("espeak-ng")); !p.isEmpty()) {
             program = p;
             args << QStringLiteral("--stdin");
@@ -84,6 +86,11 @@ public:
 
     void stop()
     {
+        if (m_usedSpdSay) {
+            m_usedSpdSay = false;
+            if (const QString p = QStandardPaths::findExecutable(QStringLiteral("spd-say")); !p.isEmpty())
+                QProcess::startDetached(p, {QStringLiteral("--cancel")});
+        }
         if (QProcess *proc = m_proc) {
             m_proc = nullptr;
             proc->disconnect(m_owner);
@@ -111,4 +118,5 @@ private:
     std::function<void(bool)> m_onChanged;
     QPointer<QProcess> m_proc;
     bool m_speaking = false;
+    bool m_usedSpdSay = false;
 };
