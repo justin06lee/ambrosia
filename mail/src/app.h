@@ -4,7 +4,10 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QQuickWindow>
+#include <QSizeF>
 #include <QStringList>
+#include <QUrl>
+#include <QVariantMap>
 
 class App : public QObject {
     Q_OBJECT
@@ -49,6 +52,7 @@ public:
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
+    Q_INVOKABLE bool makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF &paper) const;
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QString &mailto, const QString &token);

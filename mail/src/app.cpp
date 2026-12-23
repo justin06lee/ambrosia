@@ -7,9 +7,15 @@
 #include <KWindowSystem>
 
 #include <QCoreApplication>
+#include <QFont>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QImage>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPainter>
 #include <QPalette>
+#include <QPdfWriter>
 #include <QStyleHints>
 #include <QTimer>
 
@@ -104,6 +110,108 @@ void App::activate(QQuickWindow *window)
     window->show();
     window->raise();
     window->requestActivate();
+}
+
+bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF &paper) const
+{
+    const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    if (path.isEmpty())
+        return false;
+
+    const qreal pw = paper.width() > 72 ? paper.width() : 612.0;
+    const qreal ph = paper.height() > 72 ? paper.height() : 792.0;
+
+    QPdfWriter pdf(path);
+    pdf.setResolution(72);
+    pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
+    pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
+    const QString subject = msg.value(QStringLiteral("subject")).toString().trimmed();
+    pdf.setTitle(subject.isEmpty() ? QStringLiteral("Mail Message") : subject);
+
+    QPainter painter(&pdf);
+    if (!painter.isActive())
+        return false;
+
+    const qreal margin = 48.0;
+    const QRectF area(margin, margin, pw - 2.0 * margin, ph - 2.0 * margin);
+    auto makeFont = [](qreal pt, QFont::Weight w = QFont::Normal) {
+        QFont f(QStringLiteral("Inter"));
+        f.setPointSizeF(pt);
+        f.setWeight(w);
+        return f;
+    };
+
+    qreal y = area.top();
+    // Subject
+    const QFont subjFont = makeFont(15.0, QFont::DemiBold);
+    painter.setFont(subjFont);
+    painter.setPen(QColor(QStringLiteral("#111111")));
+    const QRectF subjRect = painter.boundingRect(QRectF(area.left(), y, area.width(), 120.0),
+                                                 Qt::AlignLeft | Qt::TextWordWrap,
+                                                 subject.isEmpty() ? QStringLiteral("(No Subject)") : subject);
+    painter.drawText(subjRect, Qt::AlignLeft | Qt::TextWordWrap,
+                     subject.isEmpty() ? QStringLiteral("(No Subject)") : subject);
+    y = subjRect.bottom() + 10.0;
+
+    // Header rows (From, To, Cc, Date)
+    auto drawMeta = [&](const QString &label, const QString &val) {
+        if (val.isEmpty())
+            return;
+        painter.setFont(makeFont(9.5, QFont::DemiBold));
+        painter.setPen(QColor(QStringLiteral("#666666")));
+        painter.drawText(QRectF(area.left(), y, 52.0, 15.0), Qt::AlignLeft | Qt::AlignTop, label);
+        painter.setFont(makeFont(9.5, QFont::Normal));
+        painter.setPen(QColor(QStringLiteral("#1d1d1f")));
+        const QRectF vr = painter.boundingRect(QRectF(area.left() + 54.0, y, area.width() - 54.0, 80.0),
+                                               Qt::AlignLeft | Qt::TextWordWrap, val);
+        painter.drawText(vr, Qt::AlignLeft | Qt::TextWordWrap, val);
+        y = qMax(y + 15.0, vr.bottom() + 2.0);
+    };
+
+    const QString sender = msg.value(QStringLiteral("sender")).toString().trimmed();
+    const QString from = msg.value(QStringLiteral("from")).toString().trimmed();
+    const QString fromLine = (!sender.isEmpty() && !from.isEmpty() && sender != from)
+        ? (sender + QStringLiteral(" <") + from + QStringLiteral(">"))
+        : (!from.isEmpty() ? from : sender);
+    drawMeta(QStringLiteral("From:"), fromLine);
+    drawMeta(QStringLiteral("To:"), msg.value(QStringLiteral("to")).toString().trimmed());
+    drawMeta(QStringLiteral("Cc:"), msg.value(QStringLiteral("cc")).toString().trimmed());
+    drawMeta(QStringLiteral("Date:"), msg.value(QStringLiteral("dateLabel")).toString().trimmed());
+
+    y += 8.0;
+    painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.75));
+    painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
+    y += 14.0;
+
+    // Message body, paginated paragraph by paragraph.
+    const QFont bodyFont = makeFont(10.5, QFont::Normal);
+    painter.setFont(bodyFont);
+    painter.setPen(QColor(QStringLiteral("#1d1d1f")));
+    const QFontMetricsF bfm(bodyFont);
+    const qreal lineH = bfm.lineSpacing();
+    const QString body = msg.value(QStringLiteral("body")).toString();
+    const QStringList paragraphs = body.split(QLatin1Char('\n'));
+
+    for (const QString &para : paragraphs) {
+        if (para.isEmpty()) {
+            y += lineH * 0.75;
+            if (y > area.bottom() - lineH) {
+                pdf.newPage();
+                y = area.top();
+            }
+            continue;
+        }
+        const QRectF br = painter.boundingRect(QRectF(area.left(), y, area.width(), 10000.0),
+                                               Qt::AlignLeft | Qt::TextWordWrap, para);
+        if (y + br.height() > area.bottom() && y > area.top() + lineH) {
+            pdf.newPage();
+            y = area.top();
+        }
+        const QRectF drawRect(area.left(), y, area.width(), br.height() + 2.0);
+        painter.drawText(drawRect, Qt::AlignLeft | Qt::TextWordWrap, para);
+        y += br.height() + 3.0;
+    }
+    return true;
 }
 
 void App::Show(const QString &mailto, const QString &token)
