@@ -27,6 +27,12 @@ export const CITY_PRESETS = [
     { label: "IST", name: "Istanbul",      tz: "Europe/Istanbul" },
     { label: "SAO", name: "São Paulo",     tz: "America/Sao_Paulo" },
     { label: "AKL", name: "Auckland",      tz: "Pacific/Auckland" },
+    { label: "UTC", name: "UTC",           tz: "UTC" },
+    { label: "HNL", name: "Honolulu",      tz: "Pacific/Honolulu" },
+    { label: "YVR", name: "Vancouver",     tz: "America/Vancouver" },
+    { label: "MEX", name: "Mexico City",   tz: "America/Mexico_City" },
+    { label: "MAD", name: "Madrid",        tz: "Europe/Madrid" },
+    { label: "CAI", name: "Cairo",         tz: "Africa/Cairo" },
 ];
 
 export const DEFAULT_CITIES = CITY_PRESETS.slice(0, 4);
@@ -76,9 +82,15 @@ function asUtcMinutes(p) {
 }
 
 export function formatHourDelta(diffMinutes) {
-    const hrs = Math.round(diffMinutes / 60);
-    if (hrs === 0) return "+0HRS";
-    return (hrs > 0 ? "+" : "") + hrs + "HRS";
+    const mins = Math.round(Number(diffMinutes) || 0);
+    if (mins === 0) return "+0HRS";
+    const sign = mins > 0 ? "+" : "-";
+    const abs = Math.abs(mins);
+    const h = Math.floor(abs / 60);
+    const rem = abs % 60;
+    if (rem !== 0)
+        return `${sign}${h}:${String(rem).padStart(2, "0")}`;
+    return `${sign}${h}${h === 1 ? "HR" : "HRS"}`;
 }
 
 export function formatDigitalTime(hour, minute, clock24 = false) {
@@ -112,6 +124,10 @@ export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined
             p = local;
         }
         const diffMin = asUtcMinutes(p) - localMin;
+        const localDay = Date.UTC(local.year, local.month - 1, local.day);
+        const cityDay = Date.UTC(p.year, p.month - 1, p.day);
+        const dayDelta = Math.round((cityDay - localDay) / 86400000);
+        const dayRel = dayDelta > 0 ? "Tomorrow" : dayDelta < 0 ? "Yesterday" : "Today";
         const night = p.hour < 6 || p.hour >= 18;
         const hourAngle = ((p.hour % 12) + p.minute / 60) * 30;
         const minuteAngle = p.minute * 6;
@@ -124,6 +140,7 @@ export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined
             night,
             hourAngle,
             minuteAngle,
+            dayRel,
             offset: formatHourDelta(diffMin),
         };
     });

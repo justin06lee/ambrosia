@@ -2059,7 +2059,11 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Session.copyText(dialCol.modelData.name + ": " + NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24))
+                        onClicked: {
+                            const t = NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24);
+                            const rel = dialCol.modelData.dayRel && dialCol.modelData.dayRel !== "Today" ? (" (" + dialCol.modelData.dayRel + ")") : "";
+                            Session.copyText(dialCol.modelData.name + ": " + t + rel);
+                        }
                         onDoubleClicked: { Popups.close(); Session.settings("datetime"); }
                     }
                 }
