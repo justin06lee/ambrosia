@@ -211,6 +211,7 @@ package_ambrosia-shell() {
 
   install -d "$pkgdir/usr/share/ambrosia/shell" "$pkgdir/usr/share/plasma/look-and-feel"
   cp -r shell/. "$pkgdir/usr/share/ambrosia/shell/"
+  rm -rf "$pkgdir/usr/share/ambrosia/shell/__pycache__"
 
   install -Dm755 session/startambrosia session/ambrosia icloud/ambrosia-icloud -t "$pkgdir/usr/bin/"
   # Light or dark for GTK 3 apps, run by the shell.

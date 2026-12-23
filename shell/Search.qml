@@ -223,6 +223,9 @@ PanelWindow {
                 else if (raw.startsWith("JSON\n"))
                     parsed = Convert.parseDictionaryJson(w, raw.slice(5));
                 const next = Object.assign(Object.create(null), search.dictCache);
+                const keys = Object.keys(next);
+                if (keys.length >= 128)
+                    delete next[keys[0]];
                 next[w] = parsed; // null caches negative lookup for this session
                 search.dictCache = next;
                 search.dictRev += 1;
@@ -271,6 +274,9 @@ PanelWindow {
                 if (!key) return;
                 const raw = String(text ?? "").trim();
                 const next = Object.assign(Object.create(null), search.weatherCityCache);
+                const keys = Object.keys(next);
+                if (keys.length >= 128)
+                    delete next[keys[0]];
                 next[key] = raw;
                 search.weatherCityCache = next;
                 search.weatherCityRev += 1;
@@ -288,7 +294,10 @@ PanelWindow {
         path: (Quickshell.env("XDG_CACHE_HOME") || (search.homeDir + "/.cache")) + "/ambrosia/weather.json"
         watchChanges: true
         printErrors: false
-        onLoaded: search.weatherRaw = text()
+        onLoaded: {
+            const raw = text();
+            search.weatherRaw = (raw && raw.length <= (4 << 20)) ? raw : "";
+        }
         onFileChanged: reload()
     }
 
@@ -299,7 +308,9 @@ PanelWindow {
         printErrors: false
         onLoaded: {
             try {
-                const parsed = JSON.parse(text());
+                const raw = text();
+                if (!raw || raw.length > (4 << 20)) return;
+                const parsed = JSON.parse(raw);
                 if (parsed && parsed.rates) search.currencyRates = parsed.rates;
             } catch (_) {}
         }

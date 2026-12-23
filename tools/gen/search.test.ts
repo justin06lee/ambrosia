@@ -584,5 +584,9 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("999999999999999 weeks ago")).toBeNull();
         expect(evaluateQuickInfo("999999999999999 months from now")).toBeNull();
         expect(evaluateQuickInfo("999999999999999 years ago")).toBeNull();
+        // JWT with huge out-of-range exp still decodes remaining claims without throwing RangeError
+        const hugeExpPayload = Buffer.from(JSON.stringify({ sub: "alice", exp: 1e16 })).toString("base64url");
+        const jwtRes = evaluateQuickInfo(`jwt eyJhbGciOiJIUzI1NiJ9.${hugeExpPayload}.sig`);
+        expect(jwtRes?.answer).toBe("sub=alice");
     });
 });

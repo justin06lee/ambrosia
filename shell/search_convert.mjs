@@ -1592,10 +1592,13 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 const bits = [];
                 if (payload.sub !== undefined) bits.push(`sub=${payload.sub}`);
                 if (payload.iss !== undefined) bits.push(`iss=${payload.iss}`);
-                if (typeof payload.exp === "number") {
+                if (typeof payload.exp === "number" && Number.isFinite(payload.exp)) {
                     const expMs = payload.exp * 1000;
-                    const diffSec = Math.round((expMs - now.getTime()) / 1000);
-                    bits.push(diffSec < 0 ? "expired" : `exp ${new Date(expMs).toISOString().slice(0, 10)}`);
+                    const expDate = new Date(expMs);
+                    if (Number.isFinite(expDate.getTime())) {
+                        const diffSec = Math.round((expMs - now.getTime()) / 1000);
+                        bits.push(diffSec < 0 ? "expired" : `exp ${expDate.toISOString().slice(0, 10)}`);
+                    }
                 }
                 const summary = bits.length > 0 ? bits.join(" · ") : `${Object.keys(payload).length} claims`;
                 return {
