@@ -90,6 +90,8 @@ Item {
     implicitHeight: overflow ? maxHeight : naturalHeight
     width: implicitWidth
     height: implicitHeight
+    Accessible.role: Accessible.PopupMenu
+    Accessible.name: "Menu"
 
     // A shortcut as a Mac menu shows it. Ours come as text; an app's as its
     // DBusMenu key names, a list per key of the sequence, modifiers first
@@ -430,6 +432,9 @@ Item {
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator && !heading
         readonly property bool heading: modelData.heading === true
         readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 34 : 12)
+        Accessible.role: separator ? Accessible.Separator : Accessible.MenuItem
+        Accessible.name: String(modelData.text ?? "")
+        Accessible.checked: checked
         property bool collapsed: false
         // The app's About, settings and Quit are in the menu bar's app menu
         // (MenuBar.appNameMenu), not here where the app has them.

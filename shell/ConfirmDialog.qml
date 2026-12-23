@@ -106,6 +106,8 @@ Item {
 
     width: 260
     height: content.y + content.implicitHeight + 16
+    Accessible.role: Accessible.Dialog
+    Accessible.name: dialog.confirmation?.title ?? "Confirmation"
 
     Glass {
         anchors.fill: parent
@@ -226,9 +228,17 @@ Item {
         Item { visible: !!dialog.confirmation?.check; width: 1; height: 16 }
 
         Item {
+            id: confirmCheck
             visible: !!dialog.confirmation?.check
             width: parent.width
             height: Math.max(16, checkLabel.implicitHeight)
+            activeFocusOnTab: visible
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: dialog.confirmation?.check?.text ?? ""
+            Accessible.checked: dialog.checkOn
+            Keys.onSpacePressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { dialog.toggleCheck(); event.accepted = true; }
 
             Rectangle {
                 x: 0
@@ -239,6 +249,8 @@ Item {
                 color: dialog.checkOn
                     ? (Theme.accentName === "blue" ? (Theme.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)
                     : (Theme.dark ? "#4e4c4b" : "#d9d9d9")
+                border.width: confirmCheck.activeFocus ? 2 : 0
+                border.color: Theme.accent.bg
 
                 Shape {
                     anchors.centerIn: parent
@@ -361,6 +373,8 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: (dialog.confirmation?.shown || dialog.revealPassword) ? TextInput.Normal : TextInput.Password
                 enabled: !dialog.waiting
+                Accessible.role: Accessible.EditableText
+                Accessible.name: dialog.confirmation?.placeholder ?? "Password"
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
                 color: Theme.color.label.primary
@@ -388,6 +402,8 @@ Item {
                 anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                 width: 20
                 height: 20
+                Accessible.role: Accessible.Button
+                Accessible.name: dialog.revealPassword ? "Hide Password" : "Show Password"
 
                 Shape {
                     anchors.centerIn: parent

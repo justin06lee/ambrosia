@@ -44,6 +44,8 @@ Item {
     readonly property real analogRoom: analogClock ? (analogSize + (text !== "" ? (label.implicitWidth + 6) : 0)) : 0
     implicitHeight: largeBar ? 28 : 24
     implicitWidth: (analogClock ? analogRoom : badge ? 22 : pictured ? (leadRoom + effectiveIconSize) : label.implicitWidth) + leftPadding + padding
+    Accessible.role: Accessible.MenuItem
+    Accessible.name: item.text || item.owner
 
     Rectangle {
         anchors.fill: parent
