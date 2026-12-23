@@ -44,6 +44,19 @@ function formatWeekday(dateStr, index) {
     return names[d.getUTCDay()] || `Day ${index + 1}`;
 }
 
+function formatAstroTime(raw, clock24) {
+    const s = String(raw || "").trim();
+    if (!s || !clock24) return s;
+    const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(s);
+    if (!m) return s;
+    let h = parseInt(m[1], 10);
+    const min = m[2];
+    const pm = m[3].toUpperCase() === "PM";
+    if (pm && h < 12) h += 12;
+    if (!pm && h === 12) h = 0;
+    return `${String(h).padStart(2, "0")}:${min}`;
+}
+
 export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     if (!raw || typeof raw !== "string") return null;
     let data;
@@ -130,8 +143,8 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     const night = hour < 6 || hour >= 19;
 
     const astro = day0?.astronomy?.[0];
-    const sunrise = String(astro?.sunrise || "").trim();
-    const sunset = String(astro?.sunset || "").trim();
+    const sunrise = formatAstroTime(astro?.sunrise, clock24);
+    const sunset = formatAstroTime(astro?.sunset, clock24);
     const maxRain = hourlyRaw.reduce((best, slot) => {
         const p = parseInt(slot?.chanceofrain, 10);
         return Number.isFinite(p) && p > best ? p : best;

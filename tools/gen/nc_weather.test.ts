@@ -90,6 +90,8 @@ describe("Notification Center Weather widget parser", () => {
         expect(f?.hourly[0]?.label).toBe("09");
         expect(f?.hourly[2]?.temp).toBe("70°");
         expect(f?.daily[1]?.high).toBe("73°");
+        expect(f?.sunrise).toBe("07:19");
+        expect(f?.sunset).toBe("16:55");
     });
 
     test("handles condition codes and malformed input safely", () => {

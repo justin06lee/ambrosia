@@ -45,4 +45,24 @@ describe("Spotlight Clipboard History", () => {
         const tooShort = ClipHist.searchClips(list, "ab", now);
         expect(tooShort.items).toEqual([]);
     });
+
+    test("classifies URL, Color, Email, and Path clips and filters by kind via clip <kind>", () => {
+        const now = 1_700_000_900_000;
+        let list: any[] = [];
+        list = ClipHist.pushClip(list, "https://ambrosia.os", now - 60_000);
+        list = ClipHist.pushClip(list, "#007aff", now - 40_000);
+        list = ClipHist.pushClip(list, "hi@ambrosia.os", now - 20_000);
+        list = ClipHist.pushClip(list, "~/Documents/Spec.md", now - 10_000);
+
+        expect(list[0].kind).toBe("Path");
+        expect(list[0].meta).toContain("Path ·");
+        expect(list[1].kind).toBe("Email");
+        expect(list[2].kind).toBe("Color");
+        expect(list[3].kind).toBe("URL");
+
+        const colors = ClipHist.searchClips(list, "clip color", now);
+        expect(colors.items.map((i: any) => i.text)).toEqual(["#007aff"]);
+        const urls = ClipHist.searchClips(list, "cb url", now);
+        expect(urls.items.map((i: any) => i.text)).toEqual(["https://ambrosia.os"]);
+    });
 });

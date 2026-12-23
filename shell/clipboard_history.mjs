@@ -9,12 +9,29 @@ export function makePreview(text) {
     return clean.length > 96 ? clean.slice(0, 95) + "…" : clean;
 }
 
+export function clipKind(text) {
+    const trimmed = String(text ?? "").trim();
+    if (!trimmed || /[\r\n]/.test(trimmed))
+        return "";
+    if (/^https?:\/\/\S+$/i.test(trimmed))
+        return "URL";
+    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed))
+        return "Color";
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed))
+        return "Email";
+    if (/^(?:~\/|\/[a-zA-Z0-9._-]+)\S*$/.test(trimmed))
+        return "Path";
+    return "";
+}
+
 export function makeMeta(text) {
     const s = String(text ?? "");
     const lines = s.split(/\r?\n/).length;
     if (lines > 1)
         return `${lines} lines · ${s.length} chars`;
-    return `${s.length} ${s.length === 1 ? "char" : "chars"}`;
+    const kind = clipKind(s);
+    const lenLabel = `${s.length} ${s.length === 1 ? "char" : "chars"}`;
+    return kind ? `${kind} · ${lenLabel}` : lenLabel;
 }
 
 export function formatClipAge(ts, nowMs = Date.now()) {
@@ -45,6 +62,7 @@ export function pushClip(entries, text, nowMs = Date.now(), opts = {}) {
     const fresh = pruneClips(entries, nowMs, maxAgeMs).filter(e => e.text !== bounded);
     const next = [{
         text: bounded,
+        kind: clipKind(bounded),
         preview: makePreview(bounded),
         meta: makeMeta(bounded),
         ts: nowMs,
@@ -70,7 +88,8 @@ export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAU
     if (explicit) {
         const matched = filter === ""
             ? live
-            : live.filter(e => e.text.toLowerCase().includes(filter));
+            : live.filter(e => e.text.toLowerCase().includes(filter)
+                || (e.kind || clipKind(e.text)).toLowerCase() === filter);
         return {
             explicit: true,
             items: matched.slice(0, 8).map((e, i) => ({
