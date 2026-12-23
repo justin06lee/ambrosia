@@ -6,6 +6,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QQuickWindow>
+#include <algorithm>
 #include <cmath>
 
 namespace {
@@ -38,9 +39,11 @@ QImage drawShadowSheet(int radius) {
 }
 
 KWindowShadow *makeShadow(QQuickWindow *window, int radius, qreal /*dpr*/) {
+    radius = std::clamp(radius, 0, 23);
     auto *shadow = new KWindowShadow(window);
     if (!window) return shadow;
     const QImage sheet = drawShadowSheet(radius);
+    if (sheet.isNull()) return shadow;
     const int w = sheet.width();
     const int h = sheet.height();
     const int edge = kPad + radius;

@@ -23,7 +23,9 @@ public:
     }
     QPixmap requestPixmap(const QString &name, QSize *size, const QSize &requested) override
     {
-        const QSize wanted = requested.isValid() ? requested : QSize(64, 64);
+        const QSize wanted = requested.isValid() && requested.width() > 0 && requested.height() > 0
+            ? QSize(qBound(1, requested.width(), 1024), qBound(1, requested.height(), 1024))
+            : QSize(64, 64);
         const QIcon icon = name.startsWith(QLatin1Char('/')) ? QIcon(name) : QIcon::fromTheme(name, QIcon::fromTheme(QStringLiteral("application-x-executable")));
         const QPixmap pixmap = icon.pixmap(wanted);
         if (size)
