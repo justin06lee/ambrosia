@@ -13,7 +13,7 @@ FocusScope {
     FontMetrics {
         id: labelMetrics
         font.family: Theme.uiFont
-        font.pixelSize: Theme.text.callout.size
+        font.pixelSize: pane.finder.viewTextSize
         font.weight: Theme.text.callout.weight
     }
     // Qt's multi-line Text ignores Text.ElideMiddle; compute macOS Finder's
@@ -151,6 +151,13 @@ FocusScope {
 
     }
 
+    // Optional custom Icon View background color (View Options ▸ Background: Color).
+    Rectangle {
+        visible: pane.finder.iconBackgroundMode === "color"
+        anchors.fill: parent
+        color: pane.finder.iconBackgroundColor
+    }
+
     // The icons, from the window's top: they scroll up under the toolbar,
     // from below the window's rounded corners.
     Item {
@@ -171,7 +178,7 @@ FocusScope {
             model: pane.model
             reuseItems: true
             cellWidth: pane.finder.iconCell
-            cellHeight: pane.finder.iconCell
+            cellHeight: pane.finder.iconCell + (pane.finder.iconShowItemInfo ? 16 : 0)
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             acceptedButtons: Qt.NoButton // the mouse drags items, not the grid
@@ -201,6 +208,8 @@ FocusScope {
                 required property string displayName
                 required property bool isDir
                 required property string badge
+                required property string sizeText
+                required property string kindShort
                 required property url url
                 required property var tags
                 required property string thumb
@@ -231,7 +240,7 @@ FocusScope {
                     size: pane.finder.iconSize
                     kind: cell.isDir ? "folder" : "document"
                     badge: cell.badge
-                    thumb: cell.thumb
+                    thumb: pane.finder.showIconPreview ? cell.thumb : ""
                     tint: cell.isDir && cell.tags.length > 0 ? cell.tags[0] : ""
                 }
                 // Its tags, before its name (the name moves over for them).
@@ -279,7 +288,19 @@ FocusScope {
                     elide: Text.ElideRight
                     text: pane.middleLabel(cell.displayName, width - leftPadding)
                     style: Theme.text.callout
+                    font.pixelSize: pane.finder.viewTextSize
                     color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.primary
+                }
+                Label {
+                    visible: pane.finder.iconShowItemInfo && !cell.renaming
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: name.y + name.paintedHeight + 2
+                    width: parent.width - 8
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    font.pixelSize: 10
+                    text: cell.isDir ? (cell.kindShort || "Folder") : (cell.sizeText !== "--" ? cell.sizeText : cell.kindShort)
+                    color: Theme.color.label.tertiary
                 }
             }
         }

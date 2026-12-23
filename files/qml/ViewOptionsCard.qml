@@ -646,8 +646,12 @@ Item {
                 TickSlider {
                     x: 44; y: 192
                     minVal: 1; maxVal: 100; ticks: 8
-                    value: sheet.gridSpacing
-                    onMoved: (v) => sheet.gridSpacing = Math.round(v)
+                    value: sheet.finder ? sheet.finder.iconGridSpacing : sheet.gridSpacing
+                    onMoved: (v) => {
+                        const val = Math.round(v);
+                        sheet.gridSpacing = val;
+                        if (sheet.finder) sheet.finder.iconGridSpacing = val;
+                    }
                 }
 
                 // Large 3×3 grid icon (x=187.5, y=188.5, 25×25)
@@ -682,9 +686,13 @@ Item {
                 MiniPopUp {
                     popupId: "textSize"
                     x: 78; y: 234; width: 63
-                    current: String(sheet.textSize)
+                    current: String(sheet.finder ? sheet.finder.viewTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
-                    onPicked: (v) => sheet.textSize = parseInt(v, 10)
+                    onPicked: (v) => {
+                        const sz = parseInt(v, 10);
+                        sheet.textSize = sz;
+                        if (sheet.finder) sheet.finder.viewTextSize = sz;
+                    }
                 }
 
                 Label {
@@ -711,14 +719,22 @@ Item {
                 MiniCheck {
                     x: 20; y: 314
                     label: "Show item info"
-                    checked: sheet.showItemInfo
-                    onToggled: sheet.showItemInfo = !sheet.showItemInfo
+                    checked: sheet.finder ? sheet.finder.iconShowItemInfo : sheet.showItemInfo
+                    onToggled: {
+                        const next = !(sheet.finder ? sheet.finder.iconShowItemInfo : sheet.showItemInfo);
+                        sheet.showItemInfo = next;
+                        if (sheet.finder) sheet.finder.iconShowItemInfo = next;
+                    }
                 }
                 MiniCheck {
                     x: 20; y: 334
                     label: "Show icon preview"
-                    checked: sheet.showIconPreview
-                    onToggled: sheet.showIconPreview = !sheet.showIconPreview
+                    checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
+                    onToggled: {
+                        const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
+                        sheet.showIconPreview = next;
+                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                    }
                 }
 
                 HSep { y: 375.5 }
@@ -732,14 +748,20 @@ Item {
                 MiniRadio {
                     x: 20; y: 402
                     label: "Default"
-                    checked: sheet.backgroundMode === "default"
-                    onSelected: sheet.backgroundMode = "default"
+                    checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "default"
+                    onSelected: {
+                        sheet.backgroundMode = "default";
+                        if (sheet.finder) sheet.finder.iconBackgroundMode = "default";
+                    }
                 }
                 MiniRadio {
                     x: 20; y: 420
                     label: "Color"
-                    checked: sheet.backgroundMode === "color"
-                    onSelected: sheet.backgroundMode = "color"
+                    checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "color"
+                    onSelected: {
+                        sheet.backgroundMode = "color";
+                        if (sheet.finder) sheet.finder.iconBackgroundMode = "color";
+                    }
                 }
                 MiniRadio {
                     x: 20; y: 438
@@ -748,13 +770,25 @@ Item {
                     onSelected: sheet.backgroundMode = "picture"
                 }
 
-                // Color well shown when Background = Color
+                // Color well shown when Background = Color (click cycles macOS canvas swatches)
                 Rectangle {
-                    visible: sheet.backgroundMode === "color"
+                    visible: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "color"
                     x: 143; y: 400.5; width: 36; height: 36; radius: 18
-                    color: sheet.backgroundColor
+                    color: sheet.finder ? sheet.finder.iconBackgroundColor : sheet.backgroundColor
                     border.width: 2
                     border.color: Theme.dark ? "#525252" : "#d0d0d0"
+                    readonly property var swatches: ["#ffffff", "#f5f4f0", "#eef5ff", "#eef8f2", "#fff8eb", "#2c2b2a", "#1f242b", "#2a2433"]
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const cur = String(parent.color).toLowerCase();
+                            const idx = parent.swatches.indexOf(cur);
+                            const next = parent.swatches[(idx + 1) % parent.swatches.length];
+                            sheet.backgroundColor = next;
+                            if (sheet.finder) sheet.finder.iconBackgroundColor = next;
+                        }
+                    }
                 }
 
                 HSep { y: 459.5 }
@@ -772,22 +806,34 @@ Item {
                 MiniPopUp {
                     popupId: "listTextSize"
                     x: 77.5; y: 194; width: 64
-                    current: String(sheet.textSize)
+                    current: String(sheet.finder ? sheet.finder.viewTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
-                    onPicked: (v) => sheet.textSize = parseInt(v, 10)
+                    onPicked: (v) => {
+                        const sz = parseInt(v, 10);
+                        sheet.textSize = sz;
+                        if (sheet.finder) sheet.finder.viewTextSize = sz;
+                    }
                 }
                 Label { x: 20; y: 222; text: "Show Columns:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
-                MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: true }
+                MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: sheet.finder ? sheet.finder.listShowDate : true; onToggled: { if (sheet.finder) sheet.finder.listShowDate = !sheet.finder.listShowDate; } }
                 MiniCheck { x: 20; y: 260; label: "Date Created"; checked: false }
                 MiniCheck { x: 20; y: 280; label: "Date Last Opened"; checked: false }
                 MiniCheck { x: 20; y: 300; label: "Date Added"; checked: false }
-                MiniCheck { x: 20; y: 320; label: "Size"; checked: true }
-                MiniCheck { x: 20; y: 340; label: "Kind"; checked: true }
+                MiniCheck { x: 20; y: 320; label: "Size"; checked: sheet.finder ? sheet.finder.listShowSize : true; onToggled: { if (sheet.finder) sheet.finder.listShowSize = !sheet.finder.listShowSize; } }
+                MiniCheck { x: 20; y: 340; label: "Kind"; checked: sheet.finder ? sheet.finder.listShowKind : true; onToggled: { if (sheet.finder) sheet.finder.listShowKind = !sheet.finder.listShowKind; } }
                 MiniCheck { x: 20; y: 360; label: "Tags"; checked: false }
                 HSep { y: 386 }
                 MiniCheck { x: 20; y: 398; label: "Use relative dates"; checked: sheet.listRelativeDates; onToggled: sheet.listRelativeDates = !sheet.listRelativeDates }
                 MiniCheck { x: 20; y: 418; label: "Calculate all sizes"; checked: sheet.listCalcSizes; onToggled: sheet.listCalcSizes = !sheet.listCalcSizes }
-                MiniCheck { x: 20; y: 438; label: "Show icon preview"; checked: sheet.showIconPreview; onToggled: sheet.showIconPreview = !sheet.showIconPreview }
+                MiniCheck {
+                    x: 20; y: 438; label: "Show icon preview"
+                    checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
+                    onToggled: {
+                        const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
+                        sheet.showIconPreview = next;
+                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                    }
+                }
                 HSep { y: 498 }
             }
 
@@ -822,9 +868,9 @@ Item {
                 anchors.fill: parent
 
                 Label { x: 20; y: 130; text: "Thumbnail size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
-                MiniRadio { x: 29; y: 212; label: "Small"; checked: sheet.galleryThumbSize === 0; onSelected: sheet.galleryThumbSize = 0 }
-                MiniRadio { x: 95; y: 212; label: "Medium"; checked: sheet.galleryThumbSize === 1; onSelected: sheet.galleryThumbSize = 1 }
-                MiniRadio { x: 165; y: 212; label: "Large"; checked: sheet.galleryThumbSize === 2; onSelected: sheet.galleryThumbSize = 2 }
+                MiniRadio { x: 29; y: 212; label: "Small"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 0; onSelected: { sheet.galleryThumbSize = 0; if (sheet.finder) sheet.finder.galleryThumbSize = 0; } }
+                MiniRadio { x: 95; y: 212; label: "Medium"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 1; onSelected: { sheet.galleryThumbSize = 1; if (sheet.finder) sheet.finder.galleryThumbSize = 1; } }
+                MiniRadio { x: 165; y: 212; label: "Large"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 2; onSelected: { sheet.galleryThumbSize = 2; if (sheet.finder) sheet.finder.galleryThumbSize = 2; } }
                 HSep { y: 232 }
                 MiniCheck {
                     x: 20; y: 243
@@ -832,8 +878,24 @@ Item {
                     checked: sheet.finder && sheet.finder.showPreview !== undefined ? sheet.finder.showPreview : true
                     onToggled: { if (sheet.finder) sheet.finder.showPreview = !sheet.finder.showPreview; }
                 }
-                MiniCheck { x: 20; y: 263; label: "Show icon preview"; checked: sheet.showIconPreview; onToggled: sheet.showIconPreview = !sheet.showIconPreview }
-                MiniCheck { x: 20; y: 283; label: "Show filename"; checked: sheet.galleryShowFilename; onToggled: sheet.galleryShowFilename = !sheet.galleryShowFilename }
+                MiniCheck {
+                    x: 20; y: 263; label: "Show icon preview"
+                    checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
+                    onToggled: {
+                        const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
+                        sheet.showIconPreview = next;
+                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                    }
+                }
+                MiniCheck {
+                    x: 20; y: 283; label: "Show filename"
+                    checked: sheet.finder ? sheet.finder.galleryShowFilename : sheet.galleryShowFilename
+                    onToggled: {
+                        const next = !(sheet.finder ? sheet.finder.galleryShowFilename : sheet.galleryShowFilename);
+                        sheet.galleryShowFilename = next;
+                        if (sheet.finder) sheet.finder.galleryShowFilename = next;
+                    }
+                }
                 HSep { y: 302 }
             }
 
