@@ -24,9 +24,9 @@ Item {
     implicitHeight: Math.round(shape > box ? Theme.size.screenshot.height : Theme.size.screenshot.width * shape)
     width: implicitWidth
     height: implicitHeight
-    scale: hovered ? 1.02 : 1.0
+    scale: (!Settings.reduceMotion && hovered) ? 1.02 : 1.0
     Behavior on scale {
-        NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Settings.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic }
     }
 
     Repeater {

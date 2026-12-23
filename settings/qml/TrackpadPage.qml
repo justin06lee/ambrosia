@@ -47,7 +47,7 @@ Page {
 
             property real phase: 0
             SequentialAnimation on phase {
-                running: page.visible
+                running: page.visible && !(Preferences.all.reduceMotion ?? false)
                 loops: Animation.Infinite
                 NumberAnimation { from: 0; to: 1; duration: 1100; easing.type: Easing.InOutCubic }
                 PauseAnimation { duration: 420 }

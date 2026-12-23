@@ -928,7 +928,7 @@ Item {
             y: 1.5
             x: sw.checked ? parent.width - width - 1.5 : 1.5
             color: "#ffffff"
-            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Settings.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
         }
         MouseArea {
             anchors.fill: parent

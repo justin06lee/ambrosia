@@ -834,7 +834,7 @@ PanelWindow {
     width: parent.width
     height: parent.height
     y: bar.asleep ? -height : 0
-    Behavior on y { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.InOutQuad } }
+    Behavior on y { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.InOutQuad } }
 
     Rectangle {
         id: glass

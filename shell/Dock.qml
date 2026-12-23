@@ -69,7 +69,7 @@ PanelWindow {
         || dropArea.containsDrag || dlDrop.containsDrag || activeDrops > 0 || dragWake.running
     property bool asleep: false
     property real slide: asleep ? thickness + margin : 0
-    Behavior on slide { NumberAnimation { duration: Theme.fade.base; easing.type: Easing.InOutQuad } }
+    Behavior on slide { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.InOutQuad } }
     onAwakeChanged: {
         if (awake) {
             sleepSoon.stop();
@@ -974,8 +974,8 @@ PanelWindow {
         opacity: shown ? 1 : 0
         visible: opacity > 0
 
-        Behavior on x { id: followX; SpringAnimation { spring: 8; damping: 0.5 } }
-        Behavior on y { id: followY; SpringAnimation { spring: 8; damping: 0.5 } }
+        Behavior on x { id: followX; enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
+        Behavior on y { id: followY; enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
         Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
 
         // Unified macOS 26 Liquid Glass speech-bubble capsule + smooth 18x6.5pt
@@ -1159,15 +1159,15 @@ PanelWindow {
             // only drag-drop highlight lifts slightly.
             readonly property real raised: item.highlighted ? 4 : 0
             property real raisedBy: raised
-            Behavior on raisedBy { SpringAnimation { spring: 5; damping: 0.35 } }
+            Behavior on raisedBy { enabled: !Settings.reduceMotion; SpringAnimation { spring: 5; damping: 0.35 } }
             width: dock.icon
             height: dock.icon
             // In the middle of its slot; it grows from the Dock's edge outwards.
             x: (parent.width - width) / 2 + (dock.side === "left" ? raisedBy : dock.side === "right" ? -raisedBy : 0)
             y: (parent.height - height) / 2 - (dock.vertical ? 0 : raisedBy)
             transformOrigin: dock.side === "left" ? Item.Left : dock.side === "right" ? Item.Right : Item.Bottom
-            property real pressScale: area.pressed ? 0.94 : 1
-            Behavior on pressScale { SpringAnimation { spring: 8; damping: 0.5 } }
+            property real pressScale: (!Settings.reduceMotion && area.pressed) ? 0.94 : 1
+            Behavior on pressScale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
             scale: pressScale * item.zoom
             opacity: item.dimmed ? 0.56 : 1.0
             Behavior on opacity { NumberAnimation { duration: Theme.fade.fast } }
