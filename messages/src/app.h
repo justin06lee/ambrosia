@@ -4,6 +4,9 @@
 #include <QObject>
 #include <QQmlEngine>
 #include <QQuickWindow>
+#include <QSizeF>
+#include <QUrl>
+#include <QVariantList>
 
 class App : public QObject {
     Q_OBJECT
@@ -48,6 +51,7 @@ public:
     Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE void openUrl(const QString &url);
+    Q_INVOKABLE bool makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const;
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QString &token);

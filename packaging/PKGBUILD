@@ -437,7 +437,7 @@ package_ambrosia-mail() {
 
 package_ambrosia-messages() {
   pkgdesc="Messages, Ambrosia's: native macOS-style iMessage & SMS client via BlueBubbles"
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-messages"
 }
 

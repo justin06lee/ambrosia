@@ -98,6 +98,16 @@ Window {
 
     function openConnect() { connectSheet.openSheet(); }
     function openNewChat() { newChatSheet.openSheet(); }
+    function printConversation() {
+        if (MessagesClient.activeChatGuid === "") return;
+        const chat = MessagesClient.activeChat();
+        const title = (chat && chat.name) ? chat.name : "Messages Conversation";
+        const msgs = (MessagesClient.activeMessages || []).slice();
+        Printing.show({
+            title: title,
+            make: (file, size) => App.makePrintPdf(title, msgs, file, size)
+        }, win);
+    }
     function toggleDetails() { if (MessagesClient.activeChatGuid !== "") detailsOpen = !detailsOpen; }
     function activeTextField() {
         const f = win.activeFocusItem;
@@ -146,6 +156,7 @@ Window {
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: Preferences.show("Messages", "SettingsWindow"); onActivatedAmbiguously: Preferences.show("Messages", "SettingsWindow") }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: Qt.quit(); onActivatedAmbiguously: Qt.quit() }
     Shortcut { sequences: ["Ctrl+N", "Meta+N"]; onActivated: win.openNewChat(); onActivatedAmbiguously: win.openNewChat() }
+    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: MessagesClient.activeChatGuid !== ""; onActivated: win.printConversation(); onActivatedAmbiguously: win.printConversation() }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: MessagesClient.refreshChats(); onActivatedAmbiguously: MessagesClient.refreshChats() }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.close(); onActivatedAmbiguously: win.close() }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }

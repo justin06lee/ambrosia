@@ -8,14 +8,22 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDesktopServices>
+#include <QFont>
+#include <QFontMetricsF>
 #include <QGuiApplication>
 #include <QImage>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPainter>
 #include <QPalette>
+#include <QPdfWriter>
 #include <QQuickWindow>
 #include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
+#include <QVariantMap>
 
 App *App::s_instance = nullptr;
 
@@ -122,6 +130,87 @@ void App::openUrl(const QString &url)
     const QUrl parsed = QUrl::fromUserInput(url.trimmed());
     if (parsed.isValid())
         QDesktopServices::openUrl(parsed);
+}
+
+bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const
+{
+    const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    if (path.isEmpty())
+        return false;
+
+    const qreal pw = paper.width() > 72 ? paper.width() : 612.0;
+    const qreal ph = paper.height() > 72 ? paper.height() : 792.0;
+
+    QPdfWriter pdf(path);
+    pdf.setResolution(72);
+    pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
+    pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
+    const QString title = chatTitle.trimmed().isEmpty() ? QStringLiteral("Messages Conversation") : chatTitle.trimmed();
+    pdf.setTitle(title);
+
+    QPainter painter(&pdf);
+    if (!painter.isActive())
+        return false;
+    painter.setRenderHint(QPainter::Antialiasing, true);
+
+    const qreal margin = 44.0;
+    const QRectF area(margin, margin, pw - 2.0 * margin, ph - 2.0 * margin);
+    auto makeFont = [](qreal pt, QFont::Weight w = QFont::Normal) {
+        QFont f(QStringLiteral("Inter"));
+        f.setPointSizeF(pt);
+        f.setWeight(w);
+        return f;
+    };
+
+    qreal y = area.top();
+    painter.setFont(makeFont(14.0, QFont::DemiBold));
+    painter.setPen(QColor(QStringLiteral("#111111")));
+    painter.drawText(QRectF(area.left(), y, area.width(), 22.0), Qt::AlignLeft | Qt::AlignVCenter, title);
+    painter.setFont(makeFont(9.0));
+    painter.setPen(QColor(QStringLiteral("#777777")));
+    painter.drawText(QRectF(area.left(), y, area.width(), 22.0), Qt::AlignRight | Qt::AlignVCenter,
+                     QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy")));
+    y += 28.0;
+    painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.75));
+    painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
+    y += 14.0;
+
+    const QFont msgFont = makeFont(10.0);
+    const qreal maxBubbleW = area.width() * 0.68;
+    const qreal padX = 11.0;
+    const qreal padY = 7.0;
+
+    for (const QVariant &entry : messages) {
+        const QVariantMap m = entry.toMap();
+        const QString text = m.value(QStringLiteral("text")).toString().trimmed();
+        if (text.isEmpty())
+            continue;
+        const bool fromMe = m.value(QStringLiteral("isFromMe")).toBool();
+        const bool blue = m.value(QStringLiteral("service"), QStringLiteral("iMessage")).toString() == QLatin1String("iMessage");
+
+        painter.setFont(msgFont);
+        const QRectF textBounds = painter.boundingRect(QRectF(0, 0, maxBubbleW - 2.0 * padX, 4000.0),
+                                                       Qt::AlignLeft | Qt::TextWordWrap, text);
+        const qreal bw = qMin(maxBubbleW, textBounds.width() + 2.0 * padX + 2.0);
+        const qreal bh = textBounds.height() + 2.0 * padY;
+        if (y + bh > area.bottom() && y > area.top() + 30.0) {
+            pdf.newPage();
+            y = area.top();
+        }
+        const qreal bx = fromMe ? (area.right() - bw) : area.left();
+        const QRectF bubble(bx, y, bw, bh);
+        const QColor fill = fromMe
+            ? QColor(blue ? QStringLiteral("#007aff") : QStringLiteral("#34c759"))
+            : QColor(QStringLiteral("#e9e9eb"));
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(fill);
+        painter.drawRoundedRect(bubble, 12.0, 12.0);
+
+        painter.setPen(fromMe ? Qt::white : QColor(QStringLiteral("#111111")));
+        painter.drawText(bubble.adjusted(padX, padY, -padX, -padY), Qt::AlignLeft | Qt::TextWordWrap, text);
+        y += bh + 6.0;
+    }
+    return true;
 }
 
 void App::Show(const QString &token)
