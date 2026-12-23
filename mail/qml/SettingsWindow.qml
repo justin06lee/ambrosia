@@ -286,17 +286,34 @@ PreferencesWindow {
                 }
             }
 
+            readonly property var listFontPresets: ["Inter 12", "Inter 13", "Inter 14", "SF Pro 12", "SF Pro 13", "Helvetica Neue 12"]
+            readonly property var msgFontPresets: ["Helvetica 12", "Inter 13", "Inter 14", "SF Pro 13", "Georgia 14", "Helvetica Neue 13"]
+            readonly property var fixedFontPresets: ["Menlo 11", "Menlo 12", "JetBrains Mono 12", "SF Mono 12", "Fira Code 12"]
+            function cycleFont(list, current) {
+                const idx = list.indexOf(current);
+                return list[(idx + 1) % list.length];
+            }
+
             RightLabel { rightEdge: 128; topY: 23; text: "Message list font:" }
             FontBox { x: 134; y: 19; labelText: Prefs.listFont }
-            FlatButton { x: 456.5; y: 19; width: 72.5; text: "Select…" }
+            FlatButton {
+                x: 456.5; y: 19; width: 72.5; text: "Select…"
+                onClicked: Prefs.listFont = fontsColorsPage.cycleFont(fontsColorsPage.listFontPresets, Prefs.listFont)
+            }
 
             RightLabel { rightEdge: 128; topY: 58; text: "Message font:" }
             FontBox { x: 134; y: 54; labelText: Prefs.messageFont }
-            FlatButton { x: 456.5; y: 54; width: 72.5; text: "Select…" }
+            FlatButton {
+                x: 456.5; y: 54; width: 72.5; text: "Select…"
+                onClicked: Prefs.messageFont = fontsColorsPage.cycleFont(fontsColorsPage.msgFontPresets, Prefs.messageFont)
+            }
 
             RightLabel { rightEdge: 128; topY: 93; text: "Fixed-width font:" }
             FontBox { x: 134; y: 89; labelText: Prefs.fixedFont }
-            FlatButton { x: 456.5; y: 89; width: 72.5; text: "Select…" }
+            FlatButton {
+                x: 456.5; y: 89; width: 72.5; text: "Select…"
+                onClicked: Prefs.fixedFont = fontsColorsPage.cycleFont(fontsColorsPage.fixedFontPresets, Prefs.fixedFont)
+            }
 
             Check {
                 x: 19; y: 130

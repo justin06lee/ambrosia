@@ -414,13 +414,34 @@ PreferencesWindow {
             Rectangle { x: 20; y: 167.5; width: 842; height: 1; color: settings.sepColor }
 
             Label13 { x: 180; y: 180; width: 256; elide: Text.ElideRight; text: "No remotes paired with this computer:" }
-            FlatButton { x: 443.5; y: 175; width: 139; text: "Forget All Remotes" }
+            FlatButton {
+                id: forgetRemotesBtn
+                x: 443.5; y: 175; width: 139
+                property bool done: false
+                text: done ? "Remotes Cleared" : "Forget All Remotes"
+                onClicked: { done = true; forgetRemotesTimer.restart(); }
+                Timer { id: forgetRemotesTimer; interval: 2000; onTriggered: forgetRemotesBtn.done = false }
+            }
 
             Label13 { x: 180; y: 209; text: "Reset all dialog warnings:" }
-            FlatButton { x: 443.5; y: 205; width: 139; text: "Reset Warnings" }
+            FlatButton {
+                id: resetMusicWarnBtn
+                x: 443.5; y: 205; width: 139
+                property bool done: false
+                text: done ? "Warnings Reset" : "Reset Warnings"
+                onClicked: { done = true; resetMusicWarnTimer.restart(); }
+                Timer { id: resetMusicWarnTimer; interval: 2000; onTriggered: resetMusicWarnBtn.done = false }
+            }
 
             Label13 { x: 180; y: 240; text: "Reset Music Store cache:" }
-            FlatButton { x: 443.5; y: 236; width: 139; text: "Reset Cache" }
+            FlatButton {
+                id: resetMusicCacheBtn
+                x: 443.5; y: 236; width: 139
+                property bool done: false
+                text: done ? "Library Rescanned" : "Reset Cache"
+                onClicked: { Library.rescan(); done = true; resetMusicCacheTimer.restart(); }
+                Timer { id: resetMusicCacheTimer; interval: 2200; onTriggered: resetMusicCacheBtn.done = false }
+            }
 
             Rectangle { x: 20; y: 266.5; width: 842; height: 1; color: settings.sepColor }
 

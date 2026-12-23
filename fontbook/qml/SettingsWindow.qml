@@ -62,19 +62,30 @@ PreferencesWindow {
 
             Name { text: "Reset all dialog warnings:"; mid: 97.5 }
             Rectangle {
+                id: resetWarnBtn
                 x: 322.5; y: 85.5
                 width: 119; height: 24
                 radius: 7
+                property bool done: false
                 color: resetTap.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {
                     anchors.centerIn: parent
-                    text: "Reset Warnings"
+                    text: resetWarnBtn.done ? "Warnings Reset" : "Reset Warnings"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     renderType: Text.NativeRendering
                 }
-                MouseArea { id: resetTap; anchors.fill: parent }
+                MouseArea {
+                    id: resetTap
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        resetWarnBtn.done = true;
+                        resetWarnTimer.restart();
+                    }
+                }
+                Timer { id: resetWarnTimer; interval: 2000; onTriggered: resetWarnBtn.done = false }
             }
 
             Name { text: "Maximum search results:"; mid: 127.5 }
@@ -168,15 +179,28 @@ PreferencesWindow {
             implicitHeight: 110
             Name { text: "Reset Standard Fonts:"; mid: 42; rightEdge: 260 }
             Rectangle {
+                id: resetFontsBtn
                 x: 270; y: 30; width: 118; height: 24; radius: 6
-                color: settings.btnFill
+                property bool done: false
+                color: resetFontsMa.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {
                     anchors.centerIn: parent
-                    text: "Reset Fonts…"
+                    text: resetFontsBtn.done ? "Fonts Refreshed" : "Reset Fonts…"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
                     renderType: Text.NativeRendering
                 }
+                MouseArea {
+                    id: resetFontsMa
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        Library.refresh();
+                        resetFontsBtn.done = true;
+                        resetFontsTimer.restart();
+                    }
+                }
+                Timer { id: resetFontsTimer; interval: 2200; onTriggered: resetFontsBtn.done = false }
             }
         }
     }
