@@ -427,7 +427,9 @@ PanelWindow {
                             if (!drop.hasUrls) return;
                             const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
                             if (id === "") return;
-                            Session.openWith(id, Array.from(drop.urls, url => url.toString()));
+                            const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => /^(?:file|https?):\/\//i.test(u));
+                            if (urls.length === 0) return;
+                            Session.openWith(id, urls);
                             drop.accept(Qt.CopyAction);
                         }
                     }
@@ -615,7 +617,9 @@ PanelWindow {
                     }
                     onDropped: drop => {
                         if (!drop.hasUrls) return;
-                        dock.pinDroppedUrls(Array.from(drop.urls, url => url.toString()));
+                        const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
+                        if (urls.length === 0) return;
+                        dock.pinDroppedUrls(urls);
                         drop.accept(Qt.CopyAction);
                     }
                 }
@@ -772,8 +776,10 @@ PanelWindow {
                         onDropped: drop => {
                             if (tip.over === folderTile) tip.over = null;
                             if (!drop.hasUrls) return;
+                            const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
+                            if (urls.length === 0) return;
                             const copyOnly = !(drop.supportedActions & Qt.MoveAction);
-                            Session.dropIntoFolder(Array.from(drop.urls, url => url.toString()), folderTile.folder, copyOnly);
+                            Session.dropIntoFolder(urls, folderTile.folder, copyOnly);
                             drop.accept(copyOnly ? Qt.CopyAction : Qt.MoveAction);
                         }
                     }
@@ -837,6 +843,7 @@ PanelWindow {
                 DropArea {
                     id: dlDrop
                     anchors.fill: parent
+                    onContainsDragChanged: dock.activeDrops = Math.max(0, dock.activeDrops + (containsDrag ? 1 : -1))
                     onEntered: drag => {
                         if (!drag.hasUrls) {
                             drag.accepted = false;
@@ -849,8 +856,10 @@ PanelWindow {
                     onDropped: drop => {
                         if (tip.over === downloads) tip.over = null;
                         if (!drop.hasUrls) return;
+                        const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
+                        if (urls.length === 0) return;
                         const copyOnly = !(drop.supportedActions & Qt.MoveAction);
-                        Session.dropIntoFolder(Array.from(drop.urls, url => url.toString()), downloads.folder, copyOnly);
+                        Session.dropIntoFolder(urls, downloads.folder, copyOnly);
                         drop.accept(copyOnly ? Qt.CopyAction : Qt.MoveAction);
                     }
                 }
@@ -918,6 +927,7 @@ PanelWindow {
                 DropArea {
                     id: dropArea
                     anchors.fill: parent
+                    onContainsDragChanged: dock.activeDrops = Math.max(0, dock.activeDrops + (containsDrag ? 1 : -1))
                     onEntered: drag => {
                         if (!drag.hasUrls || !(drag.supportedActions & Qt.MoveAction)) {
                             drag.accepted = false;
@@ -930,7 +940,9 @@ PanelWindow {
                     onDropped: drop => {
                         if (tip.over === trash) tip.over = null;
                         if (!drop.hasUrls || !(drop.supportedActions & Qt.MoveAction)) return;
-                        Session.trash(Array.from(drop.urls, url => url.toString()));
+                        const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
+                        if (urls.length === 0) return;
+                        Session.trash(urls);
                         drop.accept(Qt.MoveAction);
                     }
                 }

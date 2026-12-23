@@ -202,10 +202,13 @@ Item {
         onDropped: (drop) => {
             if (!drop.hasUrls)
                 return;
+            const urls = Array.from(drop.urls ?? [], url => url.toString()).filter(u => u.startsWith("file://"));
+            if (urls.length === 0)
+                return;
             const at = edit.mapFromItem(pane, drop.x + flick.x, drop.y + flick.y);
             edit.cursorPosition = edit.positionAt(at.x, at.y);
             edit.forceActiveFocus();
-            pane.window.addPictures(drop.urls.map(url => url.toString()));
+            pane.window.addPictures(urls);
             drop.accept();
         }
     }
