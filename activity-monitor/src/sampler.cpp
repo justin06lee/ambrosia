@@ -86,7 +86,7 @@ qint64 after(const QByteArray &text, const char *key)
 // wake-ups. Every thread says its own.
 qint64 voluntarySwitches(int pid, int threads)
 {
-    char path[96];
+    char path[320];
     if (threads <= 1) {
         snprintf(path, sizeof path, "/proc/%d/status", pid);
         return after(slurp(path), "\nvoluntary_ctxt_switches:");
@@ -405,7 +405,7 @@ void Sampler::sample()
     DIR *proc = opendir("/proc");
     if (!proc)
         return;
-    char path[96], link[512];
+    char path[320], link[512];
     while (const dirent *entry = readdir(proc)) {
         if (entry->d_name[0] < '0' || entry->d_name[0] > '9')
             continue;
@@ -706,7 +706,7 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     // DRM GPU busy percentages (AMD/Intel sysfs), when exposed by the kernel driver.
     QVariantList gpus;
     if (DIR *drm = opendir("/sys/class/drm")) {
-        char gpath[160];
+        char gpath[320];
         while (const dirent *ent = readdir(drm)) {
             if (strncmp(ent->d_name, "card", 4) != 0 || strchr(ent->d_name, '-') != nullptr)
                 continue;
@@ -742,7 +742,7 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     int batCount = 0;
     QString batStatus;
     if (DIR *ps = opendir("/sys/class/power_supply")) {
-        char ppath[192];
+        char ppath[320];
         auto readNum = [&](const char *dev, const char *attr) -> double {
             snprintf(ppath, sizeof ppath, "/sys/class/power_supply/%s/%s", dev, attr);
             const QByteArray raw = slurp(ppath).trimmed();
@@ -830,7 +830,7 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     }
     double zram = 0;
     if (DIR *blocks = opendir("/sys/block")) {
-        char path[96];
+        char path[320];
         while (const dirent *block = readdir(blocks)) {
             if (strncmp(block->d_name, "zram", 4) != 0)
                 continue;
@@ -912,7 +912,7 @@ QVariantMap Sampler::inspect(int pid)
         about.insert(QStringLiteral("gone"), true);
         return about;
     }
-    char path[96];
+    char path[320];
     snprintf(path, sizeof path, "/proc/%d/stat", pid);
     const QByteArray stat = slurp(path);
     const int close = stat.lastIndexOf(')');
@@ -1345,7 +1345,7 @@ QString Sampler::openFiles(int pid)
 {
     if (pid <= 0)
         return {};
-    char path[96], link[4096];
+    char path[320], link[4096];
     QStringList lines;
     const auto target = [&](const char *name) -> QString {
         snprintf(path, sizeof path, "/proc/%d/%s", pid, name);

@@ -184,7 +184,7 @@ export function parse(source, decode) {
     let paperWidth = 0, paperHeight = 0;
     // A page break was read: the paragraph that ends next begins a page.
     let broke = false;
-    const info = {};
+    const info = Object.create(null);
     let codepage = 1252;
     let defaultFont = null;
 
@@ -1159,7 +1159,7 @@ export function write(model) {
     let body = "";
     let para = "";
     let char = null;
-    const counters = {};
+    const counters = Object.create(null);
     // A paragraph's words; `cell`: in a table, "first" for the paragraph a
     // cell begins with (Cocoa sets its paragraph out anew for each).
     const writeParagraph = (paragraph, cell) => {
