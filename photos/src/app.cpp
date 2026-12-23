@@ -33,6 +33,7 @@
 #include <QStyleHints>
 #include <QTimer>
 #include <QVector>
+#include <QWindow>
 
 App *App::s_instance = nullptr;
 
@@ -248,6 +249,11 @@ void App::chooseMusicFile()
         if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty())
             Q_EMIT musicChosen(dialog->selectedFiles().first());
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -271,6 +277,11 @@ void App::chooseSlideshowTarget(const QString &suggestedName)
             Q_EMIT slideshowTargetChosen(target);
         }
     });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        if (QWindow *parent = QGuiApplication::focusWindow())
+            handle->setTransientParent(parent);
+    }
     dialog->open();
 }
 
@@ -301,7 +312,7 @@ bool App::copySubject(const QString &path) const
     if (src.colorSpace().isValid())
         img.setColorSpace(src.colorSpace());
     const int w = img.width(), h = img.height();
-    if (w < 2 || h < 2)
+    if (w < 2 || h < 2 || qint64(w) * qint64(h) > 64ll * 1024 * 1024)
         return false;
 
     double sumR = 0, sumG = 0, sumB = 0;
@@ -410,10 +421,13 @@ bool App::copySubject(const QString &path) const
     buf.open(QIODevice::WriteOnly);
     if (!img.save(&buf, "PNG"))
         return false;
+    auto *cb = QGuiApplication::clipboard();
+    if (!cb)
+        return false;
     auto *mime = new QMimeData;
     mime->setImageData(img);
     mime->setData(QStringLiteral("image/png"), pngBytes);
-    QGuiApplication::clipboard()->setMimeData(mime);
+    cb->setMimeData(mime);
     QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
     return true;
 }
@@ -429,7 +443,8 @@ QString App::copyLiveText(const QString &path) const
         return {};
     const QString text = kitExtractLiveText(src);
     if (!text.isEmpty()) {
-        QGuiApplication::clipboard()->setText(text);
+        if (auto *cb = QGuiApplication::clipboard())
+            cb->setText(text);
         QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
     }
     return text;
