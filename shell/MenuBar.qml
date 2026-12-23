@@ -148,7 +148,9 @@ PanelWindow {
         const activeApp = Apps.activeName;
         const activeRow = Apps.activeRow;
         return [
-            { text: alt ? "System Information…" : "About This Computer", icon: "computer", action: () => Session.settings("about") },
+            alt
+                ? { text: "System Information…", icon: "computer", action: () => Session.launch("org.kde.kinfocenter") }
+                : { text: "About This Computer", icon: "computer", action: () => Session.settings("about") },
             { separator: true },
             { text: "System Settings…", icon: "gear", action: () => Session.settings() },
             { text: "App Store", icon: "appstore", action: () => Session.launch("org.kde.discover") },
@@ -225,9 +227,23 @@ PanelWindow {
     // manager's, as the Mac shows Finder's.
     function appNameMenu() {
         if (Apps.activeName === "") return [
-            { text: "New Window", action: () => Session.launch("org.ambrosia.files") },
+            { text: "New Window", shortcut: "⌘N", action: () => Session.launch("org.ambrosia.files") },
             { separator: true },
-            { text: "Settings…", action: () => Session.settings() },
+            { text: "Settings…", shortcut: "⌘,", action: () => Session.settings() },
+            { separator: true },
+            {
+                text: "Empty Trash…",
+                shortcut: "⇧⌘⌫",
+                action: () => Popups.confirm(bar.screen, {
+                    title: "Are you sure you want to permanently erase the items in the Trash?",
+                    text: "You can't undo this action.",
+                    accept: "Empty Trash",
+                    action: () => { Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                })
+            },
+            { separator: true },
+            { text: "Hide Others", shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
+            { text: "Show All", action: () => Apps.showAll() },
         ];
         // The app's own About, settings and Quit are here, as on a Mac, by
         // a Mac's names and with the app's own shortcut; choosing one
@@ -788,6 +804,30 @@ PanelWindow {
                         InputSources.next();
                     }
                 }
+                onRightPressed: {
+                    const items = [];
+                    const paneMap = { wifi: "wifi", bluetooth: "bluetooth", sound: "sound", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight" };
+                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", sound: "Sound Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…" };
+                    if (modelData === "battery") {
+                        items.push({ text: "Show Percentage", checked: Settings.batteryPercentage, action: () => { Settings.batteryPercentage = !Settings.batteryPercentage; } });
+                        items.push({ separator: true });
+                    } else if (modelData === "sound" && Pipewire.defaultAudioSink?.audio) {
+                        items.push({ text: Pipewire.defaultAudioSink.audio.muted ? "Unmute" : "Mute", action: () => { Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; } });
+                        items.push({ separator: true });
+                    } else if (modelData === "focus") {
+                        items.push({ text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } });
+                        items.push({ separator: true });
+                    }
+                    if (paneMap[modelData])
+                        items.push({ text: labelMap[modelData], action: () => Session.settings(paneMap[modelData]) });
+                    items.push({ text: "Menu Bar Settings…", action: () => Session.settings("menubar") });
+                    if (modelData !== "search") {
+                        items.push({ separator: true });
+                        items.push({ text: "Hide from Menu Bar", action: () => bar.hideStatusItem(modelData) });
+                    }
+                    const x = Math.max(8, Math.min(bar.width - 210, mapToItem(null, 0, 0).x));
+                    Popups.openMenu(bar.screen, "status-ctx-" + modelData, items, x, 0);
+                }
                 onWheelStepped: delta => {
                     if (modelData === "sound" && Pipewire.defaultAudioSink?.audio) {
                         const a = Pipewire.defaultAudioSink.audio;
@@ -805,6 +845,15 @@ PanelWindow {
             active: Popups.kind === "controlCenter" && Popups.screen === bar.screen
             onPressed: Popups.toggleControlCenter(bar.screen)
             onAltPressed: { Popups.close(); Session.settings("menubar"); }
+            onRightPressed: {
+                const items = [
+                    { text: "Edit Widgets…", action: () => Popups.openEditWidgets(bar.screen) },
+                    { separator: true },
+                    { text: "Menu Bar Settings…", action: () => Session.settings("menubar") },
+                    { text: "System Settings…", action: () => Session.settings() },
+                ];
+                Popups.openMenu(bar.screen, "cc-ctx", items, Math.max(8, bar.width - 210), 0);
+            }
             onWheelStepped: delta => {
                 if (Brightness.available)
                     Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
@@ -825,6 +874,21 @@ PanelWindow {
                 Settings.doNotDisturb = !Settings.doNotDisturb;
                 if (!Settings.doNotDisturb)
                     Settings.dndUntil = 0;
+            }
+            onRightPressed: {
+                const items = [
+                    { text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } },
+                    { separator: true },
+                    { text: "Show Seconds", checked: Settings.clockSeconds, action: () => { Settings.clockSeconds = !Settings.clockSeconds; } },
+                    { text: "Use 24-Hour Clock", checked: Settings.clock24, action: () => { Settings.clock24 = !Settings.clock24; } },
+                    { text: "Show Date", checked: Settings.clockDate, action: () => { Settings.clockDate = !Settings.clockDate; } },
+                    { text: "Show Day of Week", checked: Settings.clockWeekday, action: () => { Settings.clockWeekday = !Settings.clockWeekday; } },
+                    { separator: true },
+                    { text: "Edit Widgets…", action: () => Popups.openEditWidgets(bar.screen) },
+                    { text: "Date & Time Settings…", action: () => Session.settings("datetime") },
+                    { text: "Menu Bar Settings…", action: () => Session.settings("menubar") },
+                ];
+                Popups.openMenu(bar.screen, "clock-ctx", items, Math.max(8, bar.width - 210), 0);
             }
             text: Qt.formatDateTime(clock.date, bar.clockFormat)
             leftPadding: 10

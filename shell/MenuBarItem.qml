@@ -30,6 +30,7 @@ Item {
     signal pressed
     signal altPressed
     signal middlePressed
+    signal rightPressed
     signal wheelStepped(int delta)
     signal reordered(int delta)
     signal draggedOff
@@ -145,6 +146,7 @@ Item {
                 return;
             }
             if (mouse.button === Qt.MiddleButton) item.middlePressed();
+            else if (mouse.button === Qt.RightButton && !item.menu) item.rightPressed();
             else if (item.menu) QsWindow.window.openFor(item, true);
             else if (mouse.button === Qt.LeftButton && (mouse.modifiers & Qt.AltModifier)) item.altPressed();
             else if (mouse.button === Qt.LeftButton) item.pressed();
