@@ -130,6 +130,11 @@ Platform.MenuBar {
             enabled: bar.some > 0
             onTriggered: bar.photos.act("duplicate", bar.photos.duplicatePicked)
         }
+        Platform.MenuItem {
+            text: "Copy Subject"
+            enabled: bar.some === 1 && !bar.photos.filmOpen
+            onTriggered: bar.photos.copySubjectPicked()
+        }
         Platform.MenuItem { text: "Adjust Date and Time…"; enabled: bar.some > 0; onTriggered: bar.photos.act("adjustDateTime", bar.photos.openAdjustDateTime) }
         Platform.MenuItem {
             text: "Show Duplicates"

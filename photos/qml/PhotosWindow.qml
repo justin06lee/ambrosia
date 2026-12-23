@@ -544,6 +544,11 @@ Window {
     function copyPicked() {
         Library.copy(targets());
     }
+    function copySubjectPicked() {
+        const all = targets();
+        if (all.length === 1 && !filmOpen)
+            App.copySubject(all[0]);
+    }
     function reveal() {
         const all = targets();
         if (all.length > 0)
@@ -870,6 +875,7 @@ Window {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Copy"; onTriggered: win.copyPicked() }
+        Platform.MenuItem { text: "Copy Subject"; visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copySubjectPicked() }
         Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Export 1 Photo…" : "Export " + win.targetCount + " Photos…"); onTriggered: win.exportPicked() }
         Platform.MenuItem { text: "Show in Files"; onTriggered: win.reveal() }
         Platform.MenuSeparator {}
