@@ -123,9 +123,9 @@ Item {
         activeFocusOnTab: true
 
         Keys.onPressed: (event) => {
-            if (event.modifiers & (Qt.AltModifier | Qt.MetaModifier))
+            if (event.modifiers & Qt.AltModifier)
                 return;
-            const command = event.modifiers & Qt.ControlModifier;
+            const command = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
             switch (event.key) {
             case Qt.Key_Up: list.window.step(-1); break;
             case Qt.Key_Down: list.window.step(1); break;

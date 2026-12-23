@@ -890,7 +890,7 @@ Window {
         const many = !isPanel || panel.multiple;
         if (isPanel && panelKind === "open" && row >= 0 && row < folder.count && dimmed(folder.nameAt(row), folder.isDirAt(row)))
             return;
-        select(row, many && (modifiers & Qt.ShiftModifier), many && (modifiers & Qt.ControlModifier));
+        select(row, many && (modifiers & Qt.ShiftModifier), many && (modifiers & (Qt.ControlModifier | Qt.MetaModifier)));
     }
     // A folder that is one document (Format::isPackage), listed as a file.
     function isPackage(row) {
