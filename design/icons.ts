@@ -707,6 +707,81 @@ export const fileKinds: Record<string, FileKind> = {
       `<path d="M5.2 9.4c0 0.6 1.25 1 2.8 1s2.8-0.4 2.8-1" fill="none" stroke="#7c7c82" stroke-width="0.55"/>`,
     names: ["application-vnd.sqlite3", "application-x-sqlite3", "application-x-sqlite2"],
   },
+  // E-books (.epub, .mobi, .fb2): warm orange open book emblem on a page.
+  ebook: {
+    on: "page",
+    art:
+      `<path d="M34 55c10-4 20-3 30 3v40c-10-6-20-7-30-3z" fill="#ff9f0a" stroke="#d47b00" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<path d="M94 55c-10-4-20-3-30 3v40c10-6 20-7 30-3z" fill="#ffb84d" stroke="#d47b00" stroke-width="2.2" stroke-linejoin="round"/>` +
+      line("M42 66c5-1 10 0 15 2M42 76c5-1 10 0 15 2M71 68c5-2 10-3 15-2M71 78c5-2 10-3 15-2", white, 2.8),
+    small:
+      `<path d="M4.6 7.3c1.1-0.4 2.3-0.3 3.4 0.4v4.4c-1.1-0.6-2.3-0.7-3.4-0.3z" fill="#ff9f0a"/>` +
+      `<path d="M11.4 7.3c-1.1-0.4-2.3-0.3-3.4 0.4v4.4c1.1-0.6 2.3-0.7 3.4-0.3z" fill="#ffb84d"/>`,
+    names: ["application-epub+zip", "application-x-mobipocket-ebook", "application-x-fictionbook+xml"],
+  },
+  // Vector artwork (.ai, .eps, .ps): smooth violet cubic curve with anchor handles on a page.
+  vector: {
+    on: "page",
+    art:
+      `<path d="M36 92C44 54 84 96 92 56" fill="none" stroke="#8e5cf6" stroke-width="4.5" ${round}/>` +
+      line("M36 56L54 56M74 92L92 92", "#b8a0f8", 2.2) +
+      `<circle cx="36" cy="56" r="3.5" fill="#8e5cf6"/><circle cx="92" cy="92" r="3.5" fill="#8e5cf6"/>` +
+      `<rect x="31" y="87" width="10" height="10" rx="2" fill="#ffffff" stroke="#8e5cf6" stroke-width="2.8"/>` +
+      `<rect x="87" y="51" width="10" height="10" rx="2" fill="#ffffff" stroke="#8e5cf6" stroke-width="2.8"/>`,
+    small:
+      `<path d="M4.8 11.4C5.8 7 10.2 11.6 11.2 7" fill="none" stroke="#8e5cf6" stroke-width="1" ${round}/>` +
+      `<circle cx="4.8" cy="11.4" r="0.9" fill="#8e5cf6"/><circle cx="11.2" cy="7" r="0.9" fill="#8e5cf6"/>`,
+    names: ["application-illustrator", "application-postscript", "application-eps"],
+  },
+  // Software packages (.deb, .rpm, .flatpak): warm kraft installer cube on a page.
+  installerPkg: {
+    on: "page",
+    art:
+      `<path d="M64 46L92 60v28L64 102L36 88V60z" fill="#d9a46c" stroke="#9e6d3b" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<path d="M64 46L92 60L64 74L36 60z" fill="#ebc08d" stroke="#9e6d3b" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<path d="M64 74v28" fill="none" stroke="#9e6d3b" stroke-width="2.2"/>` +
+      `<path d="M50 53L78 67" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="4.5" stroke-linecap="round"/>`,
+    small:
+      `<path d="M8 6.4L11.4 8.2v3.6L8 13.4L4.6 11.8V8.2z" fill="#d9a46c" stroke="#9e6d3b" stroke-width="0.6" stroke-linejoin="round"/>` +
+      `<path d="M4.6 8.2L8 10L11.4 8.2M8 10v3.4" fill="none" stroke="#9e6d3b" stroke-width="0.6"/>`,
+    names: [
+      "application-x-deb", "application-x-rpm", "application-vnd.debian.binary-package",
+      "application-vnd.flatpak", "application-vnd.flatpak.ref",
+    ],
+  },
+  // BitTorrent metadata (.torrent): teal transfer ring & downward arrow on a page.
+  torrent: {
+    on: "page",
+    art:
+      `<circle cx="64" cy="75" r="24" fill="#18a89d"/>` +
+      line("M64 60v28M53 77l11 11 11-11", white, 5.2),
+    small:
+      `<circle cx="8" cy="9.5" r="3.1" fill="#18a89d"/>` +
+      line("M8 7.8v3.3M6.7 9.9L8 11.2l1.3-1.3", white, 0.8),
+    names: ["application-x-bittorrent"],
+  },
+  // PGP keys & signatures (.gpg, .asc): brushed-gold key emblem on a page.
+  pgpKey: {
+    on: "page",
+    art:
+      `<circle cx="50" cy="75" r="12" fill="none" stroke="#d99414" stroke-width="5.5"/>` +
+      `<path d="M62 75h30M80 75v10M89 75v8" fill="none" stroke="#d99414" stroke-width="5.5" ${round}/>`,
+    small:
+      `<circle cx="6.2" cy="9.5" r="1.6" fill="none" stroke="#d99414" stroke-width="0.9"/>` +
+      line("M7.8 9.5h3.5M10 9.5v1.3", "#d99414", 0.9),
+    names: ["application-pgp-keys", "application-pgp-encrypted", "application-pgp-signature"],
+  },
+  // Subtitles & captions (.srt, .vtt): dark-slate caption badge with text lines on a page.
+  subtitle: {
+    on: "page",
+    art:
+      `<rect x="33" y="56" width="62" height="40" rx="7" fill="#464852"/>` +
+      line("M44 70h40M44 82h28", white, 4.5),
+    small:
+      `<rect x="4.6" y="7.5" width="6.8" height="4.6" rx="0.9" fill="#464852"/>` +
+      line("M5.8 9.2h4.4M5.8 10.7h3", white, 0.7),
+    names: ["application-x-subrip", "text-vtt"],
+  },
 };
 
 export type DeviceIcon = {
@@ -922,5 +997,59 @@ export const deviceIcons: Record<string, DeviceIcon> = {
       `<circle cx="8" cy="8.7" r="2.8" fill="#262b38" stroke="#8a8a94" stroke-width="0.7"/>` +
       `<circle cx="8" cy="8.7" r="1.2" fill="#3b78d6"/>`,
     names: ["camera-photo", "camera-web"],
+  },
+  // Sleek dark-glass smartphone.
+  phone: {
+    defs: screenDefs,
+    art:
+      `<rect x="34" y="10" width="60" height="108" rx="13" fill="#232428" stroke="#8a8a92" stroke-width="2.4"/>` +
+      `<rect x="39" y="16" width="50" height="96" rx="9" fill="url(#scr)"/>` +
+      `<rect x="55" y="20" width="18" height="5" rx="2.5" fill="#18191c"/>` +
+      `<rect x="53" y="105" width="22" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.82"/>`,
+    small:
+      `<rect x="4.5" y="1.4" width="7" height="13.2" rx="1.6" fill="#26272c" stroke="#7c7c84" stroke-width="0.8"/>` +
+      `<rect x="5.4" y="2.5" width="5.2" height="11" rx="0.8" fill="#3a86f2"/>`,
+    names: ["phone", "smartphone"],
+  },
+  // Sleek aluminum/glass tablet.
+  tablet: {
+    defs: screenDefs,
+    art:
+      `<rect x="18" y="12" width="92" height="104" rx="11" fill="#232428" stroke="#8a8a92" stroke-width="2.4"/>` +
+      `<rect x="25" y="19" width="78" height="90" rx="5" fill="url(#scr)"/>` +
+      `<rect x="50" y="102" width="28" height="3" rx="1.5" fill="#ffffff" fill-opacity="0.82"/>`,
+    small:
+      `<rect x="2.6" y="1.6" width="10.8" height="12.8" rx="1.4" fill="#26272c" stroke="#7c7c84" stroke-width="0.8"/>` +
+      `<rect x="3.6" y="2.6" width="8.8" height="10.8" rx="0.6" fill="#3a86f2"/>`,
+    names: ["tablet"],
+  },
+  // Minimalist flatbed document scanner with cyan scan bar.
+  scanner: {
+    defs: aluDefs,
+    art:
+      `<rect x="20" y="16" width="88" height="96" rx="10" fill="url(#alu)" stroke="#808088" stroke-width="2.2"/>` +
+      `<rect x="28" y="24" width="72" height="72" rx="5" fill="#262932" stroke="#585a64" stroke-width="1.8"/>` +
+      `<rect x="34" y="32" width="60" height="56" rx="2.5" fill="#f7f7f9"/>` +
+      line("M42 44h44M42 54h38M42 64h42", "#b4b4bc", 3.5) +
+      `<rect x="28" y="57" width="72" height="5" rx="2" fill="#32d2ff" fill-opacity="0.88"/>` +
+      `<circle cx="94" cy="104" r="3" fill="#30d158"/>`,
+    small:
+      `<rect x="2.6" y="1.8" width="10.8" height="12.4" rx="1.4" fill="#d2d2da" stroke="#787880" stroke-width="0.8"/>` +
+      `<rect x="3.8" y="3" width="8.4" height="8.8" rx="0.7" fill="#f5f5f7" stroke="#5c5e66" stroke-width="0.6"/>` +
+      `<rect x="3.6" y="7" width="8.8" height="1.4" fill="#32d2ff"/>`,
+    names: ["scanner"],
+  },
+  // Studio anodized aluminum condenser microphone.
+  microphone: {
+    defs: aluDefs,
+    art:
+      `<rect x="46" y="16" width="36" height="58" rx="18" fill="url(#alu)" stroke="#7a7a82" stroke-width="2.2"/>` +
+      [28, 37, 46, 55].map((y) => line(`M52 ${y}h24`, "#6c6d74", 2.8)).join("") +
+      `<path d="M34 58v6a30 30 0 0 0 60 0v-6" fill="none" stroke="#5c5d64" stroke-width="5.5" ${round}/>` +
+      `<path d="M64 94v16M44 110h40" fill="none" stroke="#5c5d64" stroke-width="6" ${round}/>`,
+    small:
+      `<rect x="5.8" y="2" width="4.4" height="7" rx="2.2" fill="#d2d2da" stroke="#707078" stroke-width="0.8"/>` +
+      `<path d="M4.2 7.2v0.6a3.8 3.8 0 0 0 7.6 0v-0.6M8 11.6v2.2M5.6 13.8h4.8" fill="none" stroke="#5c5d64" stroke-width="1" ${round}/>`,
+    names: ["audio-input-microphone"],
   },
 };

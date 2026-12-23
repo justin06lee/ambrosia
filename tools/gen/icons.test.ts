@@ -133,7 +133,10 @@ test("a folder's color moves its blues and leaves its paper", () => {
 });
 
 test("all hardware device icons are emitted in devices/scalable and devices/small with Qt-safe SVG", () => {
-  expect(Object.keys(d.deviceIcons).length).toBeGreaterThanOrEqual(12);
+  expect(Object.keys(d.deviceIcons).length).toBeGreaterThanOrEqual(16);
+  for (const kind of ["ebook", "vector", "installerPkg", "torrent", "pgpKey", "subtitle"]) {
+    expect(d.fileKinds[kind]).toBeDefined();
+  }
   for (const dev of Object.values(d.deviceIcons)) {
     const canon = dev.names[0]!;
     const large = theme.files[`${ICON_THEME_ROOT}/devices/scalable/${canon}.svg`];
