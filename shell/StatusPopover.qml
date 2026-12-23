@@ -218,9 +218,13 @@ Item {
     readonly property Region blurArea: Region { item: pop; radius: 20 }
     readonly property color ink: (Theme.dark || isNowPlaying) ? "#ffffff" : "#1c1c1e"
     readonly property color subInk: (Theme.dark || isNowPlaying) ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.48)
-    readonly property color ruleColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10)
+    readonly property color ruleColor: Theme.increaseContrast
+        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10))
     readonly property color hoverFill: Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06)
-    readonly property color offDisc: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.11)
+    readonly property color offDisc: Theme.increaseContrast
+        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.38) : Qt.rgba(0, 0, 0, 0.24))
+        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.11))
 
     // Live system bindings
     readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
@@ -1068,8 +1072,8 @@ Item {
                     height: 16
                     radius: 8
                     color: "#ffffff"
-                    border.width: 0.5
-                    border.color: Qt.rgba(0, 0, 0, 0.14)
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+                    border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.14)
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -1160,8 +1164,8 @@ Item {
                     height: 16
                     radius: 8
                     color: "#ffffff"
-                    border.width: 0.5
-                    border.color: Qt.rgba(0, 0, 0, 0.14)
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+                    border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.14)
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -1244,8 +1248,8 @@ Item {
                     height: 16
                     radius: 8
                     color: "#ffffff"
-                    border.width: 0.5
-                    border.color: Qt.rgba(0, 0, 0, 0.14)
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+                    border.color: (Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.14)
                 }
                 MouseArea {
                     anchors.fill: parent

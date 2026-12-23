@@ -799,6 +799,8 @@ Item {
         height: width
         radius: width / 2
         color: showOn ? "#ffffff" : Qt.rgba(1, 1, 1, 0.18)
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: showOn ? Theme.accent.bg : Qt.rgba(1, 1, 1, 0.48)
         scale: (!Settings.reduceMotion && toggleArea.pressed) ? 0.92 : 1
         Behavior on color { ColorAnimation { duration: (!Settings.reduceMotion && cc.lit) ? Theme.choreography.controlCenter.lightUp : 0 } }
         Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
@@ -1082,7 +1084,9 @@ Item {
                         width: parent.width
                         height: Theme.size.controlCenter.track
                         radius: height / 2
-                        color: Qt.rgba(1, 1, 1, 0.24)
+                        color: Theme.increaseContrast ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(1, 1, 1, 0.24)
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 0.75 : 0
+                        border.color: Qt.rgba(1, 1, 1, 0.52)
 
                         Rectangle {
                             width: parent.width * Math.max(0, Math.min(1, barModule.value))
