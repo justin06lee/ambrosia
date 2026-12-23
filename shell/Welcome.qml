@@ -142,10 +142,12 @@ PanelWindow {
     Rectangle {
         id: veil
         anchors.fill: parent
-        color: Theme.color.material.thin.tint
+        color: Theme.reduceTransparency
+            ? (Theme.dark ? "#1c1b1a" : "#e6e6e8")
+            : Theme.color.material.thin.tint
         opacity: welcome.open ? 1 : 0
 
-        GlassPane { anchors.fill: parent; material: "thin" }
+        GlassPane { anchors.fill: parent; visible: !Theme.reduceTransparency; material: "thin" }
         Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base } }
 
         // Something that changes with `asking`, so that a frame is drawn.

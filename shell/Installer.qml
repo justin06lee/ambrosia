@@ -312,10 +312,12 @@ PanelWindow {
     Rectangle {
         id: veil
         anchors.fill: parent
-        color: Theme.color.material.thin.tint
+        color: Theme.reduceTransparency
+            ? (Theme.dark ? "#1c1b1a" : "#e6e6e8")
+            : Theme.color.material.thin.tint
         opacity: installer.open ? 1 : 0
 
-        GlassPane { anchors.fill: parent; material: "thin" }
+        GlassPane { anchors.fill: parent; visible: !Theme.reduceTransparency; material: "thin" }
         Behavior on opacity { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base } }
 
         // Something that changes with `asking`, so that a frame is drawn.
@@ -750,7 +752,11 @@ PanelWindow {
             radius: 6
             color: Theme.dark ? "#181818" : "#ffffff"
             border.width: 1
-            border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
+            border.color: input.activeFocus
+                ? "transparent"
+                : ((Theme.increaseContrast || Theme.showBorders)
+                    ? (Theme.dark ? "#8e8c8a" : "#707070")
+                    : (Theme.dark ? "#313030" : "#eeeeee"))
             Rectangle {
                 visible: input.activeFocus
                 anchors.fill: parent

@@ -89,8 +89,10 @@ PanelWindow {
                     anchors.bottomMargin: 4
                     radius: 13
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.07)
-                    border.width: 1
-                    border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12)
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 1
+                    border.color: (Theme.increaseContrast || Theme.showBorders)
+                        ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12))
                 }
 
                 // Liquid Glass stage card surface.
@@ -106,10 +108,12 @@ PanelWindow {
                     anchors.fill: parent
                     radius: 14
                     color: "transparent"
-                    border.width: card.hovered ? 1.5 : 0.75
+                    border.width: card.hovered ? 1.5 : ((Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75)
                     border.color: card.hovered
                         ? Theme.accent.bg
-                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.55))
+                        : ((Theme.increaseContrast || Theme.showBorders)
+                            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.55)))
                 }
 
                 // Mini window titlebar chrome at top of card.
