@@ -18,9 +18,11 @@ using namespace BluezQt;
 
 namespace
 {
-// The glyph for a device, by what it says it is.
-QString kindOf(Device::Type type)
+// The glyph for a device, by its BlueZ class with name-based refinement for
+// BLE / dual-mode peripherals (AirPods, Magic Mouse/Trackpad, Keychron, DualSense).
+QString kindOf(Device::Type type, const QString &name)
 {
+    const QString low = name.toLower();
     switch (type) {
     case Device::Phone:
     case Device::Modem:
@@ -32,6 +34,11 @@ QString kindOf(Device::Type type)
     case Device::Headphones:
         return QStringLiteral("headphones");
     case Device::AudioVideo:
+        if (low.contains(QLatin1String("airpod")) || low.contains(QLatin1String("headphone"))
+            || low.contains(QLatin1String("headset")) || low.contains(QLatin1String("buds"))
+            || low.contains(QLatin1String("beats")) || low.contains(QLatin1String("wh-1000"))
+            || low.contains(QLatin1String("wf-1000")) || low.contains(QLatin1String("bose qc")))
+            return QStringLiteral("headphones");
         return QStringLiteral("speaker");
     case Device::Keyboard:
         return QStringLiteral("keyboard");
@@ -43,6 +50,28 @@ QString kindOf(Device::Type type)
     case Device::Wearable:
         return QStringLiteral("watch");
     default:
+        if (low.contains(QLatin1String("airpod")) || low.contains(QLatin1String("headphone"))
+            || low.contains(QLatin1String("headset")) || low.contains(QLatin1String("earbud"))
+            || low.contains(QLatin1String("buds")))
+            return QStringLiteral("headphones");
+        if (low.contains(QLatin1String("mouse")) || low.contains(QLatin1String("trackpad"))
+            || low.contains(QLatin1String("mx master")) || low.contains(QLatin1String("mx anywhere")))
+            return QStringLiteral("mouse");
+        if (low.contains(QLatin1String("keyboard")) || low.contains(QLatin1String("keychron"))
+            || low.contains(QLatin1String("hhkb")))
+            return QStringLiteral("keyboard");
+        if (low.contains(QLatin1String("speaker")) || low.contains(QLatin1String("homepod"))
+            || low.contains(QLatin1String("sonos")) || low.contains(QLatin1String("jbl")))
+            return QStringLiteral("speaker");
+        if (low.contains(QLatin1String("dualsense")) || low.contains(QLatin1String("dualshock"))
+            || low.contains(QLatin1String("xbox")) || low.contains(QLatin1String("controller"))
+            || low.contains(QLatin1String("gamepad")) || low.contains(QLatin1String("pro controller")))
+            return QStringLiteral("gamepad");
+        if (low.contains(QLatin1String("watch")))
+            return QStringLiteral("watch");
+        if (low.contains(QLatin1String("iphone")) || low.contains(QLatin1String("pixel"))
+            || low.contains(QLatin1String("galaxy s")))
+            return QStringLiteral("phone");
         return QStringLiteral("device");
     }
 }
@@ -216,7 +245,7 @@ void Bluetooth::refresh()
             const QVariantMap row{
                 {QStringLiteral("address"), device->address()},
                 {QStringLiteral("name"), device->name()},
-                {QStringLiteral("kind"), kindOf(device->type())},
+                {QStringLiteral("kind"), kindOf(device->type(), device->name())},
                 {QStringLiteral("connected"), device->isConnected()},
                 {QStringLiteral("busy"), m_busy.contains(device->address())},
                 {QStringLiteral("battery"), battery ? battery->percentage() : -1},
@@ -226,7 +255,13 @@ void Bluetooth::refresh()
         const auto byName = [](const QVariant &a, const QVariant &b) {
             return a.toMap().value(QStringLiteral("name")).toString().localeAwareCompare(b.toMap().value(QStringLiteral("name")).toString()) < 0;
         };
-        std::sort(devices.begin(), devices.end(), byName);
+        std::sort(devices.begin(), devices.end(), [&](const QVariant &a, const QVariant &b) {
+            const bool ac = a.toMap().value(QStringLiteral("connected")).toBool();
+            const bool bc = b.toMap().value(QStringLiteral("connected")).toBool();
+            if (ac != bc)
+                return ac;
+            return byName(a, b);
+        });
         std::sort(nearby.begin(), nearby.end(), byName);
     }
     if (devices == m_devices && nearby == m_nearby)
@@ -316,7 +351,7 @@ QVariantMap Bluetooth::details(const QString &address) const
         {QStringLiteral("name"), device->name()},
         {QStringLiteral("version"), version},
         {QStringLiteral("address"), device->address()},
-        {QStringLiteral("kind"), kindOf(device->type())},
+        {QStringLiteral("kind"), kindOf(device->type(), device->name())},
         {QStringLiteral("connected"), device->isConnected()},
         {QStringLiteral("paired"), device->isPaired()},
         {QStringLiteral("battery"), battery ? battery->percentage() : -1},

@@ -71,8 +71,17 @@ QVariantList markersOf(const cups_dest_t &dest)
         if (!color.startsWith(u'#') || (color.size() != 7 && color.size() != 4))
             color = u"#8e8e93"_s;
         QString label = names.at(i).trimmed();
+        if (label.size() >= 2 && label.startsWith(u'"') && label.endsWith(u'"'))
+            label = label.mid(1, label.size() - 2).trimmed();
         if (label.isEmpty())
             label = u"Ink"_s;
+        if (color == u"#8e8e93"_s) {
+            const QString low = label.toLower();
+            if (low.contains(u"black"_s) || low.contains(u"photo black"_s)) color = u"#2c2c2e"_s;
+            else if (low.contains(u"cyan"_s)) color = u"#00a8e8"_s;
+            else if (low.contains(u"magenta"_s)) color = u"#e5007d"_s;
+            else if (low.contains(u"yellow"_s)) color = u"#ffd60a"_s;
+        }
         out.append(QVariantMap{
             {u"name"_s, label},
             {u"color"_s, color},
