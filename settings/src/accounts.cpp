@@ -382,7 +382,7 @@ void Accounts::setAutoLogin(const QString &username)
         return;
     if ((off && m_autoLoginUser == "off"_L1) || (!off && m_autoLoginUser == clean))
         return;
-    if (settingsDryRun()) {
+    if (dryRun("setAutoLogin")) {
         m_autoLoginUser = off ? u"off"_s : clean;
         Q_EMIT autoLoginChanged();
         return;
