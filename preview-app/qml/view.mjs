@@ -20,9 +20,10 @@ export function fit(w, h, viewW, viewH) {
 // One step in (direction > 0) or out, stopping at actual size on the way
 // past it, within the limits.
 export function zoomed(zoom, direction, least, most) {
-    let next = direction > 0 ? zoom * step : zoom / step;
+    const cur = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
+    let next = direction > 0 ? cur * step : cur / step;
     const close = Math.abs(Math.log(next)) < 0.02;
-    if (close || (zoom < 1 && next > 1) || (zoom > 1 && next < 1))
+    if (close || (cur < 1 && next > 1) || (cur > 1 && next < 1))
         next = 1;
     return clamp(next, least, most);
 }
@@ -86,40 +87,44 @@ export function layout(sizes, turns, zoom, gap, across = 1, only = -1, cover = f
 export function rowCount(count, across, cover = false) {
     if (count <= 0)
         return 0;
-    if (across === 2 && cover)
+    const cols = Math.max(1, Math.floor(across || 1));
+    if (cols === 2 && cover)
         return 1 + Math.ceil((count - 1) / 2);
-    return Math.ceil(count / across);
+    return Math.ceil(count / cols);
 }
 
 // Which row holds `page` (0-based).
 export function rowOf(page, across, cover = false) {
     if (page <= 0)
         return 0;
-    if (across === 2 && cover)
+    const cols = Math.max(1, Math.floor(across || 1));
+    if (cols === 2 && cover)
         return 1 + Math.floor((page - 1) / 2);
-    return Math.floor(page / across);
+    return Math.floor(page / cols);
 }
 
 // The [first, last] 0-based page indices on `row`.
 export function rowRange(row, count, across, cover = false) {
     if (count <= 0)
         return [0, 0];
-    if (across === 2 && cover) {
+    const cols = Math.max(1, Math.floor(across || 1));
+    if (cols === 2 && cover) {
         if (row <= 0)
             return [0, 0];
         const first = Math.min(count - 1, 2 * row - 1);
         return [first, Math.min(count - 1, first + 1)];
     }
-    const first = Math.max(0, Math.min(count - 1, row * across));
-    return [first, Math.min(count - 1, first + across - 1)];
+    const first = Math.max(0, Math.min(count - 1, row * cols));
+    return [first, Math.min(count - 1, first + cols - 1)];
 }
 
 // What fits a row whole: the widest any row is and the tallest, in points
 // (`gap` is in pixels at any zoom: it is left out here and taken off the
 // view by whoever fits).
 export function rowSize(sizes, turns, across, first, countOverride = 0) {
+    const cols = Math.max(1, Math.floor(across || 1));
     let wide = 0, tall = 0, count = 0, firstWidth = 0;
-    const limit = countOverride > 0 ? Math.min(sizes.length, first + countOverride) : Math.min(sizes.length, first + across);
+    const limit = countOverride > 0 ? Math.min(sizes.length, first + countOverride) : Math.min(sizes.length, first + cols);
     for (let i = first; i < limit; ++i) {
         const size = turned(sizes[i], turns[i] ?? 0);
         if (count === 0)
@@ -128,7 +133,7 @@ export function rowSize(sizes, turns, across, first, countOverride = 0) {
         tall = Math.max(tall, size.height);
         ++count;
     }
-    return { width: wide + (count > 0 ? (across - count) * firstWidth : 0), height: tall };
+    return { width: wide + (count > 0 ? (cols - count) * firstWidth : 0), height: tall };
 }
 
 // The page at a height: the last whose top is at or above it.

@@ -88,10 +88,13 @@ export const zooms = [56, 84, 120, 168, 236, 340];
 // cell is a picture and the gap after it), with what is left over put
 // before the first.
 export function layout(width, zoom, gap) {
-    const want = zooms[Math.max(0, Math.min(zooms.length - 1, zoom))];
-    const columns = Math.max(1, Math.round((width + gap) / (want + gap)));
-    const cell = Math.max(1, Math.floor((width + gap) / columns));
-    return { columns: columns, cell: cell, size: Math.max(1, cell - gap), left: Math.floor((width + gap - columns * cell) / 2) };
+    const w = Number.isFinite(width) && width > 0 ? width : 1;
+    const g = Number.isFinite(gap) && gap >= 0 ? gap : 0;
+    const z = Number.isFinite(zoom) ? Math.round(zoom) : 0;
+    const want = zooms[Math.max(0, Math.min(zooms.length - 1, z))];
+    const columns = Math.max(1, Math.round((w + g) / (want + g)));
+    const cell = Math.max(1, Math.floor((w + g) / columns));
+    return { columns: columns, cell: cell, size: Math.max(1, cell - g), left: Math.floor((w + g - columns * cell) / 2) };
 }
 
 // The thumbnails kept come in three sizes, by their shorter side: the
@@ -149,18 +152,23 @@ export function banded(x0, y0, x1, y1, columns, cell, size, count) {
 // was chosen before with the crossed ones turned over. `before` and the
 // answer are objects by path.
 export function bandChoice(before, crossed, mode) {
-    const next = {};
+    const src = before || Object.create(null);
+    const next = Object.create(null);
     let count = 0;
     if (mode === "add" || mode === "toggle") {
-        for (const path of Object.keys(before)) {
-            next[path] = true;
-            ++count;
+        for (const path of Object.keys(src)) {
+            if (src[path] === true) {
+                next[path] = true;
+                ++count;
+            }
         }
     }
-    for (const path of crossed) {
-        if (mode === "toggle" && before[path] === true) {
-            delete next[path];
-            --count;
+    for (const path of crossed || []) {
+        if (mode === "toggle" && Object.prototype.hasOwnProperty.call(src, path) && src[path] === true) {
+            if (next[path] === true) {
+                delete next[path];
+                --count;
+            }
         } else if (next[path] !== true) {
             next[path] = true;
             ++count;
@@ -188,12 +196,15 @@ export function fit(width, height, viewWidth, viewHeight) {
 
 // A name no album has yet: "Untitled Album", then "Untitled Album 2".
 export function freshName(taken, wanted) {
-    if (!taken.includes(wanted))
+    const set = new Set(taken || []);
+    if (!set.has(wanted))
         return wanted;
-    for (let n = 2; ; ++n) {
-        if (!taken.includes(wanted + " " + n))
-            return wanted + " " + n;
+    for (let n = 2; n < 100000; ++n) {
+        const candidate = wanted + " " + n;
+        if (!set.has(candidate))
+            return candidate;
     }
+    return wanted + " " + Date.now();
 }
 
 // The slider's place (0 to 1) for a zoom between 1 and `most`, and back:
