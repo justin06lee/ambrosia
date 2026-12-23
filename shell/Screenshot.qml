@@ -263,22 +263,12 @@ Scope {
         property string dest: "desktop"
         property bool pointer: false
 
-        // "Screenshot 2026-11-23 at 10.31.22.png", on Desktop/Documents or clipboard.
+        // "Screenshot 2026-11-23 at 10.31.22.png" or "Screen Recording ...webm",
+        // honoring Save to (Desktop/Documents/Downloads/Pictures/custom/clipboard)
+        // and Show Mouse Pointer (--pointer).
         command: ["sh", "-c",
             'kind="$1"; dest="$2"; ptr="$3";'
-            + ' case "$kind" in'
-            + '   record-screen) exec spectacle --background --nonotify --record s ;;'
-            + '   record-window) exec spectacle --background --nonotify --record w ;;'
-            + '   record-region) exec spectacle --background --nonotify --record r ;;'
-            + ' esac;'
-            + ' flag="--fullscreen";'
-            + ' [ "$kind" = "region" ] && flag="--region";'
-            + ' [ "$kind" = "window" ] && flag="--windowundercursor";'
-            + ' ptrflag=""; [ "$ptr" = "1" ] && ptrflag="--include-pointer";'
-            + ' if [ "$dest" = "clipboard" ]; then'
-            + '   spectacle --background --nonotify "$flag" $ptrflag --copy-image >/dev/null 2>&1 && printf CLIPBOARD;'
-            + '   exit 0;'
-            + ' fi;'
+            + ' ptrflag=""; [ "$ptr" = "1" ] && ptrflag="--pointer";'
             + ' if [ "$dest" = "documents" ]; then'
             + '   dir=$(xdg-user-dir DOCUMENTS 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Documents";'
             + ' elif [ "$dest" = "downloads" ]; then'
@@ -291,6 +281,18 @@ Scope {
             + '   dir=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$dir" ] || dir="$HOME/Desktop";'
             + ' fi;'
             + ' mkdir -p "$dir";'
+            + ' case "$kind" in'
+            + '   record-screen) exec spectacle --background --nonotify --record s $ptrflag --output "$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm" ;;'
+            + '   record-window) exec spectacle --background --nonotify --record w $ptrflag --output "$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm" ;;'
+            + '   record-region) exec spectacle --background --nonotify --record r $ptrflag --output "$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm" ;;'
+            + ' esac;'
+            + ' flag="--fullscreen";'
+            + ' [ "$kind" = "region" ] && flag="--region";'
+            + ' [ "$kind" = "window" ] && flag="--windowundercursor";'
+            + ' if [ "$dest" = "clipboard" ]; then'
+            + '   spectacle --background --nonotify "$flag" $ptrflag --copy-image >/dev/null 2>&1 && printf CLIPBOARD;'
+            + '   exit 0;'
+            + ' fi;'
             + ' file="$dir/Screenshot $(date "+%Y-%m-%d at %H.%M.%S").png";'
             + ' spectacle --background --nonotify "$flag" $ptrflag --output "$file" >/dev/null 2>&1;'
             + ' [ -s "$file" ] && printf %s "$file"',
