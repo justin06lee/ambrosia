@@ -80,6 +80,8 @@ struct Searcher {
         bool first = true, hit = false;
         for (;;) {
             const ssize_t n = ::read(fd, buffer.data() + keep, Chunk);
+            if (n < 0 && errno == EINTR)
+                continue;
             if (n <= 0)
                 break;
             // A NUL near the start: a binary file, which rg skips too.
@@ -105,13 +107,18 @@ struct Searcher {
     {
         if (over())
             return;
+        if (path == "/proc" || path == "/sys" || path == "/dev" || path == "/run")
+            return;
         const int fd = openQuiet(AT_FDCWD, path.c_str(), O_RDONLY | O_DIRECTORY);
         if (fd < 0)
             return;
+        const std::string prefix = (path == "/") ? std::string() : path;
         std::vector<std::string> dirs;
         alignas(8) char names[32 * 1024];
         for (;;) {
             const long n = syscall(SYS_getdents64, fd, names, sizeof names);
+            if (n < 0 && errno == EINTR)
+                continue;
             if (n <= 0)
                 break;
             for (long offset = 0; offset < n && !over();) {
@@ -128,9 +135,9 @@ struct Searcher {
                     type = S_ISDIR(st.st_mode) ? DT_DIR : S_ISREG(st.st_mode) ? DT_REG : DT_LNK;
                 }
                 if (type == DT_DIR) {
-                    dirs.push_back(path + '/' + d->name);
+                    dirs.push_back(prefix + '/' + d->name);
                 } else if (type == DT_REG && has(fd, d->name)) {
-                    batch.push_back(path + '/' + d->name);
+                    batch.push_back(prefix + '/' + d->name);
                     ++hits;
                 }
             }

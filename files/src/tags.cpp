@@ -191,12 +191,23 @@ void Tags::setFavorites(const QStringList &names)
 
 QStringList Tags::read(const QString &path)
 {
-    char value[4096];
-    const ssize_t got = getxattr(QFile::encodeName(path).constData(), key, value, sizeof value);
+    const QByteArray native = QFile::encodeName(path);
+    char stackBuf[4096];
+    QByteArray heapBuf;
+    const char *data = stackBuf;
+    ssize_t got = lgetxattr(native.constData(), key, stackBuf, sizeof stackBuf);
+    if (got < 0 && errno == ERANGE) {
+        const ssize_t needed = lgetxattr(native.constData(), key, nullptr, 0);
+        if (needed > 0 && needed <= (1 << 20)) {
+            heapBuf.resize(int(needed));
+            got = lgetxattr(native.constData(), key, heapBuf.data(), size_t(needed));
+            data = heapBuf.constData();
+        }
+    }
     if (got <= 0)
         return {};
     QStringList names;
-    for (const QString &name : QString::fromUtf8(value, got).split(QLatin1Char(','), Qt::SkipEmptyParts))
+    for (const QString &name : QString::fromUtf8(data, got).split(QLatin1Char(','), Qt::SkipEmptyParts))
         if (const QString trimmed = name.trimmed(); !trimmed.isEmpty() && !names.contains(trimmed))
             names << trimmed;
     return names;
@@ -296,8 +307,8 @@ bool Tags::write(const QUrl &url, const QStringList &names)
 {
     const QByteArray path = QFile::encodeName(url.toLocalFile());
     const QByteArray value = names.join(QLatin1Char(',')).toUtf8();
-    const int result = value.isEmpty() ? removexattr(path.constData(), key)
-                                       : setxattr(path.constData(), key, value.constData(), value.size(), 0);
+    const int result = value.isEmpty() ? lremovexattr(path.constData(), key)
+                                       : lsetxattr(path.constData(), key, value.constData(), value.size(), 0);
     if (result != 0 && !(value.isEmpty() && errno == ENODATA)) {
         qWarning("Files: couldn't tag %s: %s", path.constData(), strerror(errno));
         return false;
