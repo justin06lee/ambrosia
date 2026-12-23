@@ -1,6 +1,8 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Calendar
+import "calendar.mjs" as Logic
 
 // The bar, 52 tall and one with the window: the lights; the calendar
 // list's button and Add Event (both move with the list's edge, as a
@@ -110,25 +112,176 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Invitations"
                 onClicked: toolbar.inboxOpen = !toolbar.inboxOpen
+                // Red pending-invitation count badge (0 px when inbox is empty).
+                Rectangle {
+                    visible: toolbar.window.invitations.length > 0
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.top: parent.top
+                    anchors.topMargin: 3
+                    width: Math.max(14, badgeTxt.implicitWidth + 6)
+                    height: 14
+                    radius: 7
+                    color: "#FF3B30"
+                    Label {
+                        id: badgeTxt
+                        anchors.centerIn: parent
+                        text: toolbar.window.invitations.length > 9 ? "9+" : String(toolbar.window.invitations.length)
+                        font.pixelSize: 9
+                        font.weight: 700
+                        color: "#ffffff"
+                    }
+                }
             }
         }
+    }
+    Platform.FileDialog {
+        id: inviteImporter
+        title: "Import Invitation"
+        fileMode: Platform.FileDialog.OpenFiles
+        nameFilters: ["Calendar Invitations (*.ics)", "All files (*)"]
+        onAccepted: toolbar.window.takeIn(files.map(file => App.readFile(file)).filter(file => file.text !== undefined))
     }
     Rectangle {
         visible: toolbar.inboxOpen
         z: 30
         x: Math.max(12, listButton.x + listButton.width / 2 - width / 2)
         y: Look.toolbar + 4
-        width: 240
-        height: 88
+        width: toolbar.window.invitations.length > 0 ? 316 : 240
+        height: toolbar.window.invitations.length > 0 ? Math.min(372, 42 + Math.min(4, toolbar.window.invitations.length) * 86) : 102
         radius: 14
         color: Look.dark ? "#2c2b2a" : "#ffffff"
         border.width: 0.5
         border.color: Look.dark ? "#545352" : "#d4d4d4"
-        Label {
-            anchors.centerIn: parent
-            text: "No Invitations"
-            font.pixelSize: 13
-            color: Look.second
+        Column {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 8
+            Item {
+                width: parent.width
+                height: 20
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: toolbar.window.invitations.length > 0
+                        ? ("Invitations (" + toolbar.window.invitations.length + ")")
+                        : "Invitations"
+                    font.pixelSize: 12
+                    font.weight: 600
+                    color: Look.text
+                }
+                Label {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Import .ics…"
+                    font.pixelSize: 11
+                    color: Theme.accent.bg
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            toolbar.inboxOpen = false;
+                            inviteImporter.open();
+                        }
+                    }
+                }
+            }
+            Label {
+                visible: toolbar.window.invitations.length === 0
+                width: parent.width
+                height: 46
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: "No Invitations"
+                font.pixelSize: 13
+                color: Look.second
+            }
+            Flickable {
+                visible: toolbar.window.invitations.length > 0
+                width: parent.width
+                height: parent.height - 28
+                contentHeight: inviteList.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: inviteList
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: toolbar.window.invitations
+                        Rectangle {
+                            id: inviteCard
+                            required property var modelData
+                            width: inviteList.width
+                            height: 78
+                            radius: 9
+                            color: Look.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)
+                            Rectangle {
+                                x: 8; y: 10; width: 3; height: 34; radius: 1.5
+                                color: modelData.color
+                            }
+                            Column {
+                                x: 18; y: 8; width: parent.width - 26; spacing: 1
+                                Label {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    text: modelData.title
+                                    font.pixelSize: 12
+                                    font.weight: 600
+                                    color: Look.text
+                                }
+                                Label {
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    text: "From " + modelData.organizer + " · " + modelData.start.date + (modelData.allDay ? "" : " " + Logic.timeText(modelData.start.time, App.hour24))
+                                    font.pixelSize: 11
+                                    color: Look.second
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        toolbar.inboxOpen = false;
+                                        toolbar.window.jumpToInvitation(modelData.start.date, modelData.key);
+                                    }
+                                }
+                            }
+                            Row {
+                                x: 18
+                                y: 48
+                                spacing: 6
+                                Repeater {
+                                    model: [
+                                        { label: "Decline", status: "DECLINED" },
+                                        { label: "Maybe", status: "TENTATIVE" },
+                                        { label: "Accept", status: "ACCEPTED" }
+                                    ]
+                                    Rectangle {
+                                        id: respBtn
+                                        required property var modelData
+                                        readonly property bool primary: modelData.status === "ACCEPTED"
+                                        width: 84
+                                        height: 22
+                                        radius: 6
+                                        color: primary ? Theme.accent.bg : (Look.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08))
+                                        Label {
+                                            anchors.centerIn: parent
+                                            text: respBtn.modelData.label
+                                            font.pixelSize: 11
+                                            font.weight: respBtn.primary ? 600 : 500
+                                            color: respBtn.primary ? "#ffffff" : Look.text
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: toolbar.window.respondInvitation(inviteCard.modelData.calendarId, inviteCard.modelData.uid, respBtn.modelData.status)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     Capsule {

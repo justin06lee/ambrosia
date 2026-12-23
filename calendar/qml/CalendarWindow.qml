@@ -762,6 +762,31 @@ Window {
     function setShown(id, shown) {
         Prefs.setHidden(id, !shown);
     }
+    // Pending invitations (events with ORGANIZER + PARTSTAT=NEEDS-ACTION) for the Inbox popover.
+    readonly property var invitations: {
+        revision;
+        return Logic.pendingInvitations(calendars);
+    }
+    function respondInvitation(calendarId, uid, response) {
+        const cal = calendarOf(calendarId);
+        if (cal === null)
+            return;
+        const ev = cal.events.find(e => e.uid === uid);
+        if (!ev)
+            return;
+        const stamp = Date.now();
+        change([cal.id], () => {
+            if (Logic.respondInvitation(ev, response))
+                Logic.touch(ev, stamp);
+        });
+    }
+    function jumpToInvitation(day, key) {
+        if (day)
+            goTo(day);
+        if (key)
+            choose(key);
+    }
+
     // Calendar files from elsewhere ([{ name, text }]): each becomes a
     // calendar of its own, under the name it says (else its file's).
     function takeIn(files) {
