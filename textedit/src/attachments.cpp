@@ -429,7 +429,8 @@ bool Editor::openAttachment(int at) const
         if (!sf.commit())
             return false;
     }
-    return QProcess::startDetached(QStringLiteral("xdg-open"), {outPath});
+    return QProcess::startDetached(QStringLiteral("xdg-open"),
+        {QUrl::fromLocalFile(QFileInfo(outPath).absoluteFilePath()).toString()});
 }
 
 QHash<QString, QString> Editor::names() const

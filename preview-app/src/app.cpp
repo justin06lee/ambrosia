@@ -1536,48 +1536,76 @@ bool encryptPdfInPlace(const QString &pdfPath, const QString &password, QString 
         QFile::setPermissions(tmp, origInfo.permissions());
         return std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(pdfPath).constData()) == 0;
     };
+    const QString absPdfPath = QFileInfo(pdfPath).absoluteFilePath();
+    auto privateArgBase = []() -> QString {
+        QString base = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+        if (base.isEmpty()) {
+            base = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+            if (base.isEmpty())
+                return QDir::tempPath();
+            base += QStringLiteral("/ambrosia");
+            QDir().mkpath(base);
+        }
+        return base;
+    };
+    QString cleanPass = password;
+    cleanPass.remove(QLatin1Char('\r'));
+    cleanPass.remove(QLatin1Char('\n'));
+
     const QString qpdf = QStandardPaths::findExecutable(QStringLiteral("qpdf"));
     if (!qpdf.isEmpty()) {
-        QTemporaryFile argFile;
+        QTemporaryFile argFile(privateArgBase() + QStringLiteral("/ambrosia-qpdf-XXXXXX.args"));
         if (argFile.open()) {
-            // Pass credentials via 0600 @argfile so the password is never exposed in /proc/pid/cmdline.
-            QString cleanPass = password;
-            cleanPass.remove(QLatin1Char('\r'));
-            cleanPass.remove(QLatin1Char('\n'));
-            argFile.write("--encrypt\n");
-            argFile.write(cleanPass.toUtf8());
-            argFile.write("\n");
-            argFile.write(cleanPass.toUtf8());
-            argFile.write("\n256\n--\n");
-            argFile.flush();
-            QProcess proc;
-            proc.start(qpdf, {QStringLiteral("@") + argFile.fileName(), pdfPath, tmp});
-            const bool done = proc.waitForFinished(30000);
-            if (!done) {
-                proc.kill();
-                proc.waitForFinished(1000);
+            argFile.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+            // Pass credentials via 0600 @argfile in private RuntimeLocation so the password is never exposed in /proc/pid/cmdline.
+            const QByteArray body = QByteArrayLiteral("--encrypt\n")
+                + cleanPass.toUtf8() + '\n'
+                + cleanPass.toUtf8() + QByteArrayLiteral("\n256\n--\n");
+            const bool wrote = (argFile.write(body) == body.size()) && argFile.flush();
+            const QString argPath = argFile.fileName();
+            argFile.close();
+            if (wrote) {
+                QProcess proc;
+                proc.start(qpdf, {QStringLiteral("@") + argPath, absPdfPath, tmp});
+                const bool done = proc.waitForFinished(30000);
+                if (!done) {
+                    proc.kill();
+                    proc.waitForFinished(1000);
+                }
+                if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+                    return true;
+                QFile::remove(tmp);
             }
-            if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
-                return true;
-            QFile::remove(tmp);
         }
     }
     const QString gs = QStandardPaths::findExecutable(QStringLiteral("gs"));
     if (!gs.isEmpty()) {
-        QProcess proc;
-        proc.start(gs, {QStringLiteral("-q"), QStringLiteral("-dNOPAUSE"), QStringLiteral("-dBATCH"),
-                        QStringLiteral("-sDEVICE=pdfwrite"),
-                        QStringLiteral("-sUserPassword=") + password,
-                        QStringLiteral("-sOwnerPassword=") + password,
-                        QStringLiteral("-sOutputFile=") + tmp, pdfPath});
-        const bool done = proc.waitForFinished(30000);
-        if (!done) {
-            proc.kill();
-            proc.waitForFinished(1000);
+        QTemporaryFile argFile(privateArgBase() + QStringLiteral("/ambrosia-gs-XXXXXX.args"));
+        if (argFile.open()) {
+            argFile.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+            // Pass credentials via 0600 @argfile in private RuntimeLocation + -dSAFER (never expose password in /proc/pid/cmdline).
+            const QByteArray body = QByteArrayLiteral("-sUserPassword=") + cleanPass.toUtf8() + '\n'
+                + QByteArrayLiteral("-sOwnerPassword=") + cleanPass.toUtf8() + '\n';
+            const bool wrote = (argFile.write(body) == body.size()) && argFile.flush();
+            const QString argPath = argFile.fileName();
+            argFile.close();
+            if (wrote) {
+                QProcess proc;
+                proc.start(gs, {QStringLiteral("-q"), QStringLiteral("-dSAFER"), QStringLiteral("-dNOPAUSE"),
+                                QStringLiteral("-dBATCH"), QStringLiteral("-sDEVICE=pdfwrite"),
+                                QStringLiteral("@") + argPath,
+                                QStringLiteral("-sOutputFile=") + tmp,
+                                QStringLiteral("-f"), absPdfPath});
+                const bool done = proc.waitForFinished(30000);
+                if (!done) {
+                    proc.kill();
+                    proc.waitForFinished(1000);
+                }
+                if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
+                    return true;
+                QFile::remove(tmp);
+            }
         }
-        if (done && proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0 && commitAtomic())
-            return true;
-        QFile::remove(tmp);
     }
     if (why)
         *why = QStringLiteral("PDF encryption requires qpdf or Ghostscript (gs).");

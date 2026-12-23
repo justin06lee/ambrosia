@@ -3013,8 +3013,8 @@ describe("QML runtime hygiene", () => {
         if (!vidCpp.includes("-display_rotation:v:0"))
             missing.push("photos/src/video.cpp missing -display_rotation:v:0");
         const prevApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
-        if (!prevApp.includes('QStringLiteral("@") + argFile.fileName()'))
-            missing.push("preview-app/src/app.cpp missing qpdf @argfile password protection");
+        if (!prevApp.includes('QStringLiteral("@") + argPath') || !prevApp.includes('QStringLiteral("-dSAFER")'))
+            missing.push("preview-app/src/app.cpp missing qpdf/gs @argfile password protection");
 
         // R2339: Spotlight factorial/superscripts/implicit-mul/area + LiveText tesseract timeout reap
         const scMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
