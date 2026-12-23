@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Ambrosia
 
 // AppKit Add Favorite Style Sheet (AppKit.framework/NSFontOptionsPanel.nib, 251x158).
@@ -7,19 +8,53 @@ Item {
     id: root
     implicitWidth: 251
     implicitHeight: 158
-    width: implicitWidth
-    height: implicitHeight
+    visible: false
+    z: 45
     clip: true
 
+    property var window: null
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
+    property alias cardItem: card
 
     property string styleName: ""
     property bool includeFont: false
     property bool includeRuler: false
+    property var takenNames: []
+    property var onDone: null
 
     signal cancelClicked()
     signal addClicked()
+
+    function ask(taken, cb) {
+        takenNames = taken || [];
+        styleName = "";
+        includeFont = false;
+        includeRuler = false;
+        onDone = cb || null;
+        visible = true;
+        styleNameInput.forceActiveFocus();
+    }
+
+    function dismiss() {
+        const cb = onDone;
+        visible = false;
+        onDone = null;
+        cancelClicked();
+        if (cb) cb(null);
+    }
+
+    function submit() {
+        const trimmed = styleName.trim();
+        if (trimmed === "") return;
+        const cb = onDone;
+        const res = { name: trimmed, font: includeFont, ruler: includeRuler };
+        visible = false;
+        onDone = null;
+        addClicked();
+        if (cb) cb(res);
+    }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
@@ -32,9 +67,43 @@ Item {
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
 
     Rectangle {
+        visible: !root.matchNib
         anchors.fill: parent
-        color: root.bgColor
+        color: root.dk ? "#40000000" : "#26000000"
     }
+    MouseArea {
+        visible: !root.matchNib
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        onPressed: root.dismiss()
+        onWheel: (wheel) => wheel.accepted = true
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: root.matchNib ? undefined : parent
+        x: 0; y: 0
+        width: 251
+        height: 158
+        radius: root.matchNib ? 0 : 12
+        color: root.bgColor
+        border.width: root.matchNib ? 0 : 1
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
+        layer.enabled: !root.matchNib
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: root.dk ? 0.45 : 0.22
+            shadowBlur: 1
+            shadowVerticalOffset: 10
+            blurMax: 48
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: (mouse) => mouse.accepted = true
+        }
 
     Text {
         x: 20
@@ -65,6 +134,7 @@ Item {
             color: root.fieldFill
 
             TextInput {
+                id: styleNameInput
                 anchors.fill: parent
                 anchors.leftMargin: 5
                 anchors.rightMargin: 5
@@ -76,6 +146,9 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 renderType: Text.QtRendering
+                Keys.onReturnPressed: root.submit()
+                Keys.onEnterPressed: root.submit()
+                Keys.onEscapePressed: root.dismiss()
             }
         }
     }
@@ -172,7 +245,7 @@ Item {
             id: cancelMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.cancelClicked()
+            onClicked: root.dismiss()
         }
     }
 
@@ -198,7 +271,8 @@ Item {
             id: addMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: root.addClicked()
+            onClicked: root.submit()
         }
+    }
     }
 }

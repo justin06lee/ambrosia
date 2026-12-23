@@ -208,7 +208,9 @@ Window {
             const format = matched ? matched.type : (cfg.format || "ext4");
             const scheme = cfg.partitions.indexOf("GUID") >= 0 ? "gpt" : cfg.partitions.indexOf("Apple") >= 0 ? "dos" : "";
             const file = cfg.name + ".img";
-            const path = App.home + "/" + file;
+            const places = App.places();
+            const homePlace = places.find(p => p.path && p.path.length > 0);
+            const path = (homePlace ? homePlace.path : "/tmp") + "/" + file;
             makeImage(path, file, cfg.bytes, format, cfg.name, scheme);
         });
     }

@@ -1022,4 +1022,177 @@ describe("QML runtime hygiene", () => {
         }
         expect(bad).toEqual([]);
     });
+
+    test("every native app Prefs.<member> reference resolves to a declared member in Prefs.qml or prefs.h", () => {
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const bad: string[] = [];
+        for (const app of apps) {
+            const prefsQml = join(ROOT, app, "qml/Prefs.qml");
+            const prefsH = join(ROOT, app, "src/prefs.h");
+            const hasQml = existsSync(prefsQml);
+            const hasH = existsSync(prefsH);
+            if (!hasQml && !hasH) continue;
+            const members = new Set<string>(["objectName", "parent", "children"]);
+            if (hasQml) {
+                const src = readFileSync(prefsQml, "utf8");
+                for (const m of src.matchAll(/^\s*(?:readonly\s+|required\s+)?property\s+(?:list<[^>]+>|\S+)\s+(\w+)\s*(?:[:=]|$)/gm))
+                    members.add(m[1] ?? "");
+                for (const m of src.matchAll(/^\s*function\s+(\w+)\s*\(/gm))
+                    members.add(m[1] ?? "");
+                for (const m of src.matchAll(/^\s*signal\s+(\w+)/gm))
+                    members.add(m[1] ?? "");
+            }
+            if (hasH) {
+                const src = readFileSync(prefsH, "utf8");
+                for (const m of src.matchAll(/Q_PROPERTY\s*\(\s*[\w:<>*&\s]+?\s+(\w+)\s+(?:READ|MEMBER|WRITE)/g))
+                    members.add(m[1] ?? "");
+                for (const m of src.matchAll(/Q_INVOKABLE\s+[^;()]+?\b(\w+)\s*\(/g))
+                    members.add(m[1] ?? "");
+                const sigMatch = src.match(/(?:Q_SIGNALS|signals)\s*:([\s\S]*?)(?:private:|public:|protected:|\};)/);
+                if (sigMatch && sigMatch[1]) {
+                    for (const m of sigMatch[1].matchAll(/\bvoid\s+(\w+)\s*\(/g))
+                        members.add(m[1] ?? "");
+                }
+            }
+            for (const file of collectQml(join(ROOT, app, "qml"))) {
+                const rel = relative(ROOT, file);
+                if (rel.endsWith("/Prefs.qml")) continue;
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((raw, idx) => {
+                    const clean = raw
+                        .replace(/\/\/.*$/, "")
+                        .replace(/"(?:\\.|[^"\\])*"/g, '""')
+                        .replace(/'(?:\\.|[^'\\])*'/g, "''");
+                    for (const m of clean.matchAll(/(?<![.\w])Prefs\.(\w+)\b/g)) {
+                        const prop = m[1] ?? "";
+                        if (!members.has(prop) && !prop.endsWith("Changed"))
+                            bad.push(`${rel}:${idx + 1}: Prefs.${prop}`);
+                    }
+                });
+            }
+        }
+        expect(bad).toEqual([]);
+    });
+
+    test("every native app C++ QML_SINGLETON property/method reference resolves in its C++ header", () => {
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const bad: string[] = [];
+        for (const app of apps) {
+            const srcDir = join(ROOT, app, "src");
+            if (!existsSync(srcDir)) continue;
+            const singletons = new Map<string, Set<string>>();
+            for (const entry of readdirSync(srcDir)) {
+                if (!entry.endsWith(".h")) continue;
+                const hSrc = readFileSync(join(srcDir, entry), "utf8");
+                if (!hSrc.includes("QML_SINGLETON")) continue;
+                const cm = hSrc.match(/\bclass\s+(\w+)\s*:/);
+                if (!cm) continue;
+                const cls = cm[1] ?? "";
+                const members = new Set<string>(["objectName", "parent", "children", "connect", "disconnect"]);
+                for (const m of hSrc.matchAll(/Q_PROPERTY\s*\(\s*[\w:<>*&\s]+?\s+(\w+)\s+(?:READ|MEMBER|WRITE)/g))
+                    members.add(m[1] ?? "");
+                for (const m of hSrc.matchAll(/Q_INVOKABLE\s+[^;()]+?\b(\w+)\s*\(/g))
+                    members.add(m[1] ?? "");
+                const sigMatch = hSrc.match(/(?:Q_SIGNALS|signals)\s*:([\s\S]*?)(?:private:|public:|protected:|\};)/);
+                if (sigMatch && sigMatch[1]) {
+                    for (const m of sigMatch[1].matchAll(/\bvoid\s+(\w+)\s*\(/g))
+                        members.add(m[1] ?? "");
+                }
+                const slotMatch = hSrc.match(/(?:public\s+Q_SLOTS|public\s+slots)\s*:([\s\S]*?)(?:private:|public:|protected:|Q_SIGNALS:|signals:|\};)/);
+                if (slotMatch && slotMatch[1]) {
+                    for (const m of slotMatch[1].matchAll(/\b(?:void|bool|int|QString|QVariant\w*)\s+(\w+)\s*\(/g))
+                        members.add(m[1] ?? "");
+                }
+                // Enum values exposed with Q_ENUM
+                for (const em of hSrc.matchAll(/\benum\s+(?:class\s+)?(\w+)\s*\{([^}]*)\}/g)) {
+                    members.add(em[1] ?? "");
+                    for (const ev of (em[2] ?? "").split(",")) {
+                        const nm = ev.trim().match(/^(\w+)/);
+                        if (nm) members.add(nm[1] ?? "");
+                    }
+                }
+                singletons.set(cls, members);
+            }
+            if (singletons.size === 0) continue;
+            for (const file of collectQml(join(ROOT, app, "qml"))) {
+                const rel = relative(ROOT, file);
+                const lines = readFileSync(file, "utf8").split("\n");
+                lines.forEach((raw, idx) => {
+                    const clean = raw
+                        .replace(/\/\/.*$/, "")
+                        .replace(/"(?:\\.|[^"\\])*"/g, '""')
+                        .replace(/'(?:\\.|[^'\\])*'/g, "''");
+                    for (const [cls, members] of singletons) {
+                        const re = new RegExp(`(?<![.\\w])${cls}\\.(\\w+)\\b`, "g");
+                        for (const m of clean.matchAll(re)) {
+                            const prop = m[1] ?? "";
+                            if (!members.has(prop) && !prop.endsWith("Changed"))
+                                bad.push(`${rel}:${idx + 1}: ${cls}.${prop}`);
+                        }
+                    }
+                });
+            }
+        }
+        expect(bad).toEqual([]);
+    });
+
+    test("every mounted *Sheet in native app windows declares assigned parent props and open() when called", () => {
+        const apps = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "settings", "textedit",
+        ];
+        const bad: string[] = [];
+        for (const app of apps) {
+            const qmlDir = join(ROOT, app, "qml");
+            if (!existsSync(qmlDir)) continue;
+            const files = collectQml(qmlDir);
+            const byName = new Map<string, string>();
+            for (const f of files) {
+                const bn = f.split("/").pop() ?? "";
+                if (bn.endsWith(".qml")) byName.set(bn.slice(0, -4), f);
+            }
+            const collectCombinedSource = (compName: string, seen = new Set<string>()): string => {
+                if (seen.has(compName)) return "";
+                seen.add(compName);
+                const p = byName.get(compName) ?? (existsSync(join(ROOT, "kit", `${compName}.qml`)) ? join(ROOT, "kit", `${compName}.qml`) : "");
+                if (!p) return "";
+                const src = readFileSync(p, "utf8");
+                const rootMatch = src.match(/^\s*([A-Z][A-Za-z0-9_]*)\s*\{/m);
+                const base = rootMatch ? rootMatch[1] ?? "" : "";
+                return src + "\n" + (base && base !== compName ? collectCombinedSource(base, seen) : "");
+            };
+            for (const f of files) {
+                if (!f.endsWith("Window.qml")) continue;
+                const rel = relative(ROOT, f);
+                const src = readFileSync(f, "utf8");
+                for (const m of src.matchAll(/^\s+([A-Z][A-Za-z0-9_]*Sheet)\s*\{([^{}]*)\}/gm)) {
+                    const cname = m[1] ?? "";
+                    const body = m[2] ?? "";
+                    if (!byName.has(cname)) continue;
+                    const csrc = collectCombinedSource(cname);
+                    for (const pm of body.matchAll(/^\s+(finder|window|doc|owner|app|win)\s*:/gm)) {
+                        const prop = pm[1] ?? "";
+                        if (!new RegExp(`property\\s+(?:list<[^>]+>|\\S+)\\s+${prop}\\b`).test(csrc))
+                            bad.push(`${rel}: assigns ${prop}: on ${cname} which does not declare it`);
+                    }
+                    const idm = body.match(/\bid\s*:\s*(\w+)/);
+                    if (idm) {
+                        const cid = idm[1] ?? "";
+                        if (new RegExp(`\\b${cid}\\.open\\(`).test(src) && !/\bfunction\s+open\s*\(/.test(csrc))
+                            bad.push(`${rel}: calls ${cid}.open() on ${cname} which has no function open()`);
+                    }
+                }
+            }
+        }
+        expect(bad).toEqual([]);
+    });
 });
