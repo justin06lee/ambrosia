@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -55,6 +56,7 @@ Item {
     property var recentNotes: []
     property var featuredPhotos: []
     property int photoIndex: 0
+    readonly property var activePlayer: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     property string weatherRaw: ""
     readonly property var weather: NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24)
     property bool editingWidgets: false
@@ -78,8 +80,9 @@ Item {
         { id: "worldclock", name: "World Clock", detail: "4 Cities",          accent: "#ff9500" },
         { id: "notes",      name: "Notes",       detail: "Recent Notes",      accent: "#f5b800" },
         { id: "photos",     name: "Photos",      detail: "Featured Photos",   accent: "#ff2d55" },
+        { id: "music",      name: "Music",       detail: "Now Playing",       accent: "#fa243c" },
     ]
-    readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "photos"]
+    readonly property var defaultWidgetOrder: ["calendar", "weather", "reminders", "batteries", "worldclock", "notes", "photos", "music"]
     readonly property var orderedWidgets: {
         const raw = Array.from(Settings.ncWidgetOrder ?? []);
         const valid = defaultWidgetOrder;
@@ -174,6 +177,18 @@ Item {
             if (cur && cur.path)
                 items.push({ text: "Set Desktop Picture", action: () => { Popups.close(); FileKinds.setDesktopPicture(cur.path); } });
             items.push({ text: "Open Photos", action: () => { Popups.close(); Session.launch("org.ambrosia.photos"); } });
+        }
+        else if (widgetId === "music") {
+            const p = nc.activePlayer;
+            if (p) {
+                items.push({ text: p.isPlaying ? "Pause" : "Play", action: () => p.togglePlaying() });
+                if (p.canGoNext)
+                    items.push({ text: "Next Track", action: () => p.next() });
+                if (p.canGoPrevious)
+                    items.push({ text: "Previous Track", action: () => p.previous() });
+                items.push({ separator: true });
+            }
+            items.push({ text: "Open Music", action: () => { Popups.close(); Session.launch("org.ambrosia.music"); } });
         }
         else if (widgetId === "weather") {
             const isF = Settings.regionTemperature === "fahrenheit";
@@ -807,6 +822,7 @@ Item {
                             : modelData === "batteries" ? batteriesComp
                             : modelData === "worldclock" ? worldClockComp
                             : modelData === "photos" ? photosComp
+                            : modelData === "music" ? musicComp
                             : notesComp
                         onVisibleChanged: nc.moved()
                         onItemChanged: nc.moved()
@@ -881,6 +897,16 @@ Item {
                         readonly property Region blurArea: Region { item: photosWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("photos", photosWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "photos" }
+                    }
+                }
+                Component {
+                    id: musicComp
+                    MusicWidget {
+                        id: musicWidget
+                        visible: nc.widgetShown("music") && (nc.activePlayer !== null || nc.editingWidgets)
+                        readonly property Region blurArea: Region { item: musicWidget; radius: 22 }
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("music", musicWidget.mapToItem(null, 0, pt.position.y).y) }
+                        WidgetRemoveBadge { widgetId: "music" }
                     }
                 }
 
@@ -2087,6 +2113,167 @@ Item {
 
     // macOS 27.3 Photos Featured Memory widget: full-bleed rounded 22 pt photo card
     // with bottom scrim, title & date, and hover next/prev cycling.
+    component MusicWidget: Item {
+        id: mw
+        readonly property var player: nc.activePlayer
+        readonly property string trackTitle: (player?.trackTitle ?? "").trim() || "Not Playing"
+        readonly property string trackSub: {
+            if (!player) return "Open Music to play a song";
+            const parts = [player.trackArtist, player.trackAlbum].filter(s => s && String(s).trim() !== "");
+            return parts.length > 0 ? parts.join(" — ") : (player.identity || "Music");
+        }
+        width: nc.width
+        height: 112
+        onYChanged: nc.moved()
+        onHeightChanged: nc.moved()
+
+        Glass {
+            anchors.fill: parent
+            material: "clear"
+            tint: nc.widgetStyleTint(0.56)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            radius: 22
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                Popups.close();
+                Session.launch("org.ambrosia.music");
+            }
+        }
+
+        // Rounded album art tile (or macOS Music pink-red gradient fallback).
+        Item {
+            id: artWrap
+            x: 14
+            y: 16
+            width: 80
+            height: 80
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: artMask
+            }
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#fc5c7d" }
+                    GradientStop { position: 1.0; color: "#fa243c" }
+                }
+                Label {
+                    anchors.centerIn: parent
+                    text: "♫"
+                    font.pixelSize: 32
+                    color: "#ffffff"
+                }
+            }
+            Image {
+                anchors.fill: parent
+                source: mw.player?.trackArtUrl ?? ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                sourceSize: Qt.size(160, 160)
+                visible: status === Image.Ready
+            }
+            Rectangle {
+                id: artMask
+                anchors.fill: parent
+                radius: 14
+                visible: false
+                layer.enabled: true
+            }
+        }
+
+        Column {
+            x: 106
+            y: 16
+            width: parent.width - 120
+            spacing: 2
+            Row {
+                spacing: 5
+                Rectangle {
+                    width: 6
+                    height: 6
+                    radius: 3
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: mw.player?.isPlaying ? "#fa243c" : Theme.color.label.tertiary
+                }
+                Label {
+                    text: mw.player?.isPlaying ? "NOW PLAYING" : "MUSIC"
+                    font.pixelSize: 10
+                    font.weight: Font.Bold
+                    color: "#fa243c"
+                }
+            }
+            Label {
+                width: parent.width
+                elide: Text.ElideRight
+                text: mw.trackTitle
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+                color: Theme.color.label.primary
+            }
+            Label {
+                width: parent.width
+                elide: Text.ElideRight
+                text: mw.trackSub
+                font.pixelSize: 12
+                color: Theme.color.label.secondary
+            }
+        }
+
+        Row {
+            x: 104
+            y: 68
+            spacing: 10
+            Repeater {
+                model: [
+                    { key: "prev", glyph: "⏮", enabled: Boolean(mw.player?.canGoPrevious) },
+                    { key: "play", glyph: mw.player?.isPlaying ? "⏸" : "▶", enabled: mw.player !== null },
+                    { key: "next", glyph: "⏭", enabled: Boolean(mw.player?.canGoNext) }
+                ]
+                Rectangle {
+                    id: ctl
+                    required property var modelData
+                    width: 34
+                    height: 28
+                    radius: 14
+                    color: ctlMa.pressed
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.16))
+                        : ctlMa.containsMouse
+                            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08))
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05))
+                    opacity: ctl.modelData.enabled ? 1.0 : 0.4
+                    Label {
+                        anchors.centerIn: parent
+                        text: ctl.modelData.glyph
+                        font.pixelSize: ctl.modelData.key === "play" ? 13 : 12
+                        color: Theme.color.label.primary
+                    }
+                    MouseArea {
+                        id: ctlMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: ctl.modelData.enabled
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const p = mw.player;
+                            if (!p) return;
+                            if (ctl.modelData.key === "prev") p.previous();
+                            else if (ctl.modelData.key === "play") p.togglePlaying();
+                            else if (ctl.modelData.key === "next") p.next();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     component PhotosWidget: Item {
         id: pw
         readonly property var photo: nc.featuredPhotos.length > 0
