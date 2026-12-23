@@ -157,6 +157,10 @@ Singleton {
                 rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", one]); done(); } });
             rows.push({ text: "Create PDF", action: () => { runFilesQuickAction("createPdf", list); done(); } });
             rows.push({ text: "Remove Background", action: () => { runFilesQuickAction("removeBackground", list); done(); } });
+            if (one !== "") {
+                rows.push({ text: "Copy Subject", action: () => { runFilesQuickAction("copySubject", [one]); done(); } });
+                rows.push({ text: "Copy Live Text", action: () => { runFilesQuickAction("copyLiveText", [one]); done(); } });
+            }
             rows.push({ separator: true });
             rows.push({ text: "Convert to PNG", action: () => { runFilesQuickAction("convertPng", list); done(); } });
             rows.push({ text: "Convert to JPEG", action: () => { runFilesQuickAction("convertJpeg", list); done(); } });

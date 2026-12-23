@@ -971,6 +971,10 @@ Window {
                 rows.push({ text: "Markup", run: () => App.markup(urls[0]) });
             if (Prefs.quickActionEnabled("removeBackground"))
                 rows.push({ text: "Remove Background", run: () => removeBackground(urls) });
+            if (urls.length === 1) {
+                rows.push({ text: "Copy Subject", run: () => FileOps.copySubject(urls[0]) });
+                rows.push({ text: "Copy Live Text", run: () => FileOps.copyLiveText(urls[0]) });
+            }
             if (Prefs.quickActionEnabled("createPdf"))
                 rows.push({ text: "Create PDF", run: () => createPdf(urls) });
             if (Prefs.quickActionEnabled("convertImage"))
