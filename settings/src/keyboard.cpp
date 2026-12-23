@@ -69,6 +69,13 @@ QString layoutName(const QString &layout, const QString &variant)
 Keyboard::Keyboard(QObject *parent)
     : QObject(parent)
 {
+    QDBusConnection::systemBus().connect(
+        upower,
+        backlightPath,
+        backlightInterface,
+        u"BrightnessChanged"_s,
+        this,
+        SLOT(read()));
     read();
 }
 
@@ -89,7 +96,7 @@ int Keyboard::repeatStep() const
     const KConfigGroup group = keyboardGroup();
     if (group.readEntry("KeyRepeat", u"repeat"_s) != u"repeat")
         return 0;
-    const double rate = group.readEntry("RepeatRate", 25.0);
+    const double rate = std::max(0.1, group.readEntry("RepeatRate", 25.0));
     int best = 1;
     for (int i = 0; i < 7; ++i)
         if (std::abs(std::log(1000.0 / (15 * repeatTicks[i])) - std::log(rate)) < std::abs(std::log(1000.0 / (15 * repeatTicks[best - 1])) - std::log(rate)))
@@ -190,10 +197,13 @@ QString replacementsFilePath()
 QJsonObject loadReplacementsObject()
 {
     QFile f(replacementsFilePath());
-    if (f.open(QIODevice::ReadOnly)) {
-        const QJsonObject obj = QJsonDocument::fromJson(f.readAll()).object();
-        if (!obj.isEmpty())
-            return obj;
+    if (f.exists()) {
+        if (f.open(QIODevice::ReadOnly)) {
+            const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+            if (doc.isObject())
+                return doc.object();
+        }
+        return {};
     }
     return QJsonObject{{QStringLiteral("omw"), QStringLiteral("On my way!")}};
 }

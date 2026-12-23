@@ -8,9 +8,11 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDir>
+#include <QFileInfo>
 #include <QSet>
 #include <QStandardPaths>
 #include <QVariantMap>
+#include <algorithm>
 
 using namespace Qt::StringLiterals;
 
@@ -89,8 +91,13 @@ QString currentBrowser()
     // The user's own choice, or, on a system where they haven't made one yet,
     // whichever browser their links open in.
     const QString chosen = defaultApplications().readEntry("x-scheme-handler/https", QString());
-    if (!chosen.isEmpty())
-        return chosen;
+    if (!chosen.isEmpty()) {
+        for (const QString &part : chosen.split(u';', Qt::SkipEmptyParts)) {
+            const QString trimmed = part.trimmed();
+            if (!trimmed.isEmpty())
+                return trimmed;
+        }
+    }
     const KService::Ptr service = KApplicationTrader::preferredService(u"x-scheme-handler/https"_s);
     return service ? service->storageId() : QString();
 }
@@ -178,11 +185,15 @@ QVariantList Windowing::browsers() const
             seen.insert(file);
             const KSharedConfigPtr desktop = KSharedConfig::openConfig(folder + u'/' + file, KConfig::SimpleConfig);
             const KConfigGroup entry = desktop->group(u"Desktop Entry"_s);
-            if (entry.readEntry("NoDisplay", false) || !entry.readEntry("MimeType").contains("x-scheme-handler/https"_L1))
+            if (entry.readEntry("Hidden", false) || entry.readEntry("NoDisplay", false) || !entry.readEntry("MimeType").contains("x-scheme-handler/https"_L1))
                 continue;
-            browsers.append(QVariantMap{{u"text"_s, entry.readEntry("Name")}, {u"value"_s, file}});
+            const QString label = entry.readEntry("Name");
+            browsers.append(QVariantMap{{u"text"_s, label.isEmpty() ? file : label}, {u"value"_s, file}});
         }
     }
+    std::sort(browsers.begin(), browsers.end(), [](const QVariant &a, const QVariant &b) {
+        return a.toMap().value(u"text"_s).toString().localeAwareCompare(b.toMap().value(u"text"_s).toString()) < 0;
+    });
     return browsers;
 }
 
@@ -193,14 +204,21 @@ QString Windowing::browser() const
 
 void Windowing::setBrowser(const QString &desktopFile)
 {
+    const QString clean = desktopFile.trimmed();
+    if (clean.isEmpty() || !clean.endsWith(u".desktop"_s) || clean.contains(u'/') || clean.contains(u"..")
+        || QFileInfo(clean).fileName() != clean)
+        return;
     // As KDE's own default-applications module does; xdg-settings fails here,
     // wanting the kwriteconfig of an older Plasma.
     KConfigGroup defaults = defaultApplications();
     for (const auto type : {"x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml"})
-        defaults.writeEntry(type, desktopFile);
+        defaults.writeEntry(type, clean);
     defaults.sync();
-    KConfigGroup general = KSharedConfig::openConfig(u"kdeglobals"_s)->group(u"General"_s);
-    general.writeEntry("BrowserApplication", desktopFile, KConfig::Notify);
+    // Opened with KConfig::NoGlobals so KSharedConfig actually persists writes to kdeglobals.
+    KSharedConfigPtr globals = KSharedConfig::openConfig(u"kdeglobals"_s, KConfig::NoGlobals);
+    globals->reparseConfiguration();
+    KConfigGroup general = globals->group(u"General"_s);
+    general.writeEntry("BrowserApplication", clean, KConfig::Notify);
     general.sync();
     m_browser = currentBrowser();
     Q_EMIT changed();
