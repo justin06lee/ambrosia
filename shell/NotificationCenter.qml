@@ -1152,8 +1152,10 @@ Item {
         color: remArea.containsMouse
             ? (Theme.dark ? Qt.rgba(0.32, 0.32, 0.34, 0.96) : Qt.rgba(1, 1, 1, 0.98))
             : (Theme.dark ? Qt.rgba(0.20, 0.20, 0.22, 0.92) : Qt.rgba(0.95, 0.95, 0.96, 0.94))
-        border.width: 0.75
-        border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16)
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.16))
 
         Rectangle {
             anchors.centerIn: parent
@@ -1476,7 +1478,7 @@ Item {
                 id: hourlySep
                 anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 72 }
                 height: 0.5
-                color: Qt.rgba(1, 1, 1, 0.24)
+                color: Theme.increaseContrast ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(1, 1, 1, 0.24)
             }
 
             Row {
