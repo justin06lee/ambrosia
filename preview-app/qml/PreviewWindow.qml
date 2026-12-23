@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Window
+import Qt.labs.platform as Platform
 import Ambrosia
 import Preview
 import "view.mjs" as View
@@ -49,6 +50,14 @@ Window {
         if (sidebarMode === "contact")
             sidebarMode = preContactSidebarMode;
         takeKeys();
+    }
+    function openThumbMenu(pageIdx) {
+        if (!showsDocument)
+            return;
+        if (view && pageIdx >= 0)
+            view.goToPage(pageIdx);
+        takeKeys();
+        thumbContextMenu.open();
     }
     // View ▸ Slideshow (⇧⌘F): macOS Preview full-screen presentation with
     // floating translucent HUD, auto-advance timer, and keyboard navigation.
@@ -808,6 +817,34 @@ Window {
         }
         TapHandler { acceptedButtons: Qt.BackButton; onTapped: if (win.view?.canGoBack) win.view.back() }
         TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: if (win.view?.canGoForward) win.view.forward() }
+
+        Platform.Menu {
+            id: thumbContextMenu
+            onAboutToShow: win.menusOpen += 1
+            onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+            Platform.MenuItem { text: "Rotate Left"; enabled: win.showsDocument; onTriggered: if (win.view) win.view.rotate(-1) }
+            Platform.MenuItem { text: "Rotate Right"; enabled: win.showsDocument; onTriggered: if (win.view) win.view.rotate(1) }
+            Platform.MenuItem { visible: win.editable; text: "Flip Horizontal"; onTriggered: if (win.view) win.view.flip(true) }
+            Platform.MenuItem { visible: win.editable; text: "Flip Vertical"; onTriggered: if (win.view) win.view.flip(false) }
+            Platform.MenuItem {
+                visible: win.canFind
+                text: win.currentPageBookmarked ? "Remove Bookmark" : "Add Bookmark"
+                onTriggered: win.toggleBookmark()
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Export…"; enabled: win.showsDocument; onTriggered: win.exportAs(false) }
+            Platform.MenuItem { text: "Export as PDF…"; enabled: win.showsDocument; onTriggered: win.exportAs(true) }
+            Platform.MenuItem { visible: win.editable; text: "Copy Subject"; onTriggered: if (win.view) win.view.copySubject() }
+            Platform.MenuItem { visible: win.editable; text: "Copy Live Text"; onTriggered: if (win.view) win.view.copyLiveText() }
+            Platform.MenuItem { visible: win.editable; text: "Remove Background"; onTriggered: if (win.view) win.view.removeBackground() }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Show in Files"; enabled: win.showsDocument; onTriggered: win.revealDocument() }
+            Platform.MenuItem { visible: !win.pdf; text: "Set Desktop Picture"; enabled: win.showsDocument; onTriggered: win.setDesktopPicture() }
+            Platform.MenuItem { text: win.inspecting ? "Hide Inspector" : "Show Inspector"; enabled: win.showsDocument; onTriggered: win.inspect() }
+            Platform.MenuSeparator {}
+            Platform.MenuItem { text: "Duplicate"; enabled: win.showsDocument; onTriggered: win.duplicateDocument() }
+            Platform.MenuItem { text: "Move to Trash"; enabled: win.showsDocument && !win.edited; onTriggered: win.trashDocument() }
+        }
 
         // Under the toolbar: the document on its ground and the sidebar,
         // cut to the window's bottom corners.
