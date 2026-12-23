@@ -4785,4 +4785,89 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("80. R2531–R2539 100% makeShadow radius/dpr/null guards, 100% clamped icon providers, Glass/Style/Input/Files/TextEdit/Kit/Settings hardening stay wired", () => {
+        const missing: string[] = [];
+
+        // Permanent repo-wide invariant (1): ALL 15 native apps clamp radius/dpr and guard null shadow images in makeShadow()
+        const standardShadows = [
+            "files/src/app.cpp", "settings/src/app.cpp", "textedit/src/shadow.cpp",
+            "calculator/src/shadow.cpp", "notes/src/shadow.cpp", "preview-app/src/shadow.cpp",
+            "calendar/src/shadow.cpp", "reminders/src/shadow.cpp", "photos/src/shadow.cpp",
+            "mail/src/shadow.cpp", "music/src/shadow.cpp", "activity-monitor/src/shadow.cpp",
+            "disk-utility/src/shadow.cpp", "fontbook/src/shadow.cpp",
+        ];
+        for (const rel of standardShadows) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("radius = std::clamp(radius, 0, 128);") || !src.includes("if (image.isNull() || image.width() <= 0 || image.height() <= 0)"))
+                missing.push(`${rel} missing clamped makeShadow radius/dpr or null-image guard`);
+        }
+        const msgShadow = readFileSync(join(ROOT, "messages/src/shadow.cpp"), "utf8");
+        if (!msgShadow.includes("radius = std::clamp(radius, 0, 23);") || !msgShadow.includes("if (sheet.isNull()) return shadow;"))
+            missing.push("messages/src/shadow.cpp missing clamped radius or null-sheet guard");
+
+        // Permanent repo-wide invariant (2): ALL QQuickImageProvider::requestPixmap implementations clamp requested size to <=1024
+        for (const rel of ["files/src/main.cpp", "settings/src/main.cpp", "activity-monitor/src/main.cpp", "textedit/src/app.cpp"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("1024)"))
+                missing.push(`${rel} missing <=1024 requestPixmap clamp`);
+        }
+
+        // R2531–R2533: Glass, Decoration, Input Method, QStyle, Kit Scrolling
+        const glassCpp = readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8");
+        if (!glassCpp.includes("m_lastSettingsMtime") || !glassCpp.includes("windowDecorationConnections") || !glassCpp.includes("if (iterationCount == 0)"))
+            missing.push("glass/effect/glass.cpp missing stat-cached watcher, decoration dedup or zero-iteration FBO guard");
+        if (!readFileSync(join(ROOT, "glass/qml/pane.cpp"), "utf8").includes("const auto finiteRect ="))
+            missing.push("glass/qml/pane.cpp missing finite Wayland glass pane guard");
+        if (!readFileSync(join(ROOT, "glass/effect/protocol.cpp"), "utf8").includes("if (!KWin::waylandServer() || !KWin::waylandServer()->display())"))
+            missing.push("glass/effect/protocol.cpp missing waylandServer null guard");
+        if (!readFileSync(join(ROOT, "decoration/src/button.cpp"), "utf8").includes("if (!deco || !deco->window())"))
+            missing.push("decoration/src/button.cpp missing deco/window null guard");
+        const inputC = readFileSync(join(ROOT, "input/src/main.c"), "utf8");
+        if (!inputC.includes("SO_RCVTIMEO") || !inputC.includes("trim_utf8_tail"))
+            missing.push("input/src/main.c missing socket timeout or UTF-8 truncation guard");
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        if (!styleCpp.includes("const qint64 offset = dial->upsideDown") || !styleCpp.includes("qMax<qreal>(0.0, thumb.width()"))
+            missing.push("style/src/style.cpp missing 64-bit dialAngle fix or non-negative scrollbar clamp");
+        if (!readFileSync(join(ROOT, "kit/scrolling.h"), "utf8").includes("std::clamp<double>(std::round(to)"))
+            missing.push("kit/scrolling.h missing overflow-safe double-to-int scroll clamp");
+
+        // R2534–R2536: Files & TextEdit hardening
+        const idxCpp = readFileSync(join(ROOT, "files/src/index.cpp"), "utf8");
+        if (!idxCpp.includes("t.name[i] < t.name[i - 1]") || !idxCpp.includes("!S_ISDIR(st.st_mode)"))
+            missing.push("files/src/index.cpp missing snapshot monotonicity check or ENOSPC-safe check()");
+        const opsCpp = readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8");
+        if (!opsCpp.includes("qint64(w) * qint64(h) > 64LL * 1024 * 1024") || !opsCpp.includes("seconds > 365.0 * 86400.0"))
+            missing.push("files/src/fileops.cpp missing bg-removal pixel overflow cap or finite ETA clamp");
+        if (!readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8").includes("data[at + 1] != '<'"))
+            missing.push("files/src/metadata.cpp missing PDF dict vs hex string guard");
+        const expandCpp = readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8");
+        if (!expandCpp.includes("archive_entry_perm(entry) & 0777") || !expandCpp.includes("S_ISREG(st.st_mode)"))
+            missing.push("files/src/expand.cpp missing suid/sgid strip or lstat mode dispatch");
+        if (!readFileSync(join(ROOT, "files/src/app.cpp"), "utf8").includes("err.error != QJsonParseError::NoError || !doc.isObject()"))
+            missing.push("files/src/app.cpp missing toggleDockFolder settings.json parse guard");
+        if (!readFileSync(join(ROOT, "files/src/foldermodel.cpp"), "utf8").includes("const int start = (from >= 0 && from < n) ? from : 0;"))
+            missing.push("files/src/foldermodel.cpp missing FolderModel::match negative-from guard");
+        if (!readFileSync(join(ROOT, "textedit/src/app.cpp"), "utf8").includes("if (!sourceInfo.isFile())"))
+            missing.push("textedit/src/app.cpp missing FIFO/regular-file read guard");
+        if (!readFileSync(join(ROOT, "textedit/src/editor.cpp"), "utf8").includes("m_pageHeight = std::isfinite(height)"))
+            missing.push("textedit/src/editor.cpp missing finite setPaging guard");
+
+        // R2538–R2539: Kit & Settings hardening
+        const printCpp = readFileSync(join(ROOT, "kit/printing.cpp"), "utf8");
+        if (!printCpp.includes("QMutexLocker docLock(entry.mutex.get());") || !printCpp.includes("QFileInfo(sendPath).isFile()"))
+            missing.push("kit/printing.cpp missing per-document PDFium mutex or send() FIFO guard");
+        if (!readFileSync(join(ROOT, "kit/highlight.h"), "utf8").includes("if (kdeSig == *lastKdeSig && ambSig == *lastAmbSig)"))
+            missing.push("kit/highlight.h missing stat-cached watcher signature check");
+        if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes("QMimeDatabase::MatchExtension"))
+            missing.push("kit/share.h missing non-blocking MatchExtension FIFO guard");
+        if (!readFileSync(join(ROOT, "settings/src/displays.cpp"), "utf8").includes("if (!QFileInfo(profile).isFile())"))
+            missing.push("settings/src/displays.cpp missing ICC profile regular-file guard");
+        if (!readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8").includes("m_detailDu.read(8 << 20)"))
+            missing.push("settings/src/storage.cpp missing bounded du stdout read");
+        if (!readFileSync(join(ROOT, "settings/src/windowing.cpp"), "utf8").includes("if (!valid.contains(command))"))
+            missing.push("settings/src/windowing.cpp missing TitlebarDoubleClickCommand allowlist");
+
+        expect(missing).toEqual([]);
+    });
 });
