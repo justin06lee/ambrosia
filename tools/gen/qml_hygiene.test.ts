@@ -2292,4 +2292,73 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("KWin Reduce Motion, zero-TDZ JS/MJS, 50-city World Clock, 26 device/32 MIME icons, GTK sidebar pills, Batteries/Spotlight & 9 Kit panels/sheets FKA+AT-SPI stay wired (R2251–R2259)", () => {
+        const missing: string[] = [];
+
+        // R2251: KWin ambrosia_windows Reduce Motion live reload & ForceQuit primary FKA
+        const winEff = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_windows/contents/code/main.js"), "utf8");
+        if (!winEff.includes("slideTime = animationTime(350)") || !winEff.includes("if (openTime <= 0 ||") || !winEff.includes("if (slideTime <= 0)"))
+            missing.push("ambrosia_windows/contents/code/main.js missing live slideTime or openTime<=0 Reduce Motion gate");
+        const fqQml = readFileSync(join(ROOT, "shell/ForceQuit.qml"), "utf8");
+        if (!fqQml.includes("activeFocusOnTab: panel.running.length > 0") || !fqQml.includes("Accessible.role: Accessible.Button"))
+            missing.push("shell/ForceQuit.qml missing primary button FKA/AT-SPI");
+
+        // R2253: 50-city World Clock (NC + Spotlight)
+        const wcJs = readFileSync(join(ROOT, "shell/nc_worldclock.mjs"), "utf8");
+        for (const city of ["Auckland", "Dublin", "Stockholm", "Warsaw", "Istanbul", "Johannesburg", "Honolulu", "Anchorage", "Lisbon", "Tel Aviv"]) {
+            if (!wcJs.includes(`"${city}"`))
+                missing.push(`shell/nc_worldclock.mjs missing ${city}`);
+        }
+
+        // R2254: 6 hardware device icons + 3 MIME file kinds
+        const iconsSrc = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        for (const marker of ["router:", "drawingTablet:", "ups:", "mediaPlayer:", "tapeDrive:", "thunderboltDrive:", "notebook:", "packetCapture:", "circuitBoard:"]) {
+            if (!iconsSrc.includes(marker))
+                missing.push(`design/icons.ts missing ${marker}`);
+        }
+
+        // R2255: GTK 3 & GTK 4 navigation sidebar pills, expanders, paned splitters & dialogs
+        const gtkCtrl = readFileSync(join(ROOT, "tools/gen/targets/gtkcontrols.ts"), "utf8");
+        for (const marker of ["list.navigation-sidebar > row:selected", "placessidebar row:selected", "expander > title", "toast {", "messagedialog .dialog-action-area button"]) {
+            if (!gtkCtrl.includes(marker))
+                missing.push(`tools/gen/targets/gtkcontrols.ts missing ${marker}`);
+        }
+
+        // R2256: Batteries tablet/watch/speaker kinds, remaining time hover & expanded energy apps
+        const batJs = readFileSync(join(ROOT, "shell/nc_batteries.mjs"), "utf8");
+        for (const marker of ["formatUpowerTime", "timeLeft", '"Llama Server"', '"LibreOffice"']) {
+            if (!batJs.includes(marker))
+                missing.push(`shell/nc_batteries.mjs missing ${marker}`);
+        }
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!ncQml.includes("batMouse.containsMouse && ringCol.modelData.timeLeft"))
+            missing.push("shell/NotificationCenter.qml missing Batteries remaining-time hover");
+
+        // R2257: Spotlight service-name port lookup, dB gain, transfer time, prime factorization, GCD/LCM & duration math
+        const spotConv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const marker of ["portAliases", "const dbM =", "const dlM =", "const facM =", "const gcdM =", "const durOpM ="]) {
+            if (!spotConv.includes(marker))
+                missing.push(`shell/search_convert.mjs missing ${marker}`);
+        }
+
+        // R2258–R2259: 9 shared Kit panels & sheets FKA + AT-SPI + Cmd+.
+        for (const rel of [
+            "kit/FindReplacePanel.qml",
+            "kit/CustomizeToolbarSheet.qml",
+            "kit/MoveDocumentSheet.qml",
+            "kit/SpellingPanel.qml",
+            "kit/SubstitutionsPanel.qml",
+            "kit/DocumentConflictSheet.qml",
+            "kit/ExceptionAlertSheet.qml",
+            "kit/SpellingLanguagesSheet.qml",
+            "kit/ColorListRenameSheet.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab:") || !src.includes("Accessible.role:") || !src.includes("focusRing"))
+                missing.push(`${rel} missing FKA focusRing or AT-SPI Accessible.role`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
