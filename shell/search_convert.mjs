@@ -2872,21 +2872,29 @@ export function parseTimerQuery(raw) {
     // Support hh:mm:ss or mm:ss shorthand at start (e.g. "timer 1:30 tea")
     const colonM = rest.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s+(.*))?$/);
     if (colonM) {
+        const a = parseInt(colonM[1], 10);
+        const b = parseInt(colonM[2], 10);
         if (colonM[3] !== undefined) {
-            total = parseInt(colonM[1], 10) * 3600 + parseInt(colonM[2], 10) * 60 + parseInt(colonM[3], 10);
+            const c = parseInt(colonM[3], 10);
+            if (b >= 60 || c >= 60)
+                return null;
+            total = a * 3600 + b * 60 + c;
         } else {
-            total = parseInt(colonM[1], 10) * 60 + parseInt(colonM[2], 10);
+            if (b >= 60)
+                return null;
+            total = a * 60 + b;
         }
         rest = String(colonM[4] || "").trim();
     } else {
-        // Parse sequence of "<num> <unit>" pairs (h/hr/hours, m/min/minutes, s/sec/seconds)
-        const re = /^(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\b\s*/i;
+        // Parse sequence of "<num> <unit>" pairs (supports both "1h 30m" and compact "1h30m")
+        const re = /^(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)(?=\s|$|\d)\s*/i;
         let matchedAny = false;
         while (true) {
             const um = rest.match(re);
             if (!um) break;
             matchedAny = true;
             const val = parseFloat(um[1]);
+            if (!Number.isFinite(val)) return null;
             const unit = um[2].toLowerCase();
             if (unit.startsWith("h")) total += Math.round(val * 3600);
             else if (unit.startsWith("m")) total += Math.round(val * 60);
@@ -2933,11 +2941,11 @@ export function parseWeatherQuery(raw) {
     if (s.length < 4 || s.length > 64)
         return "";
     let city = "";
-    const prefix = s.match(/^(?:weather|forecast)(?:\s+(?:in|for|at))?\s+([a-zA-Z][a-zA-Z\s,.'-]{1,46})$/i);
+    const prefix = s.match(/^(?:weather|forecast)(?:\s+(?:in|for|at))?\s+([a-zA-Z\u00C0-\u024F][a-zA-Z\u00C0-\u024F\s,.'-]{1,46})$/i);
     if (prefix) {
         city = prefix[1].trim();
     } else {
-        const suffix = s.match(/^([a-zA-Z][a-zA-Z\s,.'-]{1,46})\s+(?:weather|forecast)$/i);
+        const suffix = s.match(/^([a-zA-Z\u00C0-\u024F][a-zA-Z\u00C0-\u024F\s,.'-]{1,46})\s+(?:weather|forecast)$/i);
         if (suffix)
             city = suffix[1].trim();
     }
@@ -2980,9 +2988,9 @@ export function parseSystemStatus(raw) {
     const usedMb = Number(kv.memUsedMb);
     const totalMb = Number(kv.memTotalMb);
     if (Number.isFinite(usedMb) && Number.isFinite(totalMb) && totalMb > 0) {
-        const usedGb = (usedMb / 1024).toFixed(1);
+        const usedGb = (Math.max(0, usedMb) / 1024).toFixed(1);
         const totalGb = (totalMb / 1024).toFixed(1);
-        const pct = Math.round((usedMb / totalMb) * 100);
+        const pct = Math.max(0, Math.min(100, Math.round((usedMb / totalMb) * 100)));
         out.memSummary = `${usedGb} GB / ${totalGb} GB (${pct}%)`;
         const freeGb = Math.max(0, (totalMb - usedMb) / 1024).toFixed(1);
         out.memDetail = `${freeGb} GB available · Open Activity Monitor`;
@@ -2990,8 +2998,8 @@ export function parseSystemStatus(raw) {
     const availGb = Number(kv.diskAvailGb);
     const diskTotalGb = Number(kv.diskTotalGb);
     if (Number.isFinite(availGb) && Number.isFinite(diskTotalGb) && diskTotalGb > 0) {
-        const usedGb = Math.max(0, diskTotalGb - availGb);
-        const pct = Math.round((usedGb / diskTotalGb) * 100);
+        const usedGb = Math.round(Math.max(0, diskTotalGb - availGb) * 10) / 10;
+        const pct = Math.max(0, Math.min(100, Math.round((usedGb / diskTotalGb) * 100)));
         out.diskSummary = `${availGb} GB available of ${diskTotalGb} GB`;
         out.diskDetail = `${usedGb} GB used (${pct}%) · Open Storage Settings`;
     }
