@@ -47,6 +47,8 @@ Item {
     property bool prefShowLiveActivities: true
     property bool prefShowPowerButtons: true
     property bool prefShowLargeClock: true
+    property string prefClockWeight: "bold"
+    property string prefClockFont: "default"
     property int prefClock24Mode: -1
     property bool prefReduceTransparency: false
     property bool prefIncreaseContrast: false
@@ -69,6 +71,8 @@ Item {
                     if (typeof data.lockShowLiveActivities === "boolean") lock.prefShowLiveActivities = data.lockShowLiveActivities;
                     if (typeof data.lockShowPowerButtons === "boolean") lock.prefShowPowerButtons = data.lockShowPowerButtons;
                     if (typeof data.largeClock === "string") lock.prefShowLargeClock = data.largeClock !== "never";
+                    if (typeof data.lockClockWeight === "string") lock.prefClockWeight = data.lockClockWeight;
+                    if (typeof data.lockClockFont === "string") lock.prefClockFont = data.lockClockFont;
                     if (typeof data.clock24 === "boolean") lock.prefClock24Mode = data.clock24 ? 1 : 0;
                     if (typeof data.reduceTransparency === "boolean") lock.prefReduceTransparency = data.reduceTransparency;
                     if (typeof data.increaseContrast === "boolean") lock.prefIncreaseContrast = data.increaseContrast;
@@ -219,6 +223,8 @@ Item {
         lockMessage: lock.prefShowMessage ? lock.prefLockMessage : ""
         showPowerButtons: lock.prefShowPowerButtons
         showLargeClock: lock.prefShowLargeClock
+        clockWeight: lock.prefClockWeight
+        clockFontStyle: lock.prefClockFont
         clock24Mode: lock.prefClock24Mode
         reduceTransparency: lock.prefReduceTransparency
         increaseContrast: lock.prefIncreaseContrast

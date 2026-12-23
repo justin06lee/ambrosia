@@ -27,6 +27,8 @@ Item {
     property string lockMessage: ""
     property bool showPowerButtons: true
     property bool showLargeClock: true
+    property string clockWeight: "bold"
+    property string clockFontStyle: "default"
     property int clock24Mode: -1
     property bool reduceTransparency: false
     property bool increaseContrast: false
@@ -281,9 +283,14 @@ Item {
                     return s;
                 }
                 color: Qt.rgba(1, 1, 1, 0.90)
-                font.family: Theme.uiFont
+                font.family: root.clockFontStyle === "mono" ? Theme.monoFont
+                    : root.clockFontStyle === "serif" ? "Noto Serif"
+                    : Theme.uiFont
                 font.pixelSize: 112 * root.u
-                font.weight: Font.Bold
+                font.weight: root.clockWeight === "light" ? Font.Light
+                    : root.clockWeight === "regular" ? Font.Normal
+                    : root.clockWeight === "semibold" ? Font.DemiBold
+                    : Font.Bold
                 font.letterSpacing: -3.2 * root.u
                 font.features: { "tnum": 1 }
             }
