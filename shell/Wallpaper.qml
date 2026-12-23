@@ -18,8 +18,8 @@ PanelWindow {
     property string failed: ""
     // A color as "#rrggbb", or a picture's URL.
     readonly property string wanted: {
-        const choice = Settings.wallpaper;
-        if (choice.startsWith("#"))
+        const choice = String(Settings.wallpaper || "");
+        if (/^#[0-9a-fA-F]{6}$/.test(choice))
             return choice;
         if (!choice.startsWith("/") || choice === failed)
             return nectar;
@@ -80,7 +80,7 @@ PanelWindow {
 
     // The first screen has the desktop's icons, as a Mac's main display does,
     // subject to Settings ▸ Desktop & Dock ▸ Show items (On Desktop / In Stage Manager).
-    readonly property bool first: screen?.name === Quickshell.screens[0]?.name
+    readonly property bool first: Boolean(screen && Quickshell.screens && Quickshell.screens.length > 0 && screen.name === Quickshell.screens[0]?.name)
     readonly property bool showDesktopIcons: first && (Settings.stageManager ? Settings.stageManagerShowItems : Settings.desktopShowItems)
     function maybeRevealDesktop() {
         if (Settings.clickWallpaperToShowDesktop === "always"
@@ -183,8 +183,8 @@ PanelWindow {
             fillMode: window.fill
             // No more of a picture than the screen shows, unless it's drawn as it comes.
             sourceSize: window.fill === Image.Pad || window.fill === Image.Tile ? undefined
-                : Qt.size(Math.max(window.width, window.height) * window.devicePixelRatio,
-                          Math.max(window.width, window.height) * window.devicePixelRatio)
+                : Qt.size(Math.max(1, Math.min(8192, Math.round(Math.max(window.width, window.height) * Math.max(1, window.devicePixelRatio || 1)))),
+                          Math.max(1, Math.min(8192, Math.round(Math.max(window.width, window.height) * Math.max(1, window.devicePixelRatio || 1)))))
             autoTransform: true
             asynchronous: true
             smooth: true

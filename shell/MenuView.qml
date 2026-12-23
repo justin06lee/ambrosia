@@ -185,9 +185,11 @@ Item {
         return false;
     }
     function activateCurrent() {
-        repeater.itemAt(current)?.activate();
+        if (current >= 0 && current < repeater.count)
+            repeater.itemAt(current)?.activate();
     }
     function openCurrent() {
+        if (current < 0 || current >= repeater.count) return false;
         const row = repeater.itemAt(current);
         if (row?.hasSubmenu) row.openSubmenu(true);
         return !!row?.hasSubmenu;
