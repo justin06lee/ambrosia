@@ -726,6 +726,104 @@ Item {
         }
     }
 
+    // Transient Live Text / Copy Subject confirmation toast (0 px when idle).
+    property string toastText: ""
+    Timer {
+        id: toastTimer
+        interval: 2200
+        onTriggered: viewer.toastText = ""
+    }
+    function flashToast(msg) {
+        toastText = msg;
+        toastTimer.restart();
+    }
+    Rectangle {
+        visible: viewer.toastText !== ""
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: editPanel.visible ? -editPanel.width / 2 : 0
+        y: Look.toolbar + 14
+        z: 5
+        width: toastLbl.implicitWidth + 24
+        height: 26
+        radius: 13
+        color: "#d91e1e1e"
+        border.width: 0.5
+        border.color: "#44ffffff"
+        Label {
+            id: toastLbl
+            anchors.centerIn: parent
+            text: viewer.toastText
+            font.pixelSize: 12
+            font.weight: 500
+            color: "#ffffff"
+        }
+    }
+
+    // macOS 27 Photos bottom-right hover Live Text & Copy Subject pills (0 px at rest).
+    HoverHandler { id: viewerHover }
+    Row {
+        visible: !viewer.film && !viewer.animated && !viewer.editing && (viewer.photo.path ?? "") !== "" && viewerHover.hovered
+        anchors.right: parent.right
+        anchors.rightMargin: 18
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: (filmstrip.shown && viewer.shelf.count > 1 ? filmstrip.reservedHeight : 0) + 16
+        z: 4
+        spacing: 8
+
+        Rectangle {
+            width: subjLbl.implicitWidth + 20
+            height: 28
+            radius: 14
+            color: subjMa.pressed ? "#e63a3a3c" : subjMa.containsMouse ? "#d92c2c2e" : "#b81c1c1e"
+            border.width: 0.5
+            border.color: "#3dffffff"
+            Label {
+                id: subjLbl
+                anchors.centerIn: parent
+                text: "Copy Subject"
+                font.pixelSize: 12
+                font.weight: 500
+                color: "#ffffff"
+            }
+            MouseArea {
+                id: subjMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    const ok = App.copySubject(viewer.photo.path);
+                    viewer.flashToast(ok ? "Copied Subject" : "Could Not Extract Subject");
+                }
+            }
+        }
+        Rectangle {
+            width: ocrLbl.implicitWidth + 20
+            height: 28
+            radius: 14
+            color: ocrMa.pressed ? "#e63a3a3c" : ocrMa.containsMouse ? "#d92c2c2e" : "#b81c1c1e"
+            border.width: 0.5
+            border.color: "#3dffffff"
+            Label {
+                id: ocrLbl
+                anchors.centerIn: parent
+                text: "Live Text"
+                font.pixelSize: 12
+                font.weight: 500
+                color: "#ffffff"
+            }
+            MouseArea {
+                id: ocrMa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: {
+                    const txt = App.copyLiveText(viewer.photo.path);
+                    viewer.flashToast(txt !== "" ? ("Copied Text (" + txt.length + " chars)") : "No Text Found");
+                }
+            }
+        }
+    }
+
     EditPanel {
         id: editPanel
         visible: viewer.editing && !viewer.film && !viewer.animated && (viewer.photo.path ?? "") !== ""
