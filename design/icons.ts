@@ -640,6 +640,91 @@ export const appIcons: Record<string, AppIcon> = {
       `<path d="M68 122a66 66 0 0 1 66 66" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>` +
       `<path d="M68 74a114 114 0 0 1 114 114" fill="none" stroke="#ffffff" stroke-opacity="0.88" stroke-width="18" stroke-linecap="round"/>`,
   },
+  // VPN & Mesh Tunnel (Proton VPN / Mullvad / Tailscale): deep emerald-teal shield with keyhole lock.
+  vpn: {
+    names: ["protonvpn", "mullvad-vpn", "tailscale"],
+    tile: ["#22c997", "#0c7c66"],
+    art:
+      `<path d="M128 52l64 24v46c0 44-27 72-64 86-37-14-64-42-64-86V76z" fill="#ffffff" fill-opacity="0.95"/>` +
+      `<rect x="104" y="122" width="48" height="40" rx="10" fill="#0d856d"/>` +
+      `<path d="M114 122v-12a14 14 0 0 1 28 0v12" fill="none" stroke="#0d856d" stroke-width="10" stroke-linecap="round"/>` +
+      `<circle cx="128" cy="142" r="5.5" fill="#ffffff"/>`,
+  },
+  // FTP & SFTP Transfer (FileZilla / PuTTY): rich indigo-cobalt tile with opposing bidirectional transfer arrows.
+  ftpClient: {
+    names: ["filezilla", "org.filezillaproject.Filezilla", "putty"],
+    tile: ["#5375ff", "#2a3fb8"],
+    art:
+      `<path d="M72 104h104M150 78l28 26-28 26" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M184 156H80M106 130l-28 26 28 26" fill="none" stroke="#b9d1ff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // Markdown & Knowledge Base (Obsidian / Logseq / Typora / Apostrophe / Zettlr): deep amethyst tile with faceted crystal & M glyph.
+  markdown: {
+    names: ["obsidian", "logseq", "typora", "org.gnome.Apostrophe", "zettlr"],
+    tile: ["#8b5cf6", "#4c1d95"],
+    art:
+      `<polygon points="128,48 184,96 164,196 92,196 72,96" fill="#ffffff" fill-opacity="0.16"/>` +
+      `<path d="M80 166V90l48 48 48-48v76" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // 3D Modeling & CAD (Blender / FreeCAD / OpenSCAD): warm amber-tangerine tile with isometric wireframe cube.
+  cad3d: {
+    names: ["blender", "org.blender.Blender", "org.freecad.FreeCAD", "freecad", "openscad"],
+    tile: ["#ff9f33", "#e85d1a"],
+    art:
+      `<polygon points="128,54 192,90 128,126 64,90" fill="#ffffff" fill-opacity="0.96"/>` +
+      `<polygon points="64,90 128,126 128,198 64,162" fill="#ffe1c4" fill-opacity="0.92"/>` +
+      `<polygon points="192,90 128,126 128,198 192,162" fill="#ffbe85" fill-opacity="0.88"/>`,
+  },
+  // RAW Photo Developer (Darktable / RawTherapee): satin slate-obsidian tile with multi-blade iris diaphragm.
+  photoRaw: {
+    names: ["darktable", "org.darktable.Darktable", "rawtherapee", "com.rawtherapee.RawTherapee"],
+    tile: ["#4a4d57", "#23252c"],
+    art:
+      `<circle cx="128" cy="128" r="70" fill="#17181d" stroke="#ffffff" stroke-opacity="0.22" stroke-width="6"/>` +
+      `<path d="M128 64l34 52-34 12z" fill="#ff6b6b"/>` +
+      `<path d="M184 96l-28 56-28-24z" fill="#ffd166"/>` +
+      `<path d="M184 160l-62 4 6-36z" fill="#06d6a0"/>` +
+      `<path d="M128 192l-34-52 34-12z" fill="#118ab2"/>` +
+      `<path d="M72 160l28-56 28 24z" fill="#8338ec"/>` +
+      `<path d="M72 96l62-4-6 36z" fill="#ff9f1c"/>` +
+      `<circle cx="128" cy="128" r="22" fill="#23252c"/>`,
+  },
+  // API & Packet Inspector (Postman / Insomnia / Bruno / Wireshark): sunset-coral tile with precision signal scope & request pulse.
+  apiClient: {
+    names: ["postman", "insomnia", "bruno", "wireshark", "org.wireshark.Wireshark"],
+    tile: ["#ff7d3b", "#d93d26"],
+    art:
+      `<rect x="56" y="68" width="144" height="120" rx="22" fill="#ffffff" fill-opacity="0.18"/>` +
+      `<path d="M68 134h26l16-38 22 68 18-46 12 16h26" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // Digital Color Meter / Picker (KColorChooser / GColor3 / Eyedropper): crisp aluminum tile with precision pipette & spectrum ring.
+  colorMeter: {
+    names: ["kcolorchooser", "org.kde.kcolorchooser", "gcolor3", "nl.hjdskes.gcolor3", "eyedropper"],
+    tile: ["#f5f6fa", "#d6dae6"],
+    art:
+      `<circle cx="128" cy="128" r="66" fill="none" stroke="#ff453a" stroke-width="14" stroke-dasharray="70 350" stroke-dashoffset="0"/>` +
+      `<circle cx="128" cy="128" r="66" fill="none" stroke="#ffcc00" stroke-width="14" stroke-dasharray="70 350" stroke-dashoffset="-70"/>` +
+      `<circle cx="128" cy="128" r="66" fill="none" stroke="#30d158" stroke-width="14" stroke-dasharray="70 350" stroke-dashoffset="-140"/>` +
+      `<circle cx="128" cy="128" r="66" fill="none" stroke="#0a84ff" stroke-width="14" stroke-dasharray="70 350" stroke-dashoffset="-210"/>` +
+      `<circle cx="128" cy="128" r="66" fill="none" stroke="#bf5af2" stroke-width="14" stroke-dasharray="70 350" stroke-dashoffset="-280"/>` +
+      `<circle cx="128" cy="128" r="32" fill="#ffffff" stroke="#8e94a4" stroke-width="5"/>` +
+      `<circle cx="128" cy="128" r="14" fill="#0a84ff"/>`,
+  },
+  // Hex & Binary Editor (Okteta / GHex): dark midnight matrix tile with glowing cyan/mint byte blocks.
+  hexEditor: {
+    names: ["okteta", "org.kde.okteta", "ghex", "org.gnome.GHex"],
+    tile: ["#243044", "#111824"],
+    art:
+      `<rect x="64" y="68" width="34" height="24" rx="6" fill="#38bdf8"/>` +
+      `<rect x="111" y="68" width="34" height="24" rx="6" fill="#64748b"/>` +
+      `<rect x="158" y="68" width="34" height="24" rx="6" fill="#34d399"/>` +
+      `<rect x="64" y="112" width="34" height="24" rx="6" fill="#64748b"/>` +
+      `<rect x="111" y="112" width="34" height="24" rx="6" fill="#38bdf8"/>` +
+      `<rect x="158" y="112" width="34" height="24" rx="6" fill="#64748b"/>` +
+      `<rect x="64" y="156" width="34" height="24" rx="6" fill="#34d399"/>` +
+      `<rect x="111" y="156" width="34" height="24" rx="6" fill="#64748b"/>` +
+      `<rect x="158" y="156" width="34" height="24" rx="6" fill="#38bdf8"/>`,
+  },
 };
 
 /** Icons drawn before this file (assets/icons/), and the other names they
