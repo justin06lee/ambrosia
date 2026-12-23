@@ -1,6 +1,7 @@
 #include "app.h"
 #include "shadow.h"
 #include "../../kit/highlight.h"
+#include "../../kit/titlebar.h"
 
 #include <KWindowShadow>
 
@@ -70,6 +71,11 @@ QString App::highlightColor() const
 bool App::differentiateWithoutColor() const
 {
     return kitDifferentiateWithoutColor();
+}
+
+void App::titleBarDoubleClick(QQuickWindow *window) const
+{
+    kitTitleBarDoubleClick(window, false);
 }
 
 App::~App()

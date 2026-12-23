@@ -784,7 +784,7 @@ Window {
             }
             TapHandler {
                 onTapped: win.takeKeys()
-                onDoubleTapped: win.toggleZoom()
+                onDoubleTapped: App.titleBarDoubleClick(win)
             }
             Rectangle {
                 y: parent.height

@@ -668,6 +668,11 @@ Window {
             target: null
             onActiveChanged: if (active) win.startSystemMove()
         }
+        Item {
+            width: parent.width
+            height: 48
+            TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
+        }
 
         HistorySidebar {
             id: historySidebar

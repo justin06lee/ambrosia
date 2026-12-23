@@ -86,7 +86,7 @@ Window {
                 onActiveChanged: if (active) win.startSystemMove()
             }
             TapHandler {
-                onDoubleTapped: win.toggleZoom()
+                onDoubleTapped: App.titleBarDoubleClick(win)
             }
 
             TrafficLights {

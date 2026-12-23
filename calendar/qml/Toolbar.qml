@@ -37,7 +37,7 @@ Item {
             target: null
             onActiveChanged: if (active) toolbar.window.startSystemMove()
         }
-        TapHandler { onDoubleTapped: toolbar.window.toggleZoom() }
+        TapHandler { onDoubleTapped: App.titleBarDoubleClick(toolbar.window) }
     }
 
     TrafficLights {
