@@ -2264,6 +2264,168 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             };
         }
     }
+
+    // Standard paper dimensions: "paper A4", "paper Letter", "paper B5", "paper Legal"
+    const paperM = s.match(/^paper\s+([a-z0-9]+)$/i);
+    if (paperM) {
+        const papers = {
+            A0: ["A0", 841, 1189], A1: ["A1", 594, 841], A2: ["A2", 420, 594],
+            A3: ["A3", 297, 420], A4: ["A4", 210, 297], A5: ["A5", 148, 210], A6: ["A6", 105, 148],
+            B4: ["B4 (ISO)", 250, 353], B5: ["B5 (ISO)", 176, 250],
+            LETTER: ["US Letter", 215.9, 279.4], LEGAL: ["US Legal", 215.9, 355.6],
+            TABLOID: ["US Tabloid", 279.4, 431.8], LEDGER: ["US Ledger", 431.8, 279.4],
+            EXECUTIVE: ["US Executive", 184.15, 266.7],
+        };
+        const hit = papers[paperM[1].toUpperCase()];
+        if (hit) {
+            const [name, wMm, hMm] = hit;
+            const wIn = wMm / 25.4;
+            const hIn = hMm / 25.4;
+            const wPx = Math.round(wIn * 300);
+            const hPx = Math.round(hIn * 300);
+            const mmStr = `${Number(wMm.toFixed(1))} × ${Number(hMm.toFixed(1))} mm`;
+            return {
+                answer: `${name}: ${mmStr}`,
+                copyValue: mmStr,
+                detail: `${wIn.toFixed(2)} × ${hIn.toFixed(2)} in · ${wPx} × ${hPx} px @ 300 DPI`,
+                category: "Reference",
+                icon: "org.ambrosia.preview",
+            };
+        }
+    }
+
+    // Country ISO-3166 & international dialing code lookup: "country KR", "country +82", "dial +81"
+    const countryM = s.match(/^(?:country|dial|iso)\s+(\+?\d{1,3}|[a-z]{2,3})$/i);
+    if (countryM) {
+        const countries = [
+            ["US", "USA", "+1", "United States", "USD", "Washington, D.C."],
+            ["CA", "CAN", "+1", "Canada", "CAD", "Ottawa"],
+            ["GB", "GBR", "+44", "United Kingdom", "GBP", "London"],
+            ["UK", "GBR", "+44", "United Kingdom", "GBP", "London"],
+            ["KR", "KOR", "+82", "South Korea", "KRW", "Seoul"],
+            ["JP", "JPN", "+81", "Japan", "JPY", "Tokyo"],
+            ["CN", "CHN", "+86", "China", "CNY", "Beijing"],
+            ["TW", "TWN", "+886", "Taiwan", "TWD", "Taipei"],
+            ["HK", "HKG", "+852", "Hong Kong", "HKD", "Hong Kong"],
+            ["SG", "SGP", "+65", "Singapore", "SGD", "Singapore"],
+            ["AU", "AUS", "+61", "Australia", "AUD", "Canberra"],
+            ["NZ", "NZL", "+64", "New Zealand", "NZD", "Wellington"],
+            ["DE", "DEU", "+49", "Germany", "EUR", "Berlin"],
+            ["FR", "FRA", "+33", "France", "EUR", "Paris"],
+            ["IT", "ITA", "+39", "Italy", "EUR", "Rome"],
+            ["ES", "ESP", "+34", "Spain", "EUR", "Madrid"],
+            ["NL", "NLD", "+31", "Netherlands", "EUR", "Amsterdam"],
+            ["CH", "CHE", "+41", "Switzerland", "CHF", "Bern"],
+            ["SE", "SWE", "+46", "Sweden", "SEK", "Stockholm"],
+            ["NO", "NOR", "+47", "Norway", "NOK", "Oslo"],
+            ["IN", "IND", "+91", "India", "INR", "New Delhi"],
+            ["BR", "BRA", "+55", "Brazil", "BRL", "Brasília"],
+            ["MX", "MEX", "+52", "Mexico", "MXN", "Mexico City"],
+            ["AE", "ARE", "+971", "United Arab Emirates", "AED", "Abu Dhabi"],
+        ];
+        const q = countryM[1].toUpperCase();
+        const dialQ = /^\d+$/.test(q) ? "+" + q : q;
+        const hit = countries.find(c => c[0] === q || c[1] === q || c[2] === dialQ);
+        if (hit) {
+            return {
+                answer: `${hit[3]} (${hit[2]})`,
+                copyValue: `${hit[3]} (${hit[2]})`,
+                detail: `${hit[0]} / ${hit[1]} · ${hit[4]} · Capital: ${hit[5]}`,
+                category: "Reference",
+                icon: "org.gnome.Maps",
+            };
+        }
+    }
+
+    // Color temperature (Kelvin / CCT) to RGB hex swatch: "kelvin 2700k", "cct 6500"
+    const cctM = low.match(/^(?:kelvin|cct|temp\s+color)\s+(\d{3,5})\s*k?$/);
+    if (cctM) {
+        const k = parseInt(cctM[1], 10);
+        if (k >= 1000 && k <= 40000) {
+            const t = k / 100;
+            const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+            const r = t <= 66 ? 255 : clamp(329.698727446 * Math.pow(t - 60, -0.1332047592));
+            const g = t <= 66
+                ? clamp(99.4708025861 * Math.log(t) - 161.1195681661)
+                : clamp(288.1221695283 * Math.pow(t - 60, -0.0755148492));
+            const b = t >= 66 ? 255 : (t <= 19 ? 0 : clamp(138.5177312231 * Math.log(t - 10) - 305.0447927307));
+            const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+            const desc = k <= 2000 ? "Candlelight"
+                : k <= 3000 ? "Warm Incandescent"
+                : k <= 4200 ? "Warm White"
+                : k <= 5500 ? "Neutral Daylight"
+                : k <= 6800 ? "Daylight D65"
+                : "Cool Blue Sky";
+            return {
+                answer: `${hex} · ${desc}`,
+                copyValue: hex,
+                detail: `${k} K · rgb(${r}, ${g}, ${b})`,
+                category: "Color",
+                icon: "color-management",
+                swatch: hex,
+            };
+        }
+    }
+
+    // Battery capacity Wh <-> mAh converter: "10000 mah at 3.7v", "70 wh at 11.4v"
+    const mahWhM = low.match(/^(\d+(?:\.\d+)?)\s*mah\s+(?:at|@)\s*(\d+(?:\.\d+)?)\s*v$/);
+    if (mahWhM) {
+        const mah = parseFloat(mahWhM[1]);
+        const v = parseFloat(mahWhM[2]);
+        if (mah > 0 && v > 0) {
+            const wh = (mah * v) / 1000;
+            const ans = `${wh.toFixed(2)} Wh`;
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${mah} mAh @ ${v} V · ${wh <= 100 ? "FAA carry-on OK (≤100 Wh)" : "Exceeds 100 Wh FAA carry-on limit"}`,
+                category: "Conversion",
+                icon: "org.ambrosia.calculator",
+            };
+        }
+    }
+    const whMahM = low.match(/^(\d+(?:\.\d+)?)\s*wh\s+(?:at|@)\s*(\d+(?:\.\d+)?)\s*v$/);
+    if (whMahM) {
+        const wh = parseFloat(whMahM[1]);
+        const v = parseFloat(whMahM[2]);
+        if (wh > 0 && v > 0) {
+            const mah = Math.round((wh * 1000) / v);
+            const ans = `${mah} mAh`;
+            return {
+                answer: ans,
+                copyValue: ans,
+                detail: `${wh} Wh @ ${v} V`,
+                category: "Conversion",
+                icon: "org.ambrosia.calculator",
+            };
+        }
+    }
+
+    // NATO phonetic alphabet spelling: "nato SFO", "phonetic ambrosia"
+    const natoM = s.match(/^(?:nato|phonetic)\s+([a-z0-9\- ]{1,24})$/i);
+    if (natoM) {
+        const table = {
+            A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo", F: "Foxtrot",
+            G: "Golf", H: "Hotel", I: "India", J: "Juliett", K: "Kilo", L: "Lima",
+            M: "Mike", N: "November", O: "Oscar", P: "Papa", Q: "Quebec", R: "Romeo",
+            S: "Sierra", T: "Tango", U: "Uniform", V: "Victor", W: "Whiskey", X: "X-ray",
+            Y: "Yankee", Z: "Zulu",
+            0: "Zero", 1: "One", 2: "Two", 3: "Three", 4: "Four",
+            5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Niner",
+        };
+        const chars = natoM[1].toUpperCase().replace(/[^A-Z0-9]/g, "").split("");
+        if (chars.length > 0) {
+            const words = chars.map(ch => table[ch]).filter(Boolean);
+            const out = words.join(" · ");
+            return {
+                answer: out,
+                copyValue: words.join(" "),
+                detail: `NATO phonetic spelling for “${natoM[1].trim()}”`,
+                category: "Reference",
+                icon: "accessories-dictionary",
+            };
+        }
+    }
     return null;
 }
 

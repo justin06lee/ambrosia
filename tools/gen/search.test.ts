@@ -459,4 +459,32 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(ap?.answer).toBe("ICN — Incheon International");
         expect(ap?.detail).toBe("Seoul, KR");
     });
+
+    test("evaluates Spotlight paper sizes, country/dial codes, Kelvin CCT swatch, battery Wh/mAh, and NATO phonetic spelling", () => {
+        const p1 = evaluateQuickInfo("paper A4");
+        expect(p1?.answer).toBe("A4: 210 × 297 mm");
+        expect(p1?.detail).toContain("2480 × 3508 px");
+
+        const c1 = evaluateQuickInfo("country KR");
+        expect(c1?.answer).toBe("South Korea (+82)");
+        expect(c1?.detail).toContain("Seoul");
+        const c2 = evaluateQuickInfo("dial +81");
+        expect(c2?.answer).toBe("Japan (+81)");
+
+        const k1 = evaluateQuickInfo("kelvin 2700k");
+        expect(k1?.answer).toContain("Warm Incandescent");
+        expect(k1?.swatch).toMatch(/^#[0-9a-f]{6}$/);
+        const k2 = evaluateQuickInfo("cct 6500");
+        expect(k2?.answer).toContain("Daylight D65");
+
+        const b1 = evaluateQuickInfo("10000 mah at 3.7v");
+        expect(b1?.answer).toBe("37.00 Wh");
+        expect(b1?.detail).toContain("FAA carry-on OK");
+        const b2 = evaluateQuickInfo("70 wh at 11.4v");
+        expect(b2?.answer).toBe("6140 mAh");
+
+        const n1 = evaluateQuickInfo("nato SFO");
+        expect(n1?.answer).toBe("Sierra · Foxtrot · Oscar");
+        expect(n1?.copyValue).toBe("Sierra Foxtrot Oscar");
+    });
 });
