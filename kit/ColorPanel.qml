@@ -40,12 +40,12 @@ Window {
     readonly property color ground: dark ? "#292623" : "#ffffff"
     readonly property color raised: dark ? "#3b3937" : "#ececec"
     readonly property color chosenFill: dark ? "#4a4744" : "#fafafa"
-    readonly property color chosenRim: dark ? "#7f7b78" : "#e2e2e2"
-    readonly property color panelRim: dark ? "#42403d" : "#18000000"
+    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#7f7b78" : "#e2e2e2")
+    readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#42403d" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: dark ? "#323030" : "#eeeeee"
-    readonly property color rule: dark ? "#484643" : "#e8e8e8"
-    readonly property color cellRim: dark ? "#646261" : "#c5c5c5"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858383" : "#8c8c8c") : (dark ? "#323030" : "#eeeeee")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#888683" : "#969696") : (dark ? "#484643" : "#e8e8e8")
+    readonly property color cellRim: Theme.increaseContrast ? (dark ? "#9c9a99" : "#7e7e7e") : (dark ? "#646261" : "#c5c5c5")
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
 

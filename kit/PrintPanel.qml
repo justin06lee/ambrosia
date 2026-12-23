@@ -43,12 +43,12 @@ Window {
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPrintPanel over neutral backdrop (Dark & Light).
     readonly property color ground: dark ? "#272423" : "#ffffff"
     readonly property color side: dark ? "#2e2a28" : "#f0efee"
-    readonly property color sideDivider: dark ? "#474645" : "#e8e8e8"
+    readonly property color sideDivider: Theme.increaseContrast ? (dark ? "#888786" : "#969696") : (dark ? "#474645" : "#e8e8e8")
     readonly property color box: dark ? "#2f2c2b" : "#f9f9f9"
-    readonly property color boxRim: dark ? "#363332" : "#f3f3f3"
-    readonly property color rule: dark ? "#4c4a49" : "#e3e3e3"
+    readonly property color boxRim: Theme.increaseContrast ? (dark ? "#807d7c" : "#9c9c9c") : (dark ? "#363332" : "#f3f3f3")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#8c8a89" : "#969696") : (dark ? "#4c4a49" : "#e3e3e3")
     readonly property color field: dark ? "#1a1919" : "#fefefe"
-    readonly property color fieldRim: dark ? "#383736" : "#d9d9d9"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#383736" : "#d9d9d9")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property color knob: dark ? "#413f3d" : "#e8e8e8"
     readonly property color knobLow: dark ? "#343230" : "#e2e2e2"
