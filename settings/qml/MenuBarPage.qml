@@ -165,6 +165,16 @@ Page {
         Control { key: "display"; text: qsTr("Display"); glyph: "displays"; tint: "blue"; idles: true }
         Control { key: "sound"; text: qsTr("Sound"); glyph: "sound"; tint: "pink"; idles: true }
         Control { key: "nowplaying"; text: qsTr("Now Playing"); glyph: "play"; tint: "pink"; idles: true }
+        FormRow {
+            height: 43
+            label: qsTr("Status item order")
+            PushButton {
+                text: qsTr("Reset Order")
+                enabled: JSON.stringify(Preferences.all.menuBarOrder ?? ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"])
+                    !== JSON.stringify(["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"])
+                onClicked: Preferences.set("menuBarOrder", ["input", "battery", "wifi", "bluetooth", "nowplaying", "sound", "focus", "search"])
+            }
+        }
     }
 
     SectionHeading { text: qsTr("Allow in the Menu Bar") }
