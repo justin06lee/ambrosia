@@ -421,11 +421,15 @@ QVariantMap App::pictures(const QStringList &sources) const
             QString free = name;
             for (int n = 2; taken.contains(free, Qt::CaseInsensitive) && n < 10000; ++n)
                 free = info.completeBaseName() + QLatin1Char(' ') + QString::number(n) + (info.suffix().isEmpty() ? QString() : QLatin1Char('.') + info.suffix());
-            QFile out(folder + QLatin1Char('/') + free);
-            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size()) {
+            const QString outPath = folder + QLatin1Char('/') + free;
+            QFile out(outPath);
+            if (out.open(QIODevice::WriteOnly) && out.write(bytes) == bytes.size() && out.flush()) {
                 made = free;
                 taken.append(free);
                 held += bytes.size();
+            } else {
+                out.close();
+                QFile::remove(outPath);
             }
         }
         had.insert(source, made);

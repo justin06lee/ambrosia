@@ -18,6 +18,7 @@
 #include <QPainterPath>
 #include <QPalette>
 #include <QProcess>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
@@ -277,11 +278,16 @@ void App::zoom(QQuickWindow *window)
     QDBusConnection bus = QDBusConnection::sessionBus();
     QDBusConnectionInterface *iface = bus.interface();
     QString runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
-    if (runtimeDir.isEmpty())
-        runtimeDir = QDir::tempPath();
-    const QString path = runtimeDir + QStringLiteral("/ambrosia-settings-zoom.js");
-    QFile script(path);
-    if (!iface || !iface->isServiceRegistered(kwin) || !script.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    if (runtimeDir.isEmpty()) {
+        QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+        if (cacheDir.isEmpty())
+            cacheDir = QDir::homePath() + QStringLiteral("/.cache");
+        runtimeDir = cacheDir + QStringLiteral("/ambrosia");
+        QDir().mkpath(runtimeDir);
+    }
+    const QString path = runtimeDir + QStringLiteral("/ambrosia-settings-zoom-%1.js").arg(QCoreApplication::applicationPid());
+    QSaveFile script(path);
+    if (!iface || !iface->isServiceRegistered(kwin) || !script.open(QIODevice::WriteOnly)) {
         window->visibility() == QWindow::Maximized ? window->showNormal() : window->showMaximized();
         return;
     }
@@ -292,12 +298,10 @@ void App::zoom(QQuickWindow *window)
                                            "}\n")
                                 .arg(QCoreApplication::applicationPid())
                                 .toUtf8();
-    if (script.write(body) != body.size()) {
-        script.close();
-        QFile::remove(path);
+    if (script.write(body) != body.size() || !script.commit()) {
+        script.cancelWriting();
         return;
     }
-    script.close();
     // The last run's script stays loaded until this one replaces it: KWin
     // reads the file after run() returns.
     static const QString name = QStringLiteral("ambrosia-settings-zoom");

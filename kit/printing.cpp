@@ -28,6 +28,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QUrlQuery>
 #include <QUuid>
 
 #include <algorithm>
@@ -715,6 +716,8 @@ void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &op
         name.chop(4);
     if (name.isEmpty())
         name = u"Untitled"_s;
+    if (name.startsWith(u'-'))
+        name.prepend(u'_');
     const QString within = dir + u"/mail-"_s + QString::number(++m_files);
     if (!QDir().mkpath(within))
         return;
@@ -726,12 +729,18 @@ void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &op
         : QFile::copy(file.toLocalFile(), copy);
     if (!ok)
         return;
+    QUrl mailto(u"mailto:"_s);
+    QUrlQuery mq;
+    mq.addQueryItem(u"subject"_s, name);
+    mq.addQueryItem(u"body"_s, copy);
+    mailto.setQuery(mq);
     QProcess::startDetached(u"sh"_s, {
         u"-c"_s,
-        u"if command -v xdg-email >/dev/null 2>&1; then xdg-email --subject \"$1\" --attach \"$2\"; else ambrosia-mail \"$2\"; fi"_s,
+        u"if command -v xdg-email >/dev/null 2>&1; then xdg-email --subject \"$1\" --attach \"$2\"; else ambrosia-mail \"$3\"; fi"_s,
         u"sh"_s,
         name,
         copy,
+        mailto.toString(),
     });
 }
 

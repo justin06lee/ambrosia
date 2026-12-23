@@ -128,7 +128,17 @@ inline void kitShareText(const QString &target, const QString &subject, const QS
             cb->setText(combined);
         const QString exe = QStandardPaths::findExecutable(QStringLiteral("ambrosia-notes"));
         if (!exe.isEmpty()) {
-            QTemporaryFile tmp(QDir::tempPath() + QStringLiteral("/ambrosia-share-note-XXXXXX.txt"));
+            QString tmpBase = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+            if (tmpBase.isEmpty()) {
+                tmpBase = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+                if (tmpBase.isEmpty())
+                    tmpBase = QDir::tempPath();
+                else {
+                    tmpBase += QStringLiteral("/ambrosia");
+                    QDir().mkpath(tmpBase);
+                }
+            }
+            QTemporaryFile tmp(tmpBase + QStringLiteral("/ambrosia-share-note-XXXXXX.txt"));
             tmp.setAutoRemove(false);
             if (tmp.open()) {
                 tmp.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
