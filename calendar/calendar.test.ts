@@ -1024,5 +1024,11 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         cal.events.push(base, override);
         expect(() => C.shown([cal], "2026-12-10", "2026-12-12")).not.toThrow();
         expect(() => C.alertsDue([cal], now, now + 86400000)).not.toThrow();
+        expect(C.addDays("2026-12-10", NaN)).toBe("2026-12-10");
+        expect(C.addDays("2026-12-10", 1e12)).toBe("2026-12-10");
+        expect(C.timeText(NaN as any, false)).toBe("");
+        expect(C.alertText(Infinity)).toBe("");
+        const huge = C.parseQuickEvent("Meeting in 999999999999 days", "2026-12-10");
+        expect(huge.day).toBe("2026-12-10");
     });
 });

@@ -11,11 +11,15 @@ export function two(n) {
 
 export function dayOf(ms) {
     const at = new Date(ms);
+    if (!Number.isFinite(at.getTime()))
+        return "";
     return at.getFullYear() + "-" + two(at.getMonth() + 1) + "-" + two(at.getDate());
 }
 
 export function timeOf(ms) {
     const at = new Date(ms);
+    if (!Number.isFinite(at.getTime()))
+        return "";
     return two(at.getHours()) + ":" + two(at.getMinutes());
 }
 
@@ -29,9 +33,13 @@ export function noon(day) {
 }
 
 export function addDays(day, by) {
+    if (typeof day !== "string" || !Number.isFinite(by) || Math.abs(by) > 3650000)
+        return typeof day === "string" ? day : "";
     const at = noon(day);
-    at.setDate(at.getDate() + by);
-    return dayOf(at.getTime());
+    if (!Number.isFinite(at.getTime()))
+        return day;
+    at.setDate(at.getDate() + Math.trunc(by));
+    return Number.isFinite(at.getTime()) ? dayOf(at.getTime()) : day;
 }
 
 // Whole days from one day to another.
@@ -46,9 +54,13 @@ export function weekdayOf(day) {
 
 // "9:30 AM", or "09:30" where the clock has twenty-four hours.
 export function timeText(time, hour24) {
+    if (typeof time !== "string" || !time.includes(":"))
+        return "";
     if (hour24)
         return time;
     const [hour, minute] = time.split(":").map(Number);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute))
+        return "";
     return (hour % 12 === 0 ? 12 : hour % 12) + ":" + two(minute) + (hour < 12 ? " AM" : " PM");
 }
 

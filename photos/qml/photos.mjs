@@ -75,7 +75,7 @@ export function rangeTitle(first, last) {
 // A picture's size in millions of pixels: "12 MP", "0.3 MP".
 export function megapixels(width, height) {
     const millions = width * height / 1e6;
-    if (millions <= 0)
+    if (!Number.isFinite(millions) || millions <= 0)
         return "";
     return (millions >= 1 ? String(Math.round(millions)) : (Math.round(millions * 10) / 10).toFixed(1)) + " MP";
 }
@@ -240,7 +240,8 @@ export const slideshowSpeeds = [3000, 4500, 7000];
 export const videoSpeeds = [0.5, 1, 1.5, 2];
 
 export function formatSpeed(rate) {
-    const r = Number(rate) || 1;
+    const n = Number(rate);
+    const r = (Number.isFinite(n) && n > 0) ? n : 1;
     return (Number.isInteger(r) ? String(r) : r.toFixed(1)) + "×";
 }
 
@@ -277,7 +278,13 @@ export function slideshowMusicLabel(path) {
 }
 
 export function formatSlideshowDuration(count, holdMs) {
-    const totalSec = Math.max(0, Math.round((Math.max(0, Number(count) || 0) * Math.max(1000, Number(holdMs) || 4500)) / 1000));
+    const c = Number(count);
+    const h = Number(holdMs);
+    const safeCount = Number.isFinite(c) && c > 0 ? c : 0;
+    const safeHold = Number.isFinite(h) && h >= 1000 ? h : 4500;
+    const totalSec = Math.max(0, Math.round((safeCount * safeHold) / 1000));
+    if (!Number.isFinite(totalSec))
+        return "0:00";
     const mins = Math.floor(totalSec / 60);
     const secs = totalSec % 60;
     return mins + ":" + String(secs).padStart(2, "0");

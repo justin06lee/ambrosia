@@ -92,8 +92,10 @@ export function dayText(day, now, shortDate) {
 }
 
 export function dueText(due, now, hour24, shortDate) {
+    if (!due || typeof due.date !== "string" || due.date === "")
+        return "";
     const day = dayText(due.date, now, shortDate);
-    return due.time === "" ? day : day + ", " + timeText(due.time, hour24);
+    return !due.time ? day : day + ", " + timeText(due.time, hour24);
 }
 
 // A day as a heading in Scheduled: Today, Tomorrow, the weekday for the
