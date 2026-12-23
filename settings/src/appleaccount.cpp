@@ -100,8 +100,9 @@ void AppleAccount::loadFromDisk()
         }
         return;
     }
-    const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20));
-    if (!doc.isObject())
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.read(1 << 20), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
         return;
     const QJsonObject obj = doc.object();
     m_signedIn = obj.value(QStringLiteral("signedIn")).toBool(false);
@@ -154,7 +155,9 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
         Q_EMIT busyChanged();
         loadFromDisk();
 
-        const QJsonObject json = QJsonDocument::fromJson(out).object();
+        QJsonParseError parseErr;
+        const QJsonDocument doc = QJsonDocument::fromJson(out, &parseErr);
+        const QJsonObject json = (parseErr.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
         const QString status = json.value(QStringLiteral("status")).toString();
         const QString msg = json.value(QStringLiteral("error")).toString(
             json.value(QStringLiteral("message")).toString(QString::fromUtf8(err)));

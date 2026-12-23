@@ -379,8 +379,9 @@ QVariantMap Prefs::viewDefaults() const
     const QByteArray raw = m_settings.value(u"viewDefaultsJson"_s).toString().toUtf8();
     if (raw.isEmpty())
         return {};
-    const QJsonDocument doc = QJsonDocument::fromJson(raw);
-    return doc.isObject() ? doc.object().toVariantMap() : QVariantMap{};
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    return (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object().toVariantMap() : QVariantMap{};
 }
 
 void Prefs::saveViewDefaults(const QVariantMap &defaults)
@@ -444,9 +445,10 @@ void Prefs::removeCustomFavorite(const QUrl &url)
 QVariantList Prefs::smartFolders() const
 {
     const QByteArray raw = m_settings.value(u"sidebar/smartFolders"_s).toString().toUtf8();
-    const QJsonDocument doc = QJsonDocument::fromJson(raw);
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
     QVariantList out;
-    if (!doc.isArray())
+    if (err.error != QJsonParseError::NoError || !doc.isArray())
         return out;
     for (const QJsonValue &v : doc.array()) {
         const QJsonObject obj = v.toObject();

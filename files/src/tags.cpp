@@ -68,7 +68,11 @@ void Tags::load()
     const QByteArray raw = file.read(kMaxTagsBytes + 1);
     if (raw.size() > kMaxTagsBytes)
         return;
-    const QJsonObject store = QJsonDocument::fromJson(raw).object();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    const QJsonObject store = doc.object();
     const QJsonArray list = store.value(QStringLiteral("tags")).toArray();
     if (list.isEmpty())
         return;

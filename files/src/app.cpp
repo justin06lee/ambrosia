@@ -207,7 +207,11 @@ void App::openWindow(const QUrl &url, const QString &select)
 
 void App::openWindowWithTab(const QString &tabJson)
 {
-    const QJsonObject tab = QJsonDocument::fromJson(tabJson.toUtf8()).object();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(tabJson.toUtf8(), &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return;
+    const QJsonObject tab = doc.object();
     const QUrl url(tab.value(QLatin1String("url")).toString());
     if (!url.isValid())
         return;
@@ -350,7 +354,9 @@ QJsonObject App::keptOf(QQuickWindow *window) const
 {
     QVariant json;
     QMetaObject::invokeMethod(window, "kept", Q_RETURN_ARG(QVariant, json));
-    QJsonObject kept = QJsonDocument::fromJson(json.toString().toUtf8()).object();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(json.toString().toUtf8(), &err);
+    QJsonObject kept = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
     kept.insert(QStringLiteral("frame"), window->property("framedAs").toString());
     return kept;
 }
@@ -427,7 +433,11 @@ int App::restore()
     const QByteArray raw = file.read(kMaxKeptWindowsBytes + 1);
     if (raw.size() > kMaxKeptWindowsBytes)
         return 0;
-    const QJsonArray windows = QJsonDocument::fromJson(raw).object().value(QLatin1String("windows")).toArray();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return 0;
+    const QJsonArray windows = doc.object().value(QLatin1String("windows")).toArray();
     int came = 0;
     for (const QJsonValue &each : windows) {
         QJsonObject kept = each.toObject();
@@ -783,7 +793,11 @@ bool App::isInDock(const QUrl &url) const
     const QByteArray raw = in.read(kMaxSettingsBytes + 1);
     if (raw.size() > kMaxSettingsBytes)
         return false;
-    const QJsonArray arr = QJsonDocument::fromJson(raw).object().value(QStringLiteral("dockFolders")).toArray();
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return false;
+    const QJsonArray arr = doc.object().value(QStringLiteral("dockFolders")).toArray();
     for (const QJsonValue &v : arr) {
         if (v.toString() == path)
             return true;
