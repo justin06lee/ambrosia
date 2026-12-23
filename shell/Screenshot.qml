@@ -19,6 +19,29 @@ Scope {
 
     // Floating ⇧⌘5 Screenshot Bar state & persisted preferences.
     property bool barOpen: false
+    readonly property bool isRecording: shoot.running && shoot.kind.startsWith("record-")
+    onIsRecordingChanged: {
+        Popups.recordingActive = isRecording;
+        if (isRecording) {
+            Popups.recordingSeconds = 0;
+            recordingTimer.restart();
+        } else {
+            recordingTimer.stop();
+        }
+    }
+    Timer {
+        id: recordingTimer
+        interval: 1000
+        repeat: true
+        onTriggered: Popups.recordingSeconds += 1
+    }
+    Connections {
+        target: Popups
+        function onStopRecordingRequested() {
+            if (screenshot.isRecording)
+                Quickshell.execDetached(["pkill", "-INT", "-x", "spectacle"]);
+        }
+    }
     property string mode: Settings.screenshotRemember ? Settings.screenshotMode : "screen"
     readonly property string saveTo: Settings.screenshotSaveTo
     readonly property int timerSeconds: Settings.screenshotTimer
@@ -282,9 +305,12 @@ Scope {
             + ' fi;'
             + ' mkdir -p "$dir";'
             + ' case "$kind" in'
-            + '   record-screen) exec spectacle --background --nonotify --record s $ptrflag --output "$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm" ;;'
-            + '   record-window) exec spectacle --background --nonotify --record w $ptrflag --output "$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm" ;;'
-            + '   record-region) exec spectacle --background --nonotify --record r $ptrflag --output "$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm" ;;'
+            + '   record-screen|record-window|record-region)'
+            + '     rmode="s"; [ "$kind" = "record-window" ] && rmode="w"; [ "$kind" = "record-region" ] && rmode="r";'
+            + '     rfile="$dir/Screen Recording $(date "+%Y-%m-%d at %H.%M.%S").webm";'
+            + '     spectacle --background --nonotify --record "$rmode" $ptrflag --output "$rfile" >/dev/null 2>&1;'
+            + '     [ -s "$rfile" ] && printf "RECORDING\\t%s" "$rfile";'
+            + '     exit 0 ;;'
             + ' esac;'
             + ' flag="--fullscreen";'
             + ' [ "$kind" = "region" ] && flag="--region";'
@@ -301,6 +327,11 @@ Scope {
             onStreamFinished: {
                 if (text === "CLIPBOARD") {
                     Session.sound("screen-capture");
+                } else if (text.startsWith("RECORDING\t")) {
+                    const recPath = text.slice(10).trim();
+                    Session.sound("complete");
+                    if (recPath !== "")
+                        Session.reveal(recPath);
                 } else if (text) {
                     screenshot.show(text);
                 }
