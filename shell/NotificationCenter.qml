@@ -497,7 +497,7 @@ Item {
             'import os\n'
             + 'pdir = os.path.expanduser("~/Pictures")\n'
             + 'if not os.path.isdir(pdir): raise SystemExit(0)\n'
-            + 'exts = {".jpg", ".jpeg", ".png", ".webp", ".heic"}\n'
+            + 'exts = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".jxl"}\n'
             + 'rows = []\n'
             + 'for root, dirs, files in os.walk(pdir):\n'
             + '    dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
@@ -506,6 +506,7 @@ Item {
             + '    for fn in files:\n'
             + '        if os.path.splitext(fn)[1].lower() not in exts: continue\n'
             + '        p = os.path.join(root, fn)\n'
+            + '        if "\\t" in p or "\\n" in p or "\\r" in p: continue\n'
             + '        try: mt = int(os.path.getmtime(p))\n'
             + '        except Exception: continue\n'
             + '        rows.append((mt, f"{mt}\\t{folder}\\t{fn}\\t{p}"))\n'
@@ -530,7 +531,7 @@ Item {
 
     Process {
         id: weatherReader
-        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat "$c"; exit 0; fi; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 "$url" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; elif [ -s "$c" ]; then cat "$c"; fi', "sh", nc.weatherUrl]
+        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat "$c"; exit 0; fi; tmp="$c.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 4 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; cat "$c"; else rm -f -- "$tmp"; [ -s "$c" ] && cat "$c"; fi', "sh", nc.weatherUrl]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "") nc.weatherRaw = text;
@@ -539,7 +540,7 @@ Item {
     }
     Process {
         id: weatherForceReader
-        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 "$url" -o "$c.tmp" 2>/dev/null; then mv -f "$c.tmp" "$c"; cat "$c"; fi', "sh", nc.weatherUrl]
+        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; tmp="$c.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --max-time 5 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; cat "$c"; else rm -f -- "$tmp"; fi', "sh", nc.weatherUrl]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "") nc.weatherRaw = text;
