@@ -2079,6 +2079,191 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             };
         }
     }
+
+    // Unix umask calculator: "umask 022", "umask 0027"
+    const umaskM = low.match(/^umask\s+0?([0-7]{3})$/);
+    if (umaskM) {
+        const mask = parseInt(umaskM[1], 8);
+        const dirMode = 0o777 & ~mask;
+        const fileMode = 0o666 & ~mask;
+        const toSym = (m) => {
+            const p = (v) => ((v & 4) ? "r" : "-") + ((v & 2) ? "w" : "-") + ((v & 1) ? "x" : "-");
+            return p((m >> 6) & 7) + p((m >> 3) & 7) + p(m & 7);
+        };
+        const dirOct = dirMode.toString(8).padStart(3, "0");
+        const fileOct = fileMode.toString(8).padStart(3, "0");
+        return {
+            answer: `Files ${fileOct} · Dirs ${dirOct}`,
+            copyValue: `0${umaskM[1]}`,
+            detail: `umask 0${umaskM[1]} → file -${toSym(fileMode)} · dir d${toSym(dirMode)}`,
+            category: "Permissions",
+            icon: "utilities-terminal",
+        };
+    }
+
+    // Musical pitch <-> frequency & MIDI note: "note A4", "note C#4", "midi 69", "440 hz to note"
+    const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const noteToMidiM = s.match(/^note\s+([A-Ga-g])([#b]?)(-?\d)$/i);
+    if (noteToMidiM) {
+        const baseMap = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+        let semi = baseMap[noteToMidiM[1].toUpperCase()];
+        if (noteToMidiM[2] === "#") semi += 1;
+        else if (noteToMidiM[2] === "b") semi -= 1;
+        const oct = parseInt(noteToMidiM[3], 10);
+        const midi = (oct + 1) * 12 + semi;
+        if (midi >= 0 && midi <= 127) {
+            const hz = 440 * Math.pow(2, (midi - 69) / 12);
+            const canon = `${noteNames[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+            return {
+                answer: `${hz.toFixed(2)} Hz`,
+                copyValue: `${hz.toFixed(2)}`,
+                detail: `${canon} · MIDI ${midi} (A4 = 440 Hz)`,
+                category: "Audio",
+                icon: "org.ambrosia.music",
+            };
+        }
+    }
+    const midiM = low.match(/^midi\s+(\d{1,3})$/);
+    if (midiM) {
+        const midi = parseInt(midiM[1], 10);
+        if (midi >= 0 && midi <= 127) {
+            const hz = 440 * Math.pow(2, (midi - 69) / 12);
+            const canon = `${noteNames[midi % 12]}${Math.floor(midi / 12) - 1}`;
+            return {
+                answer: `${canon} (${hz.toFixed(2)} Hz)`,
+                copyValue: canon,
+                detail: `MIDI note ${midi} · A4 = 440 Hz`,
+                category: "Audio",
+                icon: "org.ambrosia.music",
+            };
+        }
+    }
+    const hzNoteM = low.match(/^(\d+(?:\.\d+)?)\s*hz\s+(?:to|in)\s+note$/);
+    if (hzNoteM) {
+        const hz = parseFloat(hzNoteM[1]);
+        if (hz > 15 && hz < 20000) {
+            const exactMidi = 69 + 12 * (Math.log(hz / 440) / Math.LN2);
+            const midi = Math.round(exactMidi);
+            const cents = Math.round((exactMidi - midi) * 100);
+            const canon = `${noteNames[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+            const centTxt = cents === 0 ? "0¢ (in tune)" : `${cents > 0 ? "+" : ""}${cents}¢`;
+            return {
+                answer: `${canon} (${centTxt})`,
+                copyValue: canon,
+                detail: `${hz} Hz · MIDI ${midi}`,
+                category: "Audio",
+                icon: "org.ambrosia.music",
+            };
+        }
+    }
+
+    // Fuel economy conversion: "30 mpg to l/100km", "7.5 l/100km in mpg"
+    const mpgToLM = low.match(/^(\d+(?:\.\d+)?)\s*mpg\s+(?:to|in)\s+l\/100\s*km$/);
+    if (mpgToLM) {
+        const mpg = parseFloat(mpgToLM[1]);
+        if (mpg > 0) {
+            const l100 = 235.214583 / mpg;
+            const kml = mpg * 0.425143707;
+            return {
+                answer: `${l100.toFixed(2)} L/100km`,
+                copyValue: l100.toFixed(2),
+                detail: `${mpg} mpg (US) · ${kml.toFixed(2)} km/L`,
+                category: "Conversion",
+                icon: "org.ambrosia.calculator",
+            };
+        }
+    }
+    const lToMpgM = low.match(/^(\d+(?:\.\d+)?)\s*l\/100\s*km\s+(?:to|in)\s+mpg$/);
+    if (lToMpgM) {
+        const l100 = parseFloat(lToMpgM[1]);
+        if (l100 > 0) {
+            const mpg = 235.214583 / l100;
+            const kml = 100 / l100;
+            return {
+                answer: `${mpg.toFixed(2)} mpg`,
+                copyValue: mpg.toFixed(2),
+                detail: `${l100} L/100km · ${kml.toFixed(2)} km/L`,
+                category: "Conversion",
+                icon: "org.ambrosia.calculator",
+            };
+        }
+    }
+
+    // Periodic table element lookup: "element 79", "element Au", "element Gold"
+    const elemM = s.match(/^(?:element|atom)\s+([a-z0-9]+)$/i);
+    if (elemM) {
+        const elems = [
+            [1, "H", "Hydrogen", "1.008"], [2, "He", "Helium", "4.0026"], [3, "Li", "Lithium", "6.94"],
+            [6, "C", "Carbon", "12.011"], [7, "N", "Nitrogen", "14.007"], [8, "O", "Oxygen", "15.999"],
+            [9, "F", "Fluorine", "18.998"], [10, "Ne", "Neon", "20.180"], [11, "Na", "Sodium", "22.990"],
+            [12, "Mg", "Magnesium", "24.305"], [13, "Al", "Aluminum", "26.982"], [14, "Si", "Silicon", "28.085"],
+            [15, "P", "Phosphorus", "30.974"], [16, "S", "Sulfur", "32.06"], [17, "Cl", "Chlorine", "35.45"],
+            [18, "Ar", "Argon", "39.948"], [19, "K", "Potassium", "39.098"], [20, "Ca", "Calcium", "40.078"],
+            [22, "Ti", "Titanium", "47.867"], [24, "Cr", "Chromium", "51.996"], [26, "Fe", "Iron", "55.845"],
+            [28, "Ni", "Nickel", "58.693"], [29, "Cu", "Copper", "63.546"], [30, "Zn", "Zinc", "65.38"],
+            [31, "Ga", "Gallium", "69.723"], [32, "Ge", "Germanium", "72.630"], [47, "Ag", "Silver", "107.87"],
+            [50, "Sn", "Tin", "118.71"], [53, "I", "Iodine", "126.90"], [74, "W", "Tungsten", "183.84"],
+            [78, "Pt", "Platinum", "195.08"], [79, "Au", "Gold", "196.97"], [80, "Hg", "Mercury", "200.59"],
+            [82, "Pb", "Lead", "207.2"], [92, "U", "Uranium", "238.03"],
+        ];
+        const q = elemM[1].toLowerCase();
+        const num = /^\d+$/.test(q) ? parseInt(q, 10) : -1;
+        const found = elems.find((e) => (num > 0 ? e[0] === num : (e[1].toLowerCase() === q || e[2].toLowerCase() === q)));
+        if (found) {
+            return {
+                answer: `${found[2]} (${found[1]})`,
+                copyValue: found[1],
+                detail: `Atomic #${found[0]} · Atomic mass ${found[3]} u`,
+                category: "Science",
+                icon: "accessories-dictionary",
+            };
+        }
+    }
+
+    // Major world airport IATA lookup: "iata SFO", "airport ICN"
+    const iataM = s.match(/^(?:iata|airport)\s+([a-z]{3})$/i);
+    if (iataM) {
+        const airports = {
+            SFO: ["San Francisco International", "San Francisco, CA, US"],
+            SJC: ["San Jose Mineta International", "San Jose, CA, US"],
+            LAX: ["Los Angeles International", "Los Angeles, CA, US"],
+            SEA: ["Seattle-Tacoma International", "Seattle, WA, US"],
+            JFK: ["John F. Kennedy International", "New York, NY, US"],
+            EWR: ["Newark Liberty International", "Newark, NJ, US"],
+            ORD: ["O'Hare International", "Chicago, IL, US"],
+            DFW: ["Dallas/Fort Worth International", "Dallas, TX, US"],
+            ATL: ["Hartsfield-Jackson Atlanta", "Atlanta, GA, US"],
+            BOS: ["Logan International", "Boston, MA, US"],
+            YYZ: ["Toronto Pearson International", "Toronto, CA"],
+            YVR: ["Vancouver International", "Vancouver, CA"],
+            LHR: ["London Heathrow", "London, UK"],
+            CDG: ["Paris Charles de Gaulle", "Paris, FR"],
+            FRA: ["Frankfurt Airport", "Frankfurt, DE"],
+            AMS: ["Amsterdam Schiphol", "Amsterdam, NL"],
+            ZRH: ["Zurich Airport", "Zurich, CH"],
+            ICN: ["Incheon International", "Seoul, KR"],
+            GMP: ["Gimpo International", "Seoul, KR"],
+            HND: ["Tokyo Haneda", "Tokyo, JP"],
+            NRT: ["Narita International", "Tokyo, JP"],
+            KIX: ["Kansai International", "Osaka, JP"],
+            TPE: ["Taiwan Taoyuan International", "Taipei, TW"],
+            HKG: ["Hong Kong International", "Hong Kong"],
+            SIN: ["Singapore Changi", "Singapore, SG"],
+            SYD: ["Sydney Kingsford Smith", "Sydney, AU"],
+            DXB: ["Dubai International", "Dubai, AE"],
+        };
+        const code = iataM[1].toUpperCase();
+        const hit = airports[code];
+        if (hit) {
+            return {
+                answer: `${code} — ${hit[0]}`,
+                copyValue: `${code} (${hit[0]})`,
+                detail: hit[1],
+                category: "Travel",
+                icon: "org.gnome.Maps",
+            };
+        }
+    }
     return null;
 }
 
