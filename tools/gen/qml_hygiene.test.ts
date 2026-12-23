@@ -1945,4 +1945,81 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Ambrosia icon theme devices/MIME/utility tiles, Spotlight engineering lookups, Qt/GTK a11y parity & 100% 15-app primary views FKA/AT-SPI stay wired (R2211–R2219)", () => {
+        const missing: string[] = [];
+
+        // R2211-R2212 & R2214: 16 device icons, 6 MIME icons, 5 utility app icons & Spotlight tiles
+        const iconsSrc = readFileSync(join(ROOT, "design/icons.ts"), "utf8");
+        for (const sym of ["drive-harddisk", "computer-laptop", "audio-headphones", "phone", "tablet", "scanner", "audio-input-microphone", "application-epub+zip", "application-x-bittorrent", "accessories-dictionary", "org.kde.kclock", "org.kde.kweather", "org.kde.kaddressbook"]) {
+            if (!iconsSrc.includes(sym))
+                missing.push(`design/icons.ts missing icon ${sym}`);
+        }
+        const targetIcons = readFileSync(join(ROOT, "tools/gen/targets/icons.ts"), "utf8");
+        if (!targetIcons.includes("devices/scalable"))
+            missing.push("tools/gen/targets/icons.ts missing devices/scalable target");
+        const spotQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        if (!spotQml.includes("org.kde.kclock") || !spotQml.includes("org.kde.kweather"))
+            missing.push("shell/Search.qml missing Clock/Weather Ambrosia tile icons");
+
+        // R2213: Spotlight RAID, Ohm's Law, POSIX signal, errno & ISO week converters
+        const spotConv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const marker of ["raidM", "ohmVaM", "ohmVrM", "sigM", "errM", "isoWkDateM"]) {
+            if (!spotConv.includes(marker))
+                missing.push(`shell/search_convert.mjs missing ${marker}`);
+        }
+
+        // R2215: Qt Reduce Motion indeterminate progress + slider/toolbutton a11y rims & GTK Differentiate Without Color
+        const styleSrc = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        if (!styleSrc.includes("!a11yPrefs().reduceMotion") || !styleSrc.includes("bool reduceMotion = false"))
+            missing.push("style/src/style.cpp missing Reduce Motion indeterminate progress gate");
+        const gtkScript = readFileSync(join(ROOT, "session/gtk-appearance"), "utf8");
+        if (!gtkScript.includes("differentiateWithoutColor") || !gtkScript.includes("windowcontrols > button.close:not(:backdrop):not(:disabled)"))
+            missing.push("session/gtk-appearance missing Differentiate Without Color traffic-light glyph sync");
+        const appQml = readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8");
+        if (!appQml.match(/onDifferentiateWithoutColorChanged\(\)[\s\S]{0,160}tellGtk\(\)/))
+            missing.push("shell/Appearance.qml onDifferentiateWithoutColorChanged missing tellGtk()");
+
+        // R2216-R2219: 100% of remaining primary mounted views across all 15 native apps have AT-SPI + FKA
+        const viewsA11y = [
+            "fontbook/qml/Sidebar.qml", "fontbook/qml/ListPane.qml", "fontbook/qml/GridPane.qml",
+            "fontbook/qml/SamplesPane.qml", "fontbook/qml/TypefacePage.qml", "fontbook/qml/InfoPane.qml",
+            "activity-monitor/qml/Table.qml", "activity-monitor/qml/Panel.qml",
+            "disk-utility/qml/DiskPage.qml",
+            "files/qml/ListPane.qml", "files/qml/PreviewPane.qml",
+            "preview-app/qml/ContactSheetView.qml", "preview-app/qml/PdfView.qml", "preview-app/qml/ImageView.qml",
+            "textedit/qml/FindBar.qml",
+            "notes/qml/NoteGallery.qml", "notes/qml/AttachmentsBrowser.qml", "notes/qml/LockedNoteView.qml",
+            "photos/qml/DuplicatesView.qml",
+            "reminders/qml/ColumnsPane.qml",
+            "calendar/qml/QuickEventPopover.qml",
+            "mail/qml/Sidebar.qml",
+            "music/qml/Sidebar.qml", "music/qml/AppleMusicView.qml",
+            "calculator/qml/MathNotesPanel.qml",
+        ];
+        for (const rel of viewsA11y) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("Accessible.role"))
+                missing.push(`${rel} missing AT-SPI Accessible.role`);
+        }
+        const fkaViews = [
+            "fontbook/qml/TypefacePage.qml", "fontbook/qml/InfoPane.qml",
+            "activity-monitor/qml/Table.qml", "activity-monitor/qml/Panel.qml",
+            "files/qml/ListPane.qml", "textedit/qml/FindBar.qml",
+            "notes/qml/AttachmentsBrowser.qml", "notes/qml/LockedNoteView.qml",
+            "photos/qml/DuplicatesView.qml", "reminders/qml/ColumnsPane.qml",
+            "mail/qml/Sidebar.qml", "music/qml/Sidebar.qml", "music/qml/AppleMusicView.qml",
+            "calculator/qml/MathNotesPanel.qml",
+        ];
+        for (const rel of fkaViews) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("activeFocusOnTab"))
+                missing.push(`${rel} missing FKA activeFocusOnTab`);
+        }
+        const lockedNote = readFileSync(join(ROOT, "notes/qml/LockedNoteView.qml"), "utf8");
+        if (!lockedNote.includes("Accessible.passwordEdit: true") || !lockedNote.includes("pwMenu"))
+            missing.push("notes/qml/LockedNoteView.qml missing secure password menu or passwordEdit a11y");
+
+        expect(missing).toEqual([]);
+    });
 });
