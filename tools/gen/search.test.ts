@@ -431,4 +431,32 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(w1?.answer).toBe("Week 52");
         expect(w1?.copyValue).toBe("W52");
     });
+
+    test("evaluates Spotlight umask, musical pitch/MIDI, fuel economy, periodic elements, and IATA airports", () => {
+        const um = evaluateQuickInfo("umask 022");
+        expect(um?.answer).toBe("Files 644 · Dirs 755");
+        expect(um?.detail).toContain("rw-r--r--");
+
+        const n1 = evaluateQuickInfo("note A4");
+        expect(n1?.answer).toBe("440.00 Hz");
+        expect(n1?.detail).toContain("MIDI 69");
+        const m1 = evaluateQuickInfo("midi 60");
+        expect(m1?.answer).toContain("C4");
+        const hz1 = evaluateQuickInfo("440 hz to note");
+        expect(hz1?.answer).toBe("A4 (0¢ (in tune))");
+
+        const f1 = evaluateQuickInfo("30 mpg to l/100km");
+        expect(f1?.answer).toBe("7.84 L/100km");
+        const f2 = evaluateQuickInfo("8 l/100km in mpg");
+        expect(f2?.answer).toBe("29.40 mpg");
+
+        const el1 = evaluateQuickInfo("element 79");
+        expect(el1?.answer).toBe("Gold (Au)");
+        const el2 = evaluateQuickInfo("element Si");
+        expect(el2?.answer).toBe("Silicon (Si)");
+
+        const ap = evaluateQuickInfo("iata ICN");
+        expect(ap?.answer).toBe("ICN — Incheon International");
+        expect(ap?.detail).toBe("Seoul, KR");
+    });
 });
