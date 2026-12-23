@@ -138,6 +138,8 @@ bool copyKeeping(const QString &from, const QString &to)
 // "2.1 MB", as a Mac counts (a thousand bytes to the KB).
 QString bytes(qint64 count)
 {
+    if (count < 0)
+        count = 0;
     if (count < 1000)
         return count == 1 ? QStringLiteral("1 byte") : QStringLiteral("%1 bytes").arg(count);
     if (count < 1000 * 1000)

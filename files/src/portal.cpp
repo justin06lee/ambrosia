@@ -72,6 +72,14 @@ QString pathOf(const QVariant &bytes)
     return QString::fromLocal8Bit(path);
 }
 
+QString cleanBasename(QString raw)
+{
+    raw.remove(QChar(0));
+    raw.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    const QString base = QFileInfo(raw).fileName();
+    return (base == QLatin1String(".") || base == QLatin1String("..")) ? QString() : base;
+}
+
 // "_Open" is GTK's way of marking the O as the button's key.
 QString plain(QString label)
 {
@@ -111,9 +119,7 @@ QVariantMap Portal::panelFor(const QString &kind, const QString &title, const QV
     QString name = options.value(QStringLiteral("current_name")).toString();
     if (name.isEmpty() && options.contains(QStringLiteral("current_file")))
         name = pathOf(options.value(QStringLiteral("current_file")));
-    name = QFileInfo(name).fileName();
-    if (name == QLatin1String(".") || name == QLatin1String(".."))
-        name.clear();
+    name = cleanBasename(name);
     panel.insert(QStringLiteral("name"), kind == QLatin1String("save") ? name : QString());
 
     QVariantList filters;
@@ -203,6 +209,7 @@ void Portal::ask(const QString &kind, const QDBusObjectPath &handle, const QStri
     new PanelRequest(window, call, handle.path(), options, this);
     window->show();
     window->requestActivate();
+    KWindowSystem::activateWindow(window);
 }
 
 PanelRequest::PanelRequest(QQuickWindow *window, const QDBusMessage &call, const QString &path, const QVariantMap &options, QObject *parent)
@@ -249,8 +256,8 @@ void PanelRequest::accepted(const QVariant &urls, int filter)
         const QList<QByteArray> names = qdbus_cast<QList<QByteArray>>(m_options.value(QStringLiteral("files")));
         uris.clear();
         for (const QByteArray &name : names) {
-            const QString base = QFileInfo(pathOf(name)).fileName();
-            if (base.isEmpty() || base == QLatin1String(".") || base == QLatin1String(".."))
+            const QString base = cleanBasename(pathOf(name));
+            if (base.isEmpty())
                 continue;
             uris << QUrl::fromLocalFile(QDir(folder).filePath(base)).toString(QUrl::FullyEncoded);
         }

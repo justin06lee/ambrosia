@@ -92,7 +92,11 @@ Places::Places(QObject *parent)
     const QString icloudCfg = cfgDir + QStringLiteral("/icloud.json");
     if (QFile::exists(icloudCfg))
         m_icloudWatch.addPath(icloudCfg);
-    connect(&m_icloudWatch, &QFileSystemWatcher::fileChanged, this, &Places::sectionsChanged);
+    connect(&m_icloudWatch, &QFileSystemWatcher::fileChanged, this, [this, icloudCfg] {
+        if (QFile::exists(icloudCfg) && !m_icloudWatch.files().contains(icloudCfg))
+            m_icloudWatch.addPath(icloudCfg);
+        Q_EMIT sectionsChanged();
+    });
     connect(&m_icloudWatch, &QFileSystemWatcher::directoryChanged, this, [this, icloudCfg] {
         const bool existsNow = QFile::exists(icloudCfg);
         const bool watched = m_icloudWatch.files().contains(icloudCfg);
