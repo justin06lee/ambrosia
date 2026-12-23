@@ -1220,6 +1220,13 @@ Window {
                         }
                         Keys.onReturnPressed: win.stepThreadFind(1)
                         Keys.onEscapePressed: { win.threadFindOpen = false; win.threadFindQuery = ""; }
+                        Keys.onPressed: (event) => {
+                            if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                                win.threadFindOpen = false;
+                                win.threadFindQuery = "";
+                                event.accepted = true;
+                            }
+                        }
                         Text {
                             visible: threadFindInput.text === ""
                             text: "Find in conversation…"

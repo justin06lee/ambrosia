@@ -128,10 +128,15 @@ Item {
         visible: compose.x + Look.control + 12 + width < more.x - 10
         // Aa, as the Mac writes it.
         Item {
+            id: formatBtn
             width: 41
             height: Look.control
+            activeFocusOnTab: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Format"
+            Keys.onSpacePressed: (event) => { if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
+            Keys.onReturnPressed: (event) => { if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
+            Keys.onEnterPressed: (event) => { if (toolbar.window.editable) { toolbar.window.formatShown = !toolbar.window.formatShown; event.accepted = true; } }
             Rectangle {
                 anchors.centerIn: parent
                 width: parent.width - 6
@@ -139,6 +144,16 @@ Item {
                 radius: 14
                 color: Look.pressed
                 visible: formatArea.pressed || toolbar.window.formatShown
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width - 6
+                height: 28
+                radius: 14
+                color: "transparent"
+                border.width: 2
+                border.color: Theme.accent.bg
+                visible: formatBtn.activeFocus && toolbar.window.editable
             }
             Label {
                 anchors.centerIn: parent
@@ -290,6 +305,12 @@ Item {
                     toolbar.window.query = text;
                 }
                 Keys.onEscapePressed: toolbar.window.endSearch()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        toolbar.window.endSearch();
+                        event.accepted = true;
+                    }
+                }
                 Keys.onDownPressed: toolbar.window.focusList()
                 Keys.onReturnPressed: toolbar.window.focusList()
                 Label {
