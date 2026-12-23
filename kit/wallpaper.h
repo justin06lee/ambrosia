@@ -23,16 +23,17 @@ inline bool kitSetDesktopPicture(const QString &filePath)
     const QString canonical = info.canonicalFilePath();
     const QString path = canonical.isEmpty() ? info.absoluteFilePath() : canonical;
 
-    const QString settingsPath =
-        QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-        + QStringLiteral("/ambrosia/settings.json");
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QString settingsPath = cfgDir + QStringLiteral("/ambrosia/settings.json");
     QDir().mkpath(QFileInfo(settingsPath).path());
 
     QJsonObject obj;
     {
         QFile in(settingsPath);
         if (in.open(QIODevice::ReadOnly))
-            obj = QJsonDocument::fromJson(in.readAll()).object();
+            obj = QJsonDocument::fromJson(in.read(1 << 20)).object();
     }
 
     QJsonArray recent;
