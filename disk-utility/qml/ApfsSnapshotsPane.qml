@@ -8,7 +8,8 @@ Item {
 
     property bool dark: Theme.dark
     property var snapshots: []
-    property string statusText: "<DNL>"
+    property int selectedIndex: -1
+    property string statusText: snapshots.length === 0 ? "No snapshots on this volume" : (snapshots.length === 1 ? "1 snapshot" : (snapshots.length + " snapshots"))
 
     signal addSnapshotRequested()
     signal removeSnapshotRequested()
@@ -41,23 +42,27 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Table box (0, 24, 824x94)
+        // Table box (0, 24, responsive width × 94)
         Rectangle {
+            id: tableBox
             x: 0; y: 24
-            width: 824; height: 94
+            width: parent.width; height: 94
             color: root.tableBg
             border.width: 1
             border.color: root.tableRim
+            readonly property real cDate: Math.round(width * 0.38)
+            readonly property real cTide: Math.round(width * 0.58)
+            readonly property real cSize: Math.round(width * 0.69)
+            readonly property real cKind: Math.round(width * 0.78)
 
             Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 317; y: 8; text: "Date Created"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 477; y: 8; text: "Tidemark"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 565; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 643; y: 8; text: "Kind"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: tableBox.cDate + 9; y: 8; text: "Date Created"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: tableBox.cTide + 9; y: 8; text: "Tidemark"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: tableBox.cSize + 9; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: tableBox.cKind + 9; y: 8; text: "Kind"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
 
-            // Column divider ticks (308, 468, 556, 634, 774)
             Repeater {
-                model: [308, 468, 556, 634, 774]
+                model: [tableBox.cDate, tableBox.cTide, tableBox.cSize, tableBox.cKind]
                 delegate: Rectangle {
                     required property real modelData
                     x: modelData; y: 7
@@ -66,20 +71,24 @@ Item {
                 }
             }
 
-            Rectangle { x: 1; y: 28; width: 822; height: 1; color: root.hdrSep }
-            Rectangle { x: 1; y: 29; width: 822; height: 0.5; color: root.hdrSubSep }
+            Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrSep }
+            Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: root.hdrSubSep }
 
             ListView {
-                x: 1; y: 30; width: 822; height: 63; clip: true
+                x: 1; y: 30; width: parent.width - 2; height: 63; clip: true
                 model: root.snapshots
-                delegate: Item {
+                delegate: Rectangle {
                     required property var modelData
+                    required property int index
+                    readonly property bool sel: root.selectedIndex === index
                     width: ListView.view.width; height: 20
-                    Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
-                    Text { x: 316; anchors.verticalCenter: parent.verticalCenter; text: modelData.date || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
-                    Text { x: 476; anchors.verticalCenter: parent.verticalCenter; text: modelData.tidemark || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
-                    Text { x: 564; anchors.verticalCenter: parent.verticalCenter; text: modelData.size || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
-                    Text { x: 642; anchors.verticalCenter: parent.verticalCenter; text: modelData.kind || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    color: sel ? Theme.accent.bg : "transparent"
+                    Text { x: 10; width: tableBox.cDate - 16; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: tableBox.cDate + 8; width: tableBox.cTide - tableBox.cDate - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.date || ""; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: tableBox.cTide + 8; width: tableBox.cSize - tableBox.cTide - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.tidemark || ""; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: tableBox.cSize + 8; width: tableBox.cKind - tableBox.cSize - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.size || ""; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    Text { x: tableBox.cKind + 8; width: parent.width - tableBox.cKind - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.kind || ""; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+                    MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
                 }
             }
         }

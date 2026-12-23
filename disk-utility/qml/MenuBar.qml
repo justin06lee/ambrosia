@@ -91,6 +91,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Show All Devices"; shortcut: "Ctrl+2"; checkable: true; checked: bar.disks.everything; onTriggered: bar.disks.act("devices", () => bar.disks.everything = true) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.disks.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; shortcut: "Ctrl+Alt+S"; onTriggered: bar.disks.act("sidebar", () => bar.disks.sidebarShown = !bar.disks.sidebarShown) }
+        Platform.MenuItem { text: bar.disks.snapshotsShown ? "Hide APFS Snapshots" : "Show APFS Snapshots"; shortcut: "Ctrl+Shift+S"; checkable: true; checked: bar.disks.snapshotsShown; onTriggered: bar.disks.act("snapshots", bar.disks.toggleSnapshots) }
         Platform.MenuSeparator {}
         // Full screen and back, as the green light and ⌃⌘F (the session's key):
         // the last of View, where a Mac has it.

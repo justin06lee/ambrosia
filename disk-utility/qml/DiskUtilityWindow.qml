@@ -20,6 +20,17 @@ Window {
     // key of what is chosen.
     property bool everything: false
     property bool sidebarShown: true
+    property bool snapshotsShown: false
+    property var snapshotsList: []
+    function refreshSnapshots() {
+        const mounts = item && item.block && Array.isArray(item.block.mounts) ? item.block.mounts : [];
+        snapshotsList = (snapshotsShown && mounts.length > 0) ? Array.from(Disks.listSnapshots(mounts[0])) : [];
+    }
+    function toggleSnapshots() {
+        snapshotsShown = !snapshotsShown;
+        refreshSnapshots();
+    }
+    onChosenChanged: if (snapshotsShown) refreshSnapshots()
     property var collapsed: []
     property string chosen: ""
     // A disk image just opened: chosen once it shows.
@@ -703,6 +714,7 @@ Window {
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("devices", () => win.everything = true); onActivatedAmbiguously: win.act("devices", () => win.everything = true) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: win.renaming === "" && win.item !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
+    Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; onActivated: win.act("snapshots", win.toggleSnapshots); onActivatedAmbiguously: win.act("snapshots", win.toggleSnapshots) }
 
     Item {
         id: frame
@@ -743,15 +755,35 @@ Window {
             Flickable {
                 id: scroller
                 anchors.fill: parent
-                contentHeight: page.tableY + page.rows * Look.tableRow + 1 + Look.pad
+                readonly property real pageEnd: page.tableY + page.rows * Look.tableRow + 1 + Look.pad
+                contentHeight: pageEnd + (win.snapshotsShown && win.told !== null ? 176 : 0)
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 DiskPage {
                     id: page
                     width: body.width
-                    height: scroller.contentHeight
+                    height: scroller.pageEnd
                     window: win
                     told: win.told
+                }
+                ApfsSnapshotsPane {
+                    id: snapshotsPane
+                    visible: win.snapshotsShown && win.told !== null
+                    x: Look.pad
+                    y: scroller.pageEnd + 6
+                    width: Math.max(320, body.width - 2 * Look.pad)
+                    height: 150
+                    snapshots: win.snapshotsList
+                    onAddSnapshotRequested: win.refreshSnapshots()
+                    onRemoveSnapshotRequested: {
+                        if (selectedIndex >= 0 && selectedIndex < win.snapshotsList.length) {
+                            const next = win.snapshotsList.slice();
+                            next.splice(selectedIndex, 1);
+                            win.snapshotsList = next;
+                            selectedIndex = -1;
+                        }
+                    }
+                    onActionMenuRequested: win.refreshSnapshots()
                 }
             }
             // Nothing to show: why.
