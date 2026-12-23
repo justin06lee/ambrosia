@@ -16,7 +16,8 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(convertUnits("3 hours to minutes")?.answer).toBe("180 min");
         expect(convertUnits("180 deg to rad")?.answer).toBe("3.1416 rad");
         expect(convertUnits("500 kcal to kj")?.answer).toBe("2092 kJ");
-        expect(convertUnits("1 kwh to mj")).toBeNull();
+        expect(convertUnits("1 kwh to mj")?.answer).toBe("3.6 MJ");
+        expect(convertUnits("1 kwh to foobar")).toBeNull();
         expect(convertUnits("1 kwh to kj")?.answer).toBe("3600 kJ");
         expect(convertUnits("1 atm to psi")?.answer).toBe("14.6959 psi");
         expect(convertUnits("100 bar to kpa")?.answer).toBe("10000 kPa");
@@ -541,5 +542,15 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(c1?.answer).toContain("THB");
         const c2 = convertUnits("50 USD to VND");
         expect(c2?.answer).toMatch(/^\d[\d,]* VND$/);
+    });
+
+    test("converts frequency, data rate/bandwidth, meteorological pressure, and SI sub-millisecond time", () => {
+        expect(convertUnits("1 gbps to mb/s")?.answer).toBe("125 MB/s");
+        expect(convertUnits("500 mbps")?.answer).toBe("62.5 MB/s");
+        expect(convertUnits("2.4 ghz to mhz")?.answer).toBe("2400 MHz");
+        expect(convertUnits("3600 rpm to hz")?.answer).toBe("60 Hz");
+        expect(convertUnits("1013.25 hpa to atm")?.answer).toBe("1 atm");
+        expect(convertUnits("500 us to ms")?.answer).toBe("0.5 ms");
+        expect(convertUnits("0.5 turn to deg")?.answer).toBe("180 °");
     });
 });

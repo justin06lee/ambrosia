@@ -73,47 +73,81 @@ const AREA = {
 };
 
 const TIME = {
-    ms: { factor: 0.001, label: "ms" },
+    ns: { factor: 1e-9, label: "ns" }, nanosecond: { factor: 1e-9, label: "ns" }, nanoseconds: { factor: 1e-9, label: "ns" },
+    us: { factor: 1e-6, label: "µs" }, "µs": { factor: 1e-6, label: "µs" }, microsecond: { factor: 1e-6, label: "µs" }, microseconds: { factor: 1e-6, label: "µs" },
+    ms: { factor: 0.001, label: "ms" }, millisecond: { factor: 0.001, label: "ms" }, milliseconds: { factor: 0.001, label: "ms" },
     s: { factor: 1, label: "s" }, sec: { factor: 1, label: "s" }, second: { factor: 1, label: "s" }, seconds: { factor: 1, label: "s" },
     min: { factor: 60, label: "min" }, minute: { factor: 60, label: "min" }, minutes: { factor: 60, label: "min" },
     h: { factor: 3600, label: "hr" }, hr: { factor: 3600, label: "hr" }, hour: { factor: 3600, label: "hr" }, hours: { factor: 3600, label: "hr" },
     d: { factor: 86400, label: "days" }, day: { factor: 86400, label: "days" }, days: { factor: 86400, label: "days" },
     wk: { factor: 604800, label: "weeks" }, week: { factor: 604800, label: "weeks" }, weeks: { factor: 604800, label: "weeks" },
+    mo: { factor: 2629746, label: "months" }, month: { factor: 2629746, label: "months" }, months: { factor: 2629746, label: "months" },
     yr: { factor: 31557600, label: "years" }, year: { factor: 31557600, label: "years" }, years: { factor: 31557600, label: "years" },
 };
 
 const ANGLE = {
     deg: { factor: 1, label: "°" }, degree: { factor: 1, label: "°" }, degrees: { factor: 1, label: "°" },
     rad: { factor: 180 / Math.PI, label: "rad" }, radian: { factor: 180 / Math.PI, label: "rad" }, radians: { factor: 180 / Math.PI, label: "rad" },
+    grad: { factor: 0.9, label: "grad" }, gon: { factor: 0.9, label: "grad" },
+    turn: { factor: 360, label: "turns" }, turns: { factor: 360, label: "turns" }, rev: { factor: 360, label: "rev" },
 };
 
 const ENERGY = {
     j: { factor: 1, label: "J" }, joule: { factor: 1, label: "J" }, joules: { factor: 1, label: "J" },
     kj: { factor: 1000, label: "kJ" }, kilojoule: { factor: 1000, label: "kJ" }, kilojoules: { factor: 1000, label: "kJ" },
+    mj: { factor: 1e6, label: "MJ" },
     cal: { factor: 4.184, label: "cal" },
     kcal: { factor: 4184, label: "kcal" }, calorie: { factor: 4184, label: "kcal" }, calories: { factor: 4184, label: "kcal" },
     wh: { factor: 3600, label: "Wh" },
     kwh: { factor: 3600000, label: "kWh" },
     btu: { factor: 1055.05585, label: "BTU" },
+    ev: { factor: 1.602176634e-19, label: "eV" },
 };
 
 const PRESSURE = {
     pa: { factor: 1, label: "Pa" },
+    hpa: { factor: 100, label: "hPa" }, mbar: { factor: 100, label: "mbar" },
     kpa: { factor: 1000, label: "kPa" },
+    mpa: { factor: 1e6, label: "MPa" },
     bar: { factor: 100000, label: "bar" },
     psi: { factor: 6894.757293, label: "psi" },
     atm: { factor: 101325, label: "atm" },
     mmhg: { factor: 133.322368, label: "mmHg" }, torr: { factor: 133.322368, label: "mmHg" },
+    inhg: { factor: 3386.389, label: "inHg" },
 };
 
 const POWER = {
     w: { factor: 1, label: "W" }, watt: { factor: 1, label: "W" }, watts: { factor: 1, label: "W" },
     kw: { factor: 1000, label: "kW" }, kilowatt: { factor: 1000, label: "kW" }, kilowatts: { factor: 1000, label: "kW" },
     mw: { factor: 1000000, label: "MW" },
+    gw: { factor: 1e9, label: "GW" },
     hp: { factor: 745.699872, label: "hp" }, horsepower: { factor: 745.699872, label: "hp" },
+    "btu/h": { factor: 0.29307107, label: "BTU/h" },
 };
 
-const GROUPS = [LENGTH, MASS, VOLUME, DATA, SPEED, AREA, TIME, ANGLE, ENERGY, PRESSURE, POWER];
+const FREQUENCY = {
+    hz: { factor: 1, label: "Hz" }, hertz: { factor: 1, label: "Hz" },
+    khz: { factor: 1e3, label: "kHz" },
+    mhz: { factor: 1e6, label: "MHz" },
+    ghz: { factor: 1e9, label: "GHz" },
+    thz: { factor: 1e12, label: "THz" },
+    rpm: { factor: 1 / 60, label: "RPM" },
+};
+
+const DATA_RATE = {
+    bps: { factor: 0.125, label: "bps" },
+    kbps: { factor: 125, label: "kbps" },
+    mbps: { factor: 125000, label: "Mbps" },
+    gbps: { factor: 125000000, label: "Gbps" },
+    tbps: { factor: 125000000000, label: "Tbps" },
+    "b/s": { factor: 1, label: "B/s" },
+    "kb/s": { factor: 1e3, label: "KB/s" },
+    "mb/s": { factor: 1e6, label: "MB/s" },
+    "gb/s": { factor: 1e9, label: "GB/s" },
+    "tb/s": { factor: 1e12, label: "TB/s" },
+};
+
+const GROUPS = [LENGTH, MASS, VOLUME, DATA, DATA_RATE, SPEED, AREA, TIME, ANGLE, ENERGY, PRESSURE, POWER, FREQUENCY];
 
 const TEMP = {
     c: "c", "°c": "c", celsius: "c",
@@ -207,6 +241,11 @@ const IMPLICIT_TARGET = {
     mph: "km/h",
     pyeong: "m2", "평": "m2",
     mach: "km/h",
+    gbps: "mb/s",
+    mbps: "mb/s",
+    psi: "bar",
+    bar: "psi",
+    hpa: "inhg",
 };
 
 export function convertUnits(raw, rates = null, prefs = null) {
