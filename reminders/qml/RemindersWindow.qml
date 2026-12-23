@@ -57,6 +57,35 @@ Window {
     property string renamingGroup: ""
     property var collapsedGroups: ({})
     readonly property var groups: Logic.parseGroups(Prefs.groupsJson)
+    readonly property var customSmartLists: Logic.parseSmartLists(Prefs.customSmartListsJson)
+    function customSmartCount(def) {
+        revision;
+        return Logic.countCustomSmartList(lists, def, now);
+    }
+    function newSmartList() {
+        listSheet.makeSmart();
+    }
+    function editSmartList(id) {
+        const def = customSmartLists.find(s => s.id === id);
+        if (def) listSheet.editSmart(def);
+    }
+    function addCustomSmartList(spec) {
+        const id = "sm-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+        const next = customSmartLists.concat([Object.assign({ id: id }, spec)]);
+        Prefs.customSmartListsJson = Logic.saveSmartLists(next);
+        show("smart:" + id);
+    }
+    function updateCustomSmartList(id, spec) {
+        const next = customSmartLists.map(s => s.id === id ? Object.assign({ id: id }, spec) : s);
+        Prefs.customSmartListsJson = Logic.saveSmartLists(next);
+        ++revision;
+    }
+    function deleteCustomSmartList(id) {
+        const next = customSmartLists.filter(s => s.id !== id);
+        Prefs.customSmartListsJson = Logic.saveSmartLists(next);
+        if (view === "smart:" + id)
+            show("all");
+    }
     readonly property var sidebarRows: {
         revision;
         return Logic.sidebarRows(lists, groups, collapsedGroups, tally.lists);
@@ -88,6 +117,7 @@ Window {
         return Logic.sections(lists, view, now, {
             sort: Prefs.sortBy, showCompleted: Prefs.showCompleted, groupByTime: Prefs.groupByTime, query: query, keep: keep,
             folded: folded, collapsedSections: collapsedSections, hour24: App.hour24, shortDate: (day) => App.shortDate(day),
+            customSmartLists: customSmartLists,
         });
     }
     // The headings and rows one under another, each with where it stands
@@ -140,17 +170,19 @@ Window {
         return groups.find(g => g.id === gid) ?? null;
     }
     readonly property var currentSmart: Logic.smart.find(each => each.key === view) ?? null
+    readonly property var currentCustomSmart: view.startsWith("smart:") ? (customSmartLists.find(s => s.id === view.slice(6)) ?? null) : null
     // (With every change: a list is changed in place.)
     readonly property string viewTitle: {
         revision;
         return searching ? "Search"
              : currentList !== null ? currentList.name
+             : currentCustomSmart !== null ? currentCustomSmart.name
              : currentGroup !== null ? currentGroup.name
              : tagShown === "*" ? "All Tags"
              : selectedTags.length > 0 ? selectedTags.map(t => "#" + t).join(", ")
              : currentSmart?.name ?? "";
     }
-    readonly property string viewColor: { revision; return searching ? "" : currentList !== null ? currentList.color : currentSmart?.color ?? ""; }
+    readonly property string viewColor: { revision; return searching ? "" : currentList !== null ? currentList.color : currentCustomSmart !== null ? currentCustomSmart.color : currentSmart?.color ?? ""; }
     // A reminder can be made here: not among what is done or found.
     readonly property bool canAdd: !searching && view !== "completed" && lists.length > 0
 

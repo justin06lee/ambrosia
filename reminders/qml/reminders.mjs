@@ -1144,8 +1144,12 @@ export function sections(lists, view, now, options) {
     const searching = words.length > 0;
     const inList = view.startsWith("list:") ? view.slice(5) : "";
     const inGroup = view.startsWith("group:") ? view.slice(6) : "";
+    const inCustomSmartId = view.startsWith("smart:") ? view.slice(6) : "";
+    const customSmartList = inCustomSmartId !== ""
+        ? (opts.customSmartLists ?? []).find(s => s && s.id === inCustomSmartId) ?? null
+        : null;
     const tagged = !searching && isTagView(view);
-    const smartView = searching || inList !== "" || inGroup !== "" ? "all" : view;
+    const smartView = searching || inList !== "" || inGroup !== "" || inCustomSmartId !== "" ? "all" : view;
     const today = dayOf(now);
     let at = 0;
 
@@ -1183,6 +1187,8 @@ export function sections(lists, view, now, options) {
                     continue;
                 if (!belongs(smartView, reminder, now))
                     continue;
+                if (inCustomSmartId !== "" && !searching && !matchesCustomSmartList(reminder, customSmartList, now))
+                    continue;
             }
             if (searching && !matches(reminder, words))
                 continue;
@@ -1197,6 +1203,8 @@ export function sections(lists, view, now, options) {
 
     if (searching || tagged)
         return perList.filter(each => each.rows.length > 0).map(each => section("list:" + each.list.id, each.list.name, each.rows.sort(compare(opts.sort)), each.list.color));
+    if (inCustomSmartId !== "")
+        return [section("", "", rows.sort(compare(opts.sort)))];
     if (inList !== "") {
         const activeList = perList.length > 0 ? perList[0].list : null;
         const userSecs = activeList && Array.isArray(activeList.sections) ? activeList.sections : [];
@@ -1857,4 +1865,91 @@ export function importIcsList(text, fallbackName, existingIds, nextOrder, now) {
     made.order = nextOrder ?? 0;
     made.group = "";
     return made;
+}
+
+// ---- custom smart lists ----
+
+export function parseSmartLists(json) {
+    if (!json || typeof json !== "string")
+        return [];
+    try {
+        const parsed = JSON.parse(json);
+        if (!Array.isArray(parsed))
+            return [];
+        return parsed
+            .filter(s => s && typeof s.id === "string" && s.id.trim() !== "" && typeof s.name === "string")
+            .map(s => ({
+                id: s.id.trim(),
+                name: s.name.trim() || "Smart List",
+                color: typeof s.color === "string" && s.color !== "" ? s.color : blue,
+                matchMode: s.matchMode === "any" ? "any" : "all",
+                tags: cleanTags(Array.isArray(s.tags) ? s.tags : readTags(s.tags ?? "")),
+                dateFilter: ["any", "today", "scheduled", "overdue", "noDate"].includes(s.dateFilter) ? s.dateFilter : "any",
+                priority: ["any", "high", "medium", "low", "none"].includes(s.priority) ? s.priority : "any",
+                flaggedOnly: Boolean(s.flaggedOnly),
+                text: String(s.text ?? "").trim(),
+            }));
+    } catch (_) {
+        return [];
+    }
+}
+
+export function saveSmartLists(items) {
+    return JSON.stringify((items ?? []).map(s => ({
+        id: s.id,
+        name: s.name,
+        color: s.color || blue,
+        matchMode: s.matchMode === "any" ? "any" : "all",
+        tags: cleanTags(Array.isArray(s.tags) ? s.tags : readTags(s.tags ?? "")),
+        dateFilter: s.dateFilter || "any",
+        priority: s.priority || "any",
+        flaggedOnly: Boolean(s.flaggedOnly),
+        text: String(s.text ?? "").trim(),
+    })));
+}
+
+export function matchesCustomSmartList(reminder, smartDef, now) {
+    if (!reminder || !smartDef)
+        return false;
+    const checks = [];
+    const wantedTags = cleanTags(Array.isArray(smartDef.tags) ? smartDef.tags : readTags(smartDef.tags ?? ""));
+    if (wantedTags.length > 0) {
+        checks.push(smartDef.matchMode === "any"
+            ? wantedTags.some(t => hasTag(reminder, t))
+            : wantedTags.every(t => hasTag(reminder, t)));
+    }
+    const df = smartDef.dateFilter || "any";
+    if (df !== "any") {
+        const today = dayOf(now ?? Date.now());
+        if (df === "today") checks.push(reminder.due !== null && reminder.due.date <= today);
+        else if (df === "scheduled") checks.push(reminder.due !== null);
+        else if (df === "overdue") checks.push(late(reminder, now ?? Date.now()));
+        else if (df === "noDate") checks.push(reminder.due === null);
+    }
+    const pr = smartDef.priority || "any";
+    if (pr !== "any")
+        checks.push(priorityName(reminder.priority || 0) === pr);
+    if (smartDef.flaggedOnly)
+        checks.push(Boolean(reminder.flagged));
+    const txt = String(smartDef.text ?? "").trim().toLowerCase();
+    if (txt !== "") {
+        const hay = (String(reminder.title ?? "") + " " + String(reminder.notes ?? "")).toLowerCase();
+        checks.push(hay.indexOf(txt) >= 0);
+    }
+    if (checks.length === 0)
+        return true;
+    return smartDef.matchMode === "any" ? checks.some(Boolean) : checks.every(Boolean);
+}
+
+export function countCustomSmartList(lists, smartDef, now) {
+    if (!smartDef)
+        return 0;
+    let total = 0;
+    for (const list of (lists ?? [])) {
+        for (const r of (list.reminders ?? [])) {
+            if (r.completed === 0 && matchesCustomSmartList(r, smartDef, now))
+                total += 1;
+        }
+    }
+    return total;
 }
