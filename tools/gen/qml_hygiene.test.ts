@@ -822,4 +822,49 @@ describe("QML runtime hygiene", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("shell root-id member accesses (bar.*, nc.*, dock.*, cc.*, search.*) resolve to declared or built-in Item/Window members", () => {
+        const builtin = new Set([
+            "x", "y", "z", "width", "height", "implicitWidth", "implicitHeight",
+            "visible", "opacity", "enabled", "focus", "activeFocus", "active", "color",
+            "parent", "children", "anchors", "screen", "window", "contentItem",
+            "mapToItem", "mapFromItem", "mapToGlobal", "mapFromGlobal",
+            "forceActiveFocus", "childAt", "grabToImage", "objectName", "state",
+            "margins", "exclusionMode", "exclusiveZone", "WlrLayershell", "BackgroundEffect",
+            "left", "right", "top", "bottom", "horizontalCenter", "verticalCenter", "fill",
+        ]);
+        const targets: Array<[string, string]> = [
+            ["shell/MenuBar.qml", "bar"],
+            ["shell/NotificationCenter.qml", "nc"],
+            ["shell/Dock.qml", "dock"],
+            ["shell/ControlCenter.qml", "cc"],
+            ["shell/Search.qml", "search"],
+        ];
+        const bad: string[] = [];
+        for (const [rel, id] of targets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const members = new Set<string>(builtin);
+            // Only collect declarations inside the file (root + inner components may define helpers).
+            for (const m of src.matchAll(/^\s*(?:readonly\s+|required\s+)?property\s+(?:list<[^>]+>|\S+)\s+(\w+)\s*(?:[:=]|$)/gm))
+                members.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*function\s+(\w+)\s*\(/gm))
+                members.add(m[1] ?? "");
+            for (const m of src.matchAll(/^\s*signal\s+(\w+)/gm))
+                members.add(m[1] ?? "");
+            const re = new RegExp(`(?<![.\\w])${id}\\.(\\w+)\\b`, "g");
+            const lines = src.split("\n");
+            lines.forEach((raw, idx) => {
+                const clean = raw
+                    .replace(/\/\/.*$/, "")
+                    .replace(/"(?:\\.|[^"\\])*"/g, '""')
+                    .replace(/'(?:\\.|[^'\\])*'/g, "''");
+                for (const m of clean.matchAll(re)) {
+                    const prop = m[1] ?? "";
+                    if (!members.has(prop) && !prop.endsWith("Changed"))
+                        bad.push(`${rel}:${idx + 1}: ${id}.${prop}`);
+                }
+            });
+        }
+        expect(bad).toEqual([]);
+    });
 });

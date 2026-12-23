@@ -975,7 +975,7 @@ PanelWindow {
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                     font.features: ({ "tnum": 1 })
-                    color: bar.ink
+                    color: Theme.color.label.primary
                 }
             }
             MouseArea {
