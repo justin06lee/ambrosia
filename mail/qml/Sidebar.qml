@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Mail
 
@@ -13,6 +14,7 @@ Item {
     property int rev: 0
     signal selectMailbox(string key)
     signal addAccountRequested()
+    signal exportMailboxRequested()
 
     width: Look.sidebarWidth
     clip: true
@@ -122,7 +124,18 @@ Item {
                 id: bm
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: sidebar.selectMailbox(br.key)
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onPressed: mouse => {
+                    if (mouse.button === Qt.RightButton) {
+                        sidebar.selectMailbox(br.key);
+                        boxMenu.targetBox = br.key;
+                        boxMenu.open();
+                    }
+                }
+                onClicked: mouse => {
+                    if (mouse.button === Qt.LeftButton)
+                        sidebar.selectMailbox(br.key);
+                }
             }
         }
 
@@ -193,6 +206,22 @@ Item {
                 }
                 MouseArea { id: addM; anchors.fill: parent; hoverEnabled: true; onClicked: sidebar.addAccountRequested() }
             }
+        }
+    }
+
+    Platform.Menu {
+        id: boxMenu
+        property string targetBox: "inbox"
+        Platform.MenuItem { text: "Get New Mail"; onTriggered: MailStore.syncAll() }
+        Platform.MenuItem { text: "Mark All Messages as Read"; onTriggered: MailStore.markAllRead(boxMenu.targetBox) }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Export Mailbox…"; onTriggered: sidebar.exportMailboxRequested() }
+        Platform.MenuSeparator { visible: boxMenu.targetBox === "trash" }
+        Platform.MenuItem {
+            visible: boxMenu.targetBox === "trash"
+            text: "Erase Deleted Items"
+            enabled: MailStore.countFor("trash", false) > 0
+            onTriggered: MailStore.emptyTrash()
         }
     }
 }
