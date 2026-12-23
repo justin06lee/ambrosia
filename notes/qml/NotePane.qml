@@ -4,6 +4,7 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import Notes
 import "notes.mjs" as Logic
+import "mathnotes.mjs" as MathNotes
 
 // The note: when it was last changed, small and centered, over its text.
 // The TextEdit shows the document; the window's Editor (`hands`) keeps it a
@@ -29,6 +30,41 @@ Item {
     readonly property bool front: window.looksActive
     // Counts up whenever the text is laid out anew: the marks follow.
     property int laid: 0
+    // Live inline Math Results suggestion (Format ▸ Math Results).
+    property string mathSuggestion: ""
+    function refreshMathSuggestion() {
+        if (Prefs.mathResults === "off" || !pane.window.editable || !edit || edit.selectionStart !== edit.selectionEnd) {
+            mathSuggestion = "";
+            return;
+        }
+        const pos = edit.cursorPosition;
+        if (pos <= 1) {
+            mathSuggestion = "";
+            return;
+        }
+        const before = String(edit.getText(0, pos) || "").replace(/\u2029/g, "\n").replace(/\u2028/g, "\n");
+        const lastNl = before.lastIndexOf("\n");
+        const curLine = before.slice(lastNl + 1);
+        if (!/=\s*$/.test(curLine)) {
+            mathSuggestion = "";
+            return;
+        }
+        const solved = MathNotes.evaluateMathNotes(before, { places: 8, grouped: true });
+        const last = solved.lines.length > 0 ? solved.lines[solved.lines.length - 1] : null;
+        mathSuggestion = (last && last.kind === "eval" && last.formatted !== "") ? last.formatted : "";
+    }
+    function acceptMathSuggestion() {
+        if (mathSuggestion === "" || !pane.window.editable || !edit)
+            return false;
+        const pos = edit.cursorPosition;
+        const prevChar = pos > 0 ? String(edit.getText(pos - 1, pos) || "") : "";
+        const prefix = prevChar === " " ? "" : " ";
+        const text = prefix + mathSuggestion;
+        mathSuggestion = "";
+        edit.insert(pos, text);
+        edit.cursorPosition = pos + text.length;
+        return true;
+    }
 
     // A note just shown stays at its top, wherever its insertion point is
     // (after its last word, far down a long one), until a key or a click.
@@ -123,9 +159,9 @@ Item {
     }
     Connections {
         target: edit
-        function onSelectionStartChanged() { if (!pane.picking) pane.picked = ""; }
-        function onSelectionEndChanged() { if (!pane.picking) pane.picked = ""; }
-        function onCursorPositionChanged() { if (!pane.picking) pane.picked = ""; }
+        function onSelectionStartChanged() { if (!pane.picking) pane.picked = ""; pane.refreshMathSuggestion(); }
+        function onSelectionEndChanged() { if (!pane.picking) pane.picked = ""; pane.refreshMathSuggestion(); }
+        function onCursorPositionChanged() { if (!pane.picking) pane.picked = ""; pane.refreshMathSuggestion(); }
     }
 
     // The character under a point of the text, or -1 where there is none
@@ -293,7 +329,7 @@ Item {
             onCursorRectangleChanged: pane.reveal()
             onContentSizeChanged: pane.laid += 1
             onWidthChanged: pane.laid += 1
-            onTextChanged: pane.laid += 1
+            onTextChanged: { pane.laid += 1; pane.refreshMathSuggestion(); }
 
             // Two clicks on a picture open it (in Preview).
             TapHandler {
@@ -339,6 +375,19 @@ Item {
                 }
                 if (edit.readOnly || !bare)
                     return;
+                // Format ▸ Math Results: Tab accepts suggestion; Space also accepts in "insert" mode.
+                if (pane.mathSuggestion !== "" && !pane.hands.inTable) {
+                    if (event.key === Qt.Key_Tab || (Prefs.mathResults === "insert" && event.key === Qt.Key_Space)) {
+                        if (pane.acceptMathSuggestion()) {
+                            event.accepted = true;
+                            return;
+                        }
+                    } else if (event.key === Qt.Key_Escape) {
+                        pane.mathSuggestion = "";
+                        event.accepted = true;
+                        return;
+                    }
+                }
                 if (event.text !== "")
                     pane.hands.keyed();
                 // Among a table's cells: Tab to the next, ⇧Tab back,
@@ -790,6 +839,48 @@ Item {
         Platform.MenuItem { text: "Cut"; enabled: pane.window.editable && edit.selectedText !== ""; onTriggered: pane.hands.cut() }
         Platform.MenuItem { text: "Copy"; enabled: edit.selectedText !== ""; onTriggered: pane.hands.copy() }
         Platform.MenuItem { text: "Paste"; enabled: pane.window.editable; onTriggered: pane.window.paste() }
+    }
+
+    // Live floating Math Results pill (Format ▸ Math Results; 0 px when no active equation).
+    Rectangle {
+        visible: pane.mathSuggestion !== "" && pane.window.open !== null && !pane.window.isLockedCover
+        anchors {
+            right: parent.right
+            bottom: parent.bottom
+            rightMargin: 14
+            bottomMargin: Prefs.showWordCount ? 38 : 10
+        }
+        width: mathRow.implicitWidth + 18
+        height: 24
+        radius: 12
+        color: Look.dark ? "#e8342b1c" : "#f5fff6e5"
+        border.width: 0.5
+        border.color: Look.dark ? "#80ff9f0a" : "#80d98200"
+        z: 16
+
+        Row {
+            id: mathRow
+            anchors.centerIn: parent
+            spacing: 6
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "= " + pane.mathSuggestion
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                color: Look.dark ? "#ff9f0a" : "#b86b00"
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Prefs.mathResults === "insert" ? "␣ / ⇥ Insert" : "⇥ Insert"
+                font.pixelSize: 10
+                color: Theme.color.label.secondary
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: pane.acceptMathSuggestion()
+        }
     }
 
     // Live floating word & character count pill (View ▸ Show Word Count).
