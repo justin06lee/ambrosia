@@ -16,6 +16,8 @@ Item {
 
     required property Window window
     required property Document doc
+    Accessible.role: Accessible.Document
+    Accessible.name: (window.title || "PDF Document") + ", page " + (currentPage + 1) + " of " + pageCount
 
     // 1 is actual size: a point of the page for a point of the screen.
     property real zoom: 1
