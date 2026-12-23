@@ -1380,7 +1380,7 @@ Item {
         width: nc.width
         height: expanded && info !== null ? (176 + Math.max(1, dailyCount) * 24 + 26) : 158
         onHeightChanged: nc.moved()
-        Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: Settings.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
         layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
         layer.effect: MultiEffect {
             saturation: nc.widgetStyle === "clear" ? -1.0 : 0.0

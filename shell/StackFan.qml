@@ -78,8 +78,12 @@ Item {
     property real progress: 0
     onVisibleChanged: {
         if (visible) {
-            progress = 0;
-            openAnim.restart();
+            if (Settings.reduceMotion) {
+                progress = 1;
+            } else {
+                progress = 0;
+                openAnim.restart();
+            }
         }
     }
     NumberAnimation {
@@ -221,8 +225,8 @@ Item {
                 width: fan.iconSize
                 height: fan.iconSize
                 rotation: (fan.labelsRight ? 1 : -1) * row.index * 1.05 * fan.progress
-                scale: row.hot ? 1.08 : 1.0
-                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                scale: (!Settings.reduceMotion && row.hot) ? 1.08 : 1.0
+                Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : 120; easing.type: Easing.OutCubic } }
 
                 Image {
                     id: art

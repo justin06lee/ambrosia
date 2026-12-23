@@ -38,7 +38,7 @@ Item {
         x: card.swipeX
         Behavior on x {
             enabled: !card.swiping
-            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Settings.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic }
         }
     }
     opacity: card.swiping ? Math.max(0.18, 1 - card.swipeX / 160) : 1.0
