@@ -71,6 +71,13 @@ public:
     Q_INVOKABLE void send(const QString &printer, const QUrl &file, const QString &title, const QVariantMap &options);
     // Opens a PDF in Preview, under a name (applying optional scale/headerFooter).
     Q_INVOKABLE void preview(const QUrl &file, const QString &title, const QVariantMap &options = {});
+    // Default folder & target URL for the universal Print ▸ PDF ▸ Save as PDF… dialog.
+    Q_INVOKABLE QUrl defaultPdfFolder() const;
+    Q_INVOKABLE QUrl defaultPdfTarget(const QString &title) const;
+    // Saves a PDF to an arbitrary user-chosen file URL (universal Print ▸ PDF ▸ Save as PDF…).
+    Q_INVOKABLE bool savePdf(const QUrl &file, const QUrl &target, const QString &title, const QVariantMap &options = {});
+    // Saves a PDF directly onto ~/Desktop/ (Print ▸ PDF ▸ Save PDF to Desktop).
+    Q_INVOKABLE bool savePdfToDesktop(const QUrl &file, const QString &title, const QVariantMap &options = {});
     // Saves a PDF into ~/Documents/Web Receipts/ (macOS Print ▸ PDF ▸ Save PDF to Web Receipts).
     Q_INVOKABLE bool saveWebReceipt(const QUrl &file, const QString &title, const QVariantMap &options = {});
     // Opens the PDF as an attachment in Mail (macOS Print ▸ PDF ▸ Send in Mail).

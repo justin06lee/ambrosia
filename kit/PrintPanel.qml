@@ -285,9 +285,31 @@ Window {
         Cups.send(printer, file, job.title ?? "Untitled", options);
     }
     function savePdf() {
-        const save = job.save;
-        close();
-        save();
+        if (job && job.save) {
+            const save = job.save;
+            close();
+            save();
+            return;
+        }
+        if (pageCount <= 0)
+            return;
+        const title = job?.title ?? "Untitled";
+        universalPdfSave.folder = Cups.defaultPdfFolder();
+        universalPdfSave.currentFile = Cups.defaultPdfTarget(title);
+        universalPdfSave.open();
+    }
+
+    Platform.FileDialog {
+        id: universalPdfSave
+        title: "Save as PDF"
+        fileMode: Platform.FileDialog.SaveFile
+        nameFilters: ["PDF Documents (*.pdf)"]
+        onAccepted: {
+            if (Cups.savePdf(panel.file, file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
+                panel.close();
+            else
+                panel.trouble = "The PDF could not be saved.";
+        }
     }
 
     Connections {
@@ -1217,11 +1239,11 @@ Window {
                 color: panel.sideDivider
             }
 
-            // PDF: the app's own Export as PDF, and under the chevron
-            // that and Open in Preview (macOS 26 full-pill).
+            // PDF: Save as PDF (app's own Export or universal Print-to-PDF),
+            // and under the chevron Preview, Desktop, Mail, and Web Receipts.
             Rectangle {
                 id: pdf
-                visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined)
+                visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined || panel.job.file !== undefined)
                 x: 267
                 y: 410
                 width: 72
@@ -1253,14 +1275,14 @@ Window {
                 MouseArea {
                     width: 50
                     height: parent.height
-                    onClicked: panel.job.save ? panel.savePdf() : pdfMenu.open(underPdf)
+                    onClicked: panel.savePdf()
                 }
                 MouseArea { x: 50; width: 22; height: parent.height; onClicked: pdfMenu.open(underPdf) }
                 Platform.Menu {
                     id: pdfMenu
                     Platform.MenuItem {
                         text: "Open in Preview"
-                        visible: panel.job !== null && panel.job.make !== undefined
+                        visible: panel.job !== null && (panel.job.make !== undefined || panel.job.file !== undefined)
                         enabled: panel.pageCount > 0
                         onTriggered: {
                             Cups.preview(panel.file, panel.job.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter });
@@ -1269,8 +1291,18 @@ Window {
                     }
                     Platform.MenuItem {
                         text: "Save as PDF…"
-                        visible: panel.job !== null && panel.job.save !== undefined
+                        enabled: (panel.job !== null && panel.job.save !== undefined) || panel.pageCount > 0
                         onTriggered: panel.savePdf()
+                    }
+                    Platform.MenuItem {
+                        text: "Save PDF to Desktop"
+                        enabled: panel.pageCount > 0
+                        onTriggered: {
+                            if (Cups.savePdfToDesktop(panel.file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
+                                panel.close();
+                            else
+                                panel.trouble = "The PDF could not be saved.";
+                        }
                     }
                     Platform.MenuSeparator {
                         visible: panel.pageCount > 0
