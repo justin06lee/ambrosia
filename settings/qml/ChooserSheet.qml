@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 import Settings
 
@@ -25,6 +26,18 @@ Sheet {
     onOpenChanged: {
         chosen = "";
         search.text = "";
+        if (open) search.forceActiveFocus();
+    }
+    function stepChoice(delta) {
+        const list = shown;
+        if (!list || list.length === 0) return;
+        let idx = -1;
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].value === chosen) { idx = i; break; }
+        }
+        const next = idx < 0 ? (delta > 0 ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, idx + delta));
+        chosen = list[next].value;
+        chooserList.positionViewAtIndex(next, ListView.Contain);
     }
     onAccepted: {
         if (chosen === "")
@@ -47,6 +60,10 @@ Sheet {
             height: 26
             radius: 13
             color: Look.face
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.increaseContrast
+                ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
             Rectangle {
                 visible: search.activeFocus
                 anchors.fill: parent
@@ -79,10 +96,28 @@ Sheet {
                 font.pixelSize: Theme.text.body.size
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
+                selectedTextColor: Theme.color.label.primary
                 renderType: Text.NativeRendering
+                selectByMouse: true
+                activeFocusOnTab: true
                 clip: true
                 Accessible.role: Accessible.EditableText
                 Accessible.name: qsTr("Search")
+                Keys.onDownPressed: sheet.stepChoice(1)
+                Keys.onUpPressed: sheet.stepChoice(-1)
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => { mouse.accepted = true; searchMenu.open(); }
+                }
+                Platform.Menu {
+                    id: searchMenu
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: search.selectedText.length > 0; onTriggered: search.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: search.selectedText.length > 0; onTriggered: search.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: search.canPaste; onTriggered: search.paste() }
+                    Platform.MenuSeparator {}
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: search.text.length > 0; onTriggered: search.selectAll() }
+                }
             }
         }
     }
@@ -91,7 +126,12 @@ Sheet {
         height: 300
         radius: Look.boxRadius
         color: Look.box
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+        border.color: Theme.increaseContrast
+            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
         ListView {
+            id: chooserList
             anchors.fill: parent
             anchors.margins: 1
             clip: true
