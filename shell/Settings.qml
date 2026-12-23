@@ -189,9 +189,11 @@ Singleton {
         try {
             const parsed = JSON.parse(rawText);
             if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return;
-            const kept = {};
+            const kept = Object.create(null);
             const known = new Set(managedKeys);
             for (const key in parsed) {
+                if (!Object.prototype.hasOwnProperty.call(parsed, key)) continue;
+                if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
                 if (!known.has(key))
                     kept[key] = parsed[key];
             }
@@ -224,7 +226,7 @@ Singleton {
 
     FileView {
         id: file
-        path: Quickshell.env("HOME") + "/.config/ambrosia/settings.json"
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/settings.json"
         watchChanges: true
         onFileChanged: {
             settings.reloading = true;
