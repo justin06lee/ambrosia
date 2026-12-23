@@ -6,14 +6,18 @@
 //
 // Also implements macOS 27 Window ▸ Fill (with 8 pt margin), multi-window
 // Arrange (Left & Right, Left & Quarters, Quarters), and Return to Previous Size.
-let margin = readConfig("Margin", 8);
-const previousGeometry = {};
-const arrangedWindows = {};
-const placingWindows = {};
-const placingGen = {};
+function readMargin() {
+    const raw = Number(readConfig("Margin", 8));
+    return Number.isFinite(raw) ? Math.max(0, Math.min(64, Math.round(raw))) : 8;
+}
+let margin = readMargin();
+const previousGeometry = Object.create(null);
+const arrangedWindows = Object.create(null);
+const placingWindows = Object.create(null);
+const placingGen = Object.create(null);
 
 function reloadMargin() {
-    margin = readConfig("Margin", 8);
+    margin = readMargin();
     workspace.windowList().forEach(w => {
         if (w && w.tile)
             w.tile.padding = margin;

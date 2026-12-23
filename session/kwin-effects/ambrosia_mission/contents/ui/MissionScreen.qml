@@ -50,7 +50,7 @@ Item {
     }
 
     function enterSplitView(leftWin, rightWin) {
-        if (!leftWin || !rightWin || leftWin === rightWin) return;
+        if (!leftWin || !rightWin || leftWin === rightWin || leftWin.deleted || rightWin.deleted) return;
         KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "");
         const created = KWin.Workspace.desktops[KWin.Workspace.desktops.length - 1];
         if (!created) return;
@@ -167,22 +167,31 @@ Item {
         }
         else if (event.key === Qt.Key_F && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
             const w = cells.itemAt(targetIdx).window;
-            w.fullScreen = !w.fullScreen;
+            if (w && !w.deleted)
+                w.fullScreen = !w.fullScreen;
             leave();
         }
         else if (event.key === Qt.Key_M && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
-            cells.itemAt(targetIdx).window.minimized = !cells.itemAt(targetIdx).window.minimized;
+            const w = cells.itemAt(targetIdx).window;
+            if (w && !w.deleted)
+                w.minimized = !w.minimized;
             chosen = -1;
             peekedIndex = -1;
         }
         else if ((event.key === Qt.Key_W || event.key === Qt.Key_Delete || event.key === Qt.Key_Backspace)
                  && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
-            cells.itemAt(targetIdx).window.closeWindow();
+            const w = cells.itemAt(targetIdx).window;
+            if (w && !w.deleted)
+                w.closeWindow();
             chosen = -1;
             peekedIndex = -1;
         }
         else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                 && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) pick(cells.itemAt(targetIdx).window);
+                 && targetIdx >= 0 && cells.itemAt(targetIdx)?.wanted) {
+            const w = cells.itemAt(targetIdx).window;
+            if (w && !w.deleted)
+                pick(w);
+        }
         else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9 && view.all) {
             const idx = event.key - Qt.Key_1;
             if (idx < KWin.Workspace.desktops.length) {
@@ -198,17 +207,22 @@ Item {
     Binding { target: Theme; property: "dark"; value: system.window.hslLightness < 0.5 }
     function loadA11yPrefs() {
         try {
-            const url = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/settings.json";
+            const base = StandardPaths.writableLocation(StandardPaths.GenericConfigLocation);
+            if (!base) return;
+            const url = base + "/ambrosia/settings.json";
             const xhr = new XMLHttpRequest();
             xhr.open("GET", url);
             xhr.onreadystatechange = function() {
                 if (xhr.readyState !== XMLHttpRequest.DONE || !xhr.responseText) return;
                 try {
                     const data = JSON.parse(xhr.responseText);
+                    if (!data || typeof data !== "object") return;
                     if (typeof data.reduceTransparency === "boolean") Theme.reduceTransparency = data.reduceTransparency;
                     if (typeof data.increaseContrast === "boolean") Theme.increaseContrast = data.increaseContrast;
                     if (typeof data.showBorders === "boolean") Theme.showBorders = data.showBorders;
-                    if (typeof data.glassTint === "number") Theme.glassTint = data.glassTint;
+                    if (typeof data.differentiateWithoutColor === "boolean") Theme.differentiateWithoutColor = data.differentiateWithoutColor;
+                    if (typeof data.glassTint === "number" && Number.isFinite(data.glassTint))
+                        Theme.glassTint = Math.max(0, Math.min(1, data.glassTint));
                 } catch (e) {}
             };
             xhr.send();
@@ -555,10 +569,14 @@ Item {
         HoverHandler { onHoveredChanged: if (hovered) bar.visited = true }
 
         onPicked: index => {
-            KWin.Workspace.currentDesktop = KWin.Workspace.desktops[index];
+            if (index >= 0 && index < KWin.Workspace.desktops.length)
+                KWin.Workspace.currentDesktop = KWin.Workspace.desktops[index];
             view.leave();
         }
-        onRemoved: index => KWin.Workspace.removeDesktop(KWin.Workspace.desktops[index])
+        onRemoved: index => {
+            if (KWin.Workspace.desktops.length > 1 && index >= 0 && index < KWin.Workspace.desktops.length)
+                KWin.Workspace.removeDesktop(KWin.Workspace.desktops[index]);
+        }
         onAdded: KWin.Workspace.createDesktop(KWin.Workspace.desktops.length, "")
         onReordered: (fromIndex, toIndex) => {
             const desks = KWin.Workspace.desktops;
