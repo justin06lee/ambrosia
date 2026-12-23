@@ -453,6 +453,68 @@ export const appIcons: Record<string, AppIcon> = {
       `<rect x="102" y="112" width="36" height="28" rx="6" fill="#5e24be"/>` +
       `<path d="M138 122l18-10v28l-18-10z" fill="#5e24be"/>`,
   },
+  // Web Browser: crisp frosted-white tile with cobalt compass dial & red/white needle.
+  browser: {
+    names: ["org.gnome.Epiphany", "epiphany", "org.kde.falkon", "falkon", "web-browser"],
+    tile: ["#ffffff", "#eceef3"],
+    art:
+      `<circle cx="128" cy="128" r="78" fill="#188cff"/>` +
+      `<circle cx="128" cy="128" r="66" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="4 10"/>` +
+      `<path d="M168 88l-28 52-12-12z" fill="#ff3b30"/>` +
+      `<path d="M88 168l28-52 12 12z" fill="#ffffff"/>` +
+      `<circle cx="128" cy="128" r="6" fill="#e5e7ec"/>`,
+  },
+  // Developer IDE: blueprint azure tile with crisp grid & bold code brackets.
+  ide: {
+    names: ["com.visualstudio.code", "visual-studio-code", "org.gnome.Builder", "org.kde.kdevelop", "zed"],
+    tile: ["#2e9bff", "#1258e6"],
+    art:
+      `<rect x="50" y="54" width="156" height="148" rx="20" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="3"/>` +
+      `<path d="M50 104h156M50 152h156M102 54v148M154 54v148" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2.5"/>` +
+      `<path d="M98 96l-30 32 30 32M158 96l30 32-30 32M140 84l-24 88" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  // Spreadsheet: vibrant emerald-green tile with stepped crisp white chart bars.
+  spreadsheet: {
+    names: ["libreoffice-calc", "calligrasheets"],
+    tile: ["#4ad968", "#1ea83d"],
+    art:
+      `<rect x="56" y="138" width="26" height="54" rx="7" fill="#ffffff" fill-opacity="0.88"/>` +
+      `<rect x="94" y="106" width="26" height="86" rx="7" fill="#ffffff"/>` +
+      `<rect x="132" y="72" width="26" height="120" rx="7" fill="#ffffff"/>` +
+      `<rect x="170" y="118" width="26" height="74" rx="7" fill="#ffffff" fill-opacity="0.92"/>` +
+      `<rect x="48" y="188" width="160" height="8" rx="4" fill="#ffffff"/>`,
+  },
+  // Word Processor: warm sunset-orange tile with angled drafting pen over ruled paper.
+  wordprocessor: {
+    names: ["libreoffice-writer", "calligrawords", "abiword"],
+    tile: ["#ffae2b", "#f06a0c"],
+    art:
+      `<rect x="64" y="64" width="108" height="132" rx="14" fill="#ffffff" fill-opacity="0.92"/>` +
+      `<path d="M84 98h68M84 122h68M84 146h46" stroke="#f06a0c" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round"/>` +
+      `<path d="M188 74l14 14-64 64-22 8 8-22z" fill="#ffffff" stroke="#d95704" stroke-width="5" stroke-linejoin="round"/>`,
+  },
+  // Presentation: royal cobalt-blue tile with clean white slide screen & lectern.
+  presentation: {
+    names: ["libreoffice-impress", "calligrastage"],
+    tile: ["#47a3ff", "#1760e0"],
+    art:
+      `<rect x="52" y="60" width="152" height="92" rx="14" fill="#ffffff"/>` +
+      `<rect x="70" y="106" width="22" height="30" rx="4" fill="#1d74f5"/>` +
+      `<rect x="102" y="88" width="22" height="48" rx="4" fill="#34c759"/>` +
+      `<rect x="134" y="78" width="22" height="58" rx="4" fill="#ff9500"/>` +
+      `<rect x="166" y="96" width="22" height="40" rx="4" fill="#af52de"/>` +
+      `<rect x="122" y="152" width="12" height="34" rx="4" fill="#ffffff"/>` +
+      `<rect x="92" y="182" width="72" height="11" rx="5.5" fill="#ffffff"/>`,
+  },
+  // Freeform / Creative Drawing: frosted white tile with colorful organic brush curves.
+  drawing: {
+    names: ["org.kde.krita", "org.inkscape.Inkscape", "gimp", "com.github.xournalpp.xournalpp"],
+    tile: ["#ffffff", "#eef0f5"],
+    art:
+      `<path d="M58 170c0-54 34-94 74-94 24 0 38 14 38 32 0 22-20 34-44 34" fill="none" stroke="#ff6b2c" stroke-width="24" stroke-linecap="round"/>` +
+      `<path d="M96 184c36 0 74-30 96-84" fill="none" stroke="#0a84ff" stroke-width="24" stroke-linecap="round"/>` +
+      `<circle cx="176" cy="166" r="20" fill="#30c46c"/>`,
+  },
 };
 
 /** Icons drawn before this file (assets/icons/), and the other names they
@@ -927,6 +989,50 @@ export const fileKinds: Record<string, FileKind> = {
       `<rect x="4.6" y="7.5" width="6.8" height="4.6" rx="0.9" fill="#464852"/>` +
       line("M5.8 9.2h4.4M5.8 10.7h3", white, 0.7),
     names: ["application-x-subrip", "text-vtt"],
+  },
+  // 3D models (.obj, .stl, .gltf, .glb, .blend): isometric wireframe cube on a page.
+  model3d: {
+    on: "page",
+    art:
+      `<path d="M64 50l25 13v27l-25 13-25-13V63z" fill="#e8e2ff" stroke="#7c4dff" stroke-width="3.2" stroke-linejoin="round"/>` +
+      line("M39 63l25 13 25-13M64 76v27", "#7c4dff", 3.2),
+    small:
+      `<path d="M8 6.4l3.2 1.7v3.4L8 13.2 4.8 11.5V8.1z" fill="#e8e2ff" stroke="#7c4dff" stroke-width="0.7" stroke-linejoin="round"/>` +
+      line("M4.8 8.1L8 9.8l3.2-1.7M8 9.8v3.4", "#7c4dff", 0.65),
+    names: ["model-obj", "model-stl", "model-gltf-binary", "model-gltf+json", "application-x-blender"],
+  },
+  // System config & launcher files (.desktop, .service, .pem key): steel gear emblem on a page.
+  config: {
+    on: "page",
+    art:
+      `<circle cx="64" cy="76" r="15" fill="none" stroke="#7c7e86" stroke-width="7"/>` +
+      line("M64 52v8M64 92v8M40 76h8M80 76h8M47 59l6 6M75 87l6 6M81 59l-6 6M53 87l-6 6", "#7c7e86", 5.2),
+    small:
+      `<circle cx="8" cy="9.6" r="2.1" fill="none" stroke="#7c7e86" stroke-width="1"/>` +
+      line("M8 6.4v1.1M8 11.7v1.1M4.8 9.6h1.1M10.1 9.6h1.1", "#7c7e86", 0.8),
+    names: ["application-x-desktop", "text-x-systemd-unit", "application-x-pem-key"],
+  },
+  // WebAssembly & JVM bytecode (.wasm, .jar): royal-indigo module badge on a page.
+  bytecode: {
+    on: "page",
+    art:
+      `<rect x="38" y="54" width="52" height="44" rx="9" fill="#5e5ce6"/>` +
+      line("M50 68l6 16 8-12 8 12 6-16", white, 4.2),
+    small:
+      `<rect x="5" y="7.2" width="6" height="5" rx="1" fill="#5e5ce6"/>` +
+      line("M6.3 8.8l0.8 1.9 0.9-1.4 0.9 1.4 0.8-1.9", white, 0.7),
+    names: ["application-wasm", "application-java-archive", "application-x-java-archive"],
+  },
+  // Geographic & GPS route data (.geojson, .gpx, .kml, .kmz): emerald map pin on a page.
+  geodata: {
+    on: "page",
+    art:
+      `<path d="M64 51a17 17 0 0 1 17 17c0 13-17 31-17 31S47 81 47 68a17 17 0 0 1 17-17z" fill="#30c46c"/>` +
+      `<circle cx="64" cy="68" r="6.5" fill="${white}"/>`,
+    small:
+      `<path d="M8 6.5a2.3 2.3 0 0 1 2.3 2.3c0 1.8-2.3 4.1-2.3 4.1S5.7 10.6 5.7 8.8A2.3 2.3 0 0 1 8 6.5z" fill="#30c46c"/>` +
+      `<circle cx="8" cy="8.8" r="0.9" fill="${white}"/>`,
+    names: ["application-geo+json", "application-gpx+xml", "application-vnd.google-earth.kml+xml", "application-vnd.google-earth.kmz"],
   },
 };
 
