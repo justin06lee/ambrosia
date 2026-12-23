@@ -90,6 +90,12 @@ Rectangle {
             overview.tabChosen(highlightedIndex);
         }
     }
+    Keys.onSpacePressed: {
+        if (highlightedIndex >= 0 && highlightedIndex < tabItems.length) {
+            overview.open = false;
+            overview.tabChosen(highlightedIndex);
+        }
+    }
     Keys.onLeftPressed: {
         if (tabItems.length > 0)
             highlightedIndex = (highlightedIndex - 1 + tabItems.length) % tabItems.length;
@@ -98,10 +104,30 @@ Rectangle {
         if (tabItems.length > 0)
             highlightedIndex = (highlightedIndex + 1) % tabItems.length;
     }
+    Keys.onUpPressed: {
+        if (tabItems.length > 0) {
+            const cols = Math.max(1, Math.floor((scroller.width - 28) / 244));
+            highlightedIndex = Math.max(0, highlightedIndex - cols);
+        }
+    }
+    Keys.onDownPressed: {
+        if (tabItems.length > 0) {
+            const cols = Math.max(1, Math.floor((scroller.width - 28) / 244));
+            highlightedIndex = Math.min(tabItems.length - 1, highlightedIndex + cols);
+        }
+    }
     Keys.onPressed: (event) => {
-        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+        const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+        if (cmd && event.key === Qt.Key_Period) {
             event.accepted = true;
             overview.closeOverview();
+        } else if (cmd && event.key === Qt.Key_T) {
+            event.accepted = true;
+            overview.open = false;
+            overview.newTabRequested();
+        } else if (cmd && event.key === Qt.Key_W && tabItems.length > 1) {
+            event.accepted = true;
+            overview.tabClosed(highlightedIndex);
         } else if ((event.modifiers & Qt.ControlModifier) && (event.modifiers & Qt.ShiftModifier)
             && (event.key === Qt.Key_Backslash || event.key === Qt.Key_Bar)) {
             event.accepted = true;
@@ -155,6 +181,10 @@ Rectangle {
                 height: 24
                 radius: 6
                 color: addTopMa.pressed ? overview.btnPress : overview.btnBg
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24)
+                Accessible.role: Accessible.Button
+                Accessible.name: "New Tab"
                 Text {
                     anchors.centerIn: parent
                     text: "+"
@@ -178,6 +208,10 @@ Rectangle {
                 height: 24
                 radius: 6
                 color: doneMa.pressed ? overview.btnPress : overview.btnBg
+                border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24)
+                Accessible.role: Accessible.Button
+                Accessible.name: "Done"
                 Text {
                     anchors.centerIn: parent
                     text: "Done"

@@ -214,7 +214,9 @@ Window {
         // pointer moves (and the pointer with it).
         color: look.full ? "black" : Finder.lookFill
         border.width: look.full ? 0 : 1
-        border.color: Finder.lookRim
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.32))
+            : Finder.lookRim
         focus: true
         Keys.onPressed: (event) => look.keyPressed(event)
 
@@ -265,8 +267,8 @@ Window {
         // Close and full screen: filled circles, their glyphs cut out.
         Repeater {
             model: [
-                { x: 18, stroke: "M3.9 3.9l4.2 4.2M8.1 3.9l-4.2 4.2", fill: "", act: () => look.finder.closeLook() },
-                { x: 38, stroke: "", fill: "M3.3 3.3h4L3.3 7.3zM8.7 8.7h-4l4-4z",
+                { x: 18, name: "Close Quick Look", stroke: "M3.9 3.9l4.2 4.2M8.1 3.9l-4.2 4.2", fill: "", act: () => look.finder.closeLook() },
+                { x: 38, name: look.full ? "Exit Full Screen" : "Enter Full Screen", stroke: "", fill: "M3.3 3.3h4L3.3 7.3zM8.7 8.7h-4l4-4z",
                   act: () => look.full ? look.showNormal() : look.showFullScreen() },
             ]
             Rectangle {
@@ -278,6 +280,8 @@ Window {
                 height: 12
                 radius: 6
                 color: look.full ? "#9a9a9a" : Finder.lookControl
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.name
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
@@ -320,6 +324,8 @@ Window {
             anchors.verticalCenterOffset: look.bar / 2 - 1
             width: 24
             height: 24
+            Accessible.role: Accessible.Button
+            Accessible.name: "Share"
             Glyph {
                 anchors.centerIn: parent
                 name: "share"
@@ -496,7 +502,10 @@ Window {
             height: 24
             radius: height / 2
             color: Finder.lookButton
-            border.width: 0
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24)
+            Accessible.role: Accessible.Button
+            Accessible.name: openText.text
             Label {
                 id: openText
                 anchors.centerIn: parent

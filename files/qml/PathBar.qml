@@ -41,7 +41,9 @@ Rectangle {
     Rectangle {
         width: parent.width
         height: 1
-        color: Finder.pathBarRule
+        color: (Theme.increaseContrast || Theme.showBorders)
+            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.20))
+            : Finder.pathBarRule
     }
 
     Row {
@@ -112,7 +114,14 @@ Rectangle {
                     font.pixelSize: 11
                     font.letterSpacing: 0
                     font.weight: Font.Normal
+                    font.underline: crumbHover.hovered
                     color: drop.containsDrag ? Theme.accent.bg : Finder.pathBarInk
+                    Accessible.role: Accessible.Button
+                    Accessible.name: crumb.modelData.name
+                    HoverHandler {
+                        id: crumbHover
+                        cursorShape: Qt.PointingHandCursor
+                    }
                     TapHandler {
                         id: crumbTap
                         onTapped: {
