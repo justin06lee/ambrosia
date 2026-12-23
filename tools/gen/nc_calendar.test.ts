@@ -165,4 +165,43 @@ describe("Notification Center Calendar & Reminders widgets", () => {
         // Nov 19, 2026 (3rd Thursday) -> not Thanksgiving
         expect(parseTodayEvents([ics], "2026-11-19")).toEqual([]);
     });
+
+    test("ignores nested VALARM SUMMARY/UID, unescapes \\\\n in one pass, and updates PERCENT-COMPLETE on completion", () => {
+        const ics = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "SUMMARY:Path C:\\\\notes\\, draft",
+            "DTSTART:20261224T100000",
+            "BEGIN:VALARM",
+            "ACTION:EMAIL",
+            "SUMMARY:Alarm should not overwrite event title",
+            "END:VALARM",
+            "END:VEVENT",
+            "BEGIN:VTODO",
+            "UID;VALUE=TEXT:rem-7",
+            "SUMMARY:Ship\\\\nFix",
+            "DUE:20261224T110000",
+            "PERCENT-COMPLETE:25",
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            "SUMMARY:Alarm text",
+            "END:VALARM",
+            "END:VTODO",
+            "END:VCALENDAR",
+        ].join("\r\n");
+
+        const ev = parseTodayEvents([ics], "2026-12-24", true);
+        expect(ev.length).toBe(1);
+        expect(ev[0].title).toBe("Path C:\\notes, draft");
+
+        const rems = parseDueReminders([ics], "2026-12-24", true);
+        expect(rems.length).toBe(1);
+        expect(rems[0].title).toBe("Ship\\nFix");
+        expect(rems[0].uid).toBe("rem-7");
+
+        const done = completeTodoInIcs(ics, "rem-7", "20261224T020000Z");
+        expect(done).toContain("STATUS:COMPLETED");
+        expect(done).toContain("PERCENT-COMPLETE:100");
+        expect(parseDueReminders([done], "2026-12-24", true)).toEqual([]);
+    });
 });

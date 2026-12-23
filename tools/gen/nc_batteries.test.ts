@@ -105,5 +105,20 @@ Device: /org/freedesktop/UPower/devices/speaker_bt
             { name: "LibreOffice", cpu: 25 },
             { name: "Zed", cpu: 18 },
         ]);
+        // Localized decimal commas (e.g. de_DE/fr_FR LC_NUMERIC)
+        expect(parseSignificantEnergy("firefox 14,6\nblender 32,4\n", 12, 3)).toEqual([
+            { name: "Blender", cpu: 32 },
+            { name: "Firefox", cpu: 15 },
+        ]);
+        const commaUpower = `
+Device: /org/freedesktop/UPower/devices/battery_BAT0
+  native-path:          BAT0
+  model:                Laptop
+  battery
+    state:              discharging
+    time to empty:      2,5 hours
+    percentage:         70%
+`;
+        expect(parseUpowerDump(commaUpower)[0].timeLeft).toBe("2h 30m");
     });
 });

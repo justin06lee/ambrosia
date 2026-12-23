@@ -124,16 +124,23 @@ export function formatDigitalTime(hour, minute, clock24 = false) {
 }
 
 export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined) {
-    const d = now instanceof Date ? now : new Date(now || Date.now());
-    const local = localTz
-        ? zonedParts(d, localTz)
-        : {
-            year: d.getFullYear(),
-            month: d.getMonth() + 1,
-            day: d.getDate(),
-            hour: d.getHours(),
-            minute: d.getMinutes(),
-        };
+    const parsed = now instanceof Date ? now : new Date(now || Date.now());
+    const d = Number.isFinite(parsed.getTime()) ? parsed : new Date();
+    const sysLocal = {
+        year: d.getFullYear(),
+        month: d.getMonth() + 1,
+        day: d.getDate(),
+        hour: d.getHours(),
+        minute: d.getMinutes(),
+    };
+    let local = sysLocal;
+    if (localTz) {
+        try {
+            local = zonedParts(d, localTz);
+        } catch (_) {
+            local = sysLocal;
+        }
+    }
     const localMin = asUtcMinutes(local);
 
     return cities.map(city => {

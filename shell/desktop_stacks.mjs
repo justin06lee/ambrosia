@@ -219,7 +219,7 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
     const drives = [];
     const sysTop = new Set(["boot", "efi", "usr", "var", "etc", "opt", "srv", "tmp", "nix", "run", "proc", "sys", "dev", "root", "home"]);
     function isSystemMount(mp) {
-        if (!mp || mp === "/") return true;
+        if (!mp || mp === "/" || !mp.startsWith("/")) return true;
         if (mp.startsWith("/run/media/") || mp.startsWith("/mnt/")) return false;
         const top = mp.split("/")[1] || "";
         return top.startsWith(".") || sysTop.has(top);

@@ -61,4 +61,11 @@ describe("Notification Center World Clock widget", () => {
         expect(by.TYO.dayRel).toBe("Tomorrow");
         expect(by.BOM.offset).toBe("+5:30");
     });
+
+    test("falls back gracefully on invalid localTz or invalid date input without throwing", () => {
+        const clocks = worldClocksFor(new Date("invalid"), resolveCities(["UTC"]), "Mars/Olympus_Mons");
+        expect(clocks.length).toBe(4);
+        expect(clocks[0].label).toBe("UTC");
+        expect(Number.isFinite(clocks[0].hour)).toBe(true);
+    });
 });

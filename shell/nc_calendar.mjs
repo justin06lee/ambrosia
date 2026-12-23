@@ -7,10 +7,7 @@ function unfold(text) {
 
 function unescapeIcs(s) {
     return String(s ?? "")
-        .replace(/\\n/gi, " ")
-        .replace(/\\,/g, ",")
-        .replace(/\\;/g, ";")
-        .replace(/\\\\/g, "\\")
+        .replace(/\\([nN,;\\])/g, (_, ch) => (ch === "n" || ch === "N") ? " " : ch)
         .trim();
 }
 
@@ -181,6 +178,7 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
         const lines = unfold(raw).split("\n");
         let calColor = "#007aff";
         let inEvent = false;
+        let alarmDepth = 0;
         let cur = null;
         for (const line of lines) {
             if (line.startsWith("X-APPLE-CALENDAR-COLOR:")) {
@@ -188,9 +186,11 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
                 if (/^#[0-9a-fA-F]{6}/.test(c)) calColor = c.slice(0, 7);
             } else if (line === "BEGIN:VEVENT") {
                 inEvent = true;
+                alarmDepth = 0;
                 cur = { title: "", start: null, end: null, rrule: "", exdates: [], color: calColor };
             } else if (line === "END:VEVENT" && inEvent) {
                 inEvent = false;
+                alarmDepth = 0;
                 const hit = cur && cur.start && (
                     occursOnDate(cur.start.date, cur.rrule, todayIso)
                     || (!cur.rrule && spansDate(cur.start, cur.end, todayIso))
@@ -207,7 +207,11 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
                     });
                 }
                 cur = null;
-            } else if (inEvent && cur) {
+            } else if (inEvent && line === "BEGIN:VALARM") {
+                alarmDepth += 1;
+            } else if (inEvent && line === "END:VALARM" && alarmDepth > 0) {
+                alarmDepth -= 1;
+            } else if (inEvent && cur && alarmDepth === 0) {
                 const colon = line.indexOf(":");
                 if (colon <= 0) continue;
                 const key = line.slice(0, colon).split(";")[0].toUpperCase();
@@ -240,6 +244,7 @@ export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
         let listColor = "#007aff";
         let filePath = "";
         let inTodo = false;
+        let alarmDepth = 0;
         let cur = null;
         for (const line of lines) {
             if (line.startsWith("X-AMBROSIA-FILE:")) {
@@ -249,9 +254,11 @@ export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
                 if (/^#[0-9a-fA-F]{6}/.test(c)) listColor = c.slice(0, 7);
             } else if (line === "BEGIN:VTODO") {
                 inTodo = true;
+                alarmDepth = 0;
                 cur = { uid: "", title: "", due: null, completed: false, color: listColor };
             } else if (line === "END:VTODO" && inTodo) {
                 inTodo = false;
+                alarmDepth = 0;
                 if (cur && !cur.completed && cur.due && cur.due.date <= todayIso) {
                     const entry = {
                         title: cur.title || "Reminder",
@@ -265,7 +272,11 @@ export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
                     out.push(entry);
                 }
                 cur = null;
-            } else if (inTodo && cur) {
+            } else if (inTodo && line === "BEGIN:VALARM") {
+                alarmDepth += 1;
+            } else if (inTodo && line === "END:VALARM" && alarmDepth > 0) {
+                alarmDepth -= 1;
+            } else if (inTodo && cur && alarmDepth === 0) {
                 const colon = line.indexOf(":");
                 if (colon <= 0) continue;
                 const key = line.slice(0, colon).split(";")[0].toUpperCase();
@@ -289,6 +300,7 @@ export function completeTodoInIcs(icsText, uid, completedStamp) {
     const lines = icsText.split(/\r?\n/);
     const out = [];
     let inTodo = false;
+    let alarmDepth = 0;
     let block = [];
     let matched = false;
     let hasStatus = false;
@@ -296,15 +308,21 @@ export function completeTodoInIcs(icsText, uid, completedStamp) {
     for (const line of lines) {
         if (line === "BEGIN:VTODO") {
             inTodo = true;
+            alarmDepth = 0;
             block = [line];
             matched = false;
             hasStatus = false;
             hasCompleted = false;
         } else if (line === "END:VTODO" && inTodo) {
             if (matched) {
+                let innerAlarm = 0;
                 const updated = block.map(l => {
-                    if (/^STATUS:/i.test(l)) { hasStatus = true; return "STATUS:COMPLETED"; }
-                    if (/^COMPLETED:/i.test(l)) { hasCompleted = true; return "COMPLETED:" + completedStamp; }
+                    if (l === "BEGIN:VALARM") { innerAlarm += 1; return l; }
+                    if (l === "END:VALARM" && innerAlarm > 0) { innerAlarm -= 1; return l; }
+                    if (innerAlarm > 0) return l;
+                    if (/^STATUS(?:;[^:]*)?:/i.test(l)) { hasStatus = true; return "STATUS:COMPLETED"; }
+                    if (/^COMPLETED(?:;[^:]*)?:/i.test(l)) { hasCompleted = true; return "COMPLETED:" + completedStamp; }
+                    if (/^PERCENT-COMPLETE(?:;[^:]*)?:/i.test(l)) return "PERCENT-COMPLETE:100";
                     return l;
                 });
                 if (!hasStatus) updated.push("STATUS:COMPLETED");
@@ -315,10 +333,18 @@ export function completeTodoInIcs(icsText, uid, completedStamp) {
             }
             out.push(line);
             inTodo = false;
+            alarmDepth = 0;
             block = [];
         } else if (inTodo) {
-            if (line.startsWith("UID:") && line.slice(4).trim() === uid)
-                matched = true;
+            if (line === "BEGIN:VALARM") {
+                alarmDepth += 1;
+            } else if (line === "END:VALARM" && alarmDepth > 0) {
+                alarmDepth -= 1;
+            } else if (alarmDepth === 0) {
+                const um = /^UID(?:;[^:]*)?:(.*)$/i.exec(line);
+                if (um && um[1].trim() === uid)
+                    matched = true;
+            }
             block.push(line);
         } else {
             out.push(line);

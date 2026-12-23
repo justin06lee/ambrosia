@@ -219,10 +219,19 @@ function two(n) {
 export function readDate(value) {
     const text = String(value).trim();
     const day = /^(\d{4})(\d{2})(\d{2})$/.exec(text);
-    if (day !== null)
+    if (day !== null) {
+        const mo = Number(day[2]), da = Number(day[3]);
+        if (mo < 1 || mo > 12 || da < 1 || da > 31)
+            return null;
         return { date: day[1] + "-" + day[2] + "-" + day[3], time: "", utc: false };
+    }
     const moment = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z?)$/i.exec(text);
     if (moment === null)
+        return null;
+    const mo = Number(moment[2]), da = Number(moment[3]);
+    const hh = Number(moment[4]), mm = Number(moment[5]);
+    const ss = moment[6] !== undefined ? Number(moment[6]) : 0;
+    if (mo < 1 || mo > 12 || da < 1 || da > 31 || hh > 23 || mm > 59 || ss > 60)
         return null;
     return { date: moment[1] + "-" + moment[2] + "-" + moment[3], time: moment[4] + ":" + moment[5], utc: moment[7] !== "" };
 }
