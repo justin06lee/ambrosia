@@ -76,4 +76,14 @@ describe("Spotlight Clipboard History", () => {
         expect(ClipHist.searchClips(list, "clip colors", now).items.length).toBe(2);
         expect(ClipHist.searchClips(list, "clip phones", now).items.map((i: any) => i.text)).toEqual(["+1 (415) 555-0199"]);
     });
+
+    test("skips PEM private keys and normalizes NaN timestamps / null opts safely", () => {
+        const now = 1_700_000_900_000;
+        const pem = "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjE=\n-----END OPENSSH PRIVATE KEY-----";
+        expect(ClipHist.isSensitiveClip(pem)).toBe(true);
+        expect(ClipHist.pushClip([], pem, now)).toEqual([]);
+        const safe = ClipHist.pushClip([], "hello", Number.NaN, null as any);
+        expect(safe.length).toBe(1);
+        expect(Number.isFinite(safe[0].ts)).toBe(true);
+    });
 });

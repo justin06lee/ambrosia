@@ -12,6 +12,7 @@ QtObject {
     property var entries: []
     readonly property int count: enabled ? entries.length : 0
     readonly property bool enabled: !(Settings.searchOff ?? []).includes("clipboard")
+    onEnabledChanged: if (!enabled) clear()
 
     function record(text) {
         if (!enabled || !text || String(text).length > 65536)
