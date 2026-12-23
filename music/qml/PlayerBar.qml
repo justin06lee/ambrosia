@@ -158,9 +158,18 @@ Item {
                 }
 
                 Item {
+                    id: lcdMeta
                     anchors { left: cover.right; leftMargin: 10; right: parent.right; top: parent.top; bottom: parent.bottom }
 
                     readonly property bool fav: (Library.favorites, Library.isFavorite(Library.currentTrack.path || ""))
+                    readonly property string qualityBadge: {
+                        if (!Prefs.losslessAudio) return "";
+                        const p = String((Library.currentTrack && Library.currentTrack.path) || "");
+                        if (/\.(dsf|dff)$/i.test(p)) return "Hi-Res Lossless";
+                        if (/\.(flac|alac|wav|aiff|aif|ape|wv)$/i.test(p))
+                            return Prefs.losslessStreaming === "hires" ? "Hi-Res Lossless" : "Lossless";
+                        return "";
+                    }
 
                     Text {
                         x: 0; y: 6
@@ -178,10 +187,10 @@ Item {
                         anchors { right: parent.right; top: parent.top; topMargin: 4 }
                         width: 20
                         horizontalAlignment: Text.AlignHCenter
-                        text: parent.fav ? "★" : "☆"
+                        text: lcdMeta.fav ? "★" : "☆"
                         font.family: Theme.uiFont
                         font.pixelSize: 14
-                        color: parent.fav ? Look.accent : Look.tertiary
+                        color: lcdMeta.fav ? Look.accent : Look.tertiary
                         renderType: Text.NativeRendering
                         MouseArea {
                             anchors.fill: parent
@@ -190,16 +199,41 @@ Item {
                             onClicked: if (Library.currentTrack.path) Library.toggleFavorite(Library.currentTrack.path)
                         }
                     }
-                    Text {
-                        x: 0; y: 22
-                        width: parent.width
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        text: (Library.currentTrack.artist || "") + (Library.currentTrack.album ? " — " + Library.currentTrack.album : "")
-                        font.family: Theme.uiFont
-                        font.pixelSize: 11
-                        color: Look.secondary
-                        renderType: Text.NativeRendering
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 22
+                        spacing: 6
+                        width: Math.min(parent.width, subText.implicitWidth + (losslessPill.visible ? losslessPill.width + 6 : 0))
+                        Text {
+                            id: subText
+                            width: Math.min(implicitWidth, parent.width - (losslessPill.visible ? losslessPill.width + 6 : 0))
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
+                            text: (Library.currentTrack.artist || "") + (Library.currentTrack.album ? " — " + Library.currentTrack.album : "")
+                            font.family: Theme.uiFont
+                            font.pixelSize: 11
+                            color: Look.secondary
+                            renderType: Text.NativeRendering
+                        }
+                        Rectangle {
+                            id: losslessPill
+                            visible: lcdMeta.qualityBadge !== ""
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: losslessLbl.implicitWidth + 8
+                            height: 14
+                            radius: 3
+                            color: Look.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
+                            Text {
+                                id: losslessLbl
+                                anchors.centerIn: parent
+                                text: lcdMeta.qualityBadge
+                                font.family: Theme.uiFont
+                                font.pixelSize: 9
+                                font.weight: Font.DemiBold
+                                color: Look.secondary
+                                renderType: Text.NativeRendering
+                            }
+                        }
                     }
 
                     // Elapsed time + scrub bar + duration
