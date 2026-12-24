@@ -136,8 +136,9 @@ var glyphs = {
         width: 1.65,
     },
     gear: {
-        stroke: circle(12, 12, 3) + circle(12, 12, 6.5) +
-            "M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+        stroke: circle(12, 12, 2.7) + circle(12, 12, 6.0) +
+            "M12 4.1v1.8M12 18.1v1.8M4.1 12h1.8M18.1 12h1.8M6.4 6.4l1.3 1.3M16.3 16.3l1.3 1.3M6.4 17.6l1.3-1.3M16.3 7.7l1.3-1.3",
+        width: 1.7,
     },
     // Compact desktop computer glyph for "About This Computer" (macOS 26 Apple menu).
     computer: {
