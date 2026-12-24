@@ -17,12 +17,12 @@ Item {
     property string itemName: "Name"
     property string sizeText: "--"
     property string modifiedPrefix: "Modified:"
-    property string tagsPlaceholder: "Add Tags…"
+    property string tagsPlaceholder: "Add Tags..."
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
     readonly property color textSecondary: dk ? "#d2d2d2" : "#404040"
-    readonly property color placeholderInk: dk ? "#9e9e9e" : "#8e8e8e"
+    readonly property color placeholderInk: dk ? "#c8c8c8" : "#404040"
     readonly property color wellBorder: dk ? "#353535" : "#e5e5e5"
     readonly property color wellFill: dk ? "#1e1e1e" : "#ffffff"
     readonly property color ruleColor: dk ? "#3f3d3d" : "#e5e5e5"
@@ -64,7 +64,7 @@ Item {
     }
 
     Text {
-        x: 49
+        x: 49.5
         y: 9
         width: 190
         height: 16
@@ -72,9 +72,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -85,10 +86,11 @@ Item {
         text: root.sizeText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -99,12 +101,13 @@ Item {
         text: root.modifiedPrefix
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textSecondary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
-    // Add Tags… token well (4, 51, 257x15)
+    // Add Tags... token well (4, 51, 257x15)
     Rectangle {
         x: 4
         y: 51
@@ -125,9 +128,10 @@ Item {
                 text: root.tagsPlaceholder
                 font.family: Theme.uiFont
                 font.pixelSize: 12
+                font.variableAxes: ({ "opsz": 12 })
                 color: root.placeholderInk
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }

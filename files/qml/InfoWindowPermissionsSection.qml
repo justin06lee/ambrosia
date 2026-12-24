@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property string summaryText: "You can only read"
     property bool ignoreOwnership: true
@@ -71,10 +72,11 @@ Item {
         text: "Sharing & Permissions:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -85,9 +87,10 @@ Item {
         text: root.summaryText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Name | Privilege permissions table (14, 46, 233x113)
@@ -129,10 +132,11 @@ Item {
                 text: "Name"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
-                color: root.textPrimary
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
+                color: root.dk ? "#e3e3e3" : "#343434"
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -150,10 +154,11 @@ Item {
                 text: "Privilege"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
-                color: root.textPrimary
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
+                color: root.dk ? "#e3e3e3" : "#343434"
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -180,7 +185,7 @@ Item {
             y: root.dk ? 29 : 29.5
             width: 231
             height: root.dk ? 83 : 82.5
-            color: "#ffffff"
+            color: (root.dk && !root.matchNib) ? "#1e1e1e" : "#ffffff"
             clip: true
 
             Repeater {
@@ -264,11 +269,11 @@ Item {
             width: 14
             height: 14
             radius: 3.5
-            color: root.ignoreOwnership ? root.cbOn : root.cbOff
+            color: root.ignoreOwnership ? (root.matchNib ? root.cbOn : "#017aff") : root.cbOff
 
             Canvas {
                 visible: root.ignoreOwnership
-                property color ink: root.textControl
+                property color ink: root.matchNib ? root.textControl : "#ffffff"
                 onInkChanged: requestPaint()
                 anchors.fill: parent
                 onPaint: {
@@ -295,9 +300,10 @@ Item {
             text: "Ignore ownership on this volume"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

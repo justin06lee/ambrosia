@@ -21,7 +21,7 @@ Item {
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textSecondary: dk ? "#a8a8a8" : "#6e6e6e"
+    readonly property color textSecondary: dk ? "#d2d2d2" : "#404040"
     readonly property color ruleColor: dk ? "#3f3d3d" : "#e5e5e5"
 
     Rectangle {
@@ -74,7 +74,7 @@ Item {
     }
 
     Text {
-        x: 49
+        x: 49.5
         y: 9
         width: 190
         height: 16
@@ -82,10 +82,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -96,24 +97,25 @@ Item {
         text: root.sizeText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
-        x: 47
+        x: 49
         y: 28
         width: 51.5
         height: 14
         text: root.modifiedLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textSecondary
-        horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -124,10 +126,11 @@ Item {
         text: root.modifiedValue
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textSecondary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
