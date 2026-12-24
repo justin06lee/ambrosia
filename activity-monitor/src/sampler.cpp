@@ -74,10 +74,15 @@ QByteArray slurp(const char *path)
 // The number after `key` in a file of "key: value" lines, or -1.
 qint64 after(const QByteArray &text, const char *key)
 {
-    const int at = text.indexOf(key);
-    if (at < 0)
-        return -1;
-    const char *p = text.constData() + at + qstrlen(key);
+    const char *p = nullptr;
+    if (key[0] == '\n' && text.startsWith(key + 1)) {
+        p = text.constData() + qstrlen(key + 1);
+    } else {
+        const int at = text.indexOf(key);
+        if (at < 0)
+            return -1;
+        p = text.constData() + at + qstrlen(key);
+    }
     while (*p == ' ' || *p == '\t')
         ++p;
     return strtoll(p, nullptr, 10);
@@ -546,6 +551,7 @@ void Sampler::sample()
                                 if (parts.size() >= 2) {
                                     if (parts[1] == "us") v *= 1000ULL;
                                     else if (parts[1] == "ms") v *= 1000000ULL;
+                                    else if (parts[1] == "s") v *= 1000000000ULL;
                                 }
                                 clientNs += v;
                             }
@@ -714,33 +720,43 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
 
     // DRM GPU busy percentages (AMD/Intel sysfs), when exposed by the kernel driver.
     QVariantList gpus;
+    QStringList drmCards;
     if (DIR *drm = opendir("/sys/class/drm")) {
-        char gpath[320];
         while (const dirent *ent = readdir(drm)) {
             if (strncmp(ent->d_name, "card", 4) != 0 || strchr(ent->d_name, '-') != nullptr)
                 continue;
-            snprintf(gpath, sizeof gpath, "/sys/class/drm/%s/device/uevent", ent->d_name);
-            const QByteArray uevent = slurp(gpath);
-            if (uevent.isEmpty())
-                continue;
-            QString driver = QString::fromLatin1(ent->d_name);
-            for (const QByteArray &ln : uevent.split('\n')) {
-                if (ln.startsWith("DRIVER=")) {
-                    driver = QString::fromLatin1(ln.mid(7).trimmed());
-                    break;
-                }
-            }
-            snprintf(gpath, sizeof gpath, "/sys/class/drm/%s/device/gpu_busy_percent", ent->d_name);
-            const QByteArray busyRaw = slurp(gpath).trimmed();
-            bool busyOk = false;
-            const double busyVal = busyRaw.toDouble(&busyOk);
-            const double busy = (busyOk && std::isfinite(busyVal)) ? busyVal : -1.0;
-            gpus.append(QVariantMap{
-                {QStringLiteral("name"), QStringLiteral("GPU %1 (%2)").arg(gpus.size() + 1).arg(driver)},
-                {QStringLiteral("busy"), busy},
-            });
+            drmCards.append(QString::fromLatin1(ent->d_name));
         }
         closedir(drm);
+    }
+    std::sort(drmCards.begin(), drmCards.end(), [](const QString &a, const QString &b) {
+        const int na = a.mid(4).toInt();
+        const int nb = b.mid(4).toInt();
+        return na != nb ? na < nb : a < b;
+    });
+    char gpath[320];
+    for (const QString &card : std::as_const(drmCards)) {
+        const QByteArray cardBytes = card.toLatin1();
+        snprintf(gpath, sizeof gpath, "/sys/class/drm/%s/device/uevent", cardBytes.constData());
+        const QByteArray uevent = slurp(gpath);
+        if (uevent.isEmpty())
+            continue;
+        QString driver = card;
+        for (const QByteArray &ln : uevent.split('\n')) {
+            if (ln.startsWith("DRIVER=")) {
+                driver = QString::fromLatin1(ln.mid(7).trimmed());
+                break;
+            }
+        }
+        snprintf(gpath, sizeof gpath, "/sys/class/drm/%s/device/gpu_busy_percent", cardBytes.constData());
+        const QByteArray busyRaw = slurp(gpath).trimmed();
+        bool busyOk = false;
+        const double busyVal = busyRaw.toDouble(&busyOk);
+        const double busy = (busyOk && std::isfinite(busyVal)) ? busyVal : -1.0;
+        gpus.append(QVariantMap{
+            {QStringLiteral("name"), QStringLiteral("GPU %1 (%2)").arg(gpus.size() + 1).arg(driver)},
+            {QStringLiteral("busy"), busy},
+        });
     }
     all.insert(QStringLiteral("gpus"), gpus);
 
@@ -1061,7 +1077,10 @@ QString Sampler::sampleProcess(int pid)
         closedir(tasks);
     }
     std::sort(tids.begin(), tids.end());
-    for (const int tid : std::as_const(tids)) {
+    constexpr int kMaxSampleThreads = 256;
+    const int shownThreads = std::min<int>(kMaxSampleThreads, tids.size());
+    for (int i = 0; i < shownThreads; ++i) {
+        const int tid = tids.at(i);
         snprintf(path, sizeof path, "/proc/%d/task/%d/comm", pid, tid);
         const QString tname = QString::fromLocal8Bit(slurp(path)).trimmed();
         snprintf(path, sizeof path, "/proc/%d/task/%d/wchan", pid, tid);
@@ -1081,6 +1100,8 @@ QString Sampler::sampleProcess(int pid)
             }
         }
     }
+    if (tids.size() > shownThreads)
+        out << QStringLiteral("  … %1 additional thread(s) omitted").arg(tids.size() - shownThreads);
 
     // Binary images summary from /proc/<pid>/maps (unique executable/shared library paths)
     snprintf(path, sizeof path, "/proc/%d/maps", pid);
@@ -1340,8 +1361,10 @@ QVariantMap Sampler::runSystemDiagnostics()
     if (dir.isEmpty() || !QDir(dir).exists())
         dir = QDir::homePath();
 
-    const QString fileName = QStringLiteral("sysdiagnose_%1.txt").arg(now.toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss")));
-    const QString fullPath = QDir(dir).filePath(fileName);
+    const QString baseStamp = now.toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss"));
+    QString fullPath = QDir(dir).filePath(QStringLiteral("sysdiagnose_%1.txt").arg(baseStamp));
+    for (int seq = 2; QFileInfo::exists(fullPath) && seq <= 100; ++seq)
+        fullPath = QDir(dir).filePath(QStringLiteral("sysdiagnose_%1_%2.txt").arg(baseStamp).arg(seq));
     bool saved = false;
     QSaveFile sf(fullPath);
     if (sf.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -1394,7 +1417,10 @@ QString Sampler::openFiles(int pid)
         closedir(files);
     }
     std::sort(numbers.begin(), numbers.end());
-    for (const int number : std::as_const(numbers)) {
+    constexpr int kMaxOpenFds = 2000;
+    const int shownFds = std::min<int>(kMaxOpenFds, numbers.size());
+    for (int i = 0; i < shownFds; ++i) {
+        const int number = numbers.at(i);
         char name[32];
         snprintf(name, sizeof name, "fd/%d", number);
         QString what = target(name);
@@ -1405,6 +1431,8 @@ QString Sampler::openFiles(int pid)
             what = ends.value(inode);
         lines << QString::number(number) << what;
     }
+    if (numbers.size() > shownFds)
+        lines << QStringLiteral("…") << QStringLiteral("%1 additional open file descriptor(s) omitted").arg(numbers.size() - shownFds);
     return lines.join(QLatin1Char('\n'));
 }
 

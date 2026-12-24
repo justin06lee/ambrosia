@@ -10,7 +10,9 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+#include <atomic>
 #include <functional>
+#include <memory>
 
 class QQmlEngine;
 class QJSEngine;
@@ -49,6 +51,7 @@ class Disks : public QObject
 
 public:
     explicit Disks(QObject *parent = nullptr);
+    ~Disks() override;
     static Disks *create(QQmlEngine *, QJSEngine *);
     static Disks *instance();
 
@@ -155,7 +158,7 @@ private:
     void run(QList<Step> steps, Done done);
     void mountNew();
     void make(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, Made made, int securityLevel = 0, const QString &passphrase = QString());
-    void streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cleanupPathOnFail);
+    void streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cleanupPathOnFail, const QString &renameToOnSuccess = QString());
     static QList<Step> letGo(const QStringList &filesystems, const QStringList &lock);
     static QString codeOf(const QDBusMessage &reply);
 
@@ -174,4 +177,5 @@ private:
     QString m_fresh;
     QElapsedTimer m_freshSince;
     QSet<QString> m_freshAsked;
+    std::shared_ptr<std::atomic_bool> m_alive = std::make_shared<std::atomic_bool>(true);
 };
