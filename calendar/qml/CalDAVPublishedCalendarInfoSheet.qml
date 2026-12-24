@@ -7,7 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string headingText: "<<do not localize>>"
     property string calendarName: ""
     property string calendarUrl: ""
@@ -21,15 +21,16 @@ Rectangle {
     height: 227
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color chkFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color chkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color chkFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color accentBlue: "#0078fb"
+    readonly property color accentBlue: "#017aff"
 
     Canvas {
         x: 20
@@ -60,16 +61,19 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 14
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 14 })
         renderType: Text.NativeRendering
     }
 
     Text {
         x: 192 - implicitWidth
-        y: 49
+        y: 49.5
         text: "Name:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -78,7 +82,7 @@ Rectangle {
         y: 44
         width: 258
         height: 26
-        radius: 7
+        radius: 6
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -93,6 +97,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -103,7 +108,7 @@ Rectangle {
         y: 45
         width: 41
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Canvas {
@@ -115,7 +120,7 @@ Rectangle {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626";
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
@@ -133,11 +138,13 @@ Rectangle {
 
     Text {
         x: 192 - implicitWidth
-        y: 77
+        y: 77.5
         text: "URL:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -148,7 +155,7 @@ Rectangle {
         height: 56
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3939" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         TextEdit {
             anchors.fill: parent
@@ -159,6 +166,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ "opsz": 12 })
             renderType: Text.NativeRendering
         }
     }
@@ -203,11 +211,13 @@ Rectangle {
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: cr.label
-            color: root.inkPrimary
+            color: root.chkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea {
@@ -237,7 +247,7 @@ Rectangle {
         y: 183
         width: 72
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Text {
@@ -246,6 +256,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
 
@@ -260,7 +272,7 @@ Rectangle {
         y: 183
         width: 72
         height: 24
-        radius: 7
+        radius: 6
         color: root.activeControls ? root.accentBlue : root.ctrlFill
 
         Text {
@@ -269,6 +281,8 @@ Rectangle {
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
 

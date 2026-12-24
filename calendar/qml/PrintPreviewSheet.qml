@@ -13,9 +13,10 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
-    property string viewLabel: "Day"
-    property string paperLabel: "US Letter"
+    property bool matchNib: false
+    property bool activeControls: true
+    property string viewLabel: matchNib ? "<do not localize>" : "Day"
+    property string paperLabel: matchNib ? "<do not localize>" : "US Letter"
     property string summaryText: "1 day will be printed"
     property real zoom: 0.0
     property var calendars: []
@@ -25,11 +26,11 @@ Rectangle {
     signal continued()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color trackFill: dark ? "#403f3f" : "#ffffff"
     readonly property color accentBlue: "#017aff"
 
     component SmallPopup: Rectangle {
@@ -42,8 +43,11 @@ Rectangle {
             x: 10; y: 0; width: parent.width - 26; height: 20
             text: parent.label
             color: root.ctrlInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -83,9 +87,11 @@ Rectangle {
             anchors.centerIn: parent
             text: parent.label
             color: (parent.primary && root.activeControls) ? "#ffffff" : root.ctrlInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: (parent.primary && root.activeControls) ? Font.Medium : Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
@@ -98,17 +104,20 @@ Rectangle {
     }
 
     Text {
-        x: 334.5; y: 475; width: 37.5; height: 14
+        x: 336.5; y: 475; width: 37.5; height: 14
         text: "Zoom:"
         color: root.labelInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 11 })
         verticalAlignment: Text.AlignVCenter
     }
 
     Item {
         id: zoomSlider
-        x: 378; y: 475; width: 99; height: 14
+        x: 378; y: 474; width: 99; height: 14
 
         Rectangle {
             x: 0; y: 5; width: parent.width; height: 4; radius: 2
@@ -120,7 +129,7 @@ Rectangle {
             y: 0; width: 18; height: 14; radius: 7
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: root.dark ? "transparent" : "#d5d5d5"
+            border.color: root.dark ? "transparent" : "#e5e5e5"
         }
 
         MouseArea {
@@ -138,18 +147,18 @@ Rectangle {
     Rectangle { x: 495.5; y: 12; width: 1; height: 486; color: root.dividerColor }
 
     // Right inspector column
-    Text { x: 512; y: 20; width: 40.5; height: 14; text: "View:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 512; y: 20; width: 40.5; height: 14; text: "View:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     SmallPopup { x: 558.5; y: 17; label: root.viewLabel }
 
-    Text { x: 512; y: 47; width: 40.5; height: 14; text: "Paper:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 512; y: 47; width: 40.5; height: 14; text: "Paper:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     SmallPopup { x: 558.5; y: 44; label: root.paperLabel }
 
-    Text { x: 512; y: 78; width: 66.5; height: 14; text: "Time range"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 512; y: 78; width: 66.5; height: 14; text: "Time range"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 583.5; y: 87.5; width: 193.5; height: 1; color: root.dividerColor }
 
-    Text { x: 512; y: 155; width: 267; height: 14; text: root.summaryText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 512; y: 155; width: 267; height: 14; text: root.summaryText; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
 
-    Text { x: 512; y: 179; width: 61; height: 14; text: "Calendars"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 512; y: 179; width: 61; height: 14; text: "Calendars"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 577; y: 188.5; width: 200; height: 1; color: root.dividerColor }
 
     Rectangle {
@@ -169,8 +178,10 @@ Rectangle {
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: modelData.name || ""
                     color: "#060606"
+                    renderType: Text.NativeRendering
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
                 }
             }
         }
