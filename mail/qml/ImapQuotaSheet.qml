@@ -24,18 +24,18 @@ Item {
     property var onShowMessages: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color tableRow0: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRow1: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color tableRow1: dark ? "#2d2d2d" : "#f5f5f5"
     readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color headerLineSub: dark ? "#323232" : "#e8e8e8"
     readonly property color headerTick: dark ? "#444444" : "#e5e5e5"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disBtnInk: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disBtnFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disBtnInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(rows, used, avail) {
         mailboxes = rows || [
@@ -95,16 +95,18 @@ Item {
 
         MouseArea { anchors.fill: parent; onClicked: {} }
 
-        // "Quota:" label (x=14, y=19, w=37.5, AlignRight)
+        // "Quota:" label (x=14, y=19, w=37, AlignRight)
         Text {
             x: 14
             y: 19
-            width: 37.5
+            width: 37
             height: 14
             text: "Quota:"
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -126,6 +128,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }
@@ -166,16 +170,18 @@ Item {
             }
         }
 
-        // "Currently in use:" (x=126, y=90, w=88.5, AlignRight) + value (x=220.5, y=90)
+        // "Currently in use:" (x=126, y=90, w=88, AlignRight) + value (x=220.5, y=90)
         Text {
             x: 126
             y: 90
-            width: 88.5
+            width: 88
             height: 14
             text: "Currently in use:"
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -189,20 +195,24 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
 
-        // "Total available:" (x=126, y=108, w=88.5, AlignRight) + value (x=220.5, y=108)
+        // "Total available:" (x=126, y=108, w=88, AlignRight) + value (x=220.5, y=108)
         Text {
             x: 126
             y: 108
-            width: 88.5
+            width: 88
             height: 14
             text: "Total available:"
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -216,6 +226,8 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -244,9 +256,11 @@ Item {
                     y: 0
                     height: 28
                     text: "Mailbox"
-                    color: sheet.labelInk
+                    color: sheet.dark ? "#e3e3e3" : "#343434"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
+                    renderType: Text.NativeRendering
                     verticalAlignment: Text.AlignVCenter
                 }
                 Rectangle {
@@ -262,9 +276,11 @@ Item {
                     width: 78
                     height: 28
                     text: "Messages"
-                    color: sheet.labelInk
+                    color: sheet.dark ? "#e3e3e3" : "#343434"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
+                    renderType: Text.NativeRendering
                     horizontalAlignment: Text.AlignRight
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -281,9 +297,11 @@ Item {
                     width: 76
                     height: 28
                     text: "Size"
-                    color: sheet.labelInk
+                    color: sheet.dark ? "#e3e3e3" : "#343434"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
+                    renderType: Text.NativeRendering
                     horizontalAlignment: Text.AlignRight
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -372,17 +390,19 @@ Item {
             }
         }
 
-        // Status text (x=40, y=324, w=342, h=14)
+        // Status text (x=40.5, y=324, w=342, h=14)
         Text {
-            x: 40
+            x: 40.5
             y: 324
             width: 342
             height: 14
-            text: sheet.statusText
+            text: sheet.matchNib ? "progress... <noloc>" : sheet.statusText
             textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -403,6 +423,8 @@ Item {
                 color: parent.enabledBtn ? sheet.btnInk : sheet.disBtnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

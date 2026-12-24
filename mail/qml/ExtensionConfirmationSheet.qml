@@ -22,10 +22,10 @@ Rectangle {
     signal cancelled()
     signal enabledConfirmed()
 
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color divCol: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color divCol: dark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 20; y: 20; width: 562; height: 17
@@ -33,15 +33,19 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Text {
-        x: 20; y: 45; width: 562; height: 17
+        x: 20; y: 44.5; width: 562; height: 17
         text: root.reasonText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -51,6 +55,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -60,9 +66,9 @@ Rectangle {
         color: root.divCol
     }
 
-    // Cancel button (x=20, y=343, w=66, h=24, r=7)
+    // Cancel button (x=20, y=343, w=66, h=24, r=6)
     Rectangle {
-        x: 20; y: 343; width: 66; height: 24; radius: 7
+        x: 20; y: 343; width: 66; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -71,7 +77,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -81,9 +88,9 @@ Rectangle {
         }
     }
 
-    // Enable button (x=517, y=339, w=65, h=24, r=7)
+    // Enable button (x=517, y=339, w=65, h=24, r=6)
     Rectangle {
-        x: 517; y: 339; width: 65; height: 24; radius: 7
+        x: 517; y: 339; width: 65; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -92,7 +99,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
