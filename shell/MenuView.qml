@@ -80,9 +80,9 @@ Item {
     // (icons in macOS 27 menus indent only their own row).
     readonly property bool hasGutter: rows.anyCheck
 
-    // The field: exact macOS 27.3 Help search capsule (10pt inset, 28pt tall, full pill).
-    readonly property int fieldHeight: 28
-    readonly property real fieldRoom: !search ? 0 : (5 + fieldHeight + (rows.implicitHeight > 0 ? 4 : 5))
+    // The field: exact macOS 27.3 Help search capsule (9pt top inset, 26pt tall, 360pt menu width).
+    readonly property int fieldHeight: 26
+    readonly property real fieldRoom: !search ? 0 : (4 + fieldHeight + (rows.implicitHeight > 0 ? 3 : 4))
     readonly property real naturalHeight: rows.implicitHeight + 2 * padding + fieldRoom
     readonly property bool overflow: maxHeight > 0 && naturalHeight > maxHeight
 
@@ -236,7 +236,7 @@ Item {
         id: well
         visible: menu.search
         x: 10
-        y: 10
+        y: 9
         width: menu.width - 20
         height: menu.fieldHeight
         radius: height / 2
@@ -256,7 +256,7 @@ Item {
         }
         TextInput {
             id: field
-            anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 6; rightMargin: 6; verticalCenter: parent.verticalCenter }
+            anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 4; rightMargin: 6; verticalCenter: parent.verticalCenter }
             Accessible.role: Accessible.EditableText
             Accessible.name: "Search Help"
             font.family: Theme.uiFont
@@ -274,6 +274,16 @@ Item {
                 radius: 0.75
                 color: Theme.accent.bg
                 visible: field.activeFocus && field.cursorVisible
+            }
+            // Keep macOS focus caret visible when Help search opens before platform focus settles.
+            Rectangle {
+                visible: menu.searching && !field.activeFocus && field.text === ""
+                x: 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: 1.5
+                height: 15
+                radius: 0.75
+                color: Theme.accent.bg
             }
 
             Label {
@@ -446,7 +456,7 @@ Item {
             && String(modelData.text ?? "").trim() === menu.spotlightText
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator && !heading
         readonly property bool heading: modelData.heading === true
-        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? 34 : 12)
+        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? (menu.search ? 30 : 34) : 12)
         Accessible.role: separator ? Accessible.Separator : Accessible.MenuItem
         Accessible.name: String(modelData.text ?? "")
         Accessible.checked: checked
