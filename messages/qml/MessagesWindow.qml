@@ -859,14 +859,32 @@ Window {
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
+                        readonly property string cleanBody: bubbleContextMenu.bodyText.trim()
+                        visible: cleanBody !== ""
+                        text: "Look Up “" + (cleanBody.length > 22 ? (cleanBody.slice(0, 22) + "…") : cleanBody).replace(/&/g, "&&") + "”"
+                        onTriggered: if (cleanBody !== "") App.openUrl("https://en.wiktionary.org/wiki/" + encodeURIComponent(cleanBody.split(/\s+/)[0]))
+                    }
+                    Platform.MenuItem {
+                        readonly property string cleanBody: bubbleContextMenu.bodyText.trim()
+                        visible: cleanBody !== ""
+                        text: "Search with DuckDuckGo"
+                        onTriggered: if (cleanBody !== "") App.openUrl("https://duckduckgo.com/?q=" + encodeURIComponent(cleanBody))
+                    }
+                    Platform.MenuSeparator { visible: bubbleContextMenu.bodyText.trim() !== "" }
+                    Platform.MenuItem {
                         text: "Copy"
                         enabled: bubbleContextMenu.bodyText !== ""
                         onTriggered: App.copyText(bubbleContextMenu.bodyText)
                     }
                     Platform.MenuItem {
-                        text: "Speak"
+                        text: "Start Speaking"
                         enabled: bubbleContextMenu.bodyText !== ""
                         onTriggered: App.speak(bubbleContextMenu.bodyText)
+                    }
+                    Platform.MenuItem {
+                        text: "Stop Speaking"
+                        visible: App.speaking
+                        onTriggered: App.stopSpeaking()
                     }
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
@@ -2006,6 +2024,22 @@ Window {
                         id: msgComposeMenu
                         onAboutToShow: win.menusOpen += 1
                         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                        Platform.MenuItem {
+                            readonly property string sel: (composeInput.selectedText || "").trim()
+                            visible: sel !== ""
+                            text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
+                            onTriggered: if (sel !== "") App.openUrl("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
+                        }
+                        Platform.MenuItem {
+                            readonly property string sel: (composeInput.selectedText || "").trim()
+                            visible: sel !== ""
+                            text: "Search with DuckDuckGo"
+                            onTriggered: if (sel !== "") App.openUrl("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
+                        }
+                        Platform.MenuSeparator { visible: (composeInput.selectedText || "").trim() !== "" }
+                        Platform.MenuItem { text: "Undo"; enabled: composeInput.canUndo; onTriggered: composeInput.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: composeInput.canRedo; onTriggered: composeInput.redo() }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.cut() }
                         Platform.MenuItem { text: "Copy"; enabled: composeInput.selectedText.length > 0; onTriggered: composeInput.copy() }
                         Platform.MenuItem { text: "Paste"; enabled: composeInput.canPaste; onTriggered: composeInput.paste() }
