@@ -304,4 +304,10 @@ Item {
         }
     }
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib
+        onActivated: root.dismiss()
+    }
+
 }

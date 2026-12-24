@@ -215,4 +215,10 @@ Item {
     }
 
     Keys.onEscapePressed: sheet.cancel()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.cancel()
+    }
+
 }

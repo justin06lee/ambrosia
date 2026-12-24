@@ -169,4 +169,10 @@ Rectangle {
             onClicked: sheet.answer(field.text)
         }
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.answer(null)
+    }
+
 }

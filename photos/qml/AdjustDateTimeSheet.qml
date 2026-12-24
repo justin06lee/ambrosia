@@ -568,4 +568,10 @@ Item {
         if (sheet.cityMenuOpen) sheet.cityMenuOpen = false;
         else sheet.dismiss();
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: { if (sheet.cityMenuOpen) sheet.cityMenuOpen = false; else sheet.dismiss(); }
+    }
+
 }

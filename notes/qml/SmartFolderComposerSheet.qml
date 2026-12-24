@@ -379,4 +379,10 @@ Item {
     }
 
     Keys.onEscapePressed: root.cancelled()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: root.visible
+        onActivated: root.cancelled()
+    }
+
 }

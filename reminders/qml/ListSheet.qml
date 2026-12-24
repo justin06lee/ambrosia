@@ -426,4 +426,10 @@ Rectangle {
             PushButton { text: "OK"; implicitWidth: 72; primary: true; onClicked: sheet.finish(true) }
         }
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.finish(false)
+    }
+
 }
