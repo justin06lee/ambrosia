@@ -746,9 +746,13 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
 # Tier 1C: iCloud Contacts (RFC 6352 CardDAV Sync)
 # ---------------------------------------------------------------------------
 
+def _unescape_vcard(s: str) -> str:
+    return re.sub(r"\\([\\,;nN])", lambda m: " " if m.group(1) in "nN" else m.group(1), s).strip()
+
 def _parse_vcard(vcf: str) -> dict[str, Any]:
-    lines = _unfold_ics(vcf)
+    lines = _unfold_ics(vcf.lstrip("\ufeff"))
     fn = ""
+    n_field = ""
     org = ""
     emails: list[str] = []
     phones: list[str] = []
@@ -757,18 +761,27 @@ def _parse_vcard(vcf: str) -> dict[str, Any]:
         if ":" not in line:
             continue
         key, val = line.split(":", 1)
-        base_key = key.split(";", 1)[0].split(".", 1)[-1].upper()
+        base_key = key.split(";", 1)[0].rsplit(".", 1)[-1].upper()
         val = val.strip()
-        if base_key == "FN" and not fn:
-            fn = val
-        elif base_key == "UID" and not uid:
+        if base_key == "FN" and not fn and val:
+            fn = _unescape_vcard(val)
+        elif base_key == "N" and not n_field and val:
+            n_field = val
+        elif base_key == "UID" and not uid and val:
             uid = val
-        elif base_key == "ORG" and not org:
-            org = val.split(";")[0].strip()
+        elif base_key == "ORG" and not org and val:
+            org = _unescape_vcard(val.split(";", 1)[0])
         elif base_key == "EMAIL" and val:
-            emails.append(val)
+            addr = re.sub(r"^mailto:", "", val, flags=re.I).strip()
+            if addr and addr not in emails:
+                emails.append(addr)
         elif base_key == "TEL" and val:
-            phones.append(val)
+            num = re.sub(r"^tel:", "", val, flags=re.I).strip()
+            if num and num not in phones:
+                phones.append(num)
+    if not fn and n_field:
+        parts = [_unescape_vcard(p) for p in n_field.split(";")]
+        fn = " ".join(p for p in (parts[1] if len(parts) > 1 else "", parts[0] if parts else "") if p).strip()
     if not uid:
         uid = hashlib.sha1(vcf.encode("utf-8")).hexdigest()
     return {"uid": uid, "name": fn or (emails[0] if emails else "Contact"), "emails": emails, "phones": phones, "org": org}

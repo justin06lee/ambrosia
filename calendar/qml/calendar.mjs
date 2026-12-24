@@ -1673,10 +1673,57 @@ export function dayBlocks(day, all) {
     return blocks;
 }
 
-// What a search finds: each event whose title, place or notes hold every
-// word, at the next time it comes round (or its first), by when.
+// Tokenizes a search query into plain/structured tokens, supporting
+// double-quoted phrases ("design review") and -negation (-standup).
+function splitSearchTokens(query) {
+    const raw = String(query ?? "").trim().toLowerCase();
+    if (raw === "")
+        return [];
+    const tokens = [];
+    let i = 0;
+    while (i < raw.length) {
+        while (i < raw.length && /\s/.test(raw[i]))
+            ++i;
+        if (i >= raw.length)
+            break;
+        let tok = "";
+        if (raw[i] === "-" && i + 1 < raw.length && raw[i + 1] === '"') {
+            tok += "-";
+            i += 2;
+            while (i < raw.length && raw[i] !== '"')
+                tok += raw[i++];
+            if (i < raw.length && raw[i] === '"')
+                ++i;
+        } else if (raw[i] === '"') {
+            ++i;
+            while (i < raw.length && raw[i] !== '"')
+                tok += raw[i++];
+            if (i < raw.length && raw[i] === '"')
+                ++i;
+        } else {
+            while (i < raw.length && !/\s/.test(raw[i])) {
+                if (raw[i] === '"') {
+                    ++i;
+                    while (i < raw.length && raw[i] !== '"')
+                        tok += raw[i++];
+                    if (i < raw.length && raw[i] === '"')
+                        ++i;
+                } else {
+                    tok += raw[i++];
+                }
+            }
+        }
+        if (tok !== "" && tok !== "-")
+            tokens.push(tok);
+    }
+    return tokens;
+}
+
+// What a search finds: each event matching every word, quoted phrase,
+// -negated term, or structured filter (location:/attendee:/calendar:/is:allday/is:repeating),
+// at the next time it comes round (or its first), by when.
 export function found(calendars, query, now, hidden) {
-    const words = String(query).trim().toLowerCase().split(/\s+/).filter(word => word !== "");
+    const words = splitSearchTokens(query);
     if (words.length === 0)
         return [];
     const today = dayOf(now);
@@ -1684,10 +1731,39 @@ export function found(calendars, query, now, hidden) {
     for (const calendar of calendars) {
         if (hidden !== undefined && hidden.includes(calendar.id))
             continue;
+        const calName = String(calendar.name ?? "").toLowerCase();
         for (const each of calendar.events) {
-            const people = (each.attendees ?? []).map(a => (a.name || "") + " " + (a.email || "")).join(" ");
+            const people = (each.attendees ?? []).map(a => (a.name || "") + " " + (a.email || "")).join(" ").toLowerCase();
+            const loc = String(each.location ?? "").toLowerCase();
             const where = (each.title + "\n" + each.location + "\n" + each.notes + "\n" + (each.url ?? "") + "\n" + people).toLowerCase();
-            if (!words.every(word => where.includes(word)))
+            let ok = true;
+            for (const rawTok of words) {
+                let neg = false;
+                let tok = rawTok;
+                if (tok.startsWith("-") && tok.length > 1) {
+                    neg = true;
+                    tok = tok.slice(1);
+                }
+                let hit = false;
+                if (tok.startsWith("location:")) {
+                    hit = loc.includes(tok.slice(9));
+                } else if (tok.startsWith("attendee:")) {
+                    hit = people.includes(tok.slice(9));
+                } else if (tok.startsWith("calendar:")) {
+                    hit = calName.includes(tok.slice(9));
+                } else if (tok === "is:allday") {
+                    hit = !!each.allDay;
+                } else if (tok === "is:repeating") {
+                    hit = each.repeat !== null;
+                } else {
+                    hit = where.includes(tok);
+                }
+                if (neg ? hit : !hit) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (!ok)
                 continue;
             const coming = each.repeat === null ? [] : occurrences(each, today, addDays(today, 800));
             out.push(shownAs(calendar, each, coming.length > 0 ? coming[0] : each.start.date));

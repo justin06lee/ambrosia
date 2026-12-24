@@ -936,6 +936,19 @@ describe("Birthdays vCard calendar and system clipboard VEVENT paste", () => {
         expect(evs[1].key).not.toBe(evs[2].key);
         expect(evs[1].uid).not.toBe(evs[2].uid);
     });
+
+    test("Calendar found() supports quoted phrases, -negation, and location:/attendee:/calendar:/is:allday/is:repeating", () => {
+        const cal = C.freshCalendar("work", "Work", "#007aff", 0);
+        cal.events.push(
+            C.freshEvent(now, "2026-12-10", "09:00", 30, { title: "Design Review", location: "Room 4B", repeat: { kind: "weekly", every: 1, days: [], nth: null, until: "", count: 0 } }),
+            C.freshEvent(now, "2026-12-11", "", 0, { title: "Design Offsite", allDay: true, location: "Seoul HQ" }),
+            C.freshEvent(now, "2026-12-12", "14:00", 60, { title: "1:1 Sync", attendees: [{ name: "Alice", email: "alice@example.com" }] }),
+        );
+        expect(C.found([cal], '"design review" is:repeating', now).map((e: any) => e.title)).toEqual(["Design Review"]);
+        expect(C.found([cal], "design -offsite", now).map((e: any) => e.title)).toEqual(["Design Review"]);
+        expect(C.found([cal], "location:seoul is:allday", now).map((e: any) => e.title)).toEqual(["Design Offsite"]);
+        expect(C.found([cal], "attendee:alice calendar:work", now).map((e: any) => e.title)).toEqual(["1:1 Sync"]);
+    });
 });
 
 describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations", () => {

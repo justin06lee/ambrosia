@@ -1014,4 +1014,20 @@ describe("custom smart lists", () => {
             due: { date: "2026-12-11", time: "00:00" },
         });
     });
+
+    test("Reminders search supports quoted phrases, -negation, and is:flagged/is:scheduled/priority:/list:", () => {
+        const work = list("work", "Work", [
+            reminder("Ship design review", { flagged: true, priority: 1, due: { date: "2026-12-10", time: "10:00" } }),
+            reminder("Review coffee order", { flagged: false, priority: 9 }),
+        ]);
+        const homeList = list("home", "Home", [
+            reminder("Ship gift box", { flagged: true, priority: 5 }),
+        ]);
+        const q1 = R.sections([work, homeList], "all", now, { query: '"design review" is:flagged priority:high' });
+        expect(q1.flatMap((s: any) => s.rows.map((r: any) => r.title))).toEqual(["Ship design review"]);
+        const q2 = R.sections([work, homeList], "all", now, { query: "ship -gift is:scheduled list:work" });
+        expect(q2.flatMap((s: any) => s.rows.map((r: any) => r.title))).toEqual(["Ship design review"]);
+        const q3 = R.sections([work, homeList], "all", now, { query: "priority:medium -is:scheduled" });
+        expect(q3.flatMap((s: any) => s.rows.map((r: any) => r.title))).toEqual(["Ship gift box"]);
+    });
 });
