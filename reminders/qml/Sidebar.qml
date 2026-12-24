@@ -574,6 +574,8 @@ Item {
         id: smartTileMenu
         property string aboutKey: ""
         property string aboutName: ""
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
             visible: smartTileMenu.aboutKey !== ""
             text: "Hide “" + String(smartTileMenu.aboutName ?? "").replace(/&/g, "&&") + "”"
@@ -591,6 +593,8 @@ Item {
     Platform.Menu {
         id: tagMenu
         property string about: ""
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem { text: "Create Smart List…"; enabled: tagMenu.about !== ""; onTriggered: sidebar.window.newSmartListFromTags([tagMenu.about]) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Rename Tag…"; onTriggered: sidebar.window.renamingTag = tagMenu.about }
@@ -599,11 +603,15 @@ Item {
     Platform.Menu {
         id: groupMenu
         property string about: ""
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem { text: "Rename Group"; onTriggered: sidebar.window.renamingGroup = groupMenu.about }
         Platform.MenuItem { text: "Ungroup Lists"; onTriggered: sidebar.window.deleteGroup(groupMenu.about) }
     }
     Platform.Menu {
         id: listMenu
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         // The list it is about, or none (a click on nothing).
         property string about: ""
         property string aboutGroup: ""
@@ -668,6 +676,8 @@ Item {
     Platform.Menu {
         id: customSmartMenu
         property string about: ""
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem { text: "Edit Smart List…"; enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.editSmartList(customSmartMenu.about) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Delete Smart List"; enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.deleteCustomSmartList(customSmartMenu.about) }

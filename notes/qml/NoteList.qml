@@ -377,6 +377,8 @@ Item {
         // (Not `menu`: inside an item of its submenu that is the item's own
         // property, the menu it is in.)
         id: noteMenu
+        onAboutToShow: list.window.menusOpen += 1
+        onAboutToHide: list.window.menusOpen = Math.max(0, list.window.menusOpen - 1)
         property string about: ""
         readonly property var row: list.window.rowOf(about)
         readonly property bool gone: row?.folder === Logic.deleted

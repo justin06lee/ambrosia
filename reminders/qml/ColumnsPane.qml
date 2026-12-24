@@ -346,6 +346,8 @@ Item {
 
                                     Platform.Menu {
                                         id: cardMenu
+                                        onAboutToShow: columnsPane.window.menusOpen += 1
+                                        onAboutToHide: columnsPane.window.menusOpen = Math.max(0, columnsPane.window.menusOpen - 1)
                                         Platform.MenuItem {
                                             text: cardItem.modelData.completed ? "Mark as Incomplete" : "Mark as Completed"
                                             onTriggered: columnsPane.window.toggleDone(cardItem.modelData.key)

@@ -258,6 +258,8 @@ Rectangle {
 
     Platform.Menu {
         id: menu
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         // The row it is about (null: the sidebar itself).
         property var about: null
         readonly property bool album: about !== null && about.album !== undefined

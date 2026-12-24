@@ -261,6 +261,8 @@ Item {
 
     Platform.Menu {
         id: menu
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem { text: "Get Info"; enabled: sidebar.window.may.info; onTriggered: sidebar.window.showInfo() }
         Platform.MenuItem { text: "Save Disk Info…"; enabled: sidebar.window.item !== null; onTriggered: sidebar.window.saveDiskInfo() }
         Platform.MenuItem { text: "Rename"; enabled: sidebar.window.may.rename; onTriggered: sidebar.window.startRename() }
