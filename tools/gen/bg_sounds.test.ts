@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
 describe("Accessibility Background Sounds procedural synthesizer", () => {
-    const kinds = ["Rain", "Ocean", "Stream", "Balanced Noise", "Bright Noise", "Dark Noise"];
+    const kinds = ["Rain", "Ocean", "Stream", "Fire", "Night", "Balanced Noise", "Bright Noise", "Dark Noise"];
 
-    test("generates non-silent, non-clipping 16-bit stereo PCM for all 6 macOS sound profiles", () => {
+    test("generates non-silent, non-clipping 16-bit stereo PCM for all 8 macOS sound profiles", () => {
         for (const kind of kinds) {
             const proc = Bun.spawnSync([
                 "python3", "shell/bg_sounds.py",

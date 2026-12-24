@@ -355,7 +355,7 @@ Item {
 
     Process {
         id: calReader
-        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/calendars"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/calendars"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -f "$f" ] && [ ! -L "$f" ] && [ -r "$f" ] || continue; head -c 4194304 -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
@@ -366,7 +366,7 @@ Item {
     }
     Process {
         id: remReader
-        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/reminders"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -r "$f" ] || continue; printf "X-AMBROSIA-FILE:%s\\n" "$f"; cat -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/reminders"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -f "$f" ] && [ ! -L "$f" ] && [ -r "$f" ] || continue; printf "X-AMBROSIA-FILE:%s\\n" "$f"; head -c 4194304 -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
@@ -382,41 +382,45 @@ Item {
             return;
         const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
         Quickshell.execDetached(["python3", "-c",
-            'import os, sys\n'
+            'import os, sys, time\n'
             + 'path, uid, stamp = sys.argv[1], sys.argv[2], sys.argv[3]\n'
+            + 'xdg = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")\n'
+            + 'rdir = os.path.realpath(os.path.join(xdg, "ambrosia", "reminders"))\n'
+            + 'realp = os.path.realpath(path)\n'
+            + 'if os.path.dirname(realp) != rdir or not realp.endswith(".ics"): raise SystemExit(0)\n'
             + 'if not os.path.isfile(path) or os.path.islink(path) or os.path.getsize(path) > 16 * 1024 * 1024: raise SystemExit(0)\n'
             + 'with open(path, "r", encoding="utf-8") as rf: txt = rf.read()\n'
             + 'eol = "\\r\\n" if "\\r\\n" in txt else "\\n"\n'
             + 'lines = txt.splitlines()\n'
-            + 'out, block, in_t, in_a, match = [], [], False, False, False\n'
+            + 'out, block, in_t, alarm_d, match = [], [], False, 0, False\n'
             + 'for ln in lines:\n'
             + '  up = ln.strip().upper()\n'
-            + '  if up == "BEGIN:VTODO": in_t, in_a, block, match = True, False, [ln], False\n'
+            + '  if up == "BEGIN:VTODO": in_t, alarm_d, block, match = True, 0, [ln], False\n'
             + '  elif up == "END:VTODO" and in_t:\n'
             + '    if match:\n'
             + '      hs = hc = hp = False\n'
-            + '      upd, sub_a = [], False\n'
+            + '      upd, sub_a = [], 0\n'
             + '      for b in block:\n'
             + '        bu = b.strip().upper()\n'
-            + '        if bu == "BEGIN:VALARM": sub_a = True; upd.append(b); continue\n'
-            + '        if bu == "END:VALARM": sub_a = False; upd.append(b); continue\n'
-            + '        if not sub_a and bu.startswith("STATUS:"): hs = True; upd.append("STATUS:COMPLETED")\n'
-            + '        elif not sub_a and bu.startswith("COMPLETED:"): hc = True; upd.append("COMPLETED:" + stamp)\n'
-            + '        elif not sub_a and bu.startswith("PERCENT-COMPLETE:"): hp = True; upd.append("PERCENT-COMPLETE:100")\n'
+            + '        if bu == "BEGIN:VALARM": sub_a += 1; upd.append(b); continue\n'
+            + '        if bu == "END:VALARM" and sub_a > 0: sub_a -= 1; upd.append(b); continue\n'
+            + '        if sub_a == 0 and (bu.startswith("STATUS:") or bu.startswith("STATUS;")): hs = True; upd.append("STATUS:COMPLETED")\n'
+            + '        elif sub_a == 0 and (bu.startswith("COMPLETED:") or bu.startswith("COMPLETED;")): hc = True; upd.append("COMPLETED:" + stamp)\n'
+            + '        elif sub_a == 0 and (bu.startswith("PERCENT-COMPLETE:") or bu.startswith("PERCENT-COMPLETE;")): hp = True; upd.append("PERCENT-COMPLETE:100")\n'
             + '        else: upd.append(b)\n'
             + '      if not hs: upd.append("STATUS:COMPLETED")\n'
             + '      if not hc: upd.append("COMPLETED:" + stamp)\n'
             + '      if not hp: upd.append("PERCENT-COMPLETE:100")\n'
             + '      out.extend(upd)\n'
             + '    else: out.extend(block)\n'
-            + '    out.append(ln); in_t, in_a, block = False, False, []\n'
+            + '    out.append(ln); in_t, alarm_d, block = False, 0, []\n'
             + '  elif in_t:\n'
-            + '    if up == "BEGIN:VALARM": in_a = True\n'
-            + '    elif up == "END:VALARM": in_a = False\n'
-            + '    elif not in_a and (up.startswith("UID:") or up.startswith("UID;")) and ":" in ln and ln.split(":", 1)[1].strip() == uid: match = True\n'
+            + '    if up == "BEGIN:VALARM": alarm_d += 1\n'
+            + '    elif up == "END:VALARM" and alarm_d > 0: alarm_d -= 1\n'
+            + '    elif alarm_d == 0 and (up.startswith("UID:") or up.startswith("UID;")) and ":" in ln and ln.split(":", 1)[1].strip() == uid: match = True\n'
             + '    block.append(ln)\n'
             + '  else: out.append(ln)\n'
-            + 'tmp = os.path.join(os.path.dirname(path) or ".", f".{os.path.basename(path)}.{os.getpid()}.tmp")\n'
+            + 'tmp = os.path.join(os.path.dirname(path) or ".", f".{os.path.basename(path)}.{os.getpid()}.{time.time_ns()}.tmp")\n'
             + 'try:\n'
             + '  with open(tmp, "w", encoding="utf-8") as wf: wf.write(eol.join(out) + eol)\n'
             + '  os.replace(tmp, path)\n'

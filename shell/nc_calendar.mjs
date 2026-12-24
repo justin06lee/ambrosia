@@ -185,14 +185,15 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
         let alarmDepth = 0;
         let cur = null;
         for (const line of lines) {
-            if (line.startsWith("X-APPLE-CALENDAR-COLOR:")) {
-                const c = line.slice("X-APPLE-CALENDAR-COLOR:".length).trim();
+            const up = line.trim().toUpperCase();
+            if (up.startsWith("X-APPLE-CALENDAR-COLOR:")) {
+                const c = line.slice(line.indexOf(":") + 1).trim();
                 if (/^#[0-9a-fA-F]{6}/.test(c)) calColor = c.slice(0, 7);
-            } else if (line === "BEGIN:VEVENT") {
+            } else if (up === "BEGIN:VEVENT") {
                 inEvent = true;
                 alarmDepth = 0;
                 cur = { title: "", start: null, end: null, rrule: "", exdates: [], color: calColor };
-            } else if (line === "END:VEVENT" && inEvent) {
+            } else if (up === "END:VEVENT" && inEvent) {
                 inEvent = false;
                 alarmDepth = 0;
                 const hit = cur && cur.start && (
@@ -211,9 +212,9 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
                     });
                 }
                 cur = null;
-            } else if (inEvent && line === "BEGIN:VALARM") {
+            } else if (inEvent && up === "BEGIN:VALARM") {
                 alarmDepth += 1;
-            } else if (inEvent && line === "END:VALARM" && alarmDepth > 0) {
+            } else if (inEvent && up === "END:VALARM" && alarmDepth > 0) {
                 alarmDepth -= 1;
             } else if (inEvent && cur && alarmDepth === 0) {
                 const colon = line.indexOf(":");
@@ -252,16 +253,17 @@ export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
         let alarmDepth = 0;
         let cur = null;
         for (const line of lines) {
-            if (line.startsWith("X-AMBROSIA-FILE:")) {
-                filePath = line.slice("X-AMBROSIA-FILE:".length).trim();
-            } else if (line.startsWith("X-APPLE-CALENDAR-COLOR:")) {
-                const c = line.slice("X-APPLE-CALENDAR-COLOR:".length).trim();
+            const up = line.trim().toUpperCase();
+            if (up.startsWith("X-AMBROSIA-FILE:")) {
+                filePath = line.slice(line.indexOf(":") + 1).trim();
+            } else if (up.startsWith("X-APPLE-CALENDAR-COLOR:")) {
+                const c = line.slice(line.indexOf(":") + 1).trim();
                 if (/^#[0-9a-fA-F]{6}/.test(c)) listColor = c.slice(0, 7);
-            } else if (line === "BEGIN:VTODO") {
+            } else if (up === "BEGIN:VTODO") {
                 inTodo = true;
                 alarmDepth = 0;
                 cur = { uid: "", title: "", due: null, completed: false, color: listColor };
-            } else if (line === "END:VTODO" && inTodo) {
+            } else if (up === "END:VTODO" && inTodo) {
                 inTodo = false;
                 alarmDepth = 0;
                 if (cur && !cur.completed && cur.due && cur.due.date <= todayIso) {
@@ -277,9 +279,9 @@ export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
                     out.push(entry);
                 }
                 cur = null;
-            } else if (inTodo && line === "BEGIN:VALARM") {
+            } else if (inTodo && up === "BEGIN:VALARM") {
                 alarmDepth += 1;
-            } else if (inTodo && line === "END:VALARM" && alarmDepth > 0) {
+            } else if (inTodo && up === "END:VALARM" && alarmDepth > 0) {
                 alarmDepth -= 1;
             } else if (inTodo && cur && alarmDepth === 0) {
                 const colon = line.indexOf(":");
@@ -310,28 +312,33 @@ export function completeTodoInIcs(icsText, uid, completedStamp) {
     let matched = false;
     let hasStatus = false;
     let hasCompleted = false;
+    let hasPercent = false;
     for (const line of lines) {
-        if (line === "BEGIN:VTODO") {
+        const up = line.trim().toUpperCase();
+        if (up === "BEGIN:VTODO") {
             inTodo = true;
             alarmDepth = 0;
             block = [line];
             matched = false;
             hasStatus = false;
             hasCompleted = false;
-        } else if (line === "END:VTODO" && inTodo) {
+            hasPercent = false;
+        } else if (up === "END:VTODO" && inTodo) {
             if (matched) {
                 let innerAlarm = 0;
                 const updated = block.map(l => {
-                    if (l === "BEGIN:VALARM") { innerAlarm += 1; return l; }
-                    if (l === "END:VALARM" && innerAlarm > 0) { innerAlarm -= 1; return l; }
+                    const lu = l.trim().toUpperCase();
+                    if (lu === "BEGIN:VALARM") { innerAlarm += 1; return l; }
+                    if (lu === "END:VALARM" && innerAlarm > 0) { innerAlarm -= 1; return l; }
                     if (innerAlarm > 0) return l;
                     if (/^STATUS(?:;[^:]*)?:/i.test(l)) { hasStatus = true; return "STATUS:COMPLETED"; }
                     if (/^COMPLETED(?:;[^:]*)?:/i.test(l)) { hasCompleted = true; return "COMPLETED:" + completedStamp; }
-                    if (/^PERCENT-COMPLETE(?:;[^:]*)?:/i.test(l)) return "PERCENT-COMPLETE:100";
+                    if (/^PERCENT-COMPLETE(?:;[^:]*)?:/i.test(l)) { hasPercent = true; return "PERCENT-COMPLETE:100"; }
                     return l;
                 });
                 if (!hasStatus) updated.push("STATUS:COMPLETED");
                 if (!hasCompleted && completedStamp) updated.push("COMPLETED:" + completedStamp);
+                if (!hasPercent) updated.push("PERCENT-COMPLETE:100");
                 for (const u of updated) out.push(u);
             } else {
                 for (const b of block) out.push(b);
@@ -341,9 +348,9 @@ export function completeTodoInIcs(icsText, uid, completedStamp) {
             alarmDepth = 0;
             block = [];
         } else if (inTodo) {
-            if (line === "BEGIN:VALARM") {
+            if (up === "BEGIN:VALARM") {
                 alarmDepth += 1;
-            } else if (line === "END:VALARM" && alarmDepth > 0) {
+            } else if (up === "END:VALARM" && alarmDepth > 0) {
                 alarmDepth -= 1;
             } else if (alarmDepth === 0) {
                 const um = /^UID(?:;[^:]*)?:(.*)$/i.exec(line);

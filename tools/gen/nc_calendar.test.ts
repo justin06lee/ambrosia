@@ -206,4 +206,36 @@ describe("Notification Center Calendar & Reminders widgets", () => {
         expect(parseTodayEvents(null as any, "2026-12-24")).toEqual([]);
         expect(parseDueReminders(0 as any, "2026-12-24")).toEqual([]);
     });
+
+    test("handles case-insensitive RFC 5545 BEGIN/END markers and inserts PERCENT-COMPLETE:100 when absent", () => {
+        const ics = [
+            "begin:vcalendar",
+            "x-apple-calendar-color:#34c759",
+            "begin:vevent",
+            "summary:Lowercase Event",
+            "dtstart:20261224T090000",
+            "begin:valarm",
+            "summary:Ignored Alarm",
+            "end:valarm",
+            "end:vevent",
+            "begin:vtodo",
+            "uid:lower-todo-1",
+            "summary:Lowercase Task",
+            "due:20261224T100000",
+            "end:vtodo",
+            "end:vcalendar",
+        ].join("\r\n");
+
+        const ev = parseTodayEvents([ics], "2026-12-24", true);
+        expect(ev).toEqual([{ title: "Lowercase Event", time: "09:00", timeLabel: "09:00", allDay: false, color: "#34c759" }]);
+        const rems = parseDueReminders([ics], "2026-12-24", true);
+        expect(rems.length).toBe(1);
+        expect(rems[0].uid).toBe("lower-todo-1");
+
+        const done = completeTodoInIcs(ics, "lower-todo-1", "20261224T030000Z");
+        expect(done).toContain("STATUS:COMPLETED");
+        expect(done).toContain("COMPLETED:20261224T030000Z");
+        expect(done).toContain("PERCENT-COMPLETE:100");
+        expect(parseDueReminders([done], "2026-12-24", true)).toEqual([]);
+    });
 });

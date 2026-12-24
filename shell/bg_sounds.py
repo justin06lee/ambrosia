@@ -2,8 +2,8 @@
 """Procedural ambient audio synthesizer for Ambrosia Accessibility Background Sounds.
 
 Generates original, continuous 24 kHz 16-bit signed little-endian stereo PCM to stdout
-for all six macOS Background Sound profiles:
-  Rain, Ocean, Stream, Balanced Noise, Bright Noise, Dark Noise.
+for all eight macOS Background Sound profiles:
+  Rain, Ocean, Stream, Fire, Night, Balanced Noise, Bright Noise, Dark Noise.
 """
 import argparse
 import array
@@ -76,6 +76,33 @@ def make_generator(kind: str, volume: float, seed: int | None = None, eq: str = 
                     sec = t / RATE
                     ripple = 0.78 + 0.22 * math.sin(2.0 * math.pi * (0.45 + 0.13 * ch) * sec)
                     s = (lp[ch] * 0.75 + hp * 0.85) * ripple
+                elif name == "fire":
+                    p = pink(ch, w)
+                    brown[ch] = (brown[ch] + w * 0.055) * 0.986
+                    sec = t / RATE
+                    flicker = 0.72 + 0.28 * math.sin(2.0 * math.pi * (0.37 + 0.11 * ch) * sec)
+                    if rng.random() < 0.0022:
+                        drop_env[ch] = rng.uniform(0.28, 0.72)
+                        drop_freq[ch] = rng.uniform(1300.0, 4400.0)
+                        drop_phase[ch] = 0.0
+                    crackle = 0.0
+                    if drop_env[ch] > 0.004:
+                        crackle = math.sin(drop_phase[ch]) * drop_env[ch]
+                        drop_phase[ch] += 2.0 * math.pi * drop_freq[ch] / RATE
+                        drop_env[ch] *= 0.962
+                    s = (brown[ch] * 1.45 + p * 0.35) * flicker + crackle * 0.55
+                elif name == "night":
+                    p = pink(ch, w)
+                    brown[ch] = (brown[ch] + w * 0.04) * 0.988
+                    lp[ch] = lp[ch] * 0.86 + p * 0.14
+                    sec = t / RATE
+                    chirp_gate = max(0.0, math.sin(2.0 * math.pi * (3.6 + 0.3 * ch) * sec))
+                    ebb = 0.45 + 0.55 * max(0.0, math.sin(2.0 * math.pi * (0.09 + 0.02 * ch) * sec + ch * 1.4))
+                    tone = (
+                        math.sin(2.0 * math.pi * (4120.0 + 70.0 * ch) * sec)
+                        + 0.55 * math.sin(2.0 * math.pi * (4360.0 - 50.0 * ch) * sec)
+                    ) * 0.09 * chirp_gate * ebb
+                    s = brown[ch] * 0.65 + lp[ch] * 0.42 + tone
                 else:  # Rain (default)
                     p = pink(ch, w)
                     if rng.random() < 0.0018:

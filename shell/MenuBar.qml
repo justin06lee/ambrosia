@@ -1173,7 +1173,7 @@ PanelWindow {
                         items.push({ text: Settings.bgSoundsEnabled ? "Turn Off Background Sounds" : "Play Background Sounds", action: () => { Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled; } });
                         items.push({
                             text: "Sound",
-                            submenu: () => ["Rain", "Ocean", "Stream", "Balanced Noise", "Bright Noise", "Dark Noise"].map(s => ({
+                            submenu: () => ["Rain", "Ocean", "Stream", "Fire", "Night", "Balanced Noise", "Bright Noise", "Dark Noise"].map(s => ({
                                 text: s,
                                 checked: Settings.bgSoundKind === s,
                                 action: () => { Settings.bgSoundKind = s; Settings.bgSoundsEnabled = true; }
