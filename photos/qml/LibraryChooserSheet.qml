@@ -195,6 +195,7 @@ Item {
                         x: 10; width: 210; elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: libRow.modelData.name
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 12
                         color: libRow.sel ? "#ffffff" : sheet.bodyInk
                         renderType: Text.NativeRendering
@@ -226,6 +227,7 @@ Item {
             visible: sheet.showRows && sheet.hasSelection
             x: 92; y: 250; width: 340; elide: Text.ElideMiddle
             text: sheet.hasSelection ? sheet.libraries[sheet.selectedIndex].path : ""
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11
             color: Theme.dark ? "#9a9a9a" : "#707070"
             renderType: Text.NativeRendering
