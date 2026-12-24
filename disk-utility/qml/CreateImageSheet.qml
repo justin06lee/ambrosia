@@ -29,18 +29,18 @@ Item {
     property var imageFormatOptions: ["RAW Image", "sparse disk image", "sparse bundle disk image"]
     property var onSave: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color ground: dark ? "#2a2726" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3d3a39" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4d4a49" : "#dfdfdf"
+    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
+        : (dark ? "#3f3d3c" : "#d9d9d9")
     readonly property color sepColor: Theme.increaseContrast
         ? (dark ? "#7a7878" : "#8c8c8c")
-        : (dark ? "#3f3d3d" : "#e5e5e5")
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+        : (dark ? "#464342" : "#e5e5e5")
+    readonly property color labelInk: dark ? "#ecebeb" : "#262626"
+    readonly property color btnInk: dark ? "#ecebeb" : "#262626"
 
     function open(formats, cb) {
         imageName = "Untitled";
@@ -111,8 +111,8 @@ Item {
 
     Rectangle {
         id: card
-        width: 448
-        height: sheet.matchNib ? 202 : 267
+        width: sheet.matchNib ? 448 : 431
+        height: sheet.matchNib ? 202 : 252
         anchors.horizontalCenter: parent.horizontalCenter
         y: sheet.matchNib ? 0 : Math.max(0, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 16
@@ -121,9 +121,11 @@ Item {
         border.color: sheet.dark ? "#434140" : "#e8e8e8"
         clip: true
 
-        // Exact macOS 27.3 CreateDiskImageAccessory.nib (448×202 pt)
+        // Exact macOS 27.3 CreateDiskImageAccessory.nib (448×202 pt nib; 431×252 live sheet)
         Rectangle {
             id: accessory
+            x: sheet.matchNib ? 0 : -17
+            y: sheet.matchNib ? 0 : -15
             width: 448
             height: 202
             color: sheet.ground
@@ -138,6 +140,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -164,6 +168,8 @@ Item {
                     selectByMouse: true
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     Keys.onReturnPressed: sheet.submit()
@@ -205,6 +211,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -232,6 +240,8 @@ Item {
                     selectByMouse: true
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     Keys.onReturnPressed: sheet.submit()
@@ -273,6 +283,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -306,6 +318,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -330,6 +344,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -354,6 +370,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -369,21 +387,21 @@ Item {
             }
         }
 
-        // Full-width footer divider at y=201.5
+        // Full-width footer divider at y=186.5
         Rectangle {
             visible: !sheet.matchNib
             x: 0
-            y: 201.5
+            y: 186.5
             width: parent.width
             height: 1
             color: sheet.sepColor
         }
 
-        // Live action buttons (Cancel / Save) below accessory (x=261.5 & 348.5, y=223, w=79, h=24)
+        // Live action buttons (Cancel / Save) below accessory (x=244.5 & 331.5, y=208, w=79, h=24)
         Rectangle {
             visible: !sheet.matchNib
-            x: 261.5
-            y: 223
+            x: 244.5
+            y: 208
             width: 79
             height: 24
             radius: 6
@@ -396,14 +414,16 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         Rectangle {
             visible: !sheet.matchNib
-            x: 348.5
-            y: 223
+            x: 331.5
+            y: 208
             width: 79
             height: 24
             radius: 6
@@ -416,6 +436,8 @@ Item {
                 color: "#ffffff"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 font.weight: Font.Medium
             }
             MouseArea { id: saveA; anchors.fill: parent; onClicked: sheet.submit() }
@@ -438,6 +460,8 @@ Item {
             color: sheet.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
