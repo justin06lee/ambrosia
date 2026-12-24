@@ -41,20 +41,20 @@ Window {
     property int menusOpen: 0
     readonly property bool looksActive: active || forceActive || menusOpen > 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPrintPanel over neutral backdrop (Dark & Light).
-    readonly property color ground: dark ? "#272423" : "#ffffff"
-    readonly property color side: dark ? "#2e2a28" : "#f0efee"
+    // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPrintPanel (Dark & Light).
+    readonly property color ground: dark ? "#2f2b28" : "#ffffff"
+    readonly property color side: dark ? "#342c28" : "#eeedec"
     readonly property color sideDivider: Theme.increaseContrast ? (dark ? "#888786" : "#969696") : (dark ? "#474645" : "#e8e8e8")
-    readonly property color box: dark ? "#2f2c2b" : "#f9f9f9"
-    readonly property color boxRim: Theme.increaseContrast ? (dark ? "#807d7c" : "#9c9c9c") : (dark ? "#363332" : "#f3f3f3")
-    readonly property color rule: Theme.increaseContrast ? (dark ? "#8c8a89" : "#969696") : (dark ? "#4c4a49" : "#e3e3e3")
-    readonly property color field: dark ? "#1a1919" : "#fefefe"
-    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#383736" : "#d9d9d9")
+    readonly property color box: dark ? "#36322f" : "#f9f9f9"
+    readonly property color boxRim: Theme.increaseContrast ? (dark ? "#807d7c" : "#9c9c9c") : (dark ? "#3d3937" : "#f3f3f3")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#8c8a89" : "#969696") : (dark ? "#524e4d" : "#e3e3e3")
+    readonly property color field: dark ? "#211e1c" : "#ffffff"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#494543" : "#d9d9d9")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
-    readonly property color knob: dark ? "#413f3d" : "#e8e8e8"
-    readonly property color knobLow: dark ? "#343230" : "#e2e2e2"
-    readonly property color push: dark ? "#3a3837" : "#efefef"
-    readonly property color pushOff: dark ? "#312e2d" : "#f6f6f6"
+    readonly property color knob: dark ? "#484441" : "#e8e8e8"
+    readonly property color knobLow: dark ? "#3e3a37" : "#e4e4e4"
+    readonly property color push: dark ? "#433f3c" : "#efefef"
+    readonly property color pushOff: dark ? "#36322f" : "#f6f6f6"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
@@ -351,11 +351,11 @@ Window {
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: Qt.WindowModal
     width: 780
-    height: 454
+    height: 536
     minimumWidth: 780
     maximumWidth: 780
-    minimumHeight: 454
-    maximumHeight: 454
+    minimumHeight: 536
+    maximumHeight: 536
     color: "transparent"
 
     // A printer added while the panel is up (in Settings, say) is there
@@ -690,12 +690,12 @@ Window {
 
             // The pages.
             Rectangle {
-                x: 0.5
-                y: 0.5
-                width: 246.5
-                height: parent.height - 1
-                topLeftRadius: 15.5
-                bottomLeftRadius: 15.5
+                x: 0
+                y: 0
+                width: 247
+                height: parent.height
+                topLeftRadius: 20
+                bottomLeftRadius: 20
                 color: panel.side
 
                 Flickable {
@@ -722,7 +722,7 @@ Window {
                     Column {
                         id: stack
                         x: 20
-                        y: 9
+                        y: 14
                         spacing: 10
                         Repeater {
                             model: panel.pageCount
@@ -838,17 +838,115 @@ Window {
                 color: panel.sideDivider
             }
 
-            // Scrollable right form (macOS 26 NSPrintPanel: 454 pt tall, 389.5 pt form + 64.5 pt footer).
+            // Card 1: Pinned Printer & Presets header card (macOS 27.3: x=267..759, width=492, above scrolling form).
+            Rectangle {
+                id: printerCard
+                readonly property var activePrinterObj: panel.printers.find(each => each.name === panel.printer) ?? null
+                readonly property var supplyMarkers: (activePrinterObj && Array.isArray(activePrinterObj.markers)) ? activePrinterObj.markers : []
+                readonly property bool hasSupplies: supplyMarkers.length > 0
+                x: 267
+                y: 20
+                width: 492
+                height: hasSupplies ? 135 : 91
+                radius: 12
+                color: panel.box
+                border.width: 1
+                border.color: panel.boxRim
+
+                Words { x: 12; y: 22.5 - height / 2; text: "Printer" }
+                Chooser {
+                    x: parent.width - 12 - width
+                    y: 9.5
+                    name: "Printer"
+                    warns: panel.printer === ""
+                    text: panel.printer === "" ? (Cups.looked ? "No Printer Selected" : "Looking for Printers…") : panel.printerTitle
+                    current: panel.printer
+                    items: panel.printers.map(each => ({ text: each.title, value: each.name }))
+                        .concat(panel.printers.length > 0 ? [{}] : [], [{ text: "Printers && Scanners Settings…", act: () => Cups.settings() }])
+                    onChosen: (value) => panel.choosePrinter(value)
+                }
+                Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+
+                Words { x: 12; y: 67.5 - height / 2; text: "Presets" }
+                Chooser {
+                    x: parent.width - 12 - width
+                    y: 54.5
+                    name: "Presets"
+                    readonly property var presetItems: {
+                        const base = [
+                            { text: "Default Settings", value: "default" },
+                            { text: "Last Used Settings", value: "last" },
+                            {},
+                            { text: "Black & White — Draft", value: "bw" },
+                            { text: "2 Pages per Sheet", value: "2up" },
+                        ];
+                        const custom = panel.savedPresets.map(p => ({ text: p.name, value: p.id }));
+                        return base
+                            .concat(custom.length > 0 ? [{}] : [], custom)
+                            .concat([{}, { text: "Save Current Settings as Preset…", act: () => panel.saveCurrentAsPreset() }]);
+                    }
+                    text: presetItems.find(each => each.value === panel.preset)?.text ?? "Default Settings"
+                    current: panel.preset
+                    items: presetItems
+                    onChosen: (value) => panel.applyPreset(value)
+                }
+                Rectangle {
+                    visible: printerCard.hasSupplies
+                    x: 12; y: 90.5; width: parent.width - 24; height: 1; color: panel.rule
+                }
+                Words {
+                    visible: printerCard.hasSupplies
+                    x: 12; y: 112.5 - height / 2; text: "Supply Levels"
+                }
+                Row {
+                    visible: printerCard.hasSupplies
+                    anchors { right: parent.right; rightMargin: 12 }
+                    y: 99
+                    height: 28
+                    spacing: 10
+                    Repeater {
+                        model: printerCard.supplyMarkers
+                        Column {
+                            required property var modelData
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Math.min(54, Math.max(36, Math.floor(260 / Math.max(1, printerCard.supplyMarkers.length)) - 8))
+                            spacing: 3
+                            Rectangle {
+                                width: parent.width
+                                height: 6
+                                radius: 3
+                                color: panel.dark ? "#3a3938" : "#e5e5ea"
+                                Rectangle {
+                                    width: Math.max(2, Math.round(parent.width * Math.max(0, Math.min(100, modelData.level)) / 100))
+                                    height: parent.height
+                                    radius: 3
+                                    color: modelData.level <= 15 ? "#ff3b30" : modelData.color
+                                }
+                            }
+                            Words {
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                text: modelData.level + "%"
+                                font.pixelSize: 10
+                                color: modelData.level <= 15 ? "#ff3b30" : panel.quiet
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Scrollable right form (macOS 27.3 NSPrintPanel: below pinned Printer/Presets card, down to footer).
             Flickable {
                 id: rightForm
                 x: 248
-                y: 0
+                y: printerCard.y + printerCard.height + 12
                 width: 532
-                height: 389.5
+                height: 472 - y
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 contentWidth: width
-                contentHeight: rightCol.implicitHeight + 36
+                contentHeight: rightCol.implicitHeight + 24
 
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
                     id: rightBar
@@ -868,110 +966,14 @@ Window {
                 Column {
                     id: rightCol
                     x: 19
-                    y: 20
+                    y: 0
                     width: 476
                     spacing: 12
 
-                    // Card 1: Printer & Presets (macOS 26: 91 pt tall, hairline at 44.5; +44 pt Supply Levels when reported).
-                    Rectangle {
-                        id: printerCard
-                        readonly property var activePrinterObj: panel.printers.find(each => each.name === panel.printer) ?? null
-                        readonly property var supplyMarkers: (activePrinterObj && Array.isArray(activePrinterObj.markers)) ? activePrinterObj.markers : []
-                        readonly property bool hasSupplies: supplyMarkers.length > 0
-                        width: parent.width
-                        height: hasSupplies ? 135 : 91
-                        radius: 12
-                        color: panel.box
-                        border.width: 1
-                        border.color: panel.boxRim
-
-                        Words { x: 12; y: 22.5 - height / 2; text: "Printer" }
-                        Chooser {
-                            x: parent.width - 12 - width
-                            y: 9.5
-                            name: "Printer"
-                            warns: panel.printer === ""
-                            text: panel.printer === "" ? (Cups.looked ? "No Printer Selected" : "Looking for Printers…") : panel.printerTitle
-                            current: panel.printer
-                            items: panel.printers.map(each => ({ text: each.title, value: each.name }))
-                                .concat(panel.printers.length > 0 ? [{}] : [], [{ text: "Printers && Scanners Settings…", act: () => Cups.settings() }])
-                            onChosen: (value) => panel.choosePrinter(value)
-                        }
-                        Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
-
-                        Words { x: 12; y: 67.5 - height / 2; text: "Presets" }
-                        Chooser {
-                            x: parent.width - 12 - width
-                            y: 54.5
-                            name: "Presets"
-                            readonly property var presetItems: {
-                                const base = [
-                                    { text: "Default Settings", value: "default" },
-                                    { text: "Last Used Settings", value: "last" },
-                                    {},
-                                    { text: "Black & White — Draft", value: "bw" },
-                                    { text: "2 Pages per Sheet", value: "2up" },
-                                ];
-                                const custom = panel.savedPresets.map(p => ({ text: p.name, value: p.id }));
-                                return base
-                                    .concat(custom.length > 0 ? [{}] : [], custom)
-                                    .concat([{}, { text: "Save Current Settings as Preset…", act: () => panel.saveCurrentAsPreset() }]);
-                            }
-                            text: presetItems.find(each => each.value === panel.preset)?.text ?? "Default Settings"
-                            current: panel.preset
-                            items: presetItems
-                            onChosen: (value) => panel.applyPreset(value)
-                        }
-                        Rectangle {
-                            visible: printerCard.hasSupplies
-                            x: 12; y: 90.5; width: parent.width - 24; height: 1; color: panel.rule
-                        }
-                        Words {
-                            visible: printerCard.hasSupplies
-                            x: 12; y: 112.5 - height / 2; text: "Supply Levels"
-                        }
-                        Row {
-                            visible: printerCard.hasSupplies
-                            anchors { right: parent.right; rightMargin: 12 }
-                            y: 99
-                            height: 28
-                            spacing: 10
-                            Repeater {
-                                model: printerCard.supplyMarkers
-                                Column {
-                                    required property var modelData
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: Math.min(54, Math.max(36, Math.floor(260 / Math.max(1, printerCard.supplyMarkers.length)) - 8))
-                                    spacing: 3
-                                    Rectangle {
-                                        width: parent.width
-                                        height: 6
-                                        radius: 3
-                                        color: panel.dark ? "#3a3938" : "#e5e5ea"
-                                        Rectangle {
-                                            width: Math.max(2, Math.round(parent.width * Math.max(0, Math.min(100, modelData.level)) / 100))
-                                            height: parent.height
-                                            radius: 3
-                                            color: modelData.level <= 15 ? "#ff3b30" : modelData.color
-                                        }
-                                    }
-                                    Words {
-                                        width: parent.width
-                                        horizontalAlignment: Text.AlignHCenter
-                                        text: modelData.level + "%"
-                                        font.pixelSize: 10
-                                        color: modelData.level <= 15 ? "#ff3b30" : panel.quiet
-                                        elide: Text.ElideRight
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Card 2: Copies & Pages (All Pages, Range, Selection — 181 pt tall).
+                    // Card 2: Copies, Pages, optional Color/Double-sided, Paper Size & Orientation (macOS 27.3 unified 267 pt card).
                     Rectangle {
                         width: parent.width
-                        height: 181
+                        height: 267 + panel.grown
                         radius: 12
                         color: panel.box
                         border.width: 1
@@ -1077,115 +1079,12 @@ Window {
                             font.pixelSize: 11
                             color: panel.quiet
                         }
-                    }
 
-                    // Collapsible > Layout section (macOS 26: sits directly below Copies/Pages card).
-                    Item {
-                        width: parent.width
-                        height: 64 + (panel.layoutOpen ? 100 : 0)
-
-                        Item {
-                            width: parent.width
-                            height: 44
-                            Shape {
-                                x: 9
-                                y: 12
-                                width: 8
-                                height: 10
-                                rotation: panel.layoutOpen ? 90 : 0
-                                transformOrigin: Item.Center
-                                preferredRendererType: Shape.CurveRenderer
-                                ShapePath {
-                                    strokeColor: panel.quiet
-                                    strokeWidth: 1.5
-                                    fillColor: "transparent"
-                                    capStyle: ShapePath.RoundCap
-                                    joinStyle: ShapePath.RoundJoin
-                                    PathSvg { path: "M2 1.5L6.2 5 2 8.5" }
-                                }
-                            }
-                            Words {
-                                x: 21
-                                y: 9
-                                text: "Layout"
-                                font.weight: Font.Medium
-                            }
-                            Words {
-                                x: 21
-                                y: 29
-                                text: (panel.pagesPerSheet === 1 ? "1 page per sheet" : panel.pagesPerSheet + " pages per sheet")
-                                    + (panel.printHeaderFooter ? " · Header & footer" : "")
-                                font.pixelSize: 11
-                                color: panel.quiet
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: panel.layoutOpen = !panel.layoutOpen
-                            }
-                        }
-
-                        Rectangle {
-                            visible: panel.layoutOpen
-                            y: 48
-                            width: parent.width
-                            height: 91
-                            radius: 12
-                            color: panel.box
-                            border.width: 1
-                            border.color: panel.boxRim
-
-                            Words { x: 12; y: 22.5 - height / 2; text: "Pages per Sheet" }
-                            Chooser {
-                                x: parent.width - 16.5 - width
-                                y: 9.5
-                                name: "Pages per Sheet"
-                                text: String(panel.pagesPerSheet)
-                                current: panel.pagesPerSheet
-                                items: [1, 2, 4, 6, 9, 16].map(n => ({ text: String(n), value: n }))
-                                onChosen: (value) => panel.pagesPerSheet = value
-                            }
-                            Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
-
-                            Words { x: 12; y: 67.5 - height / 2; text: "Print Headers and Footers" }
-                            Rectangle {
-                                x: parent.width - 12 - width
-                                y: 59.5
-                                width: 36
-                                height: 16
-                                radius: 8
-                                color: !panel.printHeaderFooter ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
-                                activeFocusOnTab: true
-                                Accessible.role: Accessible.CheckBox
-                                Accessible.name: "Print Headers and Footers"
-                                Accessible.checkable: true
-                                Accessible.checked: panel.printHeaderFooter
-                                Keys.onSpacePressed: panel.printHeaderFooter = !panel.printHeaderFooter
-                                Rectangle {
-                                    x: panel.printHeaderFooter ? parent.width - width - 2 : 2
-                                    y: 2
-                                    width: 20
-                                    height: 12
-                                    radius: 6
-                                    color: panel.dark ? "#e9e9e9" : "#ffffff"
-                                    Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
-                                }
-                                MouseArea { anchors.fill: parent; onClicked: panel.printHeaderFooter = !panel.printHeaderFooter }
-                            }
-                        }
-                    }
-
-                    // Card 3 (scrollable): Color, Double-sided, Paper Size, Orientation & Scale.
-                    Rectangle {
-                        width: parent.width
-                        height: 135.5 + panel.grown
-                        radius: 12
-                        color: panel.box
-                        border.width: 1
-                        border.color: panel.boxRim
+                        Rectangle { x: 12; y: 177.5; width: parent.width - 24; height: 1; color: panel.rule }
 
                         Item {
                             visible: panel.can.color
-                            y: 0
+                            y: 178
                             width: parent.width
                             height: panel.row
                             Words { x: 12; y: 22.5 - height / 2; text: "Print in Color" }
@@ -1217,12 +1116,12 @@ Window {
                         }
                         Item {
                             visible: panel.can.duplex
-                            y: panel.can.color ? panel.row : 0
+                            y: 178 + (panel.can.color ? panel.row : 0)
                             width: parent.width
                             height: panel.row
                             Words { x: 12; y: 22.5 - height / 2; text: "Double-sided" }
                             Chooser {
-                                x: parent.width - 16.5 - width
+                                x: parent.width - 12 - width
                                 y: 9.5
                                 name: "Double-sided"
                                 readonly property var ways: [
@@ -1243,13 +1142,13 @@ Window {
 
                         Item {
                             x: 0
-                            y: panel.grown
+                            y: 178 + panel.grown
                             width: parent.width
-                            height: 135.5
-                            Words { x: 12; y: 22.5 - height / 2; text: "Paper Size" }
+                            height: 89
+                            Words { x: 12; y: 22 - height / 2; text: "Paper Size" }
                             Chooser {
-                                x: parent.width - 16.5 - width
-                                y: 9.5
+                                x: parent.width - 12 - width
+                                y: 9
                                 name: "Paper Size"
                                 text: panel.sheet?.name ?? ""
                                 note: panel.sheet?.note ?? ""
@@ -1257,12 +1156,12 @@ Window {
                                 items: panel.papers.map(each => ({ text: each.name, value: each.key }))
                                 onChosen: (value) => panel.choosePaper(value)
                             }
-                            Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+                            Rectangle { x: 12; y: 43; width: parent.width - 24; height: 1; color: panel.rule }
 
-                            Words { x: 12; y: 67.5 - height / 2; text: "Orientation" }
+                            Words { x: 12; y: 66.5 - height / 2; text: "Orientation" }
                             Row {
                                 x: parent.width - 12 - width
-                                y: 59.5
+                                y: 58.5
                                 spacing: 12
                                 PrefRadio {
                                     id: portrait
@@ -1286,12 +1185,83 @@ Window {
                                     Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
                                 }
                             }
-                            Rectangle { x: 12; y: 89; width: parent.width - 24; height: 1; color: panel.rule }
+                        }
+                    }
 
-                            Words { x: 12; y: 112 - height / 2; text: "Scale" }
+                    // Collapsible > Layout section (macOS 27.3: sits below Paper Size & Orientation card).
+                    Item {
+                        width: parent.width
+                        height: 36 + (panel.layoutOpen ? 142 : 0)
+
+                        Item {
+                            width: parent.width
+                            height: 32
+                            Shape {
+                                x: 4
+                                y: 11
+                                width: 8
+                                height: 10
+                                rotation: panel.layoutOpen ? 90 : 0
+                                transformOrigin: Item.Center
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    strokeColor: panel.quiet
+                                    strokeWidth: 1.5
+                                    fillColor: "transparent"
+                                    capStyle: ShapePath.RoundCap
+                                    joinStyle: ShapePath.RoundJoin
+                                    PathSvg { path: "M2 1.5L6.2 5 2 8.5" }
+                                }
+                            }
+                            Words {
+                                x: 18
+                                y: 8
+                                text: "Layout"
+                                font.weight: Font.Medium
+                            }
+                            Words {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 4
+                                y: 10
+                                visible: !panel.layoutOpen
+                                text: (panel.pagesPerSheet === 1 ? "1 page per sheet" : panel.pagesPerSheet + " pages per sheet")
+                                    + (panel.scalePercent !== 100 ? " · " + panel.scalePercent + "%" : "")
+                                    + (panel.printHeaderFooter ? " · Header & footer" : "")
+                                font.pixelSize: 11
+                                color: panel.quiet
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: panel.layoutOpen = !panel.layoutOpen
+                            }
+                        }
+
+                        Rectangle {
+                            visible: panel.layoutOpen
+                            y: 34
+                            width: parent.width
+                            height: 135.5
+                            radius: 12
+                            color: panel.box
+                            border.width: 1
+                            border.color: panel.boxRim
+
+                            Words { x: 12; y: 22.5 - height / 2; text: "Pages per Sheet" }
+                            Chooser {
+                                x: parent.width - 12 - width
+                                y: 9.5
+                                name: "Pages per Sheet"
+                                text: String(panel.pagesPerSheet)
+                                current: panel.pagesPerSheet
+                                items: [1, 2, 4, 6, 9, 16].map(n => ({ text: String(n), value: n }))
+                                onChosen: (value) => panel.pagesPerSheet = value
+                            }
+                            Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+
+                            Words { x: 12; y: 67.5 - height / 2; text: "Scale" }
                             Figure {
                                 x: parent.width - 28 - width
-                                y: 100
+                                y: 55.5
                                 name: "Scale"
                                 least: 25
                                 most: 400
@@ -1300,22 +1270,76 @@ Window {
                             }
                             Words {
                                 x: parent.width - 23
-                                y: 112 - height / 2
+                                y: 67.5 - height / 2
                                 text: "%"
                                 color: panel.quiet
+                            }
+                            Rectangle { x: 12; y: 89.5; width: parent.width - 24; height: 1; color: panel.rule }
+
+                            Words { x: 12; y: 112.5 - height / 2; text: "Print Headers and Footers" }
+                            Rectangle {
+                                x: parent.width - 12 - width
+                                y: 104.5
+                                width: 36
+                                height: 16
+                                radius: 8
+                                color: !panel.printHeaderFooter ? (panel.dark ? "#4a4a49" : "#e1e1e1") : panel.active ? Theme.accent.bg : (panel.dark ? "#565654" : "#cbcbcb")
+                                activeFocusOnTab: true
+                                Accessible.role: Accessible.CheckBox
+                                Accessible.name: "Print Headers and Footers"
+                                Accessible.checkable: true
+                                Accessible.checked: panel.printHeaderFooter
+                                Keys.onSpacePressed: panel.printHeaderFooter = !panel.printHeaderFooter
+                                Rectangle {
+                                    x: panel.printHeaderFooter ? parent.width - width - 2 : 2
+                                    y: 2
+                                    width: 20
+                                    height: 12
+                                    radius: 6
+                                    color: panel.dark ? "#e9e9e9" : "#ffffff"
+                                    Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
+                                }
+                                MouseArea { anchors.fill: parent; onClicked: panel.printHeaderFooter = !panel.printHeaderFooter }
                             }
                         }
                     }
                 }
             }
 
-            // Footer divider rule (macOS 26: y = 389.5).
+            // Soft footer feather (macOS 27.3 fades scrolling content cleanly into the footer with no harsh rule).
             Rectangle {
                 x: 248
-                y: 389.5
+                y: 454
                 width: 532
-                height: 1
-                color: panel.sideDivider
+                height: 22
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "transparent" }
+                    GradientStop { position: 1.0; color: panel.ground }
+                }
+            }
+
+            // Circular "?" help button (macOS 27.3 Print sheet footer).
+            Rectangle {
+                id: helpBtn
+                x: 267
+                y: 492
+                width: 24
+                height: 24
+                radius: 12
+                color: helpMa.pressed ? (panel.dark ? "#524e4b" : "#dfdfdf") : panel.push
+                Accessible.role: Accessible.Button
+                Accessible.name: "Print Help"
+                Words {
+                    anchors.centerIn: parent
+                    text: "?"
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                }
+                MouseArea {
+                    id: helpMa
+                    anchors.fill: parent
+                    onClicked: panel.trouble = (panel.trouble === "" ? "Choose a printer, pages, or PDF ▾ to save as PDF." : "")
+                }
             }
 
             // PDF: Save as PDF (app's own Export or universal Print-to-PDF),
@@ -1323,20 +1347,19 @@ Window {
             Rectangle {
                 id: pdf
                 visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined || panel.job.file !== undefined)
-                x: 267
-                y: 410
-                width: 72
+                x: 303
+                y: 492
+                width: 65
                 height: 24
                 radius: 6
                 color: panel.push
-                border.width: 0.5
-                border.color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : panel.fieldRim
+                border.width: 0
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: "PDF"
-                Words { x: (50 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF" }
-                Rectangle { x: 50; y: 4; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
+                Words { x: (44 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF" }
+                Rectangle { x: 45; y: 4; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {
-                    x: 54
+                    x: 49
                     y: 6
                     width: 12
                     height: 12
@@ -1352,11 +1375,11 @@ Window {
                 }
                 Item { id: underPdf; y: parent.height + 3; width: 1; height: 1 }
                 MouseArea {
-                    width: 50
+                    width: 45
                     height: parent.height
                     onClicked: panel.savePdf()
                 }
-                MouseArea { x: 50; width: 22; height: parent.height; onClicked: pdfMenu.open(underPdf) }
+                MouseArea { x: 45; width: 20; height: parent.height; onClicked: pdfMenu.open(underPdf) }
                 Platform.Menu {
                     id: pdfMenu
                     onAboutToShow: panel.menusOpen++
@@ -1408,9 +1431,9 @@ Window {
             }
             // What went wrong, if something did.
             Words {
-                x: 347
-                width: 250
-                y: 422 - height / 2
+                x: 376
+                width: 224
+                y: 504 - height / 2
                 visible: text !== ""
                 text: panel.sending ? "Sending to the printer…" : panel.trouble
                 font.pixelSize: 11
@@ -1421,13 +1444,13 @@ Window {
             }
             Push {
                 x: 608
-                y: 410
+                y: 492
                 text: "Cancel"
                 onPressed: panel.close()
             }
             Push {
                 x: 690
-                y: 410
+                y: 492
                 text: "Print"
                 primary: true
                 enabled: panel.able
