@@ -36,7 +36,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     3. Default right-side status clutter: AirDrop (`((•))`) and `xdg-desktop-portal-kde` ("Remote Control") show next to Wi-Fi by default.
     4. Clock reads `Wed Dec 23  11:01PM` without macOS 27.3's thin space before `PM` (`11:14 PM`) and balanced date-to-time gap.
 
-- [ ] **A2. The Dock & Stacks — separator, glass pill geometry/rim, tooltip glass, persistent Files dot (always in front of you; Light & Dark)**
+- [ ] **A2. The Dock & Stacks — separator, glass pill geometry/rim, tooltip glass, persistent Files dot (always in front of you; Light & Dark)** *(coded in `feat-dock-and-stacks-27-3-a2`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/ref/audit-2026-12-24/dock-light-tooltip-sep.png`, `out/ref/sweep27-dock/s27-v2-dock-light-{left,right}-end-quad.png`):
     1. Vertical separator in Light mode is a harsh dark brown/black 1px line instead of macOS 27.3's soft translucent glass divider.
     2. Dock hover tooltip (`System Settings`) is an opaque matte off-white pill instead of a translucent Liquid Glass speech bubble.

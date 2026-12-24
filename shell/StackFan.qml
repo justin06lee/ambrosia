@@ -142,7 +142,7 @@ Item {
         x: Math.max(4, Math.min(fan.width - width - 4, baseX - width / 2))
         y: targetY + (1 - fan.progress) * 36
         opacity: fan.progress
-        width: moreLabel.implicitWidth + 28
+        width: moreRow.implicitWidth + 24
         height: 28
         Accessible.role: Accessible.MenuItem
         Accessible.name: moreLabel.text
@@ -151,16 +151,16 @@ Item {
             anchors.fill: parent
             radius: 14
             color: moreArea.containsMouse
-                ? (Theme.reduceTransparency ? (Theme.dark ? "#3e3d3c" : "#ffffff") : (Theme.dark ? Qt.rgba(0.24, 0.24, 0.26, 0.88) : Qt.rgba(1, 1, 1, 0.95)))
-                : (Theme.reduceTransparency ? (Theme.dark ? "#2c2b2a" : "#ececec") : (Theme.dark ? Qt.rgba(0.12, 0.12, 0.13, 0.76) : Qt.rgba(0.97, 0.97, 0.98, 0.86)))
+                ? (Theme.reduceTransparency ? (Theme.dark ? "#3e3d3c" : "#ffffff") : (Theme.dark ? Qt.rgba(0.24, 0.24, 0.26, 0.78) : Qt.rgba(1, 1, 1, 0.84)))
+                : (Theme.reduceTransparency ? (Theme.dark ? "#2c2b2a" : "#ececec") : (Theme.dark ? Qt.rgba(0.12, 0.12, 0.14, 0.64) : Qt.rgba(1, 1, 1, 0.70)))
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
             border.color: (Theme.increaseContrast || Theme.showBorders)
                 ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
-                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14))
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.78))
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
-                shadowColor: Qt.rgba(0, 0, 0, 0.36)
+                shadowColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.32 : 0.18)
                 shadowBlur: 0.45
                 shadowVerticalOffset: 3
             }
@@ -170,18 +170,29 @@ Item {
                 radius: 13.5
                 color: "transparent"
                 border.width: 0.5
-                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.88)
+                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.08)
             }
         }
-        Label {
-            id: moreLabel
+        Row {
+            id: moreRow
             anchors.centerIn: parent
-            text: fan.overflowCount > 0
-                ? `${fan.overflowCount} More in Files  ›`
-                : "Open in Files  ›"
-            style: Theme.text.callout
-            font.weight: Font.Medium
-            color: Theme.color.label.primary
+            spacing: 4
+            Label {
+                id: moreLabel
+                anchors.verticalCenter: parent.verticalCenter
+                text: fan.overflowCount > 0
+                    ? `${fan.overflowCount} More in Files`
+                    : "Open in Files"
+                style: Theme.text.callout
+                font.weight: Font.Medium
+                color: Theme.color.label.primary
+            }
+            Icon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: "right"
+                size: 12
+                color: Theme.color.label.secondary
+            }
         }
         MouseArea {
             id: moreArea
@@ -297,7 +308,7 @@ Item {
                     ? Theme.accent.bg
                     : (Theme.reduceTransparency
                         ? (Theme.dark ? "#2c2b2a" : "#ececec")
-                        : (Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.78) : Qt.rgba(0.98, 0.98, 0.99, 0.88)))
+                        : (Theme.dark ? Qt.rgba(0.12, 0.12, 0.14, 0.64) : Qt.rgba(1, 1, 1, 0.70)))
                 border.width: row.hot
                     ? ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                     : ((Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75)
@@ -305,11 +316,11 @@ Item {
                     ? Theme.accent.fg
                     : ((Theme.increaseContrast || Theme.showBorders)
                         ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
-                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(0, 0, 0, 0.13)))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.78)))
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     shadowEnabled: true
-                    shadowColor: Qt.rgba(0, 0, 0, 0.34)
+                    shadowColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.30 : 0.18)
                     shadowBlur: 0.42
                     shadowVerticalOffset: 3
                 }
@@ -322,7 +333,7 @@ Item {
                     border.width: 0.5
                     border.color: row.hot
                         ? Qt.rgba(1, 1, 1, 0.28)
-                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(1, 1, 1, 0.90))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.08))
                 }
 
                 Label {
