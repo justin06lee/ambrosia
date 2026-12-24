@@ -50,6 +50,8 @@ Item {
     }
 
     function dismiss() {
+        password = "";
+        verifyPassword = "";
         visible = false;
         onEncrypt = null;
     }
@@ -66,6 +68,8 @@ Item {
         const cb = onEncrypt;
         const pw = password;
         const hint = passwordHint.trim();
+        password = "";
+        verifyPassword = "";
         visible = false;
         onEncrypt = null;
         if (cb) cb(pw, hint);

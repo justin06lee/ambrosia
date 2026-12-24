@@ -46,6 +46,7 @@ Item {
     }
 
     function dismiss() {
+        passInput.text = "";
         onAccepted = null;
         visible = false;
         if (window && window.takeKeys)
@@ -57,6 +58,7 @@ Item {
         const cb = onAccepted;
         const u = loginInput.text.trim();
         const p = passInput.text;
+        passInput.text = "";
         onAccepted = null;
         visible = false;
         if (window && window.takeKeys)

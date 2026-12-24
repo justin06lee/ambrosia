@@ -26,6 +26,7 @@ Rectangle {
         function onConnectFinished(ok, msg) {
             if (!sheet.visible) return;
             if (ok) {
+                passIn.text = "";
                 sheet.visible = false;
                 sheet.closed();
             } else {
@@ -35,6 +36,7 @@ Rectangle {
     }
 
     function dismiss() {
+        passIn.text = "";
         sheet.visible = false;
         sheet.closed();
     }
