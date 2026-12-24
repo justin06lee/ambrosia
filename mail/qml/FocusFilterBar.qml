@@ -20,8 +20,8 @@ Rectangle {
 
     readonly property color iconFill: dark ? "#9c9b9b" : "#7f7f7f"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     // Focus crescent-in-circle glyph (x=13, y=21.5, 13×13)
     Canvas {
@@ -56,14 +56,16 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
     }
 
-    // Action button (x=width-76.5, y=16, w=64.5, h=24, r=7)
+    // Action button (x=width-76.5, y=16, w=64.5, h=24, r=6)
     Rectangle {
-        x: root.width - 76.5; y: 16; width: 64.5; height: 24; radius: 7
+        x: root.width - 76.5; y: 16; width: 64.5; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -72,7 +74,9 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

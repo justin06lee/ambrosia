@@ -29,21 +29,22 @@ Item {
     readonly property var modeChoices: ["Until disabled", "While scheduled"]
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color dpFill: dark ? "#181818" : "#ffffff"
-    readonly property color dpRim: dark ? "#2e2c2c" : "#ebebeb"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color dpFill: dark ? "#171717" : "#ffffff"
+    readonly property color dpRim: dark ? "#3f3e3e" : "#eaeaea"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color stepperDiv: dark ? "#514f4f" : "#cbcbcb"
-    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     property date startDate: new Date()
     property date endDate: new Date(Date.now() + 7 * 86400000)
@@ -233,7 +234,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 text: "Send Out of Office replies:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
-                color: sheet.labelInk
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.checkInk
                 renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.oofEnabled = !sheet.oofEnabled }
@@ -241,7 +243,7 @@ Item {
 
         Rectangle {
             id: modePop
-            x: 211; y: 20; width: 148; height: 24; radius: 7
+            x: 211; y: 20; width: 148; height: 24; radius: 6
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -249,6 +251,7 @@ Item {
                 width: parent.width - 32; elide: Text.ElideRight
                 text: sheet.scheduleMode
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
                 renderType: Text.NativeRendering
             }
@@ -305,6 +308,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: "Starting"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -320,12 +324,14 @@ Item {
             }
             TextInput {
                 id: startInput
-                anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 5
+                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.startText
                 onTextChanged: sheet.startText = text
-                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                font.variableAxes: ({ opsz: 11 })
                 color: sheet.headingInk
+                renderType: Text.NativeRendering
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
@@ -346,6 +352,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: "Ending"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -361,12 +368,14 @@ Item {
             }
             TextInput {
                 id: endInput
-                anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 5
+                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.endText
                 onTextChanged: sheet.endText = text
-                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                font.variableAxes: ({ opsz: 11 })
                 color: sheet.headingInk
+                renderType: Text.NativeRendering
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
                 clip: true
@@ -387,6 +396,7 @@ Item {
             x: 20; y: 79; width: 140
             text: "Internal Reply:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -422,6 +432,7 @@ Item {
             x: 20; y: 258; width: 140
             text: "External Reply:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -459,8 +470,8 @@ Item {
             width: modePop.width
             height: modeCol.implicitHeight + 8
             radius: 8; z: 20
-            color: Theme.dark ? "#2a2a2a" : "#ffffff"
-            border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
+            color: sheet.dark ? "#2a2a2a" : "#ffffff"
+            border.width: 1; border.color: sheet.dark ? "#444444" : "#d8d8d8"
             Column {
                 id: modeCol
                 anchors.left: parent.left; anchors.right: parent.right

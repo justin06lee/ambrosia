@@ -8,7 +8,7 @@ import Mail
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string description: "Rule Description"
     property string matchMode: "any"
     property var conditions: []
@@ -22,17 +22,18 @@ Item {
     implicitHeight: 225
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
+        : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color boxRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#848280" : "#787878")
-        : (dark ? "#3a3a3a" : "#e8e8e8")
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+        : (dark ? "#3e3e3e" : "#eaeaea")
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -44,6 +45,7 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
 
@@ -64,12 +66,13 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.description
                 onTextEdited: root.description = text
-                color: root.ink
+                color: root.btnInk
                 selectionColor: Theme.textHighlight
-                selectedTextColor: root.ink
+                selectedTextColor: root.btnInk
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
                 clip: true
                 Keys.onReturnPressed: root.accepted(root.description, root.matchMode, root.conditions, root.actions)
@@ -107,6 +110,7 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
 
@@ -122,16 +126,17 @@ Item {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.matchMode
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
 
             Canvas {
                 x: parent.width - 14; y: 5
                 width: 8; height: 10
-                property color strokeColor: root.ink
+                property color strokeColor: root.btnInk
                 onStrokeColorChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
@@ -161,6 +166,7 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
 
@@ -179,6 +185,7 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
 
@@ -200,10 +207,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 12
-                font.weight: 500
+                font.weight: 400
+                font.variableAxes: ({ opsz: 12 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -224,9 +232,10 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -247,9 +256,10 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             MouseArea {

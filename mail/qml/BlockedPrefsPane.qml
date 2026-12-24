@@ -21,9 +21,10 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color inkDisabled: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color inkDisabled: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     // Enable blocked mail filtering checkbox
     Item {
@@ -37,8 +38,8 @@ Rectangle {
             height: 16
             radius: 4.5
             color: root.filteringEnabled
-                 ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
-                 : (root.dark ? "#393838" : "#e6e6e6")
+                 ? (root.activeControls ? "#017aff" : (root.dark ? "#4c4b4b" : "#e2e2e2"))
+                 : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.filteringEnabled
                 anchors.fill: parent
@@ -65,9 +66,10 @@ Rectangle {
             x: 22
             y: 0
             text: "Enable blocked mail filtering"
-            color: root.inkPrimary
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -84,6 +86,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -103,8 +106,8 @@ Rectangle {
             color: !rr.enabledRow
                  ? (rr.chosen ? (root.dark ? "#343232" : "#ececec") : (root.dark ? "#2f2d2d" : "#f3f3f3"))
                  : (rr.chosen
-                    ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
-                    : (root.dark ? "#393838" : "#e6e6e6"))
+                    ? (root.activeControls ? "#017aff" : (root.dark ? "#4c4b4b" : "#e2e2e2"))
+                    : (root.dark ? "#403f3f" : "#ebebeb"))
 
             Rectangle {
                 visible: rr.chosen
@@ -122,9 +125,10 @@ Rectangle {
             x: 22
             y: 0
             text: rr.label
-            color: rr.enabledRow ? root.inkPrimary : root.inkDisabled
+            color: rr.enabledRow ? root.checkInk : root.inkDisabled
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -158,15 +162,16 @@ Rectangle {
         y: 138
         width: 182.5
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
             text: "Manage Blocked Contacts"
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -190,6 +195,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 

@@ -32,19 +32,19 @@ Item {
     }
     readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < filtered.length
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color hdrLineSub: dark ? "#323232" : "#e8e8e8"
     readonly property color hdrSep: dark ? "#444444" : "#e5e5e5"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color placeholderInk: dark ? "#9a9a9a" : "#707070"
-    readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color placeholderInk: dark ? "#adadad" : "#898989"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function removedSet() {
         try {
@@ -185,6 +185,7 @@ Item {
                 anchors.centerIn: parent
                 text: "?"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -223,7 +224,8 @@ Item {
                 x: 25
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Search"
-                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.placeholderInk
                 renderType: Text.NativeRendering
             }
@@ -234,8 +236,10 @@ Item {
                 anchors.leftMargin: 25
                 anchors.rightMargin: 10
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 12
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.ink
+                renderType: Text.NativeRendering
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink
                 selectByMouse: true
                 clip: true
@@ -275,7 +279,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Name"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                color: sheet.dark ? "#ffffff" : "#272727"
+                font.variableAxes: ({ opsz: 11 })
+                color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             Rectangle { x: 152; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
@@ -284,7 +289,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Email"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                color: sheet.dark ? "#ffffff" : "#272727"
+                font.variableAxes: ({ opsz: 11 })
+                color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             Rectangle { x: 247; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
@@ -293,7 +299,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Last Used"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                color: sheet.dark ? "#ffffff" : "#272727"
+                font.variableAxes: ({ opsz: 11 })
+                color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             Rectangle { x: 397.5; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
@@ -316,7 +323,7 @@ Item {
                 readonly property bool sel: index === sheet.selectedIndex
                 width: parent ? parent.width : 407
                 height: 22
-                color: sel ? "#017aff" : (index % 2 === 1 ? (Theme.dark ? "#242424" : "#f6f6f6") : "transparent")
+                color: sel ? "#017aff" : (index % 2 === 1 ? (sheet.dark ? "#2d2d2d" : "#f5f5f5") : "transparent")
 
                 Text {
                     visible: !!rRow.modelData.inContacts
@@ -366,20 +373,20 @@ Item {
             visible: sheet.helpOpen
             z: 30
             x: 20; y: 36; width: 260; height: 44; radius: 8
-            color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
-            border.width: 1; border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
+            color: sheet.dark ? "#2c2c2c" : "#f9f9f9"
+            border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
                 text: "Mail remembers addresses you have sent email to so they auto-complete when composing."
                 wrapMode: Text.WordWrap
-                font.family: Theme.uiFont; font.pixelSize: 10; color: sheet.bodyInk
+                font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
         }
 
-        // Remove From List button (x=20, y=296, w=132.5, h=24, r=7)
+        // Remove From List button (x=20, y=296, w=132.5, h=24, r=6)
         Rectangle {
-            x: 20; y: 296; width: 132.5; height: 24; radius: 7
+            x: 20; y: 296; width: 132.5; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : remMa.pressed ? sheet.btnPressed : sheet.btnFace
@@ -387,6 +394,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Remove From List"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.hasSelection ? sheet.bodyInk : sheet.disabledInk
                 renderType: Text.NativeRendering
@@ -399,9 +407,9 @@ Item {
             }
         }
 
-        // Add to Contacts button (x=265.5, y=296, w=122.5, h=24, r=7)
+        // Add to Contacts button (x=265.5, y=296, w=122.5, h=24, r=6)
         Rectangle {
-            x: 265.5; y: 296; width: 122.5; height: 24; radius: 7
+            x: 265.5; y: 296; width: 122.5; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : addMa.pressed ? sheet.btnPressed : sheet.btnFace
@@ -409,6 +417,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Add to Contacts"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.hasSelection ? sheet.bodyInk : sheet.disabledInk
                 renderType: Text.NativeRendering
