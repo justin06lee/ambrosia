@@ -323,6 +323,7 @@ Rectangle {
                                 x: 42
                                 width: parent.width - (overview.tabItems.length > 1 ? 68 : 52)
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                                 text: tabCardWrap.modelData.name || "Folder"
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont
@@ -569,6 +570,7 @@ Rectangle {
                                 x: 10
                                 width: parent.width - 66
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                                 text: overview.shortPath(tabCardWrap.modelData.url)
                                 elide: Text.ElideMiddle
                                 font.family: Theme.uiFont

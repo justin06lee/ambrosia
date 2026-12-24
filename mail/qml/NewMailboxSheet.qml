@@ -158,6 +158,7 @@ Item {
         // Instruction message (x=90, y=49, w=310, 11 pt Regular)
         Text {
             x: 90; y: 49; width: 310
+            textFormat: Text.PlainText
             text: sheet.subtitleText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont

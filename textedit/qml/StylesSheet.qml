@@ -183,6 +183,7 @@ Sheet {
             visible: !sheet.matchNib
             anchors.horizontalCenter: parent.horizontalCenter
             y: 33.5 - height / 2
+            textFormat: Text.PlainText
             text: sheet.favorites ? sheet.favorite.name : (sheet.look.family || "Helvetica")
             font.family: sheet.shown.font && sheet.look.family ? sheet.look.family : Theme.uiFont
             font.pixelSize: sheet.shown.font && sheet.look.size ? Math.max(6, Math.min(44, Math.round(sheet.look.size))) : 13
