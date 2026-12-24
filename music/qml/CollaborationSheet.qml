@@ -24,8 +24,8 @@ Rectangle {
     readonly property color sepTop: dark ? "#393939" : "#e5e5e5"
     readonly property color sepBot: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color doneBg: activeControls ? "#017aff" : (dark ? "#353333" : "#ebebeb")
-    readonly property color doneInk: activeControls ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
+    readonly property color doneBg: activeControls ? "#017aff" : (dark ? "#3b3a3a" : "#efefef")
+    readonly property color doneInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     // Header area (y=20..466, h=446)
     Item {
@@ -54,6 +54,8 @@ Rectangle {
                     color: root.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: Text.NativeRendering
                 }
             }
         }
@@ -74,7 +76,9 @@ Rectangle {
             color: root.doneInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

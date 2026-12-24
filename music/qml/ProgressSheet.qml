@@ -3,7 +3,7 @@ import QtQuick.Effects
 import Ambrosia
 
 // Music operation progress sheet, pixel-matched to macOS 27.3 Music's
-// ProgressDialog.nib (340×116 pt).
+// ProgressDialog.nib (340×99 pt).
 Item {
     id: sheet
 
@@ -13,7 +13,7 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 340
-    implicitHeight: 116
+    implicitHeight: 99
 
     property string heading: ""
     property string timeRemaining: ""
@@ -21,12 +21,12 @@ Item {
     property var onStop: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: "#007aff"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color subInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color accentBlue: "#017aff"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color subInk: dark ? "#dadada" : "#515151"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, cb) {
         heading = title || "";
@@ -71,7 +71,7 @@ Item {
     Rectangle {
         id: card
         width: 340
-        height: 116
+        height: 99
         anchors.horizontalCenter: parent.horizontalCenter
         y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
@@ -80,28 +80,31 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Top heading (20, 25, 300×16)
+        // Top heading (20, 8, 300×16)
         Text {
             x: 20
-            y: 25
+            y: 8
             width: 300
             height: 16
             text: sheet.heading
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
         }
 
-        // Small progress bar (20, 55, 220×6, r=3, nested 0.5pt rim)
+        // Small progress bar (20, 38, 220×6, r=3, nested 0.5pt rim)
         Rectangle {
             x: 20
-            y: 55
+            y: 38
             width: 220
             height: 6
             radius: 3
-            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+            color: sheet.dark ? "#454444" : "#e5e5e5"
+            clip: true
 
             Rectangle {
                 x: 0.5
@@ -109,7 +112,7 @@ Item {
                 width: parent.width - 1
                 height: parent.height - 1
                 radius: 2.5
-                color: sheet.dark ? "#353333" : "#f0f0f0"
+                color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             }
 
             Rectangle {
@@ -118,14 +121,14 @@ Item {
                 width: Math.max(3, Math.round(220 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 6
                 radius: 3
-                color: sheet.activeControls ? sheet.accentBlue : "#ababab"
+                color: sheet.activeControls ? sheet.accentBlue : (sheet.dark ? "#7a7979" : "#a3a3a3")
             }
         }
 
-        // Stop button (250, 46, 70×24, r=6)
+        // Stop button (250, 29, 70×24, r=6)
         Rectangle {
             x: 250
-            y: 46
+            y: 29
             width: 70
             height: 24
             radius: 6
@@ -137,6 +140,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -146,18 +151,20 @@ Item {
             }
         }
 
-        // Time remaining label (20, 80, 300×16)
+        // Time remaining label (20, 63, 300×16)
         Text {
             x: 20
-            y: 80
+            y: 63
             width: 300
             height: 16
             text: sheet.timeRemaining !== "" ? sheet.timeRemaining : "time remaining"
             color: sheet.timeRemaining !== "" ? sheet.labelInk : sheet.subInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
         }
     }
 

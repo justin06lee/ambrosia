@@ -21,11 +21,11 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color editorFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color placeholderInk: dark ? "#6e6e6e" : "#8e8e8e"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color placeholderInk: dark ? "#898989" : "#adadad"
 
     function open(titleText, currentDesc) {
         heading = titleText || "Playlist Description";
@@ -104,6 +104,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 34
             font.weight: 700
+            font.variableAxes: ({ opsz: 34 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -163,23 +164,24 @@ Item {
             }
         }
 
-        // Cancel button (x=351, y=346, w=74, h=24, r=6.5)
+        // Cancel button (x=351, y=346, w=74, h=24, r=6)
         Rectangle {
-            x: 351; y: 346; width: 74; height: 24; radius: 6.5
+            x: 351; y: 346; width: 74; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=459, y=346, w=74, h=24, r=6.5)
+        // OK button (x=459, y=346, w=74, h=24, r=6)
         Rectangle {
-            x: 459; y: 346; width: 74; height: 24; radius: 6.5
+            x: 459; y: 346; width: 74; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {
@@ -187,6 +189,7 @@ Item {
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }
