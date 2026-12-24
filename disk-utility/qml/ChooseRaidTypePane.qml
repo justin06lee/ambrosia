@@ -30,6 +30,8 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -85,6 +87,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
 
@@ -97,6 +100,8 @@ Rectangle {
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
 

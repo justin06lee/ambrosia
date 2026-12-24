@@ -27,19 +27,19 @@ Item {
         const v = parseFloat(sizeInput.text.trim());
         return !isNaN(v) && v > 0;
     }
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color ground: dark ? "#272626" : "#ffffff"
+    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
+        : (dark ? "#3c3b3b" : "#d9d9d9")
     readonly property color focusOuter: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color focusInner: Theme.accentName === "blue" ? (dark ? "#2e71a0" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
-    readonly property color selFill: Theme.textHighlight
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color selFill: Theme.accentName === "blue" ? (dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+    readonly property color btnFace: dark ? "#3a3939" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnDisabled: dark ? "#302f2f" : "#f6f6f6"
+    readonly property color ink: dark ? "#ecebeb" : "#262626"
+    readonly property color bodyInk: dark ? "#ecebeb" : "#262626"
     readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
 
     function open(initialSize, initialUnit, cb) {
@@ -123,6 +123,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -139,10 +140,10 @@ Item {
             Rectangle {
                 visible: fieldBox.focused
                 anchors.fill: parent
-                anchors.margins: -2.5
-                radius: 9.5
+                anchors.margins: -2
+                radius: 9
                 color: "transparent"
-                border.width: 2.5
+                border.width: 3
                 border.color: sheet.focusOuter
             }
 
@@ -157,6 +158,8 @@ Item {
                 id: sizeMetrics
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 text: sizeInput.text
             }
 
@@ -170,6 +173,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 selectionColor: sheet.selFill
                 selectedTextColor: sheet.ink
@@ -226,6 +231,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -324,6 +330,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -348,6 +355,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canSubmit) ? 500 : 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canSubmit ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering
