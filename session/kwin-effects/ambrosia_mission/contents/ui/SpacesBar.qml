@@ -86,7 +86,7 @@ Item {
         anchors.fill: parent
         color: Theme.reduceTransparency
             ? (Theme.dark ? "#1e1e1e" : "#dcdcdc")
-            : (Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(1, 1, 1, 0.24))
+            : (Theme.dark ? Qt.rgba(0.16, 0.18, 0.22, 0.32) : Qt.rgba(0.96, 0.97, 0.99, 0.44))
     }
 
     // Subtle hairline the bar ends on.
@@ -98,7 +98,7 @@ Item {
             ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
                 ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08))
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10))
     }
 
     Row {
@@ -295,28 +295,28 @@ Item {
 
         Rectangle {
             anchors.centerIn: parent
-            width: 32
-            height: 32
-            radius: Theme.radius.control
-            color: bar.plusDropHighlight ? Qt.rgba(bar.ringAccent.r, bar.ringAccent.g, bar.ringAccent.b, 0.25)
-                : adding.pressed ? Theme.color.fill.primary
-                : overPlus.hovered ? Theme.color.fill.secondary
-                : "transparent"
-            border.width: bar.plusDropHighlight ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            width: 28
+            height: 28
+            radius: 14
+            color: bar.plusDropHighlight ? Qt.rgba(bar.ringAccent.r, bar.ringAccent.g, bar.ringAccent.b, 0.28)
+                : adding.pressed ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14))
+                : overPlus.hovered ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.62))
+                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.36))
+            border.width: bar.plusDropHighlight ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
             border.color: bar.plusDropHighlight
                 ? bar.ringAccent
                 : Theme.increaseContrast
                     ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
-                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10))
 
             Repeater {
                 model: [0, 90]
                 Rectangle {
                     required property int modelData
                     anchors.centerIn: parent
-                    width: 20
-                    height: 1.5
-                    radius: 0.75
+                    width: 14
+                    height: 1.75
+                    radius: 0.9
                     rotation: modelData
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(0, 0, 0, 0.68)
                 }

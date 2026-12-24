@@ -565,7 +565,7 @@ Item {
         aspect: view.width / Math.max(1, view.height)
         open: visited || view.carrying
         spaces: KWin.Workspace.desktops.map(desktop => ({
-            name: desktop.name,
+            name: (KWin.Workspace.desktops.length === 1 && desktop.name === "Desktop 1") ? "Desktop" : desktop.name,
             current: desktop === KWin.Workspace.currentDesktop,
             desktop: desktop,
         }))
