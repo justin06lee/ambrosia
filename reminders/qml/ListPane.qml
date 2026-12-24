@@ -1040,6 +1040,8 @@ Item {
     Platform.Menu {
         id: editMenu
         property var field: null
+        onAboutToShow: pane.window.menusOpen += 1
+        onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         function syncField() {
             if (field === titleInput)
                 pane.window.draft = titleInput.text;
@@ -1090,12 +1092,16 @@ Item {
     }
     Platform.Menu {
         id: blankMenu
+        onAboutToShow: pane.window.menusOpen += 1
+        onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         Platform.MenuItem { text: "New Reminder"; enabled: pane.window.canAdd; onTriggered: pane.window.newReminder() }
         Platform.MenuItem { text: "New Section"; enabled: pane.window.currentList !== null; onTriggered: pane.window.newSection() }
     }
     Platform.Menu {
         id: sectionMenu
         property string sectionId: ""
+        onAboutToShow: pane.window.menusOpen += 1
+        onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         Platform.MenuItem {
             text: "New Reminder in Section"
             onTriggered: if (sectionMenu.sectionId !== "") pane.window.newReminder("", sectionMenu.sectionId)
@@ -1115,6 +1121,8 @@ Item {
         id: rowMenu
         readonly property var about: pane.window.chosenRow
         readonly property bool several: pane.window.picked.length > 1
+        onAboutToShow: pane.window.menusOpen += 1
+        onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         Platform.MenuItem {
             text: rowMenu.about?.completed ? "Mark as Incomplete" : "Mark as Completed"
             onTriggered: pane.window.markDone()

@@ -424,14 +424,36 @@ Window {
         infoTrack = t;
         infoOpen = true;
     }
+    function goToTrackAlbum(track) {
+        const key = String(track?.albumKey || "");
+        if (key === "")
+            return;
+        if (miniPlayer) toggleMiniPlayer();
+        navBackStack = navBackStack.concat([snapshotNav()]).slice(-30);
+        navForwardStack = [];
+        section = "albums";
+        selectedPlaylist = "";
+        selectedArtist = "";
+        selectedAlbum = key;
+    }
+    function goToTrackArtist(track) {
+        const name = String(track?.artist || "");
+        if (name === "")
+            return;
+        if (miniPlayer) toggleMiniPlayer();
+        navBackStack = navBackStack.concat([snapshotNav()]).slice(-30);
+        navForwardStack = [];
+        section = "artists";
+        selectedPlaylist = "";
+        selectedAlbum = "";
+        selectedArtist = name;
+    }
     function goToCurrentSong() {
         const t = Library.currentTrack;
         if (!t || !t.path) return;
         if (miniPlayer) toggleMiniPlayer();
-        if (t.album) {
-            section = "albums";
-            selectedPlaylist = "";
-            selectedAlbum = t.album;
+        if (t.albumKey) {
+            goToTrackAlbum(t);
         } else {
             go("songs", "");
         }
@@ -1215,6 +1237,8 @@ Window {
                     property int trackIndex: -1
                     readonly property string trackPath: String(track.path || "")
                     readonly property bool isFav: trackPath !== "" && Library.isFavorite(trackPath)
+                    onAboutToShow: win.menusOpen += 1
+                    onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
 
                     Platform.MenuItem {
                         text: "Play"
@@ -1273,6 +1297,16 @@ Window {
                         onTriggered: Library.removeFromPlaylist(win.selectedPlaylist, trackMenu.trackPath)
                     }
                     Platform.MenuSeparator {}
+                    Platform.MenuItem {
+                        text: "Go to Album"
+                        visible: !!(trackMenu.track?.albumKey) && win.selectedAlbum !== String(trackMenu.track?.albumKey || "")
+                        onTriggered: win.goToTrackAlbum(trackMenu.track)
+                    }
+                    Platform.MenuItem {
+                        text: "Go to Artist"
+                        visible: !!(trackMenu.track?.artist) && !(win.section === "artists" && win.selectedArtist === String(trackMenu.track?.artist || ""))
+                        onTriggered: win.goToTrackArtist(trackMenu.track)
+                    }
                     Platform.MenuItem {
                         text: "Get Info"
                         enabled: trackMenu.trackPath !== ""
@@ -3155,6 +3189,16 @@ Window {
             onTriggered: Library.removeFromQueue(queueContextMenu.queueIdx)
         }
         Platform.MenuSeparator {}
+        Platform.MenuItem {
+            text: "Go to Album"
+            visible: !!(queueContextMenu.track?.albumKey)
+            onTriggered: win.goToTrackAlbum(queueContextMenu.track)
+        }
+        Platform.MenuItem {
+            text: "Go to Artist"
+            visible: !!(queueContextMenu.track?.artist)
+            onTriggered: win.goToTrackArtist(queueContextMenu.track)
+        }
         Platform.MenuItem {
             text: "Get Info"
             enabled: queueContextMenu.trackPath !== ""
