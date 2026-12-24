@@ -44,6 +44,8 @@ Rectangle {
         text: root.email
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.dark ? "#d1d1d1" : "#3e3e3e"
         selectByMouse: true
         onTextEdited: root.email = text
@@ -55,17 +57,19 @@ Rectangle {
         y: 72
         width: 140
         height: 24
-        radius: 7
+        radius: 6
         color: nextMa.pressed
-            ? (root.dark ? "#454444" : "#dcdcdc")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Next"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         MouseArea {
@@ -82,6 +86,8 @@ Rectangle {
         text: "Create new Apple ID"
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         color: "#007aff"
 
         MouseArea {
@@ -97,6 +103,8 @@ Rectangle {
         text: "Forgot Apple Account or password?"
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         color: "#007aff"
 
         MouseArea {
