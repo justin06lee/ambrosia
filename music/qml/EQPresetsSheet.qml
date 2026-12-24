@@ -203,6 +203,11 @@ Item {
                         }
                         Platform.Menu {
                             id: eqRenameMenu
+                            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                            Platform.MenuItem { text: "Undo"; enabled: eqRenameInput.canUndo; onTriggered: eqRenameInput.undo() }
+                            Platform.MenuItem { text: "Redo"; enabled: eqRenameInput.canRedo; onTriggered: eqRenameInput.redo() }
+                            Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Cut"; enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: eqRenameInput.selectedText.length > 0; onTriggered: eqRenameInput.copy() }
                             Platform.MenuItem { text: "Paste"; enabled: eqRenameInput.canPaste; onTriggered: eqRenameInput.paste() }

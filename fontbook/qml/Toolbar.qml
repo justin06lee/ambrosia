@@ -240,12 +240,16 @@ Item {
 
     Platform.Menu {
         id: filterMenu
+        onAboutToShow: if (toolbar.window && toolbar.window.menusOpen !== undefined) toolbar.window.menusOpen++
+        onAboutToHide: if (toolbar.window && toolbar.window.menusOpen !== undefined) toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
         Platform.MenuItem { text: "All Fonts"; onTriggered: toolbar.window.section = "all" }
         Platform.MenuItem { text: "My Fonts"; onTriggered: toolbar.window.section = "user" }
         Platform.MenuItem { text: "Fixed Width"; onTriggered: toolbar.window.section = "fixed" }
     }
     Platform.Menu {
         id: stylesMenu
+        onAboutToShow: if (toolbar.window && toolbar.window.menusOpen !== undefined) toolbar.window.menusOpen++
+        onAboutToHide: if (toolbar.window && toolbar.window.menusOpen !== undefined) toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
         Instantiator {
             model: toolbar.window.openedFamily?.styles ?? []
             delegate: Platform.MenuItem {

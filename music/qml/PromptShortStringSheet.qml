@@ -149,6 +149,11 @@ Item {
                 }
                 Platform.Menu {
                     id: promptMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: valInput.canUndo; onTriggered: valInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: valInput.canRedo; onTriggered: valInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: valInput.canPaste; onTriggered: valInput.paste() }
