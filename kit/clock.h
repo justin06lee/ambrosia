@@ -41,34 +41,36 @@ inline const CachedSettings &read()
         s_mtime = mt;
         s_size = sz;
         s_cache = CachedSettings{};
-        QFile f(cfg);
-        if (f.open(QIODevice::ReadOnly)) {
-            QJsonParseError err;
-            const QJsonDocument doc = QJsonDocument::fromJson(f.read(1024 * 1024), &err);
-            const QJsonObject obj = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
-            if (obj.contains(QLatin1String("clock24")))
-                s_cache.clock24 = obj.value(QLatin1String("clock24")).toBool(false) ? 1 : 0;
-            const QString fd = obj.value(QLatin1String("regionFirstDay")).toString().trimmed().toLower();
-            if (fd == QLatin1String("sunday")) s_cache.firstWeekday = 0;
-            else if (fd == QLatin1String("monday")) s_cache.firstWeekday = 1;
-            else if (fd == QLatin1String("tuesday")) s_cache.firstWeekday = 2;
-            else if (fd == QLatin1String("wednesday")) s_cache.firstWeekday = 3;
-            else if (fd == QLatin1String("thursday")) s_cache.firstWeekday = 4;
-            else if (fd == QLatin1String("friday")) s_cache.firstWeekday = 5;
-            else if (fd == QLatin1String("saturday")) s_cache.firstWeekday = 6;
-            const QString df = obj.value(QLatin1String("regionDateFormat")).toString().trimmed();
-            if (df == QLatin1String("8/19/26")) {
-                s_cache.shortDateFmt = QStringLiteral("M/d/yy");
-                s_cache.dayFirst = 0;
-            } else if (df == QLatin1String("19/8/26")) {
-                s_cache.shortDateFmt = QStringLiteral("d/M/yy");
-                s_cache.dayFirst = 1;
-            } else if (df == QLatin1String("2026-08-19")) {
-                s_cache.shortDateFmt = QStringLiteral("yyyy-MM-dd");
-                s_cache.dayFirst = 0;
-            } else if (df == QLatin1String("19.08.2026")) {
-                s_cache.shortDateFmt = QStringLiteral("dd.MM.yyyy");
-                s_cache.dayFirst = 1;
+        if (fi.isFile() && fi.size() <= (1024 * 1024)) {
+            QFile f(cfg);
+            if (f.open(QIODevice::ReadOnly)) {
+                QJsonParseError err;
+                const QJsonDocument doc = QJsonDocument::fromJson(f.read(1024 * 1024), &err);
+                const QJsonObject obj = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
+                if (obj.contains(QLatin1String("clock24")))
+                    s_cache.clock24 = obj.value(QLatin1String("clock24")).toBool(false) ? 1 : 0;
+                const QString fd = obj.value(QLatin1String("regionFirstDay")).toString().trimmed().toLower();
+                if (fd == QLatin1String("sunday")) s_cache.firstWeekday = 0;
+                else if (fd == QLatin1String("monday")) s_cache.firstWeekday = 1;
+                else if (fd == QLatin1String("tuesday")) s_cache.firstWeekday = 2;
+                else if (fd == QLatin1String("wednesday")) s_cache.firstWeekday = 3;
+                else if (fd == QLatin1String("thursday")) s_cache.firstWeekday = 4;
+                else if (fd == QLatin1String("friday")) s_cache.firstWeekday = 5;
+                else if (fd == QLatin1String("saturday")) s_cache.firstWeekday = 6;
+                const QString df = obj.value(QLatin1String("regionDateFormat")).toString().trimmed();
+                if (df == QLatin1String("8/19/26")) {
+                    s_cache.shortDateFmt = QStringLiteral("M/d/yy");
+                    s_cache.dayFirst = 0;
+                } else if (df == QLatin1String("19/8/26")) {
+                    s_cache.shortDateFmt = QStringLiteral("d/M/yy");
+                    s_cache.dayFirst = 1;
+                } else if (df == QLatin1String("2026-08-19")) {
+                    s_cache.shortDateFmt = QStringLiteral("yyyy-MM-dd");
+                    s_cache.dayFirst = 0;
+                } else if (df == QLatin1String("19.08.2026")) {
+                    s_cache.shortDateFmt = QStringLiteral("dd.MM.yyyy");
+                    s_cache.dayFirst = 1;
+                }
             }
         }
     }

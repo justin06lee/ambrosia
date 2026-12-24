@@ -150,7 +150,7 @@ QVariantList Places::knownTags() const
         cfg = QDir::homePath() + QStringLiteral("/.config");
     const QString store = cfg + QStringLiteral("/ambrosia/files/tags.json");
     QFile f(store);
-    if (f.open(QIODevice::ReadOnly) && f.size() <= (4 << 20)) {
+    if (QFileInfo(store).isFile() && f.open(QIODevice::ReadOnly) && f.size() <= (4 << 20)) {
         QJsonParseError err;
         const QJsonDocument doc = QJsonDocument::fromJson(f.read(4 << 20), &err);
         const QJsonArray arr = (err.error == QJsonParseError::NoError)

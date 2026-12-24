@@ -182,6 +182,8 @@ public:
 // header (title + date) and footer ("Page X of N") burned into a temporary PDF.
 bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QString &title, int scalePercent, bool headerFooter)
 {
+    if (!QFileInfo(sourcePath).isFile())
+        return false;
     QPdfDocument doc;
     if (doc.load(sourcePath) != QPdfDocument::Error::None || doc.pageCount() <= 0)
         return false;
@@ -603,7 +605,7 @@ void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &op
     // Under the document's name, in a folder of its own: Preview's title
     // is the file's.
     const QString dir = folder();
-    if (dir.isEmpty() || !file.isLocalFile())
+    if (dir.isEmpty() || !file.isLocalFile() || !QFileInfo(file.toLocalFile()).isFile())
         return;
     QString name = safePdfTitle(title);
     if (name.endsWith(u".pdf"_s, Qt::CaseInsensitive))
@@ -643,11 +645,13 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
 {
     const QString src = file.toLocalFile();
     QString dest = target.toLocalFile();
-    if (src.isEmpty() || dest.isEmpty() || !QFileInfo::exists(src))
+    if (src.isEmpty() || dest.isEmpty() || !QFileInfo(src).isFile())
         return false;
     if (!dest.endsWith(u".pdf"_s, Qt::CaseInsensitive))
         dest += u".pdf"_s;
     const QFileInfo destInfo(dest);
+    if (destInfo.exists() && (!destInfo.isFile() || destInfo.isSymLink()))
+        return false;
     if (!destInfo.dir().mkpath(u"."_s))
         return false;
     const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
@@ -660,6 +664,8 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
         QFile::remove(tmp);
         ok = composePrintPdf(src, tmp, title, scalePercent, headerFooter) && QFileInfo(tmp).size() > 0;
         if (ok) {
+            if (destInfo.exists())
+                QFile::setPermissions(tmp, destInfo.permissions());
             ok = std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) == 0;
             if (!ok)
                 QFile::remove(tmp);
@@ -670,8 +676,13 @@ bool Cups::savePdf(const QUrl &file, const QUrl &target, const QString &title, c
         ok = true;
     } else {
         QFile::remove(tmp);
-        ok = QFile::copy(src, tmp) && QFileInfo(tmp).size() > 0
-            && std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) == 0;
+        ok = QFile::copy(src, tmp) && QFileInfo(tmp).size() > 0;
+        if (ok) {
+            QFile::setPermissions(tmp, destInfo.exists()
+                ? destInfo.permissions()
+                : (QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther));
+            ok = std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(dest).constData()) == 0;
+        }
         if (!ok)
             QFile::remove(tmp);
     }
@@ -718,7 +729,7 @@ bool Cups::saveWebReceipt(const QUrl &file, const QString &title, const QVariant
 void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &options)
 {
     const QString dir = folder();
-    if (dir.isEmpty() || !file.isLocalFile())
+    if (dir.isEmpty() || !file.isLocalFile() || !QFileInfo(file.toLocalFile()).isFile())
         return;
     QString name = safePdfTitle(title);
     if (name.endsWith(u".pdf"_s, Qt::CaseInsensitive))

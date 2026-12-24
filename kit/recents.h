@@ -42,6 +42,8 @@ inline int kitRecentItemsLimit()
     if (cfgDir.isEmpty())
         cfgDir = QDir::homePath() + QStringLiteral("/.config");
     const QString cfg = cfgDir + QStringLiteral("/ambrosia/settings.json");
+    if (!QFileInfo(cfg).isFile())
+        return 10;
     QFile f(cfg);
     if (!f.open(QIODevice::ReadOnly))
         return 10;
@@ -60,7 +62,7 @@ inline QStringList kitRecents(const QString &app)
 {
     const int limit = kitRecentItemsLimit();
     const QString path = kitRecentsFile(app);
-    if (limit <= 0 || path.isEmpty())
+    if (limit <= 0 || path.isEmpty() || !QFileInfo(path).isFile())
         return {};
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))

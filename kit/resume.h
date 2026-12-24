@@ -68,7 +68,7 @@ inline bool kitKeeping()
 
 inline QString kitKeptPath(const QString &app)
 {
-    if (app.isEmpty() || app.contains(u'/') || app.contains(u'\\') || app.contains(QLatin1String("..")))
+    if (app.isEmpty() || app.contains(u'/') || app.contains(u'\\') || app.contains(QLatin1String("..")) || app.contains(QChar(0)))
         return {};
     QString state = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation);
     if (state.isEmpty())
@@ -79,7 +79,7 @@ inline QString kitKeptPath(const QString &app)
 inline QJsonArray kitKeptWindows(const QString &app)
 {
     const QString path = kitKeptPath(app);
-    if (path.isEmpty())
+    if (path.isEmpty() || !QFileInfo(path).isFile())
         return {};
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly) || file.size() > (4 << 20))
