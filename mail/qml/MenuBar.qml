@@ -25,6 +25,7 @@ Platform.MenuBar {
     Menu {
         title: "File"
         Platform.MenuItem { text: "New Message"; shortcut: "Ctrl+N"; onTriggered: bar.win.openCompose("", "", "", "") }
+        Platform.MenuItem { text: "Attach Files…"; shortcut: "Ctrl+Shift+A"; enabled: bar.win.composing; onTriggered: App.chooseAttachments(bar.win) }
         Platform.MenuItem { text: "Import Mailboxes…"; onTriggered: bar.win.importMailboxes() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Save As…"; shortcut: "Ctrl+Shift+S"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.saveSelectedAs() }
