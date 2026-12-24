@@ -41,11 +41,13 @@ Rectangle {
     }
 
     Text {
-        x: 34; y: 9; width: 65; height: 16
+        x: 34; y: 10; width: 65; height: 16
         text: root.message
         color: root.dark ? "#9c9b9b" : "#6c6c6c"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 }

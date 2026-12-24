@@ -13,8 +13,8 @@ Rectangle {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color cloudStroke: dark ? "#686767" : "#c8c8c8"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#fafafa" : "#060606"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
     readonly property color linkInk: dark ? "#419cff" : "#0168da"
 
     width: 431
@@ -35,7 +35,7 @@ Rectangle {
             const c = getContext("2d");
             if (!c) return;
             c.clearRect(0, 0, width, height);
-            // Cloud outline behind folder
+            // Full closed cloud outline
             c.strokeStyle = strokeCol;
             c.lineWidth = 4.5;
             c.lineJoin = "round";
@@ -50,23 +50,20 @@ Rectangle {
             c.bezierCurveTo(174, 102, 160, 113, 140, 113);
             c.closePath();
             c.stroke();
-            // Mask behind folder so cloud line cleanly stops at folder edges
-            c.fillStyle = bgCol;
-            c.fillRect(46, 54, 92, 72);
-            // Blue folder
+            // Centered mini blue folder inside lower cloud
             c.fillStyle = "#48b6ee";
             c.beginPath();
-            c.roundedRect(48, 56, 34, 16, 4, 4);
+            c.roundedRect(77, 79, 12, 6, 2, 2);
             c.fill();
             c.beginPath();
-            c.roundedRect(48, 62, 88, 62, 6, 6);
+            c.roundedRect(77, 81.5, 30, 22, 2.5, 2.5);
             c.fill();
-            const g = c.createLinearGradient(0, 68, 0, 124);
+            const g = c.createLinearGradient(0, 84, 0, 104);
             g.addColorStop(0, "#68caf8");
             g.addColorStop(1, "#3baae6");
             c.fillStyle = g;
             c.beginPath();
-            c.roundedRect(48, 68, 88, 56, 6, 6);
+            c.roundedRect(77, 84, 30, 19.5, 2.5, 2.5);
             c.fill();
         }
     }
@@ -81,19 +78,23 @@ Rectangle {
         color: view.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 28
+        font.variableAxes: ({ opsz: 28 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
 
-    // 15pt body text (centered, y=204.5, w=389)
+    // 15pt body text (centered, y=202.5, w=389)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 204.5
+        y: 202.5
         width: 389
         text: "You can move your existing documents to iCloud by dragging them here from the Finder or other apps."
         color: view.bodyInk
         font.family: Theme.uiFont
         font.pixelSize: 15
+        font.variableAxes: ({ opsz: 15 })
+        renderType: Text.NativeRendering
         lineHeight: 19
         lineHeightMode: Text.FixedHeight
         horizontalAlignment: Text.AlignHCenter
@@ -110,6 +111,8 @@ Rectangle {
         color: view.linkInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
 
