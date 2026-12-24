@@ -108,6 +108,9 @@ Rectangle {
                 horizontalAlignment: TextInput.AlignLeft
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 color: Theme.dark ? "#e4e4e4" : "#262626"
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.dark ? "#e4e4e4" : "#262626"
