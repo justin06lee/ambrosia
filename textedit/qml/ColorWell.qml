@@ -40,17 +40,17 @@ Rectangle {
         text: "A"
         font.family: Theme.uiFont
         font.pixelSize: 12
-        font.weight: 500
-        color: well.none ? Look.glyph : "#1c1c1c"
+        font.weight: 400
+        color: well.none ? (Look.dark ? "#8b8a89" : "#6c6c6c") : "#1c1c1c"
         renderType: Text.NativeRendering
     }
     Rectangle {
         visible: well.none
         anchors.centerIn: parent
-        width: 20
-        height: 1.5
+        width: 17
+        height: 1.1
         rotation: -45
-        color: "#ff453a"
+        color: "#e2433a"
         antialiasing: true
     }
     MouseArea {
