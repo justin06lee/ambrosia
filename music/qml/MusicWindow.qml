@@ -708,8 +708,10 @@ Window {
             Item {
                 id: header
                 visible: !appleMusicLoader.active
+                readonly property string activePlaylistDesc: (win.section === "playlist" && win.selectedPlaylist !== "")
+                    ? (Prefs.playlistDescriptionsJson, win.playlistDescription(win.selectedPlaylist)) : ""
                 anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 28; topMargin: 28 }
-                height: win.section === "search" ? 86 : 48
+                height: win.section === "search" ? 86 : (activePlaylistDesc !== "" ? 68 : 48)
 
                 Text {
                     id: pageTitle
@@ -732,11 +734,29 @@ Window {
                         }
                         return "Music";
                     }
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 28
                     font.weight: Font.Bold
                     color: Look.ink
                     renderType: Text.NativeRendering
+                }
+
+                Text {
+                    visible: header.activePlaylistDesc !== ""
+                    anchors { left: parent.left; right: importBtn.left; rightMargin: 16; top: pageTitle.bottom; topMargin: 4 }
+                    text: header.activePlaylistDesc
+                    textFormat: Text.PlainText
+                    elide: Text.ElideRight
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    color: Look.secondary
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.openPlaylistDescription()
+                    }
                 }
 
                 // Back button when drilled into an album
