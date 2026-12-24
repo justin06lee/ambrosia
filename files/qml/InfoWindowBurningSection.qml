@@ -75,10 +75,11 @@ Item {
             text: "Burning:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Bold
+            font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -97,17 +98,18 @@ Item {
 
         Item {
             Text {
-                x: 12
+                x: 11
                 y: modelData.y
-                width: 85
+                width: 85.5
                 height: 14
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -118,10 +120,11 @@ Item {
                 text: root[modelData.key]
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -140,8 +143,9 @@ Item {
             text: "Calculate"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

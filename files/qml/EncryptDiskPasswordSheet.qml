@@ -95,27 +95,32 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
+        lineHeight: 16
+        lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
         x: 103
         y: 60
         width: 396
-        height: 70
+        height: 76
         text: root.warningText
         font.family: Theme.uiFont
         font.pixelSize: 11
-        lineHeight: 1.05
+        font.variableAxes: ({ "opsz": 11 })
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Form fields
-    Text { x: 72; y: 142; width: 134.5; height: 16; text: "Encryption password:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+    Text { x: 72; y: 142; width: 131.5; height: 16; text: "Encryption password:"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); color: root.textPrimary; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     Rectangle {
         x: 210.5; y: 137; width: 241.5; height: 26; radius: 6; color: root.fieldRim
         Rectangle {
@@ -125,13 +130,13 @@ Item {
                 text: root.passwordText; onTextEdited: root.passwordText = text
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary
-                verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); color: root.textPrimary
+                verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.NativeRendering
             }
         }
     }
 
-    Text { x: 72; y: 187; width: 134.5; height: 16; text: "Verify password:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+    Text { x: 72; y: 187; width: 131.5; height: 16; text: "Verify password:"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); color: root.textPrimary; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     Rectangle {
         x: 210.5; y: 182; width: 268.5; height: 26; radius: 6; color: root.fieldRim
         Rectangle {
@@ -141,13 +146,13 @@ Item {
                 text: root.verifyText; onTextEdited: root.verifyText = text
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary
-                verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); color: root.textPrimary
+                verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.NativeRendering
             }
         }
     }
 
-    Text { x: 72; y: 232; width: 134.5; height: 16; text: "Password hint:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+    Text { x: 72; y: 232; width: 131.5; height: 16; text: "Password hint:"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); color: root.textPrimary; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     Rectangle {
         x: 210.5; y: 227; width: 268.5; height: 26; radius: 6; color: root.fieldRim
         Rectangle {
@@ -157,14 +162,14 @@ Item {
                 anchors.left: parent.left; anchors.leftMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Required"
-                font.family: Theme.uiFont; font.pixelSize: 13; color: root.placeholderInk
-                renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); color: root.placeholderInk
+                renderType: Text.NativeRendering
             }
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: root.hintText; onTextEdited: root.hintText = text
-                font.family: Theme.uiFont; font.pixelSize: 13; color: root.textPrimary
-                verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); color: root.textPrimary
+                verticalAlignment: TextInput.AlignVCenter; clip: true; renderType: Text.NativeRendering
             }
         }
     }
@@ -183,9 +188,10 @@ Item {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 14 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -210,8 +216,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -236,8 +243,9 @@ Item {
             text: "Encrypt Disk"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

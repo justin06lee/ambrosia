@@ -54,10 +54,11 @@ Item {
         text: "Preview:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Preview content host (16, 24, 234x128)

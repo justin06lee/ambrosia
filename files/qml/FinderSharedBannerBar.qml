@@ -101,10 +101,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 12 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -120,8 +121,9 @@ Item {
             text: root.secondaryActionLabel
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -145,8 +147,9 @@ Item {
             text: root.primaryActionLabel
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
