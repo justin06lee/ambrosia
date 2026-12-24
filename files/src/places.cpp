@@ -235,8 +235,9 @@ QVariantList Places::sections() const
         QString cfgBase = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
         if (cfgBase.isEmpty())
             cfgBase = QDir::homePath() + QStringLiteral("/.config");
-        QFile f(cfgBase + QStringLiteral("/ambrosia/icloud.json"));
-        if (f.open(QIODevice::ReadOnly) && f.size() <= (1024 * 1024)) {
+        const QString icPath = cfgBase + QStringLiteral("/ambrosia/icloud.json");
+        QFile f(icPath);
+        if (QFileInfo(icPath).isFile() && f.open(QIODevice::ReadOnly) && f.size() <= (1024 * 1024)) {
             QJsonParseError err;
             const QJsonDocument doc = QJsonDocument::fromJson(f.read(1024 * 1024), &err);
             const QJsonObject obj = (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};

@@ -537,8 +537,10 @@ bool App::scheduleReminder(const QString &subject, const QString &sender, const 
         return false;
     const QString icsPath = dirPath + QStringLiteral("/reminders.ics");
     QString existing;
-    if (QFile in(icsPath); in.open(QIODevice::ReadOnly | QIODevice::Text) && in.size() <= (16 << 20))
-        existing = QString::fromUtf8(in.read(16 << 20));
+    if (QFileInfo(icsPath).isFile()) {
+        if (QFile in(icsPath); in.open(QIODevice::ReadOnly | QIODevice::Text) && in.size() <= (16 << 20))
+            existing = QString::fromUtf8(in.read(16 << 20));
+    }
 
     const QString nowUtc = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd'T'HHmmss'Z'"));
     const QString uid = QUuid::createUuid().toString(QUuid::WithoutBraces) + QStringLiteral("@ambrosia-mail");

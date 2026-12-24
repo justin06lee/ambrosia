@@ -85,6 +85,8 @@ void Preferences::read()
     const qint64 sz = fi.size();
     if (mtime == m_lastMtime && sz == m_lastSize && !m_settings.isEmpty())
         return;
+    if (!fi.isFile())
+        return;
     QFile file(m_path);
     if (!file.open(QIODevice::ReadOnly))
         return;

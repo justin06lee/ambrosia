@@ -1260,7 +1260,10 @@ void Index::Core::write()
 bool Index::Core::load()
 {
     constexpr qint64 maxSnapshotBytes = 256ll << 20;
-    QFile file(snapshotPath());
+    const QString sp = snapshotPath();
+    if (!QFileInfo(sp).isFile())
+        return false;
+    QFile file(sp);
     if (!file.open(QIODevice::ReadOnly) || file.size() <= 0 || file.size() > maxSnapshotBytes)
         return false;
     const QByteArray data = file.read(maxSnapshotBytes + 1);

@@ -427,7 +427,10 @@ int App::restore()
 {
     static constexpr qint64 kMaxKeptWindowsBytes = 4 << 20;
     m_keeping = true;
-    QFile file(keptPath());
+    const QString kp = keptPath();
+    if (!QFileInfo(kp).isFile())
+        return 0;
+    QFile file(kp);
     if (!file.open(QIODevice::ReadOnly))
         return 0;
     const QByteArray raw = file.read(kMaxKeptWindowsBytes + 1);
@@ -787,7 +790,10 @@ bool App::isInDock(const QUrl &url) const
     const QString path = canonicalFolderPath(url);
     if (path.isEmpty())
         return false;
-    QFile in(ambrosiaSettingsPath());
+    const QString sp = ambrosiaSettingsPath();
+    if (!QFileInfo(sp).isFile())
+        return false;
+    QFile in(sp);
     if (!in.open(QIODevice::ReadOnly))
         return false;
     const QByteArray raw = in.read(kMaxSettingsBytes + 1);
@@ -815,8 +821,11 @@ bool App::toggleDockFolder(const QUrl &url) const
     QDir().mkpath(QFileInfo(settingsPath).path());
     QJsonObject obj;
     {
-        QFile in(settingsPath);
-        if (in.exists()) {
+        const QFileInfo sInfo(settingsPath);
+        if (sInfo.exists()) {
+            if (!sInfo.isFile())
+                return false;
+            QFile in(settingsPath);
             if (!in.open(QIODevice::ReadOnly))
                 return false;
             const QByteArray raw = in.read(kMaxSettingsBytes + 1);
