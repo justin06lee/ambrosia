@@ -202,13 +202,34 @@ PreferencesWindow {
             RightLabel { rightEdge: 205; topY: 132; text: "Downloads folder:" }
             Popup {
                 x: 213; y: 128; width: 220
-                items: [
-                    { text: "Downloads", value: "~/Downloads" },
-                    { text: "Desktop", value: "~/Desktop" },
-                    { text: "Documents", value: "~/Documents" },
-                ]
+                items: {
+                    const presets = [
+                        { text: "Downloads", value: "~/Downloads" },
+                        { text: "Desktop", value: "~/Desktop" },
+                        { text: "Documents", value: "~/Documents" },
+                    ];
+                    const cur = Prefs.downloadsFolder || "~/Downloads";
+                    if (!presets.some(p => p.value === cur)) {
+                        const parts = cur.replace(/\/+$/, "").split("/");
+                        const base = parts[parts.length - 1] || cur;
+                        presets.push({ text: base, value: cur });
+                    }
+                    presets.push({ text: "Other…", value: "__other__" });
+                    return presets;
+                }
                 current: Prefs.downloadsFolder
-                onChosen: (v) => Prefs.downloadsFolder = v
+                onChosen: (v) => {
+                    if (v === "__other__")
+                        App.chooseDownloadsFolder(settings, Prefs.downloadsFolder);
+                    else
+                        Prefs.downloadsFolder = v;
+                }
+            }
+            Connections {
+                target: App
+                function onDownloadsFolderChosen(path) {
+                    if (path) Prefs.downloadsFolder = path;
+                }
             }
 
             RightLabel { rightEdge: 205; topY: 168; text: "Follow Up:" }

@@ -346,7 +346,14 @@ PreferencesWindow {
             FlatButton {
                 x: 154; y: 144; width: 81
                 text: "Change…"
-                onClicked: App.chooseFiles()
+                onClicked: App.chooseMediaFolder(settings, Prefs.mediaLocation)
+            }
+            Connections {
+                target: App
+                function onMediaFolderChosen(displayPath, absPath) {
+                    if (displayPath) Prefs.mediaLocation = displayPath;
+                    if (absPath) Library.importFiles([absPath]);
+                }
             }
             FlatButton {
                 x: 243; y: 144; width: 81

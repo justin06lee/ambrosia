@@ -234,6 +234,50 @@ void App::chooseFiles()
     dialog->open();
 }
 
+void App::chooseMediaFolder(QQuickWindow *parent, const QString &current)
+{
+    if (m_choosing)
+        return;
+    m_choosing = true;
+    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Change Media Folder Location"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setFileMode(QFileDialog::Directory);
+    dialog->setOption(QFileDialog::ShowDirsOnly, true);
+    QString start = current.trimmed();
+    const QString home = QDir::homePath();
+    if (start == QLatin1String("~"))
+        start = home;
+    else if (start.startsWith(QLatin1String("~/")))
+        start = home + start.mid(1);
+    if (!start.isEmpty() && QFileInfo(start).isDir()) {
+        dialog->setDirectory(start);
+    } else {
+        const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+        dialog->setDirectory((!music.isEmpty() && QFileInfo(music).isDir()) ? music : home);
+    }
+    connect(dialog, &QFileDialog::finished, this, [this, dialog, home](int result) {
+        m_choosing = false;
+        if (result == QDialog::Accepted && !dialog->selectedFiles().isEmpty()) {
+            const QString chosen = QFileInfo(dialog->selectedFiles().constFirst()).absoluteFilePath();
+            if (!chosen.isEmpty() && QFileInfo(chosen).isDir()) {
+                QString shown = chosen;
+                if (chosen == home)
+                    shown = QStringLiteral("~");
+                else if (chosen.startsWith(home + QLatin1Char('/')))
+                    shown = QStringLiteral("~") + chosen.mid(home.size());
+                Q_EMIT mediaFolderChosen(shown, chosen);
+            }
+        }
+    });
+    dialog->winId();
+    if (QWindow *handle = dialog->windowHandle()) {
+        QWindow *owner = parent ? static_cast<QWindow *>(parent) : QGuiApplication::focusWindow();
+        if (owner)
+            handle->setTransientParent(owner);
+    }
+    dialog->open();
+}
+
 void App::chooseImportPlaylist()
 {
     auto *dialog = new QFileDialog(nullptr, QStringLiteral("Import Playlist"));
