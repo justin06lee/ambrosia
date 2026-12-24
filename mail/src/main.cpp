@@ -10,9 +10,11 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
+#include <QFileInfo>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QStandardPaths>
+#include <QUrl>
 
 int main(int argc, char *argv[])
 {
@@ -39,7 +41,8 @@ int main(int argc, char *argv[])
     const QCommandLineOption grab(QStringLiteral("grab"), QStringLiteral("Save the window to a PNG once drawn, then quit."), QStringLiteral("file"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw windows as active (for grabs)."));
     const QCommandLineOption storeOpt(QStringLiteral("store"), QStringLiteral("Mail store directory."), QStringLiteral("directory"));
-    parser.addOptions({appearance, grab, active, storeOpt});
+    const QCommandLineOption attachOpt(QStringLiteral("attach"), QStringLiteral("Attach a local file to a new message."), QStringLiteral("file"));
+    parser.addOptions({appearance, grab, active, storeOpt, attachOpt});
     parser.process(app);
 
     App::Options options;
@@ -48,15 +51,29 @@ int main(int argc, char *argv[])
     options.active = parser.isSet(active);
     if (!parser.positionalArguments().isEmpty())
         options.mailto = parser.positionalArguments().first();
+    for (const QString &raw : parser.values(attachOpt)) {
+        const QUrl u(raw);
+        const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? raw.trimmed() : QString());
+        if (!local.isEmpty() && QFileInfo(local).isFile())
+            options.attachments.append(QFileInfo(local).absoluteFilePath());
+    }
 
     QDBusConnection bus = QDBusConnection::sessionBus();
     const bool usual = options.grab.isEmpty() && !parser.isSet(storeOpt);
     if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.mail"))) {
-        QDBusMessage call = QDBusMessage::createMethodCall(
-            QStringLiteral("org.ambrosia.mail"), QStringLiteral("/org/ambrosia/mail"),
-            QStringLiteral("org.ambrosia.Mail"), QStringLiteral("Show"));
-        call << options.mailto << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
-        bus.call(call);
+        if (!options.attachments.isEmpty()) {
+            QDBusMessage call = QDBusMessage::createMethodCall(
+                QStringLiteral("org.ambrosia.mail"), QStringLiteral("/org/ambrosia/mail"),
+                QStringLiteral("org.ambrosia.Mail"), QStringLiteral("ShowWithAttachments"));
+            call << options.mailto << options.attachments << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        } else {
+            QDBusMessage call = QDBusMessage::createMethodCall(
+                QStringLiteral("org.ambrosia.mail"), QStringLiteral("/org/ambrosia/mail"),
+                QStringLiteral("org.ambrosia.Mail"), QStringLiteral("Show"));
+            call << options.mailto << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+            bus.call(call);
+        }
         return 0;
     }
 

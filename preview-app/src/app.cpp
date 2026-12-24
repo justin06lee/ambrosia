@@ -1646,7 +1646,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
     if (fromPdf && format == QLatin1String("pdf")) {
         if (filter.isEmpty() || filter == QLatin1String("none")) {
             if (QFileInfo(from) != QFileInfo(to)) {
-                const QString tmp = to + QStringLiteral(".ambrosia-tmp");
+                const QString tmp = to + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
                 QFile::remove(tmp);
                 const bool copied = QFile::copy(from, tmp) && QFileInfo(tmp).size() > 0
                     && std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(to).constData()) == 0;

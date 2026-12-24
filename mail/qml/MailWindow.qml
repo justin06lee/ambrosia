@@ -361,10 +361,10 @@ Window {
                 win.flushPendingSend();
         }
     }
-    function queueSend(draftId, to, cc, subject, body, bcc) {
+    function queueSend(draftId, to, cc, subject, body, bcc, attachments) {
         if (pendingSend !== null)
             flushPendingSend();
-        pendingSend = { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body };
+        pendingSend = { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: Array.isArray(attachments) ? attachments.slice() : [] };
         pendingSendRemaining = Math.max(1, Prefs.undoSendDelay);
         undoSendTimer.restart();
     }
@@ -374,7 +374,7 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (p)
-            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "");
+            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "", p.attachments || []);
     }
     property var failedSend: null
     function openDeliveryFallbackFor(payload, reason) {
@@ -387,7 +387,7 @@ Window {
         pendingSend = null;
         pendingSendRemaining = 0;
         if (!p) return;
-        const err = MailStore.sendMessage(p.draftId, p.to, p.cc, p.subject, p.body, p.bcc || "");
+        const err = MailStore.sendMessage(p.draftId, p.to, p.cc, p.subject, p.body, p.bcc || "", p.attachments || []);
         if (err !== "") {
             openDeliveryFallbackFor(p, err);
         }
@@ -405,7 +405,7 @@ Window {
     function saveScheduledEmails(list) {
         Prefs.scheduledEmailsJson = JSON.stringify(list);
     }
-    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc) {
+    function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, attachments) {
         const next = scheduledEmails.concat([{
             id: "mail-sched-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
             draftId: draftId || "",
@@ -414,6 +414,7 @@ Window {
             bcc: bcc || "",
             subject: subject || "",
             body: body || "",
+            attachments: Array.isArray(attachments) ? attachments.slice() : [],
             sendAt: sendAtMs
         }]).sort((a, b) => a.sendAt - b.sendAt);
         saveScheduledEmails(next);
@@ -425,9 +426,9 @@ Window {
         const item = scheduledEmails.find(x => x.id === id);
         if (!item) return;
         saveScheduledEmails(scheduledEmails.filter(x => x.id !== id));
-        const err = MailStore.sendMessage(item.draftId, item.to, item.cc, item.subject, item.body, item.bcc || "");
+        const err = MailStore.sendMessage(item.draftId, item.to, item.cc, item.subject, item.body, item.bcc || "", item.attachments || []);
         if (err !== "") {
-            composeSheet.openWith(item.to, item.subject, item.body, item.draftId, item.cc, item.bcc || "");
+            composeSheet.openWith(item.to, item.subject, item.body, item.draftId, item.cc, item.bcc || "", item.attachments || []);
             composeSheet.errorText = err;
         } else {
             remindToastText = "Scheduled message sent";
@@ -450,7 +451,7 @@ Window {
             win.saveScheduledEmails(win.scheduledEmails.filter(x => x.sendAt > now));
             for (let i = 0; i < due.length; i++) {
                 const it = due[i];
-                MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "");
+                MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || []);
             }
             win.remindToastText = due.length === 1 ? "Scheduled message sent" : (due.length + " scheduled messages sent");
             remindToastTimer.restart();
@@ -502,7 +503,7 @@ Window {
         }
         return String(list[0].email || "").trim();
     }
-    function openCompose(toAddr, subj, bodyText, dId, ccAddr, bccAddr) {
+    function openCompose(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths) {
         let cc = ccAddr || "";
         let bcc = bccAddr || "";
         if (Prefs.autoCopySelf) {
@@ -519,11 +520,11 @@ Window {
                 }
             }
         }
-        composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc);
+        composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc, attPaths || []);
     }
-    function openMailto(uri) {
-        const parsed = App.parseMailto(uri);
-        openCompose(parsed.to ?? "", parsed.subject ?? "", parsed.body ?? "", "", parsed.cc ?? "", parsed.bcc ?? "");
+    function openMailto(uri, attPaths) {
+        const parsed = App.parseMailto(uri || "");
+        openCompose(parsed.to ?? "", parsed.subject ?? "", parsed.body ?? "", "", parsed.cc ?? "", parsed.bcc ?? "", attPaths || []);
     }
     function quoteColorHex(name) {
         const key = String(name || "").trim().toLowerCase();
@@ -869,7 +870,9 @@ Window {
             decorated = true;
             App.decorate(win, Look.windowRadius);
             App.shown(win);
-            if (App.initialMailto !== "") {
+            if (App.initialAttachments.length > 0) {
+                openMailto(App.initialMailto, App.initialAttachments);
+            } else if (App.initialMailto !== "") {
                 if (App.isMailFileArg(App.initialMailto))
                     importMailPaths([App.mailFilePath(App.initialMailto)]);
                 else
@@ -915,6 +918,7 @@ Window {
         target: App
         function onRaiseRequested() { App.activate(win); }
         function onComposeMailto(uri) { win.openMailto(uri); }
+        function onComposeWithAttachments(uri, paths) { win.openMailto(uri, paths); }
         function onImportFileRequested(path) { win.importMailPaths([path]); }
         function onImportFilesChosen(paths) { win.importMailPaths(paths); }
     }
@@ -1285,7 +1289,7 @@ Window {
                         }
                         onDoubleClicked: mouse => {
                             if (mouse.button === Qt.LeftButton && win.mailbox === "drafts")
-                                win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id, mRow.modelData.cc || "", mRow.modelData.bcc || "");
+                                win.openCompose(mRow.modelData.to, mRow.modelData.subject, mRow.modelData.body, mRow.modelData.id, mRow.modelData.cc || "", mRow.modelData.bcc || "", mRow.modelData.attachments || []);
                         }
                     }
                 }
@@ -1767,10 +1771,11 @@ Window {
         ComposeSheet {
             id: composeSheet
             visible: false
-            onSendRequested: (draftId, to, cc, subject, body, bcc) => win.queueSend(draftId, to, cc, subject, body, bcc)
-            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc)
-            onSendFailed: (draftId, to, cc, subject, body, bcc, reason) => win.openDeliveryFallbackFor(
-                { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body }, reason)
+            hostWindow: win
+            onSendRequested: (draftId, to, cc, subject, body, bcc, atts) => win.queueSend(draftId, to, cc, subject, body, bcc, atts)
+            onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc, atts) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, atts)
+            onSendFailed: (draftId, to, cc, subject, body, bcc, reason, atts) => win.openDeliveryFallbackFor(
+                { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body, attachments: atts || [] }, reason)
         }
         // macOS 27 Mail Send Later status pill (0 px when no emails scheduled).
         Rectangle {
@@ -1927,7 +1932,7 @@ Window {
                 const f = win.failedSend;
                 win.failedSend = null;
                 if (f)
-                    composeSheet.openWith(f.to, f.subject, f.body, f.draftId, f.cc, f.bcc || "");
+                    composeSheet.openWith(f.to, f.subject, f.body, f.draftId, f.cc, f.bcc || "", f.attachments || []);
                 else
                     win.openCompose("", "", "", "");
             }
@@ -1935,7 +1940,7 @@ Window {
                 const f = win.failedSend;
                 win.failedSend = null;
                 if (f) {
-                    MailStore.saveDraft(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "");
+                    MailStore.saveDraft(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
                     win.remindToastText = "Message saved to Drafts for later delivery";
                     remindToastTimer.restart();
                 }
@@ -1943,7 +1948,7 @@ Window {
             onRetryWithServer: (serverName) => {
                 const f = win.failedSend;
                 if (!f) return;
-                const err = MailStore.sendMessage(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "");
+                const err = MailStore.sendMessage(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || []);
                 if (err !== "") {
                     deliveryFallbackSheet.open(err);
                 } else {
