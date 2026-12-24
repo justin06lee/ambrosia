@@ -16,8 +16,8 @@ Item {
     required property var window
     readonly property var family: window.openedFamily
     readonly property var style: family?.styles[window.openedStyle] ?? null
-    readonly property int size: Book.specimenSize(window.sizes.page)
-    readonly property int box: Book.glyphBox(window.sizes.page) + 4
+    readonly property int size: Math.max(12, Book.specimenSize(window.sizes.page) - 2)
+    readonly property int box: Book.glyphBox(window.sizes.page) + 3
     readonly property real avail: Math.max(box, width - 50 - 67)
     readonly property var fit: Book.columns(avail, box, 25)
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
@@ -217,7 +217,7 @@ Item {
                     }
                 }
             }
-            Item { width: 1; height: page.previewOpen ? 43 : 8 }
+            Item { width: 1; height: page.previewOpen ? 41 : 8 }
             Heading {
                 text: "Repertoire"
                 open: page.repertoireOpen
@@ -245,7 +245,7 @@ Item {
                     text: cell.glyph
                     font.family: page.family?.family ?? ""
                     font.styleName: page.style?.name ?? ""
-                    font.pixelSize: Math.max(12, Math.round(page.box * 0.5))
+                    font.pixelSize: Math.max(12, Math.round(page.box * 0.56))
                     color: page.ink
                 }
                 MouseArea {

@@ -210,22 +210,22 @@ Item {
 
             Label {
                 width: parent.width
-                height: pane.onTypefacePage ? 19 : implicitHeight
+                height: pane.onTypefacePage ? 21 : implicitHeight
                 verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.Wrap
                 text: pane.family?.family ?? ""
-                font.pixelSize: 16
+                font.pixelSize: 17
                 font.weight: 700
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
-            Item { width: 1; height: 3 }
+            Item { width: 1; height: 2 }
             Label {
-                height: pane.onTypefacePage ? 17.5 : implicitHeight
+                height: pane.onTypefacePage ? 17 : implicitHeight
                 verticalAlignment: Text.AlignVCenter
                 text: pane.onTypefacePage
                     ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
                     : Book.stylesText(pane.family?.styles.length ?? 0)
-                font.pixelSize: 14
+                font.pixelSize: 13
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
             Item { visible: pane.onTypefacePage; width: 1; height: 4 }
