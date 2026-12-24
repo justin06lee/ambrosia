@@ -120,7 +120,7 @@ Item {
     // Every emoji, read from emoji.js the first time this opens: a list of
     // { title, glyph, items }, an item { emoji, name, key, words }.
     property var groups: []
-    readonly property var glyphs: ["face", "paw", "cup", "ball", "car", "bulb", "heart", "flag"]
+    readonly property var glyphs: ["face", "dog", "appleFruit", "soccer", "car", "bulb", "heart", "flag"]
     function load() {
         if (groups.length > 0) return;
         groups = Emoji.groups.map((group, at) => ({
@@ -140,9 +140,9 @@ Item {
         items: g.items.map(pair => ({ emoji: pair[0], name: pair[1], key: pair[1].toLowerCase(), words: g.title.toLowerCase(), isSymbol: true })),
     }))
 
-    // The ones chosen lately, newest first, kept between logins (30 = 5 rows × 6 cols, matching macOS 26).
+    // The ones chosen lately, newest first, kept between logins (30 = 5 rows × 6 cols, matching macOS 27).
     readonly property var starters: [
-        "😂", "😭", "🥲", "😔", "🔥", "✋",
+        "😭", "😂", "🥲", "😔", "🔥", "✋",
         "💯", "🧊", "💪", "❤️", "😍", "😒",
         "👌", "☺️", "😊", "😘", "😩", "💕",
         "😏", "😁", "😳", "👍", "✌️", "😉",
@@ -413,7 +413,7 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 22
-        tint: Theme.dark ? "#464646" : "#f2f2f2"
+        tint: Theme.dark ? "#464646" : "#efefef"
         rimColor: Theme.dark ? "#797979" : "#ffffff"
         edgeColor: Theme.dark ? "#282828" : "#808080"
         shadow: Theme.color.shadow.popover
@@ -443,7 +443,7 @@ Item {
             radius: height / 2
             color: Theme.dark ? "#707071" : "#ebebec"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
-            border.color: field.activeFocus
+            border.color: (field.activeFocus || panel.visible)
                 ? "transparent"
                 : ((Theme.increaseContrast || Theme.showBorders)
                     ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.40))
@@ -451,7 +451,7 @@ Item {
 
             // macOS 27.3 full-capsule blue outer focus ring while search field is focused
             Rectangle {
-                visible: field.activeFocus
+                visible: field.activeFocus || panel.visible
                 anchors.fill: parent
                 anchors.margins: -2.5
                 radius: well.radius + 2.5
@@ -464,7 +464,7 @@ Item {
 
             Icon {
                 id: magnifier
-                x: 9
+                x: 8
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
                 size: 14
@@ -473,7 +473,7 @@ Item {
 
             TextInput {
                 id: field
-                anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 6; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 4; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 font.family: Theme.uiFont
                 font.pixelSize: 14
                 color: Theme.color.label.primary
@@ -485,6 +485,17 @@ Item {
                 readOnly: true
                 Accessible.role: Accessible.EditableText
                 Accessible.name: panel.symbolsMode ? "Search Symbols" : "Search Emoji"
+
+                // macOS 27 blue I-beam caret (drawn explicitly because readOnly suppresses Qt's cursor for Wayland IME isolation).
+                Rectangle {
+                    visible: (field.activeFocus || panel.visible) && field.selectedText === ""
+                    x: Math.max(0, Math.min(field.width - 1.5, Math.round(field.cursorRectangle.x)))
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1.5
+                    height: 16
+                    radius: 0.75
+                    color: Theme.accent.bg
+                }
 
                 Keys.onPressed: event => {
                     const command = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
@@ -664,12 +675,12 @@ Item {
         }
     }
 
-    // The grid: 6 columns × 48 pt wide = 288 pt, 8 visible rows × 44 pt tall = 353 pt
+    // The grid: 6 columns × 47.8 pt wide = 286.8 pt (measured macOS 27.3), 8 visible rows × 44 pt tall = 353 pt
     ListView {
         id: list
         x: 8
         y: 47
-        width: 288
+        width: 287
         height: 353
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -703,7 +714,7 @@ Item {
                         required property var modelData
                         readonly property bool chosen: panel.highlightActive && modelData.index === panel.current
                         readonly property bool hasTones: !modelData.isSymbol && panel.supportsTone(modelData.base)
-                        width: 48
+                        width: 47.8
                         height: 44
                         Accessible.role: Accessible.Button
                         Accessible.name: cell.modelData.name
@@ -722,7 +733,7 @@ Item {
                             anchors.centerIn: parent
                             text: cell.modelData.emoji
                             font.family: cell.modelData.isSymbol ? Theme.uiFont : "Noto Color Emoji"
-                            font.pixelSize: cell.modelData.isSymbol ? 20 : 30
+                            font.pixelSize: cell.modelData.isSymbol ? 20 : 32
                             color: Theme.color.label.primary
                             renderType: Text.QtRendering
                         }
@@ -801,7 +812,7 @@ Item {
             id: scrollThumb
             width: parent.width
             radius: 5.5
-            height: Math.max(22, parent.height * Math.min(1, list.visibleArea.heightRatio))
+            height: Math.max(20, parent.height * Math.min(1, list.visibleArea.heightRatio))
             y: Math.max(0, Math.min(parent.height - height, list.visibleArea.yPosition * parent.height))
             color: Theme.dark ? "#c3c3c3" : "#414141"
         }
@@ -818,9 +829,9 @@ Item {
         }
     }
 
-    // Quiet macOS hover/selection name & Unicode codepoint pill right above the bottom strip.
+    // Quiet macOS hover/selection name & Unicode codepoint pill (shown in Symbols mode or copy toast so it never covers emoji row 8).
     Rectangle {
-        visible: panel.highlightActive && panel.currentCell !== null && panel.tonePopup === null
+        visible: (panel.copiedToast || (panel.symbolsMode && panel.highlightActive && panel.currentCell !== null)) && panel.tonePopup === null
         anchors { horizontalCenter: parent.horizontalCenter; bottom: rule.top; bottomMargin: 4 }
         z: 8
         width: Math.min(panel.width - 28, hoverRow.implicitWidth + 16)
@@ -909,11 +920,11 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 28
-                    height: 28
-                    radius: 14
+                    width: 30
+                    height: 30
+                    radius: 15
                     color: tab.here
-                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.10))
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.11))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
                     border.width: tab.here
                         ? ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
@@ -925,7 +936,7 @@ Item {
                 Icon {
                     anchors.centerIn: parent
                     name: tab.modelData.glyph
-                    size: 17
+                    size: 19
                     color: tab.here
                         ? (Theme.dark ? "#ffffff" : "#000000")
                         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86))
