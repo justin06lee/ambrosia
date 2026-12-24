@@ -25,6 +25,7 @@
 #include <QPalette>
 #include <QPdfWriter>
 #include <QQmlEngine>
+#include <QRandomGenerator>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QStyleHints>
@@ -348,6 +349,22 @@ bool App::makePrintPdf(const QString &title, const QString &subtitle, const QVar
         return false;
     }
     return true;
+}
+
+QString App::generateStrongPassword() const
+{
+    static constexpr char kAlphabet[] = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    static constexpr quint32 kAlphaLen = static_cast<quint32>(sizeof(kAlphabet) - 1);
+    QRandomGenerator *rng = QRandomGenerator::system();
+    QString out;
+    out.reserve(19);
+    for (int g = 0; g < 4; ++g) {
+        if (g > 0)
+            out.append(QLatin1Char('-'));
+        for (int i = 0; i < 4; ++i)
+            out.append(QLatin1Char(kAlphabet[rng->bounded(kAlphaLen)]));
+    }
+    return out;
 }
 
 void App::saveTextFile(const QString &suggestedName, const QString &content)

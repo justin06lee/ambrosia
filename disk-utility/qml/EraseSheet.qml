@@ -224,9 +224,14 @@ Item {
                     }
                     Platform.Menu {
                         id: nameCtxMenu
+                        onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                        onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.volumeName = nameInput.text; } }
                         Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                        Platform.MenuItem { text: "Paste"; onTriggered: { nameInput.paste(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); sheet.volumeName = nameInput.text; } }
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                     }

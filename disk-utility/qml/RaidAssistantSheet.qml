@@ -371,6 +371,11 @@ Item {
                         }
                         Platform.Menu {
                             id: raidNameMenu
+                            onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                            onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                            Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: nameInput.undo() }
+                            Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: nameInput.redo() }
+                            Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
                             Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
