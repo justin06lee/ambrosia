@@ -7,6 +7,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
@@ -83,7 +84,39 @@ Watcher::Watcher(const QString &root, QObject *parent)
     m_timer.setSingleShot(true);
     connect(&m_timer, &QTimer::timeout, this, &Watcher::check);
     connect(&m_store, &Store::changed, this, &Watcher::check);
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QString ambDir = cfgDir + QStringLiteral("/ambrosia");
+    m_prefsFile = ambDir + QStringLiteral("/calendar.conf");
+    if (QFileInfo(ambDir).isDir())
+        m_prefsWatch.addPath(ambDir);
+    if (QFileInfo(m_prefsFile).isFile())
+        m_prefsWatch.addPath(m_prefsFile);
+    auto onPrefsChanged = [this]() {
+        if (QFileInfo(m_prefsFile).isFile() && !m_prefsWatch.files().contains(m_prefsFile))
+            m_prefsWatch.addPath(m_prefsFile);
+        check();
+    };
+    connect(&m_prefsWatch, &QFileSystemWatcher::fileChanged, this, onPrefsChanged);
+    connect(&m_prefsWatch, &QFileSystemWatcher::directoryChanged, this, onPrefsChanged);
     check();
+}
+
+QSet<QString> Watcher::hiddenCalendars() const
+{
+    QSet<QString> hidden;
+    const QFileInfo fi(m_prefsFile);
+    if (!fi.exists() || !fi.isFile() || fi.size() > 1048576)
+        return hidden;
+    const QSettings prefs(m_prefsFile, QSettings::IniFormat);
+    const QString raw = prefs.value(QStringLiteral("calendar/hidden")).toString();
+    for (const QString &part : raw.split(QLatin1Char('/'), Qt::SkipEmptyParts)) {
+        const QString clean = part.trimmed();
+        if (!clean.isEmpty())
+            hidden.insert(clean);
+    }
+    return hidden;
 }
 
 QJSValue Watcher::ask(const QString &name, const QJSValueList &arguments)
@@ -110,8 +143,9 @@ QList<QJsonObject> Watcher::snoozed() const
 void Watcher::setSnoozed(const QList<QJsonObject> &all)
 {
     QJsonArray kept;
-    for (const QJsonObject &each : all)
-        kept.append(each);
+    const int start = qMax(0, int(all.size()) - 128);
+    for (int i = start; i < all.size(); ++i)
+        kept.append(all.at(i));
     m_state.setValue(QStringLiteral("snoozed"), QString::fromUtf8(QJsonDocument(kept).toJson(QJsonDocument::Compact)));
     m_state.sync();
 }
@@ -122,7 +156,14 @@ void Watcher::check()
     // The first time, nothing is old news; a clock set back loses nothing.
     const qint64 last = qMin(now, m_state.value(QStringLiteral("last"), now).toLongLong());
     const bool hour24 = kitClock24();
-    const QJSValue read = m_engine.toScriptValue(m_store.read());
+    const QSet<QString> hidden = hiddenCalendars();
+    QVariantList visibleFiles;
+    for (const QVariant &entry : m_store.read()) {
+        const QString id = entry.toMap().value(QStringLiteral("id")).toString();
+        if (!hidden.contains(id))
+            visibleFiles.append(entry);
+    }
+    const QJSValue read = m_engine.toScriptValue(visibleFiles);
     const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour24});
     bool told = !due.isError();
     // What came due, then what was put off until now.

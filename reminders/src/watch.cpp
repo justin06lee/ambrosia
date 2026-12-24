@@ -91,7 +91,7 @@ QString Watcher::dayTime() const
 {
     // What the Settings window keeps (qml/Prefs.qml).
     const QFileInfo fi(m_prefsFile);
-    if (fi.exists() && !fi.isFile())
+    if (fi.exists() && (!fi.isFile() || fi.size() > 1048576))
         return QStringLiteral("09:00");
     const QSettings prefs(m_prefsFile, QSettings::IniFormat);
     if (!prefs.value(QStringLiteral("reminders/todayNotify"), true).toBool())
