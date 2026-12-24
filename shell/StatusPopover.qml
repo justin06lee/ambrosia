@@ -565,7 +565,7 @@ Item {
             return out;
         }
         if (kind === "hearing") {
-            const profiles = ["Rain", "Ocean", "Stream", "Balanced Noise", "Bright Noise", "Dark Noise"];
+            const profiles = ["Rain", "Ocean", "Stream", "Fire", "Night", "Balanced Noise", "Bright Noise", "Dark Noise"];
             return profiles.map(name => {
                 const isActive = Settings.bgSoundsEnabled && Settings.bgSoundKind === name;
                 return {
