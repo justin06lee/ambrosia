@@ -291,25 +291,38 @@ function tokenizeFontSearch(raw) {
     return out;
 }
 
+function toList(v) {
+    if (Array.isArray(v))
+        return v;
+    if (v && typeof v === "object" && typeof v.length === "number") {
+        const out = [];
+        for (let i = 0; i < v.length; i++)
+            out.push(v[i]);
+        return out;
+    }
+    return [];
+}
+
 // The typefaces a place holds, those whose names (or a style's) hold every
 // word, quoted phrase, -negated term, or structured token (is:mono/user/system/variable/disabled/active, script:, format:),
 // and any active Filter Bar facet chips.
 export function listed(families, options) {
-    if (!Array.isArray(families))
+    const familyList = toList(families);
+    if (familyList.length === 0)
         return [];
     const opts = options || {};
     const section = typeof opts.section === "string" ? opts.section : "all";
     const words = tokenizeFontSearch(opts.search);
     const colName = section.startsWith("collection:") ? section.slice(11) : "";
     const members = section.startsWith("collection:")
-        ? (hasKey(opts.collections, colName) && Array.isArray(opts.collections[colName]) ? opts.collections[colName] : [])
+        ? (hasKey(opts.collections, colName) ? toList(opts.collections[colName]) : [])
         : null;
     const smartTarget = section.startsWith("smart:")
-        ? ((opts.smartCollections || []).find(sc => sc.id === section.slice(6)) || null)
+        ? (toList(opts.smartCollections).find(sc => sc.id === section.slice(6)) || null)
         : null;
     const lang = section.startsWith("lang:") ? section.slice(5) : "";
     const filter = opts.filter || null;
-    return families.filter(family => {
+    return familyList.filter(family => {
         if (section === "mine" && !family.user)
             return false;
         if (section === "mono" && !family.mono)
