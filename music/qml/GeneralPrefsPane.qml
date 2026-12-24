@@ -70,7 +70,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.cbInk
             font.family: Theme.uiFont
@@ -88,10 +88,10 @@ Rectangle {
     }
 
     // Section 1: Library
-    Text { x: 80; y: 20; width: 92; height: 16; text: "Library:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 20.5; width: 91.5; height: 16; text: "Library:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 20; width: 220; checked: root.syncCloudLibrary; label: "Sync Cloud Music Library"; onToggled: root.syncCloudLibrary = !root.syncCloudLibrary }
     Text {
-        x: 200; y: 44; width: 495
+        x: 200; y: 44.5; width: 495
         text: "Show all the music you\u2019ve added, purchased, and uploaded. The music on this computer will\nappear on your other devices after syncing with the cloud."
         color: root.labelInk
         font.family: Theme.uiFont
@@ -104,7 +104,7 @@ Rectangle {
 
     MusicCheck { y: 80; width: 200; checked: root.automaticDownloads; label: "Automatic Downloads"; onToggled: root.automaticDownloads = !root.automaticDownloads }
     Text {
-        x: 200; y: 104; width: 480
+        x: 200; y: 104.5; width: 480
         text: "Automatically download music when added to your Library so you can play it offline."
         color: root.labelInk
         font.family: Theme.uiFont
@@ -119,18 +119,18 @@ Rectangle {
     Rectangle { x: 20; y: 149.5; width: 842; height: 1; color: root.divCol }
 
     // Section 2: Show & List Size
-    Text { x: 80; y: 160; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 160.5; width: 91.5; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 160; width: 140; checked: root.showAppleMusic; label: "Apple Music"; onToggled: root.showAppleMusic = !root.showAppleMusic }
 
-    Text { x: 80; y: 186; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 186.5; width: 91.5; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 186; width: 140; checked: root.showItunesStore; label: "iTunes Store"; onToggled: root.showItunesStore = !root.showItunesStore }
 
-    Text { x: 80; y: 212; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 212.5; width: 91.5; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 212; width: 140; checked: root.showStarRatings; label: "Star ratings"; onToggled: root.showStarRatings = !root.showStarRatings }
 
     MusicCheck { y: 238; width: 200; checked: root.showSongsCheckboxes; label: "Songs list checkboxes"; onToggled: root.showSongsCheckboxes = !root.showSongsCheckboxes }
 
-    Text { x: 80; y: 265; width: 92; height: 16; text: "List Size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 267.5; width: 91.5; height: 16; text: "List Size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 180; y: 261.5; width: 96; height: 24; radius: 6
         color: root.ctrlFill
@@ -171,14 +171,14 @@ Rectangle {
     Rectangle { x: 20; y: 291.5; width: 842; height: 1; color: root.divCol }
 
     // Section 3: Notifications
-    Text { x: 70; y: 302; width: 102; height: 16; text: "Notifications:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 70; y: 302.5; width: 101.5; height: 16; text: "Notifications:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 302; width: 180; checked: root.notifySongChanges; label: "When song changes"; onToggled: root.notifySongChanges = !root.notifySongChanges }
 
     Rectangle { x: 20; y: 326.5; width: 842; height: 1; color: root.divCol }
 
     // Privacy link
     Text {
-        x: 200; y: 336
+        x: 200; y: 336.5
         text: root.privacyLinkText
         color: root.linkInk
         font.family: Theme.uiFont

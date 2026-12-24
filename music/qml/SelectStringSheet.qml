@@ -21,14 +21,14 @@ Item {
     property var onSelect: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, list, cb) {
         heading = title || "Select an item:";
@@ -87,16 +87,18 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Multiline label (19, 10, 316×16)
+        // Multiline label (19, 10.5, 316×16)
         Text {
             x: 19
-            y: 10
+            y: 10.5
             width: 316
             height: 16
             text: sheet.heading
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -133,6 +135,8 @@ Item {
                         color: index === sheet.selectedIndex ? "#ffffff" : sheet.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.variableAxes: ({ "opsz": 13 })
+                        renderType: Text.NativeRendering
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                     }
@@ -164,6 +168,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -188,6 +194,9 @@ Item {
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

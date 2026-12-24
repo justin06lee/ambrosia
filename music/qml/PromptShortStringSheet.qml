@@ -14,21 +14,21 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 360
-    implicitHeight: 105
+    implicitHeight: 103
 
     property string promptLabel: "Prompt:"
     property string valueText: ""
     property var onAccept: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(label, initial, cb) {
         promptLabel = label || "Prompt:";
@@ -85,7 +85,7 @@ Item {
     Rectangle {
         id: card
         width: 360
-        height: 105
+        height: 103
         anchors.horizontalCenter: parent.horizontalCenter
         y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
@@ -98,24 +98,26 @@ Item {
                 : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
-        // Prompt label (20, 12, 320×16)
+        // Prompt label (20, 10.5, 320×16)
         Text {
             x: 20
-            y: 12
+            y: 10.5
             width: 320
             height: 16
             text: sheet.promptLabel
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
 
-        // Outer-rim text field (19, 30, 322×24, r=6)
+        // Outer-rim text field (19, 28, 322×24, r=6)
         Rectangle {
             x: 19
-            y: 30
+            y: 28
             width: 322
             height: 24
             radius: 6
@@ -137,6 +139,8 @@ Item {
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
@@ -163,10 +167,10 @@ Item {
             }
         }
 
-        // Cancel button (182, 61, 66×24, r=6)
+        // Cancel button (182, 59, 66×24, r=6)
         Rectangle {
             x: 182
-            y: 61
+            y: 59
             width: 66
             height: 24
             radius: 6
@@ -178,6 +182,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -187,10 +193,10 @@ Item {
             }
         }
 
-        // OK button (256, 61, 84×24, r=6)
+        // OK button (256, 59, 84×24, r=6)
         Rectangle {
             x: 256
-            y: 61
+            y: 59
             width: 84
             height: 24
             radius: 6
@@ -204,6 +210,9 @@ Item {
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
