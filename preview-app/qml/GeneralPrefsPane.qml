@@ -21,16 +21,17 @@ Rectangle {
     signal backgroundColorClicked()
     signal resetClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color wellOuter: dark ? "#393838" : "#e6e6e6"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color wellOuter: dark ? "#3f3e3e" : "#ebebeb"
     readonly property color wellInnerBorder: dark ? "#b0b0b0" : "#727272"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 55; y: 25; width: 140; height: 16
@@ -38,6 +39,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -72,6 +76,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -87,6 +94,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -121,9 +131,12 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: "Add name to annotations"
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -140,6 +153,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -157,6 +173,9 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             onTextChanged: root.authorName = text

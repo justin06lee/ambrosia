@@ -20,10 +20,10 @@ Rectangle {
     signal removeClicked()
 
     readonly property color emptyInk: dark ? "#c8c8c8" : "#3a3a3a"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color segDiv: dark ? "#757474" : "#c1c1c1"
 
     ListView {
         x: 0; y: 0; width: root.width; height: 278
@@ -38,6 +38,9 @@ Rectangle {
                 color: index === root.selectedIndex ? "#ffffff" : root.bodyInk
                 font.family: Theme.uiFont
                 font.pixelSize: 12
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 12 })
+                renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
         }
@@ -50,6 +53,9 @@ Rectangle {
         color: root.emptyInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
