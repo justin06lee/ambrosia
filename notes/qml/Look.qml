@@ -19,7 +19,7 @@ QtObject {
     // Notes Settings: 5-step Default text size scale (step 1 = 1.0x default).
     readonly property real noteTextScale: [0.88, 1.0, 1.12, 1.25, 1.40][Math.max(0, Math.min(4, Prefs.textSizeStep))]
 
-    readonly property int windowRadius: 26
+    readonly property int windowRadius: 16
     readonly property int width: 1000
     readonly property int height: 660
     readonly property int minWidth: 620
@@ -97,17 +97,17 @@ QtObject {
     readonly property real formatTextX: 36.5
     readonly property real formatCheckX: 22
 
-    readonly property color sidebarFill: dark ? "#2d2b28" : "#f0efee"
+    readonly property color sidebarFill: dark ? "#2c2b28" : "#f5f3f3"
     readonly property color listFill: dark ? "#242323" : "#ffffff"
-    readonly property color listBar: dark ? "#2e2d2c" : "#ffffff"
+    readonly property color listBar: dark ? "#2c2b2a" : "#ffffff"
     readonly property color noteFill: noteDark ? "#1e1e1e" : "#ffffff"
     readonly property color noteBar: noteDark ? "#212121" : "#ffffff"
-    readonly property color hairline: hiContrast ? (dark ? "#888885" : "#8c8c8b") : (dark ? "#4c4c49" : "#dadad9")
+    readonly property color hairline: hiContrast ? (dark ? "#888885" : "#8c8c8b") : (dark ? "#4c4c49" : "#dfdedd")
     readonly property color divider: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
     readonly property color rule: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
     readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
-    readonly property color capsule: dark ? "#464443" : "#fcfcfc"
-    readonly property color capsuleRim: borders ? (dark ? "#9c9b9b" : "#8c8c8c") : (dark ? "#646363" : "#f0f0f0")
+    readonly property color capsule: dark ? "#43413f" : "#f2f2f2"
+    readonly property color capsuleRim: borders ? (dark ? "#9c9b9b" : "#8c8c8c") : (dark ? "#595755" : "#d8d8d8")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#b8b8b8"
