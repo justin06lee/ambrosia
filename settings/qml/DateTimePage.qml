@@ -15,9 +15,10 @@ Page {
     Timer {
         interval: 1000
         repeat: true
-        running: true
+        running: page.visible
         onTriggered: page.now = new Date()
     }
+    onVisibleChanged: if (visible) page.now = new Date()
     Component.onCompleted: DateTime.read()
 
     Box {

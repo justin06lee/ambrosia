@@ -2002,7 +2002,8 @@ Window {
 
             Keys.onPressed: event => {
                 if (!visible) return;
-                if (event.key === Qt.Key_Escape) { win.visualizerOpen = false; event.accepted = true; }
+                const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
+                if (event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_Period)) { win.visualizerOpen = false; event.accepted = true; }
                 else if (event.key === Qt.Key_Space) { Library.togglePlay(); event.accepted = true; }
                 else if (event.key === Qt.Key_M) { win.cycleVisualizerStyle(); event.accepted = true; }
                 else if (event.key === Qt.Key_Right) { Library.next(); event.accepted = true; }
@@ -2012,7 +2013,7 @@ Window {
             Timer {
                 interval: 33
                 repeat: true
-                running: visualizerOverlay.visible && !Theme.reduceMotion
+                running: visualizerOverlay.visible && win.visibility !== Window.Minimized && !Theme.reduceMotion
                 onTriggered: {
                     visualizerOverlay.phase += Library.playing ? 0.055 : 0.014;
                     vizCanvas.requestPaint();
