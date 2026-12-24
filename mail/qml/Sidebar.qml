@@ -274,6 +274,8 @@ Item {
     Platform.Menu {
         id: boxMenu
         property string targetBox: "inbox"
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         readonly property bool isSmart: targetBox.startsWith("smart:")
         readonly property string smartId: isSmart ? targetBox.slice(6) : ""
         readonly property bool isCustom: targetBox.startsWith("custom:")

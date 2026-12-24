@@ -525,6 +525,8 @@ Window {
                                 }
                                 Platform.Menu {
                                     id: msgSearchMenu
+                                    onAboutToShow: win.menusOpen += 1
+                                    onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                                     Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
                                     Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
                                     Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
@@ -1575,6 +1577,8 @@ Window {
                         property string attGuid: ""
                         property string attName: ""
                         property string attPath: ""
+                        onAboutToShow: win.menusOpen += 1
+                        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                         Platform.MenuItem {
                             text: "Open Attachment"
                             enabled: msgAttMenu.attGuid !== "" || msgAttMenu.attPath !== ""

@@ -314,9 +314,11 @@ Rectangle {
                     }
                     Platform.Menu {
                         id: frCtxMenu
+                        onAboutToShow: if (sheet.hostWindow) sheet.hostWindow.menusOpen += 1
+                        onAboutToHide: if (sheet.hostWindow) sheet.hostWindow.menusOpen = Math.max(0, sheet.hostWindow.menusOpen - 1)
                         Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
                         Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
-                        Platform.MenuItem { text: "Paste"; onTriggered: ti.paste() }
+                        Platform.MenuItem { text: "Paste"; enabled: ti.canPaste; onTriggered: ti.paste() }
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
                     }
@@ -508,17 +510,28 @@ Rectangle {
                         }
                         Platform.Menu {
                             id: composeContextMenu
+                            onAboutToShow: if (sheet.hostWindow) sheet.hostWindow.menusOpen += 1
+                            onAboutToHide: if (sheet.hostWindow) sheet.hostWindow.menusOpen = Math.max(0, sheet.hostWindow.menusOpen - 1)
                             Platform.MenuItem {
                                 readonly property string sel: String(bodyEdit.selectedText || "").trim()
                                 visible: sel !== ""
                                 text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
                                 onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
                             }
+                            Platform.MenuItem {
+                                readonly property string sel: String(bodyEdit.selectedText || "").trim()
+                                visible: sel !== ""
+                                text: "Search with DuckDuckGo"
+                                onTriggered: Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
+                            }
                             Platform.MenuSeparator { visible: String(bodyEdit.selectedText || "").trim() !== "" }
+                            Platform.MenuItem { text: "Undo"; enabled: bodyEdit.canUndo; onTriggered: bodyEdit.undo() }
+                            Platform.MenuItem { text: "Redo"; enabled: bodyEdit.canRedo; onTriggered: bodyEdit.redo() }
+                            Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Cut"; enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.copy() }
                             Platform.MenuItem { text: "Paste"; enabled: bodyEdit.canPaste; onTriggered: bodyEdit.paste() }
-                            Platform.MenuItem { text: "Select All"; onTriggered: bodyEdit.selectAll() }
+                            Platform.MenuItem { text: "Select All"; enabled: bodyEdit.text.length > 0; onTriggered: bodyEdit.selectAll() }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Add Link…"; onTriggered: sheet.openAddLink() }
                             Platform.Menu {
