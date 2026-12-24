@@ -51,8 +51,8 @@ Item {
         return sel.length === 1 && isFilesApp(sel[0]);
     }
     readonly property color ground: Theme.dark ? "#222121" : "#ffffff"
-    readonly property color ink: Theme.dark ? "#e1e1e1" : "#2c2c2c"
-    readonly property color titleInk: Theme.dark ? "#a4a4a4" : "#646464"
+    readonly property color ink: Theme.dark ? "#e8e8e8" : "#2c2c2c"
+    readonly property color titleInk: Theme.dark ? "#a5a5a5" : "#575757"
     readonly property color wellBorder: (Theme.increaseContrast || Theme.showBorders) ? "#8c8c8c" : (Theme.dark ? "#3a3a3a" : "#e8e8e8")
     readonly property color selFill: Theme.accentName === "blue"
         ? (Theme.dark ? "#0059d1" : "#0064e1")
@@ -290,7 +290,7 @@ Item {
                 onDoubleClicked: panel.zoomed = !panel.zoomed
             }
 
-            // Red close orb (x=9, y=9, 14x14) — exact macOS 26 sRGB glass gradient.
+            // Red close orb (x=9, y=9, 14x14) — macOS 27.3 spherical glass gradient.
             Rectangle {
                 x: 9
                 y: 9
@@ -300,18 +300,17 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Close"
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#f8b8ae" : "#fbada7" }
-                    GradientStop { position: 0.5; color: Theme.dark ? "#ee5a50" : "#e0554d" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#f8c0b6" : "#f6b2b0" }
+                    GradientStop { position: 0.0; color: Theme.dark ? "#d45a52" : "#dc5047" }
+                    GradientStop { position: 0.45; color: Theme.dark ? "#d45a52" : "#dc5047" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#f7c4bb" : "#e8635a" }
                 }
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Theme.dark ? "#f8655a" : "#fe7066" }
-                        GradientStop { position: 0.5; color: Theme.dark ? "#f55247" : "#fa7970" }
-                        GradientStop { position: 1.0; color: Theme.dark ? "#ef675f" : "#f78f8a" }
+                        GradientStop { position: 0.0; color: Theme.dark ? "#f55d53" : "#fe7066" }
+                        GradientStop { position: 1.0; color: Theme.dark ? "#f46d64" : "#f78f8a" }
                     }
                 }
                 MouseArea {
@@ -337,18 +336,17 @@ Item {
                 height: 14
                 radius: 7
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#b4b4b4" : "#eaeaee" }
-                    GradientStop { position: 0.5; color: Theme.dark ? "#545353" : "#c8c8cc" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#aeaeae" : "#e7e7eb" }
+                    GradientStop { position: 0.0; color: Theme.dark ? "#5e5d5b" : "#c8c8cc" }
+                    GradientStop { position: 0.45; color: Theme.dark ? "#52514f" : "#d0d0d4" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#686765" : "#d8d8dc" }
                 }
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Theme.dark ? "#545353" : "#f4f4f8" }
-                        GradientStop { position: 0.5; color: Theme.dark ? "#4b4b4b" : "#eff0f1" }
-                        GradientStop { position: 1.0; color: Theme.dark ? "#484747" : "#f6f7f8" }
+                        GradientStop { position: 0.0; color: Theme.dark ? "#4a4947" : "#ececef" }
+                        GradientStop { position: 1.0; color: Theme.dark ? "#454442" : "#e5e5e8" }
                     }
                 }
             }
@@ -362,18 +360,17 @@ Item {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Zoom"
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#aff58f" : "#5cc42d" }
-                    GradientStop { position: 0.5; color: Theme.dark ? "#38c030" : "#2c7a26" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#a5f58c" : "#8fcf76" }
+                    GradientStop { position: 0.0; color: Theme.dark ? "#359e1e" : "#44ac20" }
+                    GradientStop { position: 0.45; color: Theme.dark ? "#359e1e" : "#44ac20" }
+                    GradientStop { position: 1.0; color: Theme.dark ? "#b0f690" : "#56bf30" }
                 }
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Theme.dark ? "#42c510" : "#63cf30" }
-                        GradientStop { position: 0.5; color: Theme.dark ? "#02bc00" : "#7dd459" }
-                        GradientStop { position: 1.0; color: Theme.dark ? "#52c33c" : "#9fdf85" }
+                        GradientStop { position: 0.0; color: Theme.dark ? "#20c413" : "#48ca2b" }
+                        GradientStop { position: 1.0; color: Theme.dark ? "#3ed428" : "#80df65" }
                     }
                 }
                 MouseArea {
@@ -400,13 +397,13 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
-                font.letterSpacing: 0.09
+                font.variableAxes: ({ "opsz": 13 })
                 color: panel.titleInk
                 renderType: Text.NativeRendering
             }
         }
 
-        // Dynamic instruction copy matching macOS 26 verbatim.
+        // Dynamic instruction copy matching macOS 27.3 verbatim.
         Text {
             x: 20
             y: 52.5
@@ -417,7 +414,8 @@ Item {
             text: "If an app doesn’t respond for a while, select its name and click " + (panel.isFiles ? "Relaunch." : "Force Quit.")
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: 0.12
+            font.weight: Theme.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
             renderType: Text.NativeRendering
         }
@@ -464,13 +462,13 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 2
                         radius: 4
-                        color: Theme.dark ? "#2b2a29" : "#f0f0f0"
+                        color: Theme.dark ? "#2a2929" : "#f3f3f3"
                     }
                     contentItem: Rectangle {
                         implicitWidth: 8
                         radius: 4
-                        color: Theme.dark ? "#a1a09f" : "#787878"
-                        opacity: vbar.pressed ? 0.98 : 0.85
+                        color: Theme.dark ? "#9f9f9f" : "#7a7a7a"
+                        opacity: vbar.pressed ? 0.98 : 0.92
                     }
                 }
 
@@ -521,6 +519,7 @@ Item {
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
+                                font.variableAxes: ({ "opsz": 13 })
                                 color: row.chosen ? "#ffffff" : panel.ink
                                 renderType: Text.NativeRendering
                             }
@@ -554,7 +553,8 @@ Item {
             text: "You can open this window by pressing\nCommand-Option-Escape."
             font.family: Theme.uiFont
             font.pixelSize: 10
-            font.letterSpacing: -0.12
+            font.weight: Theme.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 10 })
             color: panel.ink
             renderType: Text.NativeRendering
         }
@@ -564,7 +564,7 @@ Item {
             id: quit
             anchors.right: parent.right
             anchors.rightMargin: 16
-            y: panel.height - 44
+            y: panel.height - 46
             width: Math.max(84, quitLabel.implicitWidth + 20)
             height: 28
             radius: 14
@@ -593,6 +593,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.DemiBold
+                font.variableAxes: ({ "opsz": 13 })
                 color: Theme.accent.fg
                 renderType: Text.NativeRendering
             }
