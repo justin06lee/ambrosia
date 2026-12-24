@@ -87,6 +87,9 @@ static const struct ambrosia_glass_v1_interface s_glassRequests = {
 static void glassGone(wl_resource *resource)
 {
     auto glass = static_cast<GlassResource *>(wl_resource_get_user_data(resource));
+    if (!glass) {
+        return;
+    }
     GlassProtocol::self()->detach(glass);
     delete glass;
 }

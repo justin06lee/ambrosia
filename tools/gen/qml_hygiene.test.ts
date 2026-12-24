@@ -6424,7 +6424,7 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8").includes("!info.exists() || !info.isFile()"))
             missing.push("decoration/src/decoration.cpp missing isFile() guard in readA11yFlags");
         const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
-        if (!styleCpp.includes("if (fi.exists() && fi.isFile())") || !styleCpp.includes("if (!window)\n            return;"))
+        if (!styleCpp.includes("if (fi.exists() && fi.isFile()") || !styleCpp.includes("if (!window)\n            return;"))
             missing.push("style/src/style.cpp missing isFile() or Glass::watch null guard");
 
         // 6. R2709: Music Cmd+L albumKey fix, Go to Album/Artist & flagship context menu menusOpen tracking

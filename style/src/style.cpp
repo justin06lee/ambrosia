@@ -87,7 +87,7 @@ const A11yPrefs &a11yPrefs()
             s_mtime = mt;
             s_size = sz;
             s_prefs = A11yPrefs{};
-            if (fi.exists() && fi.isFile()) {
+            if (fi.exists() && fi.isFile() && fi.size() <= 1048576) {
                 QSettings s(cfg, QSettings::IniFormat);
                 s.beginGroup(QStringLiteral("Ambrosia"));
                 s_prefs.increaseContrast = s.value(QStringLiteral("IncreaseContrast"), false).toBool();
@@ -244,11 +244,14 @@ qreal blurredMenuOpacity(const QStyle *underneath)
     static const qreal opacity = [] {
         const QStringList files = QStandardPaths::locateAll(QStandardPaths::GenericConfigLocation, QStringLiteral("breezerc"));
         for (const QString &file : files) {
-            if (!QFileInfo(file).isFile())
+            const QFileInfo fi(file);
+            if (!fi.isFile() || fi.size() > 1048576)
                 continue;
             const QVariant value = QSettings(file, QSettings::IniFormat).value(QStringLiteral("Style/MenuOpacity"));
-            if (value.isValid()) {
-                return qBound(0.0, value.toDouble() / 100, 1.0);
+            bool ok = false;
+            const double num = value.toDouble(&ok);
+            if (value.isValid() && ok && std::isfinite(num)) {
+                return qBound(0.0, num / 100.0, 1.0);
             }
         }
         return 1.0;
@@ -2155,8 +2158,9 @@ QRect Style::subControlRect(ComplexControl control, const QStyleOptionComplex *o
         case SC_SliderHandle: {
             const int travel = qMax(0, (flatwise ? r.width() : r.height()) - knob);
             const int at = sliderPositionFromValue(slider->minimum, slider->maximum, slider->sliderPosition, travel, slider->upsideDown);
-            return flatwise ? QRect(r.left() + at, r.center().y() - across / 2 + 1, knob, across)
-                            : QRect(r.center().x() - across / 2 + 1, r.top() + at, across, knob);
+            const QRect handle = flatwise ? QRect(r.left() + at, r.center().y() - across / 2 + 1, knob, across)
+                                          : QRect(r.center().x() - across / 2 + 1, r.top() + at, across, knob);
+            return flatwise ? visualRect(slider->direction, r, handle) : handle;
         }
         default:
             break;
@@ -2350,7 +2354,8 @@ void Style::drawComplexControl(ComplexControl control, const QStyleOptionComplex
             }
             for (qint64 v = slider->minimum; v <= slider->maximum; v += step) {
                 const qreal at = sliderPositionFromValue(slider->minimum, slider->maximum, int(v), travel, slider->upsideDown) + T::sliderKnobWidth / 2;
-                const QPointF dot = flatwise ? QPointF(option->rect.left() + at, groove.bottom() + 5) : QPointF(groove.right() + 5, option->rect.top() + at);
+                const qreal x = slider->direction == Qt::RightToLeft ? option->rect.right() - at : option->rect.left() + at;
+                const QPointF dot = flatwise ? QPointF(x, groove.bottom() + 5) : QPointF(groove.right() + 5, option->rect.top() + at);
                 painter->drawEllipse(dot, 1, 1);
             }
         }
