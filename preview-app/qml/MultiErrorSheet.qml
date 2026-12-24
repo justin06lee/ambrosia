@@ -22,12 +22,12 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color mutedInk: dark ? "#a0a0a0" : "#666666"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(list, otherText, cbOther, cbOk) {
         errors = list || [];
@@ -108,6 +108,8 @@ Item {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.weight: Font.Bold
+                        font.variableAxes: ({ opsz: 13 })
+                        renderType: Text.NativeRendering
                         elide: Text.ElideRight
                     }
                     Text {
@@ -119,6 +121,8 @@ Item {
                         color: sheet.mutedInk
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.variableAxes: ({ opsz: 11 })
+                        renderType: Text.NativeRendering
                         elide: Text.ElideRight
                     }
                     Rectangle {
@@ -146,6 +150,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -174,6 +180,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -198,6 +206,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

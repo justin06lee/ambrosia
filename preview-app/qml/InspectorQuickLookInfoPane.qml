@@ -17,7 +17,7 @@ Rectangle {
     height: 115
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
 
     readonly property var rows: [
         { label: "File name:", value: root.fileName, y: 5 },
@@ -41,6 +41,7 @@ Rectangle {
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             Text {
@@ -52,6 +53,7 @@ Rectangle {
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
         }

@@ -17,9 +17,11 @@ Rectangle {
     Text {
         x: 0; y: 0; width: root.width; height: 14
         text: "No document"
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
