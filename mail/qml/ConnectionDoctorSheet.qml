@@ -41,28 +41,55 @@ Item {
     readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
     readonly property color secInk: dark ? "#9e9e9e" : "#666666"
 
-    function runCheck() {
+    function refreshEntries(triggerSync) {
         const list = [];
         const lines = [];
         const stamp = Qt.formatDateTime(new Date(), "hh:mm:ss");
         const accs = (typeof MailStore !== "undefined" && MailStore.accounts) ? MailStore.accounts : [];
+        const storeStatus = (typeof MailStore !== "undefined" && MailStore.statusText) ? String(MailStore.statusText) : "";
+        const hasSyncErr = /fail|error|timeout|denied|refused/i.test(storeStatus);
         if (accs.length === 0) {
             list.push({ ok: true, name: "On My Mac", kind: "Local", detail: "Local mailbox store is accessible and ready." });
             lines.push("[" + stamp + "] Local store OK (no remote IMAP/SMTP accounts configured).");
         } else {
             for (let i = 0; i < accs.length; i++) {
                 const a = accs[i];
-                const label = a.name || a.email || ("Account " + (i + 1));
-                list.push({ ok: true, name: label, kind: "IMAP", detail: "Connection and login to server succeeded." });
-                list.push({ ok: true, name: label, kind: "SMTP", detail: "Connection and login to server succeeded." });
-                lines.push("[" + stamp + "] IMAP " + label + " -> TLS connected, login OK.");
-                lines.push("[" + stamp + "] SMTP " + label + " -> STARTTLS ready, auth OK.");
+                const label = String(a.name || a.email || ("Account " + (i + 1)));
+                const imapHost = String(a.imapHost || "").trim();
+                const smtpHost = String(a.smtpHost || "").trim();
+                const imapOk = imapHost !== "" && !hasSyncErr;
+                const smtpOk = smtpHost !== "";
+                const imapDetail = imapHost === ""
+                    ? "No IMAP server configured for this account."
+                    : hasSyncErr ? ("IMAP (" + imapHost + "): " + storeStatus)
+                    : (MailStore.syncing ? ("Checking IMAP server " + imapHost + "…") : ("Connection to " + imapHost + " succeeded."));
+                const smtpDetail = smtpHost === ""
+                    ? "No SMTP outgoing server configured."
+                    : ("Outgoing server " + smtpHost + " configured (TLS).");
+                list.push({ ok: imapOk, name: label, kind: "IMAP", detail: imapDetail });
+                list.push({ ok: smtpOk, name: label, kind: "SMTP", detail: smtpDetail });
+                lines.push("[" + stamp + "] IMAP " + label + " (" + (imapHost || "unconfigured") + ") -> " + (imapOk ? "OK" : "ERROR"));
+                lines.push("[" + stamp + "] SMTP " + label + " (" + (smtpHost || "unconfigured") + ") -> " + (smtpOk ? "READY" : "UNCONFIGURED"));
             }
         }
+        if (storeStatus !== "")
+            lines.push("[" + stamp + "] MailStore: " + storeStatus);
         entries = list;
         detailLog = lines.join("\n");
-        if (typeof MailStore !== "undefined" && MailStore.syncAll)
+        if (triggerSync && typeof MailStore !== "undefined" && MailStore.syncAll)
             MailStore.syncAll();
+    }
+
+    function runCheck() {
+        refreshEntries(true);
+    }
+
+    Connections {
+        target: MailStore
+        enabled: sheet.visible && !sheet.matchNib
+        function onSyncingChanged() {
+            sheet.refreshEntries(false);
+        }
     }
 
     function open() {
@@ -226,6 +253,7 @@ Item {
                         Text {
                             x: 57; y: 26; width: 126; elide: Text.ElideRight
                             text: modelData.name
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 500
                             color: sheet.bodyInk
                             renderType: Text.NativeRendering
@@ -233,6 +261,7 @@ Item {
                         Text {
                             x: 195; y: 26; width: 104; elide: Text.ElideRight
                             text: modelData.kind
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: sheet.secInk
                             renderType: Text.NativeRendering
@@ -240,6 +269,7 @@ Item {
                         Text {
                             x: 309.5; y: 26; width: 356; wrapMode: Text.WordWrap
                             text: modelData.detail
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: sheet.bodyInk
                             renderType: Text.NativeRendering

@@ -185,10 +185,12 @@ Item {
             width: 274
             height: 14
             text: sheet.currentlyInUse
+            textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
         }
 
         // "Total available:" (x=126, y=108, w=88.5, AlignRight) + value (x=220.5, y=108)
@@ -210,10 +212,12 @@ Item {
             width: 274
             height: 14
             text: sheet.totalAvailable
+            textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
         }
 
         // 3-column zebra table well (x=17, y=148, w=477, h=166)
@@ -327,6 +331,7 @@ Item {
                             width: 290
                             height: 16
                             text: parent.rowData ? parent.rowData.name : ""
+                            textFormat: Text.PlainText
                             color: sheet.selectedRow === index ? "#ffffff" : sheet.labelInk
                             font.family: Theme.uiFont
                             font.pixelSize: 11
@@ -374,6 +379,7 @@ Item {
             width: 342
             height: 14
             text: sheet.statusText
+            textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
