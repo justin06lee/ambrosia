@@ -6343,4 +6343,105 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("97. R2701–R2709 bounded async image decoding, MPRIS art scheme allowlists, QDirIterator NoSymLinks/caps, atomic copies & symlink-safe cleanup, Preview/Messages/Music context menus & Kit/Decoration/Style hardening", () => {
+        const missing: string[] = [];
+
+        // 1. R2701–R2702: Bounded async image decoding & MPRIS trackArtUrl scheme allowlists
+        for (const rel of [
+            "notes/qml/AttachmentsBrowser.qml",
+            "photos/qml/AdjustDateTimeSheet.qml",
+            "music/qml/PlayerBar.qml",
+            "music/qml/MusicWindow.qml",
+            "photos/qml/DuplicatesView.qml",
+            "photos/qml/ViewerFilmstrip.qml",
+            "photos/qml/ExportSlideshowSheet.qml",
+            "preview-app/qml/PreviewWindow.qml",
+        ]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("sourceSize:"))
+                missing.push(`${rel} missing bounded sourceSize on user image/artwork`);
+        }
+        for (const rel of [
+            "shell/ControlCenter.qml",
+            "shell/StatusPopover.qml",
+            "shell/NotificationCenter.qml",
+        ]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("/^(?:https?|file):\\/\\//i.test("))
+                missing.push(`${rel} missing MPRIS trackArtUrl scheme allowlist`);
+        }
+
+        // 2. R2703: Hardened QDirIterator NoSymLinks, isFile() FIFO guards & entry caps
+        for (const rel of [
+            "music/src/library.cpp",
+            "photos/src/library.cpp",
+            "settings/src/displays.cpp",
+        ]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("QDir::NoSymLinks"))
+                missing.push(`${rel} missing QDir::NoSymLinks on recursive directory walk`);
+        }
+
+        // 3. R2704: Symlink-safe __MACOSX cleanup, atomic LoginItems, UUID cross-FS relocate & kit/printing isFile/--
+        if (!readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8").includes("if (macMetaInfo.isSymLink())"))
+            missing.push("files/src/expand.cpp missing symlink-safe __MACOSX cleanup guard");
+        if (!readFileSync(join(ROOT, "settings/src/loginitems.cpp"), "utf8").includes("QSaveFile out(target)"))
+            missing.push("settings/src/loginitems.cpp missing atomic QSaveFile desktop entry write");
+        for (const rel of ["textedit/src/app.cpp", "preview-app/src/app.cpp"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("QUuid::createUuid()"))
+                missing.push(`${rel} missing atomic UUID-staged cross-FS relocate fallback`);
+        }
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("QFileInfo(sendPath).isFile()"))
+            missing.push("kit/printing.cpp missing regular-file guard before PDF read");
+
+        // 4. R2705–R2706: Preview ImageView/PdfView & Messages Look Up / Search / Speech / Undo / Redo context menus
+        const imgView = readFileSync(join(ROOT, "preview-app/qml/ImageView.qml"), "utf8");
+        if (!imgView.includes('text: "Set Desktop Picture"') || !imgView.includes('text: "Show in Files"') || !imgView.includes('text: "Slideshow"'))
+            missing.push("preview-app/qml/ImageView.qml missing Slideshow / Set Desktop Picture / Show in Files context items");
+        const pdfView = readFileSync(join(ROOT, "preview-app/qml/PdfView.qml"), "utf8");
+        if (!pdfView.includes('text: "Show in Files"') || !pdfView.includes('text: "Slideshow"'))
+            missing.push("preview-app/qml/PdfView.qml missing Slideshow / Show in Files context items");
+        const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
+        if (!msgWin.includes('text: "Search with DuckDuckGo"') || !msgWin.includes("https://en.wiktionary.org/wiki/") || !msgWin.includes("App.speak("))
+            missing.push("messages/qml/MessagesWindow.qml missing Look Up / Search / Speech context items");
+
+        // 5. R2707–R2708: Kit Spelling/Typing/Placing/Highlight + Decoration & Style C++ hardening
+        const spellCpp = readFileSync(join(ROOT, "kit/spelling.cpp"), "utf8");
+        if (!spellCpp.includes("disconnect(m_document->documentLayout(), nullptr, &m_place, nullptr)") || !spellCpp.includes("kMaxScanChars"))
+            missing.push("kit/spelling.cpp missing layout &m_place disconnect fix or kMaxScanChars cap");
+        const typingH = readFileSync(join(ROOT, "kit/typing.h"), "utf8");
+        if (!typingH.includes('edit->property("readOnly").toBool()') || !typingH.includes("fi.isFile()"))
+            missing.push("kit/typing.h missing readOnly or fi.isFile() FIFO guards");
+        const placingH = readFileSync(join(ROOT, "kit/placing.h"), "utf8");
+        if (!placingH.includes("O_NOFOLLOW") || !placingH.includes("QFileInfo(fp).isFile()"))
+            missing.push("kit/placing.h missing O_NOFOLLOW or isFile() guard");
+        if (!readFileSync(join(ROOT, "kit/highlight.h"), "utf8").includes("QFileInfo(path).isFile()"))
+            missing.push("kit/highlight.h missing isFile() FIFO guard in kitAmbrosiaSettings");
+        if (!readFileSync(join(ROOT, "decoration/src/button.cpp"), "utf8").includes("if (!deco)\n        return;"))
+            missing.push("decoration/src/button.cpp missing null deco guard in queued zoomOrFill");
+        if (!readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8").includes("!info.exists() || !info.isFile()"))
+            missing.push("decoration/src/decoration.cpp missing isFile() guard in readA11yFlags");
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        if (!styleCpp.includes("if (fi.exists() && fi.isFile())") || !styleCpp.includes("if (!window)\n            return;"))
+            missing.push("style/src/style.cpp missing isFile() or Glass::watch null guard");
+
+        // 6. R2709: Music Cmd+L albumKey fix, Go to Album/Artist & flagship context menu menusOpen tracking
+        const musWin = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        if (!musWin.includes("function goToTrackAlbum(") || !musWin.includes("function goToTrackArtist(") || !musWin.includes('text: "Go to Album"'))
+            missing.push("music/qml/MusicWindow.qml missing goToTrackAlbum/goToTrackArtist or Go to Album menu item");
+        for (const rel of [
+            "music/qml/MusicWindow.qml",
+            "photos/qml/PhotosWindow.qml",
+            "textedit/qml/EditorWindow.qml",
+            "calculator/qml/CalculatorWindow.qml",
+            "reminders/qml/ListPane.qml",
+        ]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("menusOpen += 1"))
+                missing.push(`${rel} missing menusOpen += 1 active-chrome tracking on context menu`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
