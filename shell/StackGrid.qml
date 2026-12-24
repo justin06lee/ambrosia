@@ -96,6 +96,7 @@ Item {
     // Clicks between the icons stay here.
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
     }
 
     // Subfolder breadcrumb header when drilled into a folder inside the Grid Stack.
@@ -112,6 +113,8 @@ Item {
             width: 26
             height: 24
             radius: 7
+            Accessible.role: Accessible.Button
+            Accessible.name: "Back"
             color: backArea.pressed ? Theme.color.fill.primary : backArea.containsMouse ? Theme.color.fill.secondary : "transparent"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28)
@@ -166,6 +169,8 @@ Item {
 
             width: grid.cell
             height: grid.cellHeight
+            Accessible.role: Accessible.MenuItem
+            Accessible.name: String(thing.modelData.name ?? "")
 
             readonly property bool selected: grid.selectedIndex === thing.index
 

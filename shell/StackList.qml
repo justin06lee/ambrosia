@@ -55,6 +55,7 @@ Item {
     // Absorb clicks between rows so the Overlay doesn't dismiss the stack.
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
     }
 
     // Subfolder breadcrumb header when drilled into a folder inside the List Stack.
@@ -71,6 +72,8 @@ Item {
             width: 24
             height: 22
             radius: 6
+            Accessible.role: Accessible.Button
+            Accessible.name: "Back"
             color: backArea.pressed ? Theme.color.fill.primary : backArea.containsMouse ? Theme.color.fill.secondary : "transparent"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28)
@@ -123,6 +126,8 @@ Item {
 
             width: view.width
             height: listPanel.rowHeight
+            Accessible.role: Accessible.MenuItem
+            Accessible.name: String(row.modelData.name ?? "")
 
             readonly property bool selected: listPanel.selectedIndex === row.index
             readonly property bool active: selected || area.containsMouse
@@ -227,6 +232,8 @@ Item {
         y: view.y + view.height + 7
         width: listPanel.panelWidth - 2 * listPanel.pad
         height: listPanel.rowHeight
+        Accessible.role: Accessible.MenuItem
+        Accessible.name: "Open in Files"
 
         Rectangle {
             anchors.fill: parent
