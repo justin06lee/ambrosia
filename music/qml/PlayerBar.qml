@@ -165,6 +165,7 @@ Item {
                         id: artImg
                         anchors.fill: parent
                         source: Library.currentTrack.art || ""
+                        sourceSize: Qt.size(88, 88)
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                     }

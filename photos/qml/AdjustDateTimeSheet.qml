@@ -188,6 +188,7 @@ Item {
             Image {
                 anchors.fill: parent
                 source: sheet.photoSource
+                sourceSize: Qt.size(456, 340)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
             }
