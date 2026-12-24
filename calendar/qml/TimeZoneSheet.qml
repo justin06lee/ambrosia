@@ -309,6 +309,11 @@ Item {
                 }
                 Platform.Menu {
                     id: tzCityMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: cityInput.canUndo; onTriggered: cityInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: cityInput.canRedo; onTriggered: cityInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: cityInput.canPaste; onTriggered: cityInput.paste() }

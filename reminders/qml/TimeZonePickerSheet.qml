@@ -212,6 +212,11 @@ Item {
                 }
                 Platform.Menu {
                     id: remCityMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: remCityInput.canUndo; onTriggered: remCityInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: remCityInput.canRedo; onTriggered: remCityInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: remCityInput.canPaste; onTriggered: remCityInput.paste() }

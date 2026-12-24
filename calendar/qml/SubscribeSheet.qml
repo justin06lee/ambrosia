@@ -251,6 +251,11 @@ Item {
                 }
                 Platform.Menu {
                     id: subUrlMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: urlInput.canUndo; onTriggered: urlInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: urlInput.canRedo; onTriggered: urlInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: urlInput.canPaste; onTriggered: urlInput.paste() }

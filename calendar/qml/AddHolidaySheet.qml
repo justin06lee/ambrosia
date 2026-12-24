@@ -176,6 +176,11 @@ Item {
                 }
                 Platform.Menu {
                     id: holidayRegMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: regionInput.canUndo; onTriggered: regionInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: regionInput.canRedo; onTriggered: regionInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: regionInput.selectedText.length > 0; onTriggered: regionInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: regionInput.selectedText.length > 0; onTriggered: regionInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: regionInput.canPaste; onTriggered: regionInput.paste() }
