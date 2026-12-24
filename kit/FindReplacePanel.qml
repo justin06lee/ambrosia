@@ -16,7 +16,9 @@ Rectangle {
     property bool dark: Theme.dark
     property bool activeControls: true
     property string findText: ""
+    onFindTextChanged: if (findField.value !== findText) findField.value = findText
     property string replaceText: ""
+    onReplaceTextChanged: if (replaceField.value !== replaceText) replaceField.value = replaceText
     property string statusText: ""
     property bool ignoreCase: true
     property bool wrapAround: true
@@ -107,6 +109,8 @@ Rectangle {
             }
             Platform.Menu {
                 id: cbEditMenu
+                onAboutToShow: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                onAboutToHide: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
                 Platform.MenuItem { text: "Undo"; enabled: Boolean(cbInput.canUndo); onTriggered: cbInput.undo() }
                 Platform.MenuItem { text: "Redo"; enabled: Boolean(cbInput.canRedo); onTriggered: cbInput.redo() }
                 Platform.MenuSeparator {}
@@ -182,14 +186,15 @@ Rectangle {
         id: chk
         property string label: ""
         property bool checked: false
+        signal toggled()
         height: 16
         activeFocusOnTab: true
         Accessible.role: Accessible.CheckBox
         Accessible.name: chk.label
         Accessible.checked: chk.checked
-        Keys.onSpacePressed: event => { chk.checked = !chk.checked; event.accepted = true; }
-        Keys.onReturnPressed: event => { chk.checked = !chk.checked; event.accepted = true; }
-        Keys.onEnterPressed: event => { chk.checked = !chk.checked; event.accepted = true; }
+        Keys.onSpacePressed: event => { chk.toggled(); event.accepted = true; }
+        Keys.onReturnPressed: event => { chk.toggled(); event.accepted = true; }
+        Keys.onEnterPressed: event => { chk.toggled(); event.accepted = true; }
 
         Rectangle {
             width: 16; height: 16; radius: 4.5
@@ -233,7 +238,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
 
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: chk.checked = !chk.checked }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: chk.toggled() }
     }
 
     component ActionBtn: Rectangle {
@@ -309,6 +314,7 @@ Rectangle {
     Text {
         x: 18; y: 84; width: 74.5; height: 14
         text: root.statusText
+        textFormat: Text.PlainText
         color: root.mutedInk
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -317,8 +323,8 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    CheckRow { x: 98.5; y: 82; width: 92.5; label: "Ignore case"; checked: root.ignoreCase; onCheckedChanged: root.ignoreCase = checked }
-    CheckRow { x: 199; y: 82; width: 100; label: "Wrap around"; checked: root.wrapAround; onCheckedChanged: root.wrapAround = checked }
+    CheckRow { x: 98.5; y: 82; width: 92.5; label: "Ignore case"; checked: root.ignoreCase; onToggled: root.ignoreCase = !root.ignoreCase }
+    CheckRow { x: 199; y: 82; width: 100; label: "Wrap around"; checked: root.wrapAround; onToggled: root.wrapAround = !root.wrapAround }
 
     Rectangle {
         id: matchModeBtn
