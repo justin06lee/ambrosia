@@ -20,9 +20,9 @@ Item {
     // Feathered drop shadow beneath floating glass capsule
     Repeater {
         model: [
-            { dy: 10, pad: 8, a: Look.dark ? 0.30 : 0.05 },
-            { dy: 4,  pad: 3, a: Look.dark ? 0.22 : 0.04 },
-            { dy: 1,  pad: 0, a: Look.dark ? 0.14 : 0.03 },
+            { dy: 4.5, pad: 5.0, a: Look.dark ? 0.18 : 0.018 },
+            { dy: 2.2, pad: 2.5, a: Look.dark ? 0.16 : 0.022 },
+            { dy: 0.8, pad: 0.8, a: Look.dark ? 0.12 : 0.026 },
         ]
         Rectangle {
             required property var modelData
