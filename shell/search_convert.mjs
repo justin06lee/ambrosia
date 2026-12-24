@@ -273,6 +273,23 @@ export function convertUnits(raw, rates = null, prefs = null) {
         }
     }
 
+    // Implicit single-currency prefix query: "€50", "£80", "¥10000", "₩50000", "$100"
+    const symSingle = s.match(/^([$€£¥₩])\s*([-+]?\d[\d,]*(?:\.\d+)?)$/);
+    if (symSingle) {
+        const fromCode = resolveCurrency(symSingle[1], rates);
+        const prefCur = prefs && typeof prefs.currency === "string" ? resolveCurrency(prefs.currency, rates) : null;
+        const toCode = (prefCur && prefCur !== fromCode) ? prefCur : (fromCode === "USD" ? "EUR" : "USD");
+        const val = parseFloat(symSingle[2].replace(/,/g, ""));
+        const table = Object.assign(Object.create(null), DEFAULT_RATES, rates || {});
+        if (fromCode && toCode && fromCode !== toCode && Number.isFinite(val) && table[fromCode] > 0 && table[toCode] > 0) {
+            const converted = (val / table[fromCode]) * table[toCode];
+            if (Number.isFinite(converted)) {
+                const ans = formatMoney(converted, toCode);
+                return { answer: ans, copyValue: ans, detail: `${formatMoney(val, fromCode)} =` };
+            }
+        }
+    }
+
     // Compound feet & inches: "5 ft 10 in to cm" or "5'10\" to cm" or implicit "5 ft 10 in"
     const comp = s.match(/^(\d+(?:\.\d+)?)\s*(?:ft|feet|foot|')\s*(\d+(?:\.\d+)?)\s*(?:in|inch|inches|")?(?:\s+(?:to|in|as|->)\s+([a-zA-Z°/²2\s]+))?$/i);
     if (comp) {
@@ -280,10 +297,13 @@ export function convertUnits(raw, rates = null, prefs = null) {
         const inches = parseFloat(comp[2]);
         const toKey = (comp[3] ? comp[3].trim().toLowerCase() : "cm");
         const target = LENGTH[toKey];
-        if (target) {
+        if (target && Number.isFinite(feet) && Number.isFinite(inches)) {
             const meters = (feet * 12 + inches) * 0.0254;
-            const num = formatNum(meters / target.factor);
-            return { answer: `${num} ${target.label}`, copyValue: num, detail: `${feet} ft ${inches} in =` };
+            const outVal = meters / target.factor;
+            if (Number.isFinite(outVal)) {
+                const num = formatNum(outVal);
+                return { answer: `${num} ${target.label}`, copyValue: num, detail: `${feet} ft ${inches} in =` };
+            }
         }
     }
 
@@ -305,7 +325,22 @@ export function convertUnits(raw, rates = null, prefs = null) {
             return { answer: `${num} ${res.label}`, copyValue: num, detail: `${formatNum(value)} ${fromSym} =` };
         }
         const toKey = IMPLICIT_TARGET[fromKey];
-        if (!toKey) return null;
+        if (!toKey) {
+            const fromCode = resolveCurrency(single[2], rates);
+            if (fromCode) {
+                const prefCur = prefs && typeof prefs.currency === "string" ? resolveCurrency(prefs.currency, rates) : null;
+                const toCode = (prefCur && prefCur !== fromCode) ? prefCur : (fromCode === "USD" ? "EUR" : "USD");
+                const table = Object.assign(Object.create(null), DEFAULT_RATES, rates || {});
+                if (toCode && toCode !== fromCode && table[fromCode] > 0 && table[toCode] > 0) {
+                    const converted = (value / table[fromCode]) * table[toCode];
+                    if (Number.isFinite(converted)) {
+                        const ans = formatMoney(converted, toCode);
+                        return { answer: ans, copyValue: ans, detail: `${formatMoney(value, fromCode)} =` };
+                    }
+                }
+            }
+            return null;
+        }
         for (const group of GROUPS) {
             const a = group[fromKey], b = group[toKey];
             if (a && b) {

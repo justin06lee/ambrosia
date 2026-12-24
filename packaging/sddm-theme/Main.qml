@@ -90,6 +90,9 @@ Item {
     function focusPassword() {
         password.forceActiveFocus();
     }
+    Component.onDestruction: {
+        password.text = "";
+    }
 
     Connections {
         target: sddm
@@ -511,9 +514,10 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))
                     onAccepted: root.login()
-                    Keys.onEscapePressed: {
+                    Keys.onEscapePressed: event => {
                         if (text !== "") text = "";
-                        else if (sddm.canSuspend) sddm.suspend();
+                        else if (!root.busy && sddm.canSuspend) sddm.suspend();
+                        event.accepted = true;
                     }
                     Keys.onPressed: event => {
                         if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {

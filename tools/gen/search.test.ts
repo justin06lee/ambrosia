@@ -706,4 +706,20 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateMath("1+".repeat(600) + "1")).toBeUndefined();
         expect(convertUnits("100 km to mi " + "a".repeat(260))).toBeNull();
     });
+
+    test("supports implicit single-currency Spotlight queries and guards compound feet/inches overflow", () => {
+        const eur = convertUnits("€50");
+        expect(eur?.detail).toContain("50");
+        expect(eur?.answer).toMatch(/\bUSD$/);
+        const krw = convertUnits("₩50000");
+        expect(krw?.answer).toMatch(/\bUSD$/);
+        const usdDefault = convertUnits("$100");
+        expect(usdDefault?.answer).toMatch(/\bEUR$/);
+        const usdToPref = convertUnits("$100", null, { currency: "KRW" });
+        expect(usdToPref?.answer).toMatch(/\bKRW$/);
+        const codeSingle = convertUnits("100 eur");
+        expect(codeSingle?.answer).toMatch(/\bUSD$/);
+        // Overflow / oversized compound feet/inches never produces Infinity
+        expect(convertUnits("9".repeat(250) + " ft 1 in")).toBeNull();
+    });
 });
