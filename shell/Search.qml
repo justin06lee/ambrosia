@@ -208,7 +208,7 @@ PanelWindow {
             + '  if printf "%s" "$out" | grep -q -- "--"; then printf "WN\\n%s" "$out"; exit 0; fi; '
             + 'fi; '
             + 'if [ "$web" = "1" ] && command -v curl >/dev/null 2>&1; then '
-            + '  body=$(curl -sfL --max-time 3 --max-filesize 262144 "https://api.dictionaryapi.dev/api/v2/entries/en/$wenc" 2>/dev/null); '
+            + '  body=$(curl -sfL --proto =https --proto-redir =https --max-redirs 3 --max-time 3 --max-filesize 262144 "https://api.dictionaryapi.dev/api/v2/entries/en/$wenc" 2>/dev/null); '
             + '  if [ -n "$body" ]; then printf "JSON\\n%s" "$body"; exit 0; fi; '
             + 'fi',
             "sh",
@@ -268,7 +268,7 @@ PanelWindow {
         property string city: ""
         command: [
             "sh", "-c",
-            'c="$1"; if command -v curl >/dev/null 2>&1; then curl -sfL --max-time 4 --max-filesize 524288 "https://wttr.in/${c}?format=j1" 2>/dev/null; fi',
+            'c="$1"; if command -v curl >/dev/null 2>&1; then curl -sfL --proto =https --proto-redir =https --max-redirs 3 --max-time 4 --max-filesize 524288 "https://wttr.in/${c}?format=j1" 2>/dev/null; fi',
             "sh",
             encodeURIComponent(city)
         ]

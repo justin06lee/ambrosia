@@ -1909,7 +1909,11 @@ bool Library::applyEdits(const QString &path, const QVariantMap &params)
     QImageWriter writer(&out, alpha ? "png" : "jpeg");
     if (!alpha)
         writer.setQuality(95);
-    if (!writer.write(rendered) || !out.commit())
+    if (!writer.write(rendered)) {
+        out.cancelWriting();
+        return false;
+    }
+    if (!out.commit())
         return false;
     m_edits.insert(path, params);
     m_editFiles.insert(path, outPath);

@@ -643,16 +643,25 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                                     .arg(cleanEmail, headerTo,
                                          cleanCc.isEmpty() ? QString() : QStringLiteral("Cc: %1\r\n").arg(cleanCc),
                                          cleanSubj, QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date), body);
-            QTemporaryFile authCfg;
+            QString authDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+            if (authDir.isEmpty())
+                authDir = m_dir;
+            QDir().mkpath(authDir);
+            QTemporaryFile authCfg(authDir + QStringLiteral("/ambrosia-mail-auth-XXXXXX.cfg"));
             if (!authCfg.open())
                 return QStringLiteral("Could not create temporary authentication config.");
             authCfg.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
-            const QByteArray authPayload = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(cleanEmail), escCurl(pass)).toUtf8();
-            if (authCfg.write(authPayload) != authPayload.size() || !authCfg.flush())
+            QByteArray authPayload = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(cleanEmail), escCurl(pass)).toUtf8();
+            const bool authOk = authCfg.write(authPayload) == authPayload.size() && authCfg.flush();
+            if (!authPayload.isEmpty())
+                ::explicit_bzero(authPayload.data(), size_t(authPayload.size()));
+            if (!authOk)
                 return QStringLiteral("Could not write temporary authentication config.");
             QProcess proc;
             QStringList args = {QStringLiteral("--silent"), QStringLiteral("--show-error"),
                                 QStringLiteral("--ssl-reqd"),
+                                QStringLiteral("--proto"), QStringLiteral("=smtp,smtps"),
+                                QStringLiteral("--max-redirs"), QStringLiteral("0"),
                                 QStringLiteral("--connect-timeout"), QStringLiteral("10"),
                                 QStringLiteral("--max-time"), QStringLiteral("15"),
                                 QStringLiteral("--config"), authCfg.fileName(),
@@ -796,6 +805,8 @@ void MailStore::syncAll()
                     continue;
                 QProcess fp;
                 fp.start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
+                                                  QStringLiteral("--proto"), QStringLiteral("=imap,imaps"),
+                                                  QStringLiteral("--max-redirs"), QStringLiteral("0"),
                                                   QStringLiteral("--connect-timeout"), QStringLiteral("10"),
                                                   QStringLiteral("--max-time"), QStringLiteral("15"),
                                                   QStringLiteral("--max-filesize"), QStringLiteral("33554432"),
@@ -830,6 +841,8 @@ void MailStore::syncAll()
         Q_EMIT syncingChanged();
     });
     proc->start(QStringLiteral("curl"), {QStringLiteral("--silent"), QStringLiteral("--ssl-reqd"),
+                                         QStringLiteral("--proto"), QStringLiteral("=imap,imaps"),
+                                         QStringLiteral("--max-redirs"), QStringLiteral("0"),
                                          QStringLiteral("--connect-timeout"), QStringLiteral("10"),
                                          QStringLiteral("--max-time"), QStringLiteral("25"),
                                          QStringLiteral("--max-filesize"), QStringLiteral("4194304"),
