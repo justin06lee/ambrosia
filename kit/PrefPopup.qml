@@ -96,6 +96,8 @@ Rectangle {
         opacity: button.enabled ? 1 : 0.42
         font.family: Theme.uiFont
         font.pixelSize: button.small ? 11 : 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": button.small ? 11 : 13 })
         renderType: Text.NativeRendering
     }
     Shape {
@@ -107,7 +109,7 @@ Rectangle {
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: button.colors.label.primary
-            strokeWidth: 1.5
+            strokeWidth: 1.65
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin

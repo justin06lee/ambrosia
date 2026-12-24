@@ -16,7 +16,11 @@ Item {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    property bool front: Window.active
+    property bool front: {
+        const w = Window.window;
+        if (!w || (w.looksActive === undefined && !w.visible)) return true;
+        return w.looksActive !== undefined ? w.looksActive : w.active;
+    }
 
     implicitWidth: 16 + 6.5 + label.implicitWidth
     implicitHeight: 16

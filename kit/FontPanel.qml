@@ -32,19 +32,19 @@ Window {
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Sampled in true sRGB from live active macOS 27.3 Golden Gate NSFontPanel (Dark & Light).
-    readonly property color left: dark ? "#332b24" : "#f0efee"
-    readonly property color right: dark ? "#272422" : "#ffffff"
-    readonly property color barFill: dark ? "#272422" : "#ffffff"
-    readonly property color divider: Theme.increaseContrast ? (dark ? "#8e8883" : "#8c8b8a") : (dark ? "#504a45" : "#dad9d8")
-    readonly property color tile: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color left: dark ? "#2b2a27" : "#efefee"
+    readonly property color right: dark ? "#20201e" : "#ffffff"
+    readonly property color barFill: dark ? "#20201e" : "#ffffff"
+    readonly property color divider: Theme.increaseContrast ? (dark ? "#8e8883" : "#8c8b8a") : (dark ? "#4b4a48" : "#dad9d8")
+    readonly property color tile: dark ? "#181817" : "#ffffff"
     readonly property color chosenFamilyActive: Theme.accent.bg
     readonly property color chosenFamily: dark ? "#42403f" : "#dcdcdc"
     readonly property color chosenFace: dark ? "#464646" : "#dcdcdc"
-    readonly property color field: dark ? "#191818" : "#ffffff"
-    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858682" : "#8c8c8c") : (dark ? "#32332f" : "#e6e6e6")
-    readonly property color capsule: dark ? "#444442" : "#fbfbfb"
+    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858682" : "#8c8c8c") : (dark ? "#3a3937" : "#d8d8d8")
+    readonly property color capsule: dark ? "#424241" : "#fafafa"
     readonly property color ink: colors.label.primary
-    readonly property color quiet: dark ? "#c8c7c6" : "#1d1d1f"
+    readonly property color quiet: dark ? "#ecebeb" : "#1d1d1f"
     readonly property color faint: dark ? "#868584" : "#9c9c9e"
 
     property string wanted: ""
@@ -243,8 +243,11 @@ Window {
     }
 
     component Words: Text {
+        property int px: 13
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: px
+        font.weight: 400
+        font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -325,9 +328,9 @@ Window {
                         onActiveChanged: if (active) panel.startSystemMove()
                     }
                     Row {
-                        x: 11
-                        y: 12.5
-                        spacing: 7
+                        x: 11.5
+                        y: 14
+                        spacing: 7.5
                         HoverHandler { id: fontLightsHover }
                         Repeater {
                             model: 3
@@ -335,24 +338,22 @@ Window {
                                 id: fLight
                                 required property int index
                                 readonly property bool lit: (index === 0 || index === 2) && (panel.active || fontLightsHover.hovered)
-                                width: 11.5
-                                height: 11.5
-                                radius: 5.75
-                                color: !lit ? (panel.dark ? "#52504e" : "#d9d9d9")
-                                     : index === 0 ? Theme.windowControls.close : Theme.windowControls.zoom
-                                border.width: lit ? 0.6 : 0.5
-                                border.color: !lit ? Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
-                                     : index === 0 ? Theme.windowControls.closeRim : Theme.windowControls.zoomRim
+                                width: 10.5
+                                height: 10.5
+                                radius: 5.25
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: !fLight.lit ? (panel.dark ? "#9a9998" : "#eaeaee") : fLight.index === 0 ? (panel.dark ? "#f8b8ae" : "#fbada7") : (panel.dark ? "#9ae8a5" : "#9fe39c") }
+                                    GradientStop { position: 0.5; color: !fLight.lit ? (panel.dark ? "#545353" : "#c8c8cc") : fLight.index === 0 ? (panel.dark ? "#ee5a50" : "#e0554d") : (panel.dark ? "#28b840" : "#22a732") }
+                                    GradientStop { position: 1.0; color: !fLight.lit ? (panel.dark ? "#908f8e" : "#e7e7eb") : fLight.index === 0 ? (panel.dark ? "#f8c0b6" : "#f6b2b0") : (panel.dark ? "#96e4a0" : "#9de09a") }
+                                }
                                 Rectangle {
-                                    visible: fLight.lit
                                     anchors.fill: parent
-                                    anchors.margins: 0.5
+                                    anchors.margins: 0.75
                                     radius: width / 2
                                     gradient: Gradient {
-                                        GradientStop { position: 0.0; color: panel.dark ? "#28ffffff" : "#32ffffff" }
-                                        GradientStop { position: 0.3; color: "transparent" }
-                                        GradientStop { position: 0.7; color: "transparent" }
-                                        GradientStop { position: 1.0; color: panel.dark ? "#24ffffff" : "#28ffffff" }
+                                        GradientStop { position: 0.0; color: !fLight.lit ? (panel.dark ? "#575554" : "#f4f4f8") : fLight.index === 0 ? (panel.dark ? "#f8655a" : "#fe7066") : (panel.dark ? "#35d14c" : "#30ce45") }
+                                        GradientStop { position: 0.5; color: !fLight.lit ? (panel.dark ? "#4e4d4c" : "#eff0f1") : fLight.index === 0 ? (panel.dark ? "#f55247" : "#fa7970") : (panel.dark ? "#2bc840" : "#28c93f") }
+                                        GradientStop { position: 1.0; color: !fLight.lit ? (panel.dark ? "#4a4948" : "#f6f7f8") : fLight.index === 0 ? (panel.dark ? "#ef675f" : "#f78f8a") : (panel.dark ? "#3ad050" : "#38d14f") }
                                     }
                                 }
                                 Shape {
@@ -372,36 +373,36 @@ Window {
                         }
                     }
                     Rectangle {
-                        x: 68
-                        y: 7
+                        x: 71
+                        y: 7.5
                         width: allLabel.implicitWidth + 32
-                        height: 24
-                        radius: 12
-                        color: panel.dark ? "#353433" : "#e7e7e7"
+                        height: 23
+                        radius: 11.5
+                        color: panel.dark ? "#4b4a48" : "#f3f3f2"
                         border.width: 0.5
-                        border.color: panel.dark ? "#4b4a49" : "#d0d0d0"
+                        border.color: panel.dark ? "#666563" : "#d4d4d4"
                         Words {
                             id: allLabel
                             x: 11
                             anchors.verticalCenter: parent.verticalCenter
                             text: panel.collectionTitle
-                            font.pixelSize: 12
-                            font.weight: 500
-                            color: panel.dark ? "#b5b4b3" : "#555555"
+                            px: 12
+                            font.weight: 400
+                            color: panel.ink
                         }
                         Shape {
-                            x: parent.width - 17
+                            x: parent.width - 17.5
                             anchors.verticalCenter: parent.verticalCenter
                             width: 10
                             height: 10
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {
-                                strokeColor: panel.dark ? "#9e9d9c" : "#666666"
-                                strokeWidth: 1.4
+                                strokeColor: panel.ink
+                                strokeWidth: 1.5
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin
-                                PathSvg { path: "M2.2 3.8L5 6.6L7.8 3.8" }
+                                PathSvg { path: "M2.0 3.6L5 6.6L8.0 3.6" }
                             }
                         }
                         MouseArea {
@@ -460,7 +461,7 @@ Window {
                         x: 14
                         y: 8 - height / 2
                         text: row.modelData.letter
-                        font.pixelSize: 11
+                        px: 11
                         font.weight: 700
                         color: panel.faint
                     }
@@ -498,8 +499,8 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: row.modelData.family
-                        font.weight: row.chosen ? 600 : 400
-                        color: row.chosen && panel.active ? "#ffffff" : (row.chosen ? panel.ink : panel.quiet)
+                        font.weight: row.chosen ? 700 : 400
+                        color: row.chosen && panel.active ? "#ffffff" : panel.ink
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -537,7 +538,7 @@ Window {
         Rectangle {
             x: 235
             y: 0
-            width: 1
+            width: 0.5
             height: parent.height
             color: panel.divider
         }
@@ -582,11 +583,13 @@ Window {
                 TextInput {
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     id: sizeInput
-                    x: 7
+                    x: 8
                     width: 24
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
-                    font.pixelSize: 13
+                    font.pixelSize: 12
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 12 })
                     color: panel.ink
                     selectionColor: Theme.textHighlight
                     selectedTextColor: panel.ink
@@ -707,8 +710,8 @@ Window {
                 Words {
                     anchors.centerIn: parent
                     text: "Aa"
-                    font.pixelSize: 11
-                    font.weight: 500
+                    px: 12
+                    font.weight: 400
                     color: panel.previewShown ? "#ffffff" : panel.ink
                 }
                 MouseArea {
@@ -737,8 +740,8 @@ Window {
                 Accessible.name: "Font Actions"
                 Shape {
                     anchors.centerIn: parent
-                    width: 11
-                    height: 10
+                    width: 13
+                    height: 12
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: panel.ink
@@ -746,7 +749,7 @@ Window {
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: "M2 1.8L5.2 5L2 8.2M6 1.8L9.2 5L6 8.2" }
+                        PathSvg { path: "M2.0 2.0L6.0 6.0L2.0 10.0M6.8 2.0L10.8 6.0L6.8 10.0" }
                     }
                 }
                 MouseArea {
@@ -808,8 +811,8 @@ Window {
                     height: 13
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
-                        strokeColor: panel.quiet
-                        strokeWidth: 1.5
+                        strokeColor: panel.ink
+                        strokeWidth: 1.35
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         PathSvg { path: "M1.8 5.8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M8.8 8.8L11.6 11.6" }
@@ -832,6 +835,8 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: panel.ink
                     selectionColor: Theme.textHighlight
                     selectedTextColor: panel.ink
@@ -887,7 +892,7 @@ Window {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: "Please select a font."
-            font.pixelSize: 14
+            px: 14
             color: panel.faint
         }
         // Live Font Preview specimen card (toggled via the "Aa" pill button).
@@ -918,7 +923,7 @@ Window {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 5 }
                 horizontalAlignment: Text.AlignHCenter
                 text: Math.round(panel.size * 10) / 10 + " pt · AaBbCc 0123456789"
-                font.pixelSize: 10
+                px: 10
                 color: panel.faint
             }
             Rectangle {
@@ -979,7 +984,7 @@ Window {
                 // macOS 27.3 favorite star on the selected or hovered typeface row.
                 Item {
                     visible: faceRow.chosen || faceMouse.containsMouse || starMouse.containsMouse
-                    x: parent.width - 52
+                    x: parent.width - 58
                     anchors.verticalCenter: parent.verticalCenter
                     width: 20
                     height: 20

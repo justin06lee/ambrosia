@@ -29,8 +29,8 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ink: colors.label.primary
     // True sRGB measured from live active macOS 27.3 Golden Gate TextEdit Settings (Dark & Light).
-    readonly property color ground: dark ? "#272423" : "#ffffff"
-    readonly property color boxFill: dark ? "#302d2c" : "#f8f8f8"
+    readonly property color ground: dark ? "#262423" : "#ffffff"
+    readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
     readonly property color boxEdge: dark ? "#4e4b4a" : "#efefef"
     readonly property color face: dark ? "#42403f" : "#e7e7e7"
     readonly property color restoreFace: dark ? "#3a3837" : "#efefef"
@@ -57,6 +57,8 @@ Window {
         color: settings.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 11 })
         renderType: Text.NativeRendering
     }
     component Heading: Line {
@@ -114,6 +116,8 @@ Window {
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: radio.picked() }
@@ -156,6 +160,8 @@ Window {
             selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             selectByMouse: true
             validator: IntValidator { bottom: 0; top: 9999 }
@@ -225,6 +231,8 @@ Window {
             selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             selectByMouse: true
             activeFocusOnTab: true
@@ -289,6 +297,8 @@ Window {
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: push.big ? 13 : 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": push.big ? 13 : 11 })
             renderType: Text.NativeRendering
         }
         MouseArea { id: pushTap; anchors.fill: parent; onClicked: push.clicked() }
@@ -307,7 +317,7 @@ Window {
             dark: settings.dark
             standard: true
             forceActive: settings.looksActive
-            band: settings.dark ? "#312e2d" : "#ffffff"
+            band: settings.dark ? "#302d2c" : "#ffffff"
             line: settings.dark ? "#393837" : "#e8e8e8"
             topLeftRadius: 16
             topRightRadius: 16
@@ -345,15 +355,17 @@ Window {
                 width: tabs.width / 2 - 4
                 height: tabs.height - 4
                 radius: 6
-                color: !on ? "transparent" : settings.dark ? "#5a5755" : "#f6f6f6"
+                color: !on ? "transparent" : settings.dark ? "#615f5e" : "#f6f6f6"
                 border.width: on ? 0.5 : 0
-                border.color: settings.dark ? "#737270" : "#dcdcdc"
+                border.color: settings.dark ? "#7d7b7a" : "#dcdcdc"
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData
                     color: settings.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 MouseArea { anchors.fill: parent; onClicked: settings.tab = parent.index }
@@ -407,6 +419,8 @@ Window {
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
         Line { x: 43; mid: 390; text: "Author:" }

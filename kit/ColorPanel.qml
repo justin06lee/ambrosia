@@ -37,14 +37,14 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#292623" : "#ffffff"
+    readonly property color ground: dark ? "#262322" : "#ffffff"
     readonly property color raised: dark ? "#3b3937" : "#ececec"
-    readonly property color chosenFill: dark ? "#4a4744" : "#fcfcfc"
-    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#625e5c" : "#ebebeb")
+    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
+    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#545150" : "#d8d8d8")
     readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#42403d" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
-    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858383" : "#8c8c8c") : (dark ? "#323030" : "#eeeeee")
-    readonly property color rule: Theme.increaseContrast ? (dark ? "#888683" : "#969696") : (dark ? "#484643" : "#e8e8e8")
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858383" : "#8c8c8c") : (dark ? "#3e3c3b" : "#e5e5e5")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#888683" : "#969696") : (dark ? "#464342" : "#e8e8e8")
     readonly property color cellRim: Theme.increaseContrast ? (dark ? "#9c9a99" : "#7e7e7e") : (dark ? "#646261" : "#c5c5c5")
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
@@ -74,7 +74,7 @@ Window {
         paletteImage = /^file:\/\//i.test(savedPalette) ? savedPalette : "";
         const saved = kept.swatches.split(",");
         const cells = [];
-        for (let at = 0; at < 30; ++at)
+        for (let at = 0; at < 40; ++at)
             cells.push(/^#[0-9a-f]{6}$/i.test(saved[at] ?? "") ? saved[at] : "");
         swatches = cells;
     }
@@ -83,7 +83,7 @@ Window {
     onListChanged: kept.list = list
     onPaletteImageChanged: kept.paletteImage = paletteImage
     function keep(index, value) {
-        if (index < 0 || index >= 30)
+        if (index < 0 || index >= 40)
             return;
         const hex = String(value ?? "");
         if (hex !== "" && !/^#[0-9a-f]{6}$/i.test(hex))
@@ -220,11 +220,11 @@ Window {
             take(parsed, true);
     }
 
-    // The page of each way is this tall (macOS 27.3 exact 266x454 pt layout + Opacity slider + unified utility bar).
+    // The page of each way is this tall (macOS 27.3 exact 266x476 pt layout + Opacity slider + 4x10 swatch grid).
     readonly property real titleBar: 22
     readonly property real pageHeight: mode === "wheel" ? 256 : mode === "palettes" ? 248 : 238
     readonly property real opacityHeight: showsAlpha ? 50 : 0
-    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 57 + 18
+    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 74 + 23
     title: "Colors"
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 266
@@ -247,8 +247,11 @@ Window {
     }
 
     component Words: Text {
+        property int px: 13
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: px
+        font.weight: 400
+        font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -407,6 +410,8 @@ Window {
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
             selectionColor: Theme.textHighlight
             selectedTextColor: panel.ink
@@ -590,24 +595,22 @@ Window {
                             id: cLight
                             required property int index
                             readonly property bool lit: (index === 0 || index === 2) && (panel.active || colorLightsHover.hovered)
-                            width: 11
-                            height: 11
-                            radius: 5.5
-                            color: !lit ? (panel.dark ? "#52504e" : "#d9d9d9")
-                                 : index === 0 ? Theme.windowControls.close : Theme.windowControls.zoom
-                            border.width: lit ? 0.6 : 0.5
-                            border.color: !lit ? Qt.rgba(0, 0, 0, panel.dark ? 0.28 : 0.14)
-                                 : index === 0 ? Theme.windowControls.closeRim : Theme.windowControls.zoomRim
+                            width: 11.5
+                            height: 11.5
+                            radius: 5.75
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#9a9998" : "#eaeaee") : cLight.index === 0 ? (panel.dark ? "#f8b8ae" : "#fbada7") : (panel.dark ? "#9ae8a5" : "#9fe39c") }
+                                GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#545353" : "#c8c8cc") : cLight.index === 0 ? (panel.dark ? "#ee5a50" : "#e0554d") : (panel.dark ? "#28b840" : "#22a732") }
+                                GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#908f8e" : "#e7e7eb") : cLight.index === 0 ? (panel.dark ? "#f8c0b6" : "#f6b2b0") : (panel.dark ? "#96e4a0" : "#9de09a") }
+                            }
                             Rectangle {
-                                visible: cLight.lit
                                 anchors.fill: parent
-                                anchors.margins: 0.5
+                                anchors.margins: 0.75
                                 radius: width / 2
                                 gradient: Gradient {
-                                    GradientStop { position: 0.0; color: panel.dark ? "#28ffffff" : "#32ffffff" }
-                                    GradientStop { position: 0.3; color: "transparent" }
-                                    GradientStop { position: 0.7; color: "transparent" }
-                                    GradientStop { position: 1.0; color: panel.dark ? "#24ffffff" : "#28ffffff" }
+                                    GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#575554" : "#f4f4f8") : cLight.index === 0 ? (panel.dark ? "#f8655a" : "#fe7066") : (panel.dark ? "#35d14c" : "#30ce45") }
+                                    GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#4e4d4c" : "#eff0f1") : cLight.index === 0 ? (panel.dark ? "#f55247" : "#fa7970") : (panel.dark ? "#2bc840" : "#28c93f") }
+                                    GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#4a4948" : "#f6f7f8") : cLight.index === 0 ? (panel.dark ? "#ef675f" : "#f78f8a") : (panel.dark ? "#3ad050" : "#38d14f") }
                                 }
                             }
                             Shape {
@@ -630,9 +633,9 @@ Window {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 1
                     text: "Colors"
-                    font.pixelSize: 12
-                    font.weight: Font.Medium
-                    color: panel.active ? (panel.dark ? "#a6a5a4" : "#646464") : panel.faint
+                    px: 12
+                    font.weight: Font.Normal
+                    color: panel.active ? (panel.dark ? "#a6a5a4" : "#646464") : (panel.dark ? "#666564" : "#b8b8b8")
                 }
             }
 
@@ -641,11 +644,11 @@ Window {
                 width: parent.width
                 height: parent.height - panel.titleBar
 
-                // The strip: the five macOS 26 ways to choose (44 pt pitch, centers 46/90/134/178/222).
+                // The strip: the five macOS 27.3 ways to choose (44 pt pitch, y=23.5..53.0 pt).
                 Row {
                     id: strip
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 6
+                    y: 1.5
             spacing: 0
 
             Repeater {
@@ -655,7 +658,7 @@ Window {
                     id: way
                     required property string modelData
                     width: 44
-                    height: 28
+                    height: 29.5
                     radius: 10
                     color: panel.mode === modelData ? panel.chosenFill : "transparent"
                     border.width: panel.mode === modelData ? 0.75 : 0
@@ -1469,12 +1472,12 @@ Window {
             }
         }
 
-        // macOS 26 Opacity slider row (label + checkerboard pill track + percentage box).
+        // macOS 27.3 Opacity slider row (label + 22.5pt checkerboard pill track + 52x23.5pt percentage box).
         Item {
             id: opacityRow
             visible: panel.showsAlpha
             x: 20
-            y: 38 + panel.pageHeight + 2
+            y: 38 + panel.pageHeight + 1
             width: panel.width - 40
             height: 44
 
@@ -1482,17 +1485,17 @@ Window {
                 x: 0
                 y: 0
                 text: "Opacity"
-                font.pixelSize: 12
+                px: 12
                 color: panel.faint
             }
 
-            // macOS 27.3 full-pill 20pt checkerboard + alpha gradient bar with inset 16pt white-ring thumb.
+            // macOS 27.3 full-pill 22.5pt checkerboard + alpha gradient bar with inset 18pt white-ring thumb.
             Item {
                 id: opTrackArea
                 x: 0
-                y: 17
-                width: parent.width - 60
-                height: 20
+                y: 15.5
+                width: parent.width - 58
+                height: 22.5
 
                 Canvas {
                     id: opCanvas
@@ -1520,13 +1523,13 @@ Window {
                         ctx.closePath();
                         ctx.save();
                         ctx.clip();
-                        const sq = 6.67;
+                        const sq = height / 3;
                         const c1 = dark ? "#333333" : "#ffffff";
                         const c2 = dark ? "#ffffff" : "#e5e5e5";
-                        for (let yy = 0; yy < height; yy += sq) {
-                            for (let xx = 0; xx < width; xx += sq) {
-                                ctx.fillStyle = ((Math.floor(xx / sq) + Math.floor(yy / sq)) % 2 === 0) ? c1 : c2;
-                                ctx.fillRect(xx, yy, sq, sq);
+                        for (let row = 0; row < 3; ++row) {
+                            for (let col = 0; col * sq < width; ++col) {
+                                ctx.fillStyle = ((col + row) % 2 === 0) ? c1 : c2;
+                                ctx.fillRect(col * sq, row * sq, sq + 0.5, sq + 0.5);
                             }
                         }
                         const grad = ctx.createLinearGradient(0, 0, width, 0);
@@ -1547,16 +1550,16 @@ Window {
                 Rectangle {
                     x: 2 + panel.colorAlpha * (opTrackArea.width - width - 4)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 16
-                    height: 16
-                    radius: 8
+                    width: 18
+                    height: 18
+                    radius: 9
                     color: "white"
                     border.width: 0.5
                     border.color: "#38000000"
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 2
-                        radius: 6
+                        radius: 7
                         color: panel.value
                     }
                 }
@@ -1573,8 +1576,9 @@ Window {
 
             Figure {
                 anchors { right: parent.right; verticalCenter: opTrackArea.verticalCenter }
-                width: 50
-                height: 22
+                width: 52
+                height: 23.5
+                radius: 7
                 name: "Opacity"
                 value: Math.round(panel.colorAlpha * 100) + "%"
                 onEntered: (text) => {
@@ -1587,18 +1591,18 @@ Window {
 
         Rectangle {
             x: 20
-            y: 38 + panel.pageHeight + panel.opacityHeight + 1
+            y: 38 + panel.pageHeight + panel.opacityHeight + 0.5
             width: panel.width - 40
-            height: 1
+            height: 0.5
             color: panel.rule
         }
 
-        // The color itself (32x28 rounded well) + eyedropper beneath it + 3x10 rounded swatch grid.
+        // The color itself (32x28 rounded well) + eyedropper beneath it + 4x10 rounded swatch grid.
         Item {
             id: bottom
             y: 38 + panel.pageHeight + panel.opacityHeight + 13
             width: parent.width
-            height: 57
+            height: 74
 
             property bool draggingWell: false
             property int dropSwatchIndex: -1
@@ -1607,7 +1611,7 @@ Window {
             function swatchAt(px, py) {
                 const col = Math.floor((px - 57) / 19);
                 const row = Math.floor(py / 19);
-                if (col < 0 || col >= 10 || row < 0 || row >= 3)
+                if (col < 0 || col >= 10 || row < 0 || row >= 4)
                     return -1;
                 return row * 10 + col;
             }

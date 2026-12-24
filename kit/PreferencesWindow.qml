@@ -184,6 +184,7 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
 
@@ -309,6 +310,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.weight: Font.Medium
+                            font.variableAxes: ({ "opsz": 11 })
                             renderType: Text.NativeRendering
                         }
                         TapHandler { onTapped: prefs.current = tab.index }
@@ -362,6 +364,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 14
                         font.weight: Font.DemiBold
+                        font.variableAxes: ({ "opsz": 14 })
                         wrapMode: Text.WordWrap
                         renderType: Text.NativeRendering
                     }
@@ -371,6 +374,7 @@ Window {
                         color: prefs.colors.label.secondary
                         font.family: Theme.uiFont
                         font.pixelSize: 12
+                        font.variableAxes: ({ "opsz": 12 })
                         lineHeight: 1.35
                         wrapMode: Text.WordWrap
                         renderType: Text.NativeRendering
@@ -398,6 +402,7 @@ Window {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 font.weight: Font.Medium
+                                font.variableAxes: ({ "opsz": 12 })
                                 renderType: Text.NativeRendering
                             }
                             MouseArea {
