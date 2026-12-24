@@ -10,13 +10,22 @@ QtObject {
     id: history
 
     property var entries: []
+    property string suppressedText: ""
     readonly property int count: enabled ? entries.length : 0
     readonly property bool enabled: !(Settings.searchOff ?? []).includes("clipboard")
     onEnabledChanged: if (!enabled) clear()
 
+    function ignoreOnce(text) {
+        suppressedText = String(text ?? "");
+    }
+
     function record(text) {
         if (!enabled || !text || String(text).length > 65536)
             return;
+        if (suppressedText !== "" && String(text) === suppressedText) {
+            suppressedText = "";
+            return;
+        }
         entries = ClipHist.pushClip(entries, text, Date.now());
     }
 

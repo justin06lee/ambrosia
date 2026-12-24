@@ -673,4 +673,22 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(scoreQuery("dock hide", "desktop & dock", ["desktop & dock", "size", "autohide", "position"])).toBe(1.1);
         expect(scoreQuery("dock bluetooth", "desktop & dock", ["desktop & dock", "size", "autohide"])).toBe(0);
     });
+
+    test("generates CSPRNG strong passwords with all character classes + sensitive flag and valid RFC 4122 UUID v4", () => {
+        const entropyHex = "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+            + "2122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40";
+        const pw = evaluateQuickInfo("pass 20", new Date("2026-06-01T12:00:00Z"), { entropyHex });
+        expect(pw?.sensitive).toBe(true);
+        expect(pw?.answer.length).toBe(20);
+        expect(/[A-Z]/.test(pw?.answer ?? "")).toBe(true);
+        expect(/[a-z]/.test(pw?.answer ?? "")).toBe(true);
+        expect(/[0-9]/.test(pw?.answer ?? "")).toBe(true);
+        expect(/[!@#$%^&*_-]/.test(pw?.answer ?? "")).toBe(true);
+        // Same CSPRNG entropy produces deterministic output (proving entropyHex is consumed)
+        const pw2 = evaluateQuickInfo("pass 20", new Date("2026-06-01T12:00:00Z"), { entropyHex });
+        expect(pw2?.answer).toBe(pw?.answer);
+
+        const u = evaluateQuickInfo("uuid", new Date("2026-06-01T12:00:00Z"), { entropyHex });
+        expect(u?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    });
 });

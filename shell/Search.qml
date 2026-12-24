@@ -165,6 +165,14 @@ PanelWindow {
     property var localItems: []
     // Live system status snapshot (IP, uptime, RAM, root storage) refreshed on open.
     property var sysStatus: null
+    property string entropyHex: ""
+    Process {
+        id: entropyReader
+        command: ["od", "-An", "-tx1", "-N", "128", "/dev/urandom"]
+        stdout: StdioCollector {
+            onStreamFinished: search.entropyHex = String(text ?? "").replace(/[^0-9a-fA-F]/g, "")
+        }
+    }
     // Spotlight live Dictionary Lookup (`define <word>`) cache + async lookup.
     property var dictCache: ({})
     property int dictRev: 0
@@ -744,9 +752,24 @@ PanelWindow {
                 });
             }
         }
-        const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24 });
+        const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24, entropyHex: search.entropyHex });
         if (quickInfo !== null)
-            found.push({ name: quickInfo.answer, copyValue: quickInfo.copyValue, detail: quickInfo.detail, icon: quickInfo.icon, swatch: quickInfo.swatch || "", category: quickInfo.category, calc: true, expr: quickInfo.detail || query.trim(), rank: 9.3, open: () => { Session.copyText(quickInfo.copyValue); } });
+            found.push({
+                name: quickInfo.answer,
+                copyValue: quickInfo.copyValue,
+                detail: quickInfo.detail,
+                icon: quickInfo.icon,
+                swatch: quickInfo.swatch || "",
+                category: quickInfo.category,
+                calc: true,
+                expr: quickInfo.detail || query.trim(),
+                rank: 9.3,
+                open: () => {
+                    if (quickInfo.sensitive)
+                        ClipboardHistory.ignoreOnce(quickInfo.copyValue);
+                    Session.copyText(quickInfo.copyValue);
+                }
+            });
         const sysHit = (conv !== null || quickInfo !== null || off.includes("calculator")) ? null : Convert.matchSystemStatusQuery(query.trim(), sysStatus);
         if (sysHit !== null) {
             const sysAction = sysHit.kind === "memory"
@@ -1030,6 +1053,7 @@ PanelWindow {
             field.forceActiveFocus();
             if (!localScanner.running) localScanner.running = true;
             if (!sysStatusReader.running) sysStatusReader.running = true;
+            if (!entropyReader.running) entropyReader.running = true;
         }
     }
     onResultsChanged: current = 0
