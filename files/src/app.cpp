@@ -852,12 +852,13 @@ bool App::toggleDockFolder(const QUrl &url) const
         if (!s.isEmpty())
             next.append(s);
     }
-    if (!removed)
+    if (!removed && next.size() < 32)
         next.append(path);
     obj.insert(QStringLiteral("dockFolders"), next);
     QSaveFile out(settingsPath);
     if (!out.open(QIODevice::WriteOnly))
         return false;
+    out.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray payload = QJsonDocument(obj).toJson();
     if (out.write(payload) != payload.size()) {
         out.cancelWriting();

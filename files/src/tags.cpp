@@ -111,6 +111,7 @@ void Tags::save() const
     QDir().mkpath(QFileInfo(storePath()).absolutePath());
     QSaveFile file(storePath());
     if (file.open(QIODevice::WriteOnly)) {
+        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         const QByteArray payload = QJsonDocument(QJsonObject{{QStringLiteral("tags"), list},
                                                              {QStringLiteral("favorites"), QJsonArray::fromStringList(m_favorites)}})
                                        .toJson();
