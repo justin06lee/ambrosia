@@ -783,8 +783,8 @@ Item {
         component Guess: Platform.MenuItem {
             property int nth
             visible: context.word !== "" && nth < context.guesses.length
-            text: context.guesses[nth] ?? ""
-            onTriggered: spelling.replace(context.at, context.length, text)
+            text: String(context.guesses[nth] ?? "").replace(/&/g, "&&")
+            onTriggered: spelling.replace(context.at, context.length, context.guesses[nth] ?? "")
         }
         Guess { nth: 0 }
         Guess { nth: 1 }
@@ -820,9 +820,9 @@ Item {
         Platform.MenuSeparator { visible: context.linked }
         Platform.MenuItem {
             visible: context.hasDetected && context.detected.kind !== "date"
-            text: context.detected.kind === "email" ? ("New Email to “" + context.detected.text + "”")
-                : context.detected.kind === "phone" ? ("Call “" + context.detected.text + "”")
-                : ("Open “" + (context.detected.text ?? "") + "”")
+            text: context.detected.kind === "email" ? ("New Email to “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
+                : context.detected.kind === "phone" ? ("Call “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
+                : ("Open “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
             onTriggered: {
                 if (Logic.isSafeExternalUrl(context.detected.value))
                     Qt.openUrlExternally(context.detected.value);
@@ -832,7 +832,7 @@ Item {
             visible: context.hasDetected
             text: context.detected.kind === "email" ? "Copy Email Address"
                 : context.detected.kind === "phone" ? "Copy Phone Number"
-                : context.detected.kind === "date" ? ("Copy Date “" + (context.detected.text ?? "") + "”")
+                : context.detected.kind === "date" ? ("Copy Date “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
                 : "Copy Link"
             onTriggered: context.detected.kind === "url"
                 ? pane.hands.copyLink(context.detected.value, context.detected.text)
@@ -854,7 +854,7 @@ Item {
         Platform.MenuItem {
             readonly property string sel: (edit.selectedText || "").trim()
             visible: sel !== ""
-            text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel) + "”"
+            text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
             onTriggered: if (sel !== "") Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
         }
         Platform.MenuItem {

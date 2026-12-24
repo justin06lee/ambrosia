@@ -402,7 +402,7 @@ Rectangle {
                             Platform.MenuItem {
                                 readonly property string sel: String(bodyEdit.selectedText || "").trim()
                                 visible: sel !== ""
-                                text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel) + "”"
+                                text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
                                 onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
                             }
                             Platform.MenuSeparator { visible: String(bodyEdit.selectedText || "").trim() !== "" }

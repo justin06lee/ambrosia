@@ -1444,7 +1444,7 @@ Window {
                     model: win.order
                     delegate: Platform.MenuItem {
                         required property var modelData
-                        text: modelData.name
+                        text: String(modelData.name ?? "").replace(/&/g, "&&")
                         checkable: true
                         checked: win.oneEvent && (win.find(win.chosen)?.calendar?.id ?? "") === modelData.id
                         onTriggered: win.setCalendar(win.chosen, modelData.id)

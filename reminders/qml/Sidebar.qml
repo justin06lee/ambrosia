@@ -576,7 +576,7 @@ Item {
         property string aboutName: ""
         Platform.MenuItem {
             visible: smartTileMenu.aboutKey !== ""
-            text: "Hide “" + smartTileMenu.aboutName + "”"
+            text: "Hide “" + String(smartTileMenu.aboutName ?? "").replace(/&/g, "&&") + "”"
             onTriggered: sidebar.window.setSmart(smartTileMenu.aboutKey, false)
         }
         Platform.MenuItem {
@@ -635,7 +635,7 @@ Item {
                 model: sidebar.window.groups
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     checkable: true
                     checked: listMenu.aboutGroup === modelData.id
                     onTriggered: sidebar.window.moveListToGroup(listMenu.about, modelData.id)

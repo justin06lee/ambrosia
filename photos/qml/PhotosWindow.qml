@@ -942,7 +942,7 @@ Window {
                 model: Library.albums
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     onTriggered: win.addTo(modelData.id)
                 }
                 onObjectAdded: (index, object) => addMenu.insertItem(index, object)

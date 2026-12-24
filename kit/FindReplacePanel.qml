@@ -153,7 +153,7 @@ Rectangle {
                     model: cb.history
                     Platform.MenuItem {
                         required property string modelData
-                        text: modelData
+                        text: modelData.replace(/&/g, "&&")
                         onTriggered: {
                             cbInput.text = modelData;
                             cb.value = modelData;

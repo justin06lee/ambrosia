@@ -1221,7 +1221,7 @@ Window {
                             model: Library.playlists
                             delegate: Platform.MenuItem {
                                 required property var modelData
-                                text: modelData.name
+                                text: String(modelData.name ?? "").replace(/&/g, "&&")
                                 onTriggered: Library.addToPlaylist(modelData.id, trackMenu.trackPath)
                             }
                             onObjectAdded: (idx, item) => addToPlaylistMenu.insertItem(idx, item)
@@ -2912,7 +2912,7 @@ Window {
                 model: Library.playlists
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     onTriggered: {
                         for (const tr of albumContextMenu.albumTracks)
                             if (tr.path) Library.addToPlaylist(modelData.id, tr.path);
@@ -2994,7 +2994,7 @@ Window {
                 model: Library.playlists
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     onTriggered: {
                         for (const tr of artistContextMenu.artistTracks)
                             if (tr.path) Library.addToPlaylist(modelData.id, tr.path);

@@ -370,7 +370,7 @@ Item {
                                                 model: columnsPane.window.currentList ? (columnsPane.window.currentList.sections ?? []) : []
                                                 delegate: Platform.MenuItem {
                                                     required property var modelData
-                                                    text: modelData.name
+                                                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                                                     onTriggered: columnsPane.window.moveToSection(modelData.id)
                                                 }
                                                 onObjectAdded: (idx, obj) => moveSecMenu.insertItem(idx + 1, obj)

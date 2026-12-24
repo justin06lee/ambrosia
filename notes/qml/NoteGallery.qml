@@ -294,7 +294,7 @@ Item {
                 model: gallery.window.side.filter(folder => folder.key !== Logic.everything && folder.key !== Logic.deleted)
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     enabled: !cardMenu.row || modelData.key !== cardMenu.row.folder
                     onTriggered: gallery.window.moveNote(cardMenu.about, modelData.key)
                 }

@@ -399,7 +399,7 @@ Item {
                 model: list.window.side.filter(folder => folder.key !== Logic.everything && folder.key !== Logic.deleted)
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     enabled: !noteMenu.row || modelData.key !== noteMenu.row.folder
                     onTriggered: list.window.moveNote(noteMenu.about, modelData.key)
                 }
