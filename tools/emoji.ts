@@ -21,7 +21,7 @@ const sources = {
 
 const args = process.argv.slice(2);
 const uptoAt = args.indexOf("--upto");
-const upto = uptoAt >= 0 ? Number(args.splice(uptoAt, 2)[1]) : Infinity;
+const upto = uptoAt >= 0 ? Number(args.splice(uptoAt, 2)[1]) : 17.0;
 const folder = args[0];
 
 async function read(name: keyof typeof sources): Promise<string> {

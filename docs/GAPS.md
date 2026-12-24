@@ -43,7 +43,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     3. Exact 0 pt vertical pill alignment with macOS 27.3, luminous Light glass rim, and persistent running dot under Files on the Desktop.
     4. Downloads Stack Fan upgraded to translucent Liquid Glass pills (`makima`, `Open in Files ›`) with crisp vector chevron.
 
-- [ ] **A3. Files (Finder) Window Chrome — square right corners, missing green-light tiling popover, toolbar glass (open constantly; Light & Dark)** *(coded in `feat-files-window-chrome-a3`, not checked live on tenet yet — waiting for `seat0`)*
+- [ ] **A3. Files (Finder) Window Chrome — square right corners, missing green-light tiling popover, toolbar glass (open constantly; Light & Dark)** *(code done, live check pending; `qmlshot` SBS verified in `out/ref/a3-files/sbs-qmlshot-tilepopover-{light,dark}.png`, `out/ref/a3-files/qmlshot-files-chrome-{light,dark}.png`)*
   - Seen live (`out/ref/audit-2026-12-24/files-square-corners.png`, `out/ref/audit-2026-12-24/files-green-hover-no-popover.png`):
     1. **Top-right and bottom-right corners are 90° razor-sharp squares** in both Light and Dark mode (left corners are rounded `r=14`, right content pane paints opaque over the corner mask!).
     2. **Hovering the green traffic light does NOT open the Window Tiling Popover** (glyphs light up, popover never appears).
@@ -79,7 +79,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     1. Toggle switches (`Show on all Spaces`) stay bright blue `#007aff` when the System Settings window is inactive instead of dimming to neutral grey.
     2. Appearance Liquid Glass preview card uses flat vector circles instead of a realistic glass-toolbar preview.
 
-- [ ] **A9. Window Chrome (KDecoration3), `⌘Tab`, Mission Control & Motion (every few minutes)** *(SpacesBar `+` pill, frost & single-desktop label coded in `feat-mission-control-27-3-a9`, not checked live on tenet yet — waiting for `seat0`)*
+- [ ] **A9. Window Chrome (KDecoration3), `⌘Tab`, Mission Control & Motion (every few minutes)** *(code done, live check pending; live KDecoration3 Dark/Light Konsole verified in `out/ref/a9-window/live-{dark,light}-konsole-titlebar.png`; SpacesBar & ⌘Tab `qmlshot` verified in `out/ref/a9-mission-cmdtab/shell-{mission-control,switcher}-{light,dark}.png`)*
   - Seen live (`out/live/audit-dark-mission.png`): Mission Control Spaces bar `+` is a bare skinny glyph instead of a translucent circular glass pill; Spaces bar glass/blur needs 27.3 match.
   - Real-use crash fixed (2026-12-24): opening Konsole triggered a `SIGBUS` crash in `kwin_wayland` due to `STB_GNU_UNIQUE` ELF symbol collision on `Ambrosia::Tokens::{light,dark}` between `org.ambrosia.decoration.so`, `styles/ambrosia.so`, and `ambrosia_glass.so`. Re-shoot live KDecoration3 (active/inactive Light & Dark), `⌘Tab`, and window open/close/minimize motion timing once `tenet` logs back in with the fixed packages.
 
