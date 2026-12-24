@@ -4,6 +4,7 @@
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -530,7 +531,9 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
         return;
     const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(chatGuid));
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/chat/%1/message").arg(encoded),
-                                 {{QStringLiteral("limit"), QStringLiteral("60")}, {QStringLiteral("sort"), QStringLiteral("DESC")}});
+                                 {{QStringLiteral("limit"), QStringLiteral("60")},
+                                  {QStringLiteral("sort"), QStringLiteral("DESC")},
+                                  {QStringLiteral("with"), QStringLiteral("attachment")}});
     if (!endpoint.isValid())
         return;
     QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 10000));
@@ -575,17 +578,44 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
         QVariantList out;
         for (const QJsonObject &m : normal) {
             const QString guid = m.value(QStringLiteral("guid")).toString();
+            const QJsonArray rawAtts = m.value(QStringLiteral("attachments")).toArray();
+            QVariantList attList;
+            for (const QJsonValue &av : rawAtts) {
+                if (attList.size() >= 16)
+                    break;
+                const QJsonObject ao = av.toObject();
+                const QString aguid = ao.value(QStringLiteral("guid")).toString().trimmed();
+                QString aname = ao.value(QStringLiteral("transferName")).toString().trimmed();
+                if (aname.isEmpty())
+                    aname = QFileInfo(ao.value(QStringLiteral("originalROWID")).toString()).fileName();
+                aname.replace(QLatin1Char('\\'), QLatin1Char('/'));
+                aname = QFileInfo(aname).fileName();
+                aname.remove(QChar(0)).remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+                if (aname.isEmpty() || aname == QLatin1String(".") || aname == QLatin1String(".."))
+                    aname = QStringLiteral("Attachment");
+                const QString amime = ao.value(QStringLiteral("mimeType")).toString().trimmed();
+                const qint64 asize = ao.value(QStringLiteral("totalBytes")).toVariant().toLongLong();
+                if (!aguid.isEmpty()) {
+                    attList.append(QVariantMap{
+                        {QStringLiteral("guid"), aguid},
+                        {QStringLiteral("name"), aname.left(160)},
+                        {QStringLiteral("mimeType"), amime},
+                        {QStringLiteral("size"), qMax<qint64>(0, asize)},
+                        {QStringLiteral("path"), QString()},
+                    });
+                }
+            }
             QString text = m.value(QStringLiteral("text")).toString();
             text.remove(QChar(0xFFFC));
             text = text.trimmed();
             if (text.isEmpty())
-                text = attachmentSummary(m.value(QStringLiteral("attachments")).toArray());
+                text = attachmentSummary(rawAtts);
             if (text.isEmpty())
                 continue;
             const bool fromMe = m.value(QStringLiteral("isFromMe")).toBool(false);
             const qint64 ts = m.value(QStringLiteral("dateCreated")).toVariant().toLongLong();
             const bool delivered = m.value(QStringLiteral("dateDelivered")).toVariant().toLongLong() > 0;
-            out.append(QVariantMap{
+            QVariantMap entry{
                 {QStringLiteral("guid"), guid},
                 {QStringLiteral("text"), text},
                 {QStringLiteral("isFromMe"), fromMe},
@@ -593,7 +623,10 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
                 {QStringLiteral("timeLabel"), formatTimestamp(ts)},
                 {QStringLiteral("delivered"), delivered},
                 {QStringLiteral("reactions"), reactionsByGuid.value(guid)},
-            });
+            };
+            if (!attList.isEmpty())
+                entry.insert(QStringLiteral("attachments"), attList);
+            out.append(entry);
         }
         m_activeMessages = out;
         Q_EMIT messagesChanged();
@@ -797,6 +830,78 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
             fetchMessages(m_activeChatGuid);
     });
     return true;
+}
+
+void MessagesClient::openAttachment(const QString &guid, const QString &name, const QString &localPath)
+{
+    const QString trimmedLocal = localPath.trimmed();
+    if (!trimmedLocal.isEmpty()) {
+        const QUrl u(trimmedLocal);
+        const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? trimmedLocal : QString());
+        const QFileInfo fi(local);
+        if (!local.isEmpty() && fi.isFile()) {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absoluteFilePath()));
+            return;
+        }
+    }
+    if (!m_connected || guid.trimmed().isEmpty())
+        return;
+
+    QString safeGuid;
+    for (const QChar ch : guid) {
+        if (ch.isLetterOrNumber() || ch == QLatin1Char('-') || ch == QLatin1Char('_'))
+            safeGuid.append(ch);
+    }
+    if (safeGuid.isEmpty())
+        return;
+    safeGuid = safeGuid.left(96);
+
+    QString safeName = name.trimmed();
+    safeName.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    safeName = QFileInfo(safeName).fileName();
+    safeName.remove(QChar(0)).remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+    while (safeName.startsWith(QLatin1Char('.')))
+        safeName.remove(0, 1);
+    if (safeName.isEmpty() || safeName == QLatin1String(".") || safeName == QLatin1String(".."))
+        safeName = QStringLiteral("attachment");
+    safeName = safeName.left(160);
+
+    QString cacheBase = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+    if (cacheBase.isEmpty())
+        cacheBase = QDir::homePath() + QStringLiteral("/.cache");
+    const QString attDir = cacheBase + QStringLiteral("/ambrosia/messages/attachments/") + safeGuid;
+    const QString destPath = attDir + QLatin1Char('/') + safeName;
+    if (QFileInfo(destPath).isFile()) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(destPath));
+        return;
+    }
+
+    const QString encoded = QString::fromLatin1(QUrl::toPercentEncoding(guid.trimmed()));
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/attachment/%1/download").arg(encoded));
+    if (!endpoint.isValid())
+        return;
+    QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 30000));
+    connect(reply, &QNetworkReply::finished, this, [reply, attDir, destPath] {
+        reply->deleteLater();
+        if (reply->error() != QNetworkReply::NoError)
+            return;
+        constexpr qint64 kMaxAtt = 50 * 1024 * 1024;
+        const QByteArray data = reply->read(kMaxAtt + 1);
+        if (data.isEmpty() || data.size() > kMaxAtt)
+            return;
+        if (!QDir().mkpath(attDir))
+            return;
+        QSaveFile sf(destPath);
+        if (!sf.open(QIODevice::WriteOnly))
+            return;
+        sf.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        if (sf.write(data) != data.size()) {
+            sf.cancelWriting();
+            return;
+        }
+        if (sf.commit())
+            QDesktopServices::openUrl(QUrl::fromLocalFile(destPath));
+    });
 }
 
 void MessagesClient::sendTapback(const QString &messageGuid, const QString &reaction)
