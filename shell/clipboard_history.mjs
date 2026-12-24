@@ -28,6 +28,13 @@ export function clipKind(text) {
         return "Phone";
     if (/^(?:~\/|\/[a-zA-Z0-9._-]+)\S*$/.test(trimmed))
         return "Path";
+    if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+        try {
+            const parsed = JSON.parse(trimmed);
+            if (parsed && typeof parsed === "object")
+                return "JSON";
+        } catch (e) {}
+    }
     return "";
 }
 
@@ -71,7 +78,27 @@ export function pruneClips(entries, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_A
 
 export function isSensitiveClip(text) {
     const s = String(text ?? "");
-    return /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(s);
+    if (/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/.test(s))
+        return true;
+    if (/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/.test(s))
+        return true;
+    if (/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/.test(s))
+        return true;
+    if (/\b(?:sk|rk)_live_[A-Za-z0-9]{16,}\b/.test(s))
+        return true;
+    if (/\bsk-(?:ant|proj)-[A-Za-z0-9_-]{20,}\b/.test(s))
+        return true;
+    if (/\bxox[baprs]-[0-9A-Za-z-]{10,}\b/.test(s))
+        return true;
+    if (/\bAIza[0-9A-Za-z_-]{35}\b/.test(s))
+        return true;
+    if (/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/.test(s))
+        return true;
+    if (/^\s*Bearer\s+[A-Za-z0-9._~+/=-]{20,}\s*$/i.test(s))
+        return true;
+    if (/\b[a-z][a-z0-9+.-]*:\/\/[^/\s:@]+:[^/\s@]+@[^\s]+/i.test(s))
+        return true;
+    return false;
 }
 
 export function pushClip(entries, text, nowMs = Date.now(), opts = {}) {
@@ -111,12 +138,23 @@ export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAU
     if (live.length === 0)
         return { explicit, items: [] };
     if (explicit) {
-        const singular = filter.endsWith("s") && filter.length > 2 ? filter.slice(0, -1) : filter;
-        const matched = filter === ""
+        const terms = filter === "" ? [] : filter.split(/\s+/).filter(Boolean);
+        const matched = terms.length === 0
             ? live
             : live.filter(e => {
+                const lower = e.text.toLowerCase();
                 const k = (e.kind || clipKind(e.text)).toLowerCase();
-                return e.text.toLowerCase().includes(filter) || (k !== "" && (k === filter || k === singular));
+                return terms.every(rawTerm => {
+                    let neg = false;
+                    let term = rawTerm;
+                    if (term.startsWith("-") && term.length > 1) {
+                        neg = true;
+                        term = term.slice(1);
+                    }
+                    const singular = term.endsWith("s") && term.length > 2 ? term.slice(0, -1) : term;
+                    const hit = lower.includes(term) || (k !== "" && (k === term || k === singular));
+                    return neg ? !hit : hit;
+                });
             });
         return {
             explicit: true,

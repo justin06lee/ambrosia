@@ -61,8 +61,11 @@ export function resolveCities(codes) {
     if (!Array.isArray(codes) || codes.length === 0) return DEFAULT_CITIES;
     const out = [];
     for (const raw of codes) {
-        const code = String(raw || "").trim().toUpperCase();
-        const found = CITY_PRESETS.find(c => c.label === code);
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) continue;
+        const upper = trimmed.toUpperCase();
+        const lower = trimmed.toLowerCase();
+        const found = CITY_PRESETS.find(c => c.label === upper || c.name.toLowerCase() === lower);
         if (found && !out.some(c => c.label === found.label)) out.push(found);
         if (out.length === 4) break;
     }

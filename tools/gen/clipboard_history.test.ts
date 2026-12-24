@@ -77,13 +77,37 @@ describe("Spotlight Clipboard History", () => {
         expect(ClipHist.searchClips(list, "clip phones", now).items.map((i: any) => i.text)).toEqual(["+1 (415) 555-0199"]);
     });
 
-    test("skips PEM private keys and normalizes NaN timestamps / null opts safely", () => {
+    test("skips PEM private keys, API tokens, JWTs, and credential URLs and supports multi-token/JSON clip search", () => {
         const now = 1_700_000_900_000;
-        const pem = "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjE=\n-----END OPENSSH PRIVATE KEY-----";
-        expect(ClipHist.isSensitiveClip(pem)).toBe(true);
-        expect(ClipHist.pushClip([], pem, now)).toEqual([]);
+        const secrets = [
+            "-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjE=\n-----END OPENSSH PRIVATE KEY-----",
+            "AKIAIOSFODNN7EXAMPLE",
+            "ghp_1234567890abcdefghij1234567890abcd",
+            "sk_live_51H1234567890abcdef1234",
+            "sk-ant-api03-1234567890abcdefghij1234567890",
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abc123def456ghi789",
+            "Bearer supersecretapitokenvalue1234567890",
+            "https://alice:hunter2@db.example.com/app",
+        ];
+        for (const sec of secrets) {
+            expect(ClipHist.isSensitiveClip(sec)).toBe(true);
+            expect(ClipHist.pushClip([], sec, now)).toEqual([]);
+        }
         const safe = ClipHist.pushClip([], "hello", Number.NaN, null as any);
         expect(safe.length).toBe(1);
         expect(Number.isFinite(safe[0].ts)).toBe(true);
+
+        let list: any[] = [];
+        list = ClipHist.pushClip(list, '{"theme":"dark","accent":"blue"}', now - 20_000);
+        list = ClipHist.pushClip(list, "https://github.com/justin06lee/ambrosia", now - 10_000);
+        list = ClipHist.pushClip(list, "https://example.com/docs", now - 5_000);
+        expect(list[2].kind).toBe("JSON");
+        expect(ClipHist.searchClips(list, "clip json accent", now).items.length).toBe(1);
+        expect(ClipHist.searchClips(list, "clip url github", now).items.map((i: any) => i.text)).toEqual([
+            "https://github.com/justin06lee/ambrosia",
+        ]);
+        expect(ClipHist.searchClips(list, "clip url -example", now).items.map((i: any) => i.text)).toEqual([
+            "https://github.com/justin06lee/ambrosia",
+        ]);
     });
 });

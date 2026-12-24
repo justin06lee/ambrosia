@@ -50,6 +50,7 @@ describe("Notification Center World Clock widget", () => {
         expect(partial[0].label).toBe("SEL");
         expect(CITY_PRESETS.length).toBeGreaterThanOrEqual(50);
         expect(resolveCities(["DUB", "KUL", "MEL", "BUE"]).map((c: any) => c.label)).toEqual(["DUB", "KUL", "MEL", "BUE"]);
+        expect(resolveCities(["Seoul", "New York", "tokyo", "London"]).map((c: any) => c.label)).toEqual(["SEL", "NYC", "TYO", "LON"]);
         expect(formatDigitalTime(0, 5, false)).toBe("12:05 AM");
         expect(formatDigitalTime(15, 30, false)).toBe("3:30 PM");
         expect(formatDigitalTime(15, 30, true)).toBe("15:30");
