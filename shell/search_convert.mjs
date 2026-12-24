@@ -402,6 +402,13 @@ export function evaluateMath(raw) {
         const val = base * (1 - parseFloat(pctOff[1]) / 100);
         return Number.isFinite(val) ? String(parseFloat(val.toPrecision(12))) : undefined;
     }
+    const pctAddSub = trimmed.match(/^\$?([-+]?\d[\d,]*(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*%$/);
+    if (pctAddSub) {
+        const base = parseFloat(pctAddSub[1].replace(/,/g, ""));
+        const pct = parseFloat(pctAddSub[3]);
+        const val = pctAddSub[2] === "+" ? base * (1 + pct / 100) : base * (1 - pct / 100);
+        return Number.isFinite(val) ? String(parseFloat(val.toPrecision(12))) : undefined;
+    }
 
     const src = trimmed
         .replace(/[−–]/g, "-")
@@ -773,7 +780,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
     }
 
-    // Hex / binary / octal literals & conversions: "0xff", "0b101010", "255 in hex", "42 to bin"
+    // Hex / binary / octal literals & cross-base conversions: "0xff", "0b101010", "0o755", "0xff to dec", "255 in hex", "42 to bin"
     const litHex = s.match(/^0x([0-9a-f]{1,12})$/i);
     if (litHex) {
         const n = parseInt(litHex[1], 16);
@@ -784,20 +791,33 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const n = parseInt(litBin[1], 2);
         return { answer: String(n), copyValue: String(n), detail: `${s} = ${n} (0x${n.toString(16).toUpperCase()})`, category: "Conversion", icon: "accessories-calculator" };
     }
-    const baseConv = low.match(/^(\d+)\s+(?:to|in|as)\s+(hex|hexadecimal|bin|binary|oct|octal)$/);
+    const litOct = s.match(/^0o([0-7]{1,16})$/i);
+    if (litOct) {
+        const n = parseInt(litOct[1], 8);
+        if (Number.isSafeInteger(n))
+            return { answer: String(n), copyValue: String(n), detail: `${s} = ${n} (0x${n.toString(16).toUpperCase()})`, category: "Conversion", icon: "accessories-calculator" };
+    }
+    const baseConv = low.match(/^(0x[0-9a-f]{1,12}|0b[01]{1,48}|0o[0-7]{1,16}|\d+)\s+(?:to|in|as)\s+(dec|decimal|hex|hexadecimal|bin|binary|oct|octal)$/);
     if (baseConv) {
-        const n = parseInt(baseConv[1], 10);
+        const rawTok = baseConv[1];
+        const n = rawTok.startsWith("0x") ? parseInt(rawTok.slice(2), 16)
+            : rawTok.startsWith("0b") ? parseInt(rawTok.slice(2), 2)
+            : rawTok.startsWith("0o") ? parseInt(rawTok.slice(2), 8)
+            : parseInt(rawTok, 10);
         if (Number.isSafeInteger(n)) {
             const target = baseConv[2];
-            const ans = target.startsWith("hex") ? ("0x" + n.toString(16).toUpperCase())
+            const ans = target.startsWith("dec") ? String(n)
+                : target.startsWith("hex") ? ("0x" + n.toString(16).toUpperCase())
                 : target.startsWith("bin") ? ("0b" + n.toString(2))
                 : ("0o" + n.toString(8));
-            return { answer: ans, copyValue: ans, detail: `${n} in ${target}`, category: "Conversion", icon: "accessories-calculator" };
+            return { answer: ans, copyValue: ans, detail: `${rawTok} in ${target}`, category: "Conversion", icon: "accessories-calculator" };
         }
     }
 
-    // Color lookup: "#007aff", "#07f", "rgb(0, 122, 255)", or "hsl(211, 100%, 50%)"
-    const hexColor = s.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i);
+    // Color lookup: "#007aff", "color #007aff", "#07f", "rgb(0, 122, 255)", or "hsl(211, 100%, 50%)"
+    const colorRaw = s.replace(/^colou?r\s+/i, "");
+    const colorLow = colorRaw.toLowerCase();
+    const hexColor = colorRaw.match(/^#([0-9a-f]{6}|[0-9a-f]{3})$/i);
     if (hexColor) {
         const h6 = hexColor[1].length === 3
             ? hexColor[1].split("").map(c => c + c).join("")
@@ -809,7 +829,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const swatch = "#" + h6.toLowerCase();
         return { answer: rgb, copyValue: rgb, detail: `${swatch} · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "org.kde.krita", swatch };
     }
-    const rgbColor = low.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
+    const rgbColor = colorLow.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
     if (rgbColor) {
         const r = Number(rgbColor[1]), g = Number(rgbColor[2]), b = Number(rgbColor[3]);
         if (r <= 255 && g <= 255 && b <= 255) {
@@ -817,7 +837,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return { answer: hex, copyValue: hex, detail: `rgb(${r}, ${g}, ${b}) · ${rgbToHsl(r, g, b)}`, category: "Color", icon: "org.kde.krita", swatch: hex };
         }
     }
-    const hslColor = low.match(/^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/);
+    const hslColor = colorLow.match(/^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/);
     if (hslColor) {
         const h = Number(hslColor[1]), sat = Number(hslColor[2]), lig = Number(hslColor[3]);
         if (sat <= 100 && lig <= 100) {
