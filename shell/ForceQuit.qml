@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
+import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
 import org.kde.taskmanager as TaskManager
 import Ambrosia
@@ -451,9 +452,31 @@ Item {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
 
+                Controls.ScrollBar.vertical: Controls.ScrollBar {
+                    id: vbar
+                    width: 12
+                    topPadding: 3
+                    bottomPadding: 3
+                    leftPadding: 2
+                    rightPadding: 2
+                    policy: list.contentHeight > list.height ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AlwaysOff
+                    background: Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: 4
+                        color: Theme.dark ? "#2b2a29" : "#f0f0f0"
+                    }
+                    contentItem: Rectangle {
+                        implicitWidth: 8
+                        radius: 4
+                        color: Theme.dark ? "#a1a09f" : "#787878"
+                        opacity: vbar.pressed ? 0.98 : 0.85
+                    }
+                }
+
                 Column {
                     id: rows
-                    width: list.width
+                    width: list.width - (list.contentHeight > list.height ? 12 : 0)
                     topPadding: 2
 
                     Repeater {

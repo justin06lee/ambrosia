@@ -27,7 +27,7 @@ Scope {
         if (actionId.startsWith("org.freedesktop.packagekit.") || actionId.startsWith("org.kde.discover."))
             return { name: "Software Update", icon: Quickshell.iconPath("org.ambrosia.settings", "") };
         if (actionId.startsWith("org.freedesktop.udisks2."))
-            return { name: "Disk Utility", icon: Quickshell.iconPath("org.ambrosia.disk-utility", "") };
+            return { name: "Disk Utility", icon: Quickshell.iconPath("org.ambrosia.diskutility", "") };
         const iconFromFlow = flow?.iconName ? Quickshell.iconPath(flow.iconName, "") : "";
         if (Apps.activeName) {
             const entry = Apps.entryFor(Apps.activeId, Apps.activeName);
