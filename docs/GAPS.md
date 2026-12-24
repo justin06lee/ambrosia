@@ -74,7 +74,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     1. Added macOS 27.3's 4 floating circular Liquid Glass scope buttons (`Applications ⌘1`, `Files ⌘2`, `Actions ⌘3`, `Clipboard ⌘4`) beside the Spotlight pill with live blur regions, specular rims, and hover badges.
     2. Upgraded Light pill & scope circles to `material: "regular"` Liquid Glass matching macOS 27.3.
 
-- [ ] **A8. System Settings Window — inactive accent dimming & Appearance preview (opened regularly; Light & Dark)** *(coded in `feat-settings-window-27-3-a8`, not checked live on tenet yet — waiting for `seat0`)*
+- [ ] **A8. System Settings Window — inactive accent dimming & Appearance preview (opened regularly; Light & Dark)** *(code done, live check pending; `qmlshot` 2× SBS vs macOS 27.3 verified in `out/ref/a8-settings/sbs-qmlshot-appearance-{light,dark}.png` [MAE `16.10`/`17.32`], `out/ref/a8-settings/qmlshot-inactive-{light,dark}.png`)*
   - Seen live (`out/live/audit-light-files-active.png`, `out/live/audit-dark-files-settings.png`):
     1. Toggle switches (`Show on all Spaces`) stay bright blue `#007aff` when the System Settings window is inactive instead of dimming to neutral grey.
     2. Appearance Liquid Glass preview card uses flat vector circles instead of a realistic glass-toolbar preview.
