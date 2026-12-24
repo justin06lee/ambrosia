@@ -7,7 +7,7 @@ import FontBook
 Capsule {
     id: segments
 
-    required property Window window
+    required property var window
     // [{ key, glyph }]
     property var items: []
     property string current

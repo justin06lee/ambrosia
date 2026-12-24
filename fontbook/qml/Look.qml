@@ -106,7 +106,7 @@ QtObject {
     readonly property color infoHeading: dark ? "#827d7c" : "#939291"
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#514f4d" : "#fcfcfc"
-    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#666565" : "#f0f0f0")
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#666565" : "#e2e2e2")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#adaaa9" : "#8a8a8a") : (dark ? "#81807f" : "#cfcfcf")
     readonly property color segmentChosen: dark ? "#666463" : "#eaeaea"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"

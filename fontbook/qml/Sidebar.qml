@@ -100,7 +100,7 @@ Item {
                                 x: Look.sidebarInset
                                 width: parent.width - Look.sidebarInset * 2
                                 height: parent.height
-                                radius: 10
+                                radius: 8
                                 color: row.chosen
                                     ? (row.accentPill ? Look.sidebarActive : (sidebar.window.looksActive ? Look.sidebarChosen : Look.sidebarChosenInactive))
                                     : (Look.dark ? "#1a007aff" : "#18007aff")
@@ -146,7 +146,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: row.modelData.title
-                                font.weight: row.chosen ? 600 : 500
+                                font.weight: row.chosen ? 600 : 400
                                 color: row.ink
                             }
                             MouseArea {

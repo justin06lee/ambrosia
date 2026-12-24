@@ -10,7 +10,7 @@ import FontBook
 Row {
     id: lights
 
-    required property Window window
+    required property var window
     readonly property bool active: window.looksActive
     // A window of one size (a font file's preview) has no zoom.
     property bool zoomable: true

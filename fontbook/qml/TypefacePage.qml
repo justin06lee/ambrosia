@@ -16,7 +16,7 @@ Item {
     required property var window
     readonly property var family: window.openedFamily
     readonly property var style: family?.styles[window.openedStyle] ?? null
-    readonly property int size: Math.round(Book.specimenSize(window.sizes.page) * 0.75)
+    readonly property int size: Book.specimenSize(window.sizes.page)
     readonly property int box: Book.glyphBox(window.sizes.page) + 4
     readonly property real avail: Math.max(box, width - 50 - 67)
     readonly property var fit: Book.columns(avail, box, 25)
