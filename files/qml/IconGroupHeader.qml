@@ -67,6 +67,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 15
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 15 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -80,7 +82,9 @@ Rectangle {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 12
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
 
         MouseArea {

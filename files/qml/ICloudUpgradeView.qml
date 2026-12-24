@@ -19,11 +19,11 @@ Item {
     implicitHeight: 350
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color linkBlue: dark ? "#419cff" : "#0168da"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -65,30 +65,35 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 28
+            font.variableAxes: ({ opsz: 28 })
             renderType: Text.NativeRendering
         }
 
-        // Subtitle (15pt, centered, 2 lines, y=214)
+        // Subtitle (15pt, centered, 2 lines, y=213)
         Text {
-            x: 21; y: 214
-            width: 450
+            x: 34; y: 213
+            width: 424
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: root.bodyText
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 15
+            font.variableAxes: ({ opsz: 15 })
+            lineHeight: 19
+            lineHeightMode: Text.FixedHeight
             renderType: Text.NativeRendering
         }
 
-        // Learn More... blue link (15pt, centered, y=250)
+        // Learn More... blue link (15pt, centered, y=251)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 250
+            y: 251
             text: root.learnMoreLabel
             color: root.linkBlue
             font.family: Theme.uiFont
             font.pixelSize: 15
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
             MouseArea {
                 anchors.fill: parent
@@ -109,6 +114,7 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea { id: openMa; anchors.fill: parent; onClicked: root.openSettingsRequested() }
