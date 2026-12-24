@@ -19,19 +19,19 @@ Item {
     property string password: ""
     property var onDecrypt: null
 
-    readonly property bool canSubmit: matchNib || password !== ""
+    readonly property bool canSubmit: password !== ""
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color primaryFill: canSubmit ? (activeControls ? "#007aff" : ctrlFill) : disFill
     readonly property color primaryInk: canSubmit ? (activeControls ? "#ffffff" : btnInk) : disInk
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name, cb) {
         diskName = name || "Volume";
@@ -126,6 +126,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: sheet.headingInk
             verticalAlignment: Text.AlignVCenter
         }
@@ -141,6 +143,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             color: sheet.labelInk
             verticalAlignment: Text.AlignVCenter
         }
@@ -156,6 +160,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: sheet.labelInk
             verticalAlignment: Text.AlignVCenter
         }
@@ -183,6 +189,8 @@ Item {
                 onTextEdited: sheet.password = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
@@ -223,6 +231,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 14
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 14 })
+                renderType: Text.NativeRendering
                 color: sheet.btnInk
             }
 
@@ -248,6 +258,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.btnInk
             }
 
@@ -274,6 +286,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.primaryInk
             }
 

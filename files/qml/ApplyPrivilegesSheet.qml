@@ -17,10 +17,10 @@ Item {
     property real progress: 0.0
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: activeControls ? "#007aff" : "#aaaaaa"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     function open(name) {
         folderName = name || "Folder";
@@ -75,11 +75,20 @@ Item {
                 g.addColorStop(0, "#d4d4d4"); g.addColorStop(1, "#8d8d8d")
                 c.fillStyle = g
                 c.beginPath()
-                for (var i = 0; i < n * 2; i++) {
-                    var r = (i % 2 === 0) ? 14.2 : 11.4
-                    var a = (i * Math.PI) / n
-                    var px = cx + r * Math.cos(a), py = cy + r * Math.sin(a)
-                    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py)
+                for (var i = 0; i < n; i++) {
+                    var a0 = (i * 2 * Math.PI) / n
+                    var step = (2 * Math.PI) / n
+                    var a1 = a0 + step * 0.14
+                    var a2 = a0 + step * 0.38
+                    var a3 = a0 + step * 0.52
+                    var a4 = a0 + step * 0.86
+                    var rIn = 11.2, rOut = 14.8
+                    if (i === 0) c.moveTo(cx + rIn * Math.cos(a0), cy + rIn * Math.sin(a0))
+                    else c.lineTo(cx + rIn * Math.cos(a0), cy + rIn * Math.sin(a0))
+                    c.lineTo(cx + rOut * Math.cos(a1), cy + rOut * Math.sin(a1))
+                    c.lineTo(cx + rOut * Math.cos(a2), cy + rOut * Math.sin(a2))
+                    c.lineTo(cx + rIn * Math.cos(a3), cy + rIn * Math.sin(a3))
+                    c.lineTo(cx + rIn * Math.cos(a4), cy + rIn * Math.sin(a4))
                 }
                 c.closePath(); c.fill()
                 c.globalCompositeOperation = "destination-out"
@@ -97,6 +106,8 @@ Item {
             textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
