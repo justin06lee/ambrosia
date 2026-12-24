@@ -1971,7 +1971,7 @@ Window {
             visible: false
             onHelpRequested: {
                 dynamicErrorSheet.dismiss();
-                connDoctorSheet.open();
+                connectionDoctorSheet.open();
             }
         }
         TrackingProtectionSheet { id: trackingProtectionSheet; visible: false }
