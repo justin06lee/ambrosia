@@ -66,5 +66,7 @@ describe("Ambrosia menu Recent Items Documents XBEL parser", () => {
         expect(docs[0].name).toBe("Projects");
         expect(docs[0].path).toBe("/home/justin/Projects");
         expect(docs[1].name).toBe("Safe&#xD800;&#x07;Doc.txt");
+        const badXml = `<xbel><bookmark href="file:///home/justin/evil%00name.txt" visited="2026-12-22T01:00:00Z"/><bookmark href="file:///home/justin/bad%0Aline.txt" visited="2026-12-22T01:00:00Z"/></xbel>`;
+        expect(parseRecentXbel(badXml, 10)).toEqual([]);
     });
 });

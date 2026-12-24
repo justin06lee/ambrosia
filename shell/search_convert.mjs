@@ -855,7 +855,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         else if (unit.startsWith("w")) target.setUTCDate(target.getUTCDate() + n * 7);
         else if (unit.startsWith("mo")) target.setUTCMonth(target.getUTCMonth() + n);
         else target.setUTCFullYear(target.getUTCFullYear() + n);
-        if (Number.isFinite(target.getTime())) {
+        if (Number.isFinite(target.getTime()) && target.getUTCFullYear() >= 1 && target.getUTCFullYear() <= 9999) {
             const ans = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(target);
             const isoOut = target.toISOString().slice(0, 10);
             return { answer: ans, copyValue: isoOut, detail: isoOut, category: "Date", icon: "org.ambrosia.calendar" };
@@ -919,7 +919,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return { answer: ch, copyValue: ch, detail: `U+${cp.toString(16).toUpperCase().padStart(4, "0")} · decimal ${cp}`, category: "Character", icon: "accessories-character-map" };
         }
     }
-    const asciiM = s.match(/^ascii\s+(.)$/i);
+    const asciiM = s.match(/^ascii\s+(.)$/iu);
     if (asciiM) {
         const cp = asciiM[1].codePointAt(0);
         return { answer: String(cp), copyValue: String(cp), detail: `‘${asciiM[1]}’ · U+${cp.toString(16).toUpperCase().padStart(4, "0")} · 0x${cp.toString(16).toUpperCase()}`, category: "Character", icon: "accessories-character-map" };

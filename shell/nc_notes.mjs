@@ -35,7 +35,8 @@ export function parseRecentNotes(raw, limit = 3, nowMs = Date.now(), clock24 = f
         if (!line.trim()) continue;
         const parts = line.split("\t");
         if (parts.length < 5) continue;
-        const mtime = Number(parts[0]) || 0;
+        const rawMtime = Number(parts[0]);
+        const mtime = Number.isFinite(rawMtime) ? rawMtime : 0;
         const folder = (parts[1] || "Notes").trim();
         const title = (parts[2] || "").trim();
         const snippet = (parts[3] || "").trim();

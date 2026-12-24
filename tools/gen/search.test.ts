@@ -645,5 +645,7 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(tb.diskSummary).toBe("1.5 TB available of 2.0 TB");
         expect(matchSystemStatusQuery("hostname", tb)?.answer).toBe("ambrosia-box");
         expect(matchSystemStatusQuery("computer name", tb)?.copyValue).toBe("ambrosia-box");
+        expect(evaluateQuickInfo("today + 99999999 days", new Date("2026-06-01T12:00:00Z"))).toBeNull();
+        expect(evaluateQuickInfo("ascii 🍎", new Date("2026-06-01T12:00:00Z"))?.answer).toBe("127822");
     });
 });
