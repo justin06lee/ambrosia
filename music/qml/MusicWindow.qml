@@ -900,6 +900,8 @@ Window {
                         }
                         Platform.Menu {
                             id: musicSearchMenu
+                            onAboutToShow: win.menusOpen++
+                            onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                             Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
                             Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }

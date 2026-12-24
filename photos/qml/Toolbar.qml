@@ -431,6 +431,8 @@ Item {
                 }
                 Platform.Menu {
                     id: searchCtxMenu
+                    onAboutToShow: toolbar.window.menusOpen++
+                    onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
                     Platform.MenuItem { text: "Cut"; enabled: field.selectedText.length > 0; onTriggered: { field.cut(); toolbar.window.query = field.text; } }
                     Platform.MenuItem { text: "Copy"; enabled: field.selectedText.length > 0; onTriggered: field.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: { field.paste(); toolbar.window.query = field.text; } }
