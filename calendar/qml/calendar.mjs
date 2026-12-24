@@ -2419,13 +2419,15 @@ export function parseVcardBirthdays(vcards) {
     return out;
 }
 
-export function birthdayEvents(birthdays, fromDay, toDay) {
+export function birthdayEvents(birthdays, fromDay, toDay, defaultAlert) {
     if (!birthdays || birthdays.length === 0 || !fromDay || !toDay || toDay < fromDay)
         return [];
     const y0 = Number(fromDay.slice(0, 4));
     const y1 = Number(toDay.slice(0, 4));
     if (isNaN(y0) || isNaN(y1))
         return [];
+    const alertVal = (defaultAlert !== undefined && defaultAlert !== null && defaultAlert !== "" && Number.isFinite(Number(defaultAlert)))
+        ? Number(defaultAlert) : null;
     const out = [];
     for (let y = y0; y <= y1; ++y) {
         const leap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
@@ -2457,6 +2459,7 @@ export function birthdayEvents(birthdays, fromDay, toDay) {
                 readOnly: true,
                 completed: false,
                 travelMinutes: 0,
+                alert: alertVal,
             });
         }
     }
@@ -2471,8 +2474,8 @@ function ordinal(n) {
     return n + (mod10 === 1 ? "st" : mod10 === 2 ? "nd" : mod10 === 3 ? "rd" : "th");
 }
 
-export function withBirthdays(events, birthdays, fromDay, toDay) {
-    const bdays = birthdayEvents(birthdays, fromDay, toDay);
+export function withBirthdays(events, birthdays, fromDay, toDay, defaultAlert) {
+    const bdays = birthdayEvents(birthdays, fromDay, toDay, defaultAlert);
     if (bdays.length === 0)
         return events;
     return events.concat(bdays);

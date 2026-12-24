@@ -41,6 +41,7 @@ QtObject {
     property alias alternateCalendar: saved.alternateCalendar
     property alias alternateCalendarKind: saved.alternateCalendarKind
     property alias birthdayAlert: saved.birthdayAlert
+    property alias birthdaysIgnoreAlerts: saved.birthdaysIgnoreAlerts
     property alias timeToLeave: saved.timeToLeave
     property alias showSharedMessages: saved.showSharedMessages
     property alias showInvitationMessages: saved.showInvitationMessages
@@ -117,6 +118,7 @@ QtObject {
         property string alert: ""
         property string dayAlert: ""
         property string birthdayAlert: ""
+        property bool birthdaysIgnoreAlerts: false
         property string hidden: ""
         property bool weekNumbers: false
         property bool yearEvents: false

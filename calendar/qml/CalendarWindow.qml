@@ -71,7 +71,8 @@ Window {
         const own = Logic.shown(calendars, span[0], span[1], hidden);
         const withRem = remindersShown ? Logic.withReminders(own, reminderLists, span[0], span[1], Prefs.doneReminders) : own;
         const withHol = holidaysShown ? Logic.withHolidays(withRem, span[0], span[1]) : withRem;
-        return birthdaysShown ? Logic.withBirthdays(withHol, birthdays, span[0], span[1]) : withHol;
+        const bdayAlert = (!Prefs.birthdaysIgnoreAlerts && Prefs.birthdayAlert !== "") ? Number(Prefs.birthdayAlert) : null;
+        return birthdaysShown ? Logic.withBirthdays(withHol, birthdays, span[0], span[1], bdayAlert) : withHol;
     }
     readonly property var chosenEvent: chosen === "" ? null : events.find(each => each.key === chosen) ?? null
     // Reminders' lists & contact birthdays parsed from local vCards.
@@ -790,17 +791,21 @@ Window {
         if (calendar !== null && wanted !== "")
             updateCalendar(id, wanted, calendar.color);
     }
+    property string birthdayInfoCalId: ""
     function calendarInfo(id) {
         card = "";
         const cal = calendarOf(id);
-        if (cal && cal.name.toLowerCase() === "birthdays")
+        if (cal && cal.name.toLowerCase() === "birthdays") {
+            birthdayInfoCalId = id;
             birthdaySheet.open("“" + cal.name + "” Info", !!cal.ignoreAlerts);
-        else
+        } else {
             calendarSheet.edit(id);
+        }
     }
     function openBirthdaysInfo() {
         card = "";
-        birthdaySheet.open("“Birthdays” Info", false);
+        birthdayInfoCalId = "";
+        birthdaySheet.open("“Birthdays” Info", Prefs.birthdaysIgnoreAlerts);
     }
     function openRemindersInfo() {
         card = "";
@@ -1418,6 +1423,16 @@ Window {
             anchors.fill: parent
             window: win
             onOpenContactsRequested: App.openSettings("appleaccount")
+            onAccepted: (ignore) => {
+                if (win.birthdayInfoCalId !== "") {
+                    const cal = win.calendarOf(win.birthdayInfoCalId);
+                    if (cal)
+                        win.updateCalendar(cal.id, cal.name, cal.color, cal.description, ignore);
+                    win.birthdayInfoCalId = "";
+                } else {
+                    Prefs.birthdaysIgnoreAlerts = ignore;
+                }
+            }
         }
 
         Platform.Menu {

@@ -1132,4 +1132,14 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         expect(C.nextAlert([reparsed], t1340)).toBe(0);
         expect(C.alertsDue([reparsed, active], t1340, t1350).map((a: any) => a.title)).toEqual(["Loud Standup"]);
     });
+
+    test("birthdayEvents applies default birthdayAlert offset and clears it when ignored", () => {
+        const bdays = [{ name: "Ada Lovelace", month: 12, day: 10, birthYear: 1990 }];
+        const withAlert = C.birthdayEvents(bdays, "2026-12-01", "2026-12-31", 540);
+        expect(withAlert.length).toBe(1);
+        expect(withAlert[0].alert).toBe(540);
+        const ignored = C.birthdayEvents(bdays, "2026-12-01", "2026-12-31", null);
+        expect(ignored.length).toBe(1);
+        expect(ignored[0].alert).toBeNull();
+    });
 });
