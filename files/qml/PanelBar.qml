@@ -16,11 +16,11 @@ Item {
     Rectangle {
         width: parent.width
         height: 1
-        color: Theme.dark ? "#454343" : "#e8e8e8"
+        color: Theme.dark ? "#464443" : "#e8e8e8"
     }
 
     Row {
-        x: 18
+        x: 20
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
         PushButton {
@@ -41,19 +41,19 @@ Item {
 
     Row {
         anchors.right: parent.right
-        anchors.rightMargin: 18
+        anchors.rightMargin: 20
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 10
+        spacing: 8.5
         PushButton {
             text: "Cancel"
-            width: Math.max(implicitWidth, accept.implicitWidth, 78)
+            width: Math.max(implicitWidth, accept.implicitWidth, 79)
             onClicked: bar.finder.close()
         }
         PushButton {
             id: accept
             primary: true
             text: bar.finder.panelVerb
-            width: Math.max(implicitWidth, 78)
+            width: Math.max(implicitWidth, 79)
             enabled: bar.finder.panelCanChoose
             onClicked: bar.finder.panelChoose()
         }

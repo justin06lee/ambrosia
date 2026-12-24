@@ -140,8 +140,9 @@ QtObject {
     readonly property int pathBar: 28
     // The status bar under it (View ▸ Show Status Bar): measured 28 pt exact on macOS 26.
     readonly property int statusBar: 28
-    // Another app's Open or Save panel: measured from live macOS 26 NSOpenPanel & expanded NSSavePanel.
-    readonly property int panelBar: 58
+    // Another app's Open or Save panel: measured from live macOS 27.3 NSOpenPanel & expanded NSSavePanel.
+    readonly property int panelSidebarWidth: 159
+    readonly property int panelBar: 65
     readonly property int panelName: 102
 
     // Search: the toolbar's field (Finder's search button opened), its

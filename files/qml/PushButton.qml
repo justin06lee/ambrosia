@@ -15,9 +15,9 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 6
-    color: !enabled ? (Theme.dark ? "#2d2b2b" : "#f5f5f5")
+    color: !enabled ? (Theme.dark ? "#302e2d" : "#f6f6f6")
                     : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
-                              : (tap.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#565656" : "#e2e2e2") : (Theme.dark ? "#353333" : "#ebebeb")))
+                              : (tap.pressed ? (Theme.dark ? "#464443" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#565656" : "#e2e2e2") : (Theme.dark ? "#393837" : "#efefef")))
     border.width: button.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
     border.color: button.activeFocus ? Theme.accent.bg : (primary ? (Theme.dark ? "#ffffff" : "#1c1c1e") : (Theme.dark ? "#9a9a9a" : "#444444"))
     clip: true
@@ -32,8 +32,8 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
-        font.weight: button.onAlert ? 500 : (style ? style.weight : 400)
-        color: !button.enabled ? (Theme.dark ? "#6d6d6d" : "#b8b8b8")
+        font.weight: 500
+        color: !button.enabled ? (Theme.dark ? "#7d7c7b" : "#c0c0c0")
                                : button.primary ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {

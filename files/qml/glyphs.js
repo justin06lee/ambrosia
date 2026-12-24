@@ -91,7 +91,7 @@ var glyphs = {
     sortDown: { stroke: "M5.0 9.0L12 16.0l7.0-7.0", width: 2.0 },
     pathSeparator: { stroke: "M9 6l6 6-6 6", width: 2.4 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
-    chevronUpDown: { stroke: "M8.5 9.5L12 6l3.5 3.5M8.5 14.5L12 18l3.5-3.5", width: 2 },
+    chevronUpDown: { stroke: "M7.0 9.5L12 4.5l5.0 5.0M7.0 14.5L12 19.5l5.0-5.0", width: 2.3 },
     overflow: { stroke: "M6.5 6.5l5.5 5.5-5.5 5.5M12.5 6.5l5.5 5.5-5.5 5.5", width: 2 },
     // In the shortcut menu's tag dots: add the tag, or take it away.
     plus: { stroke: "M12 6v12M6 12h12", width: 2.6 },
