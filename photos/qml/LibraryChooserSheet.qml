@@ -30,18 +30,18 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSub: dark ? "#2e2e2e" : "#e5e5e5"
-    readonly property color hdrSep: dark ? "#424242" : "#e5e5e5"
-    readonly property color stripeFill: dark ? "#292929" : "#f4f5f5"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color disabledFill: dark ? "#2c2a2a" : "#f5f5f5"
-    readonly property color disabledInk: dark ? "#6d6c6c" : "#aeaeae"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrSub: dark ? "#323232" : "#e8e8e8"
+    readonly property color hdrSep: dark ? "#444444" : "#e5e5e5"
+    readonly property color stripeFill: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color disabledFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open() {
         selectedIndex = libraries.length > 0 ? 0 : -1;
@@ -129,20 +129,61 @@ Item {
             }
         }
 
+        // Blue folder icon in nib mode (x=20, y=20, 64×64)
+        Canvas {
+            visible: !sheet.useAppIcon
+            x: 20; y: 20; width: 64; height: 64
+            onPaint: {
+                const ctx = getContext("2d");
+                if (!ctx) return;
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = "#48b6f3";
+                ctx.beginPath();
+                ctx.moveTo(4, 14);
+                ctx.quadraticCurveTo(4, 9, 9, 9);
+                ctx.lineTo(22, 9);
+                ctx.quadraticCurveTo(26, 9, 28, 13);
+                ctx.lineTo(55, 13);
+                ctx.quadraticCurveTo(60, 13, 60, 18);
+                ctx.lineTo(60, 48);
+                ctx.quadraticCurveTo(60, 54, 54, 54);
+                ctx.lineTo(10, 54);
+                ctx.quadraticCurveTo(4, 54, 4, 48);
+                ctx.closePath();
+                ctx.fill();
+                const grad = ctx.createLinearGradient(0, 17, 0, 54);
+                grad.addColorStop(0.0, "#66cbfa");
+                grad.addColorStop(1.0, "#41b2f0");
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundedRect(4, 17, 56, 37, 5, 5);
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255,255,255,0.35)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(8, 17.5);
+                ctx.lineTo(56, 17.5);
+                ctx.stroke();
+            }
+        }
+
         // Heading & subtitle
         Text {
             x: 92; y: 24; width: 344
             text: "Choose Library"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
         Text {
-            x: 92; y: 52; width: 350
+            x: 92; y: 52; width: 344
             wrapMode: Text.WordWrap
             text: "Choose a photo library from the list, find another library on your computer, or create a new library."
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-            lineHeight: 1.18
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -161,7 +202,8 @@ Item {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
                     text: "Library Name"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                    color: sheet.dark ? "#fbfbfb" : "#343434"
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
                 Rectangle { x: 225; y: 6; width: 1; height: 16; color: sheet.hdrSep }
@@ -169,7 +211,8 @@ Item {
                     x: 231; anchors.verticalCenter: parent.verticalCenter
                     text: "Last Modified"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-                    color: sheet.dark ? "#fbfbfb" : "#343434"
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
             }
@@ -248,6 +291,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Other Library..."
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -261,6 +305,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Create New..."
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -276,6 +321,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Choose Library"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: !sheet.hasSelection
                     ? sheet.disabledInk
                     : (sheet.activeControls ? "#ffffff" : sheet.btnInk)

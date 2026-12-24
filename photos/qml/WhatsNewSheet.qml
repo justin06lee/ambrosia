@@ -26,8 +26,10 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color inkSecondary: dark ? "#d8d8d8" : "#303030"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color inkSecondary: dark ? "#dadada" : "#515151"
+    readonly property color ringAccent: dark ? "#0d7eff" : "#0078fb"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 0
@@ -39,6 +41,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 34
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 34 })
         renderType: Text.NativeRendering
     }
 
@@ -58,7 +61,7 @@ Rectangle {
                 radius: 6.5
                 color: "transparent"
                 border.width: 1
-                border.color: Theme.accent.bg
+                border.color: root.ringAccent
             }
 
             Text {
@@ -70,6 +73,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
 
@@ -81,6 +85,7 @@ Rectangle {
                 color: root.inkSecondary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
         }
@@ -97,9 +102,10 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: root.buttonLabel
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
