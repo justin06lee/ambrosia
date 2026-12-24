@@ -27,22 +27,22 @@ Item {
     signal publishRequested()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
     readonly property color checkOnFill: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#424141" : "#dbdbdb")
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
-        : (dark ? "#e3e2e2" : "#212121")
+        : (dark ? "#e5e5e5" : "#262626")
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(cal, cb) {
         headingText = (cal && cal.name) ? cal.name : "Calendar";
@@ -172,6 +172,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -186,6 +188,8 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -293,6 +297,8 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -377,6 +383,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
 
@@ -401,6 +409,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -428,6 +438,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -452,6 +464,9 @@ Item {
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

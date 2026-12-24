@@ -26,15 +26,15 @@ Rectangle {
     signal removeRecentsClicked()
     signal helpClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color disCtrlFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color disCtrlInk: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disCtrlFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disCtrlInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
 
     component AdvCheck: Item {
         property bool checked: false
@@ -72,6 +72,8 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -102,7 +104,8 @@ Rectangle {
             color: root.canRemoveRecents ? root.ctrlInk : root.disCtrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -121,7 +124,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }

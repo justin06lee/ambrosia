@@ -25,15 +25,16 @@ Rectangle {
 
     signal helpClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color cardCtrlFill: dark ? "#3b3939" : "#e4e4e4"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color cardCheckOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#484646" : "#d5d5d5")
-    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color cbInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color cardFill: dark ? "#2b2929" : "#f8f8f8"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color cardCtrlFill: dark ? "#3e3c3c" : "#e8e8e8"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color cardCheckOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#dcdcdc")
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     component CalPopup: Rectangle {
         property string label: ""
@@ -49,6 +50,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -110,16 +113,18 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.cbInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
     }
 
-    Text { x: 110; y: 24; width: 90; height: 16; text: "Account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 110; y: 24; width: 90; height: 16; text: "Account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     CalPopup { x: 209; y: 20; label: root.accountLabel }
 
     // Default alerts card (x=20, y=64, w=497, h=134, r=10)
@@ -127,10 +132,10 @@ Rectangle {
         x: 20; y: 64; width: 497; height: 134; radius: 10
         color: root.cardFill
 
-        Text { x: 80; y: 24; width: 118; height: 16; text: "Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 80; y: 24; width: 118; height: 16; text: "Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         CalPopup { x: 207; y: 20; inCard: true; label: root.eventsAlert }
 
-        Text { x: 80; y: 58; width: 118; height: 16; text: "All Day Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 80; y: 58; width: 118; height: 16; text: "All Day Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         CalPopup { x: 207; y: 54; inCard: true; label: root.allDayAlert }
 
         CalCheck {
@@ -141,7 +146,7 @@ Rectangle {
         }
     }
 
-    Text { x: 100; y: 222; width: 118; height: 16; text: "Birthdays:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 100; y: 222; width: 118; height: 16; text: "Birthdays:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     CalPopup { x: 227; y: 218; label: root.birthdaysAlert }
 
     CalCheck { x: 36; y: 254; width: 150; checked: root.timeToLeave; label: "Time to Leave"; onToggled: root.timeToLeave = !root.timeToLeave }
@@ -152,7 +157,10 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        lineHeight: 1.08
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
     }
 
     CalCheck { x: 36; y: 333; width: 390; checked: root.showSharedMessages; label: "Show shared calendar messages in Notification Center"; onToggled: root.showSharedMessages = !root.showSharedMessages }
@@ -162,7 +170,7 @@ Rectangle {
     Rectangle {
         x: 493; y: 347; width: 24; height: 24; radius: 12
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 }
