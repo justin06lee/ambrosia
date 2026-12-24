@@ -89,7 +89,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Look.labelY - height / 2
             text: tool.name
-            style: Theme.text.footnote
+            font.pixelSize: 11
+            font.weight: 400
             color: tool.usable ? (tool.front ? Look.toolLabel : Look.toolLabelInactive) : (tool.front ? Look.toolLabelOff : Look.toolLabelOffInactive)
         }
     }
@@ -158,7 +159,8 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: Look.labelY - height / 2
             text: "View"
-            style: Theme.text.footnote
+            font.pixelSize: 11
+            font.weight: 400
             color: toolbar.window.looksActive ? Look.toolLabel : Look.toolLabelInactive
         }
     }
@@ -184,7 +186,7 @@ Item {
         Item {
             id: volumeTool
             readonly property bool front: toolbar.window.looksActive
-            readonly property bool canAdd: !!(toolbar.window.may && (toolbar.window.may.addVolume || toolbar.window.may.erase))
+            readonly property bool canAdd: !!(toolbar.window.may && (toolbar.window.may.addVolume !== undefined ? toolbar.window.may.addVolume : toolbar.window.may.erase))
             readonly property bool canRemove: !!(toolbar.window.may && toolbar.window.may.removeVolume)
             readonly property bool usable: canAdd || canRemove
 
@@ -296,7 +298,8 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Look.labelY - height / 2
                 text: "Volume"
-                style: Theme.text.footnote
+                font.pixelSize: 11
+                font.weight: 400
                 color: volumeTool.usable
                     ? (volumeTool.front ? Look.toolLabel : Look.toolLabelInactive)
                     : (volumeTool.front ? Look.toolLabelOff : Look.toolLabelOffInactive)
@@ -314,7 +317,7 @@ Item {
             glyph: "partition"
             name: "Partition"
             slotWidth: 54
-            usable: !!(toolbar.window.may && (toolbar.window.may.partition || toolbar.window.may.erase))
+            usable: !!(toolbar.window.may && (toolbar.window.may.partition !== undefined ? toolbar.window.may.partition : toolbar.window.may.erase))
             onClicked: if (toolbar.window.askPartition) toolbar.window.askPartition()
         }
         Tool {
@@ -330,7 +333,7 @@ Item {
             name: "Restore"
             glyphSize: 21
             slotWidth: 50
-            usable: !!(toolbar.window.may && (toolbar.window.may.restore || toolbar.window.may.erase))
+            usable: !!(toolbar.window.may && (toolbar.window.may.restore !== undefined ? toolbar.window.may.restore : toolbar.window.may.erase))
             onClicked: if (toolbar.window.askRestore) toolbar.window.askRestore()
         }
         Tool {
