@@ -42,7 +42,8 @@ Button::Button(DecorationButtonType type, Decoration *decoration, QObject *paren
 {
     setGeometry(QRectF(0, 0, Tokens::diameter, Tokens::diameter));
     // Gray and back as the window loses and gains focus.
-    connect(decoration->window(), &DecoratedWindow::activeChanged, this, [this] { update(); });
+    if (decoration && decoration->window())
+        connect(decoration->window(), &DecoratedWindow::activeChanged, this, [this] { update(); });
 
     if (type == DecorationButtonType::Maximize) {
         // KDecoration ties the click to maximizing: ours decides first.
@@ -88,6 +89,8 @@ void Button::mouseReleaseEvent(QMouseEvent *event)
 void Button::zoomOrFill()
 {
     auto *deco = static_cast<Decoration *>(decoration());
+    if (!deco)
+        return;
     QObject *window = deco->parent();
     if (m_option || !window || !window->property("fullScreen").isValid() || !window->property("fullScreenable").toBool()) {
         deco->requestToggleMaximization(Qt::LeftButton);

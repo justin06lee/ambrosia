@@ -87,7 +87,7 @@ const A11yPrefs &a11yPrefs()
             s_mtime = mt;
             s_size = sz;
             s_prefs = A11yPrefs{};
-            if (fi.exists()) {
+            if (fi.exists() && fi.isFile()) {
                 QSettings s(cfg, QSettings::IniFormat);
                 s.beginGroup(QStringLiteral("Ambrosia"));
                 s_prefs.increaseContrast = s.value(QStringLiteral("IncreaseContrast"), false).toBool();
@@ -182,6 +182,8 @@ public:
 
     void watch(QWidget *window)
     {
+        if (!window)
+            return;
 #ifdef AMBROSIA_HAVE_KWINDOWSYSTEM
         window->removeEventFilter(this);
         window->installEventFilter(this);
@@ -242,6 +244,8 @@ qreal blurredMenuOpacity(const QStyle *underneath)
     static const qreal opacity = [] {
         const QStringList files = QStandardPaths::locateAll(QStandardPaths::GenericConfigLocation, QStringLiteral("breezerc"));
         for (const QString &file : files) {
+            if (!QFileInfo(file).isFile())
+                continue;
             const QVariant value = QSettings(file, QSettings::IniFormat).value(QStringLiteral("Style/MenuOpacity"));
             if (value.isValid()) {
                 return qBound(0.0, value.toDouble() / 100, 1.0);

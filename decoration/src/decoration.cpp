@@ -53,12 +53,12 @@ static QFileSystemWatcher *a11yWatcher()
         const QString cfg = base.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : base;
         if (!cfg.isEmpty()) {
             const QString file = cfg + QStringLiteral("/kdeglobals");
-            if (QFileInfo::exists(cfg))
+            if (QFileInfo(cfg).isDir())
                 w->addPath(cfg);
-            if (QFileInfo::exists(file))
+            if (QFileInfo(file).isFile())
                 w->addPath(file);
             auto rewatch = [w, file](const QString &) {
-                if (QFileInfo::exists(file) && !w->files().contains(file))
+                if (QFileInfo(file).isFile() && !w->files().contains(file))
                     w->addPath(file);
             };
             QObject::connect(w, &QFileSystemWatcher::directoryChanged, w, rewatch);
@@ -85,6 +85,8 @@ Decoration::Decoration(QObject *parent, const QVariantList &args)
 bool Decoration::init()
 {
     auto *w = window();
+    if (!w)
+        return false;
     m_lights = new DecorationButtonGroup(DecorationButtonGroup::Position::Left, this, &Button::create);
     m_lights->setSpacing(Tokens::gap);
 
@@ -97,7 +99,8 @@ bool Decoration::init()
     connect(w, &DecoratedWindow::maximizedChanged, this, &Decoration::updateLayout);
     connect(w, &DecoratedWindow::nextScaleChanged, this, &Decoration::updateLayout);
     connect(w, &DecoratedWindow::paletteChanged, this, &Decoration::updateScheme);
-    connect(settings().get(), &DecorationSettings::fontChanged, this, [this] { update(); });
+    if (auto s = settings())
+        connect(s.get(), &DecorationSettings::fontChanged, this, [this] { update(); });
     if (auto *watcher = a11yWatcher()) {
         connect(watcher, &QFileSystemWatcher::fileChanged, this, &Decoration::updateScheme);
         connect(watcher, &QFileSystemWatcher::directoryChanged, this, &Decoration::updateScheme);
@@ -126,7 +129,7 @@ static A11yFlags readA11yFlags()
         return cached;
     const QString file = cfg + QStringLiteral("/kdeglobals");
     const QFileInfo info(file);
-    if (!info.exists()) {
+    if (!info.exists() || !info.isFile()) {
         lastSize = -1;
         lastMtime = {};
         cached = {};
