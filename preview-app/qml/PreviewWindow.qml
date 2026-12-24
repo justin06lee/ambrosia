@@ -1171,7 +1171,24 @@ Window {
                         color: Theme.color.label.primary
                         selectionColor: Theme.textHighlight
                         selectedTextColor: Theme.color.label.primary
+                        selectByMouse: true
                         clip: true
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.RightButton
+                            onPressed: (mouse) => {
+                                password.forceActiveFocus();
+                                pdfPwdMenu.open();
+                                mouse.accepted = true;
+                            }
+                        }
+                        Platform.Menu {
+                            id: pdfPwdMenu
+                            Platform.MenuItem { text: "Paste"; enabled: password.canPaste; onTriggered: password.paste() }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Select All"; enabled: password.length > 0; onTriggered: password.selectAll() }
+                            Platform.MenuItem { text: "Clear"; enabled: password.length > 0; onTriggered: password.text = "" }
+                        }
                         onAccepted: {
                             if (document.unlock(text)) {
                                 text = "";

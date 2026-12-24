@@ -63,6 +63,12 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.finish("cancel")
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib

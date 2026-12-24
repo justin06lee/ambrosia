@@ -70,6 +70,12 @@ Item {
         visible = false;
     }
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     function submit() {
         openMenu = "";
         helpOpen = false;
