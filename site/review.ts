@@ -21,9 +21,10 @@ let mode: "server" | "local" = "local";
 let state: Review = { items: {} };
 const listeners = new Set<() => void>();
 
+const FORBIDDEN_IDS = new Set(["__proto__", "constructor", "prototype"]);
 export const storageMode = () => mode;
 export const getItem = (id: string): ItemReview =>
-  Object.prototype.hasOwnProperty.call(state.items, id) ? state.items[id]! : { thread: [] };
+  !FORBIDDEN_IDS.has(id) && Object.prototype.hasOwnProperty.call(state.items, id) ? state.items[id]! : { thread: [] };
 export const allItems = () => state.items;
 export const onChange = (fn: () => void) => listeners.add(fn);
 const emit = () => listeners.forEach((fn) => fn());
@@ -87,12 +88,14 @@ async function update(id: string, change: { verdict?: Verdict | null; message?: 
       return;
     }
   } else {
+    if (FORBIDDEN_IDS.has(id)) return;
     const item = Object.prototype.hasOwnProperty.call(state.items, id)
       ? state.items[id]!
       : (state.items[id] = { thread: [] });
     if (!Array.isArray(item.thread)) item.thread = [];
     if (change.verdict !== undefined) item.verdict = change.verdict;
-    if (change.message) item.thread.push({ author: "you", text: change.message, at: new Date().toISOString() });
+    const cleanMsg = typeof change.message === "string" ? change.message.trim().slice(0, 8000) : "";
+    if (cleanMsg) item.thread.push({ author: "you", text: cleanMsg, at: new Date().toISOString() });
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {}
@@ -112,7 +115,10 @@ export function toMarkdown(titles: Map<string, string>): string {
     const msgs = Array.isArray(item.thread) ? item.thread : [];
     if (!item.verdict && msgs.length === 0) continue;
     lines.push(`## ${title}${item.verdict ? ` (${label[item.verdict]})` : ""}`, "");
-    for (const m of msgs) lines.push(`- **${m.author}:** ${String(m.text ?? "").replace(/\r?\n+/g, " ")}`);
+    for (const m of msgs) {
+      const who = m.author === "claude" ? "claude" : "you";
+      lines.push(`- **${who}:** ${String(m.text ?? "").replace(/\r?\n+/g, " ")}`);
+    }
     lines.push("");
   }
   return lines.join("\n");

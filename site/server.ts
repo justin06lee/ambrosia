@@ -3,7 +3,7 @@
 //
 //   bun run review            → http://localhost:4747
 
-import { realpathSync, renameSync, unlinkSync } from "node:fs";
+import { realpathSync, renameSync, statSync, unlinkSync } from "node:fs";
 import { join, normalize, resolve, sep } from "node:path";
 import homepage from "./index.html";
 import type { Review, Verdict } from "./review";
@@ -46,6 +46,17 @@ const write = (fn: (review: Review) => void) => {
   return next;
 };
 
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+function isLocalOrigin(origin: string | null): boolean {
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    return (parsed.protocol === "http:" || parsed.protocol === "https:") && LOCAL_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 const rawPort = Number(process.env.PORT ?? 4747);
 const server = Bun.serve({
   hostname: process.env.HOST ?? "127.0.0.1",
@@ -55,9 +66,13 @@ const server = Bun.serve({
   development: { hmr: false, console: true },
   routes: {
     "/": homepage,
-    "/api/review": { GET: async () => Response.json(await read()) },
+    "/api/review": { GET: async () => Response.json(await read(), { headers: { "cache-control": "no-store" } }) },
     "/api/review/:id": {
       POST: async (req) => {
+        if (!isLocalOrigin(req.headers.get("origin")))
+          return new Response("forbidden origin", { status: 403 });
+        if (!(req.headers.get("content-type") ?? "").toLowerCase().includes("application/json"))
+          return new Response("unsupported media type", { status: 415 });
         const id = req.params.id;
         if (!/^[a-z0-9-]{1,80}$/.test(id) || id === "constructor" || id === "prototype" || id === "tostring" || id === "valueof")
           return new Response("bad id", { status: 400 });
@@ -73,7 +88,7 @@ const server = Bun.serve({
           if (body.verdict !== undefined) item.verdict = body.verdict;
           if (message) item.thread.push({ author: "you", text: message, at: new Date().toISOString() });
         });
-        return Response.json(await read());
+        return Response.json(await read(), { headers: { "cache-control": "no-store" } });
       },
     },
   },
@@ -93,6 +108,7 @@ const server = Bun.serve({
     try {
       const realRoot = realpathSync(root);
       const realFull = realpathSync(full);
+      if (!statSync(realFull).isFile()) return new Response("Not found", { status: 404 });
       const allowed = STATIC.some((prefix) => {
         try {
           const realPrefix = realpathSync(resolve(realRoot, prefix));
@@ -105,7 +121,7 @@ const server = Bun.serve({
     } catch {
       return new Response("Not found", { status: 404 });
     }
-    return new Response(file);
+    return new Response(file, { headers: { "x-content-type-options": "nosniff" } });
   },
 });
 
