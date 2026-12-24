@@ -542,15 +542,14 @@ Item {
                     title: "Are you sure you want to permanently erase the items in the Trash?",
                     text: "You can't undo this action.",
                     accept: "Empty Trash",
-                    action: () => { if (Settings.uiSoundEffects) Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                    action: () => Session.emptyTrash(true)
                 });
                 event.accepted = true;
                 return;
             }
         }
         if (cmd && shift && alt && event.key === Qt.Key_Backspace) {
-            if (Settings.uiSoundEffects) Session.sound("trash-empty");
-            Quickshell.execDetached(["ktrash6", "--empty"]);
+            Session.emptyTrash(true);
             event.accepted = true;
             return;
         }

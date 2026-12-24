@@ -133,6 +133,7 @@ Singleton {
         const dir = String(path || Quickshell.env("HOME") || "/");
         Quickshell.execDetached(["sh", "-c",
             'd="$1"; [ -d "$d" ] || d=$(dirname -- "$d"); '
+            + 'd=$(cd -- "$d" 2>/dev/null && pwd) || d="${HOME:-/}"; '
             + 'if command -v konsole >/dev/null 2>&1; then exec konsole --workdir "$d"; '
             + 'elif command -v ghostty >/dev/null 2>&1; then exec ghostty --working-directory="$d"; '
             + 'elif command -v alacritty >/dev/null 2>&1; then exec alacritty --working-directory "$d"; '
@@ -140,6 +141,23 @@ Singleton {
             + 'elif command -v foot >/dev/null 2>&1; then exec foot --working-directory "$d"; '
             + 'elif command -v xterm >/dev/null 2>&1; then cd -- "$d" && exec xterm; fi',
             "sh", dir]);
+    }
+
+    function emptyTrash(playSound) {
+        if (playSound !== false && Settings.uiSoundEffects)
+            sound("trash-empty");
+        Quickshell.execDetached(["sh", "-c",
+            'if command -v ktrash6 >/dev/null 2>&1; then exec ktrash6 --empty; '
+            + 'elif command -v gio >/dev/null 2>&1; then exec gio trash --empty; fi']);
+    }
+
+    function pickScreenColor() {
+        Quickshell.execDetached(["sh", "-c",
+            'sfx="$1"; raw=$(qdbus6 org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker.pick 2>/dev/null); [ -n "$raw" ] || exit 0; '
+            + 'hex=$(python3 -c "import re,sys; m=re.search(r\\"[0-9]+\\", sys.argv[1]); v=int(m.group(0)) if m else -1; print(f\\"#{(v>>16)&255:02x}{(v>>8)&255:02x}{v&255:02x}\\" if v>=0 else \\"\\")" "$raw" 2>/dev/null); [ -n "$hex" ] || exit 0; '
+            + 'printf "%s" "$hex" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; '
+            + 'command -v notify-send >/dev/null 2>&1 && notify-send -a "Color Meter" -- "Copied Color" "$hex"',
+            "sh", Settings.uiSoundEffects ? "1" : "0"]);
     }
 
     function lock() {
@@ -275,7 +293,7 @@ Singleton {
         if (!path)
             return;
         Quickshell.execDetached(["sh", "-c",
-            'img="$1"; sfx="$2"; app="$3"; [ -f "$img" ] || exit 0; '
+            'img=$(readlink -f -- "$1" 2>/dev/null || printf "%s" "$1"); sfx="$2"; app="$3"; [ -f "$img" ] || exit 0; '
             + session.ocrRunScript
             + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; command -v notify-send >/dev/null 2>&1 && notify-send -a "$app" -- "Copied Live Text" "$(printf "%s" "$txt" | cut -c1-120)"; '
             + 'else command -v notify-send >/dev/null 2>&1 && notify-send -a "$app" -- "Live Text" "No text found in image."; fi',

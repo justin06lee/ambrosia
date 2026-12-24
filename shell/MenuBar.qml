@@ -246,7 +246,7 @@ PanelWindow {
                 ? {
                     text: "Empty Trash",
                     shortcut: "⌥⇧⌘⌫",
-                    action: () => { if (Settings.uiSoundEffects) Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                    action: () => Session.emptyTrash(true)
                 }
                 : {
                     text: "Empty Trash…",
@@ -255,7 +255,7 @@ PanelWindow {
                         title: "Are you sure you want to permanently erase the items in the Trash?",
                         text: "You can't undo this action.",
                         accept: "Empty Trash",
-                        action: () => { if (Settings.uiSoundEffects) Session.sound("trash-empty"); Quickshell.execDetached(["ktrash6", "--empty"]); }
+                        action: () => Session.emptyTrash(true)
                     })
                 },
             { separator: true },
@@ -317,7 +317,7 @@ PanelWindow {
                 'umask 077; dir="${XDG_RUNTIME_DIR:-/tmp}"; '
                 + 'for spec in "image/png:png" "image/jpeg:jpg" "image/webp:webp"; do '
                 + 'mime=${spec%%:*}; ext=${spec#*:}; out=$(mktemp "$dir/ambrosia-clip-XXXXXX.$ext") || exit 1; '
-                + 'if wl-paste --type "$mime" > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview "$out" >/dev/null 2>&1 & exit 0; fi; '
+                + 'if wl-paste --type "$mime" > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview -- "$out" >/dev/null 2>&1 & exit 0; fi; '
                 + 'rm -f -- "$out"; done; ambrosia-preview >/dev/null 2>&1 &']) },
             { text: "Speak Clipboard Text", action: () => Quickshell.execDetached(["sh", "-c",
                 'txt=$(wl-paste --no-newline 2>/dev/null | head -c 4000); [ -n "$txt" ] || exit 0; '
@@ -329,11 +329,7 @@ PanelWindow {
             { separator: true },
             { text: "Capture Screen…", shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
             { text: "Extract Text from Screen", action: () => Session.extractTextFromScreen() },
-            { text: "Pick Screen Color", action: () => Quickshell.execDetached(["sh", "-c",
-                'sfx="$1"; raw=$(qdbus6 org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker.pick 2>/dev/null); [ -n "$raw" ] || exit 0; '
-                + 'hex=$(python3 -c "import re,sys; m=re.search(r\\"[0-9]+\\", sys.argv[1]); v=int(m.group(0)) if m else -1; print(f\\"#{(v>>16)&255:02x}{(v>>8)&255:02x}{v&255:02x}\\" if v>=0 else \\"\\")" "$raw" 2>/dev/null); [ -n "$hex" ] || exit 0; '
-                + 'printf "%s" "$hex" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; command -v notify-send >/dev/null 2>&1 && notify-send -a "Color Meter" -- "Copied Color" "$hex"',
-                "sh", Settings.uiSoundEffects ? "1" : "0"]) },
+            { text: "Pick Screen Color", action: () => Session.pickScreenColor() },
             { text: "Search with Spotlight", shortcut: "⌘Space", action: () => Popups.toggleSearch(bar.screen) },
             { separator: true },
             { text: "Services Settings…", action: () => Session.settings("keyboard") },
