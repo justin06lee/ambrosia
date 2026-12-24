@@ -19,16 +19,18 @@ Rectangle {
 
     signal formatChanged(int index)
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color popFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 20; y: 5; width: 49; height: 17
+        x: 20; y: 5.5; width: 49; height: 17
         text: root.label
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -44,6 +46,8 @@ Rectangle {
             color: root.popInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }

@@ -75,7 +75,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.cbInk
             font.family: Theme.uiFont
@@ -139,7 +139,7 @@ Rectangle {
     }
 
     // Crossfade Duration slider (track x=286, y=351, w=243, h=6; thumb x=306.5, y=346, w=20, h=16)
-    Text { x: 135; y: 346; width: 131; height: 16; text: "Crossfade Duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 135; y: 346.5; width: 130.5; height: 16; text: "Crossfade Duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 286; y: 351; width: 243; height: 6; radius: 3; color: root.trackCol }
     Rectangle { x: 286; y: 351; width: 30; height: 6; radius: 3; color: root.activeTrackCol }
     Rectangle { x: 306.5; y: 346; width: 20; height: 16; radius: 8; color: "#ffffff"; border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4" }
@@ -150,9 +150,9 @@ Rectangle {
             color: root.tickCol
         }
     }
-    Text { x: 287; y: 366; text: "1"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-    Text { x: 388; y: 366; text: "seconds"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-    Text { x: 514; y: 366; text: "12"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 287; y: 367; text: "1"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 388; y: 367; text: "seconds"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 514; y: 367; text: "12"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     Rectangle { x: 20; y: 389.5; width: 600; height: 1; color: root.divCol }
 
@@ -167,32 +167,32 @@ Rectangle {
             color: root.tickCol
         }
     }
-    Text { x: 260; y: 423; text: "low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-    Text { x: 475; y: 423; text: "high"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 260; y: 425.5; text: "low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 475; y: 425.5; text: "high"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     PlayCheck { y: 447; width: 160; checked: root.crossfadeSongs; label: "Crossfade Songs:"; onToggled: root.crossfadeSongs = !root.crossfadeSongs }
     PlayCheck { y: 471; width: 160; checked: root.soundEnhancer; label: "Sound Enhancer:"; onToggled: root.soundEnhancer = !root.soundEnhancer }
     PlayCheck { y: 495; width: 140; checked: root.soundCheck; label: "Sound Check"; onToggled: root.soundCheck = !root.soundCheck }
-    Text { x: 145; y: 518; text: "Automatically adjusts song playback volume to the same level."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 145; y: 518.5; text: "Automatically adjusts song playback volume to the same level."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
-    Text { x: 50; y: 545; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 545.5; width: 86.5; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 541; width: 320; label: root.streamingQuality }
-    Text { x: 145; y: 572; text: "TBD"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 145; y: 572.5; text: "TBD"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     Rectangle { x: 20; y: 594.5; width: 600; height: 1; color: root.divCol }
 
     // Lossless Audio
-    Text { x: 145; y: 604; text: "Lossless Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 145; y: 604.5; text: "Lossless Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     PlayCheck { y: 628; width: 180; checked: root.losslessEnabled; label: "Enable Lossless Audio"; onToggled: root.losslessEnabled = !root.losslessEnabled }
 
-    Text { x: 50; y: 654; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 654.5; width: 86.5; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 650; width: 320; label: root.losslessStreaming }
 
-    Text { x: 50; y: 682; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 682.5; width: 86.5; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 678; width: 320; label: root.losslessDownload }
 
     Text {
-        x: 145; y: 707; width: 455
+        x: 145; y: 707.5; width: 455
         text: "Lossless files preserve every detail of the original audio. Turning this on will consume\nsignificantly more data."
         color: root.labelInk
         font.family: Theme.uiFont
@@ -205,21 +205,21 @@ Rectangle {
     Rectangle { x: 20; y: 743.5; width: 600; height: 1; color: root.divCol }
 
     // Spatial Audio
-    Text { x: 145; y: 753; text: "Spatial Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-    Text { x: 35; y: 779; width: 102; height: 16; text: "Dolby Atmos:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 145; y: 753.5; text: "Spatial Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 35; y: 781.5; width: 101.5; height: 16; text: "Dolby Atmos:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 775; width: 111; label: root.dolbyAtmos }
 
-    Text { x: 15; y: 815; width: 122; height: 16; text: "HDMI Passthrough:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 817.5; width: 121.5; height: 16; text: "HDMI Passthrough:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 811; width: 201; label: root.hdmiPassthrough }
 
     Rectangle { x: 20; y: 848.5; width: 600; height: 1; color: root.divCol }
 
     // Video Quality
-    Text { x: 145; y: 858; text: "Video Quality"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-    Text { x: 50; y: 884; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 145; y: 858.5; text: "Video Quality"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 50; y: 886.5; width: 86.5; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 880; width: 173.5; label: root.videoStreaming }
 
-    Text { x: 50; y: 913; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 915.5; width: 86.5; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 909; width: 197.5; height: 23; label: root.videoDownload }
 
     // Bottom full-width divider (y=939.5)

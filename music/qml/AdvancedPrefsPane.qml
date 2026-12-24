@@ -75,7 +75,7 @@ Rectangle {
         }
 
         Text {
-            x: 22.5; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.checkLabelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -114,7 +114,7 @@ Rectangle {
 
     // Section 1: Library
     Text {
-        x: 18; y: 20; width: 134; height: 16
+        x: 18; y: 20.5; width: 133.5; height: 16
         text: "Library:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
@@ -129,7 +129,7 @@ Rectangle {
         onClicked: root.addDeletePlaylistSongs = !root.addDeletePlaylistSongs
     }
     Text {
-        x: 182; y: 43; width: 404; height: 42
+        x: 182; y: 43.5; width: 380; height: 42
         text: "Songs added to playlists you create will also be added to your library. Deleting songs from your library will also remove them from those playlists."
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
@@ -144,7 +144,7 @@ Rectangle {
         onClicked: root.addDeleteFavoriteSongs = !root.addDeleteFavoriteSongs
     }
     Text {
-        x: 182; y: 115; width: 404; height: 28
+        x: 182; y: 115.5; width: 380; height: 28
         text: "Songs you favorite will also be added to your library. Deleting songs from your library will also remove them from your favorites."
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
@@ -159,7 +159,7 @@ Rectangle {
         onClicked: root.updateArtwork = !root.updateArtwork
     }
     Text {
-        x: 182; y: 173; width: 404; height: 28
+        x: 182; y: 173.5; width: 380; height: 28
         text: "This allows Music to update artwork and metadata for songs you imported into your Library."
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
@@ -171,13 +171,13 @@ Rectangle {
     Rectangle { x: 20; y: 207.5; width: root.width - 40; height: 1; color: root.sepColor }
 
     // Section 2: Reset / Remotes buttons
-    Text { x: 182; y: 220; width: 252; height: 16; text: "This Mac is not paired with any remotes:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 182; y: 220.5; width: 252; height: 16; text: "This Mac is not paired with any remotes:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     ActionButton { x: 443.5; y: 215; width: 139; label: "Forget All Remotes"; onClicked: root.forgetRemotesClicked() }
 
-    Text { x: 182; y: 249; width: 252; height: 16; text: "Reset all dialog warnings:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 182; y: 249.5; width: 252; height: 16; text: "Reset all dialog warnings:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     ActionButton { x: 443.5; y: 245; width: 139; label: "Reset Warnings"; onClicked: root.resetWarningsClicked() }
 
-    Text { x: 182; y: 280; width: 252; height: 16; text: "Reset Music Store cache:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 182; y: 280.5; width: 252; height: 16; text: "Reset Music Store cache:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     ActionButton { x: 443.5; y: 276; width: 139; label: "Reset Cache"; onClicked: root.resetCacheClicked() }
 
     // Divider 2 (y=306.5)
@@ -185,7 +185,7 @@ Rectangle {
 
     // Section 3: Window
     Text {
-        x: 18; y: 315; width: 134; height: 16
+        x: 18; y: 315.5; width: 133.5; height: 16
         text: "Window:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
@@ -210,7 +210,7 @@ Rectangle {
 
     // Section 4: Accessibility
     Text {
-        x: 18; y: 369; width: 134; height: 16
+        x: 18; y: 369.5; width: 133.5; height: 16
         text: "Accessibility:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13

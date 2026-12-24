@@ -22,9 +22,9 @@ Rectangle {
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color sepTop: dark ? "#393939" : "#e5e5e5"
     readonly property color sepBot: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color bodyInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnFill: activeControls ? "#017aff" : (dark ? "#353333" : "#ebebeb")
-    readonly property color btnInk: activeControls ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: activeControls ? "#017aff" : (dark ? "#3b3a3a" : "#efefef")
+    readonly property color btnInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     // Collaborator list area (y=466..665.5)
     Rectangle {
@@ -43,6 +43,8 @@ Rectangle {
                     color: root.bodyInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                 }
@@ -66,6 +68,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
