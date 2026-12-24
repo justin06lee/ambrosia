@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Ambrosia
 import Files
@@ -1824,12 +1825,16 @@ Window {
         color: glassy ? "transparent" : Finder.content
         Rectangle {
             z: 999
-            visible: Theme.increaseContrast || Theme.showBorders
+            visible: !win.full
             anchors.fill: parent
             radius: frame.radius
             color: "transparent"
-            border.width: 1
-            border.color: Theme.dark ? "#9a9a9a" : "#444444"
+            border.width: Theme.increaseContrast ? 1.5 : (Theme.showBorders ? 1 : 0.5)
+            border.color: Theme.increaseContrast
+                ? (Theme.dark ? "#9a9a9a" : "#444444")
+                : Theme.showBorders
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(0, 0, 0, 0.28))
+                    : (Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.12))
         }
 
         Backing {
@@ -1912,6 +1917,22 @@ Window {
         }
 
         Item {
+            id: mainShape
+            visible: false
+            layer.enabled: true
+            width: main.width
+            height: main.height
+            Rectangle {
+                anchors.fill: parent
+                topLeftRadius: win.sidebarShown ? 0 : frame.radius
+                bottomLeftRadius: win.sidebarShown ? 0 : frame.radius
+                topRightRadius: win.panelKind === "save" ? 0 : frame.radius
+                bottomRightRadius: win.isPanel ? 0 : frame.radius
+                color: "#ffffff"
+            }
+        }
+
+        Item {
             id: main
             x: win.sidebarShown ? sidebar.x + sidebar.width : 0
             // A panel keeps a row over the folder for a save's name, and a
@@ -1919,6 +1940,13 @@ Window {
             y: win.panelKind === "save" ? Finder.panelName : 0
             width: parent.width - x
             height: parent.height - y - (win.isPanel ? Finder.panelBar : 0)
+            layer.enabled: !win.full && !App.offscreen && width > 0 && height > 0
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: mainShape
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
 
             Loader {
                 id: pane

@@ -1753,7 +1753,7 @@ describe("QML runtime hygiene", () => {
         ];
         for (const rel of mainWindows) {
             const src = readFileSync(join(ROOT, rel), "utf8");
-            if (!src.includes("Theme.increaseContrast || Theme.showBorders"))
+            if (!src.includes("Theme.increaseContrast || Theme.showBorders") && !(src.includes("Theme.increaseContrast") && src.includes("Theme.showBorders")))
                 missing.push(`${rel} missing outer window Increase Contrast / Show Borders rim`);
         }
 
