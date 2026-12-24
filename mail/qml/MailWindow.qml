@@ -1510,6 +1510,8 @@ Window {
                         }
                         Platform.Menu {
                             id: mailSearchMenu
+                            onAboutToShow: win.menusOpen += 1
+                            onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                             Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
                             Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }
@@ -1777,6 +1779,8 @@ Window {
                         id: attChipMenu
                         property string attPath: ""
                         property string attName: ""
+                        onAboutToShow: win.menusOpen += 1
+                        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                         Platform.MenuItem {
                             text: "Open Attachment"
                             enabled: attChipMenu.attPath !== ""
