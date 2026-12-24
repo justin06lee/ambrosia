@@ -18,9 +18,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property string headingText: matchNib
-        ? "Your Calendar 'zulunk' has been published successfully, and can be subscribed at URL : DO NOT LOCALIZE"
-        : "Your Calendar 'Home' has been published successfully, and can be subscribed at URL:"
+    property string headingText: matchNib ? "Your Calendar 'zulunk' has been published successfully, and can be subscribed at URL : DO NOT LOCALIZE" : "Your Calendar 'Home' has been published successfully, and can be subscribed at URL:"
     property string subscribeUrl: "not available"
 
     signal visitRequested(string url)
