@@ -250,6 +250,8 @@ Item {
                     }
                     Platform.Menu {
                         id: impErrMenu
+                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
                         Platform.MenuItem { text: "Copy"; enabled: logEdit.selectedText.length > 0; onTriggered: logEdit.copy() }
                         Platform.MenuItem { text: "Select All"; enabled: logEdit.text.length > 0; onTriggered: logEdit.selectAll() }
                     }

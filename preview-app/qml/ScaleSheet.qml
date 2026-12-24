@@ -163,6 +163,11 @@ Item {
                 }
                 Platform.Menu {
                     id: scaleInputMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: scaleInput.canUndo; onTriggered: { scaleInput.undo(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuItem { text: "Redo"; enabled: scaleInput.canRedo; onTriggered: { scaleInput.redo(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: scaleInput.selectedText.length > 0; onTriggered: { scaleInput.cut(); sheet.scaleText = scaleInput.text; } }
                     Platform.MenuItem { text: "Copy"; enabled: scaleInput.selectedText.length > 0; onTriggered: scaleInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: scaleInput.canPaste; onTriggered: { scaleInput.paste(); sheet.scaleText = scaleInput.text; } }

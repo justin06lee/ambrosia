@@ -117,6 +117,11 @@ Rectangle {
             }
             Platform.Menu {
                 id: linkFieldMenu
+                onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                Platform.MenuItem { text: "Undo"; enabled: entry.canUndo; onTriggered: entry.undo() }
+                Platform.MenuItem { text: "Redo"; enabled: entry.canRedo; onTriggered: entry.redo() }
+                Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
                 Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
                 Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }

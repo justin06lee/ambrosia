@@ -173,6 +173,11 @@ Item {
                 }
                 Platform.Menu {
                     id: annotLinesMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: linesInput.canUndo; onTriggered: linesInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: linesInput.canRedo; onTriggered: linesInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: linesInput.canPaste; onTriggered: linesInput.paste() }

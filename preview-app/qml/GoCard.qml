@@ -123,6 +123,11 @@ Rectangle {
                 }
                 Platform.Menu {
                     id: goEntryMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: entry.canUndo; onTriggered: entry.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: entry.canRedo; onTriggered: entry.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }

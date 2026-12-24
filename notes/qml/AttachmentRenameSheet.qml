@@ -43,10 +43,10 @@ Item {
 
     function submit() {
         const cb = onSave;
-        const next = attachmentName.trim();
+        const next = attachmentName.trim().replace(/[\0/\\]/g, "-");
         visible = false;
         onSave = null;
-        if (cb && next !== "") cb(next);
+        if (cb && next !== "" && next !== "." && next !== "..") cb(next);
     }
 
     anchors.fill: parent
@@ -145,6 +145,11 @@ Item {
                 }
                 Platform.Menu {
                     id: attachRenMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: nameInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: nameInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
