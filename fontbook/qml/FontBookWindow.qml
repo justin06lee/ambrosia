@@ -74,7 +74,13 @@ Window {
         collections = Book.withMember(collections, name, family);
     }
 
-    readonly property var families: Library.families
+    readonly property var families: {
+        const src = Library.families;
+        if (!src || typeof src.length !== "number") return [];
+        const out = [];
+        for (let i = 0; i < src.length; i++) out.push(src[i]);
+        return out;
+    }
     readonly property var listedFamilies: {
         const list = Book.listed(families, {
             section: section,
