@@ -376,6 +376,11 @@ Window {
         if (p)
             composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "");
     }
+    property var failedSend: null
+    function openDeliveryFallbackFor(payload, reason) {
+        failedSend = payload || null;
+        deliveryFallbackSheet.open(reason || "");
+    }
     function flushPendingSend() {
         undoSendTimer.stop();
         const p = pendingSend;
@@ -384,8 +389,7 @@ Window {
         if (!p) return;
         const err = MailStore.sendMessage(p.draftId, p.to, p.cc, p.subject, p.body, p.bcc || "");
         if (err !== "") {
-            composeSheet.openWith(p.to, p.subject, p.body, p.draftId, p.cc, p.bcc || "");
-            composeSheet.errorText = err;
+            openDeliveryFallbackFor(p, err);
         }
     }
     onClosing: if (pendingSend !== null) flushPendingSend()
@@ -1712,6 +1716,8 @@ Window {
             visible: false
             onSendRequested: (draftId, to, cc, subject, body, bcc) => win.queueSend(draftId, to, cc, subject, body, bcc)
             onScheduleRequested: (draftId, to, cc, subject, body, sendAtMs, bcc) => win.scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc)
+            onSendFailed: (draftId, to, cc, subject, body, bcc, reason) => win.openDeliveryFallbackFor(
+                { draftId: draftId, to: to, cc: cc, bcc: bcc || "", subject: subject, body: body }, reason)
         }
         // macOS 27 Mail Send Later status pill (0 px when no emails scheduled).
         Rectangle {
@@ -1864,6 +1870,35 @@ Window {
             visible: false
             onOpenConnectionDoctor: connectionDoctorSheet.open()
             onOpenSmtpSettings: Preferences.show("Mail", "SettingsWindow")
+            onEditMessage: {
+                const f = win.failedSend;
+                win.failedSend = null;
+                if (f)
+                    composeSheet.openWith(f.to, f.subject, f.body, f.draftId, f.cc, f.bcc || "");
+                else
+                    win.openCompose("", "", "", "");
+            }
+            onTryLater: {
+                const f = win.failedSend;
+                win.failedSend = null;
+                if (f) {
+                    MailStore.saveDraft(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "");
+                    win.remindToastText = "Message saved to Drafts for later delivery";
+                    remindToastTimer.restart();
+                }
+            }
+            onRetryWithServer: (serverName) => {
+                const f = win.failedSend;
+                if (!f) return;
+                const err = MailStore.sendMessage(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "");
+                if (err !== "") {
+                    deliveryFallbackSheet.open(err);
+                } else {
+                    win.failedSend = null;
+                    win.remindToastText = serverName ? ("Sent via " + serverName) : "Message sent";
+                    remindToastTimer.restart();
+                }
+            }
         }
         OutOfOfficeSheet { id: outOfOfficeSheet; visible: false }
         ImapQuotaSheet { id: imapQuotaSheet; visible: false }
