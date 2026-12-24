@@ -28,18 +28,18 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: root.dark ? "#fafafa" : "#060606"
-    readonly property color checkLabelInk: root.dark ? "#e0e0e0" : "#242424"
-    readonly property color sepColor: root.dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelInk: root.dark ? "#e3e3e3" : "#343434"
+    readonly property color sepColor: root.dark ? "#474646" : "#eaeaea"
     readonly property color checkedFill: root.matchNib
-        ? (root.dark ? "#434141" : "#dbdbdb")
+        ? (root.dark ? "#4c4b4b" : "#e2e2e2")
         : (root.dark ? "#0d7eff" : "#0078fb")
     readonly property color checkTick: root.matchNib
-        ? (root.dark ? "#e3e2e2" : "#212121")
+        ? (root.dark ? "#e5e5e5" : "#262626")
         : "#ffffff"
-    readonly property color uncheckedFill: root.dark ? "#393838" : "#e6e6e6"
-    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: root.dark ? "#e0e0e0" : "#242424"
+    readonly property color uncheckedFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: root.dark ? "#e5e5e5" : "#262626"
 
     component PrefCheckbox: Item {
         property bool checked: false
@@ -79,6 +79,7 @@ Rectangle {
             text: parent.label
             color: root.checkLabelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -100,7 +101,8 @@ Rectangle {
             anchors.centerIn: parent
             text: parent.label
             color: (parent.primary && !root.matchNib) ? "#ffffff" : root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -116,6 +118,7 @@ Rectangle {
         text: "Library:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
 
@@ -126,10 +129,11 @@ Rectangle {
         onClicked: root.addDeletePlaylistSongs = !root.addDeletePlaylistSongs
     }
     Text {
-        x: 182; y: 43; width: 380; height: 42
+        x: 182; y: 43; width: 404; height: 42
         text: "Songs added to playlists you create will also be added to your library. Deleting songs from your library will also remove them from those playlists."
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14
     }
 
@@ -140,10 +144,11 @@ Rectangle {
         onClicked: root.addDeleteFavoriteSongs = !root.addDeleteFavoriteSongs
     }
     Text {
-        x: 182; y: 115; width: 380; height: 28
+        x: 182; y: 115; width: 404; height: 28
         text: "Songs you favorite will also be added to your library. Deleting songs from your library will also remove them from your favorites."
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14
     }
 
@@ -154,10 +159,11 @@ Rectangle {
         onClicked: root.updateArtwork = !root.updateArtwork
     }
     Text {
-        x: 182; y: 173; width: 380; height: 28
+        x: 182; y: 173; width: 404; height: 28
         text: "This allows Music to update artwork and metadata for songs you imported into your Library."
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14
     }
 
@@ -165,13 +171,13 @@ Rectangle {
     Rectangle { x: 20; y: 207.5; width: root.width - 40; height: 1; color: root.sepColor }
 
     // Section 2: Reset / Remotes buttons
-    Text { x: 182; y: 220; width: 252; height: 16; text: "This Mac is not paired with any remotes:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 182; y: 220; width: 252; height: 16; text: "This Mac is not paired with any remotes:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     ActionButton { x: 443.5; y: 215; width: 139; label: "Forget All Remotes"; onClicked: root.forgetRemotesClicked() }
 
-    Text { x: 182; y: 249; width: 252; height: 16; text: "Reset all dialog warnings:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 182; y: 249; width: 252; height: 16; text: "Reset all dialog warnings:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     ActionButton { x: 443.5; y: 245; width: 139; label: "Reset Warnings"; onClicked: root.resetWarningsClicked() }
 
-    Text { x: 182; y: 280; width: 252; height: 16; text: "Reset Music Store cache:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 182; y: 280; width: 252; height: 16; text: "Reset Music Store cache:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     ActionButton { x: 443.5; y: 276; width: 139; label: "Reset Cache"; onClicked: root.resetCacheClicked() }
 
     // Divider 2 (y=306.5)
@@ -183,6 +189,7 @@ Rectangle {
         text: "Window:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     PrefCheckbox {
@@ -207,6 +214,7 @@ Rectangle {
         text: "Accessibility:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
     PrefCheckbox {
@@ -227,7 +235,8 @@ Rectangle {
             anchors.centerIn: parent
             text: "?"
             color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 14
+            font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }

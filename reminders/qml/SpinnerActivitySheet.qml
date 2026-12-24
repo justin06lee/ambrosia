@@ -16,8 +16,8 @@ Rectangle {
     property string messageText: "DO NOT LOCALIZE"
     property bool spinning: true
 
-    readonly property color titleInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color spokeInk: root.dark ? "#969696" : "#6a6a6a"
+    readonly property color titleInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color spokeInk: root.dark ? "#a0a0a0" : "#a6a6a6"
 
     Text {
         x: 20; y: 20; width: root.width - 40; height: 17
@@ -26,6 +26,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

@@ -29,14 +29,15 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: root.dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color cbInk: root.dark ? "#e3e3e3" : "#343434"
     readonly property color linkInk: "#007aff"
-    readonly property color divCol: root.dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
-    readonly property color checkOffFill: root.dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: root.dark ? "#434141" : "#dbdbdb"
-    readonly property color checkOnTick: root.dark ? "#e3e2e2" : "#212121"
+    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: root.dark ? "#e5e5e5" : "#262626"
 
     component MusicCheck: Item {
         property bool checked: false
@@ -71,9 +72,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.cbInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -85,7 +88,7 @@ Rectangle {
     }
 
     // Section 1: Library
-    Text { x: 80; y: 20; width: 92; height: 16; text: "Library:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 20; width: 92; height: 16; text: "Library:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 20; width: 220; checked: root.syncCloudLibrary; label: "Sync Cloud Music Library"; onToggled: root.syncCloudLibrary = !root.syncCloudLibrary }
     Text {
         x: 200; y: 44; width: 495
@@ -93,7 +96,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         lineHeight: 1.25
     }
 
@@ -104,7 +109,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     MusicCheck { y: 126; width: 270; checked: root.alwaysCheckDownloads; label: "Always check for available downloads"; onToggled: root.alwaysCheckDownloads = !root.alwaysCheckDownloads }
@@ -112,18 +119,18 @@ Rectangle {
     Rectangle { x: 20; y: 149.5; width: 842; height: 1; color: root.divCol }
 
     // Section 2: Show & List Size
-    Text { x: 80; y: 160; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 160; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 160; width: 140; checked: root.showAppleMusic; label: "Apple Music"; onToggled: root.showAppleMusic = !root.showAppleMusic }
 
-    Text { x: 80; y: 186; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 186; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 186; width: 140; checked: root.showItunesStore; label: "iTunes Store"; onToggled: root.showItunesStore = !root.showItunesStore }
 
-    Text { x: 80; y: 212; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 212; width: 92; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 212; width: 140; checked: root.showStarRatings; label: "Star ratings"; onToggled: root.showStarRatings = !root.showStarRatings }
 
     MusicCheck { y: 238; width: 200; checked: root.showSongsCheckboxes; label: "Songs list checkboxes"; onToggled: root.showSongsCheckboxes = !root.showSongsCheckboxes }
 
-    Text { x: 80; y: 265; width: 92; height: 16; text: "List Size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 80; y: 265; width: 92; height: 16; text: "List Size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 180; y: 261.5; width: 96; height: 24; radius: 6
         color: root.ctrlFill
@@ -134,6 +141,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -162,7 +171,7 @@ Rectangle {
     Rectangle { x: 20; y: 291.5; width: 842; height: 1; color: root.divCol }
 
     // Section 3: Notifications
-    Text { x: 70; y: 302; width: 102; height: 16; text: "Notifications:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 70; y: 302; width: 102; height: 16; text: "Notifications:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     MusicCheck { y: 302; width: 180; checked: root.notifySongChanges; label: "When song changes"; onToggled: root.notifySongChanges = !root.notifySongChanges }
 
     Rectangle { x: 20; y: 326.5; width: 842; height: 1; color: root.divCol }
@@ -174,6 +183,8 @@ Rectangle {
         color: root.linkInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.privacyClicked() }
     }
 
@@ -184,7 +195,7 @@ Rectangle {
     Rectangle {
         x: 20; y: 373; width: 24; height: 24; radius: 12
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
@@ -192,7 +203,7 @@ Rectangle {
     Rectangle {
         x: 718; y: 373; width: 66; height: 24; radius: 6
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
@@ -200,7 +211,7 @@ Rectangle {
     Rectangle {
         x: 796; y: 373; width: 66; height: 24; radius: 6
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }
