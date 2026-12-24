@@ -22,15 +22,17 @@ Rectangle {
     signal trackAdded(int index)
 
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
-    // SELECTED MUSIC heading (x=24, y=78, h=16)
+    // SELECTED MUSIC heading (x=24, y=78.5, h=16)
     Text {
-        x: 24; y: 78; width: 191; height: 16
+        x: 24; y: 78.5; width: 191; height: 16
         text: "SELECTED MUSIC"
         color: root.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -48,23 +50,26 @@ Rectangle {
                 text: modelData.title || ""
                 color: root.headingInk
                 font.family: Theme.uiFont; font.pixelSize: 12
+                font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
                 elide: Text.ElideRight; width: parent.width - 8
             }
         }
     }
 
-    // MUSIC LIBRARY heading (x=24, y=377, h=17) + toggle pill (x=188, y=371, 29×23.5, r=6)
+    // MUSIC LIBRARY heading (x=24, y=377.5, h=17) + toggle pill (x=188, y=371, 29×23.5, r=6)
     Text {
-        x: 24; y: 377; width: 158; height: 17
+        x: 24; y: 377.5; width: 158; height: 17
         text: "MUSIC LIBRARY"
         color: root.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
-        x: 188; y: 371; width: 29; height: 23.5; radius: 7
+        x: 188; y: 371; width: 29; height: 23.5; radius: 6
         color: root.btnFill
 
         MouseArea {
@@ -92,6 +97,7 @@ Rectangle {
                 text: modelData.title || ""
                 color: root.headingInk
                 font.family: Theme.uiFont; font.pixelSize: 12
+                font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
                 elide: Text.ElideRight; width: parent.width - 8
             }
             MouseArea { anchors.fill: parent; onClicked: root.trackAdded(index) }

@@ -13,17 +13,17 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string message: ""
     property real progress: 0.0
 
     signal cancelled()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
 
     Text {
         visible: root.message.length > 0
@@ -32,6 +32,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -52,12 +54,12 @@ Rectangle {
             width: Math.max(4, root.progress * parent.width)
             height: parent.height
             radius: 4
-            color: root.activeControls ? Theme.accent.bg : "#aaaaaa"
+            color: root.activeControls ? "#007aff" : "#aaaaaa"
         }
     }
 
     Rectangle {
-        x: 289; y: 66; width: 66; height: 24; radius: 7
+        x: 289; y: 66; width: 66; height: 24; radius: 6
         color: root.ctrlFill
 
         Text {
@@ -66,7 +68,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
