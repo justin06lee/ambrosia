@@ -16,12 +16,12 @@ Rectangle {
     property string operatorLabel: ""
     property string valueLabel: ""
 
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     component CondPopup: Rectangle {
         property string label: ""
-        width: 57.5; height: 24; radius: 7
+        width: 57.5; height: 24; radius: 6
         color: root.ctrlFill
 
         Text {
@@ -31,6 +31,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 

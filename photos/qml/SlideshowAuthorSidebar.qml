@@ -13,31 +13,31 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property int activeTab: 0 // 0 = Themes, 1 = Music
     property string playLabel: "Play Slideshow"
     property alias bodyContent: bodyArea.data
 
     signal playClicked()
 
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color sepBotTop: dark ? "#484848" : "#dbdbdb"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color sepBotTop: dark ? "#494949" : "#dcdcdc"
     readonly property color bodyBg: dark ? "#282828" : "#f0f0f0"
-    readonly property color segTrack: dark ? "#353333" : "#ebebeb"
+    readonly property color segTrack: dark ? "#3b3a3a" : "#efefef"
     readonly property color segActive: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
         : (dark ? "#4f4d4d" : "#cdcdcd")
-    readonly property color segActiveInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
-    readonly property color segInactiveInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color segActiveInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color segInactiveInk: dark ? "#e5e5e5" : "#262626"
 
-    // Segmented control "Themes | Music" (x=23, y=8, w=196, h=24, r=7)
+    // Segmented control "Themes | Music" (x=23, y=8, w=196, h=24, r=6)
     Rectangle {
-        x: 23; y: 8; width: 196; height: 24; radius: 7
+        x: 23; y: 8; width: 196; height: 24; radius: 6
         color: root.segTrack
 
         Rectangle {
             x: root.activeTab === 0 ? 0 : 98
-            y: 0; width: 98; height: 24; radius: 7
+            y: 0; width: 98; height: 24; radius: 6
             color: root.segActive
         }
 
@@ -56,7 +56,9 @@ Rectangle {
                         color: root.activeTab === index ? root.segActiveInk : root.segInactiveInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: Font.Medium
+                        font.weight: (root.activeTab === index && root.activeControls) ? Font.Medium : Font.Normal
+                        font.variableAxes: ({ "opsz": 13 })
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -84,9 +86,9 @@ Rectangle {
     Rectangle { x: 0; y: root.height - 44.5; width: root.width; height: 0.5; color: root.sepBotTop }
     Rectangle { x: 0; y: root.height - 44.0; width: root.width; height: 0.5; color: root.sepColor }
 
-    // "Play Slideshow" button (x=22, y=400, w=195, h=24, r=7)
+    // "Play Slideshow" button (x=22, y=400, w=195, h=24, r=6)
     Rectangle {
-        x: 22; y: root.height - 33; width: root.width - 44; height: 24; radius: 7
+        x: 22; y: root.height - 33; width: root.width - 44; height: 24; radius: 6
         color: root.activeControls ? "#017aff" : root.segTrack
 
         Text {
@@ -95,7 +97,9 @@ Rectangle {
             color: root.activeControls ? "#ffffff" : root.segInactiveInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

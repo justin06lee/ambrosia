@@ -20,12 +20,12 @@ Rectangle {
     signal removeClicked()
     signal addClicked()
 
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
-    // Criterion popup button (x=4, y=4.5, w=130, h=24, r=7)
+    // Criterion popup button (x=4, y=4.5, w=130, h=24, r=6)
     Rectangle {
-        x: 4; y: 4.5; width: 130; height: 24; radius: 7
+        x: 4; y: 4.5; width: 130; height: 24; radius: 6
         color: root.ctrlFill
 
         Text {
@@ -35,6 +35,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }

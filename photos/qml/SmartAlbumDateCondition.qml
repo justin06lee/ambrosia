@@ -18,10 +18,12 @@ Rectangle {
     property string endDate: "2/13/1982"
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#2e2c2c" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color dateInk: dark ? "#e2e2e2" : "#343434"
+    readonly property color stepChevInk: dark ? "#b0b0b0" : "#898989"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#323131" : "#efefef"
     readonly property color stepRule: dark ? "#514f4f" : "#cbcbcb"
 
     component DateField: Item {
@@ -45,12 +47,15 @@ Rectangle {
             }
 
             TextInput {
-                x: 12; y: 0; width: parent.width - 18; height: 22
+                x: 12; y: 0.5; width: parent.width - 18; height: 22
                 text: parent.parent.value
                 onTextChanged: parent.parent.value = text
-                color: root.ctrlInk
+                color: root.dateInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.features: ({ "tnum": 1 })
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter
             }
         }
@@ -63,7 +68,7 @@ Rectangle {
 
             Canvas {
                 anchors.fill: parent
-                property color ink: root.ctrlInk
+                property color ink: root.stepChevInk
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
@@ -86,7 +91,7 @@ Rectangle {
 
     // Operator popup
     Rectangle {
-        x: 2; y: 2; width: 57.5; height: 24; radius: 7
+        x: 2; y: 2; width: 57.5; height: 24; radius: 6
         color: root.ctrlFill
 
         Text {
@@ -96,6 +101,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -124,11 +131,13 @@ Rectangle {
     DateField { x: 68.5; y: 4; value: root.startDate; onValueChanged: root.startDate = value }
 
     Text {
-        x: 232.5; y: 7; width: 16.5; height: 16
+        x: 232.5; y: 7.5; width: 16.5; height: 16
         text: "to"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
