@@ -25,6 +25,66 @@ it is a copy.
 
 ## Open, biggest first
 
+### Live Audit — macOS 27.3 vs live `tenet` (2026-12-24, ranked by how often it is in front of you)
+
+Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spotlight, Notification Center, Files, System Settings, Mission Control, native app launches) against real macOS 27.3 Golden Gate (build 26C62) on `charizard`. Old "COMPLETE" marks below are NOT trusted — these open items are the active queue, taken one component per round from the top with fresh SBS + diff verification in `out/ref/`.
+
+- [ ] **A1. Menu Bar — transparent bar, Desktop menus, status clutter, clock spacing (always in front of you; Light & Dark)**
+  - Seen live (`out/ref/audit-2026-12-24/sbs-menubar-light.png`):
+    1. Opaque grey frosted menu bar strip with a sharp horizontal bottom seam at `y=30` (`menuBarBackground: true`) instead of macOS 27.3's 100% transparent bar over the desktop with adaptive white ink + subtle shadow (`out/ref/sweep27-menubar/mac27-light-{left,right}.png`).
+    2. Desktop Menu Bar shows only `Files  Go  Window  Help` — completely missing `File`, `Edit`, and `View` (macOS Finder always shows `  Finder  File  Edit  View  Go  Window  Help`).
+    3. Default right-side status clutter: AirDrop (`((•))`) and `xdg-desktop-portal-kde` ("Remote Control") show next to Wi-Fi by default.
+    4. Clock reads `Wed Dec 23  11:01PM` without macOS 27.3's thin space before `PM` (`11:14 PM`) and balanced date-to-time gap.
+
+- [ ] **A2. The Dock & Stacks — separator, glass pill geometry/rim, tooltip glass, persistent Files dot (always in front of you; Light & Dark)**
+  - Seen live (`out/ref/audit-2026-12-24/dock-light-tooltip-sep.png`, `out/ref/sweep27-dock/s27-v2-dock-light-{left,right}-end-quad.png`):
+    1. Vertical separator in Light mode is a harsh dark brown/black 1px line instead of macOS 27.3's soft translucent glass divider.
+    2. Dock hover tooltip (`System Settings`) is an opaque matte off-white pill instead of a translucent Liquid Glass speech bubble.
+    3. Dock pill height/rim/right-end spacing: top edge sits ~3–4 pt lower than macOS 27.3 with dimmer Light specular rim + faint dark outer outline; Trash sits ~12 pt left of macOS 27.3; Files lacks Finder's always-present running dot on the Desktop.
+    4. Downloads Stack Fan (`out/live/audit-light-stack-c.png`): opaque matte beige label pills and ASCII `>` (`Open in Files >`) instead of Liquid Glass pills + chevron; Downloads folder sits misaligned higher than app tiles.
+
+- [ ] **A3. Files (Finder) Window Chrome — square right corners, missing green-light tiling popover, toolbar glass (open constantly; Light & Dark)**
+  - Seen live (`out/ref/audit-2026-12-24/files-square-corners.png`, `out/ref/audit-2026-12-24/files-green-hover-no-popover.png`):
+    1. **Top-right and bottom-right corners are 90° razor-sharp squares** in both Light and Dark mode (left corners are rounded `r=14`, right content pane paints opaque over the corner mask!).
+    2. **Hovering the green traffic light does NOT open the Window Tiling Popover** (glyphs light up, popover never appears).
+    3. Green traffic-light diagonal-arrow glyph looks nearly merged into a dark square at 1×.
+    4. Toolbar capsules: `< | >` pill casts a heavy blurry grey shadow halo in Light mode, and Dark toolbar pills are flat matte grey without macOS 27.3 Liquid Glass specular rims.
+
+- [ ] **A4. Control Center — vertical pitch/heights, Liquid Glass rims, `Edit Controls` pill, Now Playing & Sound AirPlay icon (opened constantly; Light & Dark)**
+  - Seen live (`out/ref/audit-2026-12-24/sbs-cc-light.png`, `out/ref/audit-2026-12-24/sbs-cc-dark.png`):
+    1. Non-macOS `Accent` color-dot bar at the bottom instead of macOS 27.3's centered `Edit Controls` Liquid Glass pill.
+    2. Wrong vertical spacing and taller capsule heights across the grid (entire layout drifts downward vs macOS 27.3).
+    3. Flat matte grey capsules in Light mode missing macOS 27.3's bright luminous specular Liquid Glass rims.
+    4. Now Playing: `Not Playing` sits too high, artwork box lacks subtle border, transport glyphs too small; Sound output button shows a rectangle box instead of macOS's AirPlay icon; middle circle is Keyboard Brightness on macOS 27.3.
+
+- [ ] **A5. Menu Bar Dropdowns & Context Menus — Light glass opacity/frost, disabled submenu chevron, outer corner seam (opened constantly; Light & Dark)**
+  - Seen live (`out/ref/audit-2026-12-24/apple-menu-light.png`, `out/ref/audit-2026-12-24/desktop-menu-light.png`, `out/ref/sweep27-menus/mac26-vs-27-apple-light-quad.png`):
+    1. Light-mode menus are way too transparent over bright wallpapers (raw yellow/orange bleeds through instead of macOS 27.3's bright milky-white frosted glass wash).
+    2. Disabled submenu rows (`Group Stacks By >`) render a **full-black enabled `>` chevron** next to disabled grey text.
+    3. Faint rectangular shadow/corner bleed just outside the rounded corners of Light menus; System Settings row in Apple menu uses a spikey cog instead of macOS 27.3's circular gear glyph.
+
+- [ ] **A6. Notification Center — raw HTML tag bug, Light card glass, header & default widgets (opened frequently; Light & Dark)**
+  - Seen live (`out/ref/audit-2026-12-24/nc-raw-html-light.png`):
+    1. Live Freedesktop notification bodies render raw HTML tags verbatim (`<html>The background service <tt>ollama.service</tt> has been terminated...`).
+    2. Light-mode notification cards look muddy/purple-grey instead of macOS 27.3's crisp milky frosted cards; giant white `"Notification Center"` heading + bare `x` button and zero default widgets.
+
+- [ ] **A7. Spotlight — macOS 27.3 floating scope buttons & Light pill frost (opened constantly; Light & Dark)**
+  - Seen live (`out/live/audit-light-spotlight-c.png`, `out/live/audit-dark-spotlight-c.png`):
+    1. Missing macOS 27.3's 4 floating circular mode buttons (`Applications`, `Files`, `Actions`, `Clipboard`) alongside the Spotlight search bar.
+    2. Light-mode pill frost too transparent over warm wallpaper.
+
+- [ ] **A8. System Settings Window — inactive accent dimming & Appearance preview (opened regularly; Light & Dark)**
+  - Seen live (`out/live/audit-light-files-active.png`, `out/live/audit-dark-files-settings.png`):
+    1. Toggle switches (`Show on all Spaces`) stay bright blue `#007aff` when the System Settings window is inactive instead of dimming to neutral grey.
+    2. Appearance Liquid Glass preview card uses flat vector circles instead of a realistic glass-toolbar preview.
+
+- [ ] **A9. Window Chrome (KDecoration3), `⌘Tab`, Mission Control & Motion (every few minutes)**
+  - Seen live (`out/live/audit-dark-mission.png`): Mission Control Spaces bar `+` is a bare skinny glyph instead of a translucent circular glass pill; Spaces bar glass/blur needs 27.3 match.
+  - Real-use crash fixed (2026-12-24): opening Konsole triggered a `SIGBUS` crash in `kwin_wayland` due to `STB_GNU_UNIQUE` ELF symbol collision on `Ambrosia::Tokens::{light,dark}` between `org.ambrosia.decoration.so`, `styles/ambrosia.so`, and `ambrosia_glass.so`. Re-shoot live KDecoration3 (active/inactive Light & Dark), `⌘Tab`, and window open/close/minimize motion timing once `tenet` logs back in with the fixed packages.
+
+- [ ] **A10. Native Apps live visual sweep (Notes, TextEdit, Preview, Calculator, Calendar, Reminders, Mail, Messages, Music, Photos, Activity Monitor, Disk Utility, Font Book)**
+  - Real-use crash fixed (2026-12-24): 12 of 15 apps exited `1` at launch due to missing `../kit/PrefRadio.qml` (9 apps), root-aliased `mathnotes.mjs` (4 apps), and `TitlebarRenamePopover` alias (2 apps). Once rebuilt on `tenet`, photograph every app live (Light & Dark) against macOS 27.3 and add per-app visual gaps here.
+
 ### Always in front of you
 
 0. ~~**macOS 27.3 Golden Gate (build 26C62) visual sweep of all pre-2026-12-16 03:37 matches.**~~ **COMPLETE (2026-12-19, R740–R744).**

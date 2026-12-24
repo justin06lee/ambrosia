@@ -122,17 +122,17 @@ struct Material {
     Law tinted;
 };
 
-inline constexpr Material materials[] = {
+static constexpr Material materials[] = {
 ${rows.join("\n")}
 };
-inline constexpr int materialCount = ${GLASS_MATERIALS.length};
-inline constexpr float toneSmall = ${f(t.glass.tone.small)};
-inline constexpr float toneLarge = ${f(t.glass.tone.large)};
+static constexpr int materialCount = ${GLASS_MATERIALS.length};
+static constexpr float toneSmall = ${f(t.glass.tone.small)};
+static constexpr float toneLarge = ${f(t.glass.tone.large)};
 
 // What a surface that only asks for a blur gets (other apps, by KDE's or
 // the ext protocol), and a menu of such an app.
-inline constexpr int fallbackMaterial = ${GLASS_MATERIALS.indexOf("regular")};
-inline constexpr int menuMaterial = ${GLASS_MATERIALS.indexOf("thick")};
+static constexpr int fallbackMaterial = ${GLASS_MATERIALS.indexOf("regular")};
+static constexpr int menuMaterial = ${GLASS_MATERIALS.indexOf("thick")};
 
 // The lens a rounded pane is: a slab of glass \`depth\` pixels thick whose
 // rim rounds down over \`bevel\` pixels; light bends in it as in glass of
@@ -144,7 +144,7 @@ struct Lens {
     float index;
     float whole;
 };
-inline constexpr Lens lens = {${f(r.bevel)}, ${f(r.depth)}, ${f(r.index)}, ${f(r.whole)}};
+static constexpr Lens lens = {${f(r.bevel)}, ${f(r.depth)}, ${f(r.index)}, ${f(r.whole)}};
 
 // The room's light, which the lens's bevel throws back: toward it on the
 // screen (x right, y down) and how bright the rim shows it.
@@ -153,10 +153,10 @@ struct Light {
     float y;
     float strength;
 };
-inline constexpr Light light = {${f(Number(Math.cos(((r.specularAngle - 90) * Math.PI) / 180).toFixed(4)))}, ${f(Number(Math.sin(((r.specularAngle - 90) * Math.PI) / 180).toFixed(4)))}, ${f(r.specular)}};
+static constexpr Light light = {${f(Number(Math.cos(((r.specularAngle - 90) * Math.PI) / 180).toFixed(4)))}, ${f(Number(Math.sin(((r.specularAngle - 90) * Math.PI) / 180).toFixed(4)))}, ${f(r.specular)}};
 
 // Grain over the blur, against banding: a share of full white.
-inline constexpr float noise = ${f(t.glass.noise)};
+static constexpr float noise = ${f(t.glass.noise)};
 
 } // namespace Ambrosia::Tokens
 `;
