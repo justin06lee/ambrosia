@@ -13,6 +13,7 @@ Item {
     property bool queueOpen: false
     property bool showRemaining: false
     signal toggleQueue()
+    signal goToCurrent()
 
     height: Look.playerHeight
 
@@ -116,7 +117,31 @@ Item {
             CtrlBtn { glyph: "prev"; label: "Previous"; filled: true; glyphSize: 15; onTriggered: Library.previous() }
             CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? "Pause" : "Play"; filled: true; glyphSize: 18; onTriggered: Library.togglePlay() }
             CtrlBtn { glyph: "next"; label: "Next"; filled: true; glyphSize: 15; onTriggered: Library.next() }
-            CtrlBtn { glyph: "repeat"; label: "Repeat"; active: Library.repeatMode !== "off"; glyphSize: 14; onTriggered: Library.cycleRepeat() }
+            CtrlBtn {
+                id: repeatBtn
+                glyph: "repeat"
+                label: Library.repeatMode === "one" ? "Repeat One" : Library.repeatMode === "all" ? "Repeat All" : "Repeat Off"
+                active: Library.repeatMode !== "off"
+                glyphSize: 14
+                onTriggered: Library.cycleRepeat()
+                Rectangle {
+                    visible: Library.repeatMode === "one"
+                    anchors { right: parent.right; top: parent.top; rightMargin: 2; topMargin: 2 }
+                    width: 11
+                    height: 11
+                    radius: 5.5
+                    color: Look.accent
+                    Text {
+                        anchors.centerIn: parent
+                        text: "1"
+                        font.family: Theme.uiFont
+                        font.pixelSize: 8
+                        font.weight: Font.Bold
+                        color: "#ffffff"
+                        renderType: Text.NativeRendering
+                    }
+                }
+            }
         }
 
         // Center Now Playing LCD (or idle music note emblem matching macOS 26.6.2 Music!)
@@ -169,6 +194,11 @@ Item {
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                     }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: playerBar.goToCurrent()
+                    }
                 }
 
                 Item {
@@ -197,6 +227,11 @@ Item {
                         font.weight: Font.DemiBold
                         color: Look.ink
                         renderType: Text.NativeRendering
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: playerBar.goToCurrent()
+                        }
                     }
                     Text {
                         anchors { right: parent.right; top: parent.top; topMargin: 4 }
@@ -449,7 +484,7 @@ Item {
                     anchors.fill: parent
                     function apply(mx) {
                         Library.muted = false;
-                        Library.volume = Math.max(0, Math.min(1, mx / width));
+                        Library.volume = Math.max(0, Math.min(1, mx / Math.max(1, width)));
                     }
                     onPressed: mouse => apply(mouse.x)
                     onPositionChanged: mouse => { if (pressed) apply(mouse.x); }

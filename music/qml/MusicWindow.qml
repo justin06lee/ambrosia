@@ -1645,6 +1645,7 @@ Window {
                 z: 10
                 queueOpen: win.queueOpen
                 onToggleQueue: win.queueOpen = !win.queueOpen
+                onGoToCurrent: win.goToCurrentSong()
             }
         }
 
