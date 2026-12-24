@@ -280,7 +280,7 @@ Item {
         Platform.MenuItem { text: "Restore…"; enabled: sidebar.window.may.erase; onTriggered: sidebar.window.askRestore() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: sidebar.window.item ? ("Image from “" + sidebar.window.item.name + "”…") : "Image from Device…"
+            text: sidebar.window.item ? ("Image from “" + String(sidebar.window.item.name ?? "").replace(/&/g, "&&") + "”…") : "Image from Device…"
             enabled: !!(sidebar.window.item && sidebar.window.item.block && sidebar.window.item.block.path)
             onTriggered: sidebar.window.askImageFromDevice()
         }

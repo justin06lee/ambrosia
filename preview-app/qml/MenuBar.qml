@@ -50,7 +50,7 @@ Platform.MenuBar {
                 model: App.recents
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     onTriggered: bar.preview.app.open([modelData.url])
                 }
                 onObjectAdded: (index, object) => recentMenu.insertItem(index, object)

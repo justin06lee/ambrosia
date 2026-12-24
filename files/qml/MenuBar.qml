@@ -70,7 +70,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Add to Dock"; enabled: (bar.finder.selectedIsFolder || bar.finder.local) && !bar.finder.inTrash; onTriggered: bar.finder.act("addToDock", bar.finder.addToDock) }
         Platform.MenuItem { text: "Show Original"; shortcut: "Ctrl+R"; enabled: bar.finder.selectedOriginal.toString() !== ""; onTriggered: bar.finder.act("showOriginal", bar.finder.showOriginal) }
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Compress “" + bar.finder.model.nameAt(bar.finder.shownRow) + "”" : bar.finder.selectedCount > 1 ? "Compress " + bar.finder.selectedCount + " Items" : "Compress"
+            text: bar.finder.selectedCount === 1 ? "Compress “" + String(bar.finder.model.nameAt(bar.finder.shownRow) ?? "").replace(/&/g, "&&") + "”" : bar.finder.selectedCount > 1 ? "Compress " + bar.finder.selectedCount + " Items" : "Compress"
             enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems
             onTriggered: bar.finder.act("compress", bar.finder.compress)
         }
@@ -80,7 +80,7 @@ Platform.MenuBar {
             onTriggered: bar.finder.act("compressOptions", bar.finder.compressWithOptions)
         }
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Quick Look “" + bar.finder.model.nameAt(bar.finder.shownRow) + "”"
+            text: bar.finder.selectedCount === 1 ? "Quick Look “" + String(bar.finder.model.nameAt(bar.finder.shownRow) ?? "").replace(/&/g, "&&") + "”"
                 : bar.finder.selectedCount > 1 ? "Quick Look " + bar.finder.selectedCount + " Items" : "Quick Look"
             shortcut: "Ctrl+Y"
             enabled: bar.finder.hasSelection
@@ -126,7 +126,7 @@ Platform.MenuBar {
                 model: Tags.all
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     checkable: true
                     checked: tagsMenu.common.indexOf(modelData.name) >= 0
                     onTriggered: bar.finder.act("tag " + modelData.name, () => Tags.toggle(bar.finder.selectedUrls(), modelData.name))
@@ -142,20 +142,20 @@ Platform.MenuBar {
         onAboutToShow: bar.finder.menusOpen += 1
         onAboutToHide: bar.finder.menusOpen = Math.max(0, bar.finder.menusOpen - 1)
         title: "Edit"
-        Platform.MenuItem { text: FileOps.undoText; shortcut: "Ctrl+Z"; enabled: FileOps.canUndo; onTriggered: bar.finder.act("undo", FileOps.undo) }
-        Platform.MenuItem { text: FileOps.redoText; shortcut: "Ctrl+Shift+Z"; enabled: FileOps.canRedo; onTriggered: bar.finder.act("redo", FileOps.redo) }
+        Platform.MenuItem { text: String(FileOps.undoText ?? "").replace(/&/g, "&&"); shortcut: "Ctrl+Z"; enabled: FileOps.canUndo; onTriggered: bar.finder.act("undo", FileOps.undo) }
+        Platform.MenuItem { text: String(FileOps.redoText ?? "").replace(/&/g, "&&"); shortcut: "Ctrl+Shift+Z"; enabled: FileOps.canRedo; onTriggered: bar.finder.act("redo", FileOps.redo) }
         Platform.MenuSeparator {}
         // Finder cuts no files: Copy, then Paste or Move Item Here.
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: false }
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Copy “" + bar.finder.model.nameAt(bar.finder.current) + "”"
+            text: bar.finder.selectedCount === 1 ? "Copy “" + String(bar.finder.model.nameAt(bar.finder.current) ?? "").replace(/&/g, "&&") + "”"
                 : bar.finder.selectedCount > 1 ? "Copy " + bar.finder.selectedCount + " Items" : "Copy"
             shortcut: "Ctrl+C"
             enabled: bar.finder.hasSelection
             onTriggered: bar.finder.act("copy", bar.finder.copySelection)
         }
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Copy “" + bar.finder.model.nameAt(bar.finder.current) + "” as Pathname"
+            text: bar.finder.selectedCount === 1 ? "Copy “" + String(bar.finder.model.nameAt(bar.finder.current) ?? "").replace(/&/g, "&&") + "” as Pathname"
                 : bar.finder.selectedCount > 1 ? "Copy " + bar.finder.selectedCount + " Items as Pathnames" : "Copy as Pathname"
             shortcut: "Ctrl+Alt+C"
             enabled: bar.finder.hasSelection
@@ -260,7 +260,7 @@ Platform.MenuBar {
                 model: Prefs.recentFolders
                 delegate: Platform.MenuItem {
                     required property string modelData
-                    text: Prefs.recentFolderLabel(modelData)
+                    text: String(Prefs.recentFolderLabel(modelData) ?? "").replace(/&/g, "&&")
                     onTriggered: bar.finder.act("recentFolder", () => bar.finder.go(modelData))
                 }
                 onObjectAdded: (index, object) => recentFoldersMenu.insertItem(index, object)

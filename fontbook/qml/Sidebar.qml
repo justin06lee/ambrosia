@@ -227,22 +227,22 @@ Item {
 
         Platform.MenuItem {
             enabled: menu.hasFonts
-            text: (menu.allDisabled ? "Activate “" : "Deactivate “") + menu.collection + "”"
+            text: (menu.allDisabled ? "Activate “" : "Deactivate “") + String(menu.collection ?? "").replace(/&/g, "&&") + "”"
             onTriggered: sidebar.window.setCollectionActive(menu.collection, menu.allDisabled)
         }
         Platform.MenuItem {
             enabled: menu.hasFonts
-            text: "Validate “" + menu.collection + "”…"
+            text: "Validate “" + String(menu.collection ?? "").replace(/&/g, "&&") + "”…"
             onTriggered: sidebar.window.validateSection("collection:" + menu.collection)
         }
         Platform.MenuItem {
             enabled: menu.hasFonts
-            text: "Export “" + menu.collection + "”…"
+            text: "Export “" + String(menu.collection ?? "").replace(/&/g, "&&") + "”…"
             onTriggered: sidebar.window.exportSection("collection:" + menu.collection, menu.collection)
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Rename “" + menu.collection + "”"; onTriggered: sidebar.window.renaming = menu.collection }
-        Platform.MenuItem { text: "Delete “" + menu.collection + "”"; onTriggered: sidebar.window.deleteCollection(menu.collection) }
+        Platform.MenuItem { text: "Rename “" + String(menu.collection ?? "").replace(/&/g, "&&") + "”"; onTriggered: sidebar.window.renaming = menu.collection }
+        Platform.MenuItem { text: "Delete “" + String(menu.collection ?? "").replace(/&/g, "&&") + "”"; onTriggered: sidebar.window.deleteCollection(menu.collection) }
     }
     Platform.Menu {
         id: smartMenu
@@ -252,16 +252,16 @@ Item {
 
         Platform.MenuItem {
             enabled: smartMenu.hasFonts
-            text: "Validate “" + smartMenu.smartName + "”…"
+            text: "Validate “" + String(smartMenu.smartName ?? "").replace(/&/g, "&&") + "”…"
             onTriggered: sidebar.window.validateSection("smart:" + smartMenu.smartId)
         }
         Platform.MenuItem {
             enabled: smartMenu.hasFonts
-            text: "Export “" + smartMenu.smartName + "”…"
+            text: "Export “" + String(smartMenu.smartName ?? "").replace(/&/g, "&&") + "”…"
             onTriggered: sidebar.window.exportSection("smart:" + smartMenu.smartId, smartMenu.smartName)
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Edit “" + smartMenu.smartName + "”…"; onTriggered: sidebar.window.editSmartCollection(smartMenu.smartId) }
-        Platform.MenuItem { text: "Delete “" + smartMenu.smartName + "”"; onTriggered: sidebar.window.deleteSmartCollection(smartMenu.smartId) }
+        Platform.MenuItem { text: "Edit “" + String(smartMenu.smartName ?? "").replace(/&/g, "&&") + "”…"; onTriggered: sidebar.window.editSmartCollection(smartMenu.smartId) }
+        Platform.MenuItem { text: "Delete “" + String(smartMenu.smartName ?? "").replace(/&/g, "&&") + "”"; onTriggered: sidebar.window.deleteSmartCollection(smartMenu.smartId) }
     }
 }

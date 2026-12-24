@@ -35,7 +35,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Blank Image…"; shortcut: "Ctrl+N"; onTriggered: bar.disks.act("new", bar.disks.askImage) }
             Platform.MenuItem { text: "Image from Folder…"; shortcut: "Ctrl+Shift+N"; onTriggered: bar.disks.act("imageFromFolder", bar.disks.askImageFromFolder) }
             Platform.MenuItem {
-                text: bar.disks.item ? ("Image from “" + bar.disks.item.name + "”…") : "Image from Device…"
+                text: bar.disks.item ? ("Image from “" + String(bar.disks.item.name ?? "").replace(/&/g, "&&") + "”…") : "Image from Device…"
                 enabled: bar.disks.item !== null && !!(bar.disks.item.block && bar.disks.item.block.path)
                 onTriggered: bar.disks.act("imageFromDevice", bar.disks.askImageFromDevice)
             }
@@ -55,13 +55,13 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Show in Files"; shortcut: "Ctrl+R"; enabled: bar.disks.item?.mounted ?? false; onTriggered: bar.disks.act("reveal", bar.disks.reveal) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: bar.disks.item ? (bar.disks.may.mountLabel + " “" + bar.disks.item.name + "”") : "Unmount"
+            text: bar.disks.item ? (bar.disks.may.mountLabel + " “" + String(bar.disks.item.name ?? "").replace(/&/g, "&&") + "”") : "Unmount"
             shortcut: "Ctrl+Shift+U"
             enabled: bar.disks.may.mount
             onTriggered: bar.disks.act("mount", bar.disks.toggleMount)
         }
         Platform.MenuItem {
-            text: bar.disks.item ? ("Eject “" + bar.disks.item.name + "”") : "Eject"
+            text: bar.disks.item ? ("Eject “" + String(bar.disks.item.name ?? "").replace(/&/g, "&&") + "”") : "Eject"
             shortcut: "Ctrl+E"
             enabled: bar.disks.may.eject
             onTriggered: bar.disks.act("eject", () => bar.disks.eject(bar.disks.chosen))

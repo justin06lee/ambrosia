@@ -276,7 +276,7 @@ Item {
         property string fieldName: ""
         property string fieldValue: ""
         Platform.MenuItem {
-            text: rowMenu.fieldValue !== "" ? ("Copy “" + (rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue) + "”") : "Copy Value"
+            text: rowMenu.fieldValue !== "" ? ("Copy “" + (rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue).replace(/&/g, "&&") + "”") : "Copy Value"
             enabled: rowMenu.fieldValue !== ""
             onTriggered: App.copyText(rowMenu.fieldValue)
         }

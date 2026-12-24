@@ -2060,9 +2060,9 @@ Window {
                 Platform.MenuItem {
                     visible: context.hasDet && (context.detected.kind === "url" || context.detected.kind === "email" || context.detected.kind === "phone")
                     text: !context.hasDet ? "" : (
-                        context.detected.kind === "url" ? ("Open “" + context.detected.text + "”")
-                        : context.detected.kind === "email" ? ("New Email to “" + context.detected.text + "”")
-                        : ("Call “" + context.detected.text + "”")
+                        context.detected.kind === "url" ? ("Open “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
+                        : context.detected.kind === "email" ? ("New Email to “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
+                        : ("Call “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
                     )
                     onTriggered: { App.openLink(context.detected.value); win.takeKeys(); }
                 }
@@ -2072,7 +2072,7 @@ Window {
                         context.detected.kind === "url" ? "Copy Link"
                         : context.detected.kind === "email" ? "Copy Email Address"
                         : context.detected.kind === "phone" ? "Copy Phone Number"
-                        : ("Copy Date “" + context.detected.text + "”")
+                        : ("Copy Date “" + String(context.detected.text ?? "").replace(/&/g, "&&") + "”")
                     )
                     onTriggered: {
                         if (context.detected.kind === "url")
@@ -2089,7 +2089,7 @@ Window {
                     model: context.word !== "" ? context.guesses : []
                     delegate: Platform.MenuItem {
                         required property var modelData
-                        text: String(modelData)
+                        text: String(modelData ?? "").replace(/&/g, "&&")
                         onTriggered: { spelling.replace(context.at, context.length, String(modelData)); win.takeKeys(); }
                     }
                     onObjectAdded: (index, item) => context.insertItem(index, item)
@@ -2104,7 +2104,7 @@ Window {
                 // Look Up & Web Search
                 Platform.MenuItem {
                     visible: context.selText !== ""
-                    text: "Look Up “" + context.selShort + "”"
+                    text: "Look Up “" + String(context.selShort ?? "").replace(/&/g, "&&") + "”"
                     onTriggered: { Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(context.selText.split(/\s+/)[0])); win.takeKeys(); }
                 }
                 Platform.MenuItem {
