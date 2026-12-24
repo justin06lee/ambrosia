@@ -559,6 +559,19 @@ Window {
         if (out.length > 0)
             App.saveText("Math Notes.txt", out);
     }
+    function printDocument() {
+        const isNotes = mathNotes;
+        const text = isNotes
+            ? MathNotes.formatNotesExport(mathNotesText, look)
+            : History.formatTape(history, Date.now(), historyFormatOpts());
+        if (!text || text.trim().length === 0)
+            return;
+        const title = isNotes ? "Math Notes" : "Calculator Tape";
+        Printing.show({
+            title: title,
+            make: (file, size) => App.makePrintPdf(title, text, file, size)
+        }, win);
+    }
     function paste() {
         const next = programmer ? (rpn ? Prog.rpnPasted(sum, App.clipboard()) : Prog.pasted(sum, App.clipboard()))
             : rpn ? Rpn.pasted(sum, App.clipboard()) : Calc.pasted(sum, App.clipboard());
@@ -695,6 +708,12 @@ Window {
         enabled: win.mathNotes ? (win.mathNotesText.trim().length > 0) : (!win.programmer && !win.rpn && win.history.length > 0)
         onActivated: win.act("saveHistory", win.mathNotes ? win.saveMathNotesAs : win.saveHistoryAs)
         onActivatedAmbiguously: win.act("saveHistory", win.mathNotes ? win.saveMathNotesAs : win.saveHistoryAs)
+    }
+    Shortcut {
+        sequences: ["Ctrl+P", "Meta+P"]
+        enabled: win.mathNotes ? (win.mathNotesText.trim().length > 0) : (!win.programmer && !win.rpn && win.history.length > 0)
+        onActivated: win.act("print", win.printDocument)
+        onActivatedAmbiguously: win.act("print", win.printDocument)
     }
     Shortcut { sequences: ["Ctrl+V", "Meta+V"]; enabled: !win.mathNotes; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn && !win.mathNotes; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }

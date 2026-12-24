@@ -9,8 +9,10 @@ endif()
 
 # DBus: the wait for the menu bar at login (kit/menubar.h). Network: the
 # currencies' rates for View > Convert (src/app.cpp).
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Network)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Network Pdf)
 find_package(KF6WindowSystem REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-calculator
@@ -21,14 +23,19 @@ target_compile_definitions(ambrosia-calculator PRIVATE CALCULATOR_VERSION="${PRO
 # The About panel every app of ours shows, from one source (../kit).
 set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
 set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
+set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-calculator
     URI Calculator
     VERSION 1.0
     SOURCES
         src/app.h src/app.cpp
+        ../kit/printing.h ../kit/printing.cpp
     QML_FILES
         ../kit/AboutWindow.qml
         ../kit/About.qml
+        ../kit/PrintPanel.qml
+        ../kit/Printing.qml
         qml/CalculatorWindow.qml
         qml/Key.qml
         qml/MenuBar.qml
@@ -104,10 +111,10 @@ qt_add_qml_module(ambrosia-calculator
         qml/GraphFrameLimitNoEditorPane.qml
 )
 
-target_include_directories(ambrosia-calculator PRIVATE src)
+target_include_directories(ambrosia-calculator PRIVATE src ../kit)
 
 target_link_libraries(ambrosia-calculator PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Network KF6::WindowSystem
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Network Qt6::Pdf KF6::WindowSystem PkgConfig::CUPS
 )
 # A window's place is kept by a private part of Qt (../kit/placing.h):
 # without its headers the app builds the same and windows open anywhere.

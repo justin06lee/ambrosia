@@ -34,6 +34,12 @@ Platform.MenuBar {
             enabled: bar.calculator.mathNotes ? (bar.calculator.mathNotesText.trim().length > 0) : (!bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0)
             onTriggered: bar.calculator.act("saveHistory", bar.calculator.mathNotes ? bar.calculator.saveMathNotesAs : bar.calculator.saveHistoryAs)
         }
+        Platform.MenuItem {
+            text: bar.calculator.mathNotes ? "Print Math Notes…" : "Print Tape…"
+            shortcut: "Ctrl+P"
+            enabled: bar.calculator.mathNotes ? (bar.calculator.mathNotesText.trim().length > 0) : (!bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0)
+            onTriggered: bar.calculator.act("print", bar.calculator.printDocument)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calculator.act("close", bar.calculator.close) }
     }
