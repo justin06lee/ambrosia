@@ -233,6 +233,7 @@ Item {
                 width: parent.width
                 wrapMode: Text.WrapAnywhere
                 text: pane.family ? Book.specimen(pane.family) : ""
+                textFormat: Text.PlainText
                 font.family: pane.family?.family ?? ""
                 font.styleName: pane.family ? pane.window.plain(pane.family).name : ""
                 font.pixelSize: 18

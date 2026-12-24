@@ -331,6 +331,7 @@ Item {
                                             width: parent.width
                                             elide: Text.ElideMiddle
                                             text: tile.modelData.name ?? ""
+                                            textFormat: Text.PlainText
                                             font.family: Theme.uiFont
                                             font.pixelSize: 12
                                             font.weight: Font.Medium

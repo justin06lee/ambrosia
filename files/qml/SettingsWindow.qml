@@ -319,6 +319,7 @@ PreferencesWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                                 visible: page.editing !== row.name
                                 text: row.name
+                                textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 color: row.lit ? Theme.accent.fg : settings.colors.label.primary
                                 font.family: Theme.uiFont
@@ -672,6 +673,7 @@ PreferencesWindow {
                     visible: page.carried?.from === "list" && !page.overWell
                     anchors.verticalCenter: parent.verticalCenter
                     text: page.carried?.name ?? ""
+                    textFormat: Text.PlainText
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13

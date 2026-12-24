@@ -186,6 +186,7 @@ Item {
                         width: parent.width
                         elide: Text.ElideRight
                         text: pop.parsed ? pop.parsed.title : ""
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
@@ -212,6 +213,7 @@ Item {
                         width: parent.width
                         elide: Text.ElideRight
                         text: pop.parsed ? pop.parsed.location : ""
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 11
                         color: pop.inkSecondary

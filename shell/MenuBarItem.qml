@@ -151,6 +151,7 @@ Item {
         Text {
             anchors.centerIn: parent
             text: item.text
+            textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: item.text.length <= 1 ? 12 : 10
             font.weight: Font.DemiBold
