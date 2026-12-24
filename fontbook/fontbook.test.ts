@@ -270,5 +270,9 @@ describe("filter bar facets and glyph codepoints", () => {
         expect(Book.parseCollections("[[\"Inter\"]]")).toEqual({});
         expect(Book.freshName({}, "toString")).toBe("toString");
         expect(Book.withCollection({}, "constructor")).toEqual({ constructor: [] });
+        // Prototype key names in collection sections and JSON must never throw or pollute
+        expect(Book.listed(list, { section: "collection:constructor", collections: {} })).toEqual([]);
+        expect(Book.listed(list, { section: "collection:toString", collections: {} })).toEqual([]);
+        expect(Book.parseCollections('{"__proto__":["Inter"],"Work":["Inter"]}')).toEqual({ Work: ["Inter"] });
     });
 });

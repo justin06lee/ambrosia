@@ -18,11 +18,12 @@ export function grouped(count) {
 // of films alone, "3 Videos". `count` is all of them, `videos` how many
 // of those are films.
 export function countText(count, videos = 0) {
-    const photos = count - videos;
-    const films = grouped(videos) + (videos === 1 ? " Video" : " Videos");
-    if (videos > 0 && photos <= 0)
+    const safeVideos = Math.max(0, Number(videos) || 0);
+    const photos = Math.max(0, (Number(count) || 0) - safeVideos);
+    const films = grouped(safeVideos) + (safeVideos === 1 ? " Video" : " Videos");
+    if (safeVideos > 0 && photos <= 0)
         return films;
-    return grouped(photos) + (photos === 1 ? " Photo" : " Photos") + (videos > 0 ? ", " + films : "");
+    return grouped(photos) + (photos === 1 ? " Photo" : " Photos") + (safeVideos > 0 ? ", " + films : "");
 }
 
 // A film's length, or how far into it: "0:07", "1:05", "1:02:03".
@@ -263,7 +264,12 @@ export function nextChoice(list, current) {
 }
 
 export function slideshowTargetName(title) {
-    let clean = String(title ?? "").replace(/[\/\\:*?"<>|]/g, " ").trim();
+    let clean = String(title ?? "")
+        .replace(/[\x00-\x1f\x7f]/g, "")
+        .replace(/[\/\\:*?"<>|]/g, " ")
+        .trim()
+        .replace(/^\.+/, "")
+        .trim();
     if (clean === "." || clean === "..")
         clean = "";
     return (clean !== "" ? clean : "Slideshow") + ".mp4";
@@ -285,7 +291,10 @@ export function formatSlideshowDuration(count, holdMs) {
     const totalSec = Math.max(0, Math.round((safeCount * safeHold) / 1000));
     if (!Number.isFinite(totalSec))
         return "0:00";
-    const mins = Math.floor(totalSec / 60);
+    const hours = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
     const secs = totalSec % 60;
+    if (hours > 0)
+        return hours + ":" + String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
     return mins + ":" + String(secs).padStart(2, "0");
 }
