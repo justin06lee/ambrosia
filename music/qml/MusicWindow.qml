@@ -763,13 +763,101 @@ Window {
             visible: !win.miniPlayer
             anchors { left: sidebar.visible ? sidebar.right : parent.left; right: parent.right; top: parent.top; bottom: parent.bottom }
 
-            // Window drag region along top of content pane
-            Item {
-                id: topDrag
+            // macOS 27.3 52 pt unified toolbar (Filter 36x36 circle + 220x36 Search pill)
+            Rectangle {
+                id: topToolbar
+                visible: !appleMusicLoader.active
                 anchors { left: parent.left; right: parent.right; top: parent.top }
-                height: 36
+                height: Look.toolbarHeight
+                topRightRadius: win.corner
+                color: Look.toolbarFill
+                z: 12
+
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
                 TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: 0.5
+                    color: Look.hairline
+                }
+
+                // Filter 36x36 circular Liquid Glass button (line.3.horizontal.decrease)
+                Rectangle {
+                    id: topFilterBtn
+                    anchors { right: topSearchPill.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    width: 36; height: 36; radius: 18
+                    color: topFilterMouse.pressed ? (Look.dark ? "#545352" : "#e2e2e2") : Look.pillFill
+                    border.width: topFilterBtn.activeFocus ? 2 : 0.5
+                    border.color: topFilterBtn.activeFocus ? Theme.accent.bg : Look.pillRim
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Filter"
+                    Keys.onSpacePressed: (event) => { topFilterMenu.open(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { topFilterMenu.open(); event.accepted = true; }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "filter"
+                        width: 18; height: 18
+                        strokeWidth: 1.4
+                        color: win.looksActive ? Look.ink : Look.secondary
+                    }
+                    MouseArea { id: topFilterMouse; anchors.fill: parent; hoverEnabled: true; onClicked: topFilterMenu.open() }
+                    Platform.Menu {
+                        id: topFilterMenu
+                        onAboutToShow: win.menusOpen++
+                        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                        Platform.MenuItem { text: "Import Music…"; onTriggered: App.chooseFiles() }
+                        Platform.MenuItem { text: "New Playlist"; onTriggered: win.createNewPlaylist() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Songs"; onTriggered: win.go("songs", "") }
+                        Platform.MenuItem { text: "Albums"; onTriggered: win.go("albums", "") }
+                        Platform.MenuItem { text: "Artists"; onTriggered: win.go("artists", "") }
+                    }
+                }
+
+                // macOS 27.3 220x36 Liquid Glass Search pill at top-right (8 pt margin)
+                Rectangle {
+                    id: topSearchPill
+                    anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    width: Math.min(220, Math.max(140, parent.width * 0.34))
+                    height: 36; radius: 18
+                    color: Look.pillFill
+                    border.width: topSearchInput.activeFocus ? 2 : 0.5
+                    border.color: topSearchInput.activeFocus ? Theme.accent.bg : Look.pillRim
+
+                    Glyph {
+                        x: 12; anchors.verticalCenter: parent.verticalCenter
+                        name: "search"; width: 15; height: 15; strokeWidth: 1.5
+                        color: Look.secondary
+                    }
+                    TextInput {
+                        id: topSearchInput
+                        anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        font.family: Theme.uiFont; font.pixelSize: 13
+                        color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
+                        selectByMouse: true; clip: true
+                        text: win.searchQuery
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: "Find in " + pageTitle.text
+                        onTextEdited: {
+                            win.searchQuery = text;
+                            if (text.trim() !== "" && win.section !== "search")
+                                win.section = "search";
+                        }
+                        Keys.onEscapePressed: { text = ""; win.searchQuery = ""; focus = false; }
+                        Text {
+                            visible: topSearchInput.text === ""
+                            text: "Find in " + pageTitle.text
+                            textFormat: Text.PlainText
+                            font.family: Theme.uiFont; font.pixelSize: 13
+                            color: Look.secondary
+                            elide: Text.ElideRight
+                            width: parent.width
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                }
             }
 
             // Embedded Apple Music streaming view (lazy-loaded only when selected)
@@ -788,7 +876,7 @@ Window {
                 visible: !appleMusicLoader.active
                 readonly property string activePlaylistDesc: (win.section === "playlist" && win.selectedPlaylist !== "")
                     ? (Prefs.playlistDescriptionsJson, win.playlistDescription(win.selectedPlaylist)) : ""
-                anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 32; rightMargin: 28; topMargin: 28 }
+                anchors { left: parent.left; right: parent.right; top: topToolbar.bottom; leftMargin: 32; rightMargin: 28; topMargin: 12 }
                 height: win.section === "search" ? 86 : (activePlaylistDesc !== "" ? 68 : 48)
 
                 Text {
@@ -1667,11 +1755,11 @@ Window {
                 }
             }
 
-            // Signature macOS 26 floating bottom Liquid Glass player pill!
+            // Signature macOS 27.3 floating bottom Liquid Glass player pill!
             PlayerBar {
                 id: floatingPlayer
                 visible: !appleMusicLoader.active
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 16 }
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 36; rightMargin: 36; bottomMargin: 16 }
                 z: 10
                 queueOpen: win.queueOpen
                 onToggleQueue: win.queueOpen = !win.queueOpen

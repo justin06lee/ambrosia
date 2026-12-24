@@ -12,8 +12,11 @@ Item {
     id: playerBar
 
     property bool queueOpen: false
+    property bool lyricsOpen: false
+    property bool volumeOpen: false
     property bool showRemaining: false
     signal toggleQueue()
+    signal toggleLyrics()
     signal goToCurrent()
 
     height: Look.playerHeight
@@ -71,8 +74,8 @@ Item {
         // Left transport cluster
         Row {
             id: transport
-            anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-            spacing: 4
+            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+            spacing: 0
 
             component CtrlBtn: Item {
                 id: cb
@@ -83,7 +86,7 @@ Item {
                 property real glyphSize: 16
                 signal triggered()
                 width: 28
-                height: 28
+                height: 32
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
                 Accessible.name: label || glyph
@@ -105,7 +108,7 @@ Item {
                     width: cb.glyphSize
                     height: cb.glyphSize
                     filled: cb.filled
-                    color: cb.active ? Look.accent : ((Library.currentTrack && Library.currentTrack.path) || cb.glyph === "play" ? Look.ink : Look.tertiary)
+                    color: cb.active ? Look.accent : ((Library.currentTrack && Library.currentTrack.path) ? Look.ink : Look.tertiary)
                 }
                 MouseArea {
                     id: cbMouse
@@ -115,16 +118,17 @@ Item {
                 }
             }
 
-            CtrlBtn { glyph: "shuffle"; label: "Shuffle"; active: Library.shuffle; glyphSize: 14; onTriggered: Library.shuffle = !Library.shuffle }
-            CtrlBtn { glyph: "prev"; label: "Previous"; filled: true; glyphSize: 15; onTriggered: Library.previous() }
-            CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? "Pause" : "Play"; filled: true; glyphSize: 18; onTriggered: Library.togglePlay() }
-            CtrlBtn { glyph: "next"; label: "Next"; filled: true; glyphSize: 15; onTriggered: Library.next() }
+            CtrlBtn { glyph: "shuffle"; label: "Shuffle"; active: Library.shuffle; glyphSize: 16; width: 28; onTriggered: Library.shuffle = !Library.shuffle }
+            CtrlBtn { glyph: "prev"; label: "Previous"; filled: true; glyphSize: 22; width: 30; onTriggered: Library.previous() }
+            CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? "Pause" : "Play"; filled: true; glyphSize: 24; width: 32; onTriggered: Library.togglePlay() }
+            CtrlBtn { glyph: "next"; label: "Next"; filled: true; glyphSize: 22; width: 30; onTriggered: Library.next() }
             CtrlBtn {
                 id: repeatBtn
                 glyph: "repeat"
                 label: Library.repeatMode === "one" ? "Repeat One" : Library.repeatMode === "all" ? "Repeat All" : "Repeat Off"
                 active: Library.repeatMode !== "off"
-                glyphSize: 14
+                glyphSize: 16
+                width: 28
                 onTriggered: Library.cycleRepeat()
                 Rectangle {
                     visible: Library.repeatMode === "one"
@@ -363,16 +367,37 @@ Item {
             }
         }
 
-        // Right controls: Up Next queue + Volume speaker & slider
+        // Right controls: Lyrics, Queue, AirPlay, Volume (macOS 27.3 4-icon cluster)
         Row {
             id: rightCluster
             anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
             spacing: 8
 
             Item {
+                id: lyricsBtn
+                width: 30; height: 30
+                anchors.verticalCenter: parent.verticalCenter
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: "Lyrics"
+                Accessible.checked: playerBar.lyricsOpen
+                Keys.onSpacePressed: (event) => { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); event.accepted = true; }
+                Keys.onReturnPressed: (event) => { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); event.accepted = true; }
+                Rectangle {
+                    anchors.fill: parent; radius: 15
+                    color: playerBar.lyricsOpen ? Look.accentSoft : (lyrMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent")
+                    border.width: lyricsBtn.activeFocus ? 2 : 0; border.color: Theme.accent.bg
+                }
+                Glyph {
+                    anchors.centerIn: parent; name: "lyrics"; width: 20; height: 20
+                    color: playerBar.lyricsOpen ? Look.accent : Look.ink
+                }
+                MouseArea { id: lyrMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); } }
+            }
+
+            Item {
                 id: queueBtn
-                width: 28
-                height: 28
+                width: 30; height: 30
                 anchors.verticalCenter: parent.verticalCenter
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
@@ -383,7 +408,7 @@ Item {
                 Keys.onEnterPressed: (event) => { playerBar.toggleQueue(); event.accepted = true; }
                 Rectangle {
                     anchors.fill: parent
-                    radius: 14
+                    radius: 15
                     color: playerBar.queueOpen ? Look.accentSoft : (qMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent")
                     border.width: queueBtn.activeFocus ? 2 : 0
                     border.color: Theme.accent.bg
@@ -391,105 +416,137 @@ Item {
                 Glyph {
                     anchors.centerIn: parent
                     name: "queue"
-                    width: 16
-                    height: 16
+                    width: 20
+                    height: 20
                     color: playerBar.queueOpen ? Look.accent : Look.ink
                 }
                 MouseArea { id: qMouse; anchors.fill: parent; hoverEnabled: true; onClicked: playerBar.toggleQueue() }
             }
 
             Item {
-                id: muteBtn
-                width: 24
-                height: 28
+                id: airplayBtn
+                width: 30; height: 30
                 anchors.verticalCenter: parent.verticalCenter
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: Library.muted ? "Unmute" : "Mute"
-                Keys.onSpacePressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
+                Accessible.name: "Audio Output"
+                Keys.onSpacePressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
+                Keys.onReturnPressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
+                Rectangle {
+                    anchors.fill: parent; radius: 15
+                    color: apMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent"
+                    border.width: airplayBtn.activeFocus ? 2 : 0; border.color: Theme.accent.bg
+                }
+                Glyph {
+                    anchors.centerIn: parent; name: "airplay"; width: 20; height: 20
+                    color: Look.ink
+                }
+                MouseArea { id: apMouse; anchors.fill: parent; hoverEnabled: true; onClicked: playerBar.volumeOpen = !playerBar.volumeOpen }
+            }
+
+            Item {
+                id: muteBtn
+                width: 30; height: 30
+                anchors.verticalCenter: parent.verticalCenter
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Button
+                Accessible.name: Library.muted ? "Unmute" : "Volume"
+                Keys.onSpacePressed: (event) => { playerBar.volumeOpen = !playerBar.volumeOpen; event.accepted = true; }
                 Keys.onReturnPressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
                 Keys.onEnterPressed: (event) => { Library.muted = !Library.muted; event.accepted = true; }
                 Rectangle {
-                    visible: muteBtn.activeFocus
-                    anchors.fill: parent; radius: 12; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                    anchors.fill: parent; radius: 15
+                    color: playerBar.volumeOpen ? Look.accentSoft : (volBtnMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#10000000") : "transparent")
+                    border.width: muteBtn.activeFocus ? 2 : 0; border.color: Theme.accent.bg
                 }
                 Glyph {
                     anchors.centerIn: parent
                     name: Library.muted || Library.volume <= 0.01 ? "muted" : "speaker"
-                    width: 16
-                    height: 16
-                    color: Look.ink
-                }
-                MouseArea { anchors.fill: parent; onClicked: Library.muted = !Library.muted }
-            }
-
-            Item {
-                id: volTrack
-                width: 68
-                height: 20
-                anchors.verticalCenter: parent.verticalCenter
-                activeFocusOnTab: true
-                Accessible.role: Accessible.Slider
-                Accessible.name: "Volume"
-                function nudgeVol(delta) {
-                    Library.muted = false;
-                    Library.volume = Math.max(0, Math.min(1, Library.volume + delta));
-                }
-                Keys.onLeftPressed: (event) => { nudgeVol(-0.05); event.accepted = true; }
-                Keys.onRightPressed: (event) => { nudgeVol(0.05); event.accepted = true; }
-                Keys.onUpPressed: (event) => { nudgeVol(0.05); event.accepted = true; }
-                Keys.onDownPressed: (event) => { nudgeVol(-0.05); event.accepted = true; }
-                Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Home) { Library.muted = false; Library.volume = 0; event.accepted = true; }
-                    else if (event.key === Qt.Key_End) { Library.muted = false; Library.volume = 1; event.accepted = true; }
-                }
-                Rectangle {
-                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-                    height: 3.5
-                    radius: 1.75
-                    color: Look.dark ? "#44ffffff" : "#22000000"
-                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-                    border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.25)
-                    Rectangle {
-                        width: parent.width * (Library.muted ? 0 : Library.volume)
-                        height: parent.height
-                        radius: parent.radius
-                        color: Look.dark ? "#ffffff" : "#6e6e73"
-                    }
-                }
-                Rectangle {
-                    id: volKnob
-                    x: Math.max(0, Math.min(parent.width - width, (Library.muted ? 0 : Library.volume) * parent.width - width / 2))
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 11
-                    height: 11
-                    radius: 5.5
-                    color: "#ffffff"
-                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
-                    border.color: (Theme.increaseContrast || Theme.showBorders) ? "#55000000" : "#38000000"
-                }
-                Rectangle {
-                    visible: volTrack.activeFocus
-                    x: volKnob.x - 2; y: volKnob.y - 2; width: volKnob.width + 4; height: volKnob.height + 4
-                    radius: height / 2; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+                    width: 21; height: 21
+                    color: playerBar.volumeOpen ? Look.accent : Look.ink
                 }
                 WheelHandler {
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                     onWheel: (wheel) => {
                         if (wheel.angleDelta.y !== 0) {
-                            volTrack.nudgeVol(wheel.angleDelta.y > 0 ? 0.05 : -0.05);
+                            Library.muted = false;
+                            Library.volume = Math.max(0, Math.min(1, Library.volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05)));
                             wheel.accepted = true;
                         }
                     }
                 }
                 MouseArea {
+                    id: volBtnMouse
                     anchors.fill: parent
-                    function apply(mx) {
-                        Library.muted = false;
-                        Library.volume = Math.max(0, Math.min(1, mx / Math.max(1, width)));
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onClicked: (mouse) => {
+                        if (mouse.button === Qt.RightButton) Library.muted = !Library.muted;
+                        else playerBar.volumeOpen = !playerBar.volumeOpen;
                     }
-                    onPressed: mouse => apply(mouse.x)
-                    onPositionChanged: mouse => { if (pressed) apply(mouse.x); }
+                }
+            }
+        }
+
+        // Pop-up volume slider pill above Speaker button when toggled
+        Rectangle {
+            id: volPopover
+            visible: playerBar.volumeOpen
+            anchors { right: parent.right; rightMargin: 12; bottom: parent.top; bottomMargin: 10 }
+            width: 148; height: 36; radius: 18
+            color: Look.playerFill
+            border.width: 0.5; border.color: Look.playerRim
+            z: 20
+
+            Row {
+                anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                spacing: 8
+                Item {
+                    width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter
+                    Glyph { anchors.centerIn: parent; name: Library.muted || Library.volume <= 0.01 ? "muted" : "speaker"; width: 15; height: 15; color: Look.secondary }
+                    MouseArea { anchors.fill: parent; onClicked: Library.muted = !Library.muted }
+                }
+                Item {
+                    id: volTrack
+                    width: parent.width - 26; height: 20
+                    anchors.verticalCenter: parent.verticalCenter
+                    activeFocusOnTab: volPopover.visible
+                    Accessible.role: Accessible.Slider
+                    Accessible.name: "Volume"
+                    function nudgeVol(delta) {
+                        Library.muted = false;
+                        Library.volume = Math.max(0, Math.min(1, Library.volume + delta));
+                    }
+                    Keys.onLeftPressed: (event) => { nudgeVol(-0.05); event.accepted = true; }
+                    Keys.onRightPressed: (event) => { nudgeVol(0.05); event.accepted = true; }
+                    Keys.onEscapePressed: (event) => { playerBar.volumeOpen = false; event.accepted = true; }
+                    Rectangle {
+                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                        height: 3.5; radius: 1.75
+                        color: Look.dark ? "#44ffffff" : "#22000000"
+                        Rectangle {
+                            width: parent.width * (Library.muted ? 0 : Library.volume)
+                            height: parent.height; radius: parent.radius
+                            color: Look.dark ? "#ffffff" : "#6e6e73"
+                        }
+                    }
+                    Rectangle {
+                        id: volKnob
+                        x: Math.max(0, Math.min(parent.width - width, (Library.muted ? 0 : Library.volume) * parent.width - width / 2))
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 12; height: 12; radius: 6
+                        color: "#ffffff"
+                        border.width: 0.5; border.color: "#38000000"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        function apply(mx) {
+                            Library.muted = false;
+                            Library.volume = Math.max(0, Math.min(1, mx / Math.max(1, width)));
+                        }
+                        onPressed: mouse => apply(mouse.x)
+                        onPositionChanged: mouse => { if (pressed) apply(mouse.x); }
+                    }
                 }
             }
         }

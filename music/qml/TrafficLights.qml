@@ -5,7 +5,7 @@ import Music
 
 Row {
     id: lights
-    required property Window window
+    required property var window
     readonly property bool active: window.looksActive
 
     spacing: Look.lightPitch - Look.lightSize
