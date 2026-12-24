@@ -73,10 +73,11 @@ Item {
             text: "More Info:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -89,15 +90,16 @@ Item {
     Text {
         x: 10
         y: 24
-        width: 53
+        width: 52.5
         height: 14
         text: root.keyLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -108,10 +110,11 @@ Item {
         text: root.metadataValue
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {

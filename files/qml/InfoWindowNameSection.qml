@@ -62,10 +62,11 @@ Item {
         text: "Name & Extension:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Editable name field (12, 24, 241x24)
@@ -91,10 +92,11 @@ Item {
                 onTextEdited: root.fileName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: root.textPrimary
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -143,9 +145,10 @@ Item {
             text: "Hide extension"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

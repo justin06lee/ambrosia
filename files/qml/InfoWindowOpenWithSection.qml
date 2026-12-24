@@ -63,10 +63,11 @@ Item {
         text: "Open with:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // App selector popup (15, 24, 235x20)
@@ -87,9 +88,10 @@ Item {
             text: root.selectedApp
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -133,10 +135,12 @@ Item {
         text: "Use this application to open all documents like this one."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        lineHeight: 1.05
+        font.variableAxes: ({ "opsz": 11 })
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Change All… button (15, 84, 85.5x20)
@@ -150,11 +154,12 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Change All…"
+            text: "Change All..."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

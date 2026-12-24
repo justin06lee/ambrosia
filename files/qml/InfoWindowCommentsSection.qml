@@ -61,10 +61,11 @@ Item {
         text: "Comments:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Comments text well (4, 24, 257x46)
@@ -89,9 +90,10 @@ Item {
                 onTextChanged: root.commentsText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 wrapMode: TextEdit.WordWrap
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
