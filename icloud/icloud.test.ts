@@ -562,3 +562,75 @@ print("ICLOUD_R2731_HREF_OK")
 
   await runIcloud(["logout"]);
 });
+
+test("sync_drive deduplicates colliding filenames and sync_notes preserves locally locked notes", async () => {
+  const py = `
+import importlib.util, importlib.machinery, json, os, tempfile
+from pathlib import Path
+
+loader = importlib.machinery.SourceFileLoader("ambrosia_icloud_r2769", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader(loader.name, loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+with tempfile.TemporaryDirectory() as td:
+    tmp = Path(td)
+    os.environ["HOME"] = td
+    os.environ["XDG_DATA_HOME"] = str(tmp / "data")
+    os.environ["XDG_CONFIG_HOME"] = str(tmp / "cfg")
+
+    # 1. sync_drive colliding filenames deduplicated via docwsid hash
+    drive_payload = [{
+        "items": [
+            {"type": "FILE", "name": "report", "extension": "pdf", "docwsid": "doc-1", "downloadUrl": "https://cvws.icloud-content.com/f1"},
+            {"type": "FILE", "name": "report", "extension": "pdf", "docwsid": "doc-2", "downloadUrl": "https://cvws.icloud-content.com/f2"},
+        ]
+    }]
+    def fake_drive_req(jar, url, method="GET", body=None):
+        if "retrieveItemDetailsInFolders" in url:
+            return (200, {}, json.dumps(drive_payload).encode("utf-8"))
+        if url.endswith("/f1"):
+            return (200, {}, b"PDF-ONE")
+        if url.endswith("/f2"):
+            return (200, {}, b"PDF-TWO")
+        return (404, {}, b"")
+    mod._web_request = fake_drive_req
+    st = {"webservices": {"drivews": "https://p42-drivews.icloud.com"}, "counts": {}, "lastSync": {}}
+    res = mod.sync_drive(st)
+    assert res["downloaded"] == 2 and res["driveFiles"] == 2
+    files = sorted(p.name for p in mod.drive_dir().iterdir() if p.is_file())
+    assert len(files) == 2 and "report.pdf" in files
+    contents = sorted(p.read_bytes() for p in mod.drive_dir().iterdir() if p.is_file())
+    assert contents == [b"PDF-ONE", b"PDF-TWO"]
+
+    # 2. sync_notes preserves locally locked notes and flattens multiline titles
+    ndir = mod.notes_icloud_dir()
+    locked_file = ndir / "secret-note.md"
+    locked_orig = "---\\nlocked: true\\nlock-title: Secret Note\\n---\\n<!-- ambrosia-locked-v1 -->\\nCIPHERTEXT\\n"
+    locked_file.write_text(locked_orig, encoding="utf-8")
+    notes_payload = {
+        "records": [
+            {"recordName": "r1", "fields": {"Title": {"value": "Secret Note"}, "Body": {"value": "should not overwrite"}}},
+            {"recordName": "r2", "fields": {"Title": {"value": "Line1\\nLine2"}, "Body": {"value": "hello"}}},
+        ]
+    }
+    mod._web_request = lambda jar, url, method="GET", body=None: (200, {}, json.dumps(notes_payload).encode("utf-8"))
+    st2 = {"webservices": {"ckdatabasews": "https://p42-ckdatabasews.icloud.com"}, "counts": {}, "lastSync": {}}
+    nres = mod.sync_notes(st2)
+    assert nres["synced"] == 1
+    assert locked_file.read_text(encoding="utf-8") == locked_orig
+    other = ndir / "line1-line2.md"
+    assert other.read_text(encoding="utf-8").startswith("# Line1 Line2\\n")
+
+print("ICLOUD_R2769_OK")
+`;
+  const proc = Bun.spawn(["python3", "-c", py], { stdout: "pipe", stderr: "pipe" });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  expect(stderr).toBe("");
+  expect(code).toBe(0);
+  expect(stdout.trim()).toBe("ICLOUD_R2769_OK");
+});

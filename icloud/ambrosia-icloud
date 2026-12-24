@@ -1164,6 +1164,7 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
     payload = json.loads(raw.decode("utf-8"))
     items = payload[0].get("items", []) if isinstance(payload, list) and payload and isinstance(payload[0], dict) else []
     downloaded = 0
+    used_names: set[str] = set()
     for item in items:
         if not isinstance(item, dict) or item.get("type") != "FILE":
             continue
@@ -1173,6 +1174,11 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
         if not fname:
             continue
         dest = safe_child_path(root, fname, fallback="drive-file")
+        if dest.name.lower() in used_names:
+            item_hash = hashlib.sha1(str(item.get("docwsid") or item.get("drivewsid") or downloaded).encode("utf-8")).hexdigest()[:8]
+            stem, suffix = os.path.splitext(dest.name)
+            dest = safe_child_path(root, f"{stem}-{item_hash}{suffix}", fallback=f"drive-file-{item_hash}")
+        used_names.add(dest.name.lower())
         dl_url = item.get("downloadUrl")
         if not dl_url and docws and item.get("docwsid"):
             z = urllib.parse.quote(str(item.get("zone", "com.apple.CloudDocs")), safe="")
@@ -1188,7 +1194,7 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
             if fcode == 200:
                 atomic_write_bytes(dest, fbytes)
                 downloaded += 1
-    count = sum(1 for p in root.rglob("*") if p.is_file() and not p.name.startswith("."))
+    count = sum(1 for p in root.rglob("*") if p.is_file() and not p.is_symlink() and not p.name.startswith("."))
     state["counts"]["driveFiles"] = count
     state["lastSync"]["drive"] = int(time.time())
     return {"ok": True, "downloaded": downloaded, "driveFiles": count}
@@ -1232,10 +1238,25 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
             if fcode == 200:
                 atomic_write_bytes(dest, fbytes)
                 downloaded += 1
-    count = sum(1 for p in root.iterdir() if p.is_file() and not p.name.startswith("."))
+    count = sum(1 for p in root.iterdir() if p.is_file() and not p.is_symlink() and not p.name.startswith("."))
     state["counts"]["photos"] = count
     state["lastSync"]["photos"] = int(time.time())
     return {"ok": True, "downloaded": downloaded, "photos": count}
+
+def _is_locally_locked_note(path: Path) -> bool:
+    if not path.is_file() or path.is_symlink():
+        return False
+    try:
+        head = path.read_bytes()[:4096].decode("utf-8", errors="ignore")
+    except OSError:
+        return False
+    if "<!-- ambrosia-locked-v1 -->" in head:
+        return True
+    if head.startswith("---"):
+        end = head.find("\n---", 3)
+        if end > 0 and re.search(r"^locked:\s*true\b", head[3:end], re.M):
+            return True
+    return False
 
 def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
     ck = state.get("webservices", {}).get("ckdatabasews", "")
@@ -1255,7 +1276,8 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(rec, dict):
             continue
         fields = rec.get("fields") if isinstance(rec.get("fields"), dict) else {}
-        title = str(_ck_field(fields, "Title") or rec.get("recordName") or "Untitled Note").strip()
+        raw_title = str(_ck_field(fields, "Title") or rec.get("recordName") or "Untitled Note")
+        title = re.sub(r"[\r\n]+", " ", raw_title).strip() or "Untitled Note"
         body = str(_ck_field(fields, "Snippet") or _ck_field(fields, "Body") or "").strip()
         base = slugify(title)[:80]
         fname = f"{base}.md"
@@ -1263,10 +1285,13 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
             rec_id = slugify(str(rec.get("recordName") or synced))[:12]
             fname = f"{base}-{rec_id}.md"
         used_names.add(fname)
+        dest = safe_child_path(ndir, fname, fallback="note.md")
+        if _is_locally_locked_note(dest):
+            continue
         md = f"# {title}\n\n{body}\n" if body else f"# {title}\n"
-        atomic_write_text(safe_child_path(ndir, fname, fallback="note.md"), md)
+        atomic_write_text(dest, md)
         synced += 1
-    count = sum(1 for p in ndir.glob("*.md"))
+    count = sum(1 for p in ndir.glob("*.md") if p.is_file() and not p.is_symlink())
     state["counts"]["notes"] = count
     state["lastSync"]["notes"] = int(time.time())
     return {"ok": True, "synced": synced, "notes": count}
