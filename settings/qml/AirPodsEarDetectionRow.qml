@@ -12,13 +12,13 @@ Item {
     clip: true
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool checked: true
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color boxOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color boxOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color labelColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color boxOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color boxOn: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkColor: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
@@ -56,12 +56,14 @@ Item {
 
     Text {
         x: 43
-        y: 2.5
+        y: 3
         width: 147
         height: 16
         text: "Automatic Ear Detection"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelColor
         verticalAlignment: Text.AlignVCenter
     }

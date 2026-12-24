@@ -12,16 +12,16 @@ Item {
     clip: true
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string password: ""
     property bool rememberPassword: true
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color inputText: dark ? "#e5e5e5" : "#262626"
+    readonly property color inputText: dark ? "#fbfbfb" : "#050505"
     readonly property color placeholderColor: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color cbLabelColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color cbFillChecked: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color cbFillUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbLabelColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color cbFillChecked: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color cbFillUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color cbTickColor: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
@@ -35,7 +35,7 @@ Item {
         y: 0
         width: 208
         height: 18
-        radius: 5
+        radius: 6
         color: "transparent"
         border.width: 1
         border.color: "#000000"
@@ -49,6 +49,8 @@ Item {
             visible: airplayPass.text.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
         }
@@ -64,6 +66,8 @@ Item {
             Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
             clip: true
@@ -114,12 +118,14 @@ Item {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             width: 130
             height: 16
             text: "Remember password"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.cbLabelColor
             verticalAlignment: Text.AlignVCenter
         }

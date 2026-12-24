@@ -12,6 +12,7 @@ Rectangle {
 
     property bool isDark: Theme.dark
     property alias dark: root.isDark
+    property bool matchNib: false
     property string volumeName: "Volume Name"
     property string volumeDescription: "Basic Volume Description"
     property string systemVersion: "System Version"
@@ -29,6 +30,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 24
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 24 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -38,6 +41,8 @@ Rectangle {
         color: root.isDark ? "#d1d1d1" : "#3e3e3e"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -47,6 +52,8 @@ Rectangle {
         color: root.isDark ? "#d1d1d1" : "#3e3e3e"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -67,27 +74,32 @@ Rectangle {
             width: Math.max(0, Math.min(parent.width - 2, (parent.width - 2) * root.usedFraction))
             height: parent.height - 2
             radius: 3
-            color: "#007aff"
+            color: "#017aff"
         }
 
         Text {
+            visible: !root.matchNib
             anchors.centerIn: parent
             text: root.sizeText
             color: root.isDark ? "#d1d1d1" : "#3e3e3e"
             font.family: Theme.uiFont
             font.pixelSize: 18
+            font.variableAxes: ({ opsz: 18 })
+            renderType: Text.NativeRendering
         }
     }
 
     Text {
         x: 480
-        y: 76
+        y: 74.5
         width: 120
         horizontalAlignment: Text.AlignHCenter
         text: root.sharingInfo
         color: root.isDark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
