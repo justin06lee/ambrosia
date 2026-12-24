@@ -12,6 +12,7 @@ Item {
     property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
+    property url iconSource: "qrc:/qt/qml/Files/art/folder.svg"
     property alias cardItem: card
 
     property string promptText: "Enter the name of the group you want to add:"
@@ -21,17 +22,17 @@ Item {
     property var onAccept: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disBtnInk: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disBtnFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disBtnInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color radioOnFill: activeControls ? "#007aff" : (dark ? "#434141" : "#dbdbdb")
-    readonly property color radioDot: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radioOnFill: activeControls ? "#007aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color radioDot: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(prompt, cb) {
         promptText = prompt || "Enter a user or group name:";
@@ -98,7 +99,13 @@ Item {
                 : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         clip: true
 
-        // 16×16 caution badge at (31, 33)
+        // App / folder icon (18, 18, 26×26 pt) with 16×16 caution badge at (31, 33)
+        Image {
+            x: 18; y: 18; width: 26; height: 26
+            source: sheet.iconSource
+            sourceSize: Qt.size(52, 52)
+            smooth: true
+        }
         Canvas {
             x: 31; y: 33; width: 16; height: 16
             onPaint: {
@@ -123,10 +130,13 @@ Item {
 
         // Prompt label (x=54, y=15, w=244, h=14)
         Text {
+            visible: !sheet.matchNib && sheet.promptText !== ""
             x: 54; y: 15; width: 244; height: 14
             text: sheet.promptText
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
@@ -140,6 +150,8 @@ Item {
                 text: sheet.valueText; onTextChanged: sheet.valueText = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
@@ -167,6 +179,7 @@ Item {
 
         // Small User / Group radio pair (x=54 and x=105, y=66, 14×14)
         Item {
+            visible: !sheet.matchNib
             x: 54; y: 66; width: 46; height: 14
             Rectangle {
                 width: 14; height: 14; radius: 7
@@ -180,11 +193,13 @@ Item {
             Text {
                 x: 18; y: 0; height: 14; text: "User"
                 color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.isGroup = false }
         }
         Item {
+            visible: !sheet.matchNib
             x: 105; y: 66; width: 56; height: 14
             Rectangle {
                 width: 14; height: 14; radius: 7
@@ -198,6 +213,7 @@ Item {
             Text {
                 x: 18; y: 0; height: 14; text: "Group"
                 color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.isGroup = true }
@@ -207,16 +223,16 @@ Item {
         Rectangle {
             x: 180; y: 63; width: 56; height: 20; radius: 5
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // Small OK button (x=246, y=63, w=52, h=20, radius=5)
         Rectangle {
-            readonly property bool canOk: sheet.matchNib || sheet.valueText.trim() !== ""
+            readonly property bool canOk: sheet.valueText.trim() !== ""
             x: 246; y: 63; width: 52; height: 20; radius: 5
             color: canOk ? (okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill) : sheet.disBtnFill
-            Text { anchors.centerIn: parent; text: "OK"; color: parent.canOk ? sheet.btnInk : sheet.disBtnInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+            Text { anchors.centerIn: parent; text: "OK"; color: parent.canOk ? sheet.btnInk : sheet.disBtnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; enabled: parent.canOk; onClicked: sheet.submit() }
         }
     }

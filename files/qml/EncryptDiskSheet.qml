@@ -22,20 +22,20 @@ Item {
     property string errorText: ""
     property var onEncrypt: null
 
-    readonly property bool canSubmit: matchNib || (password !== "" && password === verifyPassword && passwordHint.trim() !== "")
+    readonly property bool canSubmit: password !== "" && password === verifyPassword && passwordHint.trim() !== ""
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color disFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color placeholderInk: "#9a9a9a"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderInk: dark ? "#adadad" : "#898989"
     readonly property color primaryFill: canSubmit ? (activeControls ? Theme.accent.bg : ctrlFill) : disFill
     readonly property color primaryInk: canSubmit ? (activeControls ? Theme.accent.fg : btnInk) : disInk
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color errorInk: dark ? "#ff6961" : "#d70015"
 
     function open(name, cb) {
@@ -132,14 +132,14 @@ Item {
             shadowScale: 1
         }
 
-        // Volume / folder icon (20, 20, 64×64 pt).
+        // Volume / folder icon (36, 36, 32×32 pt inside 20,20,64×64 slot).
         Image {
-            x: 20
-            y: 20
-            width: 64
-            height: 64
+            x: 36
+            y: 36
+            width: 32
+            height: 32
             source: sheet.iconSource
-            sourceSize: Qt.size(128, 128)
+            sourceSize: Qt.size(64, 64)
             smooth: true
         }
 
@@ -154,6 +154,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             color: sheet.headingInk
@@ -170,7 +172,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: -0.15
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             color: sheet.labelInk
@@ -189,6 +192,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: sheet.labelInk
         }
 
@@ -214,6 +219,8 @@ Item {
                 onTextEdited: { sheet.password = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
@@ -230,23 +237,22 @@ Item {
             }
         }
 
-        // Password Assistant key button (459, 141, 18×18)
+        // Password Assistant key button (462..470.5, 141..157 pt)
         Item {
-            visible: !sheet.matchNib
-            x: 459
-            y: 141
-            width: 18
+            x: 458
+            y: 140
+            width: 17
             height: 18
             Canvas {
                 id: keyGlyph
                 anchors.fill: parent
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.reset()
-                    c.strokeStyle = sheet.dark ? "#b8b8b8" : "#5e5e5e"
-                    c.lineWidth = 1.3; c.lineCap = "round"; c.lineJoin = "round"
-                    c.beginPath(); c.arc(9, 5.2, 3.6, 0, Math.PI * 2); c.stroke()
-                    c.beginPath(); c.moveTo(9, 8.8); c.lineTo(9, 16.2); c.stroke()
-                    c.beginPath(); c.moveTo(9, 12.2); c.lineTo(11.4, 12.2); c.moveTo(9, 14.8); c.lineTo(11.0, 14.8); c.stroke()
+                    c.strokeStyle = sheet.dark ? "#a8a8a8" : "#919191"
+                    c.lineWidth = 1.25; c.lineCap = "round"; c.lineJoin = "round"
+                    c.beginPath(); c.arc(8.25, 5.2, 3.6, 0, Math.PI * 2); c.stroke()
+                    c.beginPath(); c.moveTo(8.25, 8.8); c.lineTo(8.25, 16.2); c.stroke()
+                    c.beginPath(); c.moveTo(8.25, 12.2); c.lineTo(10.8, 12.2); c.moveTo(8.25, 14.8); c.lineTo(10.4, 14.8); c.stroke()
                 }
                 Connections { target: sheet; function onDarkChanged() { keyGlyph.requestPaint() } }
             }
@@ -268,6 +274,8 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             color: sheet.errorInk
             verticalAlignment: Text.AlignVCenter
         }
@@ -285,6 +293,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: sheet.labelInk
         }
 
@@ -310,6 +320,8 @@ Item {
                 onTextEdited: { sheet.verifyPassword = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
@@ -339,6 +351,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: sheet.labelInk
         }
 
@@ -362,6 +376,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.placeholderInk
                 verticalAlignment: Text.AlignVCenter
             }
@@ -376,6 +392,8 @@ Item {
                 onTextEdited: { sheet.passwordHint = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
@@ -408,6 +426,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 14
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 14 })
+                renderType: Text.NativeRendering
                 color: sheet.btnInk
             }
 
@@ -434,6 +454,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.btnInk
             }
 
@@ -460,6 +482,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.primaryInk
             }
 
