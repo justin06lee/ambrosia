@@ -6531,4 +6531,95 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2721–R2729: Mail/Messages/Kit/Notes/FontBook/Calendar/Reminders menusOpen, Spotlight exact LCM/ReDoS/caps, Shell Emoji/Desktop/Screenshot/Stage/NC/Calc/Photos/Preview/Music/TextEdit/DiskUtility/Monitor polish (Test 99)", () => {
+        const missing: string[] = [];
+
+        // 1. R2721: Mail & Messages context menus + menusOpen
+        const composeQml = readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8");
+        if (!composeQml.includes("Search with DuckDuckGo") || !composeQml.includes("hostWindow.menusOpen"))
+            missing.push("mail/qml/ComposeSheet.qml missing Search with DuckDuckGo or hostWindow.menusOpen");
+        for (const rel of ["mail/qml/Sidebar.qml", "mail/qml/MailWindow.qml", "messages/qml/MessagesWindow.qml"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("menusOpen"))
+                missing.push(`${rel} missing menusOpen tracking`);
+        }
+
+        // 2. R2722: Spotlight exact V4-safe LCM, ReDoS-free duration parser & paste length caps
+        const scMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!scMjs.includes("const mulDec =") || !scMjs.includes("const modDec =") || !scMjs.includes("const parseDurLinear =") || !scMjs.includes("s.length > 8192"))
+            missing.push("shell/search_convert.mjs missing V4-safe exact LCM, linear duration parser, or 8192 paste cap");
+
+        // 3. R2723: Shell EmojiPicker, DesktopIcons & Screenshot fixes
+        const emojiQml = readFileSync(join(ROOT, "shell/EmojiPicker.qml"), "utf8");
+        if (!emojiQml.includes("toneCapableMap") || !emojiQml.includes("property int toneIndex:") || !emojiQml.includes("cursorPosition < text.length"))
+            missing.push("shell/EmojiPicker.qml missing VS16-safe toneCapableMap, toneIndex keyboard nav, or forward-delete");
+        const deskQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        if (!deskQml.includes("if (alt) { chosen = []; event.accepted = true; return; }") || !deskQml.includes('one.startsWith("stack://")'))
+            missing.push("shell/DesktopIcons.qml missing ⌥⌘A deselect fix or stack:// keyboard guards");
+        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes('[ "$src" = "$dst" ] && exit 0'))
+            missing.push("shell/Screenshot.qml missing same-directory moveShot guard");
+
+        // 4. R2724: Photos Viewer/EditPanel, Preview PdfView, Calendar EventCard & Reminders InfoCard
+        if (!readFileSync(join(ROOT, "photos/qml/Viewer.qml"), "utf8").includes("editPanel.visible && pt.position.x >= editPanel.x"))
+            missing.push("photos/qml/Viewer.qml missing EditPanel double-click/right-click guard");
+        const editPanelQml = readFileSync(join(ROOT, "photos/qml/EditPanel.qml"), "utf8");
+        if (!editPanelQml.includes("property real defaultVal:") || !editPanelQml.includes("onDoubleClicked: sr.moved(sr.defaultVal)"))
+            missing.push("photos/qml/EditPanel.qml missing double-click slider reset");
+        const pdfViewQml = readFileSync(join(ROOT, "preview-app/qml/PdfView.qml"), "utf8");
+        if (!pdfViewQml.includes('"hl:purple"') || !pdfViewQml.includes(".slice(-50)"))
+            missing.push("preview-app/qml/PdfView.qml missing Purple highlight menu item or 50-entry nav history cap");
+        for (const rel of ["calendar/qml/EventCard.qml", "reminders/qml/InfoCard.qml"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("card.window.menusOpen++"))
+                missing.push(`${rel} missing card.window.menusOpen tracking`);
+        }
+
+        // 5. R2725: Music PlayerBar Repeat-1 badge + click-to-album, TextEdit Ruler & FindBar
+        const playerBarQml = readFileSync(join(ROOT, "music/qml/PlayerBar.qml"), "utf8");
+        if (!playerBarQml.includes("signal goToCurrent()") || !playerBarQml.includes('Library.repeatMode === "one"'))
+            missing.push("music/qml/PlayerBar.qml missing goToCurrent signal or Repeat One badge");
+        if (!readFileSync(join(ROOT, "textedit/qml/Ruler.qml"), "utf8").includes("Math.min(400, Math.max(0,"))
+            missing.push("textedit/qml/Ruler.qml missing zoom division-by-zero clamp");
+        for (const rel of ["textedit/qml/FindBar.qml", "notes/qml/FindBar.qml"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("bar.window.menusOpen++"))
+                missing.push(`${rel} missing bar.window.menusOpen tracking`);
+        }
+
+        // 6. R2726: StageStrip/NC clamps, DesktopViewOptions slider reset, Calculator guards
+        const stageQml = readFileSync(join(ROOT, "shell/StageStrip.qml"), "utf8");
+        if (!stageQml.includes("strip.screen.height - 260") || !stageQml.includes("textFormat: Text.PlainText"))
+            missing.push("shell/StageStrip.qml missing bottom-edge clamp or PlainText appName");
+        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes("screen.height - 260"))
+            missing.push("shell/NotificationCenter.qml missing widget menu bottom-edge clamp");
+        if (!readFileSync(join(ROOT, "shell/DesktopViewOptions.qml"), "utf8").includes("onDoubleClicked: sl.moved(sl.defaultVal)"))
+            missing.push("shell/DesktopViewOptions.qml missing double-click slider reset");
+        if (!readFileSync(join(ROOT, "calculator/qml/calc.mjs"), "utf8").includes("raw.length > 256"))
+            missing.push("calculator/qml/calc.mjs missing 256-char paste length cap");
+
+        // 7. R2727–R2729: Notes/Calendar/FontBook/DiskUtility/Monitor/Kit polish
+        if (!readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8").includes("pane.window.menusOpen += 1"))
+            missing.push("notes/qml/NotePane.qml missing pane.window.menusOpen tracking");
+        if (!readFileSync(join(ROOT, "notes/qml/NoteWindow.qml"), "utf8").includes("onAboutToShow: win.menusOpen++"))
+            missing.push("notes/qml/NoteWindow.qml missing moreMenu menusOpen tracking");
+        const weekQml = readFileSync(join(ROOT, "calendar/qml/WeekView.qml"), "utf8");
+        if (!weekQml.includes("week.window.openDayMenu(") || !weekQml.includes("App.openUrl(parent.urlText)"))
+            missing.push("calendar/qml/WeekView.qml missing all-day right-click or Day panel URL link");
+        for (const rel of ["fontbook/qml/TypefacePage.qml", "fontbook/qml/InfoPane.qml", "fontbook/qml/SamplesPane.qml"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes(".window.menusOpen++"))
+                missing.push(`${rel} missing menusOpen tracking`);
+        }
+        if (!readFileSync(join(ROOT, "disk-utility/qml/DiskPage.qml"), "utf8").includes("Math.max(1, inner - Look.barInsetLeft"))
+            missing.push("disk-utility/qml/DiskPage.qml missing positive barWidth clamp");
+        if (!readFileSync(join(ROOT, "activity-monitor/qml/Table.qml"), "utf8").includes("delete widths[key]"))
+            missing.push("activity-monitor/qml/Table.qml missing double-click column width reset");
+        if (!readFileSync(join(ROOT, "kit/SavePanel.qml"), "utf8").includes("onAboutToShow: panel.menusOpen++"))
+            missing.push("kit/SavePanel.qml missing saveEditMenu menusOpen tracking");
+        if (!readFileSync(join(ROOT, "kit/DocumentTitlebarPopover.qml"), "utf8").includes("w.menusOpen !== undefined"))
+            missing.push("kit/DocumentTitlebarPopover.qml missing host window menusOpen tracking");
+        if (!readFileSync(join(ROOT, "kit/SpellingPanel.qml"), "utf8").includes("visible: wordInput.activeFocus"))
+            missing.push("kit/SpellingPanel.qml missing wordInput focus ring");
+        if (!readFileSync(join(ROOT, "kit/FindReplacePanel.qml"), "utf8").includes("Boolean(cbInput.canUndo)"))
+            missing.push("kit/FindReplacePanel.qml missing Undo/Redo in cbEditMenu");
+
+        expect(missing).toEqual([]);
+    });
 });
