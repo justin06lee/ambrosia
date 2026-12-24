@@ -470,6 +470,8 @@ PanelWindow {
         { title: Settings.clockAnalog ? "Switch to Digital Clock" : "Switch to Analog Clock", detail: "Menu Bar Action", icon: "org.kde.kclock", quickKey: "ac", keywords: ["analog clock", "digital clock", "clock", "menu bar", "time"], run: () => { Settings.clockAnalog = !Settings.clockAnalog; } },
         { title: Settings.bgSoundsEnabled ? "Turn Off Background Sounds" : ("Play Background Sounds (" + Settings.bgSoundKind + ")"), detail: "Accessibility Action", icon: "audio-speakers", quickKey: "bg", keywords: ["background sounds", "rain", "ocean", "stream", "fire", "night", "white noise", "dark noise", "ambient"], run: () => { Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled; } },
         { title: "Hearing & Background Sounds", detail: "Control Center Popover", icon: "audio-headphones", quickKey: "hr", keywords: ["hearing", "background sounds", "ambient", "rain", "ocean", "stream", "noise", "equalizer"], run: () => Popups.toggleStatusPopover(search.home, "hearing", (search.home?.width ?? 1440) - 180) },
+        { title: "Speak Clipboard Text", detail: "Accessibility Speech Action", icon: "audio-speakers", quickKey: "spk", keywords: ["speak", "speech", "read aloud", "tts", "clipboard", "voice", "accessibility"], run: () => Session.speakClipboard() },
+        { title: "Stop Speaking", detail: "Accessibility Speech Action", icon: "audio-speakers", quickKey: "stpspk", keywords: ["stop speaking", "silence", "speech", "tts", "accessibility"], run: () => Session.stopSpeaking() },
         { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", quickKey: "sc", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
         { title: "Extract Text from Screen", detail: "Live Text OCR Action", icon: "applets-screenshooter", quickKey: "ocr", keywords: ["ocr", "live text", "extract text", "copy text", "screen text", "scan"], run: () => Session.extractTextFromScreen() },
         { title: "Pick Screen Color", detail: "Digital Color Meter Action", icon: "kcolorchooser", quickKey: "pick", keywords: ["color picker", "eyedropper", "digital color meter", "hex", "sample color", "pick color"], run: () => Session.pickScreenColor() },
@@ -753,6 +755,19 @@ PanelWindow {
                     ? () => Session.settings("storage")
                     : () => Session.copyText(sysHit.copyValue);
             found.push({ name: sysHit.answer, copyValue: sysHit.copyValue, detail: sysHit.detail, icon: sysHit.icon, category: sysHit.category, calc: true, expr: sysHit.detail, rank: 9.45, open: sysAction });
+        }
+        const speakMatch = query.trim().match(/^(?:speak|say)\s+(.+)$/i);
+        if (speakMatch && speakMatch[1].trim() !== "") {
+            const phrase = speakMatch[1].trim();
+            found.push({
+                name: "Speak “" + (phrase.length > 60 ? phrase.slice(0, 59) + "…" : phrase) + "”",
+                copyValue: phrase,
+                detail: "Read Aloud · Accessibility Speech",
+                icon: "audio-speakers",
+                category: "Actions",
+                rank: 9.42,
+                open: () => Session.speak(phrase)
+            });
         }
         // Spotlight live Dictionary Lookup (`define <word>` / `definition of <word>`).
         const defWord = (dictRev, defineWord);

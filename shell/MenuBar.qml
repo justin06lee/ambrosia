@@ -303,7 +303,7 @@ PanelWindow {
             { text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) },
             { text: "New Note from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
                 'umask 077; txt=$(wl-paste --no-newline 2>/dev/null | head -c 32000); '
-                + 'if [ -n "$txt" ]; then dir="${XDG_RUNTIME_DIR:-/tmp}"; out=$(mktemp "$dir/ambrosia-note-XXXXXX.txt") || exit 1; printf "%s\\n" "$txt" > "$out"; ambrosia-notes "$out" >/dev/null 2>&1 & '
+                + 'if [ -n "$txt" ]; then dir="${XDG_RUNTIME_DIR:-/tmp}"; out=$(mktemp "$dir/ambrosia-note-XXXXXX.txt") || exit 1; printf "%s\\n" "$txt" > "$out"; ambrosia-notes -- "$out" >/dev/null 2>&1 & '
                 + 'else ambrosia-notes --new >/dev/null 2>&1 & fi']) },
             { text: "New TextEdit Document", action: () => Session.run(["ambrosia-textedit", "--new"]) },
             { text: "Open URL from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
@@ -319,9 +319,8 @@ PanelWindow {
                 + 'mime=${spec%%:*}; ext=${spec#*:}; out=$(mktemp "$dir/ambrosia-clip-XXXXXX.$ext") || exit 1; '
                 + 'if wl-paste --type "$mime" > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview -- "$out" >/dev/null 2>&1 & exit 0; fi; '
                 + 'rm -f -- "$out"; done; ambrosia-preview >/dev/null 2>&1 &']) },
-            { text: "Speak Clipboard Text", action: () => Quickshell.execDetached(["sh", "-c",
-                'txt=$(wl-paste --no-newline 2>/dev/null | head -c 4000); [ -n "$txt" ] || exit 0; '
-                + 'if command -v spd-say >/dev/null 2>&1; then spd-say -- "$txt"; elif command -v espeak-ng >/dev/null 2>&1; then espeak-ng -- "$txt"; fi']) },
+            { text: "Speak Clipboard Text", action: () => Session.speakClipboard() },
+            { text: "Stop Speaking", action: () => Session.stopSpeaking() },
             { text: "Search Web for Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
                 'q=$(wl-paste --no-newline 2>/dev/null | head -c 400 | tr "\\r\\n" " "); [ -n "$q" ] || exit 0; '
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote_plus(sys.argv[1].strip()))" "$q" 2>/dev/null); [ -n "$enc" ] || exit 0; '
@@ -481,7 +480,9 @@ PanelWindow {
         Popups.confirm(bar.screen, {
             glyph: "bowl",
             title: who + " Help",
-            text: tips[who] || "Type in the Help search field to find any menu command or Ambrosia Help Topic. Press ⌘Space for Spotlight or ⌃↑ for Mission Control.",
+            text: Object.prototype.hasOwnProperty.call(tips, who)
+                ? tips[who]
+                : "Type in the Help search field to find any menu command or Ambrosia Help Topic. Press ⌘Space for Spotlight or ⌃↑ for Mission Control.",
             accept: "Done",
             alone: true,
             action: () => {},
