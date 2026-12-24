@@ -71,9 +71,10 @@ Item {
         text: root.message
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

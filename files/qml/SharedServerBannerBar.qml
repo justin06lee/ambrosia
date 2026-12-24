@@ -14,7 +14,7 @@ Item {
     property bool dark: Theme.dark
     property alias dk: root.dark
 
-    property string statusText: "Connecting…"
+    property string statusText: "Connecting..."
     property bool shareScreenEnabled: false
     property bool connectAsEnabled: false
 
@@ -43,13 +43,14 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 12 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
-    // Share Screen… button (243.5, 3, 99x20, r=5)
+    // Share Screen... button (243.5, 3, 99x20, r=5)
     Rectangle {
         x: 243.5
         y: 3
@@ -60,11 +61,12 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Share Screen…"
+            text: "Share Screen..."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.shareScreenEnabled ? root.textControl : root.textDisabled
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -76,7 +78,7 @@ Item {
         }
     }
 
-    // Connect As… button (354.5, 3, 89.5x20, r=5)
+    // Connect As... button (354.5, 3, 89.5x20, r=5)
     Rectangle {
         x: 354.5
         y: 3
@@ -87,11 +89,12 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Connect As…"
+            text: "Connect As..."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.connectAsEnabled ? root.textControl : root.textDisabled
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

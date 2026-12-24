@@ -96,10 +96,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bordered 6-row zebra list well (x=92, y=44, w=368, h=98 -> 6 rows x 16pt)
@@ -136,9 +137,10 @@ Item {
                         text: index < root.items.length ? String(root.items[index]) : ""
                         font.family: Theme.uiFont
                         font.pixelSize: 12
+                        font.variableAxes: ({ "opsz": 12 })
                         color: root.textPrimary
                         elide: Text.ElideRight
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
                 }
             }
@@ -158,8 +160,9 @@ Item {
             text: root.okLabel
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
