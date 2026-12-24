@@ -15,18 +15,18 @@ Item {
     property string username: ""
     property string password: ""
     property int smartCardIndex: 0
-    property var smartCards: ["", "Item 2", "Item 3"]
+    property var smartCards: ["Select SmartCard", "Item 2", "Item 3"]
     property string selectedCardName: ""
     property string pin: ""
-    property string statusText: "Label"
+    property string statusText: ""
 
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
     readonly property color inputText: dark ? "#fbfbfb" : "#050505"
     readonly property color placeholderColor: dark ? "#adadad" : "#8a8a8a"
-    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
+    readonly property color popupFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color popupText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
         anchors.fill: parent
@@ -53,9 +53,10 @@ Item {
             visible: userInput.text.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -66,9 +67,10 @@ Item {
             text: root.username
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: root.username = text
         }
@@ -94,9 +96,10 @@ Item {
             visible: passInput.text.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -109,9 +112,10 @@ Item {
             Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: root.password = text
         }
@@ -133,12 +137,13 @@ Item {
             height: 24
             text: root.smartCards[root.smartCardIndex]
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.popupText
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -197,9 +202,10 @@ Item {
             text: root.selectedCardName.length > 0 ? root.selectedCardName : "No Selected SmartCard"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -223,9 +229,10 @@ Item {
             visible: pinInput.text.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.placeholderColor
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -238,9 +245,10 @@ Item {
             Accessible.passwordEdit: true
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.inputText
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: root.pin = text
         }
@@ -256,9 +264,10 @@ Item {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.inputText
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
