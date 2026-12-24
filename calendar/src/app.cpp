@@ -865,17 +865,25 @@ QStringList App::contactVcards() const
             slurpVcf(path);
     }
     const QStringList dirs = {
+        dataRoot + QStringLiteral("/ambrosia/contacts"),
         dataRoot + QStringLiteral("/contacts"),
         dataRoot + QStringLiteral("/kpeoplevcard"),
         dataRoot + QStringLiteral("/evolution/addressbook/system"),
     };
+    int loadedFiles = 0;
     for (const QString &dirPath : dirs) {
         const QDir dir(dirPath);
         if (!dir.exists())
             continue;
         const QFileInfoList files = dir.entryInfoList({QStringLiteral("*.vcf")}, QDir::Files | QDir::Readable, QDir::Name);
-        for (const QFileInfo &info : files)
+        for (const QFileInfo &info : files) {
+            if (loadedFiles >= 2000)
+                break;
             slurpVcf(info.absoluteFilePath());
+            ++loadedFiles;
+        }
+        if (loadedFiles >= 2000)
+            break;
     }
     return out;
 }
