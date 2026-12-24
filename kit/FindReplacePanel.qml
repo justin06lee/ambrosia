@@ -147,7 +147,7 @@ Rectangle {
                 Platform.MenuItem {
                     visible: cb.history.length === 0
                     enabled: false
-                    text: cb.emptyLabel
+                    text: String(cb.emptyLabel ?? "").replace(/&/g, "&&")
                 }
                 Instantiator {
                     model: cb.history
@@ -167,7 +167,7 @@ Rectangle {
                 Platform.MenuSeparator { visible: cb.history.length > 0 }
                 Platform.MenuItem {
                     visible: cb.history.length > 0
-                    text: cb.clearLabel
+                    text: String(cb.clearLabel ?? "").replace(/&/g, "&&")
                     onTriggered: cb.clearedHistory()
                 }
             }

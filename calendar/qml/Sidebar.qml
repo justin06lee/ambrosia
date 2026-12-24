@@ -437,7 +437,7 @@ Rectangle {
                 model: Logic.colors
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     checkable: true
                     checked: menu.aboutCal !== null && menu.aboutCal.color === modelData.value
                     onTriggered: sidebar.window.setCalendarColor(menu.about, modelData.value)

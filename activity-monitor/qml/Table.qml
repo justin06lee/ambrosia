@@ -286,7 +286,7 @@ Item {
                     model: Monitor.signals
                     delegate: Platform.MenuItem {
                         required property var modelData
-                        text: modelData.name
+                        text: String(modelData.name ?? "").replace(/&/g, "&&")
                         enabled: table.window.canQuit
                         onTriggered: table.window.sendSignalToSelected(modelData.num, modelData.name)
                     }

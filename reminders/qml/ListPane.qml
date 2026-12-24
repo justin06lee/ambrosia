@@ -1145,7 +1145,7 @@ Item {
                 model: pane.window.order
                 delegate: Tick {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     checked: !rowMenu.several && rowMenu.about?.list === modelData.id
                     onTriggered: pane.window.movePicked(modelData.id)
                 }
@@ -1167,7 +1167,7 @@ Item {
                 model: pane.window.currentList ? (pane.window.currentList.sections ?? []) : []
                 delegate: Tick {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     checked: !rowMenu.several && (rowMenu.about?.section ?? "") === modelData.id
                     onTriggered: pane.window.moveToSection(modelData.id)
                 }
