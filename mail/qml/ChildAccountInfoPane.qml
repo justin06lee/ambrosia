@@ -23,12 +23,12 @@ Rectangle {
 
     readonly property color checkFill: controlEnabled
         ? (accountEnabled
-            ? (activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb"))
-            : (dark ? "#393838" : "#e6e6e6"))
-        : (accountEnabled ? (dark ? "#343232" : "#ececec") : (dark ? "#2f2d2d" : "#f3f3f3"))
+            ? (activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2"))
+            : (dark ? "#403f3f" : "#ebebeb"))
+        : (accountEnabled ? (dark ? "#343232" : "#ececec") : (dark ? "#343232" : "#f5f5f5"))
     readonly property color checkInk: controlEnabled
-        ? (dark ? "#e5e5e5" : "#303030")
-        : (dark ? "#6f6e6e" : "#9a9a9a")
+        ? (dark ? "#e3e3e3" : "#343434")
+        : (dark ? "#666666" : "#c9c9c9")
     readonly property color tickInk: controlEnabled
         ? (activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121"))
         : checkInk
@@ -68,6 +68,7 @@ Rectangle {
             text: "Enable this account"
             color: root.checkInk
             font.family: Theme.uiFont; font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -111,6 +112,7 @@ Rectangle {
         text: root.statusText
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 }

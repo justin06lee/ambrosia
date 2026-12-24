@@ -17,26 +17,33 @@ Rectangle {
     onCountTextChanged: if (countInput.text !== countText) countInput.text = countText
     property string unitText: "days"
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
-        x: 3; y: 1; width: 149; height: 26; radius: 7
+        x: 3; y: 1; width: 149; height: 26; radius: 6
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             id: countInput
             x: 6; y: 0; width: parent.width - 12; height: parent.height
             text: root.countText; color: root.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: TextInput.AlignVCenter
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+            verticalAlignment: TextInput.AlignVCenter
             onTextChanged: root.countText = text
         }
     }
 
     Rectangle {
-        x: 158; y: 2; width: 128; height: 24; radius: 7; color: root.ctrlFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.unitText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 158; y: 2; width: 128; height: 24; radius: 6; color: root.ctrlFill
+        Text {
+            x: 12; anchors.verticalCenter: parent.verticalCenter
+            text: root.unitText; color: root.labelInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+        }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
             property color ink: root.dark ? "#d8d8d8" : "#222222"

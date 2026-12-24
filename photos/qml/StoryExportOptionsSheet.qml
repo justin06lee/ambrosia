@@ -31,11 +31,11 @@ Item {
     property var onExport: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(cb) {
         selectedOrientation = orientationOptions[0];
@@ -74,7 +74,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -89,18 +89,20 @@ Item {
 
         width: 252
         height: 24
-        radius: 7
+        radius: 6
         color: popArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
         Text {
-            x: 11
-            y: 0
+            x: 12
+            y: 0.5
             width: parent.width - 30
             height: parent.height
             text: pop.value
             color: sheet.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -152,7 +154,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         Rectangle {
@@ -161,16 +163,18 @@ Item {
             height: 110
             color: sheet.ground
 
-            // Row 1: Orientation (lbl 18.5, 27, 73.5×16; popup 97, 26.5, 252×24)
+            // Row 1: Orientation (lbl 18.5, 26.5, 71.5×16; popup 97, 26.5, 252×24)
             Text {
                 x: 18.5
-                y: 27
-                width: 73.5
+                y: 26.5
+                width: 71.5
                 height: 16
                 text: "Orientation:"
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -183,16 +187,18 @@ Item {
                 onPicked: v => sheet.selectedOrientation = v
             }
 
-            // Row 2: Aspect (lbl 18.5, 61, 73.5×16; popup 97, 59.5, 252×24)
+            // Row 2: Aspect (lbl 18.5, 60, 71.5×16; popup 97, 59.5, 252×24)
             Text {
                 x: 18.5
-                y: 61
-                width: 73.5
+                y: 60
+                width: 71.5
                 height: 16
                 text: "Aspect:"
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
@@ -227,6 +233,8 @@ Item {
                     color: sheet.btnInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     id: cancelArea
@@ -250,6 +258,8 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: Font.Medium
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     id: expArea
