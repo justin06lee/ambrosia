@@ -12,6 +12,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QMimeDatabase>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -647,7 +648,7 @@ void MailStore::emptyTrash()
     }
 }
 
-QString MailStore::saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc)
+QString MailStore::saveDraft(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc, const QStringList &attachments)
 {
     const qint64 now = QDateTime::currentSecsSinceEpoch();
     const QString id = draftId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : draftId;
@@ -671,6 +672,23 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     m[QStringLiteral("read")] = true;
     m[QStringLiteral("flagged")] = false;
     m[QStringLiteral("account")] = m_accounts.isEmpty() ? QStringLiteral("On My Mac") : m_accounts.first().toMap().value(QStringLiteral("name")).toString();
+    QVariantList attList;
+    for (const QString &rawPath : attachments) {
+        const QUrl u(rawPath);
+        const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? rawPath.trimmed() : QString());
+        if (local.isEmpty())
+            continue;
+        const QFileInfo fi(local);
+        if (!fi.isFile())
+            continue;
+        attList.append(QVariantMap{
+            {QStringLiteral("name"), fi.fileName()},
+            {QStringLiteral("path"), fi.absoluteFilePath()},
+            {QStringLiteral("size"), fi.size()},
+        });
+    }
+    if (!attList.isEmpty())
+        m[QStringLiteral("attachments")] = attList;
 
     for (int i = 0; i < m_messages.size(); ++i) {
         if (m_messages[i].toMap().value(QStringLiteral("id")).toString() == id) {
@@ -686,11 +704,11 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     return id;
 }
 
-QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc)
+QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc, const QStringList &attachments)
 {
     if (to.trimmed().isEmpty() && cc.trimmed().isEmpty() && bcc.trimmed().isEmpty())
         return QStringLiteral("Please enter a recipient address.");
-    const QString id = saveDraft(draftId, to, cc, subject, body, bcc);
+    const QString id = saveDraft(draftId, to, cc, subject, body, bcc, attachments);
 
     // If an SMTP account is configured, send via curl smtps:// / STARTTLS!
     if (!m_accounts.isEmpty()) {
@@ -726,11 +744,55 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             const QString cleanBcc = stripCrlf(bcc.trimmed());
             const QString cleanSubj = stripCrlf(subject);
             const QString headerTo = cleanTo.isEmpty() ? QStringLiteral("undisclosed-recipients:;") : cleanTo;
-            // RFC 5322: Bcc recipients go into SMTP RCPT TO only, never in the transmitted headers.
-            const QString raw = QStringLiteral("From: %1\r\nTo: %2\r\n%3Subject: %4\r\nDate: %5\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%6\r\n")
-                                    .arg(cleanEmail, headerTo,
-                                         cleanCc.isEmpty() ? QString() : QStringLiteral("Cc: %1\r\n").arg(cleanCc),
-                                         cleanSubj, QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date), body);
+
+            // Validate regular-file attachments (25 MiB cap per file).
+            QStringList validAtts;
+            for (const QString &rawPath : attachments) {
+                const QUrl u(rawPath);
+                const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? rawPath.trimmed() : QString());
+                const QFileInfo fi(local);
+                if (!local.isEmpty() && fi.isFile() && fi.size() <= 25 * 1024 * 1024)
+                    validAtts.append(fi.absoluteFilePath());
+            }
+
+            // RFC 5322 / RFC 2046: Bcc recipients go into SMTP RCPT TO only, never in transmitted headers.
+            QByteArray rawPayload;
+            const QString baseHeaders = QStringLiteral("From: %1\r\nTo: %2\r\n%3Subject: %4\r\nDate: %5\r\nMIME-Version: 1.0\r\n")
+                                            .arg(cleanEmail, headerTo,
+                                                 cleanCc.isEmpty() ? QString() : QStringLiteral("Cc: %1\r\n").arg(cleanCc),
+                                                 cleanSubj, QDateTime::currentDateTimeUtc().toString(Qt::RFC2822Date));
+            if (validAtts.isEmpty()) {
+                rawPayload = (baseHeaders + QStringLiteral("Content-Type: text/plain; charset=UTF-8\r\n\r\n%1\r\n").arg(body)).toUtf8();
+            } else {
+                const QByteArray boundary = "----=_Ambrosia_" + QUuid::createUuid().toString(QUuid::Id128).toLatin1();
+                rawPayload += baseHeaders.toUtf8();
+                rawPayload += "Content-Type: multipart/mixed; boundary=\"" + boundary + "\"\r\n\r\n";
+                rawPayload += "--" + boundary + "\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n";
+                rawPayload += body.toUtf8() + "\r\n";
+                QMimeDatabase mimeDb;
+                for (const QString &attPath : std::as_const(validAtts)) {
+                    QFile af(attPath);
+                    if (!af.open(QIODevice::ReadOnly))
+                        continue;
+                    const QByteArray data = af.read(25 * 1024 * 1024);
+                    QString fname = stripCrlf(QFileInfo(attPath).fileName());
+                    fname.remove(QLatin1Char('"')).remove(QLatin1Char('\\')).remove(QChar(0));
+                    if (fname.isEmpty())
+                        fname = QStringLiteral("attachment");
+                    const QString ctype = mimeDb.mimeTypeForFile(attPath, QMimeDatabase::MatchExtension).name();
+                    const QByteArray mime = ctype.isEmpty() ? QByteArrayLiteral("application/octet-stream") : ctype.toLatin1();
+                    rawPayload += "--" + boundary + "\r\n";
+                    rawPayload += "Content-Type: " + mime + "; name=\"" + fname.toUtf8() + "\"\r\n";
+                    rawPayload += "Content-Disposition: attachment; filename=\"" + fname.toUtf8() + "\"\r\n";
+                    rawPayload += "Content-Transfer-Encoding: base64\r\n\r\n";
+                    const QByteArray b64 = data.toBase64();
+                    for (qsizetype off = 0; off < b64.size(); off += 76) {
+                        rawPayload += b64.mid(off, 76);
+                        rawPayload += "\r\n";
+                    }
+                }
+                rawPayload += "--" + boundary + "--\r\n";
+            }
             QString authDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
             if (authDir.isEmpty())
                 authDir = m_dir;
@@ -770,7 +832,7 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             proc.start(QStringLiteral("curl"), args);
             if (!proc.waitForStarted(5000))
                 return QStringLiteral("Could not start curl to send message.");
-            proc.write(raw.toUtf8());
+            proc.write(rawPayload);
             proc.closeWriteChannel();
             if (!proc.waitForFinished(15000)) {
                 proc.kill();

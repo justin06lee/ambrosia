@@ -30,6 +30,7 @@ class App : public QObject {
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(QString initialMailto READ initialMailto CONSTANT)
+    Q_PROPERTY(QStringList initialAttachments READ initialAttachments CONSTANT)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
     Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
 
@@ -39,6 +40,7 @@ public:
         QString grab;
         bool active = false;
         QString mailto;
+        QStringList attachments;
     };
 
     explicit App(const Options &options, QObject *parent = nullptr);
@@ -61,6 +63,7 @@ public:
     bool active() const { return m_options.active; }
     QString grab() const { return m_options.grab; }
     QString initialMailto() const { return m_options.mailto; }
+    QStringList initialAttachments() const { return m_options.attachments; }
 
     Q_INVOKABLE void decorate(QQuickWindow *window, int radius);
     Q_INVOKABLE void shown(QQuickWindow *window);
@@ -71,6 +74,7 @@ public:
     // Message ▸ Remind Me: writes a real VTODO into Ambrosia Reminders (.ics).
     Q_INVOKABLE bool scheduleReminder(const QString &subject, const QString &sender, const QString &dueIso) const;
     Q_INVOKABLE void chooseImportMail(QQuickWindow *parent);
+    Q_INVOKABLE void chooseAttachments(QQuickWindow *parent);
     Q_INVOKABLE void chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName, const QString &mboxContent);
     Q_INVOKABLE bool isMailFileArg(const QString &arg) const;
     Q_INVOKABLE QString mailFilePath(const QString &arg) const;
@@ -82,14 +86,17 @@ public:
 
 public Q_SLOTS:
     Q_SCRIPTABLE void Show(const QString &mailto, const QString &token);
+    Q_SCRIPTABLE void ShowWithAttachments(const QString &mailto, const QStringList &attachments, const QString &token);
 
 Q_SIGNALS:
     void darkChanged();
     void accentChanged();
     void raiseRequested();
     void composeMailto(const QString &mailto);
+    void composeWithAttachments(const QString &mailto, const QStringList &attachments);
     void importFileRequested(const QString &path);
     void importFilesChosen(const QStringList &paths);
+    void attachmentsChosen(const QStringList &paths);
     void speakingChanged();
 
 private:

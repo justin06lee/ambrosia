@@ -13,10 +13,39 @@ Rectangle {
     property string initialBody: ""
     property string errorText: ""
     property bool sendLaterMenuOpen: false
-    signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc)
-    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc)
-    signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason)
+    property var attachments: []
+    property var hostWindow: null
+    signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc, var attachments)
+    signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc, var attachments)
+    signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments)
     signal closed()
+
+    function addAttachments(paths) {
+        if (!Array.isArray(paths) || paths.length === 0) return;
+        const next = attachments.slice();
+        for (let i = 0; i < paths.length; ++i) {
+            const p = String(paths[i] || "").trim();
+            if (p !== "" && next.indexOf(p) < 0)
+                next.push(p);
+        }
+        attachments = next;
+    }
+    function removeAttachment(path) {
+        attachments = attachments.filter(p => p !== path);
+    }
+    function attachmentLabel(path) {
+        const s = String(path || "");
+        const idx = s.lastIndexOf("/");
+        return idx >= 0 ? s.slice(idx + 1) : s;
+    }
+
+    Connections {
+        target: App
+        function onAttachmentsChosen(paths) {
+            if (sheet.visible)
+                sheet.addAttachments(paths);
+        }
+    }
 
     function triggerSchedule(preset) {
         sendLaterMenuOpen = false;
@@ -36,7 +65,7 @@ Rectangle {
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 8, 0, 0, 0);
             targetMs = d.getTime();
         }
-        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text);
+        sheet.scheduleRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, targetMs, bccField.text, sheet.attachments.slice());
         sheet.visible = false;
         sheet.closed();
     }
@@ -60,13 +89,16 @@ Rectangle {
         return false;
     }
 
-    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr) {
+    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths) {
         draftId = dId || "";
         toField.text = toAddr || "";
         ccField.text = ccAddr || "";
         bccField.text = bccAddr || "";
         subjField.text = subj || "";
         bodyEdit.text = bodyText || "";
+        attachments = Array.isArray(attPaths)
+            ? attPaths.map(a => (a && typeof a === "object") ? String(a.path || "") : String(a || "")).filter(Boolean)
+            : [];
         errorText = "";
         sendLaterMenuOpen = false;
         visible = true;
@@ -104,7 +136,7 @@ Rectangle {
     }
 
     function saveDraftAndClose() {
-        MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text);
+        MailStore.saveDraft(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, sheet.attachments);
         sheet.visible = false;
         sheet.closed();
     }
@@ -116,21 +148,28 @@ Rectangle {
             toField.forceActiveFocus();
             return;
         }
+        const atts = sheet.attachments.slice();
         if (Prefs.undoSendDelay > 0) {
-            sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text);
+            sheet.sendRequested(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
             sheet.visible = false;
             sheet.closed();
             return;
         }
-        const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text);
+        const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, atts);
         if (err !== "") {
             sheet.visible = false;
             sheet.closed();
-            sheet.sendFailed(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, err);
+            sheet.sendFailed(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, err, atts);
             return;
         }
         sheet.visible = false;
         sheet.closed();
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+Shift+A", "Meta+Shift+A"]
+        enabled: sheet.visible && !linkSheet.visible
+        onActivated: App.chooseAttachments(sheet.hostWindow)
     }
 
     Shortcut {
@@ -184,6 +223,16 @@ Rectangle {
                 Row {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 8
+                    Rectangle {
+                        width: 68; height: 24; radius: 12
+                        color: Look.formPush
+                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+                        border.color: Look.fieldRim
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Attach Files"
+                        Text { anchors.centerIn: parent; text: "Attach…"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: App.chooseAttachments(sheet.hostWindow) }
+                    }
                     Rectangle {
                         width: 72; height: 24; radius: 12
                         color: Look.formPush
@@ -353,10 +402,64 @@ Rectangle {
                 renderType: Text.NativeRendering
             }
 
+            Flickable {
+                visible: sheet.attachments.length > 0
+                width: parent.width
+                height: 28
+                contentWidth: attRow.implicitWidth
+                contentHeight: 28
+                clip: true
+                Row {
+                    id: attRow
+                    spacing: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    Repeater {
+                        model: sheet.attachments
+                        Rectangle {
+                            required property string modelData
+                            height: 24
+                            width: chipRow.implicitWidth + 16
+                            radius: 12
+                            color: Look.formPush
+                            border.width: 0.75
+                            border.color: Look.hairline
+                            Row {
+                                id: chipRow
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: sheet.attachmentLabel(modelData)
+                                    textFormat: Text.PlainText
+                                    font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                    color: Look.ink
+                                    elide: Text.ElideMiddle
+                                    maximumLineCount: 1
+                                    renderType: Text.NativeRendering
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "×"
+                                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+                                    color: Look.secondary
+                                    renderType: Text.NativeRendering
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        anchors.margins: -4
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: sheet.removeAttachment(modelData)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             Item {
                 id: bodyArea
                 width: parent.width
-                height: 230
+                height: sheet.attachments.length > 0 ? 192 : 230
                 readonly property string mathHint: {
                     if (!bodyEdit.activeFocus) return "";
                     const pos = bodyEdit.cursorPosition;

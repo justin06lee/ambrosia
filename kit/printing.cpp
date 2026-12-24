@@ -233,7 +233,10 @@ bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QS
             painter.setFont(font);
             painter.setPen(QColor(0x55, 0x55, 0x55));
             const QRectF headerRect(padX, padY, pageRect.width() - 2 * padX, bandH);
-            painter.drawText(headerRect, Qt::AlignLeft | Qt::AlignVCenter, title);
+            const qreal dateW = painter.fontMetrics().horizontalAdvance(dateText);
+            const int titleMaxPx = qMax(48, int(headerRect.width() - dateW - 16.0 * dpi / 72.0));
+            const QString elidedTitle = painter.fontMetrics().elidedText(title, Qt::ElideRight, titleMaxPx);
+            painter.drawText(headerRect, Qt::AlignLeft | Qt::AlignVCenter, elidedTitle);
             painter.drawText(headerRect, Qt::AlignRight | Qt::AlignVCenter, dateText);
             const QRectF footerRect(padX, pageRect.height() - padY - bandH, pageRect.width() - 2 * padX, bandH);
             painter.drawText(footerRect, Qt::AlignHCenter | Qt::AlignVCenter,
@@ -738,16 +741,12 @@ void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &op
     QUrl mailto(u"mailto:"_s);
     QUrlQuery mq;
     mq.addQueryItem(u"subject"_s, name);
-    mq.addQueryItem(u"body"_s, copy);
     mailto.setQuery(mq);
-    QProcess::startDetached(u"sh"_s, {
-        u"-c"_s,
-        u"if command -v xdg-email >/dev/null 2>&1; then xdg-email --subject \"$1\" --attach \"$2\"; else ambrosia-mail \"$3\"; fi"_s,
-        u"sh"_s,
-        name,
-        copy,
-        mailto.toString(),
-    });
+    if (!QStandardPaths::findExecutable(u"ambrosia-mail"_s).isEmpty()) {
+        QProcess::startDetached(u"ambrosia-mail"_s, {u"--attach"_s, copy, mailto.toString()});
+    } else {
+        QProcess::startDetached(u"xdg-email"_s, {u"--subject"_s, name, u"--attach"_s, copy});
+    }
 }
 
 void Cups::settings()

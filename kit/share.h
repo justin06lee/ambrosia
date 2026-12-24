@@ -57,12 +57,18 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
         q.addQueryItem(QStringLiteral("subject"),
             !subject.trimmed().isEmpty() ? subject.trimmed()
                 : (names.size() == 1 ? names.constFirst() : QStringLiteral("%1 items").arg(names.size())));
-        q.addQueryItem(QStringLiteral("body"), paths.join(QLatin1Char('\n')));
-        mailto.setQuery(q);
-        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-mail")).isEmpty())
-            QProcess::startDetached(QStringLiteral("ambrosia-mail"), {mailto.toString()});
-        else
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-mail")).isEmpty()) {
+            mailto.setQuery(q);
+            QStringList args;
+            for (const QString &p : std::as_const(paths))
+                args << QStringLiteral("--attach") << p;
+            args << mailto.toString();
+            QProcess::startDetached(QStringLiteral("ambrosia-mail"), args);
+        } else {
+            q.addQueryItem(QStringLiteral("body"), paths.join(QLatin1Char('\n')));
+            mailto.setQuery(q);
             QDesktopServices::openUrl(mailto);
+        }
         return;
     }
 

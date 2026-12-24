@@ -5223,8 +5223,8 @@ describe("QML runtime hygiene", () => {
             missing.push("settings/src/app.cpp missing atomic QSaveFile KWin zoom script");
         if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("privatePrintTempBase()"))
             missing.push("kit/printing.cpp missing RuntimeLocation privatePrintTempBase()");
-        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes('ambrosia-mail \\"$3\\"'))
-            missing.push("kit/printing.cpp missing mailto: URI fallback for ambrosia-mail");
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes('QProcess::startDetached(u"ambrosia-mail"_s, {u"--attach"_s, copy, mailto.toString()})'))
+            missing.push("kit/printing.cpp missing --attach + mailto: invocation for ambrosia-mail");
         if (!readFileSync(join(ROOT, "kit/placing.h"), "utf8").includes("id.left(128)"))
             missing.push("kit/placing.h missing sanitized sessionId path guard");
         if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes("QStandardPaths::RuntimeLocation"))

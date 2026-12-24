@@ -334,6 +334,48 @@ void App::Show(const QString &mailto, const QString &token)
     }
 }
 
+void App::ShowWithAttachments(const QString &mailto, const QStringList &attachments, const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Q_EMIT raiseRequested();
+    QStringList clean;
+    for (const QString &raw : attachments) {
+        const QString local = mailFilePath(raw);
+        if (!local.isEmpty() && QFileInfo(local).isFile())
+            clean.append(QFileInfo(local).absoluteFilePath());
+    }
+    if (!clean.isEmpty()) {
+        Q_EMIT composeWithAttachments(mailto, clean);
+        return;
+    }
+    if (!mailto.isEmpty()) {
+        if (isMailFileArg(mailto))
+            Q_EMIT importFileRequested(mailFilePath(mailto));
+        else
+            Q_EMIT composeMailto(mailto);
+    }
+}
+
+void App::chooseAttachments(QQuickWindow *parent)
+{
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Attach Files"));
+    dialog->setFileMode(QFileDialog::ExistingFiles);
+    dialog->setNameFilter(QStringLiteral("All Files (*)"));
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
+    dialog->winId();
+    if (parent && dialog->windowHandle())
+        dialog->windowHandle()->setTransientParent(parent);
+    connect(dialog, &QFileDialog::filesSelected, this, [this](const QStringList &files) {
+        if (!files.isEmpty())
+            Q_EMIT attachmentsChosen(files);
+    });
+    dialog->open();
+}
+
 void App::chooseImportMail(QQuickWindow *parent)
 {
     auto *dialog = new QFileDialog();
