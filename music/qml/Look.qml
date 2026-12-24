@@ -23,8 +23,8 @@ QtObject {
     readonly property int sidebarRadius: 16
 
     readonly property int toolbarHeight: 52
-    readonly property int playerHeight: 56
-    readonly property int playerRadius: 28
+    readonly property int playerHeight: 54
+    readonly property int playerRadius: 27
 
     readonly property color accent: "#f21a32"
     readonly property color accentSoft: dark ? "#33f21a32" : "#1af21a32"
