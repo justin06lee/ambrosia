@@ -112,6 +112,11 @@ PopupWindow {
                     const key = event.key;
                     if (key === Qt.Key_Space || ((key === Qt.Key_Left || key === Qt.Key_Right) && Popups.query !== "")) return;
                 }
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_C && confirm.visible && !confirm.confirmation?.password) {
+                    confirm.copyAlertText();
+                    event.accepted = true;
+                    return;
+                }
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
                     else if (fielded && depth === 1 && Popups.query !== "") Popups.query = "";

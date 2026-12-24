@@ -72,13 +72,16 @@ Window {
         hide();
         answered(role, typed);
     }
+    function triggerButton(told) {
+        if (!told)
+            return;
+        if (secret && input.text === "" && !told.cancel)
+            return;
+        answer(told.role);
+    }
     function accept() {
         const button = shown.find(each => each.primary) ?? shown[shown.length - 1];
-        if (!button)
-            return;
-        if (secret && input.text === "" && !button.cancel)
-            return;
-        answer(button.role);
+        triggerButton(button);
     }
     function cancel() {
         const button = shown.find(each => each.cancel);
@@ -104,7 +107,14 @@ Window {
     maximumHeight: tall
     color: "transparent"
     onClosing: if (!said) dismiss()
-    onVisibleChanged: if (visible) (secret ? input : keys).forceActiveFocus()
+    onVisibleChanged: {
+        if (visible) {
+            (secret ? input : keys).forceActiveFocus();
+        } else {
+            input.text = "";
+            showSecret = false;
+        }
+    }
 
     component Words: Text {
         width: 216
@@ -301,18 +311,20 @@ Window {
                             required property int index
                             readonly property var told: alert.shown[index]
                             readonly property bool lit: !!told.primary && alert.looksActive
+                            readonly property bool disabled: alert.secret && input.text === "" && !told.cancel
                             width: alert.shown.length === 1 ? 228 : 110
                             height: 28
                             radius: 14
+                            opacity: disabled ? 0.5 : 1
                             color: lit ? Theme.accent.bg : alert.push
                             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                             border.color: alert.fieldRim
-                            activeFocusOnTab: true
+                            activeFocusOnTab: !disabled
                             Accessible.role: Accessible.Button
                             Accessible.name: told.text
-                            Keys.onSpacePressed: alert.answer(button.told.role)
-                            Keys.onReturnPressed: alert.answer(button.told.role)
-                            Keys.onEnterPressed: alert.answer(button.told.role)
+                            Keys.onSpacePressed: alert.triggerButton(button.told)
+                            Keys.onReturnPressed: alert.triggerButton(button.told)
+                            Keys.onEnterPressed: alert.triggerButton(button.told)
                             Rectangle {
                                 visible: button.activeFocus
                                 anchors.fill: parent
@@ -341,7 +353,7 @@ Window {
                                 font.weight: 500
                                 renderType: Text.NativeRendering
                             }
-                            MouseArea { id: area; anchors.fill: parent; onClicked: alert.answer(button.told.role) }
+                            MouseArea { id: area; anchors.fill: parent; enabled: !button.disabled; onClicked: alert.triggerButton(button.told) }
                         }
                     }
                 }
@@ -357,18 +369,20 @@ Window {
                             required property int index
                             readonly property var told: alert.shown[index]
                             readonly property bool lit: !!told.primary && alert.looksActive
+                            readonly property bool disabled: alert.secret && input.text === "" && !told.cancel
                             width: 228
                             height: 28
                             radius: 14
+                            opacity: disabled ? 0.5 : 1
                             color: lit ? Theme.accent.bg : alert.push
                             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                             border.color: alert.fieldRim
-                            activeFocusOnTab: true
+                            activeFocusOnTab: !disabled
                             Accessible.role: Accessible.Button
                             Accessible.name: told.text
-                            Keys.onSpacePressed: alert.answer(stackButton.told.role)
-                            Keys.onReturnPressed: alert.answer(stackButton.told.role)
-                            Keys.onEnterPressed: alert.answer(stackButton.told.role)
+                            Keys.onSpacePressed: alert.triggerButton(stackButton.told)
+                            Keys.onReturnPressed: alert.triggerButton(stackButton.told)
+                            Keys.onEnterPressed: alert.triggerButton(stackButton.told)
                             Rectangle {
                                 visible: stackButton.activeFocus
                                 anchors.fill: parent
@@ -397,7 +411,7 @@ Window {
                                 font.weight: 500
                                 renderType: Text.NativeRendering
                             }
-                            MouseArea { id: stackArea; anchors.fill: parent; onClicked: alert.answer(stackButton.told.role) }
+                            MouseArea { id: stackArea; anchors.fill: parent; enabled: !stackButton.disabled; onClicked: alert.triggerButton(stackButton.told) }
                         }
                     }
                 }
