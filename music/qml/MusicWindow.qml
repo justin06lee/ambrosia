@@ -1671,7 +1671,7 @@ Window {
             PlayerBar {
                 id: floatingPlayer
                 visible: !appleMusicLoader.active
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 14; rightMargin: 14; bottomMargin: 18 }
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; rightMargin: 18; bottomMargin: 16 }
                 z: 10
                 queueOpen: win.queueOpen
                 onToggleQueue: win.queueOpen = !win.queueOpen
