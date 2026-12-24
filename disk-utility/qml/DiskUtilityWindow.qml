@@ -57,6 +57,7 @@ Window {
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     readonly property int corner: maximized ? 0 : Look.windowRadius
     onActiveChanged: if (active) menusOpen = 0
+    function generateStrongPassword() { return App.generateStrongPassword(); }
 
     // What is chosen is always something listed: when it goes (ejected, or
     // a disk's own row not listed among volumes), the first that is.

@@ -45,17 +45,12 @@ Item {
         verInput.text = "";
         visible = false;
         onDone = null;
+        if (window && window.takeKeys) window.takeKeys();
     }
 
     function generatePassword() {
-        const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let out = "";
-        for (let g = 0; g < 3; g++) {
-            if (g > 0) out += "-";
-            for (let i = 0; i < 4; i++) {
-                out += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-        }
+        const out = (window && typeof window.generateStrongPassword === "function") ? window.generateStrongPassword() : "";
+        if (!out) return;
         pwInput.text = out;
         verInput.text = out;
         errorText = "";
@@ -80,6 +75,11 @@ Item {
     anchors.fill: parent
     visible: false
     z: 45
+    onVisibleChanged: if (!visible) {
+        pwInput.text = "";
+        verInput.text = "";
+        onDone = null;
+    }
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
@@ -89,11 +89,13 @@ Item {
     Platform.Menu {
         id: pwEntryMenu
         property var targetField: null
-        Platform.MenuItem { text: "Cut"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password; onTriggered: pwEntryMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password; onTriggered: pwEntryMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.canPaste; onTriggered: pwEntryMenu.targetField.paste() }
+        onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+        onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+        Platform.MenuItem { text: "Cut"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password && pwEntryMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pwEntryMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password && pwEntryMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pwEntryMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.canPaste); onTriggered: pwEntryMenu.targetField.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: pwEntryMenu.targetField && pwEntryMenu.targetField.text.length > 0; onTriggered: pwEntryMenu.targetField.selectAll() }
+        Platform.MenuItem { text: "Select All"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.text.length > 0); onTriggered: pwEntryMenu.targetField.selectAll() }
     }
 
     Rectangle {
