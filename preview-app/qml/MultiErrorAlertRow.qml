@@ -111,9 +111,10 @@ Item {
         text: root.heading
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -124,8 +125,9 @@ Item {
         text: root.detail
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

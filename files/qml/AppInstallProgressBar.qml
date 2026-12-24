@@ -20,7 +20,7 @@ Item {
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textPlaceholder: dk ? "#a8a7a7" : "#8c8c8c"
+    readonly property color textPlaceholder: dk ? "#d1d1d1" : "#404040"
     readonly property color barRim: dk ? "#3d3b3b" : "#dfdfdf"
     readonly property color barTrack: dk ? "#353333" : "#f0f0f0"
     readonly property color barFill: "#aaaaaa"
@@ -93,10 +93,11 @@ Item {
         text: root.statusText.length > 0 ? root.statusText : root.placeholderText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.statusText.length > 0 ? root.textPrimary : root.textPlaceholder
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 331x6 nested-rim progress bar (x=56, y=25)

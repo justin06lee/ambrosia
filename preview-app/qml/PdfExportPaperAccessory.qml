@@ -19,8 +19,8 @@ Item {
     property int orientation: 1 // 0 = Portrait, 1 = Landscape
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
-    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color textPrimary: dk ? "#e3e3e3" : "#343434"
+    readonly property color textControl: dk ? "#e5e5e5" : "#262626"
     readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
     readonly property color segSelected: dk ? "#4f4d4d" : "#cdcdcd"
@@ -34,15 +34,16 @@ Item {
     Text {
         x: 0
         y: 15
-        width: 68
+        width: 70
         height: 16
         text: "Paper Size:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -61,10 +62,11 @@ Item {
             text: root.paperSizes[root.paperSizeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -105,15 +107,16 @@ Item {
     Text {
         x: 0
         y: 48.5
-        width: 68
+        width: 70
         height: 16
         text: "Orientation:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 2-segment orientation control (76, 44.5, 64x24, r=6)
