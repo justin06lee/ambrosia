@@ -124,6 +124,7 @@ Item {
             x: 92
             y: 44
             width: 368
+            textFormat: Text.PlainText
             text: sheet.bodyText
             color: sheet.labelInk
             font.family: Theme.uiFont

@@ -100,6 +100,7 @@ Item {
                 x: item.words ? item.modelData.x : 0
                 y: item.words ? item.modelData.y : 0
                 width: item.words ? item.modelData.w : 0
+                textFormat: Text.PlainText
                 text: item.words ? item.modelData.text : ""
                 color: item.words ? item.modelData.color : "transparent"
                 font.family: sheet.fontFamilyOf(item.modelData)

@@ -195,6 +195,7 @@ Item {
         Text {
             x: 108; y: 22; width: 658
             elide: Text.ElideRight
+            textFormat: Text.PlainText
             text: "Partition device “" + sheet.deviceName + "”?"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -391,13 +392,13 @@ Item {
         Text { x: 357; y: 142; text: "Device Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; color: sheet.ink; renderType: Text.NativeRendering }
 
         Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: "Device:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: "Scheme:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         // === Right Column: Partition Information ===
         Text { x: 357; y: 251; text: "Partition Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; color: sheet.ink; renderType: Text.NativeRendering }
