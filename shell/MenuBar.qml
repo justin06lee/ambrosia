@@ -242,21 +242,16 @@ PanelWindow {
             { separator: true },
             { text: "Settings…", shortcut: "⌘,", action: () => Session.settings() },
             { separator: true },
-            alt
+            (alt || !Session.warnEmptyTrash)
                 ? {
                     text: "Empty Trash",
-                    shortcut: "⌥⇧⌘⌫",
+                    shortcut: alt ? "⌥⇧⌘⌫" : "⇧⌘⌫",
                     action: () => Session.emptyTrash(true)
                 }
                 : {
                     text: "Empty Trash…",
                     shortcut: "⇧⌘⌫",
-                    action: () => Popups.confirm(bar.screen, {
-                        title: "Are you sure you want to permanently erase the items in the Trash?",
-                        text: "You can't undo this action.",
-                        accept: "Empty Trash",
-                        action: () => Session.emptyTrash(true)
-                    })
+                    action: () => Session.askEmptyTrash(bar.screen, true, false)
                 },
             { separator: true },
             { text: "Services", submenu: () => bar.servicesMenu() },

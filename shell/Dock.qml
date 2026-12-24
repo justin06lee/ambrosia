@@ -9,7 +9,6 @@ import QtQuick.Shapes
 import Qt.labs.folderlistmodel
 import Ambrosia
 import "icons.js" as Icons
-import "desktop_stacks.mjs" as Stacks
 
 // The Dock: pinned apps, then the others that have windows, then Downloads
 // and the Trash, which shows full while the trash has anything in it and
@@ -169,19 +168,7 @@ PanelWindow {
     // The folder is made first, so there's one to watch.
     readonly property string trashDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/Trash/files"
     property bool trashWatched: false
-    property bool warnEmptyTrash: true
     readonly property bool trashFull: trashWatched && trashFiles.count > 0
-    FileView {
-        id: dockFilesConf
-        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/files.conf"
-        watchChanges: true
-        printErrors: false
-        onLoaded: {
-            const raw = text();
-            dock.warnEmptyTrash = (raw && raw.length <= (1 << 20)) ? Stacks.parseFilesConf(raw).warnEmptyTrash : true;
-        }
-        onFileChanged: reload()
-    }
     FolderListModel {
         id: trashFiles
         showHidden: true
@@ -928,13 +915,9 @@ PanelWindow {
                 onMenuRequested: (x, y, alt) => dock.openMenu(trash, () => [
                     { text: "Open", action: () => Session.open("trash:/") },
                     { separator: true },
-                    (alt || Popups.optionHeld || !dock.warnEmptyTrash)
+                    (alt || Popups.optionHeld || !Session.warnEmptyTrash)
                         ? { text: "Empty Trash", enabled: dock.trashFull, action: () => Session.emptyTrash(dock.trashFull) }
-                        : { text: "Empty Trash…", enabled: dock.trashFull, action: () => Popups.confirm(dock.screen, {
-                            title: "Are you sure you want to permanently erase the items in the Trash?",
-                            text: "You can't undo this action.", accept: "Empty Trash",
-                            // Paper crumpled, when there was anything to crumple.
-                            action: () => Session.emptyTrash(dock.trashFull) }) },
+                        : { text: "Empty Trash…", enabled: dock.trashFull, action: () => Session.askEmptyTrash(dock.screen, dock.trashFull, false) },
                 ])
 
                 // Files dragged onto it go to the trash; it darkens and shows
