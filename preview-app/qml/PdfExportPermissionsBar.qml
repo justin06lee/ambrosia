@@ -9,7 +9,7 @@ Rectangle {
     property bool dark: Theme.dark
 
     implicitWidth: 387
-    implicitHeight: 64
+    implicitHeight: 60
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -17,15 +17,17 @@ Rectangle {
     signal permissionsClicked()
 
     Rectangle {
-        x: 140; y: 20; width: 107.5; height: 24; radius: 7
-        color: root.dark ? "#353333" : "#ebebeb"
+        x: 140; y: 16; width: 107.5; height: 24; radius: 7
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Permissions..."
-            color: root.dark ? "#e0e0e0" : "#242424"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

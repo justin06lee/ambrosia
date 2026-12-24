@@ -19,13 +19,13 @@ Item {
     height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#0078fb" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -76,22 +76,26 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             color: sheet.headingInk
         }
 
-        // Body (101, 76, 276×42 pt, 11pt Regular).
+        // Body (101, 76, 290×42 pt, 11pt Regular).
         Text {
             x: 101
             y: 76
-            width: 276
+            width: 290
             text: "In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             color: sheet.labelInk
@@ -113,6 +117,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.primaryInk
             }
 
