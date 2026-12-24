@@ -51,7 +51,7 @@ Item {
     // Live active PipeWire microphone & camera capture apps (drives top macOS Privacy capsule; 0 px when idle).
     readonly property var micApps: {
         const out = [];
-        for (const node of Pipewire.nodes.values) {
+        for (const node of Pipewire.nodes?.values ?? []) {
             if (!node || !node.isStream || node.isSink || !node.audio) continue;
             const nm = String(node.properties?.["application.name"] || node.nickname || node.description || node.name || "").trim();
             if (!nm || /monitor|ambrosia/i.test(nm)) continue;
@@ -61,7 +61,7 @@ Item {
     }
     readonly property var cameraApps: {
         const out = [];
-        for (const node of Pipewire.nodes.values) {
+        for (const node of Pipewire.nodes?.values ?? []) {
             if (!node || !node.isStream || node.isSink || node.audio) continue;
             const mc = String(node.properties?.["media.class"] || "");
             if (mc !== "Stream/Input/Video") continue;

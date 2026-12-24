@@ -312,7 +312,7 @@ PanelWindow {
             { text: "New Email from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
                 'body=$(wl-paste --no-newline 2>/dev/null | head -c 4000); '
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=\\"\\"))" "$body" 2>/dev/null) || exit 0; '
-                + 'ambrosia-mail "mailto:?body=$enc" >/dev/null 2>&1 &']) },
+                + 'ambrosia-mail -- "mailto:?body=$enc" >/dev/null 2>&1 &']) },
             { text: "Open Image from Clipboard in Preview", action: () => Quickshell.execDetached(["sh", "-c",
                 'umask 077; dir="${XDG_RUNTIME_DIR:-/tmp}"; '
                 + 'for spec in "image/png:png" "image/jpeg:jpg" "image/webp:webp"; do '
@@ -704,8 +704,9 @@ PanelWindow {
 
     function batteryMenu() {
         const device = UPower.displayDevice;
+        const pct = Math.round(Math.max(0, Math.min(1, Number(device?.percentage) || 0)) * 100);
         return [
-            { text: `Battery: ${Math.round(device.percentage * 100)}%`, enabled: false },
+            { text: `Battery: ${pct}%`, enabled: false },
             { separator: true },
             { text: "Battery Settings…", action: () => Session.settings("battery") },
         ];
@@ -715,11 +716,11 @@ PanelWindow {
         const adapter = Bluetooth.defaultAdapter;
         const items = [{
             text: "Bluetooth", checked: adapter?.enabled ?? false, enabled: !!adapter,
-            action: () => adapter.enabled = !adapter.enabled,
+            action: () => { if (adapter) adapter.enabled = !adapter.enabled; },
         }];
-        const connected = Bluetooth.devices.values.filter(device => device.connected);
+        const connected = (Bluetooth.devices?.values ?? []).filter(device => device && device.connected);
         if (connected.length > 0) items.push({ separator: true });
-        for (const device of connected) items.push({ text: device.name, checked: true, enabled: false });
+        for (const device of connected) items.push({ text: device.name, checked: true, action: () => device.connected = false });
         items.push({ separator: true });
         items.push({ text: "Bluetooth Settings…", action: () => Session.settings("bluetooth") });
         return items;
@@ -749,7 +750,7 @@ PanelWindow {
     // Active PipeWire microphone & camera capture apps (drives macOS green/orange/purple privacy dot beside Control Center).
     readonly property var micApps: {
         const out = [];
-        for (const node of Pipewire.nodes.values) {
+        for (const node of Pipewire.nodes?.values ?? []) {
             if (!node || !node.isStream || node.isSink || !node.audio) continue;
             const nm = String(node.properties?.["application.name"] || node.nickname || node.description || node.name || "").trim();
             if (!nm || /monitor|ambrosia/i.test(nm)) continue;
@@ -759,7 +760,7 @@ PanelWindow {
     }
     readonly property var cameraApps: {
         const out = [];
-        for (const node of Pipewire.nodes.values) {
+        for (const node of Pipewire.nodes?.values ?? []) {
             if (!node || !node.isStream || node.isSink || node.audio) continue;
             const mc = String(node.properties?.["media.class"] || "");
             if (mc !== "Stream/Input/Video") continue;
@@ -1196,7 +1197,7 @@ PanelWindow {
                         const a = Pipewire.defaultAudioSink.audio;
                         a.muted = false;
                         a.volume = Math.max(0, Math.min(1, a.volume + delta * 0.05));
-                        if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
+                        Session.sound("audio-volume-change");
                     } else if (modelData === "display" && Brightness.available) {
                         Brightness.set(Math.max(0.05, Math.min(1, Brightness.value + delta * 0.05)));
                     } else if (modelData === "hearing") {
