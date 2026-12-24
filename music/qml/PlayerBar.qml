@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Ambrosia
 import Music
 
@@ -17,22 +18,23 @@ Item {
 
     height: Look.playerHeight
 
-    // Feathered drop shadow beneath floating glass capsule
-    Repeater {
-        model: [
-            { dy: 4.5, pad: 5.0, a: Look.dark ? 0.18 : 0.018 },
-            { dy: 2.2, pad: 2.5, a: Look.dark ? 0.16 : 0.022 },
-            { dy: 0.8, pad: 0.8, a: Look.dark ? 0.12 : 0.026 },
-        ]
-        Rectangle {
-            required property var modelData
-            x: -modelData.pad
-            y: modelData.dy - modelData.pad
-            width: playerBar.width + 2 * modelData.pad
-            height: playerBar.height + 2 * modelData.pad
-            radius: Look.playerRadius + modelData.pad
-            color: Qt.rgba(0, 0, 0, modelData.a)
-        }
+    // Smooth Gaussian drop shadow beneath the floating Liquid Glass capsule (no stepped halo rings)
+    Rectangle {
+        id: shadowSource
+        anchors.fill: parent
+        radius: Look.playerRadius
+        color: Look.dark ? "#ff000000" : "#ffffffff"
+        visible: false
+    }
+    MultiEffect {
+        source: shadowSource
+        anchors.fill: shadowSource
+        shadowEnabled: true
+        shadowBlur: 0.7
+        shadowHorizontalOffset: 0
+        shadowVerticalOffset: 3
+        shadowColor: Look.dark ? "#58000000" : "#1c000000"
+        autoPaddingEnabled: true
     }
 
     Rectangle {
