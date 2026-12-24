@@ -1010,7 +1010,7 @@ Window {
             Text {
                 id: figures
                 visible: !win.convert && !win.rpn
-                x: win.programmer ? 10 : 10
+                x: 10
                 width: parent.width - 2 * x
                 height: 40
                 y: 126 - height
@@ -1023,13 +1023,15 @@ Window {
                     const open = Units.unclosedParens(raw);
                     return open > 0 ? esc + '<font color="#6d6b69">' + ")".repeat(open) + "</font>" : esc;
                 }
-                color: "#e1e1e1"
+                color: "#e8e7e6"
                 font.family: Theme.uiFont
                 font.pixelSize: 31
-                font.weight: 450
+                font.weight: 420
                 font.letterSpacing: -0.7
+                font.variableAxes: ({ "opsz": 31 })
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 11
+                renderType: Text.NativeRendering
             }
 
             // View ▸ Convert: the two lines in the display's place.
