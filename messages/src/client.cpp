@@ -816,10 +816,14 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
         delete multiPart;
         return false;
     }
+    QString safeDispName = fname;
+    safeDispName.remove(QLatin1Char('\r'));
+    safeDispName.remove(QLatin1Char('\n'));
+    safeDispName.replace(QLatin1Char('"'), QLatin1Char('\''));
     QHttpPart filePart;
     filePart.setHeader(QNetworkRequest::ContentTypeHeader, mime.isEmpty() ? QStringLiteral("application/octet-stream") : mime);
     filePart.setHeader(QNetworkRequest::ContentDispositionHeader,
-                       QStringLiteral("form-data; name=\"attachment\"; filename=\"%1\"").arg(fname));
+                       QStringLiteral("form-data; name=\"attachment\"; filename=\"%1\"").arg(safeDispName));
     filePart.setBodyDevice(file);
     multiPart->append(filePart);
 
