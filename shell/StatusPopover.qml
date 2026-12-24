@@ -230,8 +230,8 @@ Item {
         return players.find(p => p.isPlaying) ?? players[0] ?? null;
     }
     readonly property Region blurArea: Region { item: pop; radius: 20 }
-    readonly property color ink: (Theme.dark || isNowPlaying) ? "#ffffff" : "#1c1c1e"
-    readonly property color subInk: (Theme.dark || isNowPlaying) ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.48)
+    readonly property color ink: Theme.dark ? "#ffffff" : "#1c1c1e"
+    readonly property color subInk: Theme.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.48)
     readonly property color ruleColor: Theme.increaseContrast
         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10))
@@ -676,10 +676,18 @@ Item {
             width: 40
             height: 40
             radius: 10
-            color: Qt.rgba(1, 1, 1, 0.14)
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             clip: true
 
+            Icon {
+                anchors.centerIn: parent
+                visible: npArtImg.status !== Image.Ready
+                name: "music"
+                size: 20
+                color: pop.subInk
+            }
             Image {
+                id: npArtImg
                 anchors.fill: parent
                 source: {
                     const u = String(pop.player?.trackArtUrl ?? "");
@@ -719,7 +727,7 @@ Item {
                     text: pop.player?.trackTitle || "Not Playing"
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
-                    color: "#ffffff"
+                    color: pop.ink
                     elide: Text.ElideRight
                 }
                 Label {
@@ -727,7 +735,7 @@ Item {
                     visible: text !== ""
                     text: pop.player?.trackArtist ?? ""
                     font.pixelSize: 11
-                    color: Qt.rgba(1, 1, 1, 0.68)
+                    color: pop.subInk
                     elide: Text.ElideRight
                 }
             }
@@ -756,7 +764,7 @@ Item {
                     anchors.centerIn: parent
                     name: "back"
                     size: 27
-                    color: "#ffffff"
+                    color: pop.ink
                     opacity: (pop.player?.canGoPrevious ?? false) ? (prevArea.containsMouse ? 1.0 : 0.88) : 0.40
                 }
                 MouseArea {
@@ -774,7 +782,7 @@ Item {
                     anchors.centerIn: parent
                     name: pop.player?.isPlaying ? "pause" : "play"
                     size: 32
-                    color: "#ffffff"
+                    color: pop.ink
                     opacity: (pop.player?.canTogglePlaying ?? false) ? (playArea.containsMouse ? 1.0 : 0.94) : 0.62
                 }
                 MouseArea {
@@ -792,7 +800,7 @@ Item {
                     anchors.centerIn: parent
                     name: "forward"
                     size: 27
-                    color: "#ffffff"
+                    color: pop.ink
                     opacity: (pop.player?.canGoNext ?? false) ? (nextArea.containsMouse ? 1.0 : 0.88) : 0.56
                 }
                 MouseArea {
@@ -828,12 +836,12 @@ Item {
                 width: parent.width
                 height: 4
                 radius: 2
-                color: Qt.rgba(1, 1, 1, 0.22)
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.14)
                 Rectangle {
                     width: parent.width * npScrub.frac
                     height: parent.height
                     radius: 2
-                    color: "#ffffff"
+                    color: pop.ink
                 }
                 Rectangle {
                     visible: npScrubMouse.containsMouse || npScrubMouse.pressed
@@ -842,7 +850,7 @@ Item {
                     width: 10
                     height: 10
                     radius: 5
-                    color: "#ffffff"
+                    color: pop.ink
                 }
             }
             Label {
@@ -851,7 +859,7 @@ Item {
                 text: pop.formatTrackTime(npScrub.posSecs)
                 font.pixelSize: 10
                 font.features: ({ tnum: 1 })
-                color: Qt.rgba(1, 1, 1, 0.62)
+                color: pop.subInk
             }
             Label {
                 id: remTimeLabel
@@ -860,7 +868,7 @@ Item {
                 text: pop.showTotalTime ? pop.formatTrackTime(npScrub.lenSecs) : ("-" + pop.formatTrackTime(Math.max(0, npScrub.lenSecs - npScrub.posSecs)))
                 font.pixelSize: 10
                 font.features: ({ "tnum": 1 })
-                color: Qt.rgba(1, 1, 1, 0.62)
+                color: pop.subInk
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -4
@@ -900,7 +908,9 @@ Item {
                     height: 22
                     width: Math.min(110, chipLbl.implicitWidth + 16)
                     radius: 11
-                    color: active ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.10)
+                    color: active
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.14))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
 
                     Label {
                         id: chipLbl
@@ -910,7 +920,7 @@ Item {
                         text: pChip.modelData.identity || ("Player " + (pChip.index + 1))
                         font.pixelSize: 11
                         font.weight: pChip.active ? Font.DemiBold : Font.Normal
-                        color: "#ffffff"
+                        color: pop.ink
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -1191,7 +1201,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -3
-                    enabled: Brightness.available
+                    enabled: !!Brightness.available
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: displaySliderWrap.setBright(displaySliderWrap.value - 0.1)
                 }
@@ -1229,7 +1239,7 @@ Item {
                 }
                 MouseArea {
                     anchors.fill: parent
-                    enabled: Brightness.available
+                    enabled: !!Brightness.available
                     onPressed: mouse => displaySliderWrap.setBright(mouse.x / Math.max(1, width))
                     onPositionChanged: mouse => { if (pressed) displaySliderWrap.setBright(mouse.x / Math.max(1, width)); }
                     onWheel: wheel => {
@@ -1249,7 +1259,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -3
-                    enabled: Brightness.available
+                    enabled: !!Brightness.available
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: displaySliderWrap.setBright(displaySliderWrap.value + 0.1)
                 }
@@ -1389,20 +1399,20 @@ Item {
                     color: (rowMouse.containsMouse || pop.selectedIndex === rowItem.index) ? pop.hoverFill : "transparent"
                 }
 
-                // 26×26 circular badge: pure white disc + #007aff blue glyph when active
+                // 26×26 circular badge: solid accent disc + white glyph when active (macOS 27.3)
                 Rectangle {
                     x: 14
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 26
                     radius: 13
-                    color: rowItem.modelData.active ? "#ffffff" : pop.offDisc
+                    color: rowItem.modelData.active ? Theme.accent.bg : pop.offDisc
 
                     Icon {
                         anchors.centerIn: parent
                         name: rowItem.modelData.icon || "speakerHigh"
                         size: 15
-                        color: rowItem.modelData.active ? Theme.accent.bg : pop.ink
+                        color: rowItem.modelData.active ? "#ffffff" : pop.ink
                     }
                 }
 
@@ -1500,13 +1510,13 @@ Item {
                     width: 26
                     height: 26
                     radius: 13
-                    color: inRowItem.modelData.active ? "#ffffff" : pop.offDisc
+                    color: inRowItem.modelData.active ? Theme.accent.bg : pop.offDisc
 
                     Icon {
                         anchors.centerIn: parent
                         name: inRowItem.modelData.icon || "mic"
                         size: 15
-                        color: inRowItem.modelData.active ? Theme.accent.bg : pop.ink
+                        color: inRowItem.modelData.active ? "#ffffff" : pop.ink
                     }
                 }
                 Label {
