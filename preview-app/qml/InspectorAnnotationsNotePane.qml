@@ -18,11 +18,11 @@ Rectangle {
     onNoteTextChanged: if (noteEdit.text !== noteText) noteEdit.text = noteText
     property string placeholderText: "Click to add note"
 
-    readonly property color borderColor: dark ? "#3a3939" : "#e5e5e5"
-    readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
-    readonly property color colDiv: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color hdrInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color borderColor: dark ? "#414040" : "#eaeaea"
+    readonly property color hdrRule: dark ? "#3e3d3d" : "#e5e5e5"
+    readonly property color colDiv: dark ? "#414040" : "#eaeaea"
+    readonly property color hdrInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
     readonly property color mutedInk: dark ? "#8e8d8d" : "#8b8b8b"
 
     // Top annotations table
@@ -35,16 +35,17 @@ Rectangle {
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
 
-            Text { x: 20; y: 0; width: 36; height: 27; text: "Page"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 0; width: 36; height: 27; text: "Page"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 57; y: 6; width: 1; height: 16; color: root.colDiv }
 
-            Text { x: 63; y: 0; width: 78; height: 27; text: "Type"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+            Text { x: 63; y: 0; width: 78; height: 27; text: "Type"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 142; y: 6; width: 1; height: 16; color: root.colDiv }
 
-            Text { x: 148; y: 0; width: 74; height: 27; text: "Author"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+            Text { x: 148; y: 0; width: 74; height: 27; text: "Author"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 223; y: 6; width: 1; height: 16; color: root.colDiv }
 
-            Text { x: 229; y: 0; width: 86; height: 27; text: "Date"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+            Text { x: 229; y: 0; width: 78; height: 27; text: "Date"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Rectangle { x: 308; y: 6; width: 1; height: 16; color: root.colDiv }
         }
 
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrRule }
@@ -55,10 +56,10 @@ Rectangle {
             model: root.annotations
             delegate: Item {
                 width: ListView.view.width; height: 20
-                Text { x: 20; width: 36; height: 20; text: modelData.page || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-                Text { x: 63; width: 78; height: 20; text: modelData.type || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-                Text { x: 148; width: 74; height: 20; text: modelData.author || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-                Text { x: 229; width: 86; height: 20; text: modelData.date || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                Text { x: 20; width: 36; height: 20; text: modelData.page || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+                Text { x: 63; width: 78; height: 20; text: modelData.type || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                Text { x: 148; width: 74; height: 20; text: modelData.author || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                Text { x: 229; width: 78; height: 20; text: modelData.date || ""; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
             }
         }
     }
@@ -77,6 +78,8 @@ Rectangle {
             color: root.mutedInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -90,6 +93,8 @@ Rectangle {
             color: root.bodyInk
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
+            renderType: Text.NativeRendering
             wrapMode: TextEdit.Wrap
         }
     }

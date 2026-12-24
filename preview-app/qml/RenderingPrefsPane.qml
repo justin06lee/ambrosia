@@ -17,15 +17,16 @@ Rectangle {
     property bool renderDoubleSided: false
     property real stereoComfort: 1.0
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
-    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
-    readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color cbInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackActive: dark ? "#616060" : "#d0d0d0"
+    readonly property color tickColor: dark ? "#616060" : "#bdbdbd"
 
     // Default Renderer row
     Text {
@@ -34,6 +35,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -48,6 +51,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -105,9 +110,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: "Render Double-sided"
-            color: root.labelInk
+            color: root.cbInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -121,6 +128,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -155,7 +164,7 @@ Rectangle {
             y: 1; width: 22; height: 18; radius: 9
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: root.dark ? "transparent" : "#d4d4d4"
+            border.color: root.dark ? "transparent" : "#ececec"
         }
 
         MouseArea {
@@ -170,7 +179,7 @@ Rectangle {
         }
     }
 
-    Text { x: 232.5; y: 100; width: 24; height: 14; text: "Off"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 259.5; y: 100; width: 28; height: 14; text: "Low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 455.5; y: 100; width: 30; height: 14; text: "High"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 232.5; y: 100; width: 24; height: 14; text: "Off"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 259.5; y: 100; width: 28; height: 14; text: "Low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 455.5; y: 100; width: 30; height: 14; text: "High"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 }
