@@ -25,10 +25,14 @@ Item {
 
     property bool dark: Theme.dark
     property color offFill: dark ? "#41403d" : "#e9e9e9"
-    property color accent: dark ? "#127eff" : "#0078fa"
+    property color accent: Theme.accent.bg
     property color checkInk: Theme.accent.fg
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    property bool front: Window.active
+    property bool front: {
+        const w = Window.window;
+        if (!w || (w.looksActive === undefined && !w.visible)) return true;
+        return w.looksActive !== undefined ? w.looksActive : w.active;
+    }
 
     implicitWidth: box + (text === "" ? 0 : label.x - box + label.implicitWidth)
     implicitHeight: box
@@ -87,6 +91,8 @@ Item {
         id: plain
         font.family: Theme.uiFont
         font.pixelSize: control.size
+        font.weight: 400
+        font.variableAxes: ({ "opsz": Math.round(control.size) })
         text: control.text
     }
     Text {
@@ -97,6 +103,8 @@ Item {
         color: control.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: control.size
+        font.weight: 400
+        font.variableAxes: ({ "opsz": Math.round(control.size) })
         font.letterSpacing: control.room > 0 && plain.advanceWidth > control.room ? -Math.min(0.65, (plain.advanceWidth - control.room) / Math.max(1, control.text.length)) : 0
         renderType: Text.NativeRendering
     }
