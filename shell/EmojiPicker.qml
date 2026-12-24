@@ -28,20 +28,30 @@ Item {
     // False = Emoji mode; True = Character Viewer / Unicode Symbols mode.
     property bool symbolsMode: false
 
-    // Active skin-tone popover state: { base, name, x, y } or null.
+    // Active skin-tone popover state: { base, name, x, y } or null, plus keyboard focus index (0..5).
     property var tonePopup: null
+    property int toneIndex: 0
     readonly property var skinTones: ["", "\uD83C\uDFFB", "\uD83C\uDFFC", "\uD83C\uDFFD", "\uD83C\uDFFE", "\uD83C\uDFFF"]
 
-    // Common skin-tone-capable single-codepoint emojis (hands, gestures, people).
-    readonly property string toneCapableSet:
-        "👍👎👊✊🤛🤜🤞✌️🤟🤘👌🤌🤏👈👉👆👇☝️✋🤚🖐️🖖👋🤙💪✍️🙏🦶🦵👂🦻👃"
-        + "👶👧🧒👦👩🧑👨👵🧓👴👮🕵️💂🥷👷🫅🤴👸👳👲🧕🤵👰🤰🫃🫄🤱👼🎅🤶🦸🦹🧙🧚🧛🧜🧝"
-        + "💆💇🚶🧍🧎🏃💃🕺🧖🧗🏇🏂🏌️🏄🚣🏊⛹️🏋️🚴🚵🤸🤽🤾🤹🧘🛀🛌👏🙌🫶👐🤲🤝💅"
+    // Common skin-tone-capable single-codepoint emojis (hands, gestures, people),
+    // normalized without VS16 (\uFE0F) into an exact lookup map so partial UTF-16
+    // substrings never false-match and VS16 differences (e.g. ✌ vs ✌️) always match.
+    readonly property var toneCapableList: [
+        "👍","👎","👊","✊","🤛","🤜","🤞","✌️","🤟","🤘","👌","🤌","🤏","👈","👉","👆","👇","☝️","✋","🤚","🖐️","🖖","👋","🤙","💪","✍️","🙏","🦶","🦵","👂","🦻","👃",
+        "👶","👧","🧒","👦","👩","🧑","👨","👵","🧓","👴","👮","🕵️","💂","🥷","👷","🫅","🤴","👸","👳","👲","🧕","🤵","👰","🤰","🫃","🫄","🤱","👼","🎅","🤶","🦸","🦹","🧙","🧚","🧛","🧜","🧝",
+        "💆","💇","🚶","🧍","🧎","🏃","💃","🕺","🧖","🧗","🏇","🏂","🏌️","🏄","🚣","🏊","⛹️","🏋️","🚴","🚵","🤸","🤽","🤾","🤹","🧘","🛀","🛌","👏","🙌","🫶","👐","🤲","🤝","💅",
+    ]
+    readonly property var toneCapableMap: {
+        const m = Object.create(null);
+        for (const e of toneCapableList)
+            m[e.replace(/\uFE0F/g, "")] = true;
+        return m;
+    }
 
     function supportsTone(emoji) {
         if (!emoji) return false;
-        const base = stripTone(emoji);
-        return toneCapableSet.indexOf(base) >= 0;
+        const base = stripTone(emoji).replace(/\uFE0F/g, "");
+        return base !== "" && toneCapableMap[base] === true;
     }
     function stripTone(emoji) {
         return emoji.replace(/[\uD83C][\uDFFB-\uDFFF]/g, "");
@@ -477,12 +487,50 @@ Item {
 
                 Keys.onPressed: event => {
                     const command = event.modifiers & (Qt.ControlModifier | Qt.MetaModifier);
+                    if (panel.tonePopup !== null) {
+                        if (event.key === Qt.Key_Escape || (command && event.key === Qt.Key_Period)) {
+                            panel.tonePopup = null;
+                            event.accepted = true;
+                            return;
+                        }
+                        if (event.key === Qt.Key_Left) {
+                            panel.toneIndex = (panel.toneIndex + panel.skinTones.length - 1) % panel.skinTones.length;
+                            event.accepted = true;
+                            return;
+                        }
+                        if (event.key === Qt.Key_Right) {
+                            panel.toneIndex = (panel.toneIndex + 1) % panel.skinTones.length;
+                            event.accepted = true;
+                            return;
+                        }
+                        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            const tone = panel.skinTones[Math.max(0, Math.min(panel.skinTones.length - 1, panel.toneIndex))] ?? "";
+                            const variant = panel.applyTone(panel.tonePopup.base, tone);
+                            panel.rememberTone(panel.tonePopup.base, tone);
+                            panel.choose(variant);
+                            event.accepted = true;
+                            return;
+                        }
+                        if (!command && event.key >= Qt.Key_1 && event.key <= Qt.Key_6) {
+                            const idx = event.key - Qt.Key_1;
+                            const tone = panel.skinTones[idx] ?? "";
+                            const variant = panel.applyTone(panel.tonePopup.base, tone);
+                            panel.rememberTone(panel.tonePopup.base, tone);
+                            panel.choose(variant);
+                            event.accepted = true;
+                            return;
+                        }
+                    }
                     switch (event.key) {
                     case Qt.Key_Backspace:
-                    case Qt.Key_Delete:
                         if (command) text = "";
                         else if (selectedText !== "") remove(selectionStart, selectionEnd);
                         else if (cursorPosition > 0) remove(cursorPosition - 1, cursorPosition);
+                        break;
+                    case Qt.Key_Delete:
+                        if (command) text = "";
+                        else if (selectedText !== "") remove(selectionStart, selectionEnd);
+                        else if (cursorPosition < text.length) remove(cursorPosition, cursorPosition + 1);
                         break;
                     case Qt.Key_Escape:
                         if (panel.tonePopup) panel.tonePopup = null;
@@ -576,8 +624,10 @@ Item {
                     event.accepted = true;
                 }
                 function write(letters) {
+                    const clean = String(letters ?? "");
                     if (selectedText !== "") remove(selectionStart, selectionEnd);
-                    insert(cursorPosition, letters);
+                    const room = Math.max(0, 128 - text.length);
+                    if (room > 0) insert(cursorPosition, clean.slice(0, room));
                 }
 
                 Label {
@@ -701,6 +751,9 @@ Item {
                             function openTones() {
                                 if (!cell.hasTones) return;
                                 const pt = cell.mapToItem(panel, cell.width / 2, 0);
+                                const savedTone = (kept.tones && Object.prototype.hasOwnProperty.call(kept.tones, cell.modelData.base)) ? kept.tones[cell.modelData.base] : "";
+                                const savedIdx = panel.skinTones.indexOf(savedTone);
+                                panel.toneIndex = savedIdx >= 0 ? savedIdx : 0;
                                 panel.tonePopup = { base: cell.modelData.base, name: cell.modelData.name, x: pt.x, y: pt.y };
                             }
                             onEntered: point()
@@ -958,6 +1011,7 @@ Item {
                 Item {
                     id: toneCell
                     required property string modelData
+                    required property int index
                     readonly property string variant: panel.tonePopup ? panel.applyTone(panel.tonePopup.base, modelData) : ""
                     width: 34
                     height: 34
@@ -968,7 +1022,7 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 2
                         radius: 8
-                        color: toneMouse.containsMouse ? Theme.color.fill.primary : "transparent"
+                        color: (toneMouse.containsMouse || panel.toneIndex === toneCell.index) ? Theme.color.fill.primary : "transparent"
                     }
                     Text {
                         anchors.centerIn: parent

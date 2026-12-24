@@ -464,7 +464,7 @@ Item {
             'desk="$1"; shift; mkdir -p -- "$desk" || exit 1; name="New Folder With Items"; n=2;'
             + ' while { [ -e "$desk/$name" ] || [ -L "$desk/$name" ]; } && [ "$n" -lt 10000 ]; do name="New Folder With Items $n"; n=$((n + 1)); done;'
             + ' dst="$desk/$name"; mkdir -p -- "$dst" || exit 1;'
-            + ' for p in "$@"; do mv -- "$p" "$dst/"; done;'
+            + ' for p in "$@"; do [ "$p" = "$dst" ] && continue; mv -n -- "$p" "$dst/"; done;'
             + ' printf %s "$dst"',
             "sh", desk.folder].concat(items)
         stdout: StdioCollector {
@@ -503,6 +503,7 @@ Item {
         const homeDir = Quickshell.env("HOME") || "";
         if (cmd && event.key === Qt.Key_A) {
             if (shift) { Session.open("applications:/"); event.accepted = true; return; }
+            if (alt) { chosen = []; event.accepted = true; return; }
             chosen = shown.map(t => t.path);
             event.accepted = true;
             return;
@@ -620,11 +621,17 @@ Item {
             break;
         case Qt.Key_Return:
         case Qt.Key_Enter:
-            if (one !== "") beginRename(one);
+            if (one !== "") {
+                if (one.startsWith("stack://")) toggleStack(one.slice(8));
+                else beginRename(one);
+            }
             event.accepted = true;
             break;
         case Qt.Key_Space:
-            if (one !== "") Session.quickLook(one);
+            if (one !== "") {
+                if (one.startsWith("stack://")) toggleStack(one.slice(8));
+                else Session.quickLook(one);
+            }
             event.accepted = true;
             break;
         case Qt.Key_Backspace:
@@ -632,17 +639,24 @@ Item {
                 if (event.modifiers & Qt.AltModifier) {
                     deleteImmediately(chosen);
                 } else {
-                    Session.trash(urls());
-                    chosen = [];
+                    const u = urls();
+                    if (u.length > 0) {
+                        Session.trash(u);
+                        chosen = [];
+                    }
                 }
                 event.accepted = true;
             }
             break;
-        case Qt.Key_Delete:
-            Session.trash(urls());
-            chosen = [];
+        case Qt.Key_Delete: {
+            const u = urls();
+            if (u.length > 0) {
+                Session.trash(u);
+                chosen = [];
+            }
             event.accepted = true;
             break;
+        }
         case Qt.Key_Escape:
             chosen = [];
             event.accepted = true;
@@ -652,19 +666,20 @@ Item {
             break;
         case Qt.Key_C:
             if (cmd) {
-                if (event.modifiers & Qt.AltModifier) copyPathnames(chosen);
-                else Session.copyFiles(chosen);
+                const real = chosen.filter(p => p && !p.startsWith("stack://"));
+                if (event.modifiers & Qt.AltModifier) copyPathnames(real);
+                else if (real.length > 0) Session.copyFiles(real);
                 event.accepted = true;
             }
             break;
         case Qt.Key_D:
-            if (cmd) { duplicate(chosen); event.accepted = true; }
+            if (cmd) { duplicate(localDesktopPaths(chosen)); event.accepted = true; }
             break;
         case Qt.Key_L:
             if (cmd) { makeAlias(chosen); event.accepted = true; }
             break;
         case Qt.Key_Y:
-            if (cmd && one !== "") { Session.quickLook(one); event.accepted = true; }
+            if (cmd && one !== "" && !one.startsWith("stack://")) { Session.quickLook(one); event.accepted = true; }
             break;
         case Qt.Key_E:
             if (cmd && one !== "") {
@@ -673,7 +688,11 @@ Item {
             }
             break;
         case Qt.Key_I:
-            if (cmd) { Session.info(chosen); event.accepted = true; }
+            if (cmd) {
+                const real = chosen.filter(p => p && !p.startsWith("stack://"));
+                if (real.length > 0) Session.info(real);
+                event.accepted = true;
+            }
             break;
         case Qt.Key_J:
             if (cmd) { Popups.openDesktopViewOptions(desk.screen); event.accepted = true; }
