@@ -23,23 +23,26 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chkText: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
     readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
-    readonly property color disPopupFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disPopupText: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color disPopupFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disPopupText: dark ? "#6d6d6d" : "#c3c3c3"
 
     // vCard Format radios
     Text {
         x: 119.5
         y: 19
-        width: 90.5
+        width: 88
         horizontalAlignment: Text.AlignRight
         text: "vCard Format:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -67,11 +70,13 @@ Rectangle {
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "3.0"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.btnText
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.chkText
         }
         MouseArea { anchors.fill: parent; onClicked: root.vcard21 = false }
     }
@@ -100,11 +105,13 @@ Rectangle {
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "2.1"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.btnText
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.chkText
         }
         MouseArea { anchors.fill: parent; onClicked: root.vcard21 = true }
     }
@@ -112,12 +119,14 @@ Rectangle {
     // vCard 2.1 Encoding popup (216, 59.5, 212x24)
     Text {
         x: 85.5
-        y: 62
-        width: 124.5
+        y: 62.5
+        width: 122
         horizontalAlignment: Text.AlignRight
         text: "vCard 2.1 Encoding:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
     Rectangle {
@@ -125,7 +134,7 @@ Rectangle {
         y: 59.5
         width: 212
         height: 24
-        radius: 7
+        radius: 6
         color: root.vcard21 ? root.btnFill : root.disPopupFill
 
         Text {
@@ -134,6 +143,8 @@ Rectangle {
             text: root.encodings[root.encodingIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.vcard21 ? root.btnText : root.disPopupText
         }
 
@@ -177,11 +188,16 @@ Rectangle {
         width: 170
         height: 16
         Rectangle {
-            width: 16; height: 16; radius: 4
+            width: 16; height: 16; radius: 4.5
             color: root.privateMeCard ? root.checkActiveFill : root.checkFill
             Text { visible: root.privateMeCard; anchors.centerIn: parent; text: "\u2713"; font.pixelSize: 11; font.weight: Font.Bold; color: root.checkGlyph }
         }
-        Text { x: 22; y: 0; text: "Enable private me card"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
+        Text {
+            x: 22; y: 0.5; text: "Enable private me card"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+            color: root.chkText
+        }
         MouseArea { anchors.fill: parent; onClicked: root.privateMeCard = !root.privateMeCard }
     }
 
@@ -191,11 +207,16 @@ Rectangle {
         width: 170
         height: 16
         Rectangle {
-            width: 16; height: 16; radius: 4
+            width: 16; height: 16; radius: 4.5
             color: root.exportNotes ? root.checkActiveFill : root.checkFill
             Text { visible: root.exportNotes; anchors.centerIn: parent; text: "\u2713"; font.pixelSize: 11; font.weight: Font.Bold; color: root.checkGlyph }
         }
-        Text { x: 22; y: 0; text: "Export notes in vCards"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
+        Text {
+            x: 22; y: 0.5; text: "Export notes in vCards"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+            color: root.chkText
+        }
         MouseArea { anchors.fill: parent; onClicked: root.exportNotes = !root.exportNotes }
     }
 
@@ -205,11 +226,16 @@ Rectangle {
         width: 175
         height: 16
         Rectangle {
-            width: 16; height: 16; radius: 4
+            width: 16; height: 16; radius: 4.5
             color: root.exportPhotos ? root.checkActiveFill : root.checkFill
             Text { visible: root.exportPhotos; anchors.centerIn: parent; text: "\u2713"; font.pixelSize: 11; font.weight: Font.Bold; color: root.checkGlyph }
         }
-        Text { x: 22; y: 0; text: "Export photos in vCards"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText }
+        Text {
+            x: 22; y: 0.5; text: "Export photos in vCards"
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+            color: root.chkText
+        }
         MouseArea { anchors.fill: parent; onClicked: root.exportPhotos = !root.exportPhotos }
     }
 
@@ -228,6 +254,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 14 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.helpClicked() }

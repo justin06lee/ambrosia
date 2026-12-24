@@ -17,12 +17,12 @@ Rectangle {
     readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
 
     width: implicitWidth
     height: implicitHeight
@@ -43,7 +43,7 @@ Rectangle {
             Canvas {
                 anchors.fill: parent
                 visible: accessory.exportSubfolders
-                property bool dark: Theme.dark
+                property bool dark: accessory.dark
                 property bool act: accessory.activeControls
                 onDarkChanged: requestPaint()
                 onActChanged: requestPaint()
@@ -73,6 +73,8 @@ Rectangle {
             color: accessory.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 

@@ -18,29 +18,30 @@ Rectangle {
     ]
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color chkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     implicitWidth: 342
-    implicitHeight: 88
+    implicitHeight: 83
     width: implicitWidth
     height: implicitHeight
     color: ground
 
-    // Row 1: Include Attachments checkbox (20, 20, 155×16)
+    // Row 1: Include Attachments checkbox (20, 15, 155×16)
     Item {
         x: 20
-        y: 20
+        y: 15
         width: 155
         height: 16
 
@@ -78,9 +79,11 @@ Rectangle {
             y: 0
             height: 16
             text: "Include Attachments"
-            color: accessory.btnInk
+            color: accessory.chkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -90,29 +93,31 @@ Rectangle {
         }
     }
 
-    // Row 2: Format: label (20, 48, 48×16) + Popup (75, 44, 247×24, r=7)
+    // Row 2: Format: label (91, 39.5, 48×16) + Popup (145, 39, 177×24, r=6)
     Text {
-        x: 20
-        y: 48
+        x: 90.5
+        y: 39.5
         width: 48
         height: 16
         text: "Format:"
         color: accessory.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
-        x: 75
-        y: 44
-        width: 247
+        x: 145
+        y: 39
+        width: 177
         height: 24
-        radius: 7
+        radius: 6
         color: popArea.pressed ? accessory.ctrlPressed : accessory.ctrlFill
 
         Text {
-            x: 11
+            x: 12
             y: 0
             width: parent.width - 30
             height: parent.height
@@ -120,6 +125,8 @@ Rectangle {
             color: accessory.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
