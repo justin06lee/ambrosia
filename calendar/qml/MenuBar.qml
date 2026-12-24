@@ -109,17 +109,18 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         // In a field, its words; elsewhere the chosen event, put down on
         // the day clicked on.
+        readonly property bool secretField: !!(bar.field && (bar.field.echoMode === TextInput.Password || bar.field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
             text: "Cut"
             shortcut: "Ctrl+X"
-            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
-            onTriggered: bar.field !== null ? bar.field.cut() : bar.calendar.act("cut", bar.calendar.cutEvent)
+            enabled: bar.field !== null ? (!secretField && !bar.field.readOnly && bar.field.selectedText !== "") : bar.one
+            onTriggered: bar.field !== null ? (!secretField && !bar.field.readOnly ? bar.field.cut() : undefined) : bar.calendar.act("cut", bar.calendar.cutEvent)
         }
         Platform.MenuItem {
             text: "Copy"
             shortcut: "Ctrl+C"
-            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
-            onTriggered: bar.field !== null ? bar.field.copy() : bar.calendar.act("copy", bar.calendar.copyEvent)
+            enabled: bar.field !== null ? (!secretField && bar.field.selectedText !== "") : bar.one
+            onTriggered: bar.field !== null ? (!secretField ? bar.field.copy() : undefined) : bar.calendar.act("copy", bar.calendar.copyEvent)
         }
         Platform.MenuItem {
             text: "Paste"

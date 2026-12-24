@@ -91,12 +91,13 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.field !== null && bar.field.canUndo; onTriggered: bar.field.undo() }
         Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.field !== null && bar.field.canRedo; onTriggered: bar.field.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null && bar.field.selectedText !== ""; onTriggered: bar.field.cut() }
+        readonly property bool secretField: !!(bar.field && (bar.field.echoMode === TextInput.Password || bar.field.echoMode === TextInput.PasswordEchoOnEdit))
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null && !secretField && !bar.field.readOnly && bar.field.selectedText !== ""; onTriggered: { if (!secretField && !bar.field.readOnly) bar.field.cut(); } }
         Platform.MenuItem {
             text: "Copy"
             shortcut: "Ctrl+C"
-            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.some > 0
-            onTriggered: bar.field !== null ? bar.field.copy() : bar.photos.act("copy", bar.photos.copyPicked)
+            enabled: bar.field !== null ? (!secretField && bar.field.selectedText !== "") : bar.some > 0
+            onTriggered: bar.field !== null ? (!secretField ? bar.field.copy() : undefined) : bar.photos.act("copy", bar.photos.copyPicked)
         }
         Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field.paste() }
         Platform.MenuItem {

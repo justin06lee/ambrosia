@@ -158,17 +158,18 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         // In a field its words; elsewhere the chosen reminders, as their
         // titles, a line each.
+        readonly property bool secretField: !!(bar.field && (bar.field.echoMode === TextInput.Password || bar.field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
             text: "Cut"
             shortcut: "Ctrl+X"
-            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
-            onTriggered: bar.field !== null ? bar.field.cut() : bar.reminders.act("cut", bar.reminders.cutPicked)
+            enabled: bar.field !== null ? (!secretField && !bar.field.readOnly && bar.field.selectedText !== "") : bar.one
+            onTriggered: bar.field !== null ? (!secretField && !bar.field.readOnly ? bar.field.cut() : undefined) : bar.reminders.act("cut", bar.reminders.cutPicked)
         }
         Platform.MenuItem {
             text: "Copy"
             shortcut: "Ctrl+C"
-            enabled: bar.field !== null ? bar.field.selectedText !== "" : bar.one
-            onTriggered: bar.field !== null ? bar.field.copy() : bar.reminders.act("copy", bar.reminders.copyPicked)
+            enabled: bar.field !== null ? (!secretField && bar.field.selectedText !== "") : bar.one
+            onTriggered: bar.field !== null ? (!secretField ? bar.field.copy() : undefined) : bar.reminders.act("copy", bar.reminders.copyPicked)
         }
         Platform.MenuItem {
             text: "Paste"

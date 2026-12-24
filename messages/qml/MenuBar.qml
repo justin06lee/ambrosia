@@ -79,6 +79,7 @@ Platform.MenuBar {
         id: editMenu
         title: "Edit"
         readonly property var field: (bar.win.activeFocusItem, bar.win.activeTextField())
+        readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
             text: "Undo"
             shortcut: "Ctrl+Z"
@@ -95,14 +96,14 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Cut"
             shortcut: "Ctrl+X"
-            enabled: editMenu.field !== null && String(editMenu.field.selectedText || "").length > 0 && !editMenu.field.readOnly
-            onTriggered: { const f = bar.win.activeTextField(); if (f) f.cut(); }
+            enabled: editMenu.field !== null && !editMenu.secret && String(editMenu.field.selectedText || "").length > 0 && !editMenu.field.readOnly
+            onTriggered: { const f = bar.win.activeTextField(); if (f && f.echoMode !== TextInput.Password && f.echoMode !== TextInput.PasswordEchoOnEdit && !f.readOnly) f.cut(); }
         }
         Platform.MenuItem {
             text: "Copy"
             shortcut: "Ctrl+C"
-            enabled: editMenu.field !== null && String(editMenu.field.selectedText || "").length > 0
-            onTriggered: { const f = bar.win.activeTextField(); if (f) f.copy(); }
+            enabled: editMenu.field !== null && !editMenu.secret && String(editMenu.field.selectedText || "").length > 0
+            onTriggered: { const f = bar.win.activeTextField(); if (f && f.echoMode !== TextInput.Password && f.echoMode !== TextInput.PasswordEchoOnEdit) f.copy(); }
         }
         Platform.MenuItem {
             text: "Paste"
