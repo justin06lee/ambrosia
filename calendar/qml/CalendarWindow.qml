@@ -1380,6 +1380,11 @@ Window {
             id: calendarSheet
             anchors.fill: parent
             window: win
+            onPublishRequested: (calendarId) => {
+                const cal = win.calendars[calendarId];
+                calendarSheet.finish(false);
+                publishSheet.open(cal ? cal.name : "Calendar");
+            }
         }
         SubscribeSheet {
             id: subscribeSheet
@@ -1405,6 +1410,7 @@ Window {
             id: birthdaySheet
             anchors.fill: parent
             window: win
+            onOpenContactsRequested: App.openSettings("internetaccounts")
         }
 
         Platform.Menu {
@@ -1489,6 +1495,17 @@ Window {
             id: publishSheet
             anchors.fill: parent
             window: win
+            activeControls: true
+            onPublished: (name, baseUrl, login, password, options) => {
+                const calName = String(name || "Calendar").trim() || "Calendar";
+                const cleanBase = String(baseUrl || "").trim().replace(/\/+$/, "");
+                const slug = encodeURIComponent(calName);
+                const pubUrl = cleanBase !== ""
+                    ? (cleanBase + "/" + slug + ".ics")
+                    : ("webcal://calendar.local/" + slug + ".ics");
+                App.copyText(pubUrl);
+                calendarPublishedSheet.open(calName, pubUrl);
+            }
         }
         PasswordSheet {
             id: passwordSheet
@@ -1504,6 +1521,8 @@ Window {
             id: calendarPublishedSheet
             anchors.fill: parent
             window: win
+            onVisitRequested: (url) => App.openUrl(url)
+            onMailRequested: (url) => App.shareText("mail", "Calendar Subscription", String(url || ""))
         }
         AddHolidaySheet {
             id: addHolidaySheet
@@ -1549,6 +1568,11 @@ Window {
             id: localCalendarInfoSheet
             anchors.fill: parent
             window: win
+            onPublishRequested: () => {
+                const nm = localCalendarInfoSheet.calendarName || localCalendarInfoSheet.headingText || "Calendar";
+                localCalendarInfoSheet.dismiss();
+                publishSheet.open(nm);
+            }
         }
         RemindersCalendarInfoSheet {
             id: remindersCalendarInfoSheet
