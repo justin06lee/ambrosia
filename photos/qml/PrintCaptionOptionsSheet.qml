@@ -31,15 +31,16 @@ Item {
     property var onAccept: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
     readonly property color chkOnFill: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color chkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(cb) {
         onAccept = cb || null;
@@ -57,7 +58,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -65,7 +66,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -81,7 +82,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // Style: label (x=142, y=28, w=36.5, AlignRight) + popup (x=183.5, y=24, w=120, h=24)
@@ -89,15 +90,19 @@ Item {
             x: 142; y: 28; width: 36.5; height: 16
             text: "Style:"; color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
-            x: 183.5; y: 24; width: 120; height: 24; radius: 7
+            x: 183.5; y: 24; width: 120; height: 24; radius: 6
             color: popA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 x: 10; width: parent.width - 28; height: parent.height
                 text: sheet.styleName; color: sheet.btnInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
             }
             Canvas {
@@ -126,13 +131,15 @@ Item {
         Rectangle {
             visible: !sheet.matchNib
             x: 20; y: 64; width: 406; height: 197; radius: 6
-            color: Theme.dark ? "#161616" : "#ffffff"
-            border.width: 1; border.color: Theme.dark ? "#333333" : "#d0d0d0"
+            color: sheet.dark ? "#161616" : "#ffffff"
+            border.width: 1; border.color: sheet.dark ? "#333333" : "#d0d0d0"
             Text {
                 anchors.centerIn: parent
                 text: sheet.styleName + " Contact Sheet Preview"
-                color: Theme.dark ? "#9a9a9a" : "#666666"
+                color: sheet.dark ? "#9a9a9a" : "#666666"
                 font.family: Theme.uiFont; font.pixelSize: 12
+                font.variableAxes: ({ opsz: 12 })
+                renderType: Text.NativeRendering
             }
         }
 
@@ -153,17 +160,17 @@ Item {
 
         // Cancel (282, 406, 66×24)
         Rectangle {
-            x: 282; y: 406; width: 66; height: 24; radius: 7
+            x: 282; y: 406; width: 66; height: 24; radius: 6
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // OK (360, 406, 66×24)
         Rectangle {
-            x: 360; y: 406; width: 66; height: 24; radius: 7
+            x: 360; y: 406; width: 66; height: 24; radius: 6
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okA; anchors.fill: parent
                 onClicked: {
@@ -196,7 +203,7 @@ Item {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: cr.label; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0; height: 16; text: cr.label; color: sheet.chkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }
 

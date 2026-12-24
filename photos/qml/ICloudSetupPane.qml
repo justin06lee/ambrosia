@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string heading: "iCloud Photos"
     property string body: "With iCloud Photos, you can store your entire collection of photos and videos in iCloud and access them from your Mac, iPhone, or iPad, or any web browser on iCloud.com. Photos and videos you take with your iPhone or iPad automatically appear in Photos on all your devices. And all your albums, edits, and favorites are kept up to date everywhere."
     property string learnMoreLabel: "Learn more"
@@ -27,8 +27,8 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color linkInk: dark ? "#d1d1d1" : "#3d3d3d"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     // 64×64 sky-blue folder emblem centered at (494, 133)
     Canvas {
@@ -72,15 +72,19 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 28
         font.weight: Font.Light
+        font.variableAxes: ({ opsz: 28 })
+        renderType: Text.NativeRendering
     }
 
     Text {
-        x: Math.round((root.width - 434) / 2); y: 259; width: 434; height: 80
+        x: Math.round((root.width - 434) / 2); y: 259.5; width: 434; height: 80
         horizontalAlignment: Text.AlignHCenter
         text: root.body
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
@@ -93,19 +97,23 @@ Rectangle {
         text: root.learnMoreLabel
         color: root.linkInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.learnMoreClicked() }
     }
 
-    // Primary "Use iCloud Photos" button (x=392, y=468, w=268, h=24, r=7)
+    // Primary "Use iCloud Photos" button (x=392, y=468, w=268, h=24, r=6)
     Rectangle {
-        x: Math.round((root.width - 268) / 2); y: 468; width: 268; height: 24; radius: 7
+        x: Math.round((root.width - 268) / 2); y: 468; width: 268; height: 24; radius: 6
         color: root.activeControls ? "#017aff" : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: root.primaryLabel
             color: root.activeControls ? "#ffffff" : root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.useICloudClicked() }
@@ -118,6 +126,8 @@ Rectangle {
         text: root.secondaryLabel
         color: root.linkInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.notNowClicked() }
     }
 
@@ -128,5 +138,7 @@ Rectangle {
         text: root.footerNote
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 9
+        font.variableAxes: ({ opsz: 9 })
+        renderType: Text.NativeRendering
     }
 }

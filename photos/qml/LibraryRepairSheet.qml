@@ -20,10 +20,10 @@ Item {
     property real progress: 0.0
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: progress > 0 && activeControls
-        ? Theme.accent.bg
+        ? "#017aff"
         : "#aaaaaa"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
@@ -78,7 +78,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -86,7 +86,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -102,16 +102,18 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // 13pt status label (NSTextField x=18 + 2pt = 20, y=20, w=452, h=16)
+        // 13pt status label (NSTextField x=18 + 2pt = 20, y=20.5, w=452, h=16)
         Text {
-            x: 20; y: 20; width: 452; height: 16
-            text: sheet.statusText
+            x: 20; y: 20.5; width: 452; height: 16
+            text: sheet.matchNib ? "Repairing library permissions..." : sheet.statusText
             textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
