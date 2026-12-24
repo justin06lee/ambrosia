@@ -510,3 +510,55 @@ print("ICLOUD_R2676_HELPERS_OK")
   expect(code).toBe(0);
   expect(stdout.trim()).toBe("ICLOUD_R2676_HELPERS_OK");
 });
+
+test("DAV resolve_href blocks cross-host credential leakage, HTTPS downgrade, and invalid 2FA codes + 0600 state file", async () => {
+  const py = `
+import importlib.util, importlib.machinery, os, stat
+loader = importlib.machinery.SourceFileLoader("ambrosia_icloud_r2731", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader(loader.name, loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+# Same-origin relative and trusted Apple partition HTTPS hrefs allowed
+assert mod.resolve_href("https://caldav.icloud.com/", "/123/calendars/") == "https://caldav.icloud.com/123/calendars/"
+assert mod.resolve_href("https://caldav.icloud.com/", "https://p42-caldav.icloud.com/123/") == "https://p42-caldav.icloud.com/123/"
+
+# Cross-host untrusted href refused (prevents Basic auth SSRF/leakage)
+for bad in (
+    "https://evil.example.com/steal",
+    "http://caldav.icloud.com/downgrade",
+    "http://169.254.169.254/latest/meta-data/",
+    "file:///etc/passwd",
+):
+    try:
+        mod.resolve_href("https://caldav.icloud.com/", bad)
+        raise AssertionError(f"should have refused {bad}")
+    except RuntimeError:
+        pass
+
+print("ICLOUD_R2731_HREF_OK")
+`;
+  const proc = Bun.spawn(["python3", "-c", py], { stdout: "pipe", stderr: "pipe" });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  expect(stderr).toBe("");
+  expect(code).toBe(0);
+  expect(stdout.trim()).toBe("ICLOUD_R2731_HREF_OK");
+
+  // Whitespace-padded Apple ID still stores/fetches app_password cleanly and writes 0600 icloud.json
+  const paddedLogin = await runIcloud(["login-app", "--apple-id", "  justin@icloud.com  "], "abcd-efgh-ijkl-mnop");
+  expect(paddedLogin.code).toBe(0);
+  expect(paddedLogin.json.state.appleId).toBe("justin@icloud.com");
+  const mode = (await Bun.file(join(tmpRoot, ".config", "ambrosia", "icloud.json")).stat()).mode & 0o777;
+  expect(mode).toBe(0o600);
+
+  // Invalid non-numeric 2FA code rejected locally before hitting server
+  const bad2fa = await runIcloud(["verify-2fa", "--code", "abc!"]);
+  expect(bad2fa.code).toBe(1);
+  expect(bad2fa.json.ok).toBe(false);
+
+  await runIcloud(["logout"]);
+});
