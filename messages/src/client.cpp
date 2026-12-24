@@ -670,7 +670,6 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
     const bool isActive = (chatGuid == m_activeChatGuid);
     if (isActive)
         m_activeMessages.append(optimistic);
-    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("message-sent-email")});
     if (!m_connected) {
         if (isActive) {
             m_localMessages[chatGuid] = m_activeMessages;
@@ -770,7 +769,6 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
     const bool isActive = (chatGuid == m_activeChatGuid);
     if (isActive)
         m_activeMessages.append(optimistic);
-    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("message-sent-email")});
 
     if (!m_connected) {
         if (isActive) {

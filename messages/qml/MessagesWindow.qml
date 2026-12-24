@@ -379,8 +379,11 @@ Window {
         function onOpenUrlRequested(url) { win.openMessageUrl(url); }
         function onAttachmentsChosen(paths) {
             if (!Array.isArray(paths) || MessagesClient.activeChatGuid === "") return;
-            for (let i = 0; i < paths.length; ++i)
-                MessagesClient.sendAttachment(paths[i]);
+            let sentAny = false;
+            for (let i = 0; i < paths.length; ++i) {
+                if (MessagesClient.sendAttachment(paths[i])) sentAny = true;
+            }
+            if (sentAny && Prefs.playSoundEffects) App.playSendSound();
         }
     }
 
@@ -964,11 +967,13 @@ Window {
                 keys: ["text/uri-list"]
                 onDropped: drop => {
                     if (!drop.hasUrls || MessagesClient.activeChatGuid === "") return;
+                    let sentAny = false;
                     for (let i = 0; i < drop.urls.length; ++i) {
                         const s = String(drop.urls[i]);
-                        if (s.startsWith("file://"))
-                            MessagesClient.sendAttachment(s);
+                        if (s.startsWith("file://") && MessagesClient.sendAttachment(s))
+                            sentAny = true;
                     }
+                    if (sentAny && Prefs.playSoundEffects) App.playSendSound();
                     drop.acceptProposedAction();
                 }
             }
