@@ -1154,6 +1154,7 @@ Window {
                         width: parent.width - 104
                         elide: Text.ElideRight
                         text: (vip ? "★ " : "") + mRow.modelData.sender
+                        textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: win.parsedListFont.size; font.weight: (mRow.unread && Prefs.boldUnread) ? Font.ExtraBold : Font.Bold
                         color: Look.ink
                         renderType: Text.NativeRendering
@@ -1162,6 +1163,7 @@ Window {
                         anchors { right: parent.right; rightMargin: 16 }
                         y: 10
                         text: mRow.modelData.dateLabel
+                        textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1)
                         color: Look.secondary
                         renderType: Text.NativeRendering
@@ -1173,6 +1175,7 @@ Window {
                         width: parent.width - 54
                         elide: Text.ElideRight
                         text: mRow.modelData.subject
+                        textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1); font.weight: (mRow.unread && Prefs.boldUnread) ? Font.Bold : Font.Medium
                         color: Look.ink
                         renderType: Text.NativeRendering
@@ -1194,6 +1197,7 @@ Window {
                         wrapMode: Text.Wrap
                         elide: Text.ElideRight
                         text: mRow.modelData.preview
+                        textFormat: Text.PlainText
                         font.family: win.parsedListFont.family; font.pixelSize: Math.max(10, win.parsedListFont.size - 1)
                         color: Look.secondary
                         renderType: Text.NativeRendering
@@ -1486,6 +1490,7 @@ Window {
                             Text {
                                 anchors.centerIn: parent
                                 text: (win.currentMsg.sender || "M").slice(0, 2).toUpperCase()
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
                                 color: "#ffffff"
                                 renderType: Text.NativeRendering
@@ -1501,12 +1506,14 @@ Window {
                                     const f = win.currentMsg.from || "";
                                     return (!Prefs.smartAddresses && f !== "" && f !== s) ? (s + " <" + f + ">") : s;
                                 }
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
                                 color: Look.ink
                                 renderType: Text.NativeRendering
                             }
                             Text {
                                 text: win.currentMsg.subject || ""
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                                 color: Look.ink
                                 wrapMode: Text.Wrap
@@ -1516,6 +1523,7 @@ Window {
                             Text {
                                 visible: Prefs.headerDetail !== "none" || win.showAllHeaders
                                 text: "To: " + (win.currentMsg.to || "")
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
                                 wrapMode: Text.Wrap
@@ -1525,6 +1533,7 @@ Window {
                             Text {
                                 visible: Boolean(win.currentMsg.cc) && (Prefs.headerDetail !== "none" || win.showAllHeaders)
                                 text: "Cc: " + (win.currentMsg.cc || "")
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
                                 wrapMode: Text.Wrap
@@ -1538,12 +1547,14 @@ Window {
                                 topPadding: 4
                                 Text {
                                     text: "From: " + (win.currentMsg.from || win.currentMsg.sender || "")
+                                    textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: Look.tertiary
                                     renderType: Text.NativeRendering
                                 }
                                 Text {
                                     text: "Message-ID: <" + (win.currentMsg.id || "") + "@ambrosia.local>"
+                                    textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: Look.tertiary
                                     renderType: Text.NativeRendering
@@ -1551,6 +1562,7 @@ Window {
                                 Text {
                                     text: "Mailbox: " + (win.currentMsg.mailbox || "inbox")
                                         + (win.currentMsg.category ? ("  ·  Category: " + win.currentMsg.category) : "")
+                                    textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: Look.tertiary
                                     renderType: Text.NativeRendering
@@ -1563,6 +1575,7 @@ Window {
                             Text {
                                 anchors.right: parent.right
                                 text: win.currentMsg.dateLabel || ""
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
                                 renderType: Text.NativeRendering
@@ -1766,6 +1779,7 @@ Window {
                 id: remToastLbl
                 anchors.centerIn: parent
                 text: win.remindToastText
+                textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                 color: Look.ink
                 renderType: Text.NativeRendering

@@ -603,6 +603,7 @@ Window {
                                 Text {
                                     anchors.centerIn: parent
                                     text: pinItem.modelData.initials || "?"
+                                    textFormat: Text.PlainText
                                     font.family: Theme.uiFont
                                     font.pixelSize: 19
                                     font.weight: Font.DemiBold
@@ -623,6 +624,7 @@ Window {
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                                 text: pinItem.modelData.name || ""
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: pinItem.sel ? Font.DemiBold : Font.Normal
@@ -693,6 +695,7 @@ Window {
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.initials || "?"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.DemiBold
                                 color: "#ffffff"
                                 renderType: Text.NativeRendering
@@ -709,6 +712,7 @@ Window {
                                 width: parent.width; height: 18
                                 Text {
                                     text: modelData.name
+                                    textFormat: Text.PlainText
                                     width: parent.width - timeLbl.implicitWidth - 8
                                     elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
@@ -719,6 +723,7 @@ Window {
                                     id: timeLbl
                                     anchors.right: parent.right
                                     text: modelData.timeLabel || ""
+                                    textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: chatRow.selected ? "#d9ffffff" : Look.tertiary
                                     renderType: Text.NativeRendering
@@ -727,6 +732,7 @@ Window {
                             Text {
                                 width: parent.width
                                 text: modelData.preview || ""
+                                textFormat: Text.PlainText
                                 maximumLineCount: 2
                                 wrapMode: Text.Wrap
                                 elide: Text.ElideRight
@@ -981,6 +987,7 @@ Window {
                             Text {
                                 anchors.centerIn: parent
                                 text: detailPane.curChat.initials || "?"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Bold
                                 color: "#ffffff"
                                 renderType: Text.NativeRendering
@@ -990,6 +997,7 @@ Window {
                             anchors.verticalCenter: parent.verticalCenter
                             Text {
                                 text: detailPane.curChat.name || "Messages"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
                                 color: Look.ink
                                 renderType: Text.NativeRendering
@@ -997,6 +1005,7 @@ Window {
                             Text {
                                 text: (detailPane.curChat.service || "iMessage")
                                     + ((MessagesClient.mutedGuids, MessagesClient.isMuted(MessagesClient.activeChatGuid)) ? " · Alerts Hidden" : "")
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 10
                                 color: detailPane.isImessage ? Look.imessageBlue : Look.smsGreen
                                 renderType: Text.NativeRendering
@@ -1070,6 +1079,7 @@ Window {
                             Text {
                                 anchors.centerIn: parent
                                 text: detailPane.curChat.initials || "?"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                                 color: "#ffffff"
                                 renderType: Text.NativeRendering
@@ -1082,12 +1092,14 @@ Window {
                             Text {
                                 width: parent.width; elide: Text.ElideRight
                                 text: detailPane.curChat.name || ""
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.DemiBold
                                 color: Look.ink; renderType: Text.NativeRendering
                             }
                             Text {
                                 width: parent.width; elide: Text.ElideRight
                                 text: (detailPane.curChat.address || detailPane.curChat.service || "iMessage")
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 11
                                 color: Look.secondary; renderType: Text.NativeRendering
                             }
@@ -1350,6 +1362,7 @@ Window {
                                     Text {
                                         width: parent.width
                                         text: modelData.text
+                                        textFormat: Text.PlainText
                                         wrapMode: Text.Wrap
                                         font.family: Theme.uiFont; font.pixelSize: 13
                                         color: Look.ink; renderType: Text.NativeRendering
@@ -1445,6 +1458,7 @@ Window {
                             id: msgTxt
                             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }
                             text: modelData.text || ""
+                            textFormat: Text.PlainText
                             wrapMode: Text.Wrap
                             font.family: Theme.uiFont
                             font.pixelSize: [11, 12, 13, 14, 16, 18, 20][Math.max(0, Math.min(6, Prefs.textSize))]
@@ -1495,7 +1509,7 @@ Window {
                                     x: 1; y: 0; width: 26; height: 26; radius: 13
                                     color: parent.pinBg
                                     border.width: 0.5; border.color: Look.pillRim
-                                    Text { anchors.centerIn: parent; text: modelData; font.pixelSize: 13 }
+                                    Text { anchors.centerIn: parent; text: modelData; textFormat: Text.PlainText; font.pixelSize: 13 }
                                 }
                             }
                         }
