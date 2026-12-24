@@ -436,7 +436,8 @@ Item {
         elide: Text.ElideRight
         text: toolbar.finder.placeName
         style: Theme.text.title3
-        color: toolbar.finder.looksActive ? Theme.color.label.primary : Theme.color.label.tertiary
+        font.weight: 700
+        color: toolbar.finder.looksActive ? Finder.toolbarTitleInk : Theme.color.label.tertiary
 
         function openPathPopup() {
             const raw = toolbar.finder.url.toString();

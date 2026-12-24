@@ -69,7 +69,7 @@ Item {
         anchors.fill: parent
         anchors.topMargin: sidebar.finder.isPanel && sidebar.finder.panelKind === "open" ? 10 : Finder.sidebarInset + Finder.sidebarFirstRow
         anchors.rightMargin: 1
-        leading: Finder.sidebarInset
+        leading: 0
         finder: sidebar.finder
     }
 }

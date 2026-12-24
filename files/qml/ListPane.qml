@@ -176,7 +176,7 @@ FocusScope {
                     text: column.modelData.title
                     style: Theme.text.caption
                     elide: Text.ElideRight
-                    font.weight: column.sorted ? 700 : 400
+                    font.weight: column.sorted ? 700 : 600
                     color: column.sorted ? Finder.listHeaderSortedInk : Finder.listHeaderInk
                 }
                 Glyph {
@@ -495,6 +495,7 @@ FocusScope {
                     width: pane.nameEnd - x - 8 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: pane.finder.viewTextSize
+                    font.weight: Theme.dark ? 500 : 400
                     text: rowItem.displayName
                     elide: Text.ElideMiddle
                     color: rowItem.ink
@@ -517,6 +518,7 @@ FocusScope {
                     width: pane.dateW - 12
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: pane.finder.viewTextSize
+                    font.weight: Theme.dark ? 500 : 400
                     text: pane.searchColumns ? rowItem.openedText : rowItem.dateText
                     elide: Text.ElideRight
                     color: rowItem.softInk
@@ -528,6 +530,7 @@ FocusScope {
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignRight
                     font.pixelSize: pane.finder.viewTextSize
+                    font.weight: Theme.dark ? 500 : 400
                     text: rowItem.sizeText
                     color: rowItem.softInk
                 }
@@ -539,6 +542,7 @@ FocusScope {
                     width: pane.kindW - 12
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: pane.finder.viewTextSize
+                    font.weight: Theme.dark ? 500 : 400
                     text: kindFull.width > width ? rowItem.kindShort : rowItem.kind
                     elide: Text.ElideMiddle
                     color: rowItem.softInk
