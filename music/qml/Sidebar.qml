@@ -103,6 +103,7 @@ Item {
                 }
                 Text {
                     text: nav.label
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: nav.selected ? Font.DemiBold : Font.Medium
@@ -251,6 +252,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: App.userInitials
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
@@ -260,6 +262,7 @@ Item {
                 }
                 Text {
                     text: App.userName
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: Font.Medium

@@ -958,6 +958,7 @@ Window {
                     spacing: 1
                     Text {
                         text: win.mailboxTitle()
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                         color: Look.ink
                         renderType: Text.NativeRendering

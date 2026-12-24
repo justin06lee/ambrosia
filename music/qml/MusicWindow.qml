@@ -977,6 +977,7 @@ Window {
                             y: 170; width: 164
                             elide: Text.ElideRight
                             text: albumCard.modelData.album
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                             color: Look.ink
                             renderType: Text.NativeRendering
@@ -985,6 +986,7 @@ Window {
                             y: 187; width: 164
                             elide: Text.ElideRight
                             text: albumCard.modelData.artist
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: Look.secondary
                             renderType: Text.NativeRendering
@@ -1091,6 +1093,7 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.title
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: trackList.titleFontSize; font.weight: tRow.isPlayingRow ? Font.DemiBold : Font.Normal
                                 color: tRow.isPlayingRow ? Look.accent : Look.ink
                                 renderType: Text.NativeRendering
@@ -1100,6 +1103,7 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.artist
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 color: Look.secondary
                                 renderType: Text.NativeRendering
@@ -1109,6 +1113,7 @@ Window {
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: tRow.modelData.album
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: trackList.metaFontSize
                                 color: Look.secondary
                                 renderType: Text.NativeRendering
@@ -1286,7 +1291,7 @@ Window {
                                     Image { id: arImg; anchors.fill: parent; source: modelData.art || ""; fillMode: Image.PreserveAspectCrop }
                                 }
                                 Text {
-                                    text: modelData.artist; width: 155; elide: Text.ElideRight
+                                    text: modelData.artist; textFormat: Text.PlainText; width: 155; elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sel ? Font.DemiBold : Font.Normal
                                     color: sel ? Look.accent : Look.ink
                                     anchors.verticalCenter: parent.verticalCenter
@@ -1325,8 +1330,8 @@ Window {
                             Row {
                                 anchors { fill: parent; leftMargin: 10; rightMargin: 12 }
                                 spacing: 10
-                                Text { text: modelData.title; width: parent.width - 140; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
-                                Text { text: modelData.album; width: 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
+                                Text { text: modelData.title; textFormat: Text.PlainText; width: parent.width - 140; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.album; textFormat: Text.PlainText; width: 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
                                 Text { text: App.formatTime(modelData.duration); width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
                             }
                             MouseArea {
@@ -1364,7 +1369,7 @@ Window {
                             width: 164; height: 164; radius: 10; color: Look.cardFill
                             Glyph { anchors.centerIn: parent; name: "playlists"; width: 38; height: 38; color: Look.accent }
                         }
-                        Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { y: 170; width: 164; elide: Text.ElideRight; text: modelData.name; textFormat: Text.PlainText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -1420,6 +1425,7 @@ Window {
                     Text {
                         width: parent.width
                         text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Lyrics"
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold
                         color: Look.ink; elide: Text.ElideRight; renderType: Text.NativeRendering
                     }
@@ -1427,6 +1433,7 @@ Window {
                         width: parent.width
                         visible: text.length > 0
                         text: (Library.currentTrack && Library.currentTrack.artist) ? Library.currentTrack.artist : ""
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 11
                         color: Look.secondary; elide: Text.ElideRight; renderType: Text.NativeRendering
                     }
@@ -1450,6 +1457,7 @@ Window {
                             x: 16; width: parent.width - 32
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.text
+                            textFormat: Text.PlainText
                             wrapMode: Text.WordWrap
                             font.family: Theme.uiFont
                             font.pixelSize: current ? 15 : 13
@@ -1533,8 +1541,8 @@ Window {
                             Column {
                                 width: parent.width - 68
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text { text: modelData.title; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
-                                Text { text: modelData.artist; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
+                                Text { text: modelData.title; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.artist; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
                             }
                             Text { text: App.formatTime(modelData.duration); width: 34; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
                             Text {
@@ -1639,6 +1647,7 @@ Window {
                     Text {
                         width: parent.width - 42
                         text: miniView.hasTrack ? (miniView.track.title || "Untitled") : "Not Playing"
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.weight: 600
@@ -1672,6 +1681,7 @@ Window {
                 Text {
                     width: parent.width
                     text: miniView.hasTrack ? ((miniView.track.artist || "Unknown Artist") + (miniView.track.album ? " — " + miniView.track.album : "")) : "Ambrosia Music"
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     elide: Text.ElideRight
@@ -1795,18 +1805,21 @@ Window {
                             Text {
                                 width: parent.width; elide: Text.ElideRight
                                 text: win.infoTrack.title || "Untitled"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 16; font.weight: Font.Bold
                                 color: Look.ink; renderType: Text.NativeRendering
                             }
                             Text {
                                 width: parent.width; elide: Text.ElideRight
                                 text: win.infoTrack.artist || "Unknown Artist"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 13
                                 color: Look.accent; renderType: Text.NativeRendering
                             }
                             Text {
                                 width: parent.width; elide: Text.ElideRight
                                 text: win.infoTrack.album || "Unknown Album"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary; renderType: Text.NativeRendering
                             }
@@ -1842,6 +1855,7 @@ Window {
                             Text {
                                 width: parent.width - 98
                                 text: modelData.v
+                                textFormat: Text.PlainText
                                 elide: Text.ElideMiddle
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.ink; renderType: Text.NativeRendering
@@ -2068,6 +2082,7 @@ Window {
                         Text {
                             width: parent.width
                             text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Not Playing"
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
                             color: "#ffffff"; renderType: Text.NativeRendering
@@ -2075,6 +2090,7 @@ Window {
                         Text {
                             width: parent.width
                             text: (Library.currentTrack && Library.currentTrack.artist) ? Library.currentTrack.artist : "Choose a song to begin"
+                            textFormat: Text.PlainText
                             elide: Text.ElideRight
                             font.family: Theme.uiFont; font.pixelSize: 11
                             color: Qt.rgba(1, 1, 1, 0.68); renderType: Text.NativeRendering
@@ -2358,6 +2374,7 @@ Window {
                             Text {
                                 width: parent.width
                                 text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Not Playing"
+                                textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont; font.pixelSize: 18; font.weight: Font.Bold
                                 color: "#ffffff"; renderType: Text.NativeRendering
@@ -2369,6 +2386,7 @@ Window {
                                     if (!t || !t.artist) return "Choose a song to play";
                                     return t.album ? (t.artist + " — " + t.album) : t.artist;
                                 }
+                                textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont; font.pixelSize: 13
                                 color: Qt.rgba(1, 1, 1, 0.72); renderType: Text.NativeRendering
@@ -2584,6 +2602,7 @@ Window {
                                 readonly property bool isNow: index === fullScreenPlayerOverlay.fsActiveLine
                                 width: fsLyricsList.width
                                 text: modelData.text || ""
+                                textFormat: Text.PlainText
                                 wrapMode: Text.Wrap
                                 font.family: Theme.uiFont
                                 font.pixelSize: isNow ? 28 : 22
@@ -2668,6 +2687,7 @@ Window {
                                         Text {
                                             width: parent.width
                                             text: modelData.title || ""
+                                            textFormat: Text.PlainText
                                             elide: Text.ElideRight
                                             font.family: Theme.uiFont; font.pixelSize: 14; font.weight: isCur ? Font.Bold : Font.Medium
                                             color: isCur ? "#ff375f" : "#ffffff"; renderType: Text.NativeRendering
@@ -2675,6 +2695,7 @@ Window {
                                         Text {
                                             width: parent.width
                                             text: modelData.artist || ""
+                                            textFormat: Text.PlainText
                                             elide: Text.ElideRight
                                             font.family: Theme.uiFont; font.pixelSize: 12
                                             color: Qt.rgba(1, 1, 1, 0.62); renderType: Text.NativeRendering
