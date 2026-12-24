@@ -634,3 +634,58 @@ print("ICLOUD_R2769_OK")
   expect(code).toBe(0);
   expect(stdout.trim()).toBe("ICLOUD_R2769_OK");
 });
+
+test("Hardening: _safe_xml_fromstring blocks DOCTYPE/ENTITY & oversize; _read_regular_text blocks symlinks", async () => {
+  const py = `
+import importlib.machinery, importlib.util, os, tempfile
+from pathlib import Path
+
+loader = importlib.machinery.SourceFileLoader("ambrosia_icloud", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader("ambrosia_icloud", loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+# 1. Valid XML parses cleanly
+el = mod._safe_xml_fromstring(b'<D:multistatus xmlns:D="DAV:"><D:response><D:href>/cal/</D:href></D:response></D:multistatus>')
+assert mod._xml_find_text(el, ["href"]) == "/cal/"
+
+# 2. DOCTYPE / ENTITY billion-laughs payload is rejected
+for bad in [
+    b'<!DOCTYPE foo [<!ENTITY xxe "boom">]><r>&xxe;</r>',
+    b'<?xml version="1.0"?><!entity a "b"><r/>',
+]:
+    try:
+        mod._safe_xml_fromstring(bad)
+        raise AssertionError("should have rejected DOCTYPE/ENTITY")
+    except ValueError:
+        pass
+
+# 3. Oversized payload is rejected
+try:
+    mod._safe_xml_fromstring(b"<r/>", max_bytes=2)
+    raise AssertionError("should have rejected oversize XML")
+except ValueError:
+    pass
+
+# 4. _read_regular_text reads regular files, rejects symlinks and oversized files
+with tempfile.TemporaryDirectory() as td:
+    p = Path(td) / "ok.txt"
+    p.write_text("hello", encoding="utf-8")
+    assert mod._read_regular_text(p) == "hello"
+    assert mod._read_regular_text(p, max_bytes=3) is None
+    sym = Path(td) / "link.txt"
+    sym.symlink_to(p)
+    assert mod._read_regular_text(sym) is None
+
+print("ICLOUD_R2779_OK")
+`;
+  const proc = Bun.spawn(["python3", "-c", py], { stdout: "pipe", stderr: "pipe" });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  expect(stderr).toBe("");
+  expect(code).toBe(0);
+  expect(stdout.trim()).toBe("ICLOUD_R2779_OK");
+});
