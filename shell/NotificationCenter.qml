@@ -12,6 +12,7 @@ import "nc_notes.mjs" as NcNotes
 import "nc_mail.mjs" as NcMail
 import "nc_photos.mjs" as NcPhotos
 import "nc_weather.mjs" as NcWeather
+import "nc_text.mjs" as NcText
 import "focus_schedule.mjs" as FocusSched
 
 // Notification Center, which the clock opens as on macOS 26: a column down
@@ -70,14 +71,28 @@ Item {
     property bool editingWidgets: false
     property int focusGroup: -1
     readonly property string widgetStyle: Settings.iconStyle || "default"
+    readonly property string widgetMaterial: widgetStyle === "clear" ? "clear" : "regular"
     function widgetStyleTint(lightAlpha) {
         if (widgetStyle === "dark")
-            return Qt.rgba(0.08, 0.08, 0.09, 0.56);
+            return Qt.rgba(0.08, 0.08, 0.09, 0.62);
         if (widgetStyle === "clear")
             return Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.34);
         if (widgetStyle === "tinted")
             return Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.20 : 0.24);
-        return Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, lightAlpha);
+        return Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.54) : Qt.rgba(0.96, 0.97, 1.0, lightAlpha);
+    }
+    function widgetVisible(id) {
+        if (!widgetShown(id)) return false;
+        if (editingWidgets) return true;
+        if (id === "calendar" || id === "worldclock") return true;
+        if (id === "weather") return weather !== null;
+        if (id === "reminders") return dueReminders.length > 0;
+        if (id === "batteries") return batteries.length > 0;
+        if (id === "notes") return recentNotes.length > 0;
+        if (id === "mail") return mailSummary.items.length > 0;
+        if (id === "photos") return featuredPhotos.length > 0;
+        if (id === "music") return activePlayer !== null;
+        return false;
     }
 
     readonly property var widgetCatalog: [
@@ -700,13 +715,12 @@ Item {
                 height: 24
                 onClicked: NotificationStore.clearAll()
 
-                Label {
+                Icon {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -0.5
-                    text: "×"
-                    font.pixelSize: 14
-                    font.weight: Font.Medium
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.84) : Qt.rgba(0, 0, 0, 0.62)
+                    name: "close"
+                    size: 10
+                    weight: 2.0
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.86) : Qt.rgba(0, 0, 0, 0.58)
                 }
             }
         }
@@ -955,7 +969,8 @@ Item {
                         id: slotLoader
                         required property string modelData
                         width: nc.width
-                        visible: item !== null && item.visible
+                        visible: nc.widgetVisible(modelData)
+                        active: visible
                         sourceComponent: modelData === "calendar" ? calendarComp
                             : modelData === "weather" ? weatherComp
                             : modelData === "reminders" ? remindersComp
@@ -974,7 +989,6 @@ Item {
                     id: calendarComp
                     CalendarWidget {
                         id: calendar
-                        visible: nc.widgetShown("calendar")
                         readonly property Region blurArea: Region { item: calendar; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("calendar", calendar.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "calendar" }
@@ -984,7 +998,6 @@ Item {
                     id: weatherComp
                     WeatherWidget {
                         id: weatherWidget
-                        visible: nc.widgetShown("weather") && (nc.weather !== null || nc.editingWidgets)
                         readonly property Region blurArea: Region { item: weatherWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("weather", weatherWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "weather" }
@@ -994,7 +1007,6 @@ Item {
                     id: remindersComp
                     RemindersWidget {
                         id: remindersWidget
-                        visible: nc.widgetShown("reminders") && (nc.dueReminders.length > 0 || nc.editingWidgets)
                         readonly property Region blurArea: Region { item: remindersWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("reminders", remindersWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "reminders" }
@@ -1004,7 +1016,6 @@ Item {
                     id: batteriesComp
                     BatteriesWidget {
                         id: batteriesWidget
-                        visible: nc.widgetShown("batteries") && (nc.batteries.length > 0 || nc.editingWidgets)
                         readonly property Region blurArea: Region { item: batteriesWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("batteries", batteriesWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "batteries" }
@@ -1014,7 +1025,6 @@ Item {
                     id: worldClockComp
                     WorldClockWidget {
                         id: worldClockWidget
-                        visible: nc.widgetShown("worldclock")
                         readonly property Region blurArea: Region { item: worldClockWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("worldclock", worldClockWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "worldclock" }
@@ -1024,7 +1034,6 @@ Item {
                     id: notesComp
                     NotesWidget {
                         id: notesWidget
-                        visible: nc.widgetShown("notes") && (nc.recentNotes.length > 0 || nc.editingWidgets)
                         readonly property Region blurArea: Region { item: notesWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("notes", notesWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "notes" }
@@ -1034,7 +1043,6 @@ Item {
                     id: mailComp
                     MailWidget {
                         id: mailWidget
-                        visible: nc.widgetShown("mail") && (nc.mailSummary.items.length > 0 || nc.editingWidgets)
                         readonly property Region blurArea: Region { item: mailWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("mail", mailWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "mail" }
@@ -1044,7 +1052,6 @@ Item {
                     id: photosComp
                     PhotosWidget {
                         id: photosWidget
-                        visible: nc.widgetShown("photos") && (nc.featuredPhotos.length > 0 || nc.editingWidgets)
                         readonly property Region blurArea: Region { item: photosWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("photos", photosWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "photos" }
@@ -1054,7 +1061,6 @@ Item {
                     id: musicComp
                     MusicWidget {
                         id: musicWidget
-                        visible: nc.widgetShown("music") && (nc.activePlayer !== null || nc.editingWidgets)
                         readonly property Region blurArea: Region { item: musicWidget; radius: 22 }
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: pt => nc.openWidgetMenu("music", musicWidget.mapToItem(null, 0, pt.position.y).y) }
                         WidgetRemoveBadge { widgetId: "music" }
@@ -1071,10 +1077,10 @@ Item {
 
                     Glass {
                         anchors.fill: parent
-                        material: "clear"
-                        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.56)
-                        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
-                        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+                        material: "regular"
+                        tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.56) : Qt.rgba(0.96, 0.97, 1.0, 0.62)
+                        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+                        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
                         radius: 22
                         shadow: Theme.color.shadow.popover
                         ring: true
@@ -1332,10 +1338,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.50)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.56)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -1963,10 +1969,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.56)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.60)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -2060,10 +2066,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.56)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.60)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -2207,10 +2213,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.56)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.60)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -2372,10 +2378,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.56)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.60)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -2570,10 +2576,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.56)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.60)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -2730,10 +2736,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.46)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.52)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
@@ -2855,10 +2861,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.50)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
-            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+            material: "regular"
+            tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.54) : Qt.rgba(0.96, 0.97, 1.0, 0.62)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: height / 2
             shadow: Theme.color.shadow.popover
             ring: true
@@ -3048,7 +3054,8 @@ Item {
                         for (let i = 0; i < Math.min(group.records.length, 3); i++) {
                             const r = group.records[i];
                             const liveN = NotificationStore.live(r.nid);
-                            const piece = (liveN ? (NotificationStore.summaryOf(liveN) || NotificationStore.bodyOf(liveN)) : (r.summary || r.body) || "").trim();
+                            const rawPiece = liveN ? (NotificationStore.summaryOf(liveN) || NotificationStore.bodyOf(liveN)) : (r.summary || r.body);
+                            const piece = NcText.plainNotificationText(rawPiece);
                             if (piece !== "") snippets.push(piece);
                         }
                         if (snippets.length > 0)
@@ -3075,7 +3082,7 @@ Item {
                 onContextRequested: (gx, gy) => {
                     const app = group.modelData.app;
                     const items = [];
-                    const copyBody = [summary, body].filter(s => s && s.trim() !== "").join("\n");
+                    const copyBody = [summary, NcText.plainNotificationText(body)].filter(s => s && s.trim() !== "").join("\n");
                     if (copyBody !== "") {
                         items.push({ text: "Copy Notification Text", action: () => Session.copyText(copyBody) });
                         items.push({ separator: true });

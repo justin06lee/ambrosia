@@ -1,6 +1,7 @@
 import Quickshell.Widgets
 import QtQuick
 import Ambrosia
+import "nc_text.mjs" as NcText
 
 // One notification on glass, as a banner or in the notification center: its
 // app's icon on a tile (or its own picture), the app's name and when it
@@ -13,7 +14,7 @@ Item {
 
     property string appName
     Accessible.role: Accessible.AlertMessage
-    Accessible.name: (card.appName ? card.appName + ": " : "") + (card.showPreviews ? (card.summary || card.body) : "Notification")
+    Accessible.name: (card.appName ? card.appName + ": " : "") + (card.showPreviews ? NcText.plainNotificationText(card.summary || card.body) : "Notification")
     property string iconSource
     // The icon is an app's with no tile of its own: it gets a plain one.
     property bool iconPlain: false
@@ -51,18 +52,7 @@ Item {
     implicitHeight: bodyHeight + (buttons.length && !blank ? actions.height + Theme.space.s3 : 0)
 
     function sanitizeBody(raw) {
-        const s = String(raw ?? "").replace(/\0/g, "");
-        if (!s) return "";
-        // Allow only safe Freedesktop body-markup inline tags (<b>, <i>, <u>, <br>);
-        // strip/escape everything else (blocking <img src=...>, <font>, <a href=...>, etc.).
-        const tokens = [];
-        const marked = s.replace(/<\/?(?:b|i|u)\s*>|<br\s*\/?>/gi, tag => {
-            const idx = tokens.length;
-            tokens.push(tag.toLowerCase().replace(/\s+/g, ""));
-            return "\u0000" + idx + "\u0000";
-        });
-        const escaped = marked.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-        return escaped.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] ?? "");
+        return NcText.sanitizeNotificationBody(raw);
     }
 
     function ago(time, now) {
@@ -81,10 +71,10 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "clear"
-        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(1, 1, 1, 0.54)
-        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.36 : 0.86)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14)
+        material: "regular"
+        tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.54) : Qt.rgba(0.96, 0.97, 1.0, 0.58)
+        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
         radius: 19
         // A blank card peeks out from under another: no shadow of its own,
         // which would fill the cut round its corners.
