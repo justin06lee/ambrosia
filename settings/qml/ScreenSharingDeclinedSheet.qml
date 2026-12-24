@@ -16,14 +16,14 @@ Item {
     signal accepted()
 
     property bool dark: Theme.dark
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
     readonly property color btnTextColor: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#3a3a3a" : "#d5d5d5"
+    readonly property color trackFill: dark ? "#303030" : "#e8e8e8"
     readonly property color capFill: "#aaaaaa"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressedFill: dark ? "#444242" : "#dadada"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnPressedFill: dark ? "#3e3e3e" : "#d4d4d4"
 
     Rectangle {
         anchors.fill: parent
@@ -37,7 +37,8 @@ Item {
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Progress bar (x:20 y:50 w:199 h:8 r:4 with nested 0.5pt rim)
@@ -84,7 +85,8 @@ Item {
             color: root.btnTextColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea { id: okArea; anchors.fill: parent; onClicked: root.accepted() }
     }

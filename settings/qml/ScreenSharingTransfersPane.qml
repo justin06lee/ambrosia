@@ -16,9 +16,9 @@ Item {
     signal clearClicked()
 
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color altRowBg: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color barBg: dark ? "#242222" : "#ffffff"
-    readonly property color clearBorder: dark ? "#2f2d2d" : "#f2f2f2"
+    readonly property color altRowBg: dark ? "#292929" : "#f4f5f5"
+    readonly property color barBg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color clearBorder: dark ? "#333333" : "#e3e3e3"
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color clearText: dark ? "#d8d8d8" : "#3a3a3a"
 
@@ -38,9 +38,9 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Clear"
-            font.family: Theme.uiFont; font.pixelSize: 11
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
             color: root.clearText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.clearClicked() }
     }
@@ -49,8 +49,8 @@ Item {
         x: 53; y: 257; width: 169; height: 14
         horizontalAlignment: Text.AlignHCenter
         text: root.statusText
-        font.family: Theme.uiFont; font.pixelSize: 11
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 390
-    implicitHeight: 112
+    implicitHeight: 100
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -28,8 +28,9 @@ Item {
         text: "Email Address:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -38,9 +39,9 @@ Item {
         width: 254.5
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         Text {
             visible: root.emailAddress.length === 0
@@ -49,8 +50,9 @@ Item {
             text: "name@example.com"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#adadad" : "#8a8a8a"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -62,27 +64,29 @@ Item {
             onTextChanged: root.emailAddress = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fbfbfb" : "#050505"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
     Rectangle {
         x: 218
-        y: 68
+        y: 56
         width: 70
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -94,23 +98,24 @@ Item {
 
     Rectangle {
         x: 300
-        y: 68
+        y: 56
         width: 70
         height: 24
         radius: 6
         color: root.canBlock
-               ? (root.dark ? "#353333" : "#ebebeb")
-               : (root.dark ? "#2d2b2b" : "#f5f5f5")
+               ? (root.dark ? "#303030" : "#e3e3e3")
+               : (root.dark ? "#282828" : "#ededed")
 
         Text {
             anchors.centerIn: parent
             text: "Block"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.canBlock
                    ? (root.dark ? "#e0e0e0" : "#242424")
-                   : (root.dark ? "#6d6d6d" : "#c3c3c3")
-            renderType: Text.QtRendering
+                   : (root.dark ? "#6d6d6d" : "#b8b8b8")
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
