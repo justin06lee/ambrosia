@@ -19,24 +19,28 @@ Rectangle {
     signal adjustClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color linkInk: dark ? "#419cff" : "#0068da"
+    readonly property color linkInk: dark ? "#419cff" : "#0168da"
 
     Text {
-        x: 11; y: 0; width: 220; height: 14
+        x: 12; y: 0.5; width: 220; height: 15
         text: root.dateText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Text {
-        x: 237; y: 1; height: 14
+        x: 237.5; y: 1; height: 14
         text: root.actionLabel
         color: root.linkInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
 
         MouseArea {
