@@ -5617,4 +5617,88 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("89. R2621–R2629 Disk Utility LUKS2 ChangePassphrase, live Mail/Photos sheets, TextEdit/App null-proto maps, 16 mounted PlainText views, secret wipes & Spotlight/MathNotes/NL polish", () => {
+        const missing: string[] = [];
+
+        // 1. R2621 Disk Utility real UDisks2 LUKS2 ChangePassphrase + encrypted blank images + RaidDeleteSheet PlainText
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        if (!disksCpp.includes("void Disks::changePassphrase") || !disksCpp.includes('"ChangePassphrase"') || !disksCpp.includes("const QString &passphrase)"))
+            missing.push("disk-utility/src/disks.cpp missing changePassphrase or newImage passphrase");
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        if (!duWin.includes("Disks.changePassphrase(") || !duWin.includes("onChangePasswordDone(") || !duWin.includes("Logic.encryptedBlockPath("))
+            missing.push("disk-utility/qml/DiskUtilityWindow.qml missing live ChangePassphrase wiring");
+        if (!readFileSync(join(ROOT, "disk-utility/qml/RaidDeleteSheet.qml"), "utf8").includes("textFormat: Text.PlainText"))
+            missing.push("disk-utility/qml/RaidDeleteSheet.qml missing Text.PlainText");
+
+        // 2. R2622 Live Mail IMAP Quota / Connection Doctor, live Photos Library Repair, ApplyPrivilegesSheet PlainText
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        if (!mailWin.includes("formatQuotaBytes(") || !mailWin.includes("onShowMessages:"))
+            missing.push("mail/qml/MailWindow.qml missing live IMAP quota computation or onShowMessages");
+        const docSheet = readFileSync(join(ROOT, "mail/qml/ConnectionDoctorSheet.qml"), "utf8");
+        if (!docSheet.includes("function refreshEntries(") || !docSheet.includes("textFormat: Text.PlainText"))
+            missing.push("mail/qml/ConnectionDoctorSheet.qml missing live refreshEntries or Text.PlainText");
+        const repSheet = readFileSync(join(ROOT, "photos/qml/LibraryRepairSheet.qml"), "utf8");
+        if (!repSheet.includes("Library.rescan()") || !repSheet.includes("id: repairTimer") || !repSheet.includes("textFormat: Text.PlainText"))
+            missing.push("photos/qml/LibraryRepairSheet.qml missing live Library.rescan() repair loop");
+        if (!readFileSync(join(ROOT, "files/qml/ApplyPrivilegesSheet.qml"), "utf8").includes("textFormat: Text.PlainText"))
+            missing.push("files/qml/ApplyPrivilegesSheet.qml missing Text.PlainText");
+
+        // 3. R2623 & R2625 Null-prototype lookup maps in TextEdit, Reminders, Calendar, FontBook, Disk Utility & NC Calendar array guards
+        if (!readFileSync(join(ROOT, "textedit/qml/html.mjs"), "utf8").includes("const entities = Object.assign(Object.create(null)"))
+            missing.push("textedit/qml/html.mjs entities must use null-prototype object");
+        if (!readFileSync(join(ROOT, "textedit/qml/rtf.mjs"), "utf8").includes("const symbols = Object.assign(Object.create(null)"))
+            missing.push("textedit/qml/rtf.mjs symbols must use null-prototype object");
+        if (!readFileSync(join(ROOT, "textedit/qml/docx.mjs"), "utf8").includes("const wordNames = Object.assign(Object.create(null)"))
+            missing.push("textedit/qml/docx.mjs wordNames must use null-prototype object");
+        if (!readFileSync(join(ROOT, "textedit/qml/odt.mjs"), "utf8").includes("const numberFormats = Object.assign(Object.create(null)"))
+            missing.push("textedit/qml/odt.mjs numberFormats must use null-prototype object");
+        if (!readFileSync(join(ROOT, "fontbook/qml/fontbook.mjs"), "utf8").includes("export const scripts = Object.assign(Object.create(null)"))
+            missing.push("fontbook/qml/fontbook.mjs scripts must use null-prototype object");
+        if (!readFileSync(join(ROOT, "shell/nc_calendar.mjs"), "utf8").includes("if (!Array.isArray(icsTexts)) return out;"))
+            missing.push("shell/nc_calendar.mjs missing Array.isArray(icsTexts) guard");
+
+        // 4. R2624 16 mounted app files enforce Text.PlainText on untrusted dynamic Text
+        for (const rel of [
+            "activity-monitor/qml/Table.qml",
+            "preview-app/qml/InspectorWindow.qml",
+            "files/qml/ClipboardWindowPane.qml",
+            "files/qml/BurnDiscSheet.qml",
+            "disk-utility/qml/ApfsSnapshotsPane.qml",
+            "fontbook/qml/FontBookWindow.qml",
+            "photos/qml/DuplicatePhotoSheet.qml",
+            "music/qml/ErrorReportSheet.qml",
+            "music/qml/HomeSharingSheet.qml",
+            "calendar/qml/ResendInvitationsSheet.qml",
+            "calendar/qml/SubscribeSheet.qml",
+            "mail/qml/DynamicErrorSheet.qml",
+            "mail/qml/DeliveryFallbackSheet.qml",
+            "mail/qml/NewFavoriteSheet.qml",
+            "mail/qml/NewMailboxSheet.qml",
+            "notes/qml/LockedNoteView.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("textFormat: Text.PlainText"))
+                missing.push(`${rel} missing textFormat: Text.PlainText`);
+        }
+
+        // 5. R2626–R2629 WiFiOtherSheet password wipe, SavePanel secret menu guard, StatusPopover h:mm:ss, Spotlight/MathNotes/NL polish
+        if (!readFileSync(join(ROOT, "settings/qml/WiFiOtherSheet.qml"), "utf8").includes("onOpenChanged:"))
+            missing.push("settings/qml/WiFiOtherSheet.qml missing onOpenChanged password wipe");
+        if (!readFileSync(join(ROOT, "kit/SavePanel.qml"), "utf8").includes("readonly property bool isSecret:"))
+            missing.push("kit/SavePanel.qml missing secret Cut/Copy guard");
+        if (!readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8").includes("Math.floor(s / 3600)"))
+            missing.push("shell/StatusPopover.qml missing h:mm:ss Now Playing formatting");
+        const conv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!conv.includes("pctAddSub") || !conv.includes("litOct") || !conv.includes("colorRaw"))
+            missing.push("shell/search_convert.mjs missing +/- %, octal/cross-base, or color prefix support");
+        const mn = readFileSync(join(ROOT, "calculator/qml/mathnotes.mjs"), "utf8");
+        if (!mn.includes("isPctTerm") || !mn.includes("median:") || !mn.includes("gcd:"))
+            missing.push("calculator/qml/mathnotes.mjs missing inline +/- % or stats/number-theory funcs");
+        if (!readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8").includes("const atNoonRe ="))
+            missing.push("calendar/qml/calendar.mjs missing explicit at noon/midnight precedence");
+        if (!readFileSync(join(ROOT, "reminders/qml/reminders.mjs"), "utf8").includes("const atNoonRe ="))
+            missing.push("reminders/qml/reminders.mjs missing explicit at noon/midnight precedence");
+
+        expect(missing).toEqual([]);
+    });
 });
