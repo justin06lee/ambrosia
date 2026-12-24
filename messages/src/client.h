@@ -88,6 +88,7 @@ private:
     QString m_cfgFile;
     QString m_serverUrl;
     QString m_password;
+    quint64 m_connectSeq = 0;
     bool m_connected = false;
     bool m_busy = false;
     QString m_statusText;

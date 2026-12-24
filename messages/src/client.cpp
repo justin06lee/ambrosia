@@ -65,6 +65,17 @@ QString attachmentSummary(const QJsonArray &attachments) {
         return name.isEmpty() ? QStringLiteral("🎵 Audio") : QStringLiteral("🎵 ") + name;
     return name.isEmpty() ? QStringLiteral("📎 Attachment") : QStringLiteral("📎 ") + name;
 }
+
+QNetworkRequest makeApiRequest(const QUrl &endpoint, bool json = false, int timeoutMs = 10000) {
+    QNetworkRequest req(endpoint);
+    req.setTransferTimeout(timeoutMs);
+    // BlueBubbles authenticates via the password query param; never follow
+    // redirects that could forward credentials to another host or scheme.
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    if (json)
+        req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
+    return req;
+}
 }
 
 MessagesClient::MessagesClient(QObject *parent)
@@ -310,6 +321,8 @@ QUrl MessagesClient::apiUrl(const QString &path, const QList<QPair<QString, QStr
         base.prepend(QStringLiteral("http://"));
     }
     QUrl url(base + path);
+    if (!url.isValid() || url.host().isEmpty())
+        return {};
     QUrlQuery q;
     q.addQueryItem(QStringLiteral("password"), m_password);
     for (const auto &kv : extra)
@@ -320,6 +333,7 @@ QUrl MessagesClient::apiUrl(const QString &path, const QList<QPair<QString, QStr
 
 void MessagesClient::connectServer(const QString &url, const QString &password)
 {
+    const quint64 seq = ++m_connectSeq;
     m_serverUrl = url.trimmed();
     m_password = password;
     if (m_serverUrl.isEmpty())
@@ -341,11 +355,11 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
     Q_EMIT busyChanged();
     Q_EMIT connectionChanged();
 
-    QNetworkRequest req(endpoint);
-    req.setTransferTimeout(8000);
-    QNetworkReply *reply = m_net.get(req);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+    QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 8000));
+    connect(reply, &QNetworkReply::finished, this, [this, reply, seq] {
         reply->deleteLater();
+        if (seq != m_connectSeq)
+            return;
         m_busy = false;
         Q_EMIT busyChanged();
 
@@ -386,8 +400,13 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
 
 void MessagesClient::disconnectServer()
 {
+    ++m_connectSeq;
     m_poll.stop();
     m_connected = false;
+    if (m_busy) {
+        m_busy = false;
+        Q_EMIT busyChanged();
+    }
     m_serverUrl.clear();
     m_password.clear();
     m_serverInfo.clear();
@@ -402,9 +421,7 @@ void MessagesClient::refreshChats()
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/chat/query"));
     if (!endpoint.isValid())
         return;
-    QNetworkRequest req(endpoint);
-    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    req.setTransferTimeout(10000);
+    const QNetworkRequest req = makeApiRequest(endpoint, true, 10000);
     QJsonObject body;
     body[QStringLiteral("limit")] = 50;
     body[QStringLiteral("offset")] = 0;
@@ -513,9 +530,7 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
                                  {{QStringLiteral("limit"), QStringLiteral("60")}, {QStringLiteral("sort"), QStringLiteral("DESC")}});
     if (!endpoint.isValid())
         return;
-    QNetworkRequest req(endpoint);
-    req.setTransferTimeout(10000);
-    QNetworkReply *reply = m_net.get(req);
+    QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 10000));
     connect(reply, &QNetworkReply::finished, this, [this, reply, chatGuid] {
         reply->deleteLater();
         if (!m_connected || reply->error() != QNetworkReply::NoError || chatGuid != m_activeChatGuid)
@@ -642,9 +657,7 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/text"));
     if (!endpoint.isValid())
         return;
-    QNetworkRequest req(endpoint);
-    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    req.setTransferTimeout(10000);
+    const QNetworkRequest req = makeApiRequest(endpoint, true, 10000);
     QJsonObject body;
     body[QStringLiteral("chatGuid")] = chatGuid;
     body[QStringLiteral("tempGuid")] = tempGuid;
@@ -705,9 +718,7 @@ void MessagesClient::sendTapback(const QString &messageGuid, const QString &reac
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/react"));
     if (!endpoint.isValid())
         return;
-    QNetworkRequest req(endpoint);
-    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    req.setTransferTimeout(10000);
+    const QNetworkRequest req = makeApiRequest(endpoint, true, 10000);
     QJsonObject body;
     body[QStringLiteral("chatGuid")] = m_activeChatGuid;
     body[QStringLiteral("selectedMessageGuid")] = messageGuid;
@@ -762,9 +773,7 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/chat/new"));
     if (!endpoint.isValid())
         return;
-    QNetworkRequest req(endpoint);
-    req.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    req.setTransferTimeout(10000);
+    const QNetworkRequest req = makeApiRequest(endpoint, true, 10000);
     QJsonArray addrs;
     for (const QString &part : addr.split(QRegularExpression(QStringLiteral("[,;]+")), Qt::SkipEmptyParts)) {
         const QString p = part.trimmed();

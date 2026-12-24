@@ -324,6 +324,8 @@ void App::fetchEcbFallback()
     QNetworkRequest request{QUrl(QString::fromLatin1(ecbRatesUrl))};
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("ambrosia-calculator"));
     request.setTransferTimeout(15000);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setMaximumRedirectsAllowed(3);
     QNetworkReply *reply = m_network->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
@@ -343,6 +345,8 @@ void App::wantRates()
     QNetworkRequest request{QUrl(QString::fromLatin1(worldRatesUrl))};
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("ambrosia-calculator"));
     request.setTransferTimeout(15000);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setMaximumRedirectsAllowed(3);
     QNetworkReply *reply = m_network->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         reply->deleteLater();
