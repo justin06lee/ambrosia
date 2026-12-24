@@ -9,6 +9,7 @@
 #include <QClipboard>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -374,6 +375,17 @@ void App::chooseAttachments(QQuickWindow *parent)
             Q_EMIT attachmentsChosen(files);
     });
     dialog->open();
+}
+
+bool App::openAttachment(const QString &path) const
+{
+    const QString local = mailFilePath(path);
+    if (local.isEmpty())
+        return false;
+    const QFileInfo fi(local);
+    if (!fi.isFile())
+        return false;
+    return QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absoluteFilePath()));
 }
 
 void App::chooseImportMail(QQuickWindow *parent)

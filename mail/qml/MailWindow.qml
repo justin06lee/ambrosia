@@ -789,16 +789,23 @@ Window {
     function forwardSelected() {
         if (!currentMsg.id) return;
         const subj = currentMsg.subject.startsWith("Fwd:") ? currentMsg.subject : ("Fwd: " + currentMsg.subject);
-        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "");
+        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "", "", currentMsg.attachments || []);
     }
     function redirectSelected() {
         if (!currentMsg.id) return;
-        openCompose("", currentMsg.subject || "", currentMsg.body || "", "", "");
+        openCompose("", currentMsg.subject || "", currentMsg.body || "", "", "", "", currentMsg.attachments || []);
     }
     function sendAgainSelected() {
         if (!currentMsg.id) return;
         const primaryTo = currentMsg.to || currentMsg.recipient || "";
-        openCompose(primaryTo, currentMsg.subject || "", currentMsg.body || "", "", currentMsg.cc || "");
+        openCompose(primaryTo, currentMsg.subject || "", currentMsg.body || "", "", currentMsg.cc || "", currentMsg.bcc || "", currentMsg.attachments || []);
+    }
+    function formatAttachmentSize(bytes) {
+        const n = Number(bytes);
+        if (!Number.isFinite(n) || n <= 0) return "";
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + " MB";
+        if (n >= 1000) return Math.round(n / 1000) + " KB";
+        return n + " B";
     }
     function nextAfterRemoving(id) {
         if (!Prefs.autoViewNext) return "";
@@ -1667,6 +1674,66 @@ Window {
                     }
 
                     Rectangle { width: parent.width; height: 1; color: Look.hairline }
+
+                    Flow {
+                        visible: Array.isArray(win.currentMsg.attachments) && win.currentMsg.attachments.length > 0
+                        width: parent.width
+                        spacing: 8
+                        Repeater {
+                            model: Array.isArray(win.currentMsg.attachments) ? win.currentMsg.attachments : []
+                            Rectangle {
+                                required property var modelData
+                                readonly property string attName: (modelData && typeof modelData === "object")
+                                    ? String(modelData.name || "Attachment")
+                                    : String(modelData || "Attachment")
+                                readonly property string attPath: (modelData && typeof modelData === "object")
+                                    ? String(modelData.path || "")
+                                    : String(modelData || "")
+                                readonly property string attSize: (modelData && typeof modelData === "object")
+                                    ? win.formatAttachmentSize(modelData.size)
+                                    : ""
+                                height: 28
+                                width: Math.min(parent.width, attChipRow.implicitWidth + 20)
+                                radius: 8
+                                color: attMa.containsMouse ? Look.accentSoft : Look.formPush
+                                border.width: 0.75
+                                border.color: Look.hairline
+                                Accessible.role: Accessible.Button
+                                Accessible.name: attName
+                                Row {
+                                    id: attChipRow
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: attName
+                                        textFormat: Text.PlainText
+                                        font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                        color: Look.ink
+                                        elide: Text.ElideMiddle
+                                        maximumLineCount: 1
+                                        renderType: Text.NativeRendering
+                                    }
+                                    Text {
+                                        visible: attSize !== ""
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: attSize
+                                        textFormat: Text.PlainText
+                                        font.family: Theme.uiFont; font.pixelSize: 11
+                                        color: Look.secondary
+                                        renderType: Text.NativeRendering
+                                    }
+                                }
+                                MouseArea {
+                                    id: attMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: attPath !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                    onClicked: if (attPath !== "") App.openAttachment(attPath)
+                                }
+                            }
+                        }
+                    }
 
                     Rectangle {
                         width: parent.width

@@ -75,6 +75,7 @@ public:
     Q_INVOKABLE bool scheduleReminder(const QString &subject, const QString &sender, const QString &dueIso) const;
     Q_INVOKABLE void chooseImportMail(QQuickWindow *parent);
     Q_INVOKABLE void chooseAttachments(QQuickWindow *parent);
+    Q_INVOKABLE bool openAttachment(const QString &path) const;
     Q_INVOKABLE void chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName, const QString &mboxContent);
     Q_INVOKABLE bool isMailFileArg(const QString &arg) const;
     Q_INVOKABLE QString mailFilePath(const QString &arg) const;

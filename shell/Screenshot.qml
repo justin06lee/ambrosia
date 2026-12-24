@@ -101,10 +101,10 @@ Scope {
     function mailShot(path) {
         if (!path) return;
         screenshot.up = false;
-        const fileUri = "file://" + path.split("/").map(encodeURIComponent).join("/");
-        const mailto = "mailto:?subject=Screenshot&body=" + encodeURIComponent(fileUri);
+        const base = path.slice(path.lastIndexOf("/") + 1) || "Screenshot";
+        const mailto = "mailto:?subject=" + encodeURIComponent(base);
         Quickshell.execDetached(["sh", "-c",
-            'p="$1"; m="$2"; if command -v ambrosia-mail >/dev/null 2>&1; then ambrosia-mail "$m" >/dev/null 2>&1 & '
+            'p="$1"; m="$2"; if command -v ambrosia-mail >/dev/null 2>&1; then ambrosia-mail --attach "$p" "$m" >/dev/null 2>&1 & '
             + 'elif command -v xdg-email >/dev/null 2>&1; then xdg-email --attach "$p" >/dev/null 2>&1 & fi',
             "sh", path, mailto]);
     }

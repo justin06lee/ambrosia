@@ -3208,13 +3208,13 @@ describe("QML runtime hygiene", () => {
         const sessQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
         if (sessQml.includes("complete-copy") || !sessQml.includes("set -f;"))
             missing.push("shell/Session.qml regression in pasteFiles sound or set -f");
-        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes("encodeURIComponent(fileUri)"))
-            missing.push("shell/Screenshot.qml missing percent-encoded mailto URI");
+        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes('ambrosia-mail --attach "$p"'))
+            missing.push("shell/Screenshot.qml missing --attach Mail share invocation");
         const mbQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
         if (mbQml.includes("mktemp --suffix=.png"))
             missing.push("shell/MenuBar.qml regressed broken GNU mktemp --suffix=.png");
-        if (!readFileSync(join(ROOT, "shell/FileKinds.qml"), "utf8").includes("encodeURIComponent(fileUri)"))
-            missing.push("shell/FileKinds.qml missing percent-encoded mailto URI");
+        if (!readFileSync(join(ROOT, "shell/FileKinds.qml"), "utf8").includes('["ambrosia-mail", "--attach", target'))
+            missing.push("shell/FileKinds.qml missing --attach Mail share invocation");
         if (!readFileSync(join(ROOT, "shell/Timers.qml"), "utf8").includes('"--",'))
             missing.push("shell/Timers.qml missing notify-send -- guard");
         const appQml = readFileSync(join(ROOT, "shell/Appearance.qml"), "utf8");
