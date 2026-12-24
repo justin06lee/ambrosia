@@ -302,7 +302,7 @@ PanelWindow {
         return [
             { text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) },
             { text: "New Note from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
-                'txt=$(wl-paste --no-newline 2>/dev/null | head -c 32000); '
+                'umask 077; txt=$(wl-paste --no-newline 2>/dev/null | head -c 32000); '
                 + 'if [ -n "$txt" ]; then dir="${XDG_RUNTIME_DIR:-/tmp}"; out=$(mktemp "$dir/ambrosia-note-XXXXXX.txt") || exit 1; printf "%s\\n" "$txt" > "$out"; ambrosia-notes "$out" >/dev/null 2>&1 & '
                 + 'else ambrosia-notes --new >/dev/null 2>&1 & fi']) },
             { text: "New TextEdit Document", action: () => Session.run(["ambrosia-textedit", "--new"]) },
@@ -314,9 +314,11 @@ PanelWindow {
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=\\"\\"))" "$body" 2>/dev/null) || exit 0; '
                 + 'ambrosia-mail "mailto:?body=$enc" >/dev/null 2>&1 &']) },
             { text: "Open Image from Clipboard in Preview", action: () => Quickshell.execDetached(["sh", "-c",
-                'dir="${XDG_RUNTIME_DIR:-/tmp}"; out=$(mktemp "$dir/ambrosia-clip-XXXXXX.png") || exit 1; '
-                + 'if wl-paste --type image/png > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview "$out" >/dev/null 2>&1 & '
-                + 'else rm -f -- "$out"; ambrosia-preview >/dev/null 2>&1 & fi']) },
+                'umask 077; dir="${XDG_RUNTIME_DIR:-/tmp}"; '
+                + 'for spec in "image/png:png" "image/jpeg:jpg" "image/webp:webp"; do '
+                + 'mime=${spec%%:*}; ext=${spec#*:}; out=$(mktemp "$dir/ambrosia-clip-XXXXXX.$ext") || exit 1; '
+                + 'if wl-paste --type "$mime" > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview "$out" >/dev/null 2>&1 & exit 0; fi; '
+                + 'rm -f -- "$out"; done; ambrosia-preview >/dev/null 2>&1 &']) },
             { text: "Speak Clipboard Text", action: () => Quickshell.execDetached(["sh", "-c",
                 'txt=$(wl-paste --no-newline 2>/dev/null | head -c 4000); [ -n "$txt" ] || exit 0; '
                 + 'if command -v spd-say >/dev/null 2>&1; then spd-say -- "$txt"; elif command -v espeak-ng >/dev/null 2>&1; then espeak-ng -- "$txt"; fi']) },
@@ -326,13 +328,7 @@ PanelWindow {
                 + 'xdg-open "https://www.google.com/search?q=$enc" >/dev/null 2>&1 &']) },
             { separator: true },
             { text: "Capture Screen…", shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
-            { text: "Extract Text from Screen", action: () => Quickshell.execDetached(["sh", "-c",
-                'sfx="$1"; dir="${XDG_RUNTIME_DIR:-/tmp}"; tmp=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png") || exit 1; trap "rm -f -- \\"$tmp\\"" EXIT; '
-                + 'spectacle --background --nonotify --region --output "$tmp" >/dev/null 2>&1; [ -s "$tmp" ] || exit 0; '
-                + 'txt=$(tesseract "$tmp" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//"); '
-                + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; command -v notify-send >/dev/null 2>&1 && notify-send -a "Live Text" -- "Copied Text from Screen" "$(printf "%s" "$txt" | cut -c1-120)"; '
-                + 'else command -v notify-send >/dev/null 2>&1 && notify-send -a "Live Text" -- "No Text Found" "Could not recognize text in the selected region."; fi',
-                "sh", Settings.uiSoundEffects ? "1" : "0"]) },
+            { text: "Extract Text from Screen", action: () => Session.extractTextFromScreen() },
             { text: "Pick Screen Color", action: () => Quickshell.execDetached(["sh", "-c",
                 'sfx="$1"; raw=$(qdbus6 org.kde.KWin /ColorPicker org.kde.kwin.ColorPicker.pick 2>/dev/null); [ -n "$raw" ] || exit 0; '
                 + 'hex=$(python3 -c "import re,sys; m=re.search(r\\"[0-9]+\\", sys.argv[1]); v=int(m.group(0)) if m else -1; print(f\\"#{(v>>16)&255:02x}{(v>>8)&255:02x}{v&255:02x}\\" if v>=0 else \\"\\")" "$raw" 2>/dev/null); [ -n "$hex" ] || exit 0; '
