@@ -14,7 +14,7 @@ QtObject {
     readonly property bool dark: Theme.dark
 
     readonly property int windowRadius: 26
-    readonly property int width: 1098
+    readonly property int width: 898
     readonly property int height: 485
     readonly property int minWidth: 780
     readonly property int minHeight: 400
@@ -37,20 +37,22 @@ QtObject {
     readonly property real titleAfterView: 13
     readonly property int volumeWidth: 74
 
-    // The sidebar: 256 wide, flush and full height. Its headings 32 tall
-    // (the words 23 down, 16 in), rows 32 with the chosen one's fill 10
-    // off each side; at each level 16.5 further in: the chevron at 18.5,
-    // the glyph centered at 42, the name at 63. The eject mark is centered
-    // 25.5 from the right.
-    readonly property int sidebarWidth: 256
-    readonly property int sidebarTop: 52
+    // The sidebar: 144 wide by default (user-resizable), flush and full height.
+    // Its headings 32 tall (the words 23 down, 16 in), rows 32 with the chosen
+    // one's fill 10 off each side; at each level 16.0 further in: the chevron
+    // at 19.0, the glyph centered at 43, the name at 63. The eject mark is
+    // centered 25 from the right.
+    readonly property int sidebarWidth: 144
+    readonly property int sidebarMinWidth: 144
+    readonly property int sidebarMaxWidth: 320
+    readonly property int sidebarTop: 53
     readonly property int sidebarRow: 32
     readonly property int sidebarInset: 10
     readonly property real sidebarIndent: 16.0
-    readonly property real sidebarChevronX: 18.5
-    readonly property real sidebarGlyphX: 42
+    readonly property real sidebarChevronX: 19.0
+    readonly property real sidebarGlyphX: 43
     readonly property real sidebarTextX: 63
-    readonly property real sidebarEjectX: 25.5
+    readonly property real sidebarEjectX: 25.0
 
     // A page, from the sidebar's edge and the toolbar's foot: 32 in at each
     // side. The picture 64 square 24 down; the name (24 bold) 114.5 in on
@@ -109,14 +111,14 @@ QtObject {
     readonly property int infoRow: 19
 
     readonly property color toolbarFill: dark ? "#2e2d2c" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#2f2b29" : "#f1f0ef"
+    readonly property color sidebarFill: dark ? "#302a26" : "#f1f0ef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color ground: dark ? "#262322" : "#ffffff"
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#8b8786" : "#8c8c8a") : (dark ? "#4d4948" : "#dbdbd9")
     readonly property color toolbarHairline: Theme.increaseContrast ? (dark ? "#7c7b79" : "#9c9c9c") : (dark ? "#383735" : "#e8e8e8")
     readonly property color rule: Theme.increaseContrast ? (dark ? "#82807f" : "#9c9c9c") : (dark ? "#464443" : "#e8e8e8")
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
-    readonly property color capsule: dark ? "#4e4c4b" : "#fcfcfc"
+    readonly property color capsule: dark ? "#504f4d" : "#fcfcfc"
     readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#aeacab" : "#8c8c8c") : (dark ? "#7b7978" : "#eeeeee")
     readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b0af" : "#8c8c8c") : (dark ? "#81807f" : "#eeeeee")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#aeadaa" : "#8a8a8a") : (dark ? "#858482" : "#cfcfcf")

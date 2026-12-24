@@ -20,6 +20,7 @@ Window {
     // key of what is chosen.
     property bool everything: false
     property bool sidebarShown: true
+    property real sidebarWidth: Look.sidebarWidth
     property bool snapshotsShown: false
     property var snapshotsList: []
     function refreshSnapshots() {
@@ -748,10 +749,12 @@ Window {
         category: "window"
         property bool everything: false
         property bool sidebar: true
+        property real sidebarWidth: Look.sidebarWidth
     }
     readonly property bool remembers: App.show === "" && !App.all && App.sheet === ""
     property bool ready: false
     onSidebarShownChanged: if (remembers && ready) kept.sidebar = sidebarShown
+    onSidebarWidthChanged: if (remembers && ready) kept.sidebarWidth = sidebarWidth
     property bool grabbed: false
     // For grabs: the device asked for, and a sheet over it, once the disks
     // are read.
@@ -795,6 +798,7 @@ Window {
         if (remembers) {
             everything = kept.everything;
             sidebarShown = kept.sidebar;
+            sidebarWidth = Math.max(Look.sidebarMinWidth, Math.min(Look.sidebarMaxWidth, kept.sidebarWidth));
         } else {
             everything = App.all;
         }

@@ -15,7 +15,7 @@ Item {
     required property var window
     readonly property var parts: window.sections
 
-    width: Look.sidebarWidth
+    width: sidebar.window && sidebar.window.sidebarWidth !== undefined ? sidebar.window.sidebarWidth : Look.sidebarWidth
 
     // Where the row of this key is: how far down the list and how far in;
     // null when it isn't listed.
@@ -44,6 +44,30 @@ Item {
         width: 0.5
         height: parent.height
         color: Look.hairline
+    }
+    // Drag right edge to resize sidebar (macOS 27.3 NSSplitView divider).
+    Item {
+        x: parent.width - 3
+        width: 6
+        height: parent.height
+        z: 5
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.SplitHCursor
+            property real startX: 0
+            property real startW: Look.sidebarWidth
+            onPressed: (mouse) => {
+                startX = mapToItem(sidebar.parent, mouse.x, 0).x;
+                startW = sidebar.width;
+            }
+            onPositionChanged: (mouse) => {
+                if (!pressed || !sidebar.window || sidebar.window.sidebarWidth === undefined)
+                    return;
+                const curX = mapToItem(sidebar.parent, mouse.x, 0).x;
+                const maxW = Math.min(Look.sidebarMaxWidth, Math.max(Look.sidebarMinWidth, (sidebar.parent ? sidebar.parent.width : Look.width) - 520));
+                sidebar.window.sidebarWidth = Math.round(Math.max(Look.sidebarMinWidth, Math.min(maxW, startW + (curX - startX))));
+            }
+        }
     }
     // The window moves by the sidebar's top, as by its toolbar.
     Item {

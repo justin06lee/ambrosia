@@ -13,7 +13,7 @@ Item {
 
     required property var window
     // Where the part over the page begins.
-    readonly property real start: window.sidebarShown ? Look.sidebarWidth : 0
+    readonly property real start: window.sidebarShown ? (window.sidebarWidth !== undefined ? window.sidebarWidth : Look.sidebarWidth) : 0
     readonly property real viewX: Math.max(start + Look.viewAfterSidebar, Look.lightsX + 3 * Look.lightPitch + 6)
 
     height: Look.toolbar
