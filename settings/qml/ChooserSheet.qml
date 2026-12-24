@@ -112,6 +112,8 @@ Sheet {
                 }
                 Platform.Menu {
                     id: searchMenu
+                    onAboutToShow: { const w = search.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                    onAboutToHide: { const w = search.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
                     Platform.MenuItem { text: qsTr("Cut"); enabled: search.selectedText.length > 0; onTriggered: search.cut() }
                     Platform.MenuItem { text: qsTr("Copy"); enabled: search.selectedText.length > 0; onTriggered: search.copy() }
                     Platform.MenuItem { text: qsTr("Paste"); enabled: search.canPaste; onTriggered: search.paste() }
