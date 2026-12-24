@@ -48,7 +48,7 @@ const blockTags = new Set(["address", "article", "aside", "blockquote", "body", 
 const unseen = new Set(["head", "script", "style", "title", "meta", "link", "noscript", "template", "svg", "math", "iframe", "object", "embed",
     "select", "textarea", "audio", "video", "canvas", "map", "input", "button", "colgroup", "col", "base", "param", "source", "track"]);
 
-const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0", copy: "©", reg: "®", trade: "™", mdash: "—", ndash: "–",
+const entities = Object.assign(Object.create(null), { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0", copy: "©", reg: "®", trade: "™", mdash: "—", ndash: "–",
     hellip: "…", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", sbquo: "‚", bdquo: "„", bull: "•", middot: "·", laquo: "«", raquo: "»",
     lsaquo: "‹", rsaquo: "›", euro: "€", pound: "£", yen: "¥", cent: "¢", curren: "¤", sect: "§", para: "¶", deg: "°", plusmn: "±", times: "×",
     divide: "÷", frac12: "½", frac14: "¼", frac34: "¾", sup1: "¹", sup2: "²", sup3: "³", micro: "µ", iexcl: "¡", iquest: "¿", dagger: "†",
@@ -68,12 +68,12 @@ const entities = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u0
     acirc: "â", atilde: "ã", auml: "ä", aring: "å", aelig: "æ", ccedil: "ç", egrave: "è", eacute: "é", ecirc: "ê", euml: "ë", igrave: "ì",
     iacute: "í", icirc: "î", iuml: "ï", eth: "ð", ntilde: "ñ", ograve: "ò", oacute: "ó", ocirc: "ô", otilde: "õ", ouml: "ö", oslash: "ø",
     ugrave: "ù", uacute: "ú", ucirc: "û", uuml: "ü", yacute: "ý", thorn: "þ", yuml: "ÿ", OElig: "Œ", oelig: "œ", Scaron: "Š", scaron: "š",
-    Yuml: "Ÿ", fnof: "ƒ", circ: "ˆ", tilde: "˜", ordf: "ª", ordm: "º", not: "¬", macr: "¯", acute: "´", cedil: "¸", uml: "¨", brvbar: "¦" };
+    Yuml: "Ÿ", fnof: "ƒ", circ: "ˆ", tilde: "˜", ordf: "ª", ordm: "º", not: "¬", macr: "¯", acute: "´", cedil: "¸", uml: "¨", brvbar: "¦" });
 
 // WHATWG HTML5 Windows-1252 numeric character reference remapping for 0x80–0x9F.
-const win1252 = { 128: "€", 130: "‚", 131: "ƒ", 132: "„", 133: "…", 134: "†", 135: "‡", 136: "ˆ", 137: "‰", 138: "Š", 139: "‹", 140: "Œ",
+const win1252 = Object.assign(Object.create(null), { 128: "€", 130: "‚", 131: "ƒ", 132: "„", 133: "…", 134: "†", 135: "‡", 136: "ˆ", 137: "‰", 138: "Š", 139: "‹", 140: "Œ",
     142: "Ž", 145: "‘", 146: "’", 147: "“", 148: "”", 149: "•", 150: "–", 151: "—", 152: "˜", 153: "™", 154: "š", 155: "›", 156: "œ",
-    158: "ž", 159: "Ÿ" };
+    158: "ž", 159: "Ÿ" });
 
 function decoded(text) {
     if (text.indexOf("&") < 0)
@@ -345,14 +345,16 @@ function parts(value) {
 
 const sides = ["top", "right", "bottom", "left"];
 const borderStyles = new Set(["none", "hidden", "solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"]);
-const borderWidths = { thin: "1px", medium: "3px", thick: "5px" };
-const listTypes = { disc: "disc", circle: "circle", square: "square", decimal: "decimal", "decimal-leading-zero": "decimal",
+const borderWidths = Object.assign(Object.create(null), { thin: "1px", medium: "3px", thick: "5px" });
+const listTypes = Object.assign(Object.create(null), { disc: "disc", circle: "circle", square: "square", decimal: "decimal", "decimal-leading-zero": "decimal",
     "lower-alpha": "lower-alpha", "lower-latin": "lower-alpha", "upper-alpha": "upper-alpha", "upper-latin": "upper-alpha",
-    "lower-roman": "lower-roman", "upper-roman": "upper-roman", none: "none" };
+    "lower-roman": "lower-roman", "upper-roman": "upper-roman", none: "none" });
 
 // Declarations as { property: value }, shorthands spelled out.
 export function declarations(text) {
-    const out = {};
+    const out = Object.create(null);
+    if (typeof text !== "string")
+        return out;
     const four = (prefix, suffix, values) => {
         if (values.length < 1 || values.length > 4)
             return;
@@ -461,15 +463,15 @@ export function sheet(text) {
     return rules;
 }
 
-const typeAttrs = { "1": "decimal", a: "lower-alpha", A: "upper-alpha", i: "lower-roman", I: "upper-roman" };
-const generic = { serif: "Times", "sans-serif": "Helvetica", monospace: "Courier", cursive: "Apple Chancery", fantasy: "Papyrus",
-    "system-ui": "Helvetica", "-apple-system": "Helvetica", "ui-sans-serif": "Helvetica", "ui-serif": "Times", "ui-monospace": "Courier" };
-const keywordSizes = { "xx-small": 7.2, "x-small": 9, small: 10.67, medium: 12, large: 14.4, "x-large": 18, "xx-large": 24, "xxx-large": 36 };
+const typeAttrs = Object.assign(Object.create(null), { "1": "decimal", a: "lower-alpha", A: "upper-alpha", i: "lower-roman", I: "upper-roman" });
+const generic = Object.assign(Object.create(null), { serif: "Times", "sans-serif": "Helvetica", monospace: "Courier", cursive: "Apple Chancery", fantasy: "Papyrus",
+    "system-ui": "Helvetica", "-apple-system": "Helvetica", "ui-sans-serif": "Helvetica", "ui-serif": "Times", "ui-monospace": "Courier" });
+const keywordSizes = Object.assign(Object.create(null), { "xx-small": 7.2, "x-small": 9, small: 10.67, medium: 12, large: 14.4, "x-large": 18, "xx-large": 24, "xxx-large": 36 });
 // <font size>, 1 to 7.
 const fontSizes = [7.5, 9.75, 12, 13.5, 18, 24, 36];
 // A heading's size in em, and its space after in em of that.
-const headings = { h1: [2, 0.67], h2: [1.5, 0.83], h3: [1.17, 1], h4: [1, 1.33], h5: [0.83, 1.67], h6: [0.67, 2.33] };
-const alignments = { left: "left", start: "left", center: "center", "-webkit-center": "center", right: "right", end: "right", justify: "justify" };
+const headings = Object.assign(Object.create(null), { h1: [2, 0.67], h2: [1.5, 0.83], h3: [1.17, 1], h4: [1, 1.33], h5: [0.83, 1.67], h6: [0.67, 2.33] });
+const alignments = Object.assign(Object.create(null), { left: "left", start: "left", center: "center", "-webkit-center": "center", right: "right", end: "right", justify: "justify" });
 
 /** The model of a page. `base` is the page's own address (file:///…), for
  *  the links and pictures that are written from it. With
@@ -1120,12 +1122,12 @@ const escaped = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").repl
 const quoted = (text) => escaped(text).replace(/"/g, "&quot;");
 const fontOf = (run) => "font: " + px(run.size) + " " + (/^[a-zA-Z0-9-]+$/.test(run.family) ? run.family : "'" + run.family.replace(/'/g, "") + "'");
 
-const doctypes = {
+const doctypes = Object.assign(Object.create(null), {
     strict: "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.01//EN\" \"http://www.w3.org/TR/html4/strict.dtd\">",
     transitional: "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">",
     xstrict: "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">",
     xtransitional: "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">",
-};
+});
 
 /** The page of a model. options: `type` "strict" (HTML 4.01 Strict, the
  *  usual), "transitional", "xstrict" or "xtransitional" (XHTML 1.0);

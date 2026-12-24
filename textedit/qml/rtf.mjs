@@ -97,11 +97,11 @@ export const schemes = ["default", "purple", "pink", "orange", "mint", "blue"];
  *  `fill` under them on a white page or (dark) a dark one. `accent`: the
  *  default scheme's ink. Measured from AppKit's drawing, in sRGB. */
 export function highlightColors(scheme, dark, accent) {
-    const table = {
+    const table = Object.assign(Object.create(null), {
         purple: ["#cb35e0", "#f8e2fa", "#db3af2", "#431e48"], pink: ["#ff2d55", "#ffe3e8", "#ff365e", "#4b222b"],
         orange: ["#ff8d29", "#ffefe4", "#ff912e", "#4b3422"], mint: ["#02c8b3", "#e3f7f5", "#00dac3", "#1e433e"],
         blue: ["#0088ff", "#e2efff", "#0091ff", "#1c334b"],
-    }[scheme];
+    })[scheme];
     if (table)
         return { ink: table[dark ? 2 : 0], fill: table[dark ? 3 : 1] };
     const ink = /^#[0-9a-f]{6}$/i.test(accent ?? "") ? accent.toLowerCase() : "#007aff";
@@ -120,8 +120,8 @@ const cp1252 = [0x20ac, 0x81, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2
 const macRoman = "ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»…\u00a0ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔ\uf8ffÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ";
 // A font's \fcharset as the code page its \'hh bytes are in; the others
 // (0, ANSI, among them) are in the document's own.
-const charsets = { 77: 10000, 128: 932, 129: 949, 130: 1361, 134: 936, 136: 950, 161: 1253, 162: 1254, 163: 1258,
-                   177: 1255, 178: 1256, 186: 1257, 204: 1251, 222: 874, 238: 1250 };
+const charsets = Object.assign(Object.create(null), { 77: 10000, 128: 932, 129: 949, 130: 1361, 134: 936, 136: 950, 161: 1253, 162: 1254, 163: 1258,
+                   177: 1255, 178: 1256, 186: 1257, 204: 1251, 222: 874, 238: 1250 });
 
 // Groups whose contents are not the document's text.
 const skipped = new Set(["stylesheet", "pict", "object", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr",
@@ -131,17 +131,17 @@ const skipped = new Set(["stylesheet", "pict", "object", "header", "headerl", "h
     "listpicture", "pgdsctbl", "pntxta", "pntxtb", "atnid", "atnauthor", "ftnsep", "ftnsepc", "aftnsep", "aftnsepc", "wgrffmtfilter"]);
 
 // The document's properties in \info, by the word that begins each.
-const infoKeys = { title: "title", author: "author", subject: "subject", keywords: "keywords", doccomm: "comment", company: "company",
-    copyright: "copyright" };
+const infoKeys = Object.assign(Object.create(null), { title: "title", author: "author", subject: "subject", keywords: "keywords", doccomm: "comment", company: "company",
+    copyright: "copyright" });
 
-const symbols = { tab: "\t", line: "\u2028", emdash: "—", endash: "–", emspace: "\u2003", enspace: "\u2002", qmspace: "\u2005",
+const symbols = Object.assign(Object.create(null), { tab: "\t", line: "\u2028", emdash: "—", endash: "–", emspace: "\u2003", enspace: "\u2002", qmspace: "\u2005",
                   bullet: "•", lquote: "‘", rquote: "’", ldblquote: "“", rdblquote: "”", nestcell: "\t",
-                  zwj: "\u200d", zwnj: "\u200c", lrm: "\u200e", rlm: "\u200f" };
+                  zwj: "\u200d", zwnj: "\u200c", lrm: "\u200e", rlm: "\u200f" });
 
-const alignments = { ql: "left", qc: "center", qr: "right", qj: "justify", qd: "justify" };
+const alignments = Object.assign(Object.create(null), { ql: "left", qc: "center", qr: "right", qj: "justify", qd: "justify" });
 
 // A list level's number format (\levelnfc) as a marker.
-const numberFormats = { 0: "decimal", 1: "upper-roman", 2: "lower-roman", 3: "upper-alpha", 4: "lower-alpha", 23: "disc" };
+const numberFormats = Object.assign(Object.create(null), { 0: "decimal", 1: "upper-roman", 2: "lower-roman", 3: "upper-alpha", 4: "lower-alpha", 23: "disc" });
 
 function hex(r, g, b) {
     return "#" + [r, g, b].map(v => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");

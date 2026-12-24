@@ -132,13 +132,14 @@ const paraDefaults = { align: "left", left: 0, first: 0, right: 0, before: 0, af
 // a font, the bullets of its lists): Symbol's as Unicode has them, and a
 // few of Wingdings'.
 const greek = "ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ";
-const symbols = { Symbol: { 0xa0: "€", 0xa2: "′", 0xa3: "≤", 0xa5: "∞", 0xab: "↔", 0xac: "←", 0xad: "↑", 0xae: "→", 0xaf: "↓", 0xb0: "°",
+const symbols = Object.assign(Object.create(null), {
+                  Symbol: Object.assign(Object.create(null), { 0xa0: "€", 0xa2: "′", 0xa3: "≤", 0xa5: "∞", 0xab: "↔", 0xac: "←", 0xad: "↑", 0xae: "→", 0xaf: "↓", 0xb0: "°",
                             0xb1: "±", 0xb2: "″", 0xb3: "≥", 0xb4: "×", 0xb5: "∝", 0xb6: "∂", 0xb7: "•", 0xb8: "÷", 0xb9: "≠", 0xba: "≡",
                             0xbb: "≈", 0xbc: "…", 0xc4: "⊗", 0xc5: "⊕", 0xc6: "∅", 0xc7: "∩", 0xc8: "∪", 0xce: "∈", 0xd0: "∠", 0xd1: "∇",
                             0xd2: "®", 0xd3: "©", 0xd4: "™", 0xd5: "∏", 0xd6: "√", 0xd9: "∧", 0xda: "∨", 0xdb: "⇔", 0xdc: "⇐", 0xde: "⇒",
-                            0xe5: "∑", 0xf2: "∫" },
-                  Wingdings: { 0xa7: "▪", 0x6e: "■", 0x6f: "□", 0x71: "❑", 0x76: "❖", 0xd8: "➢", 0xfc: "✓", 0xfb: "✗", 0xe0: "→",
-                               0xdf: "←", 0x4a: "☺", 0x4c: "☹", 0x6c: "●", 0xa8: "◻", 0x9f: "•" } };
+                            0xe5: "∑", 0xf2: "∫" }),
+                  Wingdings: Object.assign(Object.create(null), { 0xa7: "▪", 0x6e: "■", 0x6f: "□", 0x71: "❑", 0x76: "❖", 0xd8: "➢", 0xfc: "✓", 0xfb: "✗", 0xe0: "→",
+                               0xdf: "←", 0x4a: "☺", 0x4c: "☹", 0x6c: "●", 0xa8: "◻", 0x9f: "•" }) });
 const symbolFonts = ["Symbol", "Wingdings", "Wingdings 2", "Wingdings 3", "Webdings", "MT Extra"];
 
 // A character of a symbol font by its code (as it is, or in the private
@@ -799,8 +800,8 @@ export function parse(parts) {
             return { w: 0, color: "" };
         return { w: (Number(node.a["w:sz"]) || 4) / 8, color: colorOf(node.a["w:color"]) || "#000000" };
     };
-    const sides = { "w:top": "top", "w:left": "left", "w:start": "left", "w:bottom": "bottom", "w:right": "right", "w:end": "right",
-                    "w:insideH": "insideH", "w:insideV": "insideV" };
+    const sides = Object.assign(Object.create(null), { "w:top": "top", "w:left": "left", "w:start": "left", "w:bottom": "bottom", "w:right": "right", "w:end": "right",
+                    "w:insideH": "insideH", "w:insideV": "insideV" });
     const edges = (node, into) => {
         if (node) {
             for (const c of node.c) {
@@ -988,8 +989,8 @@ export function holdsFiles(model) {
 const twips = (value) => Math.round((value || 0) * 20);
 const hexOf = (color) => color.slice(1).toUpperCase();
 
-const wordNames = { decimal: "decimal", "lower-alpha": "lowerLetter", "upper-alpha": "upperLetter", "lower-roman": "lowerRoman", "upper-roman": "upperRoman" };
-const bullets = { disc: "•", circle: "◦", square: "▪", hyphen: "⁃", check: "✓", diamond: "◆", box: "▫" };
+const wordNames = Object.assign(Object.create(null), { decimal: "decimal", "lower-alpha": "lowerLetter", "upper-alpha": "upperLetter", "lower-roman": "lowerRoman", "upper-roman": "upperRoman" });
+const bullets = Object.assign(Object.create(null), { disc: "•", circle: "◦", square: "▪", hyphen: "⁃", check: "✓", diamond: "◆", box: "▫" });
 
 const head = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n";
 const spaces = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";

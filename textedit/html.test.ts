@@ -260,3 +260,15 @@ test("CSS Color 4 named colors, hsl/hsla, transparent hex, Greek/math entities, 
     const model = Html.parse("<p>Don&#146;t&#151;&#128;5 &theta;&psi;&Gamma; &forall;x &isin; S &check;</p>", "");
     expect(text(model.paragraphs[0])).toBe("Don’t—€5 θψΓ ∀x ∈ S ✓");
 });
+
+test("prototype-key HTML entities and CSS declarations never leak Object.prototype members", () => {
+    const model = Html.parse(
+        "<p style=\"font-size: constructor; font-family: toString; text-align: valueOf; list-style-type: __proto__; border-width: constructor; __proto__: polluted\">" +
+        "safe &constructor; &toString; &hasOwnProperty;</p>",
+        ""
+    );
+    expect(text(model.paragraphs[0])).toBe("safe &constructor; &toString; &hasOwnProperty;");
+    expect(model.paragraphs[0].align).toBe("left");
+    expect(model.paragraphs[0].runs[0].size).toBe(12);
+    expect(Html.declarations(null as any)).toEqual(Object.create(null));
+});
