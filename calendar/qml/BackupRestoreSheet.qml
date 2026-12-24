@@ -18,16 +18,16 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property string headingText: "Restoring from backup file…"
+    property string headingText: matchNib ? "Restoring from backup file..." : "Restoring from backup file…"
     property real progress: 0.0
     property var onCancel: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: "#0078fb"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color accentBlue: "#007aff"
+    readonly property color headingInk: dark ? "#fafafa" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(cb) {
         progress = 0.0;
@@ -106,17 +106,19 @@ Item {
             }
         }
 
-        // Bold 13pt heading (102, 20, 290×16)
+        // Bold 13pt heading (102.5, 20.5, 290×16)
         Text {
-            x: 102
-            y: 20
+            x: 102.5
+            y: 20.5
             width: 290
             height: 16
             text: sheet.headingText
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -128,13 +130,13 @@ Item {
             width: 292
             height: 8
             radius: 4
-            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+            color: sheet.dark ? "#454444" : "#e5e5e5"
 
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 0.5
                 radius: 3.5
-                color: sheet.dark ? "#353333" : "#f0f0f0"
+                color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             }
 
             Rectangle {
@@ -143,25 +145,28 @@ Item {
                 width: Math.max(4, Math.round(292 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
                 radius: 4
-                color: sheet.activeControls ? sheet.accentBlue : "#ababab"
+                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
             }
         }
 
-        // Cancel button (321, 95, 70×24, r=7)
+        // Cancel button (321, 95, 70×24, r=6)
         Rectangle {
             x: 321
             y: 95
             width: 70
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {

@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string sheetTitle: "Manage Account Access"
     property string statusText: "<Do not localize>"
     property bool loading: true
@@ -25,24 +25,27 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color zebraFill: dark ? "#292929" : "#f4f5f5"
+    readonly property color zebraFill: dark ? "#2d2d2d" : "#f4f5f5"
     readonly property color tableBorder: dark ? "#3a3939" : "#e5e5e5"
     readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
     readonly property color headerShadow: dark ? "#2e2e2e" : "#e5e5e5"
     readonly property color colDivider: dark ? "#424242" : "#e5e5e5"
     readonly property color headerInk: dark ? "#ffffff" : "#343434"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color segDiv: dark ? "#696767" : "#b4b4b4"
-    readonly property color spinInk: dark ? "#666666" : "#b8b8b8"
+    readonly property color spinInk: dark ? "#7a7a7a" : "#8a8a8a"
     readonly property color accentBlue: "#017aff"
 
     Text {
         x: 20; y: 20; width: 342; height: 15
         text: root.sheetTitle
         color: root.labelInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 11 })
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -56,9 +59,9 @@ Rectangle {
         Item {
             x: 1; y: 1; width: 340; height: 27
 
-            Text { x: 10; y: 6; width: 220; height: 15; text: "Name"; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
+            Text { x: 10; y: 6.5; width: 220; height: 15; text: "Name"; color: root.headerInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 240.5; y: 6; width: 1; height: 16; color: root.colDivider }
-            Text { x: 247; y: 6; width: 60; height: 15; text: "Allow W..."; color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
+            Text { x: 247; y: 6.5; width: 60; height: 15; text: "Allow W..."; color: root.headerInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 310; y: 6; width: 1; height: 16; color: root.colDivider }
         }
 
@@ -127,11 +130,14 @@ Rectangle {
     }
 
     Text {
-        x: 95; y: 231; width: 185; height: 16
+        x: 96; y: 231; width: 185; height: 16
         text: root.statusText
         color: root.labelInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
-        font.pixelSize: 12
+        font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 11 })
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -140,7 +146,16 @@ Rectangle {
     Rectangle {
         x: 290; y: 229; width: 72; height: 20; radius: 5
         color: root.activeControls ? root.accentBlue : root.btnFill
-        Text { anchors.centerIn: parent; text: "Done"; color: root.activeControls ? "#ffffff" : root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        Text {
+            anchors.centerIn: parent
+            text: "Done"
+            color: root.activeControls ? "#ffffff" : root.btnInk
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont
+            font.pixelSize: 11
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
     }
 }
