@@ -900,6 +900,42 @@ describe("Birthdays vCard calendar and system clipboard VEVENT paste", () => {
         expect(pasted?.title).toBe("Standup");
         expect(C.parseClipboardEvent("plain non-calendar text", now)).toBeNull();
     });
+
+    test("handles Apple X-APPLE-OMIT-YEAR, grouped vCard props, invalid dates, and unique CJK birthday keys", () => {
+        const vcf = "\uFEFF" + [
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            "item1.FN:Kim\\, Minji",
+            "item1.BDAY;X-APPLE-OMIT-YEAR=1604:1604-05-14",
+            "END:VCARD",
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            "FN:김철수",
+            "BDAY:1995-08-20",
+            "END:VCARD",
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            "FN:이영희",
+            "BDAY:1995-08-20",
+            "END:VCARD",
+            "BEGIN:VCARD",
+            "VERSION:3.0",
+            "FN:Invalid Date",
+            "BDAY:1995-04-31",
+            "END:VCARD",
+        ].join("\r\n");
+        const parsed = C.parseVcardBirthdays([vcf]);
+        expect(parsed).toEqual([
+            { name: "Kim, Minji", month: 5, day: 14, birthYear: 0 },
+            { name: "김철수", month: 8, day: 20, birthYear: 1995 },
+            { name: "이영희", month: 8, day: 20, birthYear: 1995 },
+        ]);
+        const evs = C.birthdayEvents(parsed, "2026-01-01", "2026-12-31");
+        expect(evs.length).toBe(3);
+        expect(evs[0].title).toBe("Kim, Minji’s Birthday");
+        expect(evs[1].key).not.toBe(evs[2].key);
+        expect(evs[1].uid).not.toBe(evs[2].uid);
+    });
 });
 
 describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations", () => {

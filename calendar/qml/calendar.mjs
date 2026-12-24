@@ -2265,12 +2265,14 @@ export function isBirthday(key) {
 export function parseVcardBirthdays(vcards) {
     const out = [];
     const seen = new Set();
+    const maxDay = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    const unescapeVcard = s => s.replace(/\\([\\,;nN])/g, (_, c) => (c === "n" || c === "N") ? " " : c);
     for (const raw of vcards || []) {
-        const unfolded = String(raw || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "");
+        const unfolded = String(raw || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "");
         const cards = unfolded.split(/BEGIN:VCARD/i).slice(1);
         for (const card of cards) {
             const lines = card.split("\n");
-            let fn = "", nField = "", bday = "";
+            let fn = "", nField = "", bday = "", omitYear = 0;
             for (const line of lines) {
                 if (/^END:VCARD/i.test(line))
                     break;
@@ -2278,19 +2280,29 @@ export function parseVcardBirthdays(vcards) {
                 if (cut <= 0)
                     continue;
                 const head = line.slice(0, cut).toUpperCase();
-                const prop = head.split(";")[0];
+                const headParts = head.split(";");
+                let prop = headParts[0];
+                const dot = prop.lastIndexOf(".");
+                if (dot >= 0)
+                    prop = prop.slice(dot + 1);
                 const val = line.slice(cut + 1).trim();
                 if (prop === "FN" && val !== "")
-                    fn = val.replace(/\\,/g, ",").replace(/\\;/g, ";");
+                    fn = unescapeVcard(val).trim();
                 else if (prop === "N" && val !== "")
                     nField = val;
-                else if (prop === "BDAY" && val !== "")
+                else if (prop === "BDAY" && val !== "") {
                     bday = val;
+                    for (let i = 1; i < headParts.length; ++i) {
+                        const om = /^X-APPLE-OMIT-YEAR=(\d{4})$/.exec(headParts[i].trim());
+                        if (om)
+                            omitYear = Number(om[1]);
+                    }
+                }
             }
             if (!bday)
                 continue;
             if (!fn && nField) {
-                const parts = nField.split(";");
+                const parts = nField.split(";").map(p => unescapeVcard(p).trim());
                 fn = [parts[1] || "", parts[0] || ""].join(" ").trim();
             }
             if (!fn)
@@ -2302,6 +2314,8 @@ export function parseVcardBirthdays(vcards) {
                 year = Number(m[1]);
                 month = Number(m[2]);
                 day = Number(m[3]);
+                if (omitYear > 0 && year === omitYear)
+                    year = 0;
             } else {
                 m = /^--(\d{2})-?(\d{2})/.exec(bday);
                 if (m) {
@@ -2309,7 +2323,7 @@ export function parseVcardBirthdays(vcards) {
                     day = Number(m[2]);
                 }
             }
-            if (month < 1 || month > 12 || day < 1 || day > 31)
+            if (month < 1 || month > 12 || day < 1 || day > maxDay[month])
                 continue;
             const dedup = fn.toLowerCase() + "|" + month + "|" + day;
             if (seen.has(dedup))
@@ -2338,10 +2352,12 @@ export function birthdayEvents(birthdays, fromDay, toDay) {
                 continue;
             const age = (b.birthYear > 1850 && y > b.birthYear) ? (y - b.birthYear) : 0;
             const title = age > 0 ? (b.name + "’s " + ordinal(age) + " Birthday") : (b.name + "’s Birthday");
+            const asciiSlug = b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+            const slug = asciiSlug !== "" ? asciiSlug : encodeURIComponent(b.name.toLowerCase());
             out.push({
-                key: birthdaysId + "/" + date + "/" + b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                key: birthdaysId + "/" + date + "/" + slug,
                 calendar: birthdaysId,
-                uid: "birthday-" + date + "-" + b.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                uid: "birthday-" + date + "-" + slug,
                 title: title,
                 location: "",
                 notes: "Birthday",
