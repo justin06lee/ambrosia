@@ -54,7 +54,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         text: field.show(field.size)
         font.family: Theme.uiFont
-        font.pixelSize: 12
+        font.pixelSize: 11
         color: Look.controlText
         selectionColor: Theme.textHighlight
         selectedTextColor: Look.controlText
