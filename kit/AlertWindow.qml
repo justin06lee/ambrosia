@@ -123,6 +123,7 @@ Window {
         color: alert.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         font.letterSpacing: Theme.text.body.tracking
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
@@ -192,7 +193,7 @@ Window {
                 width: 216
                 Words { id: headText; text: alert.heading; font.weight: 700 }
                 Item { visible: alert.detail !== ""; width: 1; height: 10 }
-                Words { id: detailText; width: 212; visible: alert.detail !== ""; text: alert.detail }
+                Words { id: detailText; width: 210; visible: alert.detail !== ""; text: alert.detail }
                 Item { visible: alert.secret; width: 1; height: 14 }
                 Rectangle {
                     visible: alert.secret
@@ -221,6 +222,7 @@ Window {
                         echoMode: alert.showSecret ? TextInput.Normal : TextInput.Password
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.variableAxes: ({ "opsz": 13 })
                         color: alert.ink
                         selectionColor: Theme.textHighlight
                         selectedTextColor: alert.ink
@@ -350,7 +352,8 @@ Window {
                                 color: button.lit ? Theme.accent.fg : alert.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
-                                font.weight: 500
+                                font.weight: button.lit ? Font.DemiBold : Font.Normal
+                                font.variableAxes: ({ "opsz": 13 })
                                 renderType: Text.NativeRendering
                             }
                             MouseArea { id: area; anchors.fill: parent; enabled: !button.disabled; onClicked: alert.triggerButton(button.told) }
@@ -408,7 +411,8 @@ Window {
                                 color: stackButton.lit ? Theme.accent.fg : alert.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
-                                font.weight: 500
+                                font.weight: stackButton.lit ? Font.DemiBold : Font.Normal
+                                font.variableAxes: ({ "opsz": 13 })
                                 renderType: Text.NativeRendering
                             }
                             MouseArea { id: stackArea; anchors.fill: parent; enabled: !stackButton.disabled; onClicked: alert.triggerButton(stackButton.told) }

@@ -129,7 +129,7 @@ Item {
         radius: 26
         tint: Theme.dark ? "#464646" : "#f2f2f2"
         rimColor: Theme.dark ? "#797979" : "#ffffff"
-        edgeColor: Theme.dark ? "#282828" : "#808080"
+        edgeColor: Theme.dark ? "#282828" : "#c8c8c8"
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -235,6 +235,7 @@ Item {
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             color: Theme.dark ? "#e4e4e4" : "#272727"
@@ -244,12 +245,14 @@ Item {
 
         Label {
             id: bodyText
-            width: parent.width
+            width: 210
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
             textFormat: Text.PlainText
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             color: Theme.dark ? "#e4e4e4" : "#272727"
@@ -306,6 +309,8 @@ Item {
                 text: dialog.confirmation?.check?.text ?? ""
                 textFormat: Text.PlainText
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 16
                 color: Theme.dark ? "#e4e4e4" : "#272727"
@@ -418,6 +423,7 @@ Item {
                 Accessible.passwordEdit: !(dialog.confirmation?.shown || dialog.revealPassword)
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
+                font.variableAxes: ({ "opsz": Math.round(Theme.text.body.size) })
                 renderType: Text.NativeRendering
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
