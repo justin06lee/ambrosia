@@ -20,6 +20,7 @@
 #include <archive_entry.h>
 
 #include <cstring>
+#include <fcntl.h>
 #include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -474,12 +475,24 @@ bool archiveOne(archive *out, const QString &path, const QString &name, Compress
         return true;
     }
 
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) {
+    const int fd = ::open(nativePath.constData(), O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) {
         archive_entry_free(entry);
         return false;
     }
-    archive_entry_set_size(entry, file.size());
+    struct stat fst;
+    if (::fstat(fd, &fst) != 0 || !S_ISREG(fst.st_mode)) {
+        ::close(fd);
+        archive_entry_free(entry);
+        return false;
+    }
+    QFile file;
+    if (!file.open(fd, QIODevice::ReadOnly, QFileDevice::AutoCloseHandle)) {
+        ::close(fd);
+        archive_entry_free(entry);
+        return false;
+    }
+    archive_entry_set_size(entry, fst.st_size);
     if (archive_write_header(out, entry) != ARCHIVE_OK) {
         archive_entry_free(entry);
         return false;

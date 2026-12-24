@@ -66,7 +66,7 @@ QVariantList Store::read() const
     QVariantList lists;
     const QFileInfoList files = QDir(m_root).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
     for (const QFileInfo &info : files) {
-        if (info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+        if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
             continue;
         QFile source(info.absoluteFilePath());
         if (!source.open(QIODevice::ReadOnly))
@@ -117,7 +117,7 @@ QVariantList Store::readTemplates() const
     const QString dir = m_root + QStringLiteral("/templates");
     const QFileInfoList files = QDir(dir).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
     for (const QFileInfo &info : files) {
-        if (info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+        if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
             continue;
         QFile source(info.absoluteFilePath());
         if (!source.open(QIODevice::ReadOnly))
