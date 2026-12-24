@@ -5935,4 +5935,68 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("93. R2661–R2669 100% structured/acronym/accent-folded search, image/zip bomb & FIFO guards, Disk Utility partition fix, KWin/input/glass & Kit hardening", () => {
+        const missing: string[] = [];
+
+        // 1. R2661–R2663 & R2665: Notes/FontBook/Photos/Music/Settings/Spotlight/Calculator search upgrades
+        if (!readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8").includes("function tokenizeSearch("))
+            missing.push("notes/qml/notes.mjs missing tokenizeSearch");
+        if (!readFileSync(join(ROOT, "fontbook/qml/fontbook.mjs"), "utf8").includes("function tokenizeFontSearch("))
+            missing.push("fontbook/qml/fontbook.mjs missing tokenizeFontSearch");
+        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("is:favorite"))
+            missing.push("photos/src/library.cpp missing smart search tokens");
+        if (!readFileSync(join(ROOT, "music/src/library.cpp"), "utf8").includes("is:lossless"))
+            missing.push("music/src/library.cpp missing structured search tokens");
+        if (!readFileSync(join(ROOT, "settings/qml/Panes.qml"), "utf8").includes("words.every(w => ownHay.includes(w))"))
+            missing.push("settings/qml/Panes.qml missing multi-word AND search");
+        if (!readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8").includes("export function scoreQuery("))
+            missing.push("shell/search_convert.mjs missing Spotlight scoreQuery");
+        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes("Convert.scoreQuery("))
+            missing.push("shell/Search.qml missing Convert.scoreQuery ranking");
+        if (!readFileSync(join(ROOT, "calculator/qml/history.mjs"), "utf8").includes("export function matchesQuery("))
+            missing.push("calculator/qml/history.mjs missing multi-token matchesQuery");
+        if (!readFileSync(join(ROOT, "calculator/qml/units.mjs"), "utf8").includes("function foldText("))
+            missing.push("calculator/qml/units.mjs missing NFD accent-folding search");
+
+        // 2. R2664 & R2667: Image/PDF/ZIP decompression-bomb & FIFO guards + absolute ffmpeg paths
+        for (const rel of [
+            "textedit/src/attachments.cpp",
+            "notes/src/editor.cpp",
+            "files/src/fileops.cpp",
+            "photos/src/library.cpp",
+            "preview-app/src/edits.cpp",
+            "photos/src/thumbs.cpp",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes("32768") && !src.includes("16384"))
+                missing.push(`${rel} missing image decompression-bomb dimension guard`);
+        }
+        if (!readFileSync(join(ROOT, "textedit/src/docx.cpp"), "utf8").includes("bool readBounded("))
+            missing.push("textedit/src/docx.cpp missing streaming readBounded zip-bomb cap");
+        if (!readFileSync(join(ROOT, "photos/src/video.cpp"), "utf8").includes("const QString absPath = QFileInfo(path).absoluteFilePath();"))
+            missing.push("photos/src/video.cpp missing absolute ffmpeg path normalization");
+
+        // 3. R2666: Disk Utility last-partition zero-size fix, self-inclusion/self-restore guards, atomic staging & Activity Monitor bounded /proc
+        const disksCpp = readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8");
+        if (!disksCpp.includes("rawSize == 0.0 && !isLast") || !disksCpp.includes("Source and target volumes cannot be the same.") || !disksCpp.includes("truncateUtf8Bytes("))
+            missing.push("disk-utility/src/disks.cpp missing last-partition zero-size fix, self-restore guard, or UTF-8 label truncation");
+        const samplerCpp = readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8");
+        if (!samplerCpp.includes("kMaxSampleThreads") || !samplerCpp.includes("kMaxOpenFds") || !samplerCpp.includes("drmCards"))
+            missing.push("activity-monitor/src/sampler.cpp missing bounded threads/FDs or sorted DRM GPU cards");
+
+        // 4. R2668 & R2669: KWin scripts, ambrosia-input SIGTERM socket cleanup, GlassEffect & Kit regular-file guards
+        if (!readFileSync(join(ROOT, "session/kwin-scripts/ambrosia_spaces/contents/code/main.js"), "utf8").includes('const mark = "\\u200b";'))
+            missing.push("ambrosia_spaces missing explicit \\u200b mark");
+        if (!readFileSync(join(ROOT, "input/src/main.c"), "utf8").includes("stop_requested"))
+            missing.push("input/src/main.c missing SIGTERM/SIGINT clean socket unlink");
+        if (!readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8").includes("fi.exists() && fi.isFile()"))
+            missing.push("glass/effect/glass.cpp missing settings.json isFile() guard");
+        for (const rel of ["kit/printing.cpp", "kit/recents.h", "kit/saving.cpp", "kit/speech.h", "kit/clock.h", "kit/resume.h", "kit/wallpaper.h"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes(".isFile()"))
+                missing.push(`${rel} missing regular-file isFile() guard`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
