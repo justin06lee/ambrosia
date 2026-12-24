@@ -20,7 +20,7 @@ Rectangle {
     height: 190
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
 
     readonly property var topRows: [
         { label: "File name:", value: root.fileName, y: 5 },
@@ -50,6 +50,7 @@ Rectangle {
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             Text {
@@ -61,6 +62,7 @@ Rectangle {
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
         }
@@ -71,7 +73,7 @@ Rectangle {
         y: 114.5
         width: 300
         height: 1
-        color: root.dark ? "#3f3d3d" : "#e5e5e5"
+        color: root.dark ? "#474646" : "#eaeaea"
     }
 
     Repeater {
@@ -88,6 +90,7 @@ Rectangle {
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             Text {
@@ -99,6 +102,7 @@ Rectangle {
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
         }

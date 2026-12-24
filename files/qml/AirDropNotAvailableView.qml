@@ -15,21 +15,21 @@ Rectangle {
     signal actionClicked()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color iconInk: dark ? "#5c5b5b" : "#c6c6c6"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color detailInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color detailInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     width: 413
-    height: 278
+    height: 274
     color: ground
 
-    // Concentric AirDrop waveform icon (centered at 206.5, 86.5, top y=31..138)
+    // Concentric AirDrop waveform icon (centered at 206.5, 92.5, top y=36.5..144)
     Canvas {
         x: Math.round((parent.width - 128) / 2)
-        y: 28
+        y: 34
         width: 128
         height: 128
         property color ink: view.iconInk
@@ -58,37 +58,41 @@ Rectangle {
         }
     }
 
-    // 20pt heading "AirDrop" (y=160, h=24)
+    // 20pt heading "AirDrop" (y=164, h=24)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 160
+        y: 164
         height: 24
         text: view.headingText
         color: view.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 20
+        font.variableAxes: ({ opsz: 20 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
-    // 13pt centered 2-line detail text (y=189)
+    // 13pt centered 2-line detail text (y=191)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 189
+        y: 191
         width: Math.max(200, parent.width - 42)
         text: view.detailText
         color: view.detailInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter
     }
 
-    // Action button (centered, y=234, 108×24 for "Turn On Wi-Fi", r=7)
+    // Action button (centered, y=224, 108×24 for "Turn On Wi-Fi", 34×24 empty, r=7)
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 234
+        y: 224
         width: view.buttonText === "" ? 34 : Math.max(108, btnLabel.implicitWidth + 24)
         height: 24
         radius: 7
@@ -101,6 +105,8 @@ Rectangle {
             color: view.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
