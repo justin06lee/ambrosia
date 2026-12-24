@@ -49,6 +49,11 @@ Platform.MenuBar {
             shortcut: "Ctrl+R"
             onTriggered: MessagesClient.refreshChats()
         }
+        Platform.MenuItem {
+            text: "Send File…"
+            enabled: MessagesClient.activeChatGuid !== ""
+            onTriggered: App.chooseAttachment(bar.win)
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Export Transcript…"

@@ -10,7 +10,9 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDesktopServices>
+#include <QDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QFont>
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -23,6 +25,7 @@
 #include <QProcess>
 #include <QQuickWindow>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
@@ -389,4 +392,23 @@ bool App::saveTextFile(const QUrl &url, const QString &text) const
         return false;
     }
     return out.commit();
+}
+
+void App::chooseAttachment(QQuickWindow *parent)
+{
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Send File"));
+    dialog->setFileMode(QFileDialog::ExistingFiles);
+    dialog->setNameFilter(QStringLiteral("All Files (*)"));
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
+    dialog->winId();
+    if (parent && dialog->windowHandle())
+        dialog->windowHandle()->setTransientParent(parent);
+    connect(dialog, &QFileDialog::filesSelected, this, [this](const QStringList &files) {
+        if (!files.isEmpty())
+            Q_EMIT attachmentsChosen(files);
+    });
+    dialog->open();
 }

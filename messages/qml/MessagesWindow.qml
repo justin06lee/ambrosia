@@ -377,6 +377,11 @@ Window {
         function onRaiseRequested() { App.activate(win); }
         function onNewMessageRequested() { win.openNewChat(); }
         function onOpenUrlRequested(url) { win.openMessageUrl(url); }
+        function onAttachmentsChosen(paths) {
+            if (!Array.isArray(paths) || MessagesClient.activeChatGuid === "") return;
+            for (let i = 0; i < paths.length; ++i)
+                MessagesClient.sendAttachment(paths[i]);
+        }
     }
 
     Rectangle {
@@ -931,6 +936,20 @@ Window {
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: Look.dark ? detailPane.activeBg.topDark : detailPane.activeBg.topLight }
                     GradientStop { position: 1.0; color: Look.dark ? detailPane.activeBg.botDark : detailPane.activeBg.botLight }
+                }
+            }
+
+            DropArea {
+                anchors.fill: parent
+                keys: ["text/uri-list"]
+                onDropped: drop => {
+                    if (!drop.hasUrls || MessagesClient.activeChatGuid === "") return;
+                    for (let i = 0; i < drop.urls.length; ++i) {
+                        const s = String(drop.urls[i]);
+                        if (s.startsWith("file://"))
+                            MessagesClient.sendAttachment(s);
+                    }
+                    drop.acceptProposedAction();
                 }
             }
 
@@ -1648,6 +1667,31 @@ Window {
                     id: schedPickerRow
                     anchors.centerIn: parent
                     spacing: 6
+                    Rectangle {
+                        width: attBtnLbl.implicitWidth + 14
+                        height: 24
+                        radius: 12
+                        color: attBtnMa.containsMouse ? Look.imessageBlue : Look.pillFill
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Send File"
+                        Text {
+                            id: attBtnLbl
+                            anchors.centerIn: parent
+                            text: "Attach File…"
+                            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                            color: attBtnMa.containsMouse ? "#ffffff" : Look.ink
+                            renderType: Text.NativeRendering
+                        }
+                        MouseArea {
+                            id: attBtnMa
+                            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                win.sendLaterOpen = false;
+                                App.chooseAttachment(win);
+                            }
+                        }
+                    }
+                    Rectangle { width: 1; height: 14; anchors.verticalCenter: parent.verticalCenter; color: Look.pillRim }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Send Later:"

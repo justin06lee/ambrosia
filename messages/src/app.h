@@ -68,6 +68,7 @@ public:
     Q_INVOKABLE void openUrl(const QString &url);
     Q_INVOKABLE bool makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const;
     Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text) const;
+    Q_INVOKABLE void chooseAttachment(QQuickWindow *parent);
     bool speaking() const { return m_speech.speaking(); }
     bool hour24() const { return kitClock24(); }
     Q_INVOKABLE bool speak(const QString &text) { return m_speech.speak(text); }
@@ -89,6 +90,7 @@ Q_SIGNALS:
     void raiseRequested();
     void newMessageRequested();
     void openUrlRequested(const QString &url);
+    void attachmentsChosen(const QStringList &paths);
     void speakingChanged();
 
 private:

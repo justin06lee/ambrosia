@@ -7,10 +7,13 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHttpMultiPart>
+#include <QHttpPart>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QMimeDatabase>
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
@@ -673,6 +676,127 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
         if (!m_activeChatGuid.isEmpty())
             fetchMessages(m_activeChatGuid);
     });
+}
+
+bool MessagesClient::sendAttachment(const QString &filePath)
+{
+    return sendAttachmentTo(m_activeChatGuid, filePath);
+}
+
+bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &filePath)
+{
+    if (chatGuid.isEmpty() || filePath.trimmed().isEmpty())
+        return false;
+    const QUrl u(filePath.trimmed());
+    const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? filePath.trimmed() : QString());
+    if (local.isEmpty())
+        return false;
+    const QFileInfo fi(local);
+    if (!fi.isFile() || fi.size() <= 0 || fi.size() > 50 * 1024 * 1024)
+        return false;
+
+    const QString absPath = fi.absoluteFilePath();
+    QString fname = fi.fileName();
+    fname.remove(QLatin1Char('\r')).remove(QLatin1Char('\n')).remove(QLatin1Char('"')).remove(QLatin1Char('\\')).remove(QChar(0));
+    if (fname.isEmpty())
+        fname = QStringLiteral("attachment");
+    const QString mime = QMimeDatabase().mimeTypeForFile(absPath, QMimeDatabase::MatchExtension).name();
+    const bool isImg = mime.startsWith(QLatin1String("image/"));
+    const QString summary = (isImg ? QStringLiteral("🖼️ ") : QStringLiteral("📎 ")) + fname;
+    const QString tempGuid = QStringLiteral("temp-") + QUuid::createUuid().toString(QUuid::WithoutBraces);
+
+    QString service = QStringLiteral("iMessage");
+    for (const QVariant &v : std::as_const(m_chats)) {
+        const QVariantMap c = v.toMap();
+        if (c.value(QStringLiteral("guid")).toString() == chatGuid) {
+            service = c.value(QStringLiteral("service"), QStringLiteral("iMessage")).toString();
+            break;
+        }
+    }
+    const QVariantList attList{QVariantMap{
+        {QStringLiteral("name"), fname},
+        {QStringLiteral("path"), absPath},
+        {QStringLiteral("mimeType"), mime},
+        {QStringLiteral("size"), fi.size()},
+    }};
+    const QVariantMap optimistic{
+        {QStringLiteral("guid"), tempGuid},
+        {QStringLiteral("text"), summary},
+        {QStringLiteral("isFromMe"), true},
+        {QStringLiteral("service"), service},
+        {QStringLiteral("timeLabel"), formatTimestamp(QDateTime::currentMSecsSinceEpoch())},
+        {QStringLiteral("delivered"), true},
+        {QStringLiteral("reactions"), QStringList{}},
+        {QStringLiteral("attachments"), attList},
+    };
+    const bool isActive = (chatGuid == m_activeChatGuid);
+    if (isActive)
+        m_activeMessages.append(optimistic);
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("message-sent-email")});
+
+    if (!m_connected) {
+        if (isActive) {
+            m_localMessages[chatGuid] = m_activeMessages;
+        } else {
+            QVariantList list = m_localMessages.value(chatGuid);
+            list.append(optimistic);
+            m_localMessages[chatGuid] = list;
+        }
+        for (int i = 0; i < m_chats.size(); ++i) {
+            QVariantMap c = m_chats[i].toMap();
+            if (c.value(QStringLiteral("guid")).toString() == chatGuid) {
+                c[QStringLiteral("preview")] = summary;
+                c[QStringLiteral("timeLabel")] = QStringLiteral("Now");
+                m_chats[i] = c;
+            }
+        }
+        Q_EMIT chatsChanged();
+        if (isActive)
+            Q_EMIT messagesChanged();
+        return true;
+    }
+    if (isActive)
+        Q_EMIT messagesChanged();
+
+    const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/attachment"));
+    if (!endpoint.isValid())
+        return false;
+    auto *multiPart = new QHttpMultiPart(QHttpMultiPart::FormDataType);
+    auto addField = [multiPart](const QByteArray &fieldName, const QString &val) {
+        QHttpPart part;
+        part.setHeader(QNetworkRequest::ContentDispositionHeader, QByteArrayLiteral("form-data; name=\"") + fieldName + '"');
+        part.setBody(val.toUtf8());
+        multiPart->append(part);
+    };
+    addField("chatGuid", chatGuid);
+    addField("tempGuid", tempGuid);
+    addField("name", fname);
+    addField("method", QStringLiteral("apple-script"));
+
+    auto *file = new QFile(absPath, multiPart);
+    if (!file->open(QIODevice::ReadOnly)) {
+        delete multiPart;
+        return false;
+    }
+    QHttpPart filePart;
+    filePart.setHeader(QNetworkRequest::ContentTypeHeader, mime.isEmpty() ? QStringLiteral("application/octet-stream") : mime);
+    filePart.setHeader(QNetworkRequest::ContentDispositionHeader,
+                       QStringLiteral("form-data; name=\"attachment\"; filename=\"%1\"").arg(fname));
+    filePart.setBodyDevice(file);
+    multiPart->append(filePart);
+
+    const QNetworkRequest req = makeApiRequest(endpoint, false, 30000);
+    QNetworkReply *reply = m_net.post(req, multiPart);
+    multiPart->setParent(reply);
+    connect(reply, &QNetworkReply::finished, this, [this, reply] {
+        reply->deleteLater();
+        if (!m_connected)
+            return;
+        refreshChats();
+        if (!m_activeChatGuid.isEmpty())
+            fetchMessages(m_activeChatGuid);
+    });
+    return true;
 }
 
 void MessagesClient::sendTapback(const QString &messageGuid, const QString &reaction)
