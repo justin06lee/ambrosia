@@ -20,8 +20,8 @@ HOST ?= justin06lee@tenet
 TENET_KEY := $(wildcard $(HOME)/.ssh/id_ed25519_justin)
 AMBROSIA_RSH ?= ssh$(if $(TENET_KEY), -i $(TENET_KEY) -o IdentitiesOnly=yes)
 export AMBROSIA_RSH
-# tenet has no swap and runs other projects' services.
-CAP = systemd-run --user --scope --quiet -p MemoryMax=6G nice -n 19 ionice -c3
+# tenet runs other projects' services; cap memory & swap so a build OOM-kills itself instead of starving the host.
+CAP = systemd-run --user --scope --quiet -p MemoryMax=5G -p MemorySwapMax=0 -p OOMPolicy=kill nice -n 19 ionice -c3
 
 .PHONY: all build install update clean package quickshell iso publish remote-build review-remote shot-remote gallery shell-shots
 
@@ -43,7 +43,7 @@ update: clean install
 package:
 	mkdir -p out/pkg
 	rm -f out/pkg/ambrosia-*.pkg.tar.zst
-	cd packaging && BUILDDIR=$(CURDIR)/out/build PKGDEST=$(CURDIR)/out/pkg makepkg --force --cleanbuild
+	cd packaging && BUILDDIR=$(CURDIR)/out/build PKGDEST=$(CURDIR)/out/pkg MAKEFLAGS="$${MAKEFLAGS:--j2}" CMAKE_BUILD_PARALLEL_LEVEL="$${CMAKE_BUILD_PARALLEL_LEVEL:-2}" makepkg --force --cleanbuild
 
 # Our Quickshell, with the app menu patch, built against the installed Qt.
 quickshell:
