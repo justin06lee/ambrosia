@@ -14,7 +14,7 @@ Rectangle {
     implicitHeight: 114
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#242222" : "#ffffff"
+    color: dk ? "#1e1e1e" : "#ffffff"
 
     onDkChanged: progressTrackCanvas.requestPaint()
     onProgressChanged: progressTrackCanvas.requestPaint()
@@ -25,11 +25,11 @@ Rectangle {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: root.statusText
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Pill progress bar (18, 39, 352×8, r=4)
@@ -45,7 +45,7 @@ Rectangle {
             ctx.clearRect(0, 0, width, height)
             var dk = root.dk
             // Track fill
-            ctx.fillStyle = dk ? "#353333" : "#f0f0f0"
+            ctx.fillStyle = dk ? "#363636" : "#f3f3f3"
             ctx.beginPath()
             ctx.roundedRect(0.25, 0.25, width - 0.5, height - 0.5, 3.75, 3.75)
             ctx.fill()

@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -23,15 +23,16 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 51.5; y: 6; width: 292.5; height: 26; radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.isDark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#383636" : "#d9d9d9"
+        border.color: root.isDark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -40,8 +41,9 @@ Item {
             text: root.deviceName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
             onTextEdited: { root.deviceName = text; root.nameEdited(text) }
         }
     }
