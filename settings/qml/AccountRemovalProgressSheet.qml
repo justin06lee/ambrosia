@@ -15,7 +15,7 @@ Rectangle {
     property string statusText: "Removing iCloud accounts..."
     property int phase: 0
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
 
     Canvas {
         id: acctSpin
@@ -42,7 +42,7 @@ Rectangle {
                 ctx.stroke()
             }
         }
-        Connections { target: Theme; function onDarkChanged() { acctSpin.requestPaint() } }
+        Connections { target: root; function onDarkChanged() { acctSpin.requestPaint() } }
     }
 
     Text {
@@ -50,7 +50,9 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
     }

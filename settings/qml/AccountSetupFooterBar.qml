@@ -29,18 +29,19 @@ Item {
         y: 25
         width: 90
         height: 24
-        radius: 7
+        radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#454444" : "#dcdcdc")
-            : (root.dk ? "#353333" : "#ebebeb")
+            ? (root.dk ? "#4a4949" : "#dfdfdf")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -56,20 +57,21 @@ Item {
         y: 25
         width: 90
         height: 24
-        radius: 7
+        radius: 6
         color: root.signInEnabled
-            ? (signInMa.pressed ? (root.dk ? "#454444" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb"))
-            : (root.dk ? "#2d2b2b" : "#f5f5f5")
+            ? (signInMa.pressed ? (root.dk ? "#4a4949" : "#dfdfdf") : (root.dk ? "#3b3a3a" : "#efefef"))
+            : (root.dk ? "#302f2f" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
             text: "Sign In"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.signInEnabled
-                ? (root.dk ? "#e5e5e5" : "#303030")
-                : (root.dk ? "#6f6e6e" : "#9a9a9a")
-            renderType: Text.QtRendering
+                ? (root.dk ? "#e5e5e5" : "#262626")
+                : (root.dk ? "#6d6d6d" : "#c3c3c3")
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

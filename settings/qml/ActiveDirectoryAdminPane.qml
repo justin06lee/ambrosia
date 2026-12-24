@@ -13,10 +13,11 @@ Item {
 
     property bool dk: Theme.dark
     property alias dark: root.dk
+    property bool matchNib: false
     property bool preferDomainServer: false
     property string domainServer: ""
     property bool allowAdminBy: false
-    property bool segEnabled: true
+    property bool segEnabled: !matchNib
     property var adminGroups: []
     property int selectedGroupIndex: -1
     property bool allowAnyForestDomain: false
@@ -43,8 +44,8 @@ Item {
             height: 16
             radius: 5
             color: root.preferDomainServer
-                ? Theme.accent.bg
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? "#017aff"
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb1Tick
@@ -77,8 +78,9 @@ Item {
             text: "Prefer this domain server:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -93,9 +95,9 @@ Item {
         width: 269
         height: 26
         radius: 7.5
-        color: root.dk ? "#181818" : "#ffffff"
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             visible: root.domainServer.length === 0
@@ -104,8 +106,9 @@ Item {
             text: "server.domain.forest.example.com"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#9f9f9f" : "#808080"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#a8a8a8" : "#808080"
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -116,9 +119,10 @@ Item {
             text: root.domainServer
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#fbfbfb" : "#050505"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.domainServer = text
         }
     }
@@ -129,9 +133,10 @@ Item {
         text: "This domain server will be used when available."
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.weight: Font.Medium
+        font.variableAxes: ({ "opsz": 10 })
+        color: root.dk ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     // Row 2: Allow administration by checkbox + group list + +/- segmented control
@@ -148,8 +153,8 @@ Item {
             height: 16
             radius: 5
             color: root.allowAdminBy
-                ? Theme.accent.bg
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? "#017aff"
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb2Tick
@@ -182,8 +187,9 @@ Item {
             text: "Allow administration by:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -217,9 +223,10 @@ Item {
             text: root.adminGroups.length > 0 ? String(root.adminGroups[0]) : ""
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.dk ? "#dfdfdf" : "#232323"
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -283,11 +290,12 @@ Item {
         text: "All members of these groups will have\nadministrator privileges on this\ncomputer."
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.Bold
+        font.weight: Font.Medium
+        font.variableAxes: ({ "opsz": 10 })
         lineHeight: 13.5
         lineHeightMode: Text.FixedHeight
-        color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dk ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     // Row 3: Allow authentication from any domain in the forest
@@ -304,8 +312,8 @@ Item {
             height: 16
             radius: 5
             color: root.allowAnyForestDomain
-                ? Theme.accent.bg
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? "#017aff"
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb3Tick
@@ -338,8 +346,9 @@ Item {
             text: "Allow authentication from any domain in the forest"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
