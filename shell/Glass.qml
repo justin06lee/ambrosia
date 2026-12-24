@@ -62,6 +62,8 @@ Item {
             maskEnabled: true
             maskInverted: true
             maskSource: hole
+            maskThresholdMin: 0.45
+            maskSpreadAtMin: 0.25
         }
 
         Repeater {
@@ -89,10 +91,10 @@ Item {
         layer.enabled: true
 
         Rectangle {
-            x: glass.shadowRoom
-            y: glass.shadowRoom
-            width: glass.width
-            height: glass.height
+            x: glass.shadowRoom - 0.5
+            y: glass.shadowRoom - 0.5
+            width: glass.width + 1
+            height: glass.height + 1
             radius: glass.corner
         }
     }

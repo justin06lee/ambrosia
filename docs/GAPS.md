@@ -57,7 +57,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     3. Flat matte grey capsules in Light mode missing macOS 27.3's bright luminous specular Liquid Glass rims.
     4. Now Playing: `Not Playing` sits too high, artwork box lacks subtle border, transport glyphs too small; Sound output button shows a rectangle box instead of macOS's AirPlay icon; middle circle is Keyboard Brightness on macOS 27.3.
 
-- [ ] **A5. Menu Bar Dropdowns & Context Menus — Light glass opacity/frost, disabled submenu chevron, outer corner seam (opened constantly; Light & Dark)**
+- [ ] **A5. Menu Bar Dropdowns & Context Menus — Light glass opacity/frost, disabled submenu chevron, outer corner seam (opened constantly; Light & Dark)** *(coded in `feat-menus-27-3-parity-a5`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/ref/audit-2026-12-24/apple-menu-light.png`, `out/ref/audit-2026-12-24/desktop-menu-light.png`, `out/ref/sweep27-menus/mac26-vs-27-apple-light-quad.png`):
     1. Light-mode menus are way too transparent over bright wallpapers (raw yellow/orange bleeds through instead of macOS 27.3's bright milky-white frosted glass wash).
     2. Disabled submenu rows (`Group Stacks By >`) render a **full-black enabled `>` chevron** next to disabled grey text.

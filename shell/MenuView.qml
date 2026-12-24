@@ -202,10 +202,10 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "clear"
-        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.03) : Qt.rgba(1, 1, 1, 0.24)
-        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.26 : 0.44)
-        edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.36 : 0.14)
+        material: "regular"
+        tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.72) : Qt.rgba(0.98, 0.98, 0.99, 0.76)
+        rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.30 : 0.72)
+        edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.34 : 0.10)
         radius: 14
         shadow: Theme.color.shadow.popover
         ring: true
@@ -583,7 +583,8 @@ Item {
             visible: !row.separator && text !== ""
             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
             text: menu.shortcutText(row.modelData.shortcut)
-            color: row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.36))
+            color: !row.enabled ? Theme.color.label.tertiary
+                : row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.36))
             opacity: row.highlighted ? 0.85 : 1
         }
 
@@ -593,7 +594,8 @@ Item {
             size: 13
             weight: 1.75
             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-            color: row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.82))
+            color: !row.enabled ? Theme.color.label.tertiary
+                : row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.82))
             opacity: 1
         }
 
