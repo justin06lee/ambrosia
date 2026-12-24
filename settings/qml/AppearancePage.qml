@@ -87,9 +87,26 @@ Page {
             // with real blurred backdrop refraction responding live to glassTint.
             Rectangle {
                 id: cardMask
-                x: 182; y: 10; width: 280; height: 179; radius: 16
+                width: 280; height: 179; radius: 16
                 visible: false
                 layer.enabled: true
+            }
+            // Blurred sibling copy of the scene (outside glassPreview so MultiEffect blur
+            // never expands glassPreview's layer bounds) for authentic Liquid Glass refraction.
+            Item {
+                id: blurredScene
+                x: 182; y: 10; width: 280; height: 179
+                visible: false
+                layer.enabled: true
+                MultiEffect {
+                    anchors.fill: parent
+                    source: previewScene
+                    blurEnabled: true
+                    blur: 0.72
+                    blurMax: 24
+                    autoPaddingEnabled: false
+                    saturation: 0.25
+                }
             }
             Item {
                 id: glassPreview
@@ -237,34 +254,37 @@ Page {
                         }
                     }
 
-                    // Bottom caption bar (real frosted header strip)
+                    // Bottom caption bar (matches macOS 27.3 Light/Dark Liquid Glass card footer)
                     Rectangle {
-                        x: 0; y: parent.height - 26; width: parent.width; height: 26
-                        color: Look.dark ? "#e81b1b1d" : "#f2fafafc"
-                        Label {
+                        x: 0; y: parent.height - (Look.dark ? 48 : 30); width: parent.width; height: Look.dark ? 48 : 30
+                        color: Look.dark ? "#181716" : "#eceae7"
+                        Column {
                             x: 14
                             anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("Welcome to Ambrosia")
-                            font.pixelSize: 13
-                            font.weight: 600
-                            color: Look.dark ? "#ffffff" : "#1d1d1f"
+                            spacing: 2
+                            Label {
+                                text: qsTr("Welcome to Ambrosia")
+                                font.pixelSize: 13
+                                font.weight: 600
+                                color: Look.dark ? "#ffffff" : "#1d1d1f"
+                            }
+                            Label {
+                                visible: Look.dark
+                                text: qsTr("Open-source desktop")
+                                font.pixelSize: 11
+                                color: "#a09f9d"
+                            }
                         }
                     }
-                }
 
-                // Blurred copy of the scene for authentic Liquid Glass refraction inside pills
-                Item {
-                    id: blurredScene
-                    anchors.fill: parent
-                    visible: false
-                    layer.enabled: true
-                    MultiEffect {
-                        anchors.fill: parent
-                        source: previewScene
-                        blurEnabled: true
-                        blur: 0.72
-                        blurMax: 24
-                        saturation: 0.25
+                    // Miniature right-edge scroll bar matching macOS 27.3 preview card
+                    Rectangle {
+                        x: parent.width - 10; y: 48; width: 5; height: Look.dark ? 78 : 96; radius: 2.5
+                        color: Look.dark ? "#20ffffff" : "#18000000"
+                        Rectangle {
+                            width: parent.width; height: 22; radius: 2.5
+                            color: Look.dark ? "#78ffffff" : "#66000000"
+                        }
                     }
                 }
 
@@ -410,6 +430,7 @@ Page {
                 layer.effect: MultiEffect {
                     maskEnabled: true
                     maskSource: cardMask
+                    autoPaddingEnabled: false
                 }
                 Rectangle {
                     anchors.fill: parent
