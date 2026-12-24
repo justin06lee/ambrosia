@@ -21,9 +21,9 @@ Item {
     implicitHeight: 212
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color valInk: dark ? "#a8a8a8" : "#6b6b6b"
-    readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color divider: dark ? "#474646" : "#eaeaea"
 
     component InfoRow: Item {
         property string keyText: ""
@@ -36,6 +36,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
         Text {
@@ -45,6 +47,8 @@ Item {
             color: parent.valText === "-" ? root.valInk : root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
     }

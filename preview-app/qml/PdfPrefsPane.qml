@@ -20,12 +20,13 @@ Rectangle {
 
     signal defaultViewClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color offFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color onFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color onInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color optionInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color offFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color onFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color onInk: dark ? "#e5e5e5" : "#262626"
 
     component PdfRadio: Item {
         property bool selected: false
@@ -48,9 +49,12 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.optionInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -94,9 +98,12 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.optionInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -107,15 +114,15 @@ Rectangle {
         }
     }
 
-    Text { x: 15; y: 20; width: 138; height: 16; text: "Define 100% scale as:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 20; width: 138; height: 16; text: "Define 100% scale as:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PdfRadio { y: 20; width: 260; selected: root.pointEqualsPixel; label: "1 point equals 1 screen pixel"; onClicked: root.pointEqualsPixel = true }
     PdfRadio { y: 38; width: 270; selected: !root.pointEqualsPixel; label: "Size on screen equals size on printout"; onClicked: root.pointEqualsPixel = false }
 
-    Text { x: 15; y: 77; width: 138; height: 16; text: "When opening PDFs:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 77; width: 138; height: 16; text: "When opening PDFs:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PdfCheck { y: 77; width: 240; checked: root.startOnLastViewed; label: "Start on the last viewed page"; onToggled: root.startOnLastViewed = !root.startOnLastViewed }
 
-    Text { x: 15; y: 101; width: 138; height: 16; text: "Default View:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    Text { x: 161.5; y: 101; width: 65; height: 16; text: "Display as"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 101; width: 138; height: 16; text: "Default View:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 161.5; y: 101; width: 65; height: 16; text: "Display as"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
         x: 231.5; y: 97; width: 154.5; height: 24; radius: 7
@@ -127,6 +134,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -158,6 +168,6 @@ Rectangle {
         }
     }
 
-    Text { x: 15; y: 144; width: 138; height: 16; text: "Viewing documents:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 144; width: 138; height: 16; text: "Viewing documents:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PdfCheck { y: 144; width: 270; checked: root.useLogicalPageNumbers; label: "Use logical page numbers (e.g., \u201civ\u201d)"; onToggled: root.useLogicalPageNumbers = !root.useLogicalPageNumbers }
 }
