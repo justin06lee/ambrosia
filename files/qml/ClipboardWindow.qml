@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Ambrosia
 import Files
@@ -26,19 +27,32 @@ Window {
     Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+.", "Escape"]; onActivated: win.close() }
 
     Rectangle {
+        id: shellMask
+        anchors.fill: parent
+        radius: Finder.infoRadius
+        visible: false
+        layer.enabled: true
+    }
+
+    Rectangle {
         id: shell
         anchors.fill: parent
         radius: Finder.infoRadius
         color: App.dark ? "#242222" : "#ffffff"
-        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (App.dark ? "#9a9a9a" : "#444444") : (App.dark ? "#474643" : "#d8d8d8")
         clip: true
+        layer.enabled: !App.offscreen
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: shellMask
+        }
 
         // Title bar
         Rectangle {
             id: titleBar
             width: parent.width
             height: win.barHeight
+            topLeftRadius: Finder.infoRadius
+            topRightRadius: Finder.infoRadius
             color: App.dark ? "#312e2d" : "#f5f5f5"
 
             DragHandler {
@@ -56,7 +70,9 @@ Window {
             Text {
                 anchors.centerIn: parent
                 text: "Clipboard"
-                color: App.dark ? "#ececeb" : "#262626"
+                color: win.looksActive
+                    ? (App.dark ? "#ececeb" : "#262626")
+                    : (App.dark ? "#7d7c7a" : "#a6a6a6")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 600
@@ -92,5 +108,14 @@ Window {
             cursorShape: Qt.SizeFDiagCursor
             onPressed: win.startSystemResize(Qt.RightEdge | Qt.BottomEdge)
         }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Finder.infoRadius
+        color: "transparent"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (App.dark ? "#9a9a9a" : "#444444") : (App.dark ? "#474643" : "#d8d8d8")
+        z: 999
     }
 }
