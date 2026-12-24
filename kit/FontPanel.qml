@@ -133,8 +133,8 @@ Window {
         }
         return made;
     }
-    // The family's typefaces, lightest first, each upright before its
-    // slanted one.
+    // The family's typefaces: Regular & its italic/oblique first (matching
+    // macOS 27.3 NSFontPanel), then remaining weights lightest to heaviest.
     readonly property var faces: {
         if (!source || family === "")
             return [];
@@ -142,7 +142,8 @@ Window {
             const is = source.style(family, name);
             return { name: name, weight: is.weight, italic: is.italic ? 1 : 0 };
         });
-        all.sort((a, b) => a.weight - b.weight || a.italic - b.italic);
+        const rank = w => (w === 400 ? -1 : w);
+        all.sort((a, b) => rank(a.weight) - rank(b.weight) || a.italic - b.italic);
         return all.map(each => each.name);
     }
     onFaceChanged: Qt.callLater(panel.revealFace)
@@ -944,6 +945,7 @@ Window {
                 id: faceRow
                 required property string modelData
                 readonly property bool chosen: modelData === panel.face
+                readonly property bool isFav: panel.favoriteFamilies.includes(panel.family)
                 width: styles.width
                 height: 30
                 Accessible.role: Accessible.ListItem
@@ -958,7 +960,7 @@ Window {
                 }
                 Text {
                     x: 21
-                    width: parent.width - 21 - 34
+                    width: parent.width - 21 - 56
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: faceRow.modelData
@@ -969,8 +971,40 @@ Window {
                     color: panel.ink
                 }
                 MouseArea {
+                    id: faceMouse
                     anchors.fill: parent
+                    hoverEnabled: true
                     onClicked: panel.chooseFace(faceRow.modelData)
+                }
+                // macOS 27.3 favorite star on the selected or hovered typeface row.
+                Item {
+                    visible: faceRow.chosen || faceMouse.containsMouse || starMouse.containsMouse
+                    x: parent.width - 52
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 20
+                    height: 20
+                    Accessible.role: Accessible.Button
+                    Accessible.name: faceRow.isFav ? "Remove from Favorites" : "Add to Favorites"
+                    Shape {
+                        anchors.centerIn: parent
+                        width: 14
+                        height: 14
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeColor: faceRow.isFav ? Theme.accent.bg : (panel.dark ? "#b8b7b6" : "#6c6c6e")
+                            strokeWidth: 1.25
+                            fillColor: faceRow.isFav ? Theme.accent.bg : "transparent"
+                            joinStyle: ShapePath.RoundJoin
+                            PathSvg { path: "M7 1.4L8.65 4.75L12.35 5.28L9.67 7.89L10.3 11.58L7 9.84L3.7 11.58L4.33 7.89L1.65 5.28L5.35 4.75Z" }
+                        }
+                    }
+                    MouseArea {
+                        id: starMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.toggleFavoriteFamily(panel.family)
+                    }
                 }
             }
         }
