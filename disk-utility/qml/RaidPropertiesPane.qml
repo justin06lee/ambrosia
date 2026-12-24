@@ -19,14 +19,16 @@ Item {
     implicitWidth: 485
     implicitHeight: 325
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color cbInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#414141" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
+    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4e4e4e" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#424242" : "#ebebeb"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     Rectangle {
         anchors.fill: parent
@@ -36,13 +38,16 @@ Item {
             x: 20; y: 20; width: 420
             wrapMode: Text.WordWrap
             text: "Choose a name, filesystem format, and chunk (block) size, for the RAID volume."
-            color: root.ink
+            color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 16
             renderType: Text.NativeRendering
         }
 
-        Text { x: 73.5; y: 82; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Name:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 82; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 153; y: 77; width: 258; height: 26; radius: 6
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
@@ -50,14 +55,14 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.volumeName; onTextEdited: root.volumeName = text
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
             }
         }
 
-        Text { x: 73.5; y: 114; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Format:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 114; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 154; y: 110; width: 256; height: 24; radius: 7; color: root.btnBg
-            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.formatLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.formatLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             Canvas {
                 x: parent.width - 17; y: 6; width: 9; height: 12
                 property color s: root.ink; onSChanged: requestPaint()
@@ -72,16 +77,16 @@ Item {
             }
         }
 
-        Text { x: 73.5; y: 142; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Type:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
-        Text { x: 154; y: 142; text: root.raidTypeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 142; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 154; y: 142; text: root.raidTypeLabel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-        Text { x: 73.5; y: 166; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
-        Text { x: 154; y: 166; text: root.capacityLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 166; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 154; y: 166; text: root.capacityLabel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-        Text { x: 73.5; y: 194; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Chunk size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 194; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Chunk size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 154; y: 190; width: 74; height: 24; radius: 7; color: root.btnBg
-            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.chunkSizeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.chunkSizeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             Canvas {
                 x: parent.width - 17; y: 6; width: 9; height: 12
                 property color s: root.ink; onSChanged: requestPaint()
@@ -112,7 +117,7 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0; text: "Automatically rebuild"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 22; y: 0; text: "Automatically rebuild"; color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { anchors.fill: parent; onClicked: root.autoRebuild = !root.autoRebuild }
         }
 
@@ -120,9 +125,12 @@ Item {
             x: 20; y: 265; width: 448
             wrapMode: Text.WordWrap
             text: "For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks."
-            color: root.ink
+            color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             renderType: Text.NativeRendering
         }
     }

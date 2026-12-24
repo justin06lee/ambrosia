@@ -18,15 +18,16 @@ Item {
     implicitWidth: 824
     implicitHeight: 150
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#3e3e3e" : "#e5e5e5"
     readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
     readonly property color colTick: dark ? "#444444" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
+    readonly property color btnPressed: dark ? "#4c4c4c" : "#dcdcdc"
     readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
@@ -36,9 +37,10 @@ Item {
         Text {
             x: 0; y: 0
             text: "APFS Snapshots"
-            color: root.ink
+            color: root.titleInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -50,19 +52,20 @@ Item {
             color: root.tableBg
             border.width: 1
             border.color: root.tableRim
-            readonly property real cDate: Math.round(width * 0.38)
-            readonly property real cTide: Math.round(width * 0.58)
-            readonly property real cSize: Math.round(width * 0.69)
-            readonly property real cKind: Math.round(width * 0.78)
+            readonly property real cDate: Math.round(width * 0.3738)
+            readonly property real cTide: Math.round(width * 0.5680)
+            readonly property real cSize: Math.round(width * 0.6748)
+            readonly property real cKind: Math.round(width * 0.7694)
+            readonly property real cEnd: Math.round(width * 0.9393)
 
-            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: tableBox.cDate + 9; y: 8; text: "Date Created"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: tableBox.cTide + 9; y: 8; text: "Tidemark"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: tableBox.cSize + 9; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: tableBox.cKind + 9; y: 8; text: "Kind"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cDate + 9; y: 8; text: "Date Created"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cTide + 9; y: 8; text: "Tidemark"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cSize + 9; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cKind + 9; y: 8; text: "Kind"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             Repeater {
-                model: [tableBox.cDate, tableBox.cTide, tableBox.cSize, tableBox.cKind]
+                model: [tableBox.cDate, tableBox.cTide, tableBox.cSize, tableBox.cKind, tableBox.cEnd]
                 delegate: Rectangle {
                     required property real modelData
                     x: modelData; y: 7
@@ -149,9 +152,10 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 131
             text: root.statusText
-            color: root.ink
+            color: root.titleInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
     }

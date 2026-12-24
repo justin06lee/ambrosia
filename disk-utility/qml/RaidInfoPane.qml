@@ -9,6 +9,7 @@ Item {
     property bool dark: Theme.dark
     property var members: []
     property bool canDelete: true
+    property bool showRepair: false
 
     signal addMemberRequested()
     signal removeMemberRequested()
@@ -18,17 +19,18 @@ Item {
     implicitWidth: 568
     implicitHeight: 186
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#3e3e3e" : "#e5e5e5"
     readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
     readonly property color colTick: dark ? "#444444" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color disBtnBg: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disBtnInk: dark ? "#6e6d6d" : "#bcbcbc"
+    readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
+    readonly property color btnPressed: dark ? "#4c4c4c" : "#dcdcdc"
+    readonly property color disBtnBg: dark ? "#323232" : "#f7f7f7"
+    readonly property color disBtnInk: dark ? "#6e6e6e" : "#c3c3c3"
     readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
@@ -38,9 +40,10 @@ Item {
         Text {
             x: 0; y: 0
             text: "RAID Set"
-            color: root.ink
+            color: root.titleInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -53,11 +56,11 @@ Item {
             border.color: root.tableRim
 
             // Column headers
-            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 151; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 217; y: 8; text: "Type"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 284; y: 8; text: "Media"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 432; y: 8; text: "Status"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 151; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 217; y: 8; text: "Type"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 284; y: 8; text: "Media"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 432; y: 8; text: "Status"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             // Column divider ticks (145, 211, 278, 426)
             Repeater {
@@ -110,6 +113,7 @@ Item {
 
         // Repair... button (72, 162, 72x24, r=7)
         Rectangle {
+            visible: root.showRepair
             x: 72; y: 162; width: 72; height: 24; radius: 7
             color: repMa.pressed ? root.btnPressed : root.btnBg
             Text {
@@ -118,6 +122,7 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea { id: repMa; anchors.fill: parent; onClicked: root.repairRequested() }
@@ -133,6 +138,7 @@ Item {
                 color: root.canDelete ? root.ink : root.disBtnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea { id: delMa; anchors.fill: parent; enabled: root.canDelete; onClicked: root.deleteRaidRequested() }
