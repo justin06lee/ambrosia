@@ -5414,4 +5414,98 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("87. R2601–R2609 PlainText XSS/HTML hardening, Platform.MenuItem & escaping, network/curl redirect+proto hardening, live Mail DeliveryFallback & Files Compress with Options", () => {
+        const missing: string[] = [];
+
+        // 1. R2601–R2603 Text.PlainText on untrusted email, chat, media, metadata & shell Text views
+        const plainChecks: ReadonlyArray<[string, number]> = [
+            ["mail/qml/MailWindow.qml", 14],
+            ["mail/qml/ComposeSheet.qml", 3],
+            ["mail/qml/Sidebar.qml", 1],
+            ["messages/qml/MessagesWindow.qml", 16],
+            ["messages/qml/NewChatSheet.qml", 2],
+            ["messages/qml/ConnectSheet.qml", 1],
+            ["messages/qml/SettingsWindow.qml", 1],
+            ["music/qml/MusicWindow.qml", 25],
+            ["music/qml/Sidebar.qml", 3],
+            ["music/qml/PlayerBar.qml", 2],
+            ["shell/ForceQuit.qml", 1],
+            ["shell/MenuBarItem.qml", 1],
+            ["calendar/qml/QuickEventPopover.qml", 2],
+            ["photos/qml/DuplicatesView.qml", 1],
+            ["preview-app/qml/InspectorWindow.qml", 3],
+            ["files/qml/SettingsWindow.qml", 2],
+            ["fontbook/qml/InfoPane.qml", 1],
+        ];
+        for (const [rel, minCount] of plainChecks) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const count = (src.match(/textFormat:\s*Text\.PlainText/g) ?? []).length;
+            if (count < minCount)
+                missing.push(`${rel} has only ${count} Text.PlainText (expected >= ${minCount})`);
+        }
+
+        // 2. R2604–R2605 Platform.MenuItem & -> && mnemonic escaping across all apps & Kit
+        for (const rel of [
+            "files/qml/MenuBar.qml", "files/qml/InfoWindow.qml", "files/qml/QuickLook.qml",
+            "disk-utility/qml/MenuBar.qml", "disk-utility/qml/Sidebar.qml", "disk-utility/qml/DiskPage.qml",
+            "preview-app/qml/MenuBar.qml", "textedit/qml/MenuBar.qml", "textedit/qml/EditorWindow.qml",
+            "fontbook/qml/FontBookWindow.qml", "fontbook/qml/Sidebar.qml", "fontbook/qml/Toolbar.qml",
+            "photos/qml/MenuBar.qml", "photos/qml/PhotosWindow.qml", "photos/qml/Sidebar.qml",
+            "music/qml/MusicWindow.qml", "notes/qml/NoteGallery.qml", "notes/qml/NoteList.qml",
+            "notes/qml/NotePane.qml", "calendar/qml/CalendarWindow.qml", "reminders/qml/ColumnsPane.qml",
+            "reminders/qml/Sidebar.qml", "mail/qml/MailWindow.qml", "mail/qml/ComposeSheet.qml",
+            "kit/FindReplacePanel.qml", "kit/FontPanel.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes('.replace(/&/g, "&&")'))
+                missing.push(`${rel} missing Platform.MenuItem & -> && mnemonic escaping`);
+        }
+        if (!readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8").includes('spelling.replace(context.at, context.length, context.guesses[nth] ?? "")'))
+            missing.push("notes/qml/NotePane.qml missing raw word spelling replacement");
+
+        // 3. R2606–R2607 Network redirect policies, host/race guards, curl --proto/--max-redirs, RuntimeLocation SMTP auth & QSaveFile cancelWriting
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        for (const marker of ["makeApiRequest(", "ManualRedirectPolicy", "url.host().isEmpty()", "++m_connectSeq", "seq != m_connectSeq"]) {
+            if (!msgClient.includes(marker))
+                missing.push(`messages/src/client.cpp missing ${marker}`);
+        }
+        const calcCpp = readFileSync(join(ROOT, "calculator/src/app.cpp"), "utf8");
+        if (!calcCpp.includes("NoLessSafeRedirectPolicy") || !calcCpp.includes("setMaximumRedirectsAllowed(3)"))
+            missing.push("calculator/src/app.cpp missing redirect policy or max redirects");
+        const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        for (const marker of ["ambrosia-mail-auth-XXXXXX.cfg", '"=smtp,smtps"', '"=imap,imaps"', '"--max-redirs"']) {
+            if (!mailStore.includes(marker))
+                missing.push(`mail/src/store.cpp missing ${marker}`);
+        }
+        if (!readFileSync(join(ROOT, "settings/src/datetime.cpp"), "utf8").includes('u"--proto-redir"_s, u"=https"_s'))
+            missing.push("settings/src/datetime.cpp missing curl --proto-redir =https");
+        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("out.cancelWriting();"))
+            missing.push("photos/src/library.cpp missing out.cancelWriting() on edit save failure");
+        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes("--proto =https --proto-redir =https --max-redirs 3"))
+            missing.push("shell/Search.qml missing curl --proto =https --proto-redir =https --max-redirs 3");
+        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes("--proto =https --max-redirs 0"))
+            missing.push("shell/NotificationCenter.qml missing curl --proto =https --max-redirs 0");
+
+        // 4. R2608–R2609 Live Mail DeliveryFallbackSheet & Files multi-format Compress with Options
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        for (const marker of ["onSendFailed:", "onEditMessage:", "onTryLater:", "onRetryWithServer:"]) {
+            if (!mailWin.includes(marker))
+                missing.push(`mail/qml/MailWindow.qml missing ${marker}`);
+        }
+        const deliv = readFileSync(join(ROOT, "mail/qml/DeliveryFallbackSheet.qml"), "utf8");
+        if (!deliv.includes("textFormat: Text.PlainText") || !deliv.includes('sequences: ["Esc", "Ctrl+.", "Meta+."]'))
+            missing.push("mail/qml/DeliveryFallbackSheet.qml missing PlainText or Esc/Cmd+. shortcut");
+        const expandCpp = readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8");
+        for (const marker of ["writeLibarchive(", "zip:encryption=aes256", "archive_write_set_format_cpio", "archive_write_add_filter_zstd"]) {
+            if (!expandCpp.includes(marker))
+                missing.push(`files/src/expand.cpp missing ${marker}`);
+        }
+        if (!readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8").includes("FileOps::compressWithOptions("))
+            missing.push("files/src/fileops.cpp missing FileOps::compressWithOptions");
+        if (!readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8").includes("FileOps.compressWithOptions("))
+            missing.push("files/qml/FinderWindow.qml missing FileOps.compressWithOptions wiring");
+
+        expect(missing).toEqual([]);
+    });
 });
