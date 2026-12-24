@@ -226,7 +226,7 @@ Window {
             }
         }
         Label {
-            x: 73.5
+            x: 75
             y: 0
             height: 14
             verticalAlignment: Text.AlignVCenter
@@ -284,24 +284,77 @@ Window {
                 window: win
             }
             Row {
-                x: 84
-                width: parent.width - x - 10
+                id: titleRow
+                x: 80
+                width: parent.width - x - 5
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 FileIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 16
+                    size: 15
                     kind: info.isDir ? "folder" : "document"
                     tint: info.tint
                 }
                 Label {
+                    id: titleText
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 20
+                    width: Math.min(implicitWidth, parent.width - 15 - 4 - (titleChevron.visible ? 12 : 0))
                     elide: Text.ElideMiddle
                     font.pixelSize: 13
                     font.weight: 700
                     text: win.title
                     color: win.looksActive ? (Theme.dark ? "#a7a5a3" : "#565656") : Theme.color.label.secondary
+                }
+                Glyph {
+                    id: titleChevron
+                    visible: info.url.toString().startsWith("file://")
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "chevronDown"
+                    size: 8
+                    color: win.looksActive ? (Theme.dark ? "#a7a5a3" : "#787878") : Theme.color.label.tertiary
+                }
+            }
+            MouseArea {
+                anchors.fill: titleRow
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                enabled: info.url.toString().startsWith("file://")
+                onClicked: (mouse) => {
+                    if (mouse.button === Qt.RightButton || (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) || mouse.x >= titleChevron.x - 4)
+                        titlePathMenu.open();
+                }
+            }
+            Platform.Menu {
+                id: titlePathMenu
+                onAboutToShow: win.menusOpen += 1
+                onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                readonly property var pathEntries: {
+                    const s = info.url.toString();
+                    if (!s.startsWith("file://"))
+                        return [];
+                    let p = "";
+                    try { p = decodeURIComponent(s.slice(7)); } catch (e) { p = s.slice(7); }
+                    if (p === "" || p === "/")
+                        return [{ label: "/", url: "file:///" }];
+                    const parts = p.split("/").filter(x => x.length > 0);
+                    const out = [];
+                    for (let i = parts.length - 1; i >= 0; --i) {
+                        const segs = parts.slice(0, i + 1).map(seg => encodeURIComponent(seg)).join("/");
+                        out.push({ label: parts[i], url: "file:///" + segs });
+                    }
+                    out.push({ label: "/", url: "file:///" });
+                    return out;
+                }
+                Instantiator {
+                    model: titlePathMenu.pathEntries
+                    delegate: Platform.MenuItem {
+                        required property var modelData
+                        required property int index
+                        text: String(modelData.label ?? "").replace(/&/g, "&&")
+                        enabled: index > 0
+                        onTriggered: App.openWindow(modelData.url)
+                    }
+                    onObjectAdded: (index, object) => titlePathMenu.insertItem(index, object)
+                    onObjectRemoved: (index, object) => titlePathMenu.removeItem(object)
                 }
             }
             Rectangle {
@@ -330,7 +383,7 @@ Window {
                     height: 119.5 - win.titleBar
                     Thumbnail {
                         x: 10
-                        y: 38 - win.titleBar
+                        y: 43 - win.titleBar
                         width: 32
                         height: 32
                         url: info.fileUrl
@@ -361,7 +414,7 @@ Window {
                         y: 70 - win.titleBar - baselineOffset
                         width: parent.width - x - 9
                         font.pixelSize: 11
-                        text: "Modified: " + info.modified
+                        text: "Modified: " + (info.modifiedShort !== undefined && info.modifiedShort !== "" ? info.modifiedShort : info.modified)
                         color: Theme.dark ? "#a6a5a5" : "#8b8b8b"
                         elide: Text.ElideRight
                     }
@@ -381,6 +434,7 @@ Window {
                 }
 
                 InfoSection {
+                    id: generalSection
                     title: "General:"
                     width: parent.width
                     readonly property url originalUrl: FileOps.aliasTarget(info.url)
@@ -392,8 +446,8 @@ Window {
                     }
                     Repeater {
                         model: [["Kind:", info.kind, ""], ["Size:", info.sizeDetail, ""], ["Where:", info.where, info.url],
-                                ["Original:", parent.originalPath, parent.originalUrl],
-                                ["Created:", info.created, ""], ["Modified:", info.modified, ""]].filter(row => row[1] !== "")
+                                ["Original:", generalSection.originalPath, generalSection.originalUrl],
+                                ["Created:", info.created, ""], ["Modified:", info.modified, ""]].filter(row => row[1] !== "" && row[1] !== undefined)
                         Field {
                             required property var modelData
                             label: modelData[0]
@@ -669,6 +723,8 @@ Window {
                             layer.effect: MultiEffect {
                                 maskEnabled: true
                                 maskSource: picMask
+                                maskThresholdMin: 0.5
+                                maskSpreadAtMin: 1.0
                             }
                         }
                         // Text, on a page of a letter's shape.

@@ -225,7 +225,7 @@ void ItemInfo::read(bool recount)
     m_isDir = false;
     m_dev = m_ino = 0;
     m_where.clear();
-    m_created = m_modified = m_modifiedSeconds = m_opened = QStringLiteral("--");
+    m_created = m_modified = m_modifiedShort = m_modifiedSeconds = m_opened = QStringLiteral("--");
     m_appName.clear();
     m_appIcon.clear();
     m_appId.clear();
@@ -275,6 +275,7 @@ void ItemInfo::read(bool recount)
     if (sx.stx_mask & STATX_BTIME)
         m_created = Format::longDate(sx.stx_btime.tv_sec);
     m_modified = Format::longDate(sx.stx_mtime.tv_sec);
+    m_modifiedShort = Format::date(sx.stx_mtime.tv_sec, 1);
     m_modifiedSeconds = Format::secondsDate(sx.stx_mtime.tv_sec);
     m_opened = Format::longDate(sx.stx_atime.tv_sec);
 
