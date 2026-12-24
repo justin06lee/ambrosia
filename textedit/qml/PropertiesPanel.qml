@@ -65,6 +65,11 @@ Window {
     Platform.Menu {
         id: propEditMenu
         property var field: null
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+        Platform.MenuItem { text: "Undo"; enabled: propEditMenu.field !== null && propEditMenu.field.canUndo; onTriggered: propEditMenu.field.undo() }
+        Platform.MenuItem { text: "Redo"; enabled: propEditMenu.field !== null && propEditMenu.field.canRedo; onTriggered: propEditMenu.field.redo() }
+        Platform.MenuSeparator {}
         Platform.MenuItem { text: "Cut"; enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.cut() }
         Platform.MenuItem { text: "Copy"; enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.copy() }
         Platform.MenuItem { text: "Paste"; enabled: propEditMenu.field !== null && propEditMenu.field.canPaste; onTriggered: propEditMenu.field.paste() }

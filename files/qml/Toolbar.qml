@@ -333,6 +333,8 @@ Item {
                 }
                 Platform.Menu {
                     id: panelSearchMenu
+                    onAboutToShow: if (toolbar.finder && toolbar.finder.menusOpen !== undefined) toolbar.finder.menusOpen++
+                    onAboutToHide: if (toolbar.finder && toolbar.finder.menusOpen !== undefined) toolbar.finder.menusOpen = Math.max(0, toolbar.finder.menusOpen - 1)
                     Platform.MenuItem { text: "Cut"; enabled: panelSearchInput.selectedText.length > 0; onTriggered: { panelSearchInput.cut(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }
                     Platform.MenuItem { text: "Copy"; enabled: panelSearchInput.selectedText.length > 0; onTriggered: panelSearchInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: panelSearchInput.canPaste; onTriggered: { panelSearchInput.paste(); if (panelSearchInput.text !== "" && !toolbar.finder.searchOpen) toolbar.finder.openSearch(); if (toolbar.finder.searchQuery !== undefined) toolbar.finder.searchQuery = panelSearchInput.text; } }

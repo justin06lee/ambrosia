@@ -78,6 +78,7 @@ Item {
     anchors.fill: parent
     visible: false
     z: 45
+    onVisibleChanged: if (!visible) { password = ""; verifyPassword = ""; onEncrypt = null; }
 
     Shortcut {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
@@ -87,11 +88,13 @@ Item {
     Platform.Menu {
         id: encDiskMenu
         property var targetField: null
-        Platform.MenuItem { text: "Cut"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password; onTriggered: encDiskMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password; onTriggered: encDiskMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.canPaste; onTriggered: encDiskMenu.targetField.paste() }
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+        Platform.MenuItem { text: "Cut"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password && encDiskMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: encDiskMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.selectedText.length > 0 && encDiskMenu.targetField.echoMode !== TextInput.Password && encDiskMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: encDiskMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.canPaste); onTriggered: encDiskMenu.targetField.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: encDiskMenu.targetField && encDiskMenu.targetField.text.length > 0; onTriggered: encDiskMenu.targetField.selectAll() }
+        Platform.MenuItem { text: "Select All"; enabled: Boolean(encDiskMenu.targetField && encDiskMenu.targetField.text.length > 0); onTriggered: encDiskMenu.targetField.selectAll() }
     }
 
     Rectangle {

@@ -29,6 +29,8 @@ Rectangle {
         field.selectAll();
     }
     function answer(what) {
+        if (typeof what === "string" && /^(javascript|vbscript|data):/i.test(what.trim()))
+            return;
         const then = sheet.then;
         sheet.then = null;
         visible = false;
@@ -129,6 +131,11 @@ Rectangle {
                 }
                 Platform.Menu {
                     id: linkEditMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: field.canUndo; onTriggered: field.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: field.canRedo; onTriggered: field.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: field.selectedText.length > 0; onTriggered: field.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: field.selectedText.length > 0; onTriggered: field.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: field.paste() }

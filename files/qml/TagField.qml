@@ -141,6 +141,8 @@ Rectangle {
     Platform.Menu {
         id: tokenMenu
         property string tagName: ""
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
         Platform.MenuItem {
             text: tokenMenu.tagName !== "" ? ("Remove Tag “" + tokenMenu.tagName.replace(/&/g, "&&") + "”") : "Remove Tag"
             enabled: !tagInput.readOnly && tokenMenu.tagName !== ""
@@ -154,6 +156,8 @@ Rectangle {
     }
     Platform.Menu {
         id: tagInputMenu
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
         Platform.MenuItem { text: "Cut"; enabled: !tagInput.readOnly && tagInput.selectedText.length > 0; onTriggered: tagInput.cut() }
         Platform.MenuItem { text: "Copy"; enabled: tagInput.selectedText.length > 0; onTriggered: tagInput.copy() }
         Platform.MenuItem { text: "Paste"; enabled: !tagInput.readOnly && tagInput.canPaste; onTriggered: tagInput.paste() }
