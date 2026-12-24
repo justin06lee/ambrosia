@@ -48,6 +48,8 @@ public:
     Q_INVOKABLE void selectChat(const QString &guid);
     Q_INVOKABLE void sendText(const QString &text);
     Q_INVOKABLE void sendTextTo(const QString &chatGuid, const QString &text);
+    Q_INVOKABLE bool sendAttachment(const QString &filePath);
+    Q_INVOKABLE bool sendAttachmentTo(const QString &chatGuid, const QString &filePath);
     Q_INVOKABLE void sendTapback(const QString &messageGuid, const QString &reaction);
     Q_INVOKABLE void startNewChat(const QString &address, const QString &message);
     Q_INVOKABLE bool isPinned(const QString &guid) const;
