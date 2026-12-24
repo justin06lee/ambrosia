@@ -21,8 +21,8 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color stepFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color stepFill: dark ? "#3b3a3a" : "#efefef"
 
     component StepperCtrl: Item {
         id: sc
@@ -99,12 +99,14 @@ Rectangle {
     }
 
     Text {
-        x: 148 - implicitWidth
-        y: 20
+        x: 147 - implicitWidth
+        y: 20.5
         text: "Horizontal Threshold:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -128,6 +130,8 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            font.features: ({ "tnum": 1 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -141,12 +145,14 @@ Rectangle {
     }
 
     Text {
-        x: 148 - implicitWidth
-        y: 54
+        x: 147 - implicitWidth
+        y: 54.5
         text: "Vertical Threshold:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -170,6 +176,8 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            font.features: ({ "tnum": 1 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -183,42 +191,50 @@ Rectangle {
     }
 
     Text {
-        x: 148 - implicitWidth
-        y: 96
+        x: 147 - implicitWidth
+        y: 96.5
         text: "Last Gesture Speed:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
     Text {
         x: 156
-        y: 96
+        y: 96.5
         text: root.lastGestureSpeed
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
     Text {
-        x: 148 - implicitWidth
-        y: 120
+        x: 147 - implicitWidth
+        y: 120.5
         text: "Last Gesture Type:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
     Text {
         x: 156
-        y: 120
+        y: 120.5
         text: root.lastGestureType
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 }
