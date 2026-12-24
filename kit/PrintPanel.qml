@@ -736,6 +736,7 @@ Window {
                                         width: parent.width * 0.56
                                         elide: Text.ElideRight
                                         text: panel.job?.title ?? "Untitled"
+                                        textFormat: Text.PlainText
                                         font.family: Theme.uiFont
                                         font.pixelSize: 6
                                         color: "#666666"

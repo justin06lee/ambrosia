@@ -74,6 +74,7 @@ Rectangle {
         Text {
             x: 16; y: 80; width: 224; height: 15
             text: root.serverName
+            textFormat: Text.PlainText
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 12

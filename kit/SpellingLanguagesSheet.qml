@@ -79,6 +79,7 @@ Rectangle {
                     Text {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
                         text: typeof modelData === "string" ? modelData : (modelData.name || "")
+                        textFormat: Text.PlainText
                         color: root.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13

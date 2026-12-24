@@ -100,6 +100,7 @@ Rectangle {
                 id: detailsLabel
                 width: parent.width
                 text: root.detailsText
+                textFormat: Text.PlainText
                 color: root.labelInk
                 font.family: Theme.monoFont
                 font.pixelSize: 11

@@ -913,6 +913,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: faceRow.modelData
+                    textFormat: Text.PlainText
                     font.family: panel.family
                     font.styleName: faceRow.modelData
                     font.pixelSize: 13
