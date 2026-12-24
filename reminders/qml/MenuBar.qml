@@ -250,7 +250,7 @@ Platform.MenuBar {
                 model: bar.reminders.order
                 delegate: Tick {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     enabled: bar.one
                     checked: bar.one && bar.count === 1 && bar.row.list === modelData.id
                     onTriggered: bar.reminders.movePicked(modelData.id)
@@ -275,7 +275,7 @@ Platform.MenuBar {
                 model: bar.reminders.tags
                 delegate: Tick {
                     required property string modelData
-                    text: "#" + modelData
+                    text: "#" + String(modelData ?? "").replace(/&/g, "&&")
                     enabled: bar.one
                     checked: bar.one && bar.row.tags.toLowerCase().split(" ").includes("#" + modelData.toLowerCase())
                     onTriggered: bar.reminders.tagPicked(modelData)

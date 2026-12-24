@@ -769,7 +769,7 @@ Window {
                         id: permMenu
                         property int who: 0
                         property string currentPriv: ""
-                        Platform.MenuItem { text: "Read & Write"; checkable: true; checked: permMenu.currentPriv === "Read & Write"; onTriggered: info.setPrivilege(permMenu.who, "Read & Write") }
+                        Platform.MenuItem { text: "Read && Write"; checkable: true; checked: permMenu.currentPriv === "Read & Write"; onTriggered: info.setPrivilege(permMenu.who, "Read & Write") }
                         Platform.MenuItem { text: "Read only"; checkable: true; checked: permMenu.currentPriv === "Read only"; onTriggered: info.setPrivilege(permMenu.who, "Read only") }
                         Platform.MenuItem { visible: info.isDir; text: "Write only (Drop Box)"; checkable: true; checked: permMenu.currentPriv === "Write only (Drop Box)"; onTriggered: info.setPrivilege(permMenu.who, "Write only (Drop Box)") }
                         Platform.MenuItem { visible: permMenu.who !== 0; text: "No Access"; checkable: true; checked: permMenu.currentPriv === "No Access"; onTriggered: info.setPrivilege(permMenu.who, "No Access") }

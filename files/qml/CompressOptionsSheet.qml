@@ -72,7 +72,7 @@ Item {
             model: root.formatOptions
             delegate: Platform.MenuItem {
                 required property string modelData
-                text: modelData
+                text: String(modelData ?? "").replace(/&/g, "&&")
                 checkable: true
                 checked: root.selectedFormat === modelData
                 onTriggered: {

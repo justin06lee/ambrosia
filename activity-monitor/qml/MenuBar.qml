@@ -81,7 +81,7 @@ Platform.MenuBar {
                 model: bar.monitor.tab.columns
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.title
+                    text: String(modelData.title ?? "").replace(/&/g, "&&")
                     checkable: true
                     checked: !bar.monitor.hiddenColumns.includes(bar.monitor.tabKey + "/" + modelData.key)
                     onTriggered: bar.monitor.toggleColumn(modelData.key)
@@ -131,7 +131,7 @@ Platform.MenuBar {
                 model: Monitor.signals
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     enabled: bar.monitor.canQuit
                     onTriggered: bar.monitor.sendSignalToSelected(modelData.num, modelData.name)
                 }
