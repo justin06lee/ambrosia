@@ -64,6 +64,7 @@ public:
     Q_INVOKABLE void chooseExportPlaylist(const QString &suggestedName);
     Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
     Q_INVOKABLE QString formatTime(qint64 ms) const;
+    Q_INVOKABLE bool makePrintPdf(const QString &title, int mode, const QString &theme, const QVariantList &tracks, const QUrl &target, const QSizeF &paper) const;
     Q_INVOKABLE void revealInFiles(const QString &path) const;
     Q_INVOKABLE void copyText(const QString &text) const;
     Q_INVOKABLE void notifySong(const QString &title, const QString &artist, const QString &album) const;
