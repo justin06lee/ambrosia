@@ -129,7 +129,7 @@ Item {
                 width: sheet.tileSize + 10
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideMiddle
-                text: sheet.pdf ? ("Page " + (tile.index + 1)) : App.name(sheet.window.files[tile.index])
+                text: sheet.pdf ? ("Page " + sheet.window.pageLabelFor(tile.index)) : App.name(sheet.window.files[tile.index])
                 style: Theme.text.footnote
                 font.weight: tile.selected ? 600 : 400
                 color: tile.selected ? Theme.accent.fg : Theme.color.label.primary

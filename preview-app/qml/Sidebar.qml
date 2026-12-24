@@ -122,7 +122,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideMiddle
-                text: sidebar.pdf ? cell.index + 1 : App.name(sidebar.window.files[cell.index])
+                text: sidebar.pdf ? sidebar.window.pageLabelFor(cell.index) : App.name(sidebar.window.files[cell.index])
                 style: Theme.text.footnote
                 font.weight: cell.current ? 600 : 400
                 color: cell.current ? "#ffffff" : Look.thumbLabelColor
@@ -280,7 +280,7 @@ Item {
                     Label {
                         width: parent.width
                         elide: Text.ElideRight
-                        text: "Page " + (hlRow.modelData.page + 1) + (hlRow.modelData.style === "underline" ? " · Underline" : hlRow.modelData.style === "strike" ? " · Strikethrough" : "")
+                        text: "Page " + sidebar.window.pageLabelFor(hlRow.modelData.page) + (hlRow.modelData.style === "underline" ? " · Underline" : hlRow.modelData.style === "strike" ? " · Strikethrough" : "")
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
                         color: hlRow.lit ? "#e6ffffff" : Theme.color.label.secondary
@@ -626,7 +626,7 @@ Item {
 
                     Label {
                         width: parent.width
-                        text: "Page " + (hit.modelData.page + 1)
+                        text: "Page " + sidebar.window.pageLabelFor(hit.modelData.page)
                         font.pixelSize: 11
                         font.weight: 600
                         color: hit.lit ? Theme.accent.fg : Theme.color.label.secondary

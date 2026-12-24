@@ -494,3 +494,34 @@ QString Document::allText() const
     }
     return text;
 }
+
+QString Document::pageLabel(int page) const
+{
+    QMutexLocker locker(m_lock.get());
+    const int count = pageCount();
+    if (page < 0 || page >= count)
+        return QString();
+    const QString label = m_document->pageLabel(page).trimmed();
+    return label.isEmpty() ? QString::number(page + 1) : label;
+}
+
+int Document::pageIndexForLabel(const QString &query) const
+{
+    const QString clean = query.trimmed();
+    if (clean.isEmpty())
+        return -1;
+    QMutexLocker locker(m_lock.get());
+    const int count = pageCount();
+    if (count <= 0)
+        return -1;
+    for (int i = 0; i < count; ++i) {
+        const QString label = m_document->pageLabel(i).trimmed();
+        if (!label.isEmpty() && label.compare(clean, Qt::CaseInsensitive) == 0)
+            return i;
+    }
+    bool ok = false;
+    const int num = clean.toInt(&ok);
+    if (ok && num >= 1 && num <= count)
+        return num - 1;
+    return -1;
+}

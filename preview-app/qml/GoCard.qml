@@ -13,19 +13,30 @@ Rectangle {
     required property var window
     property int pages: 1
     property var then: null
-    readonly property int page: parseInt(entry.text, 10) || 0
+    readonly property bool useLogical: Boolean(window && window.pdf && Prefs.logicalPages)
+    function resolvePage(raw) {
+        const clean = String(raw || "").trim();
+        if (clean === "") return 0;
+        if (useLogical && window.doc) {
+            const idx = window.doc.pageIndexForLabel(clean);
+            if (idx >= 0) return idx + 1;
+        }
+        const n = parseInt(clean, 10) || 0;
+        return (n >= 1 && n <= pages) ? n : 0;
+    }
+    readonly property int page: resolvePage(entry.text)
     readonly property bool fine: page >= 1 && page <= pages
 
     function ask(current, pages, then) {
         sheet.pages = pages;
-        entry.text = current;
+        entry.text = String(current);
         sheet.then = then;
         visible = true;
         entry.forceActiveFocus();
         entry.selectAll();
     }
     function done(ok) {
-        const typed = parseInt(entry.text, 10) || 0;
+        const typed = resolvePage(entry.text);
         if (ok && (typed < 1 || typed > pages))
             return;
         const then = sheet.then;
@@ -102,18 +113,19 @@ Rectangle {
                 selectedTextColor: Theme.dark ? "#e4e4e4" : "#262626"
                 selectByMouse: true
                 clip: true
-                validator: IntValidator { bottom: 1; top: 99999 }
+                IntValidator { id: numericValidator; bottom: 1; top: 99999 }
+                validator: sheet.useLogical ? null : numericValidator
                 Keys.onReturnPressed: sheet.done(true)
                 Keys.onEnterPressed: sheet.done(true)
                 Keys.onEscapePressed: sheet.done(false)
                 Keys.onUpPressed: {
-                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text, 10) || 1) + 1));
-                    text = String(cur);
+                    const cur = Math.max(1, Math.min(sheet.pages, (sheet.resolvePage(text) || 1) + 1));
+                    text = sheet.useLogical ? sheet.window.pageLabelFor(cur - 1) : String(cur);
                     selectAll();
                 }
                 Keys.onDownPressed: {
-                    const cur = Math.max(1, Math.min(sheet.pages, (parseInt(text, 10) || 1) - 1));
-                    text = String(cur);
+                    const cur = Math.max(1, Math.min(sheet.pages, (sheet.resolvePage(text) || 1) - 1));
+                    text = sheet.useLogical ? sheet.window.pageLabelFor(cur - 1) : String(cur);
                     selectAll();
                 }
                 MouseArea {
