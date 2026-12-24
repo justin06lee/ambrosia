@@ -236,7 +236,7 @@ Scope {
         Quickshell.execDetached(["sh", "-c",
             'src="$1"; dir=$(xdg-user-dir "$2" 2>/dev/null); [ -d "$dir" ] || dir="$HOME/$3";'
             + ' mkdir -p "$dir"; base=$(basename -- "$src");'
-            + ' dst="$dir/$base"; n=2;'
+            + ' dst="$dir/$base"; [ "$src" = "$dst" ] && exit 0; n=2;'
             + ' case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac;'
             + ' while [ -e "$dst" ] || [ -L "$dst" ]; do [ "$n" -ge 10000 ] && exit 1; dst="$dir/${stem} ${n}${ext}"; n=$((n + 1)); done;'
             + ' mv -n -- "$src" "$dst"',
@@ -268,7 +268,7 @@ Scope {
             { separator: true },
             alt
                 ? { text: "Copy Pathname", action: () => { screenshot.up = false; Session.copyText(p); } }
-                : { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", p]); } },
+                : { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", '[ -f "$1" ] && wl-copy --type image/png < "$1"', "sh", p]); } },
             { text: "Copy Text (Live Text)", action: () => {
                 screenshot.up = false;
                 Session.extractTextFromImage(p, "Screenshot");
