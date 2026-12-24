@@ -15,7 +15,7 @@ Rectangle {
     height: 321
     color: dark ? "#272727" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 18
@@ -27,6 +27,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 18
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 18 })
         renderType: Text.NativeRendering
     }
 
@@ -41,6 +42,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 }
