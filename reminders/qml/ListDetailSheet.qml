@@ -26,12 +26,12 @@ Rectangle {
     signal accepted()
 
     readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
-    readonly property color subInk: root.dark ? "#dad9d9" : "#3a3a3a"
-    readonly property color divCol: root.dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color subInk: root.dark ? "#dadada" : "#515151"
+    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
     readonly property color fieldFill: root.dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: root.dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: root.dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 20; y: 20; width: 443; height: 17
@@ -40,10 +40,12 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
-    Text { x: 20; y: 60; text: "Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 20; y: 60; text: "Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // Name text field (x=70.5, y=55, w=393.5, h=26, r=6)
     Rectangle {
@@ -59,18 +61,20 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             onTextChanged: root.listName = text
         }
     }
 
-    Text { x: 23; y: 97; text: "Color:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 23; y: 97; text: "Color:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // Vertical divider between Color and Icon (x=280, y=96, w=1, h=40)
     Rectangle { x: 280; y: 96; width: 1; height: 40; color: root.divCol }
 
-    Text { x: 320; y: 97; text: "Icon:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 320; y: 97; text: "Icon:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // Icon badge wells (x=361 & x=409, y=96, 40×40 circles)
     Rectangle { visible: !root.matchNib; x: 361; y: 96; width: 40; height: 40; radius: 20; color: root.badgeColor }
@@ -79,7 +83,7 @@ Rectangle {
     // Horizontal divider 1 (x=20, y=151.5, w=443, h=1)
     Rectangle { x: 20; y: 151.5; width: 443; height: 1; color: root.divCol }
 
-    Text { x: 20; y: 165; text: "List Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 20; y: 165; text: "List Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // List Type popup (x=87, y=161, w=109.5, h=24, r=6)
     Rectangle {
@@ -92,6 +96,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -129,6 +135,8 @@ Rectangle {
         color: root.subInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Horizontal divider 2 (x=20, y=225.5, w=443, h=1)
@@ -138,7 +146,7 @@ Rectangle {
     Rectangle {
         x: 319; y: 243; width: 66; height: 24; radius: 6
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
@@ -146,7 +154,7 @@ Rectangle {
     Rectangle {
         x: 397; y: 243; width: 66; height: 24; radius: 6
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }

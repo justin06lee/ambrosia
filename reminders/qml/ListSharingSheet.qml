@@ -23,7 +23,8 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color inkSecondary: dark ? "#9a9a9a" : "#6b6b6b"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
@@ -32,6 +33,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -45,6 +47,7 @@ Rectangle {
         color: root.inkSecondary
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
     }
 
@@ -55,7 +58,7 @@ Rectangle {
         height: 193
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         ListView {
             anchors.fill: parent
@@ -102,9 +105,10 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Stop Sharing"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -125,9 +129,10 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Done"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 

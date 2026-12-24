@@ -32,14 +32,15 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: root.dark ? "#fafafa" : "#060606"
-    readonly property color divCol: root.dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: root.dark ? "#e0e0e0" : "#242424"
-    readonly property color checkOffFill: root.dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: root.dark ? "#434141" : "#dbdbdb"
-    readonly property color checkOnTick: root.dark ? "#e3e2e2" : "#212121"
-    readonly property color trackCol: root.dark ? "#393838" : "#e6e6e6"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color cbInk: root.dark ? "#e3e3e3" : "#343434"
+    readonly property color divCol: root.dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color trackCol: root.dark ? "#403f3f" : "#ebebeb"
     readonly property color activeTrackCol: root.dark ? "#565454" : "#c5c5c5"
     readonly property color tickCol: root.dark ? "#5a5959" : "#bdbdbd"
 
@@ -76,9 +77,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.cbInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -101,6 +104,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -134,7 +139,7 @@ Rectangle {
     }
 
     // Crossfade Duration slider (track x=286, y=351, w=243, h=6; thumb x=306.5, y=346, w=20, h=16)
-    Text { x: 135; y: 346; width: 131; height: 16; text: "Crossfade Duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 135; y: 346; width: 131; height: 16; text: "Crossfade Duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 286; y: 351; width: 243; height: 6; radius: 3; color: root.trackCol }
     Rectangle { x: 286; y: 351; width: 30; height: 6; radius: 3; color: root.activeTrackCol }
     Rectangle { x: 306.5; y: 346; width: 20; height: 16; radius: 8; color: "#ffffff"; border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4" }
@@ -145,9 +150,9 @@ Rectangle {
             color: root.tickCol
         }
     }
-    Text { x: 287; y: 366; text: "1"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
-    Text { x: 388; y: 366; text: "seconds"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
-    Text { x: 514; y: 366; text: "12"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 287; y: 366; text: "1"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 388; y: 366; text: "seconds"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 514; y: 366; text: "12"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     Rectangle { x: 20; y: 389.5; width: 600; height: 1; color: root.divCol }
 
@@ -162,28 +167,28 @@ Rectangle {
             color: root.tickCol
         }
     }
-    Text { x: 260; y: 423; text: "low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
-    Text { x: 475; y: 423; text: "high"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+    Text { x: 260; y: 423; text: "low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 475; y: 423; text: "high"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     PlayCheck { y: 447; width: 160; checked: root.crossfadeSongs; label: "Crossfade Songs:"; onToggled: root.crossfadeSongs = !root.crossfadeSongs }
     PlayCheck { y: 471; width: 160; checked: root.soundEnhancer; label: "Sound Enhancer:"; onToggled: root.soundEnhancer = !root.soundEnhancer }
     PlayCheck { y: 495; width: 140; checked: root.soundCheck; label: "Sound Check"; onToggled: root.soundCheck = !root.soundCheck }
-    Text { x: 145; y: 518; text: "Automatically adjusts song playback volume to the same level."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+    Text { x: 145; y: 518; text: "Automatically adjusts song playback volume to the same level."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
-    Text { x: 50; y: 545; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 545; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 541; width: 320; label: root.streamingQuality }
-    Text { x: 145; y: 572; text: "TBD"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+    Text { x: 145; y: 572; text: "TBD"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     Rectangle { x: 20; y: 594.5; width: 600; height: 1; color: root.divCol }
 
     // Lossless Audio
-    Text { x: 145; y: 604; text: "Lossless Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
+    Text { x: 145; y: 604; text: "Lossless Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     PlayCheck { y: 628; width: 180; checked: root.losslessEnabled; label: "Enable Lossless Audio"; onToggled: root.losslessEnabled = !root.losslessEnabled }
 
-    Text { x: 50; y: 654; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 654; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 650; width: 320; label: root.losslessStreaming }
 
-    Text { x: 50; y: 682; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 682; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 678; width: 320; label: root.losslessDownload }
 
     Text {
@@ -192,28 +197,29 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         lineHeight: 1.25
     }
 
     Rectangle { x: 20; y: 743.5; width: 600; height: 1; color: root.divCol }
 
     // Spatial Audio
-    Text { x: 145; y: 753; text: "Spatial Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
-    Text { x: 35; y: 779; width: 102; height: 16; text: "Dolby Atmos:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 145; y: 753; text: "Spatial Audio"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 35; y: 779; width: 102; height: 16; text: "Dolby Atmos:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 775; width: 111; label: root.dolbyAtmos }
 
-    Text { x: 15; y: 815; width: 122; height: 16; text: "HDMI Passthrough:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 15; y: 815; width: 122; height: 16; text: "HDMI Passthrough:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 811; width: 201; label: root.hdmiPassthrough }
 
     Rectangle { x: 20; y: 848.5; width: 600; height: 1; color: root.divCol }
 
     // Video Quality
-    Text { x: 145; y: 858; text: "Video Quality"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
-    Text { x: 50; y: 884; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 145; y: 858; text: "Video Quality"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 50; y: 884; width: 87; height: 16; text: "Streaming:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 880; width: 173.5; label: root.videoStreaming }
 
-    Text { x: 50; y: 913; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 50; y: 913; width: 87; height: 16; text: "Download:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PlayPopup { y: 909; width: 197.5; height: 23; label: root.videoDownload }
 
     // Bottom full-width divider (y=939.5)
@@ -223,7 +229,7 @@ Rectangle {
     Rectangle {
         x: 20; y: 953; width: 24; height: 24; radius: 12
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
@@ -231,7 +237,7 @@ Rectangle {
     Rectangle {
         x: 476; y: 953; width: 66; height: 24; radius: 6
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
@@ -239,7 +245,7 @@ Rectangle {
     Rectangle {
         x: 554; y: 953; width: 66; height: 24; radius: 6
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }
