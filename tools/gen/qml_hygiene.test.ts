@@ -6804,4 +6804,75 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2751–R2759: Mail/Messages real alert sounds & Downloads/Media pickers, Calendar Birthdays/refresh/invitees, Font Book installLocation, Desktop Connected servers & Preview logical page numbers (Test 102)", () => {
+        const missing: string[] = [];
+
+        // 1. R2751–R2753: Mail newMailSound + downloadsFolder + Other picker, real 14 alert sounds, Music Media Location folder picker
+        const mailAppCpp = readFileSync(join(ROOT, "mail/src/app.cpp"), "utf8");
+        if (!mailAppCpp.includes("void App::playNewMailSound") || !mailAppCpp.includes("void App::chooseDownloadsFolder"))
+            missing.push("mail/src/app.cpp missing playNewMailSound or chooseDownloadsFolder");
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("App.playNewMailSound(Prefs.newMailSound)"))
+            missing.push("mail/qml/MailWindow.qml missing playNewMailSound wiring");
+        for (const rel of ["mail/qml/SettingsWindow.qml", "messages/qml/SettingsWindow.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (!src.includes('"submerge"') || !src.includes('"boop"'))
+                missing.push(`${rel} missing real synthesized Ambrosia alert sound themes`);
+        }
+        if (!readFileSync(join(ROOT, "music/src/app.cpp"), "utf8").includes("void App::chooseMediaFolder"))
+            missing.push("music/src/app.cpp missing chooseMediaFolder");
+        if (!readFileSync(join(ROOT, "music/qml/SettingsWindow.qml"), "utf8").includes("App.chooseMediaFolder"))
+            missing.push("music/qml/SettingsWindow.qml missing chooseMediaFolder wiring");
+
+        // 2. R2754–R2755: Calendar Birthdays ignoreAlerts + default alert, Mail includeRelated, Messages notifyUnknown/Mentions, Music keepVideoOnTop
+        if (!readFileSync(join(ROOT, "calendar/qml/BirthdaySheet.qml"), "utf8").includes("signal accepted(bool ignoreAlerts)"))
+            missing.push("calendar/qml/BirthdaySheet.qml missing accepted(bool ignoreAlerts) signal");
+        if (!readFileSync(join(ROOT, "calendar/qml/Prefs.qml"), "utf8").includes("birthdaysIgnoreAlerts"))
+            missing.push("calendar/qml/Prefs.qml missing birthdaysIgnoreAlerts");
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("Prefs.includeRelated"))
+            missing.push("mail/qml/MailWindow.qml missing Prefs.includeRelated wiring");
+        const msgWinQml = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
+        if (!msgWinQml.includes("Prefs.notifyUnknown") || !msgWinQml.includes("Prefs.notifyMentions") || !msgWinQml.includes("!Prefs.screenUnknown"))
+            missing.push("messages/qml/MessagesWindow.qml missing screenUnknown/notifyUnknown/notifyMentions gating");
+        if (!readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8").includes("Prefs.keepVideoOnTop"))
+            missing.push("music/qml/MusicWindow.qml missing Prefs.keepVideoOnTop wiring");
+
+        // 3. R2756: Calendar refreshInterval, Messages openSettings("notifications"), Font Book installLocation
+        if (!readFileSync(join(ROOT, "calendar/qml/SettingsWindow.qml"), "utf8").includes("onChosen: (value) => Prefs.refreshInterval = value"))
+            missing.push("calendar/qml/SettingsWindow.qml missing refreshInterval persistence");
+        if (!readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8").includes("id: subscriptionRefreshTimer"))
+            missing.push("calendar/qml/CalendarWindow.qml missing subscriptionRefreshTimer");
+        if (!readFileSync(join(ROOT, "messages/src/app.cpp"), "utf8").includes("void App::openSettings")
+            || !readFileSync(join(ROOT, "messages/qml/SettingsWindow.qml"), "utf8").includes('App.openSettings("notifications")'))
+            missing.push("messages missing openSettings(\"notifications\") wiring");
+        if (!readFileSync(join(ROOT, "fontbook/src/library.cpp"), "utf8").includes("/usr/local/share/fonts/ambrosia")
+            || !readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8").includes("Library.install(files, Prefs.installLocation)"))
+            missing.push("fontbook missing installLocation wiring");
+
+        // 4. R2757: Finder Connected servers (desktopServers) mounts & eject on Desktop
+        const deskMjs = readFileSync(join(ROOT, "shell/desktop_stacks.mjs"), "utf8");
+        if (!deskMjs.includes("desktopServers") || !deskMjs.includes("export function parseNetworkMounts"))
+            missing.push("shell/desktop_stacks.mjs missing desktopServers or parseNetworkMounts");
+        if (!readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8").includes("Stacks.parseNetworkMounts"))
+            missing.push("shell/DesktopIcons.qml missing parseNetworkMounts wiring");
+
+        // 5. R2758: Preview logical page numbers (Prefs.logicalPages)
+        const docCpp = readFileSync(join(ROOT, "preview-app/src/document.cpp"), "utf8");
+        if (!docCpp.includes("QString Document::pageLabel") || !docCpp.includes("int Document::pageIndexForLabel"))
+            missing.push("preview-app/src/document.cpp missing pageLabel or pageIndexForLabel");
+        for (const rel of ["preview-app/qml/PreviewWindow.qml", "preview-app/qml/GoCard.qml", "preview-app/qml/Sidebar.qml", "preview-app/qml/ContactSheetView.qml"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("pageLabelFor"))
+                missing.push(`${rel} missing pageLabelFor logical page number support`);
+        }
+
+        // 6. R2759: Mail compose messageFormat/sameFormatAsOriginal & Calendar showInviteeDeclines
+        if (!readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8").includes("property bool plainFormat: Prefs.messageFormat"))
+            missing.push("mail/qml/ComposeSheet.qml missing plainFormat/messageFormat support");
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("Prefs.sameFormatAsOriginal"))
+            missing.push("mail/qml/MailWindow.qml missing sameFormatAsOriginal wiring");
+        if (!readFileSync(join(ROOT, "calendar/qml/EventCard.qml"), "utf8").includes("Prefs.showInviteeDeclines"))
+            missing.push("calendar/qml/EventCard.qml missing showInviteeDeclines filter");
+
+        expect(missing).toEqual([]);
+    });
 });
