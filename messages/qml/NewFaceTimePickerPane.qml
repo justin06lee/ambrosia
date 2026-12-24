@@ -30,6 +30,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.titleText
     }
 
@@ -40,6 +42,8 @@ Rectangle {
         text: "To:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.secondaryText
     }
 
@@ -52,6 +56,8 @@ Rectangle {
         onTextEdited: root.recipients = text
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: TextInput.NativeRendering
         color: root.titleText
         clip: true
     }
@@ -72,6 +78,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.secondaryText
     }
 
@@ -90,6 +98,8 @@ Rectangle {
                 text: modelData
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: root.titleText
             }
             MouseArea { anchors.fill: parent; onClicked: root.contactPicked(modelData) }

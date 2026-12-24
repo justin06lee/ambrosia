@@ -20,10 +20,10 @@ Rectangle {
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color segFill: dark ? "#353333" : "#ebebeb"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color segFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color segDivider: dark ? "#646363" : "#b4b4b4"
-    readonly property color segGlyph: dark ? "#e5e5e5" : "#303030"
+    readonly property color segGlyph: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 8
@@ -32,6 +32,8 @@ Rectangle {
         text: "Enter iMessage addresses to block in the list below:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -59,6 +61,8 @@ Rectangle {
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: Text.NativeRendering
                     color: index === root.selectedIndex ? "#ffffff" : root.labelText
                 }
                 MouseArea {

@@ -21,9 +21,9 @@ Rectangle {
     readonly property color titleText: dark ? "#fbfbfb" : "#050505"
     readonly property color secondaryText: dark ? "#adadad" : "#5c5c5c"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color boxBorder: dark ? "#393838" : "#e6e6e6"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color boxBorder: dark ? "#3f3e3e" : "#e6e6e6"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 173.5
@@ -33,6 +33,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.titleText
     }
 
@@ -43,6 +45,8 @@ Rectangle {
         text: "To:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.secondaryText
     }
 
@@ -55,6 +59,8 @@ Rectangle {
         onTextEdited: root.recipients = text
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: TextInput.NativeRendering
         color: root.titleText
         clip: true
     }
@@ -95,6 +101,8 @@ Rectangle {
             onTextEdited: root.body = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: TextInput.NativeRendering
             color: root.titleText
             clip: true
         }
@@ -113,6 +121,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -131,6 +141,8 @@ Rectangle {
             text: "Send"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.sendRequested(root.recipients, root.body) }

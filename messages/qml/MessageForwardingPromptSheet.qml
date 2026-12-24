@@ -19,8 +19,8 @@ Rectangle {
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color iconColor: dark ? "#9c9b9b" : "#7f7f7f"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     // Dual speech-bubble icon (111..162, 29.5..71)
     Canvas {
@@ -92,6 +92,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -104,6 +106,8 @@ Rectangle {
         text: "Turn on Text Message Forwarding to be\nable to invite all participants."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.labelText
@@ -123,6 +127,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -141,6 +147,8 @@ Rectangle {
             text: "Turn On"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.turnOnClicked() }
