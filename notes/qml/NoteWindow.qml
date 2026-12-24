@@ -534,6 +534,8 @@ Window {
 
     Platform.Menu {
         id: moreMenu
+        onAboutToShow: win.menusOpen++
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
             visible: !win.inDeleted
             text: win.open?.pinned ? "Unpin Note" : "Pin Note"
