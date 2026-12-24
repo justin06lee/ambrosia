@@ -25,16 +25,16 @@ Item {
     signal confirmed(bool convertVersion, string version, bool translateChars, int translateMode)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : labelInk
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color captionInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color captionInk: dark ? "#fbfbfb" : "#050505"
 
     function open() {
         convertVersion = false;
@@ -110,6 +110,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -141,6 +142,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: rb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -193,6 +195,7 @@ Item {
                 width: parent.width - 34; elide: Text.ElideRight
                 text: sheet.selectedVersion
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
                 renderType: Text.NativeRendering
             }
@@ -246,8 +249,10 @@ Item {
             x: 55; y: 96; width: 315
             wrapMode: Text.WordWrap
             text: "Translates song information from other MP3 applications that do not support ISO Latin-1 characters."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-            lineHeight: 1.12
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.captionInk
             renderType: Text.NativeRendering
         }
@@ -263,8 +268,10 @@ Item {
             x: 55; y: 151; width: 315
             wrapMode: Text.WordWrap
             text: "Translates song information for use with other MP3 applications that do not support ISO Latin-1 characters."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-            lineHeight: 1.12
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.captionInk
             renderType: Text.NativeRendering
         }
@@ -280,8 +287,10 @@ Item {
             x: 55; y: 206; width: 315
             wrapMode: Text.WordWrap
             text: "Correct song information that may have been stored as Unicode in an incorrect format."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-            lineHeight: 1.12
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.captionInk
             renderType: Text.NativeRendering
         }
@@ -294,6 +303,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
                 renderType: Text.NativeRendering
             }
@@ -308,7 +318,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

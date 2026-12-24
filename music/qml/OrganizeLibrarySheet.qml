@@ -14,7 +14,7 @@ Item {
     property bool activeControls: true
     property alias cardItem: card
     implicitWidth: 460
-    implicitHeight: 232
+    implicitHeight: 225
     property bool consolidate: false
     property bool reorganize: false
     property string consolidateDesc: "Copy all media files used by your library into the Media folder. Original files will remain in their current locations."
@@ -23,13 +23,13 @@ Item {
 
     readonly property bool canConfirm: consolidate || reorganize
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function open() {
         consolidate = false;
@@ -76,7 +76,7 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 460
-        height: 232
+        height: 225
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -131,6 +131,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -140,69 +141,75 @@ Item {
             }
         }
 
-        // Consolidate files (x=20, y=20)
+        // Consolidate files (x=20, y=13)
         CheckRow {
-            x: 20; y: 20
+            x: 20; y: 13
             label: "Consolidate files"
             checked: sheet.consolidate
             onToggled: sheet.consolidate = !sheet.consolidate
         }
         Text {
-            x: 39; y: 40.5; width: 400
+            x: 39; y: 33.5; width: 400
             wrapMode: Text.WordWrap
             text: sheet.consolidateDesc
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            lineHeight: 1.25
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Upgrade to iTunes Media organization (x=20, y=96)
+        // Upgrade to iTunes Media organization (x=20, y=89)
         CheckRow {
-            x: 20; y: 96
+            x: 20; y: 89
             label: "Upgrade to iTunes Media organization"
             checked: sheet.reorganize
             onToggled: sheet.reorganize = !sheet.reorganize
         }
         Text {
-            x: 39; y: 120.5; width: 400
+            x: 39; y: 113.5; width: 400
             wrapMode: Text.WordWrap
             text: sheet.reorganizeDesc
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            lineHeight: 1.25
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Cancel button (x=288, y=188, w=70, h=24, r=6.5)
+        // Cancel button (x=288, y=181, w=70, h=24, r=6.5)
         Rectangle {
-            x: 288; y: 188; width: 70; height: 24; radius: 6.5
+            x: 288; y: 181; width: 70; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=370, y=188, w=70, h=24, r=6.5)
+        // OK button (x=370, y=181, w=70, h=24, r=6.5)
         Rectangle {
-            x: 370; y: 188; width: 70; height: 24; radius: 6.5
+            x: 370; y: 181; width: 70; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.canConfirm && !sheet.matchNib) ? sheet.btnDisabled
-                : okMa.pressed ? "#0066d6" : "#017aff"
+                : okMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: (sheet.activeControls && (sheet.canConfirm || sheet.matchNib)) ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : (sheet.canConfirm || sheet.matchNib) ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering
