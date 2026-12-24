@@ -555,8 +555,16 @@ Window {
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: win.rows.length > 0; onActivated: win.act("print", win.printProcessList); onActivatedAmbiguously: win.act("print", win.printProcessList) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.close); onActivatedAmbiguously: win.act("quit", win.close) }
-    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !toolbar.search.editing; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
-    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !toolbar.search.editing; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }
+    function activeTextField() {
+        const f = win.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
+    function isSecretField(f) {
+        return !!(f && (f.echoMode === TextInput.Password || f.echoMode === TextInput.PasswordEchoOnEdit));
+    }
+
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && !toolbar.search.editing; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
+    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && !toolbar.search.editing; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }
     Shortcut { sequences: ["Ctrl+Alt+F", "Meta+Alt+F", "Ctrl+F", "Meta+F"]; onActivated: win.act("filter", win.filter); onActivatedAmbiguously: win.act("filter", win.filter) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("inspect", win.inspectSelected); onActivatedAmbiguously: win.act("inspect", win.inspectSelected) }
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: win.act("refresh", win.refreshNow); onActivatedAmbiguously: win.act("refresh", win.refreshNow) }

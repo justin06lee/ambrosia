@@ -44,24 +44,64 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.calculator.act("close", bar.calculator.close) }
     }
     Platform.Menu {
+        id: editMenu
         onAboutToShow: bar.calculator.menusOpen += 1
         onAboutToHide: bar.calculator.menusOpen = Math.max(0, bar.calculator.menusOpen - 1)
         title: "Edit"
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; onTriggered: bar.calculator.act("copy", bar.calculator.copy) }
+        readonly property var field: (bar.calculator.activeFocusItem, bar.calculator.activeTextField())
+        readonly property bool secret: bar.calculator.isSecretField(field)
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.calculator.activeTextField(); if (f && f.canUndo) f.undo(); } }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.calculator.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.calculator.activeTextField(); if (f && !bar.calculator.isSecretField(f) && !f.readOnly) f.cut(); } }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: editMenu.field !== null ? (!editMenu.secret && String(editMenu.field.selectedText || "").length > 0) : true
+            onTriggered: {
+                const f = bar.calculator.activeTextField();
+                if (f !== null) {
+                    if (!bar.calculator.isSecretField(f)) f.copy();
+                } else {
+                    bar.calculator.act("copy", bar.calculator.copy);
+                }
+            }
+        }
         Platform.MenuItem { text: "Copy Expression"; shortcut: "Ctrl+Shift+C"; onTriggered: bar.calculator.act("copyExpr", bar.calculator.copyExpression) }
         Platform.MenuItem {
             text: bar.calculator.mathNotes ? "Copy Math Notes Results" : "Copy All History"
             enabled: bar.calculator.mathNotes ? (bar.calculator.mathNotesText.trim().length > 0) : (!bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0)
             onTriggered: bar.calculator.mathNotes ? bar.calculator.copyMathNotesResults() : bar.calculator.copyAllHistory()
         }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; onTriggered: bar.calculator.act("paste", bar.calculator.paste) }
+        Platform.MenuItem {
+            text: "Paste"
+            shortcut: "Ctrl+V"
+            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canPaste)) : true
+            onTriggered: {
+                const f = bar.calculator.activeTextField();
+                if (f !== null) {
+                    if (!f.readOnly) f.paste();
+                } else {
+                    bar.calculator.act("paste", bar.calculator.paste);
+                }
+            }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Clear"; onTriggered: bar.calculator.press("ac") }
         // The sum chosen in the history (asked first).
         Platform.MenuItem { text: "Delete"; enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
         Platform.MenuItem { text: "Clear History…"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0; onTriggered: bar.calculator.askClearHistory() }
-        // Every sum of the history.
-        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.calculator.sidebar && bar.calculator.history.length > 0; onTriggered: bar.calculator.act("all", bar.calculator.chooseAll) }
+        // Every sum of the history, or the focused field's text.
+        Platform.MenuItem {
+            text: "Select All"
+            shortcut: "Ctrl+A"
+            enabled: editMenu.field !== null || (bar.calculator.sidebar && bar.calculator.history.length > 0)
+            onTriggered: {
+                const f = bar.calculator.activeTextField();
+                if (f !== null) f.selectAll();
+                else bar.calculator.act("all", bar.calculator.chooseAll);
+            }
+        }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Find in History…"; shortcut: "Ctrl+F"; enabled: !bar.calculator.programmer && !bar.calculator.rpn; onTriggered: bar.calculator.act("find", bar.calculator.openHistorySearch) }
     }

@@ -37,10 +37,38 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.monitor.act("close", bar.monitor.close) }
     }
     Menu {
+        id: editMenu
         title: "Edit"
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.monitor.selected >= 0; onTriggered: bar.monitor.act("copy", bar.monitor.copy) }
+        readonly property var field: (bar.monitor.activeFocusItem, bar.monitor.activeTextField())
+        readonly property bool secret: bar.monitor.isSecretField(field)
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.monitor.activeTextField(); if (f && f.canUndo) f.undo(); } }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.monitor.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.monitor.activeTextField(); if (f && !bar.monitor.isSecretField(f) && !f.readOnly) f.cut(); } }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: editMenu.field !== null ? (!editMenu.secret && String(editMenu.field.selectedText || "").length > 0) : (bar.monitor.selected >= 0)
+            onTriggered: {
+                const f = bar.monitor.activeTextField();
+                if (f !== null) {
+                    if (!bar.monitor.isSecretField(f)) f.copy();
+                } else {
+                    bar.monitor.act("copy", bar.monitor.copy);
+                }
+            }
+        }
         Platform.MenuItem { text: "Copy All Visible Processes"; enabled: bar.monitor.rows.length > 0; onTriggered: bar.monitor.copyAllRows() }
-        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.monitor.act("selectAll", bar.monitor.selectAll) }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: editMenu.field !== null && !editMenu.field.readOnly && Boolean(editMenu.field.canPaste); onTriggered: { const f = bar.monitor.activeTextField(); if (f && !f.readOnly) f.paste(); } }
+        Platform.MenuItem {
+            text: "Select All"
+            shortcut: "Ctrl+A"
+            onTriggered: {
+                const f = bar.monitor.activeTextField();
+                if (f !== null) f.selectAll();
+                else bar.monitor.act("selectAll", bar.monitor.selectAll);
+            }
+        }
     }
     Menu {
         id: viewMenu
