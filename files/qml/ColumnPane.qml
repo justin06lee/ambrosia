@@ -27,7 +27,7 @@ FocusScope {
         z: -1
     }
 
-    function clean(u) { return u.toString().replace(/\/+$/, ""); }
+    function clean(u) { const s = u.toString(); return s === "file:///" ? "file://" : s.replace(/\/+$/, ""); }
 
     // The folders from the root down to the window's.
     readonly property var chain: {
@@ -191,19 +191,19 @@ FocusScope {
                         Rectangle {
                             id: colGutter
                             visible: !slot.preview
-                            x: parent.width - 12
-                            y: Finder.columnTop + 6
+                            x: parent.width - 11
+                            y: Finder.columnTop + 3
                             width: 11
-                            height: Math.max(24, parent.height - y - 20)
+                            height: Math.max(24, parent.height - y - 16)
                             radius: 5.5
                             color: Finder.columnGutter
                             Row {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 5
+                                anchors.bottomMargin: 6
                                 spacing: 2
-                                Rectangle { width: 1.5; height: 5; radius: 0.75; color: Finder.columnGrip }
-                                Rectangle { width: 1.5; height: 5; radius: 0.75; color: Finder.columnGrip }
+                                Rectangle { width: 1.5; height: 6; radius: 0.75; color: Finder.columnGrip }
+                                Rectangle { width: 1.5; height: 6; radius: 0.75; color: Finder.columnGrip }
                             }
                         }
                         Item {
@@ -238,19 +238,19 @@ FocusScope {
 
             Controls.ScrollBar.horizontal: Controls.ScrollBar {
                 policy: Controls.ScrollBar.AsNeeded
-                bottomPadding: 4
+                bottomPadding: 3
                 leftPadding: 4
                 rightPadding: 4
                 contentItem: Rectangle {
-                    implicitHeight: 9
+                    implicitHeight: 10
                     radius: height / 2
                     color: Finder.columnScrollThumb
-                    opacity: parent.size < 1 ? (parent.active ? 0.95 : 0.85) : 0
+                    opacity: parent.size < 1 ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: Rectangle {
-                    visible: parent.size < 1
-                    implicitHeight: 11
+                    visible: Finder.dark && parent.size < 1
+                    implicitHeight: 10
                     radius: height / 2
                     color: Finder.columnGutter
                 }
@@ -434,7 +434,7 @@ FocusScope {
 
             delegate: Item {
                 id: rowItem
-                opacity: owner.finder.dimmed(name, isDir) ? 0.4 : 1
+                readonly property bool isDimmed: owner.finder.dimmed(name, isDir)
                 required property int index
                 required property string name
                 required property string displayName
@@ -456,9 +456,9 @@ FocusScope {
 
                 Rectangle {
                     x: Finder.columnInset
-                    width: parent.width - 12 - 2 * Finder.columnInset
+                    width: parent.width - 11 - 2 * Finder.columnInset
                     height: parent.height
-                    radius: Finder.rowRadius
+                    radius: height / 2
                     visible: rowItem.chosen || drops.row === rowItem.index
                     color: rowItem.lit ? Finder.listSelection : Finder.selectionInactive
                 }
@@ -466,6 +466,7 @@ FocusScope {
 
                 FileIcon {
                     visible: owner.finder.colShowIcons
+                    opacity: rowItem.isDimmed ? 0.45 : 1
                     x: Finder.columnIconX
                     anchors.verticalCenter: parent.verticalCenter
                     size: Finder.columnIcon
@@ -485,12 +486,13 @@ FocusScope {
                 Label {
                     id: nameLabel
                     visible: !rowItem.renaming
+                    opacity: rowItem.isDimmed ? 0.45 : 1
                     x: owner.finder.colShowIcons ? Finder.columnText : Finder.columnIconX
                     width: parent.width - x - Finder.columnChevron - 16 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: owner.finder.viewTextSize
                     text: rowItem.displayName
-                    font.weight: rowItem.lit ? Font.DemiBold : Font.Normal
+                    font.weight: rowItem.lit ? Font.DemiBold : (Finder.dark ? Font.Medium : Font.Normal)
                     elide: Text.ElideMiddle
                     color: rowItem.ink
                 }
@@ -510,8 +512,8 @@ FocusScope {
                     visible: rowItem.isDir
                     x: parent.width - Finder.columnChevron - width
                     anchors.verticalCenter: parent.verticalCenter
-                    name: "disclosure"
-                    size: 12
+                    name: "columnDisclosure"
+                    size: 10
                     color: rowItem.lit ? Theme.accent.fg : Theme.color.label.secondary
                 }
             }
