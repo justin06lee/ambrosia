@@ -10,17 +10,18 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
     property bool springLoadingEnabled: true
     property int delayIndex: 2 // 0..10 (11 ticks)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color cbTickInk: dark ? "#e3e2e2" : "#212121"
-    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
-    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
-    readonly property color tickFill: dark ? "#545353" : "#c5c5c5"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
+    readonly property color cbOnFill: matchNib ? (dark ? "#3e3e3e" : "#d4d4d4") : "#017aff"
+    readonly property color cbTickInk: matchNib ? (dark ? "#e3e2e2" : "#212121") : "#ffffff"
+    readonly property color trackLeft: dark ? "#505050" : "#bababa"
+    readonly property color trackRight: dark ? "#343434" : "#dedede"
+    readonly property color tickFill: dark ? "#505050" : "#b5b5b5"
 
     onDarkChanged: cbTick.requestPaint()
 
@@ -71,8 +72,9 @@ Item {
         text: "Spring-loading delay:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 11-tick slider (track x: 179.5..633, y: 9, h: 6)
@@ -122,6 +124,8 @@ Item {
             height: 16
             radius: 8
             color: "#ffffff"
+            border.width: root.dark ? 0 : 0.5
+            border.color: "#d4d4d4"
         }
 
         MouseArea {
@@ -142,8 +146,9 @@ Item {
         text: "Short"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -152,7 +157,8 @@ Item {
         text: "Long"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

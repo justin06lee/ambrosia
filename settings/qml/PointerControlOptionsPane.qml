@@ -15,7 +15,7 @@ Rectangle {
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     // Trackpad Options... button (43, 256, 142×24, r=6)
     Rectangle {
@@ -24,7 +24,7 @@ Rectangle {
         width: 142
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -32,8 +32,9 @@ Rectangle {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -49,7 +50,7 @@ Rectangle {
         width: 142
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -57,8 +58,9 @@ Rectangle {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
