@@ -23,16 +23,16 @@ Item {
         "This option meets the US Department of Defense (DOD) 5220-22 M standard for securely erasing magnetic media. It erases the information used to access your files and write over the data 7 times."
     ]
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4c4c" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color tickFill: dark ? "#585656" : "#b8b8b8"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#424242" : "#ebebeb"
+    readonly property color tickFill: dark ? "#5f5f5f" : "#b8b8b8"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#1d1d1d"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(initialLevel, cb) {
         level = Math.max(0, Math.min(3, initialLevel || 0));
@@ -93,6 +93,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: sheet.headingInk
             verticalAlignment: Text.AlignVCenter
         }
@@ -108,7 +110,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: -0.15
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             color: sheet.labelInk
@@ -157,7 +160,7 @@ Item {
                 radius: 8
                 color: "#ffffff"
                 border.width: sheet.dark ? 0 : 0.5
-                border.color: "#d4d4d4"
+                border.color: "#ececec"
             }
 
             MouseArea {
@@ -182,6 +185,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             color: sheet.labelInk
             verticalAlignment: Text.AlignVCenter
         }
@@ -198,6 +203,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             color: sheet.labelInk
         }
 
@@ -212,7 +219,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: -0.15
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             color: sheet.labelInk
@@ -233,7 +241,9 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 color: sheet.primaryInk
             }
 

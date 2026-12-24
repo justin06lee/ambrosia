@@ -21,16 +21,16 @@ Item {
     implicitWidth: 475
     implicitHeight: showDetails ? 260 : 142
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackBg: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color ground: dark ? "#2b2828" : "#ffffff"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#262626"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackBg: dark ? "#3f3e3e" : "#f2f2f2"
+    readonly property color trackRim: dark ? "#464545" : "#e5e5e5"
     readonly property color fillBg: Theme.accent.bg
-    readonly property color chevronInk: dark ? "#808080" : "#8b8b8b"
-    readonly property color btnBg: done ? Theme.accent.bg : (dark ? "#353333" : "#ebebeb")
-    readonly property color btnPressed: done ? Theme.accent.pressed : (dark ? "#454343" : "#dcdcdc")
-    readonly property color btnInk: done ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
+    readonly property color chevronInk: dark ? "#888888" : "#8b8b8b"
+    readonly property color btnBg: done ? Theme.accent.bg : (dark ? "#3e3b3b" : "#efefef")
+    readonly property color btnPressed: done ? Theme.accent.pressed : (dark ? "#4c4949" : "#dcdcdc")
+    readonly property color btnInk: done ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     Rectangle {
         anchors.fill: parent
@@ -85,6 +85,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             elide: Text.ElideRight
         }
 
@@ -127,6 +129,9 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             elide: Text.ElideRight
         }
 
@@ -170,6 +175,9 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: root.showDetails = !root.showDetails }
         }
@@ -199,6 +207,9 @@ Item {
                     color: root.ink
                     font.family: Theme.monoFont
                     font.pixelSize: 11
+                    font.weight: Font.Normal
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
                 }
             }
         }
@@ -218,6 +229,9 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: root.done ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 id: actionMa
