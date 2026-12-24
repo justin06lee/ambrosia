@@ -734,8 +734,9 @@ Item {
                     delegate: Item {
                         required property int index
                         required property var modelData
+                        visible: Prefs.showInviteeDeclines || modelData.status !== "DECLINED"
                         width: parent.width
-                        height: 20
+                        height: visible ? 20 : 0
                         Rectangle {
                             x: 0; anchors.verticalCenter: parent.verticalCenter
                             width: 6; height: 6; radius: 3
@@ -750,6 +751,7 @@ Item {
                             elide: Text.ElideRight
                             font.pixelSize: 12
                             color: Look.text
+                            textFormat: Text.PlainText
                             text: Logic.attendeeLabel(modelData)
                         }
                         Label {
