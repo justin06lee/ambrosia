@@ -1059,11 +1059,11 @@ Window {
                 win.infoShown = true;
             }
         }
-        Platform.MenuItem { text: "Copy “" + familyMenu.family + "”"; onTriggered: App.copyText(familyMenu.family) }
+        Platform.MenuItem { text: "Copy “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”"; onTriggered: App.copyText(familyMenu.family) }
         Platform.MenuItem { text: "Show in Files"; onTriggered: App.reveal(win.plain(familyMenu.item).file) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Validate “" + familyMenu.family + "”…"; onTriggered: win.validateFamily(familyMenu.family) }
-        Platform.MenuItem { text: "Export “" + familyMenu.family + "”…"; onTriggered: win.exportFamily(familyMenu.family) }
+        Platform.MenuItem { text: "Validate “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”…"; onTriggered: win.validateFamily(familyMenu.family) }
+        Platform.MenuItem { text: "Export “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”…"; onTriggered: win.exportFamily(familyMenu.family) }
         Platform.MenuSeparator {}
         Platform.Menu {
             id: addTo
@@ -1074,7 +1074,7 @@ Window {
                 model: Book.collectionNames(win.collections)
                 delegate: Platform.MenuItem {
                     required property string modelData
-                    text: modelData
+                    text: modelData.replace(/&/g, "&&")
                     onTriggered: win.collections = Book.withMember(win.collections, modelData, familyMenu.family)
                 }
                 onObjectAdded: (index, object) => addTo.insertItem(index + 2, object)
@@ -1083,16 +1083,16 @@ Window {
         }
         Platform.MenuItem {
             visible: familyMenu.inCollection !== ""
-            text: "Remove from “" + familyMenu.inCollection + "”"
+            text: "Remove from “" + String(familyMenu.inCollection ?? "").replace(/&/g, "&&") + "”"
             onTriggered: win.collections = Book.withoutMember(win.collections, familyMenu.inCollection, familyMenu.family)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: (familyMenu.item?.disabled ? "Activate “" : "Deactivate “") + familyMenu.family + "”"
+            text: (familyMenu.item?.disabled ? "Activate “" : "Deactivate “") + String(familyMenu.family ?? "").replace(/&/g, "&&") + "”"
             onTriggered: win.setFamilyActive(familyMenu.family, Boolean(familyMenu.item?.disabled))
         }
         Platform.MenuItem {
-            text: "Remove “" + familyMenu.family + "” Family…"
+            text: "Remove “" + String(familyMenu.family ?? "").replace(/&/g, "&&") + "” Family…"
             enabled: familyMenu.item?.user ?? false
             onTriggered: win.removeFamily(familyMenu.family)
         }

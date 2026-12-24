@@ -668,7 +668,7 @@ Window {
             readonly property bool isPdf: /\.pdf$/i.test(info.name)
             Platform.MenuItem {
                 visible: !info.isDir
-                text: info.appName !== "" ? ("Open with " + info.appName) : "Open"
+                text: info.appName !== "" ? ("Open with " + String(info.appName).replace(/&/g, "&&")) : "Open"
                 onTriggered: {
                     App.openFile(info.url);
                     look.finder.closeLook();

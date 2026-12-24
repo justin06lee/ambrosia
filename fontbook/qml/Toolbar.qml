@@ -251,7 +251,7 @@ Item {
             delegate: Platform.MenuItem {
                 required property var modelData
                 required property int index
-                text: modelData.name
+                text: String(modelData.name ?? "").replace(/&/g, "&&")
                 checkable: true
                 checked: index === toolbar.window.openedStyle
                 onTriggered: toolbar.window.openedStyle = index

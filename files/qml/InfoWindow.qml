@@ -616,7 +616,7 @@ Window {
                             model: info.openWithApps ?? []
                             delegate: Platform.MenuItem {
                                 required property var modelData
-                                text: modelData.name + (modelData.id === info.appId ? " (default)" : "")
+                                text: String(modelData.name ?? "").replace(/&/g, "&&") + (modelData.id === info.appId ? " (default)" : "")
                                 checkable: true
                                 checked: openWithSection.shownApp.id === modelData.id
                                 onTriggered: openWithSection.pickedAppId = modelData.id
