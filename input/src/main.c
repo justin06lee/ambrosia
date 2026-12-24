@@ -366,15 +366,20 @@ int main(int argc, char **argv)
 
     for (; !stop_requested;) {
         while (wl_display_dispatch_pending(display) > 0) { }
-        if (wl_display_flush(display) < 0 && errno != EAGAIN)
-            break;
+        bool need_flush = false;
+        if (wl_display_flush(display) < 0) {
+            if (errno != EAGAIN)
+                break;
+            need_flush = true;
+        }
 
         if (asker >= 0) {
             const long long at = now();
             if (complete && context && at >= ready_at()) {
                 LOG("commit to %p, serial %u, after %d rounds", (void *)context, serial, rounds);
                 zwp_input_method_context_v1_commit_string(context, serial, text);
-                wl_display_flush(display);
+                if (wl_display_flush(display) < 0 && errno == EAGAIN)
+                    need_flush = true;
                 answer("ok\n");
             } else if (at >= deadline) {
                 answer("no\n");
@@ -390,7 +395,7 @@ int main(int argc, char **argv)
             timeout = left < 0 ? 0 : (int)left;
         }
         struct pollfd fds[3] = {
-            { .fd = wl_display_get_fd(display), .events = POLLIN },
+            { .fd = wl_display_get_fd(display), .events = (short)(POLLIN | (need_flush ? POLLOUT : 0)) },
             { .fd = listener, .events = POLLIN },
             { .fd = asker >= 0 && !complete ? asker : -1, .events = POLLIN },
         };
