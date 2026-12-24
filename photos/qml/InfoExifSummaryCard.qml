@@ -41,8 +41,8 @@ Rectangle {
         // Row 4: MP / Dimensions / FileSize / Codec (y=57 inside card = 67 root)
         Text { x: 5; y: 57; width: 38.5; height: 15; text: root.megapixels; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
         Text { x: 60; y: 57; width: 76.5; height: 15; text: root.dimensions; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
-        Text { x: 152.5; y: 57; width: 44; height: 15; text: root.fileSize; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
-        Text { x: 213; y: 57; width: 40; height: 15; text: root.codec; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
+        Text { x: 152.5; y: 57; width: 44; height: 15; text: root.fileSize; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
+        Text { x: 213; y: 57; width: 40; height: 15; text: root.codec; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
 
         // Row 5: ISO / Focal / EV / Aperture / Shutter (y=70 inside card = 80 root, 10pt)
         Text { x: 5; y: 70; width: 61; height: 14; text: root.iso; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; verticalAlignment: Text.AlignVCenter }
