@@ -26,8 +26,8 @@ Window {
     property bool dark: Theme.dark
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
-    readonly property color ground: dark ? "#292626" : "#ffffff"
-    readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color ground: dark ? "#272624" : "#ffffff"
+    readonly property color ink: dark ? "#f0f0f0" : "#1d1d1d"
 
     property bool copiedVersion: false
     Timer {
@@ -85,18 +85,18 @@ Window {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Close"
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#f8b8ae" : "#fbada7") : (about.dark ? "#b4b4b4" : "#eaeaee") }
-                    GradientStop { position: 0.5; color: closeLight.lit ? (about.dark ? "#ee5a50" : "#e0554d") : (about.dark ? "#545353" : "#c8c8cc") }
-                    GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#f8c0b6" : "#f6b2b0") : (about.dark ? "#aeaeae" : "#e7e7eb") }
+                    GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#d45a52" : "#e0483e") : (about.dark ? "#5e5d5b" : "#c4c4c6") }
+                    GradientStop { position: 0.45; color: closeLight.lit ? (about.dark ? "#d45a52" : "#d94138") : (about.dark ? "#545353" : "#c8c8cc") }
+                    GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#f7c4bb" : "#f28e88") : (about.dark ? "#767573" : "#dadadd") }
                 }
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#f8655a" : "#fe7066") : (about.dark ? "#545353" : "#f4f4f8") }
-                        GradientStop { position: 0.5; color: closeLight.lit ? (about.dark ? "#f55247" : "#fa7970") : (about.dark ? "#4b4b4b" : "#eff0f1") }
-                        GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#ef675f" : "#f78f8a") : (about.dark ? "#484747" : "#f6f7f8") }
+                        GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#f55d53" : "#ff655c") : (about.dark ? "#545353" : "#f4f4f8") }
+                        GradientStop { position: 0.5; color: closeLight.lit ? (about.dark ? "#f4635a" : "#f75a52") : (about.dark ? "#4b4b4b" : "#eff0f1") }
+                        GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#f46d64" : "#f5766f") : (about.dark ? "#484747" : "#f6f7f8") }
                     }
                 }
                 Text {
@@ -138,13 +138,16 @@ Window {
         // A baseline's y in the Mac's panel, top of the window and all.
         component Line: Text {
             property real line
+            property int px: 11
             x: 0
             width: about.width
             y: line - baselineOffset
             horizontalAlignment: Text.AlignHCenter
             color: about.ink
             font.family: Theme.uiFont
-            font.pixelSize: 11
+            font.pixelSize: px
+            font.weight: 500
+            font.variableAxes: ({ "opsz": px })
             textFormat: Text.PlainText
             renderType: Text.NativeRendering
         }
@@ -168,13 +171,13 @@ Window {
                 blurMax: 16
             }
         }
-        Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
+        Line { line: 126.0; text: about.name; px: 15; font.weight: Font.Bold }
         Line {
-            line: 148.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); font.pixelSize: 11
+            line: 147.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 11
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
-        Line { line: 169.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Normal; color: about.ink }
-        Line { line: 182.5; text: "Released under the MIT License."; font.pixelSize: 11; font.weight: Font.Normal; color: about.ink }
+        Line { line: 168.5; text: "Part of Ambrosia."; px: 11; font.weight: 500; color: about.ink }
+        Line { line: 181.5; text: "Released under the MIT License."; px: 11; font.weight: 500; color: about.ink }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }

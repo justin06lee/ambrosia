@@ -49,7 +49,7 @@ Item {
         radius: 8
         color: control.chosen && control.front ? (control.dark ? "#147eff" : "#0278fa")
              : control.chosen ? (control.dark ? "#545250" : "#d8d8d8")
-             : control.dark ? "#3f3e3c" : "#e9e9e9"
+             : control.dark ? "#4d4a48" : "#e9e9e9"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.increaseContrast ? (control.dark ? "#9e9c9a" : "#48484a") : (control.dark ? "#636160" : "#a8a8ac")
         Rectangle {
@@ -69,6 +69,8 @@ Item {
         color: control.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 500
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
     MouseArea { anchors.fill: parent; onClicked: control.picked() }

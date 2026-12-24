@@ -397,8 +397,11 @@ Window {
     }
 
     component Words: Text {
+        property int px: 13
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: px
+        font.weight: 500
+        font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -476,7 +479,8 @@ Window {
             x: said.x + said.implicitWidth + 7
             anchors.baseline: said.baseline
             text: chooser.note
-            font.pixelSize: 11
+            px: 11
+            font.weight: 400
             color: panel.quiet
         }
         Chevrons {
@@ -560,6 +564,8 @@ Window {
             horizontalAlignment: TextInput.AlignRight
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
             selectionColor: Theme.textHighlight
             selectedTextColor: panel.ink
@@ -998,12 +1004,13 @@ Window {
                             Accessible.name: "Copies"
                             Rectangle { anchors.fill: parent; radius: 6; color: panel.knobLow; border.width: panel.dark ? 0 : 0.5; border.color: panel.fieldRim }
                             Rectangle { width: parent.width; height: 12; topLeftRadius: 6; topRightRadius: 6; color: panel.knob; visible: panel.dark }
+                            Rectangle { x: 2; y: 12; width: parent.width - 4; height: 0.5; color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10) }
                             Shape {
                                 anchors.fill: parent
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
-                                    strokeColor: panel.dark ? "#b1afae" : "#545454"
-                                    strokeWidth: 1.5
+                                    strokeColor: panel.dark ? "#c8c6c5" : "#444444"
+                                    strokeWidth: 1.7
                                     fillColor: "transparent"
                                     capStyle: ShapePath.RoundCap
                                     joinStyle: ShapePath.RoundJoin
@@ -1332,8 +1339,8 @@ Window {
                 Words {
                     anchors.centerIn: parent
                     text: "?"
-                    font.pixelSize: 13
-                    font.weight: Font.Medium
+                    px: 13
+                    font.weight: 600
                 }
                 MouseArea {
                     id: helpMa
