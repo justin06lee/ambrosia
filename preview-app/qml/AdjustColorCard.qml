@@ -245,16 +245,20 @@ Item {
             const cx = width / 2, cy = height / 2;
 
             if (kind === "expLow" || kind === "expHigh") {
-                ctx.strokeStyle = fg; ctx.lineWidth = 1.25;
-                ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.stroke();
-                const rIn = kind === "expLow" ? 1.8 : 3.2;
+                ctx.fillStyle = kind === "expLow" ? "#1a1a1a" : "#f6f6f6";
+                ctx.beginPath(); ctx.arc(cx, cy, 5.4, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = kind === "expLow" ? "#f2f2f2" : "#222222";
+                ctx.lineWidth = 1.15;
+                const rIn = kind === "expLow" ? 1.7 : 2.8;
                 for (let i = 0; i < 6; i++) {
                     const a = i * Math.PI / 3;
                     ctx.beginPath();
                     ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
-                    ctx.lineTo(cx + Math.cos(a + 0.7) * 5.2, cy + Math.sin(a + 0.7) * 5.2);
+                    ctx.lineTo(cx + Math.cos(a + 0.65) * 5.2, cy + Math.sin(a + 0.65) * 5.2);
                     ctx.stroke();
                 }
+                ctx.strokeStyle = rim; ctx.lineWidth = 1.05;
+                ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "conLow") {
                 ctx.fillStyle = "#141414";
                 ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
@@ -268,8 +272,11 @@ Item {
                 ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "hiLow" || kind === "hiHigh") {
                 ctx.fillStyle = kind === "hiLow" ? "#f5e628" : "#9d9a1c";
-                ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = rim; ctx.lineWidth = 1.2; ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx, cy, 5.1, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#222222"; ctx.lineWidth = 1.0;
+                ctx.beginPath(); ctx.arc(cx, cy, 4.6, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
+                ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "shLow") {
                 ctx.fillStyle = "#141414";
                 ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
@@ -288,8 +295,10 @@ Item {
                     ctx.fillStyle = cols[i];
                     ctx.fillRect(3.2 + i * 3.5, 3.2, 3.6, 10.6);
                 }
-                ctx.strokeStyle = rim; ctx.lineWidth = 1.2;
-                ctx.strokeRect(2.6, 2.6, 11.8, 11.8);
+                ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
+                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
+                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
+                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
             } else if (kind === "tempLow" || kind === "tempHigh") {
                 const col = kind === "tempLow" ? "#35b4ff" : "#ff8838";
                 ctx.strokeStyle = fg; ctx.lineWidth = 1.1;
@@ -304,29 +313,38 @@ Item {
                 ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, Math.PI * 2); ctx.fill();
             } else if (kind === "tintLow" || kind === "tintHigh") {
                 ctx.fillStyle = kind === "tintLow" ? "#26c45a" : "#c862c8";
-                ctx.beginPath(); ctx.arc(cx, cy, 5.2, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = rim; ctx.lineWidth = 1.2; ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx, cy, 5.1, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#222222"; ctx.lineWidth = 1.0;
+                ctx.beginPath(); ctx.arc(cx, cy, 4.6, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = rim; ctx.lineWidth = 1.0;
+                ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.stroke();
             } else if (kind === "sepLow" || kind === "sepHigh") {
                 const cols = kind === "sepLow" ? ["#646464", "#a0a0a0", "#7c7c7c"] : ["#7a4f1f", "#b6803e", "#8f612a"];
                 for (let i = 0; i < 3; i++) {
                     ctx.fillStyle = cols[i];
                     ctx.fillRect(3.2 + i * 3.5, 3.2, 3.6, 10.6);
                 }
-                ctx.strokeStyle = rim; ctx.lineWidth = 1.2;
-                ctx.strokeRect(2.6, 2.6, 11.8, 11.8);
+                ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
+                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
+                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
+                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
             } else if (kind === "shpLow") {
                 const grad = ctx.createLinearGradient(3, 0, 14, 0);
                 grad.addColorStop(0, "#ffffff");
                 grad.addColorStop(1, "#141414");
                 ctx.fillStyle = grad;
                 ctx.fillRect(3, 3, 11, 11);
-                ctx.strokeStyle = rim; ctx.lineWidth = 1.2;
-                ctx.strokeRect(2.6, 2.6, 11.8, 11.8);
+                ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
+                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
+                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
+                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
             } else if (kind === "shpHigh") {
                 ctx.fillStyle = "#ffffff"; ctx.fillRect(3, 3, 5.5, 11);
                 ctx.fillStyle = "#141414"; ctx.fillRect(8.5, 3, 5.5, 11);
-                ctx.strokeStyle = rim; ctx.lineWidth = 1.2;
-                ctx.strokeRect(2.6, 2.6, 11.8, 11.8);
+                ctx.strokeStyle = "#1c1c1c"; ctx.lineWidth = 1.0;
+                ctx.strokeRect(3.1, 3.1, 10.8, 10.8);
+                ctx.strokeStyle = rim; ctx.lineWidth = 0.9;
+                ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
             }
         }
     }
@@ -374,7 +392,7 @@ Item {
                 x: 8
                 y: 6
                 width: 12; height: 12; radius: 6
-                color: closeMa.pressed ? "#c0bebe" : "#9c9a9a"
+                color: closeMa.pressed ? "#b4b2b2" : "#898888"
                 Canvas {
                     anchors.fill: parent
                     onPaint: {
@@ -397,8 +415,9 @@ Item {
                 anchors.centerIn: parent
                 text: sheet.panelTitle
                 font.family: Theme.uiFont
-                font.pixelSize: 12
-                font.weight: Font.Medium
+                font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 color: sheet.titleInk
                 renderType: Text.NativeRendering
             }
@@ -488,15 +507,15 @@ Item {
                 // 3 macOS 27.3 house-shaped Levels handles directly below histogram
                 Repeater {
                     model: [
-                        { ratio: sheet.levelLow, fill: "#8c8b8a" },
-                        { ratio: sheet.levelMid, fill: "#a8a7a6" },
-                        { ratio: sheet.levelHigh, fill: "#dcdbd9" }
+                        { ratio: sheet.levelLow, fill: "#706f6e" },
+                        { ratio: sheet.levelMid, fill: "#a4a3a2" },
+                        { ratio: sheet.levelHigh, fill: "#e8e7e6" }
                     ]
                     delegate: Canvas {
                         required property var modelData
                         x: Math.round(modelData.ratio * 268) - 6
-                        y: 101
-                        width: 12; height: 14
+                        y: 103
+                        width: 12; height: 13
                         onPaint: {
                             const ctx = getContext("2d");
                             if (!ctx) return;
@@ -505,18 +524,20 @@ Item {
                             ctx.fillStyle = "#ffffff";
                             ctx.beginPath();
                             ctx.moveTo(6, 0.5);
-                            ctx.lineTo(11.5, 6);
-                            ctx.lineTo(0.5, 6);
+                            ctx.lineTo(11, 5.5);
+                            ctx.lineTo(1, 5.5);
                             ctx.closePath();
                             ctx.fill();
-                            // Hollow rectangle body
+                            // Slotted base matching macOS 27.3 HUD levels handles
                             ctx.fillStyle = modelData.fill;
                             ctx.strokeStyle = "#ffffff";
-                            ctx.lineWidth = 1.2;
+                            ctx.lineWidth = 1.0;
                             ctx.beginPath();
-                            ctx.rect(1, 6.2, 10, 6.8);
+                            ctx.rect(1.5, 6.5, 9, 5.5);
                             ctx.fill();
                             ctx.stroke();
+                            ctx.fillStyle = "#5f5e5d";
+                            ctx.fillRect(3.2, 8.3, 5.6, 1.8);
                         }
                     }
                 }
@@ -532,6 +553,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
@@ -545,22 +567,22 @@ Item {
             HSep { y: 189.5 }
 
             // === Section 1: Exposure, Contrast, Highlights, Shadows ===
-            Text { x: 12.5; y: 206; width: 82; horizontalAlignment: Text.AlignRight; text: "Exposure:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 206; width: 82; horizontalAlignment: Text.AlignRight; text: "Exposure:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 204.5; kind: "expLow" }
             ColorSlider { x: 129; y: 204; minVal: -2.0; maxVal: 2.0; value: sheet.exposure; onMoved: (v) => sheet.exposure = v }
             AdjIcon { x: 294.75; y: 204.5; kind: "expHigh" }
 
-            Text { x: 12.5; y: 227; width: 82; horizontalAlignment: Text.AlignRight; text: "Contrast:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 227; width: 82; horizontalAlignment: Text.AlignRight; text: "Contrast:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 225.5; kind: "conLow" }
             ColorSlider { x: 129; y: 225; minVal: -1.0; maxVal: 1.0; value: sheet.contrast; onMoved: (v) => sheet.contrast = v }
             AdjIcon { x: 294.75; y: 225.5; kind: "conHigh" }
 
-            Text { x: 12.5; y: 248; width: 82; horizontalAlignment: Text.AlignRight; text: "Highlights:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 248; width: 82; horizontalAlignment: Text.AlignRight; text: "Highlights:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 246.5; kind: "hiLow" }
             ColorSlider { x: 129; y: 246; minVal: -1.0; maxVal: -0.3; value: sheet.highlights; onMoved: (v) => sheet.highlights = v }
             AdjIcon { x: 294.75; y: 246.5; kind: "hiHigh" }
 
-            Text { x: 12.5; y: 269; width: 82; horizontalAlignment: Text.AlignRight; text: "Shadows:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 269; width: 82; horizontalAlignment: Text.AlignRight; text: "Shadows:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 267.5; kind: "shLow" }
             ColorSlider { x: 129; y: 267; minVal: 0.0; maxVal: 1.0; value: sheet.shadows; onMoved: (v) => sheet.shadows = v }
             AdjIcon { x: 294.75; y: 267.5; kind: "shHigh" }
@@ -568,12 +590,12 @@ Item {
             HSep { y: 299.5 }
 
             // === Section 2: Saturation, Temperature, Tint (+ Eyedropper), Sepia ===
-            Text { x: 12.5; y: 318; width: 82; horizontalAlignment: Text.AlignRight; text: "Saturation:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 318; width: 82; horizontalAlignment: Text.AlignRight; text: "Saturation:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 316.5; kind: "satLow" }
             ColorSlider { x: 129; y: 316; minVal: 0.0; maxVal: 2.0; value: sheet.saturation; onMoved: (v) => sheet.saturation = v }
             AdjIcon { x: 294.75; y: 316.5; kind: "satHigh" }
 
-            Text { x: 12.5; y: 339; width: 82; horizontalAlignment: Text.AlignRight; text: "Temperature:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 339; width: 82; horizontalAlignment: Text.AlignRight; text: "Temperature:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 337.5; kind: "tempLow" }
             ColorSlider { x: 129; y: 337; minVal: 3500.0; maxVal: 6500.0; value: sheet.temperature; onMoved: (v) => sheet.temperature = v }
             AdjIcon { x: 294.75; y: 337.5; kind: "tempHigh" }
@@ -592,17 +614,17 @@ Item {
                         ctx.save();
                         ctx.translate(11, 11);
                         ctx.rotate(-Math.PI / 4);
-                        ctx.fillStyle = "#565656";
+                        ctx.fillStyle = "#343434";
                         ctx.beginPath();
                         ctx.roundedRect(3.2, -2.8, 6.2, 5.6, 2.8, 2.8);
                         ctx.fill();
-                        ctx.fillStyle = "#6e6e6e";
+                        ctx.fillStyle = "#484848";
                         ctx.beginPath();
                         ctx.roundedRect(1.2, -3.8, 2.2, 7.6, 1.0, 1.0);
                         ctx.fill();
-                        ctx.fillStyle = "#efefef";
-                        ctx.strokeStyle = "#ffffff";
-                        ctx.lineWidth = 1.1;
+                        ctx.fillStyle = "#f2f2f2";
+                        ctx.strokeStyle = "#3a3a3a";
+                        ctx.lineWidth = 0.9;
                         ctx.beginPath();
                         ctx.moveTo(1.2, -2.0);
                         ctx.lineTo(-6.2, -1.6);
@@ -622,12 +644,12 @@ Item {
                 }
             }
 
-            Text { x: 60.5; y: 360; width: 34; horizontalAlignment: Text.AlignRight; text: "Tint:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 61.5; y: 360; width: 34; horizontalAlignment: Text.AlignRight; text: "Tint:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 358.5; kind: "tintLow" }
             ColorSlider { x: 129; y: 358; minVal: -150.0; maxVal: 150.0; value: sheet.tint; onMoved: (v) => sheet.tint = v }
             AdjIcon { x: 294.75; y: 358.5; kind: "tintHigh" }
 
-            Text { x: 12.5; y: 381; width: 82; horizontalAlignment: Text.AlignRight; text: "Sepia:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 381; width: 82; horizontalAlignment: Text.AlignRight; text: "Sepia:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 379.5; kind: "sepLow" }
             ColorSlider { x: 129; y: 379; minVal: 0.0; maxVal: 1.0; value: sheet.sepia; onMoved: (v) => sheet.sepia = v }
             AdjIcon { x: 294.75; y: 379.5; kind: "sepHigh" }
@@ -635,7 +657,7 @@ Item {
             HSep { y: 411.5 }
 
             // === Section 3: Sharpness ===
-            Text { x: 12.5; y: 430; width: 82; horizontalAlignment: Text.AlignRight; text: "Sharpness:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500; color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 430; width: 82; horizontalAlignment: Text.AlignRight; text: "Sharpness:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 428.5; kind: "shpLow" }
             ColorSlider { x: 129; y: 428; minVal: -1.0; maxVal: 1.0; value: sheet.sharpness; onMoved: (v) => sheet.sharpness = v }
             AdjIcon { x: 294.75; y: 428.5; kind: "shpHigh" }
@@ -653,6 +675,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: sheet.modified ? sheet.bodyInk : sheet.disabledInk
                     renderType: Text.NativeRendering
                 }
