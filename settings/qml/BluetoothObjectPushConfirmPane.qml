@@ -18,7 +18,7 @@ Rectangle {
     implicitHeight: 113
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#242222" : "#ffffff"
+    color: dk ? "#1e1e1e" : "#ffffff"
 
     // Transfer info card (14, 5, 360×57, r=10)
     Rectangle {
@@ -27,7 +27,7 @@ Rectangle {
         width: 360
         height: 57
         radius: 10
-        color: root.dk ? "#2b2929" : "#f7f7f7"
+        color: root.dk ? "#282828" : "#f9f9f9"
 
         Text {
             anchors.fill: parent
@@ -35,10 +35,11 @@ Rectangle {
             visible: root.transferSummary.length > 0
             text: root.transferSummary
             wrapMode: Text.WordWrap
-            color: root.dk ? "#fafafa" : "#060606"
+            color: root.dk ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
     }
 
@@ -50,8 +51,8 @@ Rectangle {
         height: 14
         radius: 4
         color: root.acceptAll
-            ? (root.dk ? "#434141" : "#dbdbdb")
-            : (root.dk ? "#393838" : "#e6e6e6")
+            ? "#017aff"
+            : (root.dk ? "#3d3d3d" : "#ebebeb")
 
         Canvas {
             id: acceptAllTick
@@ -61,7 +62,7 @@ Rectangle {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
+                ctx.strokeStyle = "#ffffff"
                 ctx.lineWidth = 1.6
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -86,10 +87,11 @@ Rectangle {
         x: 30
         y: 83
         text: qsTr("Accept all")
-        color: root.dk ? "#dedddd" : "#272727"
+        color: root.dk ? "#e3e3e3" : "#343434"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -107,7 +109,7 @@ Rectangle {
         width: 67
         height: 20
         radius: 5
-        color: root.dk ? "#353333" : "#ebebeb"
+        color: root.dk ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -115,8 +117,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -132,7 +134,7 @@ Rectangle {
         width: 67
         height: 20
         radius: 5
-        color: root.dk ? "#353333" : "#ebebeb"
+        color: root.dk ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -140,8 +142,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

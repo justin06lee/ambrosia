@@ -14,11 +14,11 @@ Item {
     signal canceled()
     signal connectRequested(string passcode)
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color labelInk: dk ? "#fafafa" : "#060606"
-    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
-    readonly property color btnFill: dk ? "#353333" : "#ebebeb"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
+    readonly property color labelInk: dk ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dk ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
     readonly property color btnInk: dk ? "#e0e0e0" : "#242424"
 
     Rectangle {
@@ -28,25 +28,27 @@ Item {
 
     Text {
         x: 20
-        y: 20.5
+        y: 19.5
         text: "Provide a passcode to use when connecting to this device"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
         x: 31
-        y: 44.5
+        y: 44
         width: 376
         text: "A passcode is needed to complete a connection between this computer\nand your device. Check the documentation that came with your device\nfor the proper passcode to use with your device."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -67,10 +69,11 @@ Item {
             text: root.passcode
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.passcode = text
             onAccepted: root.connectRequested(root.passcode)
         }
@@ -89,8 +92,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -113,8 +117,9 @@ Item {
             text: "Connect"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
