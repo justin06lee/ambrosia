@@ -48,8 +48,9 @@ Window {
     Platform.Menu {
         id: saveEditMenu
         property var field: null
-        Platform.MenuItem { text: "Cut"; enabled: saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.copy() }
+        readonly property bool isSecret: saveEditMenu.field !== null && saveEditMenu.field.echoMode === TextInput.Password
+        Platform.MenuItem { text: "Cut"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.copy() }
         Platform.MenuItem { text: "Paste"; enabled: saveEditMenu.field !== null && saveEditMenu.field.canPaste; onTriggered: saveEditMenu.field.paste() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Select All"; enabled: saveEditMenu.field !== null && saveEditMenu.field.text.length > 0; onTriggered: saveEditMenu.field.selectAll() }
@@ -895,6 +896,16 @@ Window {
                                 onTextEdited: panel.choose(line.row.key, text)
                                 Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                                 Keys.onPressed: (event) => panel.typed(event)
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.RightButton
+                                    onPressed: (mouse) => {
+                                        mouse.accepted = true;
+                                        secret.forceActiveFocus();
+                                        saveEditMenu.field = secret;
+                                        saveEditMenu.open();
+                                    }
+                                }
                             }
                         }
                     }

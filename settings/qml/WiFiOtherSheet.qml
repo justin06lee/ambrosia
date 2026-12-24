@@ -27,6 +27,12 @@ Sheet {
         open = true;
         nameField.forceActiveFocus();
     }
+    onOpenChanged: {
+        if (!open) {
+            passwordField.text = "";
+            showPassword = false;
+        }
+    }
 
     sheetWidth: 400
     // The room under the box, as the Mac leaves it for each kind.
