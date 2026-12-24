@@ -66,6 +66,7 @@ var glyphs = {
     // Search: crisp medium-bold magnifying glass matching macOS 26 (12.5x12.5pt at 16pt).
     search: { stroke: circle(10.2, 10.4, 6.3) + "M14.9 15.1l5.2 5.2", width: 2.25 },
     right: { stroke: "M9.5 6l6 6-6 6" },
+    close: { stroke: "M6 6l12 12M18 6l-12 12", width: 2.2 },
     check: { stroke: "M5.5 12.5l4 4 9-9", width: 2 },
     bluetooth: { stroke: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9" },
     moon: { stroke: "M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" },

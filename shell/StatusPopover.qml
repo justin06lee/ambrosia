@@ -697,29 +697,35 @@ Item {
             }
         }
 
-        Column {
+        Item {
             anchors {
                 left: npArt.right; leftMargin: 13
                 right: npTransport.left; rightMargin: 10
                 verticalCenter: npArt.verticalCenter
             }
-            spacing: 1
+            height: npInfoCol.implicitHeight
 
-            Label {
+            Column {
+                id: npInfoCol
                 width: parent.width
-                text: pop.player?.trackTitle || "Not Playing"
-                font.pixelSize: 13
-                font.weight: Font.DemiBold
-                color: "#ffffff"
-                elide: Text.ElideRight
-            }
-            Label {
-                width: parent.width
-                visible: text !== ""
-                text: pop.player?.trackArtist ?? ""
-                font.pixelSize: 11
-                color: Qt.rgba(1, 1, 1, 0.68)
-                elide: Text.ElideRight
+                spacing: 1
+
+                Label {
+                    width: parent.width
+                    text: pop.player?.trackTitle || "Not Playing"
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    color: "#ffffff"
+                    elide: Text.ElideRight
+                }
+                Label {
+                    width: parent.width
+                    visible: text !== ""
+                    text: pop.player?.trackArtist ?? ""
+                    font.pixelSize: 11
+                    color: Qt.rgba(1, 1, 1, 0.68)
+                    elide: Text.ElideRight
+                }
             }
             MouseArea {
                 anchors.fill: parent

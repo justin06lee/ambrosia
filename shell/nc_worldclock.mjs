@@ -76,28 +76,142 @@ export function resolveCities(codes) {
     return out;
 }
 
-function zonedParts(date, timeZone) {
-    const fmt = new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-    });
-    const parts = Object.create(null);
-    for (const p of fmt.formatToParts(date)) {
-        if (p.type !== "literal") parts[p.type] = Number(p.value);
+// Pure-JS DST-aware UTC offset rules (standard offset in minutes + DST rule)
+// for Qt QML V4 engines where Intl.DateTimeFormat is absent.
+const TZ_RULES = {
+    "UTC":                            { std: 0,    dst: "none" },
+    "America/Los_Angeles":            { std: -480, dst: "us" },
+    "America/Vancouver":              { std: -420, dst: "none" },
+    "America/Denver":                 { std: -420, dst: "us" },
+    "America/Chicago":                { std: -360, dst: "us" },
+    "America/New_York":               { std: -300, dst: "us" },
+    "America/Toronto":                { std: -300, dst: "us" },
+    "America/Anchorage":              { std: -540, dst: "us" },
+    "Pacific/Honolulu":               { std: -600, dst: "none" },
+    "America/Mexico_City":            { std: -360, dst: "none" },
+    "America/Sao_Paulo":              { std: -180, dst: "none" },
+    "America/Argentina/Buenos_Aires": { std: -180, dst: "none" },
+    "Europe/London":                  { std: 0,    dst: "eu" },
+    "Europe/Dublin":                  { std: 0,    dst: "eu" },
+    "Europe/Lisbon":                  { std: 0,    dst: "eu" },
+    "Europe/Paris":                   { std: 60,   dst: "eu" },
+    "Europe/Berlin":                  { std: 60,   dst: "eu" },
+    "Europe/Amsterdam":               { std: 60,   dst: "eu" },
+    "Europe/Zurich":                  { std: 60,   dst: "eu" },
+    "Europe/Madrid":                  { std: 60,   dst: "eu" },
+    "Europe/Rome":                    { std: 60,   dst: "eu" },
+    "Europe/Stockholm":               { std: 60,   dst: "eu" },
+    "Europe/Warsaw":                  { std: 60,   dst: "eu" },
+    "Europe/Istanbul":                { std: 180,  dst: "none" },
+    "Africa/Cairo":                   { std: 120,  dst: "eg" },
+    "Africa/Johannesburg":            { std: 120,  dst: "none" },
+    "Asia/Jerusalem":                 { std: 120,  dst: "il" },
+    "Asia/Dubai":                     { std: 240,  dst: "none" },
+    "Asia/Kolkata":                   { std: 330,  dst: "none" },
+    "Asia/Bangkok":                   { std: 420,  dst: "none" },
+    "Asia/Jakarta":                   { std: 420,  dst: "none" },
+    "Asia/Singapore":                 { std: 480,  dst: "none" },
+    "Asia/Hong_Kong":                 { std: 480,  dst: "none" },
+    "Asia/Taipei":                    { std: 480,  dst: "none" },
+    "Asia/Shanghai":                  { std: 480,  dst: "none" },
+    "Asia/Kuala_Lumpur":              { std: 480,  dst: "none" },
+    "Asia/Manila":                    { std: 480,  dst: "none" },
+    "Asia/Tokyo":                     { std: 540,  dst: "none" },
+    "Asia/Seoul":                     { std: 540,  dst: "none" },
+    "Australia/Sydney":               { std: 600,  dst: "au" },
+    "Australia/Melbourne":            { std: 600,  dst: "au" },
+    "Pacific/Auckland":               { std: 720,  dst: "nz" },
+};
+
+function nthWeekdayUtcMs(year, month0, weekday, nth, utcHour) {
+    const first = new Date(Date.UTC(year, month0, 1)).getUTCDay();
+    const day = 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;
+    return Date.UTC(year, month0, day, utcHour, 0, 0);
+}
+
+function lastWeekdayUtcMs(year, month0, weekday, utcHour) {
+    const lastDay = new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
+    const dow = new Date(Date.UTC(year, month0, lastDay)).getUTCDay();
+    const day = lastDay - ((dow - weekday + 7) % 7);
+    return Date.UTC(year, month0, day, utcHour, 0, 0);
+}
+
+export function pureZonedParts(date, timeZone) {
+    if (!Object.prototype.hasOwnProperty.call(TZ_RULES, timeZone))
+        throw new Error("Unknown timezone: " + timeZone);
+    const rule = TZ_RULES[timeZone];
+    const ms = date.getTime();
+    const y = date.getUTCFullYear();
+    let offsetMin = rule.std;
+    if (rule.dst === "us") {
+        // 2nd Sunday of March 02:00 standard -> 1st Sunday of November 02:00 DST
+        const start = nthWeekdayUtcMs(y, 2, 0, 2, 2) - rule.std * 60000;
+        const end = nthWeekdayUtcMs(y, 10, 0, 1, 2) - (rule.std + 60) * 60000;
+        if (ms >= start && ms < end) offsetMin += 60;
+    } else if (rule.dst === "eu") {
+        // Last Sunday of March 01:00 UTC -> Last Sunday of October 01:00 UTC
+        const start = lastWeekdayUtcMs(y, 2, 0, 1);
+        const end = lastWeekdayUtcMs(y, 9, 0, 1);
+        if (ms >= start && ms < end) offsetMin += 60;
+    } else if (rule.dst === "au") {
+        // 1st Sunday of October 02:00 std -> 1st Sunday of April 03:00 dst
+        const end = nthWeekdayUtcMs(y, 3, 0, 1, 3) - (rule.std + 60) * 60000;
+        const start = nthWeekdayUtcMs(y, 9, 0, 1, 2) - rule.std * 60000;
+        if (ms < end || ms >= start) offsetMin += 60;
+    } else if (rule.dst === "nz") {
+        // Last Sunday of September 02:00 std -> 1st Sunday of April 03:00 dst
+        const end = nthWeekdayUtcMs(y, 3, 0, 1, 3) - (rule.std + 60) * 60000;
+        const start = lastWeekdayUtcMs(y, 8, 0, 2) - rule.std * 60000;
+        if (ms < end || ms >= start) offsetMin += 60;
+    } else if (rule.dst === "il") {
+        // Friday before last Sunday of March 02:00 std -> Last Sunday of October 02:00 dst
+        const lastSunMar = lastWeekdayUtcMs(y, 2, 0, 2);
+        const start = lastSunMar - 2 * 86400000 - rule.std * 60000;
+        const end = lastWeekdayUtcMs(y, 9, 0, 2) - (rule.std + 60) * 60000;
+        if (ms >= start && ms < end) offsetMin += 60;
+    } else if (rule.dst === "eg") {
+        // Last Friday of April 00:00 std -> Last Thursday of October 24:00 dst
+        const start = lastWeekdayUtcMs(y, 3, 5, 0) - rule.std * 60000;
+        const end = lastWeekdayUtcMs(y, 9, 4, 24) - (rule.std + 60) * 60000;
+        if (ms >= start && ms < end) offsetMin += 60;
     }
-    const hour = parts.hour === 24 ? 0 : (parts.hour || 0);
+    const shifted = new Date(ms + offsetMin * 60000);
     return {
-        year: parts.year || 1970,
-        month: parts.month || 1,
-        day: parts.day || 1,
-        hour,
-        minute: parts.minute || 0,
+        year: shifted.getUTCFullYear(),
+        month: shifted.getUTCMonth() + 1,
+        day: shifted.getUTCDate(),
+        hour: shifted.getUTCHours(),
+        minute: shifted.getUTCMinutes(),
     };
+}
+
+function zonedParts(date, timeZone) {
+    if (typeof Intl !== "undefined" && typeof Intl.DateTimeFormat === "function") {
+        try {
+            const fmt = new Intl.DateTimeFormat("en-US", {
+                timeZone,
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+            });
+            const parts = Object.create(null);
+            for (const p of fmt.formatToParts(date)) {
+                if (p.type !== "literal") parts[p.type] = Number(p.value);
+            }
+            const hour = parts.hour === 24 ? 0 : (parts.hour || 0);
+            return {
+                year: parts.year || 1970,
+                month: parts.month || 1,
+                day: parts.day || 1,
+                hour,
+                minute: parts.minute || 0,
+            };
+        } catch (e) {}
+    }
+    return pureZonedParts(date, timeZone);
 }
 
 function asUtcMinutes(p) {
