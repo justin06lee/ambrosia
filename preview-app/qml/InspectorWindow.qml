@@ -480,6 +480,7 @@ Item {
                                 anchors { left: parent.left; right: kwCopiedLbl.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                                 elide: Text.ElideRight
                                 text: kwItem.modelData
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 color: panel.labelInk

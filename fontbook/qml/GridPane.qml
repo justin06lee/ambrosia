@@ -100,6 +100,7 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                     clip: true
                     text: Book.sample(cell.modelData)
+                    textFormat: Text.PlainText
                     font.family: cell.modelData.family
                     font.styleName: pane.window.plain(cell.modelData).name
                     font.pixelSize: Math.max(1, Math.round(pane.card * 0.47))

@@ -260,6 +260,7 @@ Item {
                         Text {
                             x: 18; anchors.verticalCenter: parent.verticalCenter
                             text: modelData
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
                             renderType: Text.NativeRendering

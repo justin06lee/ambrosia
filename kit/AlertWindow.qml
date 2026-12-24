@@ -334,6 +334,7 @@ Window {
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                                 text: button.told.text
+                                textFormat: Text.PlainText
                                 color: button.lit ? Theme.accent.fg : alert.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
@@ -389,6 +390,7 @@ Window {
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
                                 text: stackButton.told.text
+                                textFormat: Text.PlainText
                                 color: stackButton.lit ? Theme.accent.fg : alert.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13

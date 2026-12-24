@@ -175,6 +175,7 @@ Window {
                 x: prefs.stripped ? 84.5 : Math.round((parent.width - width) / 2)
                 y: Math.round((prefs.titleBar - height) / 2)
                 text: prefs.title
+                textFormat: Text.PlainText
                 color: prefs.titleInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -299,6 +300,7 @@ Window {
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: 40 - baselineOffset
                             text: tab.modelData.title
+                            textFormat: Text.PlainText
                             color: tab.ink
                             font.family: Theme.uiFont
                             font.pixelSize: 11

@@ -146,10 +146,12 @@ Window {
             Text {
                 anchors.centerIn: parent
                 text: win.title
+                textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.DemiBold
                 color: win.looksActive ? (win.dark ? "#e8e8e8" : "#262626") : (win.dark ? "#8b8a8a" : "#8c8c8c")
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
