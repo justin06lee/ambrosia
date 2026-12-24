@@ -47,6 +47,12 @@ Item {
         onWheel: (wheel) => wheel.accepted = true
     }
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         id: card
         anchors.centerIn: parent
