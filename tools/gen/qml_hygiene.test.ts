@@ -6939,4 +6939,85 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2771–R2779: KWin/Style/Glass/Decoration hardening, unified Shell Trash warning, LockScreen/SDDM secret wipes, implicit Spotlight currency, StatusPopover/ControlCenter live bindings, Calendar/Messages/Music Prefs, Mail/Music global Shortcuts, Settings slider FKA & iCloud XXE/O_NOFOLLOW defense (Test 104)", () => {
+        const missing: string[] = [];
+
+        // 1. R2771–R2772: KWin badges FIFO guard, Dock Force Quit & unified Session.askEmptyTrash
+        const kwinApps = readFileSync(join(ROOT, "decoration/qml/apps.cpp"), "utf8");
+        if (!kwinApps.includes("!fi.isFile() || fi.isSymLink()") || !kwinApps.includes("bus.isConnected()"))
+            missing.push("decoration/qml/apps.cpp missing badges isFile/symlink or bus.isConnected guard");
+        if (!readFileSync(join(ROOT, "shell/desktop_stacks.mjs"), "utf8").includes("warnEmptyTrash"))
+            missing.push("shell/desktop_stacks.mjs missing warnEmptyTrash parser");
+        if (!readFileSync(join(ROOT, "shell/Session.qml"), "utf8").includes("function askEmptyTrash("))
+            missing.push("shell/Session.qml missing unified askEmptyTrash");
+
+        // 2. R2773: LockScreen DND expiry + SDDM/LockScreen secret wipe + Spotlight implicit currency
+        const lockQml = readFileSync(join(ROOT, "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/LockScreen.qml"), "utf8");
+        if (!lockQml.includes("Date.now() >= lock.prefDndUntil") || !lockQml.includes("Component.onDestruction"))
+            missing.push("LockScreen.qml missing dndExpiryTimer or destruction password wipe");
+        const sddmQml = readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8");
+        if (!sddmQml.includes("Component.onDestruction"))
+            missing.push("packaging/sddm-theme/Main.qml missing destruction password wipe");
+        const spotConv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!spotConv.includes("const symSingle =") || !spotConv.includes("Number.isFinite(outVal)"))
+            missing.push("shell/search_convert.mjs missing implicit currency or compound overflow guard");
+
+        // 3. R2774: StatusPopover live-bound Sound slider + ControlCenter mute-at-zero & Circle a11y
+        const spQml = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        if (!spQml.includes("readonly property real value: pop.sink?.audio") || !spQml.includes("safeOut(screens[0]?.name)"))
+            missing.push("shell/StatusPopover.qml missing live-bound Sound slider or safeOut guard");
+        const ccQml = readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8");
+        if (!ccQml.includes("sink.audio.muted = value <= 0.001") || !ccQml.includes('accessibleTitle: "Stage Manager"'))
+            missing.push("shell/ControlCenter.qml missing mute-at-zero or Circle accessibleTitle");
+
+        // 4. R2775: Decoration settings() null guard, GlassProtocol/Effect null guards, QStyle RTL sliders & finite MenuOpacity
+        if (!readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8").includes("QFont font = s ? s->font() : QFont()"))
+            missing.push("decoration/src/decoration.cpp missing null settings() guard");
+        if (!readFileSync(join(ROOT, "glass/effect/protocol.cpp"), "utf8").includes("if (!glass) {\n        return;\n    }"))
+            missing.push("glass/effect/protocol.cpp missing null glass guard in glassGone");
+        if (!readFileSync(join(ROOT, "glass/effect/glass.cpp"), "utf8").includes("waylandServer() && waylandServer()->backgroundEffectManager()"))
+            missing.push("glass/effect/glass.cpp missing waylandServer/backgroundEffectManager null guard");
+        const styleCpp = readFileSync(join(ROOT, "style/src/style.cpp"), "utf8");
+        if (!styleCpp.includes("visualRect(slider->direction, r, handle)") || !styleCpp.includes("std::isfinite(num)"))
+            missing.push("style/src/style.cpp missing RTL slider visualRect or finite MenuOpacity guard");
+
+        // 5. R2776: Calendar recognizeEventDetails, Messages keepMessages/lastName & Music setMediaLocation
+        if (!readFileSync(join(ROOT, "calendar/qml/QuickEventPopover.qml"), "utf8").includes("if (!Prefs.recognizeEventDetails)"))
+            missing.push("calendar/qml/QuickEventPopover.qml missing Prefs.recognizeEventDetails gating");
+        if (!readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8").includes("Prefs.keepMessages")
+            || !readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8").includes('QStringLiteral("timestamp")'))
+            missing.push("messages missing keepMessages/timestamp wiring");
+        if (!readFileSync(join(ROOT, "music/src/library.cpp"), "utf8").includes("void Library::setMediaLocation"))
+            missing.push("music/src/library.cpp missing setMediaLocation");
+
+        // 6. R2777–R2778: Mail/Music window Shortcuts, Font Book install label, Calculator Clear, Settings slider FKA & Disk Utility fs-gated snapshots
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("readonly property bool mainShortcutsReady"))
+            missing.push("mail/qml/MailWindow.qml missing window-level Shortcuts");
+        if (!readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8").includes('sequences: ["Ctrl+1", "Meta+1"]'))
+            missing.push("music/qml/MusicWindow.qml missing window-level Shortcuts");
+        if (!readFileSync(join(ROOT, "fontbook/qml/MenuBar.qml"), "utf8").includes('Prefs.installLocation === "system"'))
+            missing.push("fontbook/qml/MenuBar.qml missing dynamic installLocation label");
+        if (!readFileSync(join(ROOT, "calculator/qml/MenuBar.qml"), "utf8").includes("f.selectionStart !== f.selectionEnd"))
+            missing.push("calculator/qml/MenuBar.qml missing field-aware Edit > Clear");
+        for (const rel of ["messages/qml/SettingsWindow.qml", "music/qml/SettingsWindow.qml", "notes/qml/SettingsWindow.qml"]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("Accessible.role: Accessible.Slider") || !txt.includes("Keys.onLeftPressed:"))
+                missing.push(`${rel} missing keyboard-accessible slider`);
+        }
+        if (!readFileSync(join(ROOT, "photos/qml/SettingsWindow.qml"), "utf8").includes("text: Library.root\n                textFormat: Text.PlainText"))
+            missing.push("photos/qml/SettingsWindow.qml missing PlainText on Library.root");
+        if (!readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8").includes('const bool isBtrfs = fs.compare("btrfs"'))
+            missing.push("disk-utility/src/disks.cpp missing fs-type gating in listSnapshots");
+
+        // 7. R2779: iCloud XML DOCTYPE/ENTITY guard (zero bare ET.fromstring) & O_NOFOLLOW|O_NONBLOCK regular reads
+        const icloudPy = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        if (!icloudPy.includes("def _safe_xml_fromstring") || !icloudPy.includes("O_NOFOLLOW"))
+            missing.push("icloud/ambrosia-icloud missing _safe_xml_fromstring or O_NOFOLLOW regular read");
+        const bareXmlCalls = icloudPy.match(/\bET\.fromstring\(/g) || [];
+        if (bareXmlCalls.length !== 1)
+            missing.push(`icloud/ambrosia-icloud expected exactly 1 ET.fromstring inside _safe_xml_fromstring, found ${bareXmlCalls.length}`);
+
+        expect(missing).toEqual([]);
+    });
 });
