@@ -15,7 +15,7 @@ Item {
     property bool showValues: true
     property alias cardItem: card
     implicitWidth: 544
-    implicitHeight: 328
+    implicitHeight: 321
     property string encoder: "AAC Encoder"
     property string quality: "High Quality (256 kbps)"
     property bool errorCorrection: false
@@ -49,11 +49,11 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color detailFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
     readonly property color secInk: dark ? "#a5a5a5" : "#555555"
 
     function open(curEnc, curQual, curErr) {
@@ -105,7 +105,7 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 544
-        height: 328
+        height: 321
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -143,6 +143,7 @@ Item {
                 elide: Text.ElideRight
                 text: pf.value
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -185,36 +186,39 @@ Item {
 
         // Import Using row
         Text {
-            x: 13; y: 21.5; width: 150
+            x: 13; y: 14.5; width: 150
             horizontalAlignment: Text.AlignRight
             text: "Import Using:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
-        PopField { y: 17; value: sheet.encoder; menuKey: "encoder" }
+        PopField { y: 10; value: sheet.encoder; menuKey: "encoder" }
 
         // Setting row
         Text {
-            x: 13; y: 56.5; width: 150
+            x: 13; y: 49.5; width: 150
             horizontalAlignment: Text.AlignRight
             text: "Setting:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
-        PopField { y: 52; value: sheet.quality; menuKey: "quality" }
+        PopField { y: 45; value: sheet.quality; menuKey: "quality" }
 
-        // Details label + recessed card (x=169, y=98, w=274, h=53, r=10)
+        // Details label + recessed card (x=169, y=91, w=274, h=53, r=10)
         Text {
-            x: 168; y: 84.5
+            x: 168; y: 77.5
             text: "Details"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 169; y: 98; width: 274; height: 53; radius: 10
+            x: 169; y: 91; width: 274; height: 53; radius: 10
             color: sheet.detailFill
             Text {
                 visible: sheet.showValues
@@ -224,17 +228,18 @@ Item {
                 wrapMode: Text.WordWrap
                 text: sheet.detailsText
                 font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400
+                font.variableAxes: ({ opsz: 10 })
                 color: sheet.secInk
                 renderType: Text.NativeRendering
             }
         }
 
-        // Audio CD error correction checkbox (x=167, y=164)
+        // Audio CD error correction checkbox (x=167, y=157)
         Item {
-            x: 167; y: 164; width: 310; height: 16
+            x: 167; y: 157; width: 310; height: 16
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
-                color: sheet.errorCorrection ? "#017aff" : sheet.chkFill
+                color: sheet.errorCorrection ? (sheet.dark ? "#0d7eff" : "#0078fb") : sheet.chkFill
                 Canvas {
                     visible: sheet.errorCorrection
                     anchors.fill: parent
@@ -259,6 +264,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Use error correction when reading Audio CDs"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -268,36 +274,41 @@ Item {
             }
         }
 
-        // Caption under checkbox (x=186, y=184.5, w=277, 11 pt)
+        // Caption under checkbox (x=186, y=177.5, w=282, 11 pt)
         Text {
-            x: 186; y: 184.5; width: 277
+            x: 186; y: 177.5; width: 282
             wrapMode: Text.WordWrap
             text: "Use this option if you experience problems with the audio quality from Audio CDs. This may reduce the speed of importing."
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-            lineHeight: 1.08
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Note (x=167, y=236.5, w=300, 11 pt)
+        // Note (x=167, y=229.5, w=304, 11 pt)
         Text {
-            x: 167; y: 236.5; width: 300
+            x: 167; y: 229.5; width: 304
             wrapMode: Text.WordWrap
             text: "Note: These settings do not apply to songs downloaded from Apple Music or the iTunes Store."
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-            lineHeight: 1.08
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Circular ? help button (x=20, y=284, 24×24, r=12)
+        // Circular ? help button (x=20, y=277, 24×24, r=12)
         Rectangle {
-            x: 20; y: 284; width: 24; height: 24; radius: 12
+            x: 20; y: 277; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 14; font.weight: 400
+                font.variableAxes: ({ opsz: 14 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -314,7 +325,7 @@ Item {
         Rectangle {
             visible: sheet.helpOpen
             z: 30
-            x: 20; y: 235; width: 260; height: 42; radius: 8
+            x: 20; y: 228; width: 260; height: 42; radius: 8
             color: sheet.dark ? "#2c2c2c" : "#f9f9f9"
             border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
@@ -326,30 +337,32 @@ Item {
             }
         }
 
-        // Cancel button (x=348, y=284.5, w=84, h=24, r=6.5)
+        // Cancel button (x=348, y=277.5, w=84, h=24, r=6.5)
         Rectangle {
-            x: 348; y: 284.5; width: 84; height: 24; radius: 6.5
+            x: 348; y: 277.5; width: 84; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=440, y=284.5, w=84, h=24, r=6.5)
+        // OK button (x=440, y=277.5, w=84, h=24, r=6.5)
         Rectangle {
-            x: 440; y: 284.5; width: 84; height: 24; radius: 6.5
+            x: 440; y: 277.5; width: 84; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? "#0066d6" : "#017aff"
+                : okMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }

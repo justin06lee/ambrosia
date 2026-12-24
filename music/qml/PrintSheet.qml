@@ -22,15 +22,15 @@ Item {
     property var onPageSetup: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color primaryFill: activeControls ? accentBlue : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(cb) {
         printMode = 1;
@@ -83,7 +83,7 @@ Item {
             x: 18; y: 20; width: 47.5; height: 16
             text: "Print:"
             color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
 
@@ -107,7 +107,7 @@ Item {
                 }
                 Text {
                     x: 22; y: 0; height: 16; text: modelData.label
-                    color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
+                    color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                     verticalAlignment: Text.AlignVCenter
                 }
                 MouseArea { anchors.fill: parent; onClicked: sheet.printMode = modelData.idx }
@@ -119,7 +119,7 @@ Item {
             x: 18; y: 98; width: 47.5; height: 16
             text: "Theme:"
             color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
 
@@ -188,7 +188,7 @@ Item {
         Rectangle {
             x: 20; y: 260; width: 104; height: 24; radius: 6
             color: setupA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Page Setup…"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Page Setup…"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: setupA; anchors.fill: parent; onClicked: { if (sheet.onPageSetup) sheet.onPageSetup(); } }
         }
 
@@ -196,7 +196,7 @@ Item {
         Rectangle {
             x: 450; y: 260; width: 70; height: 24; radius: 6
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -204,7 +204,7 @@ Item {
         Rectangle {
             x: 532; y: 260; width: 70; height: 24; radius: 6
             color: printA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; text: "Print…"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+            Text { anchors.centerIn: parent; text: "Print…"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: printA; anchors.fill: parent
                 onClicked: {

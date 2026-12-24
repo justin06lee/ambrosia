@@ -29,19 +29,19 @@ Item {
     signal confirmed(string speed, int format, string gap, bool soundCheck, bool cdText)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color captionInk: dark ? "#fafafa" : "#060606"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color captionInk: dark ? "#fbfbfb" : "#050505"
 
     function open() {
         selectedSpeed = "Maximum Possible";
@@ -96,6 +96,7 @@ Item {
             width: parent.width - 32; elide: Text.ElideRight
             text: pop.value
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -141,6 +142,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: rb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -178,6 +180,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -214,7 +217,8 @@ Item {
             x: 10; y: 19; width: 150.5
             horizontalAlignment: Text.AlignRight
             text: "Disc Burner:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 500
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -233,7 +237,8 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Preferred Speed:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 500
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -250,7 +255,8 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Disc Format:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 500
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -266,7 +272,8 @@ Item {
             x: 186; y: 104; width: 130; height: 24
             verticalAlignment: Text.AlignVCenter
             text: "Gap Between Songs:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 500
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -307,7 +314,9 @@ Item {
             wrapMode: Text.WordWrap
             text: "Data discs include all files in the playlist. These discs may not play in some players."
             font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400
-            lineHeight: 1.12
+            font.variableAxes: ({ opsz: 10 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 13
             color: sheet.captionInk
             renderType: Text.NativeRendering
         }
@@ -337,6 +346,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -351,7 +361,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Burn"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

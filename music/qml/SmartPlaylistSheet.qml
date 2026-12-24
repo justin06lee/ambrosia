@@ -38,21 +38,21 @@ Item {
     readonly property color dividerColor: Theme.increaseContrast
         ? (dark ? "#787676" : "#8e8e8e")
         : (dark ? "#3f3d3d" : "#e5e5e5")
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
-    readonly property color chkUnchecked: dark ? "#393838" : "#e6e6e6"
+        : (dark ? "#3f3e3e" : "#e0e0e0")
+    readonly property color chkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkTick: activeControls
         ? "#ffffff"
-        : (dark ? "#e3e2e2" : "#212121")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+        : (dark ? "#e5e5e5" : "#262626")
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
 
     function open() {
         editingId = "";
@@ -242,6 +242,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -270,6 +271,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -544,6 +546,7 @@ Item {
             x: 239; y: 84.5 + sheet.rulesHeight
             text: "selected by"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -613,6 +616,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -623,7 +627,7 @@ Item {
         Rectangle {
             x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? "#0066d6" : "#017aff"
+                : okMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Text {
@@ -631,6 +635,7 @@ Item {
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }
