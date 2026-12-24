@@ -466,6 +466,22 @@ void Disks::unlock(const QString &block, const QString &passphrase)
     });
 }
 
+void Disks::changePassphrase(const QString &block, const QString &oldPassphrase, const QString &newPassphrase)
+{
+    if (block.isEmpty() || newPassphrase.isEmpty()) {
+        Q_EMIT changePasswordDone(false, QStringLiteral("other"), QStringLiteral("An encrypted volume and new passphrase are required."));
+        return;
+    }
+    call({block, EncryptedI, QStringLiteral("ChangePassphrase"), {oldPassphrase, newPassphrase, none()}}, [this](const QDBusMessage &reply) {
+        if (reply.type() == QDBusMessage::ErrorMessage) {
+            Q_EMIT changePasswordDone(false, codeOf(reply), detailOf(reply));
+            return;
+        }
+        Q_EMIT changePasswordDone(true, {}, {});
+        m_later.start();
+    });
+}
+
 void Disks::eject(const QStringList &filesystems, const QStringList &lock, const QString &disk, const QString &drive, const QString &how)
 {
     QList<Step> steps = letGo(filesystems, lock);
@@ -694,7 +710,7 @@ double Disks::roomIn(const QString &folder) const
     return storage.isValid() && storage.isReady() ? double(storage.bytesAvailable()) : -1;
 }
 
-void Disks::newImage(const QString &path, double bytes, const QString &format, const QString &name, const QString &scheme)
+void Disks::newImage(const QString &path, double bytes, const QString &format, const QString &name, const QString &scheme, const QString &passphrase)
 {
     const QUrl pu(path);
     const QString localPath = pu.isLocalFile() ? pu.toLocalFile() : path;
@@ -726,7 +742,7 @@ void Disks::newImage(const QString &path, double bytes, const QString &format, c
         return;
     }
     const QDBusUnixFileDescriptor descriptor(image->handle());
-    call({Manager, ManagerI, QStringLiteral("LoopSetup"), {QVariant::fromValue(descriptor), none()}}, [this, image, localPath, format, name, scheme](const QDBusMessage &reply) {
+    call({Manager, ManagerI, QStringLiteral("LoopSetup"), {QVariant::fromValue(descriptor), none()}}, [this, image, localPath, format, name, scheme, passphrase](const QDBusMessage &reply) {
         image->close();
         if (reply.type() == QDBusMessage::ErrorMessage) {
             QFile::remove(localPath);
@@ -747,7 +763,7 @@ void Disks::newImage(const QString &path, double bytes, const QString &format, c
             Q_EMIT imageDone(true, {}, {}, {});
             Q_EMIT attached(loop);
             m_later.start();
-        });
+        }, 0, passphrase);
     });
 }
 

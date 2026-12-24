@@ -97,6 +97,7 @@ Item {
             width: 368
             height: 16
             text: "Deleting RAID set \"" + sheet.raidName + "\""
+            textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -213,6 +214,7 @@ Item {
                     id: logText
                     width: parent.width
                     text: sheet.detailsText
+                    textFormat: Text.PlainText
                     color: sheet.labelInk
                     font.family: Theme.monoFont
                     font.pixelSize: 11

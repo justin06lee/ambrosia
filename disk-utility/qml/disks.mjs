@@ -728,6 +728,16 @@ export function unlockedOn(all, item) {
     return parts.filter(part => part.encrypted && part.inner).map(part => part.block.path);
 }
 
+// The UDisks2 org.freedesktop.UDisks2.Encrypted object path for an encrypted
+// volume (or "" when the item is not encrypted).
+export function encryptedBlockPath(item) {
+    if (!item || !item.encrypted)
+        return "";
+    if (item.block && item.block.path)
+        return item.block.path;
+    return "";
+}
+
 // The key of the thing whose device has this short name (sda1), a disk
 // first when `disks` says so; "" when there is none.
 export function keyOf(all, name, disks) {

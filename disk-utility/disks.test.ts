@@ -380,5 +380,10 @@ describe("image from folder, resize, and convert helpers", () => {
         expect(Disks.first(null as any, false)).toBe("");
         expect(Disks.keyOf(null as any, "sda", false)).toBe("");
         expect(Disks.eraseFormats(null as any)).toEqual([]);
+        expect(Disks.encryptedBlockPath(null)).toBe("");
+        expect(Disks.encryptedBlockPath(Disks.find(all, B + "sdb1"))).toBe("");
+        expect(Disks.encryptedBlockPath(Disks.find(all, B + "sdc#whole"))).toBe(B + "sdc");
+        const opened = Disks.model(blocks.concat([block("dm-0", { size: 15.9e9, usage: "filesystem", type: "ext4", label: "Vault", backing: B + "sdc", mounts: ["/run/media/mina/Vault"] })]), drives);
+        expect(Disks.encryptedBlockPath(Disks.find(opened, B + "sdc#whole"))).toBe(B + "sdc");
     });
 });

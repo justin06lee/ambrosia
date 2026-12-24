@@ -211,10 +211,15 @@ Window {
             const places = App.places();
             const homePlace = places.find(p => p.path && p.path.length > 0);
             const path = (homePlace ? homePlace.path : "/tmp") + "/" + file;
-            makeImage(path, file, cfg.bytes, format, cfg.name, scheme);
+            if (cfg.encryption && cfg.encryption !== "None") {
+                passwordEntrySheet.open(cfg.name || "Untitled", (pw) => makeImage(path, file, cfg.bytes, format, cfg.name, scheme, pw));
+            } else {
+                makeImage(path, file, cfg.bytes, format, cfg.name, scheme, "");
+            }
         });
     }
-    function makeImage(path, file, bytes, format, name, scheme) {
+    function makeImage(path, file, bytes, format, name, scheme, passphrase) {
+        const pw = passphrase || "";
         const open = Array.from(Disks.blocks).some(block => block.loop && block.backingFile === path);
         if (open) {
             sheets.ask("image", "“" + file + "” can’t be replaced because it is open.", "Eject the disk image, then try again.",
@@ -224,10 +229,12 @@ Window {
         const go = () => {
             sheets.progress("image", "Creating “" + file + "”", "", "");
             sheets.say("Creating “" + file + "”");
+            if (pw !== "")
+                sheets.say("Encryption: LUKS2.");
             if (scheme !== "")
                 sheets.say("Creating the partition map.");
             sheets.say("Formatting as " + (Logic.eraseFormats(Disks.formats).find(entry => entry.type === format)?.name ?? format) + ".");
-            Disks.newImage(path, bytes, format, name, scheme);
+            Disks.newImage(path, bytes, format, name, scheme, pw);
         };
         if (!App.exists(path)) {
             go();
@@ -261,19 +268,48 @@ Window {
     function askEncrypt() {
         if (!item) return;
         const thing = item;
-        passwordEntrySheet.open(thing.name, (pw, hint) => {
-            sheets.progress(iconOf, "Encrypting “" + thing.name + "”", "Encryption enabled.", "Click Done to continue.");
-            sheets.say("Configured encryption password for “" + thing.name + "”" + (hint ? " (hint saved)." : "."));
-            sheets.finish(true, "Encryption enabled.", "Click Done to continue.");
-        });
+        if (Logic.encryptedBlockPath(thing) !== "") {
+            sheets.ask(iconOf, "“" + thing.name + "” is already encrypted.",
+                "You can update its encryption password using Change Password.",
+                [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Change Password…", role: "change", primary: true }],
+                (role) => { if (role === "change") askChangePassword(); });
+            return;
+        }
+        if (!may.erase || !thing.block || !thing.block.path) {
+            sheets.ask(iconOf, "“" + thing.name + "” can’t be encrypted.",
+                "System volumes and read-only media cannot be reformatted as encrypted.",
+                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            return;
+        }
+        sheets.ask(iconOf, "Erase and encrypt “" + thing.name + "” with LUKS2?",
+            "Linux LUKS2 encryption requires erasing “" + thing.name + "” and creating a new encrypted volume. Back up any files you want to keep before continuing.",
+            [{ text: "Cancel", role: "cancel", cancel: true }, { text: "Continue…", role: "continue", primary: true }],
+            (role) => {
+                if (role !== "continue")
+                    return;
+                passwordEntrySheet.open(thing.name, (pw) => {
+                    const fmt = (thing.kind === "volume" && thing.fs && ["ext4", "btrfs", "xfs"].includes(thing.fs.type)) ? thing.fs.type : "ext4";
+                    const scheme = thing.kind === "disk" ? "gpt" : "";
+                    sheets.progress(iconOf, "Encrypting “" + thing.name + "”", "", "");
+                    sheets.say("Erasing “" + thing.name + "” (" + deviceOf(thing) + ") with LUKS2 encryption (" + fmt + ").");
+                    Disks.erase(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), fmt, thing.name, scheme, 0, pw);
+                });
+            });
     }
     function askChangePassword() {
         if (!item) return;
         const thing = item;
-        changePasswordSheet.open(thing.name, (oldPw, newPw, hint) => {
-            sheets.progress(iconOf, "Changing password for “" + thing.name + "”", "Password changed.", "Click Done to continue.");
-            sheets.say("Updated encryption password for “" + thing.name + "”.");
-            sheets.finish(true, "Password changed.", "Click Done to continue.");
+        const encPath = Logic.encryptedBlockPath(thing);
+        if (encPath === "") {
+            sheets.ask(iconOf, "“" + thing.name + "” isn’t encrypted.",
+                "Only LUKS encrypted volumes have a passphrase that can be changed.",
+                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            return;
+        }
+        changePasswordSheet.open(thing.name, (oldPw, newPw) => {
+            sheets.progress(iconOf, "Changing password for “" + thing.name + "”", "", "");
+            sheets.say("Updating LUKS passphrase for “" + thing.name + "” (" + deviceOf(thing) + ")…");
+            Disks.changePassphrase(encPath, oldPw, newPw);
         });
     }
     function askResizeImage() {
@@ -525,6 +561,21 @@ Window {
                 sheets.close();
             else
                 sheets.wrongPassword();
+        }
+        function onChangePasswordDone(ok, code, detail) {
+            if (sheets.mode !== "progress")
+                return;
+            if (!ok && code === "dismissed") {
+                sheets.close();
+                return;
+            }
+            if (detail !== "")
+                sheets.say(detail);
+            sheets.say(ok ? "Passphrase changed successfully." : "Operation failed.");
+            sheets.finish(ok, ok ? "Password changed." : "Couldn’t change password.",
+                ok ? "Click Done to continue."
+                   : code === "denied" ? "Changing a volume’s passphrase needs an administrator’s leave."
+                   : (detail !== "" ? detail : "Check that your old password is correct and try again."));
         }
         function onFailed(what, code, detail) {
             const name = win.nameOf(win.item);
