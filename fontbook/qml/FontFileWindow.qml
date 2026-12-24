@@ -221,8 +221,8 @@ Window {
                     x: 17
                     anchors.verticalCenter: parent.verticalCenter
                     name: win.validationExpanded ? "chevronDown" : "chevronRight"
-                    size: 10
-                    color: Theme.color.label.secondary
+                    size: 11
+                    color: Look.dark ? "#a5a5a4" : "#6e6e6e"
                 }
                 Label {
                     x: 37.5

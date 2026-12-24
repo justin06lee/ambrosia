@@ -33,6 +33,8 @@ PreferencesWindow {
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -75,6 +77,8 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
@@ -123,6 +127,8 @@ PreferencesWindow {
                     }
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: settings.colors.label.primary
                     selectionColor: Theme.textHighlight
                     selectedTextColor: settings.colors.label.primary
@@ -207,6 +213,8 @@ PreferencesWindow {
                     text: resetFontsBtn.done ? "Fonts Refreshed" : "Reset Fonts…"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 MouseArea {

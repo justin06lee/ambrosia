@@ -26,7 +26,7 @@ Window {
     property bool dark: Theme.dark
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
-    readonly property color ground: dark ? "#272624" : "#ffffff"
+    readonly property color ground: dark ? "#292626" : "#ffffff"
     readonly property color ink: dark ? "#f0f0f0" : "#1d1d1d"
 
     property bool copiedVersion: false
@@ -146,7 +146,7 @@ Window {
             color: about.ink
             font.family: Theme.uiFont
             font.pixelSize: px
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": px })
             textFormat: Text.PlainText
             renderType: Text.NativeRendering
@@ -176,8 +176,8 @@ Window {
             line: 147.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 11
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
-        Line { line: 168.5; text: "Part of Ambrosia."; px: 11; font.weight: 500; color: about.ink }
-        Line { line: 181.5; text: "Released under the MIT License."; px: 11; font.weight: 500; color: about.ink }
+        Line { line: 168.5; text: "Part of Ambrosia."; px: 11; font.weight: 400; color: about.ink }
+        Line { line: 181.5; text: "Released under the MIT License."; px: 11; font.weight: 400; color: about.ink }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
