@@ -46,8 +46,12 @@ Item {
     }
 
     function submit() {
-        const trimmed = urlInput.text.trim();
+        let trimmed = urlInput.text.trim();
         if (trimmed === "") return;
+        const low = trimmed.toLowerCase();
+        if (/^(javascript|vbscript|data|file):/.test(low)) return;
+        if (!/^[a-z][a-z0-9+.-]*:/i.test(trimmed))
+            trimmed = "https://" + trimmed;
         visible = false;
         applied(trimmed);
     }
@@ -142,9 +146,14 @@ Item {
                 }
                 Platform.Menu {
                     id: urlCtxMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: urlInput.canUndo; onTriggered: urlInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: urlInput.canRedo; onTriggered: urlInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: urlInput.paste() }
+                    Platform.MenuItem { text: "Paste"; enabled: urlInput.canPaste; onTriggered: urlInput.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: urlInput.text.length > 0; onTriggered: urlInput.selectAll() }
                 }

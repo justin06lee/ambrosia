@@ -606,6 +606,11 @@ PreferencesWindow {
                     }
                     Platform.Menu {
                         id: domainsMenu
+                        onAboutToShow: settings.menusOpen++
+                        onAboutToHide: settings.menusOpen = Math.max(0, settings.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: domainsInput.canUndo; onTriggered: { domainsInput.undo(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuItem { text: "Redo"; enabled: domainsInput.canRedo; onTriggered: { domainsInput.redo(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: domainsInput.selectedText.length > 0; onTriggered: { domainsInput.cut(); Prefs.internalDomains = domainsInput.text; } }
                         Platform.MenuItem { text: "Copy"; enabled: domainsInput.selectedText.length > 0; onTriggered: domainsInput.copy() }
                         Platform.MenuItem { text: "Paste"; enabled: domainsInput.canPaste; onTriggered: { domainsInput.paste(); Prefs.internalDomains = domainsInput.text; } }

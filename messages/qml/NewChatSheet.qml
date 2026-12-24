@@ -99,9 +99,14 @@ Rectangle {
                     }
                     Platform.Menu {
                         id: toCtxMenu
+                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: toIn.canUndo; onTriggered: toIn.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: toIn.canRedo; onTriggered: toIn.redo() }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: toIn.selectedText.length > 0; onTriggered: toIn.cut() }
                         Platform.MenuItem { text: "Copy"; enabled: toIn.selectedText.length > 0; onTriggered: toIn.copy() }
-                        Platform.MenuItem { text: "Paste"; onTriggered: toIn.paste() }
+                        Platform.MenuItem { text: "Paste"; enabled: toIn.canPaste; onTriggered: toIn.paste() }
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Select All"; enabled: toIn.text.length > 0; onTriggered: toIn.selectAll() }
                     }
@@ -195,9 +200,14 @@ Rectangle {
                     }
                     Platform.Menu {
                         id: msgCtxMenu
+                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: msgIn.canUndo; onTriggered: msgIn.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: msgIn.canRedo; onTriggered: msgIn.redo() }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.cut() }
                         Platform.MenuItem { text: "Copy"; enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.copy() }
-                        Platform.MenuItem { text: "Paste"; onTriggered: msgIn.paste() }
+                        Platform.MenuItem { text: "Paste"; enabled: msgIn.canPaste; onTriggered: msgIn.paste() }
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Select All"; enabled: msgIn.text.length > 0; onTriggered: msgIn.selectAll() }
                     }
