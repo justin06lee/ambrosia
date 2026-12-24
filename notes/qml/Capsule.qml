@@ -28,8 +28,8 @@ Item {
     // Feathered drop shadow (subtle in Dark, whisper-light in Light to match macOS 27.3).
     Repeater {
         model: Look.dark
-            ? [{ pad: 3.0, dy: 1.4, col: "#08000000" }, { pad: 1.5, dy: 0.8, col: "#0c000000" }]
-            : [{ pad: 2.0, dy: 0.6, col: "#02000000" }]
+            ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
+            : []
         Rectangle {
             required property var modelData
             x: -modelData.pad

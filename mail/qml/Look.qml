@@ -13,7 +13,7 @@ QtObject {
 
     readonly property int windowWidth: 1152
     readonly property int windowHeight: 720
-    readonly property int windowRadius: 26
+    readonly property int windowRadius: 16
 
     readonly property int lightSize: 14
     readonly property int lightPitch: 23

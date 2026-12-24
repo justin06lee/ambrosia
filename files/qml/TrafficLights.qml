@@ -29,6 +29,7 @@ Row {
         Rectangle {
             id: light
             required property var modelData
+            required property int index
             Accessible.role: Accessible.Button
             Accessible.name: modelData.label
             width: Finder.lightSize
@@ -36,21 +37,86 @@ Row {
             radius: width / 2
             readonly property bool usable: !modelData.disabled
             readonly property bool lit: usable && (lights.active || hover.hovered)
-            color: lit ? modelData.color : (usable ? Finder.lightInactive : (Theme.dark ? "#52504d" : "#f1f2f3"))
-            border.width: 0.75
-            border.color: lit ? modelData.rim : (Theme.dark ? "#62605d" : "#d0d1d2")
+            color: "transparent"
 
-            // Liquid Glass lower caustic dome glow + top/bottom specular meniscus (macOS 27).
+            // macOS 27.3 active & inactive spherical glass traffic lights (Light & Dark).
+            readonly property bool _dark: Theme.dark
+            readonly property color _litTop: light.index === 0 ? (_dark ? "#f8645a" : "#fd6860")
+                : light.index === 1 ? (_dark ? "#fcb402" : "#f8b62c")
+                : (_dark ? "#44c316" : "#59c923")
+            readonly property color _litMid: light.index === 0 ? (_dark ? "#f65246" : "#fc726a")
+                : light.index === 1 ? (_dark ? "#fcb200" : "#fdc02f")
+                : (_dark ? "#02bc00" : "#6bd241")
+            readonly property color _litBot: light.index === 0 ? (_dark ? "#ef6a61" : "#f7928c")
+                : light.index === 1 ? (_dark ? "#fecf31" : "#ffd64e")
+                : (_dark ? "#4fc33a" : "#9ee082")
+            readonly property color _litRimLight: light.index === 0 ? "#dc5047" : light.index === 1 ? "#d89722" : "#44ac20"
+            readonly property color _litSpecDark: light.index === 0 ? "#f7c4bb" : light.index === 1 ? "#f7f66d" : "#b0f690"
+            readonly property color _litSideDark: light.index === 0 ? "#c93d33" : light.index === 1 ? "#cc8e00" : "#209400"
+
             Rectangle {
-                visible: light.lit
+                visible: light.lit && light._dark
                 anchors.fill: parent
-                anchors.margins: 0.75
                 radius: width / 2
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.24 : 0.30) }
-                    GradientStop { position: 0.32; color: Qt.rgba(1, 1, 1, 0.0) }
-                    GradientStop { position: 0.68; color: Qt.rgba(1, 1, 1, 0.0) }
-                    GradientStop { position: 1.0; color: Qt.rgba(1, 1, 1, Theme.dark ? 0.14 : 0.34) }
+                    GradientStop { position: 0.0; color: light._litSpecDark }
+                    GradientStop { position: 0.26; color: light._litSideDark }
+                    GradientStop { position: 0.74; color: light._litSideDark }
+                    GradientStop { position: 1.0; color: light._litSpecDark }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: light._litTop }
+                        GradientStop { position: 0.45; color: light._litMid }
+                        GradientStop { position: 1.0; color: light._litBot }
+                    }
+                }
+            }
+            Rectangle {
+                visible: light.lit && !light._dark
+                anchors.fill: parent
+                radius: width / 2
+                border.width: 0.85
+                border.color: light._litRimLight
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: light._litTop }
+                    GradientStop { position: 0.48; color: light._litMid }
+                    GradientStop { position: 1.0; color: light._litBot }
+                }
+            }
+            Rectangle {
+                visible: !light.lit && light._dark
+                anchors.fill: parent
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#b2b2b1" }
+                    GradientStop { position: 0.28; color: "#555451" }
+                    GradientStop { position: 0.72; color: "#52514e" }
+                    GradientStop { position: 1.0; color: "#aeaead" }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#5b5a58" }
+                        GradientStop { position: 1.0; color: "#504f4c" }
+                    }
+                }
+            }
+            Rectangle {
+                visible: !light.lit && !light._dark
+                anchors.fill: parent
+                radius: width / 2
+                border.width: 0.75
+                border.color: "#b4b5b9"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#f2f2f4" }
+                    GradientStop { position: 0.55; color: "#ebebee" }
+                    GradientStop { position: 1.0; color: "#e1e1e4" }
                 }
             }
 

@@ -324,9 +324,9 @@ export const accent = {
  *  directly at 2x (close rgb(233,87,80), minimize rgb(248,182,52), zoom
  *  rgb(53,181,45)). Inactive windows show them in `fill.primary` on the window. */
 export const windowControls: Record<"close" | "minimize" | "zoom", Pair<string>> = {
-  close: { light: "oklch(0.688 0.172 26.6)", dark: "oklch(0.649 0.182 26.2)" },
-  minimize: { light: "oklch(0.822 0.148 78.8)", dark: "oklch(0.817 0.155 79.4)" },
-  zoom: { light: "oklch(0.755 0.184 138.9)", dark: "oklch(0.678 0.204 142.2)" },
+  close: { light: "oklch(0.685 0.186 25.5)", dark: "oklch(0.648 0.195 25.8)" },
+  minimize: { light: "oklch(0.842 0.165 86.2)", dark: "oklch(0.822 0.172 86.0)" },
+  zoom: { light: "oklch(0.768 0.200 139.2)", dark: "oklch(0.688 0.215 142.0)" },
 };
 
 /** The half point just inside each lit light's side edge: a slightly deeper

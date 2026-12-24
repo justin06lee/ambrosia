@@ -13,7 +13,7 @@ QtObject {
     readonly property bool hiContrast: Theme.increaseContrast
     readonly property bool borders: Theme.increaseContrast || Theme.showBorders
 
-    readonly property int windowRadius: 26
+    readonly property int windowRadius: 16
     readonly property int width: 1000
     readonly property int height: 660
     readonly property int minWidth: 640

@@ -18,7 +18,7 @@ const lens = circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5";
 var glyphs = {
     // A window with its sidebar marked off (3 list rows inside left pane).
     sidebar: { stroke: rect(2.2, 4.5, 19.6, 15, 3.4) + "M8.8 4.5v15M4.8 8.0h1.8M4.8 11.2h1.8M4.8 14.4h1.8", width: 1.55 },
-    chevronDown: { stroke: "M6.5 9.5l5.5 5.5 5.5-5.5", width: 2.0 },
+    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.6 },
     zoomOut: { stroke: lens + "M7.7 10.5h5.6", width: 1.65 },
     zoomIn: { stroke: lens + "M7.7 10.5h5.6M10.5 7.7v5.6", width: 1.65 },
     // Actual size: a 1 in the lens.
@@ -67,8 +67,8 @@ var glyphs = {
     lineWeight: { fill: "M4 5.4h16v1.1H4zM4 10.1h16v2.2H4zM4 15.6h16v3.6H4z" },
     lock: { stroke: "M6.82 11V7.2a5.18 5.18 0 0 1 10.36 0V11" + rect(4.5, 11, 15, 10.5, 2.6) },
     // Slideshow HUD glyphs.
-    chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 2.0 },
-    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.0 },
+    chevronLeft: { stroke: "M15.5 4.5L8 12l7.5 7.5", width: 2.6 },
+    chevronRight: { stroke: "M8.5 4.5L16 12l-7.5 7.5", width: 2.6 },
     play: { fill: "M8.2 5.8L18.4 12L8.2 18.2Z" },
     pause: { fill: "M7.2 5.8h3.4v12.4H7.2zM13.4 5.8h3.4v12.4h-3.4z" },
     indexSheet: { stroke: rect(3.5, 4.5, 7, 6, 1.3) + rect(13.5, 4.5, 7, 6, 1.3) + rect(3.5, 13.5, 7, 6, 1.3) + rect(13.5, 13.5, 7, 6, 1.3), width: 1.5 },

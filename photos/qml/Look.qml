@@ -12,7 +12,7 @@ import Ambrosia
 QtObject {
     readonly property bool dark: Theme.dark
 
-    readonly property int windowRadius: 26
+    readonly property int windowRadius: 16
     readonly property int width: 1100
     readonly property int height: 720
     readonly property int minWidth: 720

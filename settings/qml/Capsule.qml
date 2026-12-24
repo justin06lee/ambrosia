@@ -30,8 +30,8 @@ Item {
 
     Repeater {
         model: Theme.dark
-            ? [{ pad: 3.5, dy: 1.8, col: "#0a000000" }, { pad: 2.0, dy: 1.2, col: "#10000000" }, { pad: 1.0, dy: 0.6, col: "#16000000" }]
-            : [{ pad: 3.5, dy: 1.4, col: "#02000000" }, { pad: 2.0, dy: 0.8, col: "#03000000" }, { pad: 0.8, dy: 0.3, col: "#04000000" }]
+            ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
+            : []
         Rectangle {
             required property var modelData
             x: -modelData.pad

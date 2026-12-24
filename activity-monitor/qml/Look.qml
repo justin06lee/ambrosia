@@ -12,7 +12,7 @@ import Ambrosia
 QtObject {
     readonly property bool dark: Theme.dark
 
-    readonly property int windowRadius: 26
+    readonly property int windowRadius: 16
     readonly property int width: 960
     readonly property int height: 858
     readonly property int minWidth: 690
@@ -69,7 +69,7 @@ QtObject {
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     // Live active macOS 27.3 Golden Gate Activity Monitor true sRGB (Round 795).
     readonly property color capsule: dark ? "#52514f" : "#fcfcfc"
-    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b1ae" : "#8c8c8c") : (dark ? "#82817e" : "#f0f0f0")
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b1ae" : "#8c8c8c") : (dark ? "#82817e" : "#e0e0e0")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#a4a3a2" : "#8a8a8a") : (dark ? "#686766" : "#d8d8d8")
     readonly property color tabChosen: dark ? "#656461" : "#e8e8e8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
