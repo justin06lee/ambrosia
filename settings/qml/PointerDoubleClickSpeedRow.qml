@@ -12,11 +12,11 @@ Item {
     property alias dk: root.dark
     property int speedIndex: 10 // 0..10 (11 ticks)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
-    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
-    readonly property color tickFill: dark ? "#545353" : "#c5c5c5"
+    readonly property color trackLeft: dark ? "#505050" : "#bababa"
+    readonly property color trackRight: dark ? "#343434" : "#dedede"
+    readonly property color tickFill: dark ? "#505050" : "#b5b5b5"
 
     Rectangle {
         anchors.fill: parent
@@ -29,8 +29,9 @@ Item {
         text: "Double-click speed:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 11-tick slider (track x: 150..634.5, y: 9, h: 6)
@@ -102,8 +103,9 @@ Item {
         text: "Slow"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -112,7 +114,8 @@ Item {
         text: "Fast"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

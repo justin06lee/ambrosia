@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Row 1: Speak item under the pointer
@@ -34,8 +34,9 @@ Item {
         text: "Speak item under the pointer:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -44,7 +45,7 @@ Item {
         width: 163.5
         height: 24
         radius: 6
-        color: modeMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
+        color: modeMa.pressed ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             x: 12
@@ -52,8 +53,9 @@ Item {
             text: root.speakModes[root.speakModeIndex] || "Only when zoomed"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -66,7 +68,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -92,8 +94,9 @@ Item {
         text: "Speech verbosity:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -102,7 +105,7 @@ Item {
         width: 163.5
         height: 24
         radius: 6
-        color: verbMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
+        color: verbMa.pressed ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             x: 12
@@ -110,8 +113,9 @@ Item {
             text: root.verbosityLevels[root.verbosityIndex] || "Low"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -124,7 +128,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -150,8 +154,9 @@ Item {
         text: "After delay:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -166,7 +171,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.dk ? "#393838" : "#e6e6e6"
+            color: root.dk ? "#343434" : "#dedede"
         }
 
         Rectangle {
@@ -175,7 +180,7 @@ Item {
             width: Math.round(root.delayRatio * (parent.width - 19)) + 9.5
             height: 6
             radius: 3
-            color: root.dk ? "#565454" : "#c5c5c5"
+            color: root.dk ? "#505050" : "#bababa"
         }
 
         Repeater {
@@ -187,7 +192,7 @@ Item {
                 width: 1.5
                 height: 1.5
                 radius: 0.75
-                color: root.dk ? "#5a5959" : "#bdbdbd"
+                color: root.dk ? "#505050" : "#b5b5b5"
             }
         }
 
@@ -199,7 +204,7 @@ Item {
             radius: 8
             color: "#ffffff"
             border.width: root.dk ? 0 : 0.5
-            border.color: "#dcdcdc"
+            border.color: "#d4d4d4"
         }
 
         MouseArea {
@@ -217,8 +222,9 @@ Item {
         text: "Short"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -227,8 +233,9 @@ Item {
         text: "Long"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Cancel & OK buttons
@@ -238,14 +245,15 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
+        color: cancelMa.pressed ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: cancelMa
@@ -260,14 +268,15 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#4c4b4b" : "#dedede") : (root.dk ? "#353333" : "#ebebeb")
+        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: okMa
