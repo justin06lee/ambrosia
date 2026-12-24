@@ -2234,9 +2234,11 @@ private:
         made.size = QSizeF(640, 640); // any other file: its sheet, as big as a Mac's icon of it
         if (!folder.isEmpty() && pictures < (whole ? 48 : 8)) {
             constexpr qint64 maxGraphicBytes = 48ll << 20;
-            QFile file(folder + QLatin1Char('/') + name);
+            const QString graphicPath = folder + QLatin1Char('/') + name;
+            const QFileInfo gfi(graphicPath);
+            QFile file(graphicPath);
             QByteArray data;
-            if (file.size() <= maxGraphicBytes && file.open(QIODevice::ReadOnly)) {
+            if (gfi.isFile() && !gfi.isSymLink() && gfi.size() <= maxGraphicBytes && file.open(QIODevice::ReadOnly)) {
                 data = file.read(maxGraphicBytes + 1);
                 if (data.size() > maxGraphicBytes)
                     data.clear();

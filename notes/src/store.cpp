@@ -141,7 +141,7 @@ QVariantList Store::read() const
     for (const QString &folder : names) {
         const QFileInfoList files = QDir(dir(folder)).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
         for (const QFileInfo &info : files) {
-            if (info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+            if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
                 continue;
             QFile source(info.absoluteFilePath());
             if (!source.open(QIODevice::ReadOnly))
@@ -167,7 +167,7 @@ QVariantList Store::stamps() const
     for (const QString &folder : names) {
         const QFileInfoList files = QDir(dir(folder)).entryInfoList({QLatin1Char('*') + suffix}, QDir::Files | QDir::Readable, QDir::Name);
         for (const QFileInfo &info : files) {
-            if (info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
+            if (!info.isFile() || info.size() > largest || info.fileName().startsWith(QLatin1Char('.')))
                 continue;
             notes.append(QVariantMap{
                 {QStringLiteral("folder"), folder},
