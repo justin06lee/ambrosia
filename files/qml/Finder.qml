@@ -18,9 +18,9 @@ QtObject {
     readonly property int minWidth: 520
     readonly property int minHeight: 300
 
-    // The sidebar: flush 180 pt (sidebarInset 8 + sidebarWidth 172) matching macOS 26 Finder.
+    // The sidebar: flush 175 pt (sidebarInset 8 + sidebarWidth 167) matching macOS 27.3 Finder.
     readonly property int sidebarInset: 8
-    readonly property int sidebarWidth: 172
+    readonly property int sidebarWidth: 167
     readonly property int sidebarRadius: windowRadius - sidebarInset
     readonly property int sidebarFirstRow: 44   // top of the first row, from the sidebar's top
     readonly property int sidebarRow: 32
@@ -72,7 +72,7 @@ QtObject {
     readonly property int iconSize: 64
     readonly property int iconCell: 112
     readonly property int iconTop: 55
-    readonly property int iconLeft: 9
+    readonly property int iconLeft: 10
 
     // The column view (measured live at 2x Retina on macOS 26 Finder, Round 200)
     readonly property int columnWidth: 245
@@ -236,7 +236,8 @@ QtObject {
     readonly property color stripe: dark ? "#32312f" : "#f4f5f5"
     readonly property color separator: hiContrast ? (dark ? "#a5a3a2" : "#8c8c8c") : (dark ? "#7f7d7c" : "#cfcfcf")
     readonly property color capsule: dark ? "#494845" : "#fcfcfb"
-    readonly property color capsuleRim: borders ? (dark ? "#9c9b99" : "#8c8c8c") : (dark ? "#686765" : "#ffffff")
+    readonly property color capsuleRim: borders ? (dark ? "#9c9b99" : "#8c8c8c") : (dark ? "#686765" : "#e2e2e2")
+    readonly property color toolbarTitleInk: dark ? "#ececec" : "#575757"
     readonly property color segmentSelected: dark ? "#5e5c5b" : "#e8e8e8"
     readonly property color lightInactive: dark ? "#54544f" : "#e0e0e0"
     readonly property color selectionInactive: dark ? "#464646" : "#dcdcdc"

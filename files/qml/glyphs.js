@@ -15,24 +15,26 @@ function rect(x, y, w, h, r) {
 var glyphs = {
     back: { stroke: "M14.5 5L7.5 12l7 7", width: 2 },
     forward: { stroke: "M9.5 5l7 7-7 7", width: 2 },
-    viewIcons: { stroke: rect(4, 4, 6.5, 6.5, 1.6) + rect(13.5, 4, 6.5, 6.5, 1.6) + rect(4, 13.5, 6.5, 6.5, 1.6) + rect(13.5, 13.5, 6.5, 6.5, 1.6) },
+    viewIcons: { stroke: rect(4, 4, 6.5, 6.5, 1.6) + rect(13.5, 4, 6.5, 6.5, 1.6) + rect(4, 13.5, 6.5, 6.5, 1.6) + rect(13.5, 13.5, 6.5, 6.5, 1.6), width: 1.8 },
     viewList: {
         stroke: "M9 6.5h11M9 12h11M9 17.5h11",
-        fill: circle(4.8, 6.5, 1.25) + circle(4.8, 12, 1.25) + circle(4.8, 17.5, 1.25),
+        fill: circle(4.8, 6.5, 1.35) + circle(4.8, 12, 1.35) + circle(4.8, 17.5, 1.35),
+        width: 1.8,
     },
-    viewColumns: { stroke: rect(3, 5, 18, 14, 2.5) + "M9 5v14M15 5v14" },
+    viewColumns: { stroke: rect(3, 5, 18, 14, 2.5) + "M9 5v14M15 5v14", width: 1.8 },
     viewGallery: {
         stroke: rect(3, 4, 18, 11.5, 2.5),
         fill: rect(3, 17.6, 2.6, 2.6, 0.7) + rect(6.85, 17.6, 2.6, 2.6, 0.7) + rect(10.7, 17.6, 2.6, 2.6, 0.7) +
             rect(14.55, 17.6, 2.6, 2.6, 0.7) + rect(18.4, 17.6, 2.6, 2.6, 0.7),
+        width: 1.8,
     },
     group: {
         stroke: "M3 4.5h18M3 13.5h18" +
             rect(3.2, 7.2, 4.4, 3.8, 0.8) + rect(9.8, 7.2, 4.4, 3.8, 0.8) + rect(16.4, 7.2, 4.4, 3.8, 0.8) +
             rect(3.2, 16.2, 4.4, 3.8, 0.8) + rect(9.8, 16.2, 4.4, 3.8, 0.8) + rect(16.4, 16.2, 4.4, 3.8, 0.8),
-        width: 1.35,
+        width: 1.65,
     },
-    chevronDown: { stroke: "M6.5 9.5l5.5 5.5 5.5-5.5", width: 2.0 },
+    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.6 },
     share: { stroke: "M8.5 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5M12 2.8v11.4M8.6 6.2L12 2.8l3.4 3.4", width: 1.65 },
     tag: {
         stroke: "M20.2 9.4V4.8a1.3 1.3 0 0 0-1.3-1.3h-4.6a1.6 1.6 0 0 0-1.13.47l-8.2 8.2a1.6 1.6 0 0 0 0 2.26l4.6 4.6a1.6 1.6 0 0 0 2.26 0l8.2-8.2a1.6 1.6 0 0 0 .47-1.13z",
@@ -50,7 +52,7 @@ var glyphs = {
         fill: circle(8.2, 12, 1.15) + circle(12, 12, 1.15) + circle(15.8, 12, 1.15),
     },
     more: { fill: circle(5, 12, 1.7) + circle(12, 12, 1.7) + circle(19, 12, 1.7) },
-    search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
+    search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 2.05 },
     recents: { stroke: circle(12, 12, 8.75) + "M12 7v5.2l3.4 2.1" },
     shared: { stroke: "M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" },
     // Applications: an A of three strokes.
@@ -83,9 +85,9 @@ var glyphs = {
         fill: "M12 4.4a1.2 1.2 0 0 1 .95.47l6.4 8.1a1.2 1.2 0 0 1-.95 1.93H5.6a1.2 1.2 0 0 1-.95-1.93l6.4-8.1A1.2 1.2 0 0 1 12 4.4z" + rect(4.6, 16.4, 14.8, 2.8, 1.4),
     },
     trash: { stroke: "M4.5 6.5h15M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7M6.3 6.5l.9 12.6a1.6 1.6 0 0 0 1.6 1.4h6.4a1.6 1.6 0 0 0 1.6-1.4l.9-12.6M10 10v7M14 10v7" },
-    disclosure: { stroke: "M10 7.5l4.5 4.5-4.5 4.5", width: 1.8 },
-    sortUp: { stroke: "M7.5 14l4.5-4.5 4.5 4.5", width: 1.6 },
-    sortDown: { stroke: "M7.5 10l4.5 4.5 4.5-4.5", width: 1.6 },
+    disclosure: { stroke: "M8.5 6.0L14.5 12l-6.0 6.0", width: 2.2 },
+    sortUp: { stroke: "M5.0 15.0L12 8.0l7.0 7.0", width: 2.0 },
+    sortDown: { stroke: "M5.0 9.0L12 16.0l7.0-7.0", width: 2.0 },
     pathSeparator: { stroke: "M9 6l6 6-6 6", width: 2.4 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
     chevronUpDown: { stroke: "M8.5 9.5L12 6l3.5 3.5M8.5 14.5L12 18l3.5-3.5", width: 2 },
