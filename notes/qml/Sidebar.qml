@@ -130,12 +130,13 @@ Item {
                         border.color: Look.tint
                     }
                     readonly property int indent: (modelData.depth ?? 0) * 14
+                    readonly property real chevronShift: (row.modelData.hasChildren ?? false) ? 10 : 0
                     Glyph {
                         visible: row.modelData.hasChildren ?? false
-                        x: Look.sidebarInset + 4 + row.indent
+                        x: Look.sidebarInset + 2 + row.indent
                         anchors.verticalCenter: parent.verticalCenter
                         name: (row.modelData.collapsed ?? false) ? "chevronRight" : "chevronDown"
-                        size: 11
+                        size: 10
                         weight: 2.0
                         color: sidebar.front ? Look.sidebarCount : Look.sidebarCountInactive
                         MouseArea {
@@ -145,7 +146,7 @@ Item {
                         }
                     }
                     Glyph {
-                        x: Look.sidebarGlyphX - 1.5 + row.indent
+                        x: Look.sidebarGlyphX - 1.5 + row.indent + row.chevronShift
                         anchors.verticalCenter: parent.verticalCenter
                         name: row.modelData.glyph
                         size: 21
@@ -155,7 +156,7 @@ Item {
                     Label {
                         id: name
                         visible: !row.renaming
-                        x: Look.sidebarTextX + row.indent
+                        x: Look.sidebarTextX + row.indent + row.chevronShift
                         width: count.x - x - 6
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
@@ -196,7 +197,7 @@ Item {
                     // The name, being changed.
                     Loader {
                         active: row.renaming
-                        x: Look.sidebarTextX - 5
+                        x: Look.sidebarTextX - 5 + row.indent + row.chevronShift
                         width: parent.width - x - Look.sidebarInset - 4
                         height: 22
                         anchors.verticalCenter: parent.verticalCenter
@@ -298,7 +299,7 @@ Item {
                                 text: tagPill.modelData.label
                                 font.pixelSize: 12
                                 font.weight: tagPill.active ? 600 : 500
-                                color: tagPill.active && sidebar.front ? "#ffffff" : Look.sidebarText
+                                color: tagPill.active && sidebar.front ? "#1c1c1e" : Look.sidebarText
                             }
                             MouseArea {
                                 anchors.fill: parent
