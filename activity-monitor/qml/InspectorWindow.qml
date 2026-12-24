@@ -210,6 +210,7 @@ Window {
     component Words: Text {
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: Look.inspectorInk
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -220,6 +221,7 @@ Window {
         id: letters
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
     }
     function past(names, least) {
         return Math.max(least, ...names.map(name => Math.ceil(letters.advanceWidth(name)) + 4));
@@ -494,6 +496,7 @@ Window {
                         text: win.files
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.variableAxes: ({ "opsz": 11 })
                         color: Look.statText
                         selectionColor: Theme.textHighlight
                         selectedTextColor: Look.statText
@@ -547,6 +550,7 @@ Window {
                             text: segment.modelData
                             font.family: Theme.uiFont
                             font.pixelSize: 12
+                            font.variableAxes: ({ "opsz": 12 })
                             color: Look.inspectorInk
                             renderType: Text.NativeRendering
                         }
