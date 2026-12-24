@@ -2828,10 +2828,20 @@ export function parseFilePath(query, homeDir = "") {
     } else {
         expanded = raw;
     }
-    // Collapse duplicate slashes and strip trailing slash except root "/".
-    let normalized = expanded.replace(/\/{2,}/g, "/");
-    if (normalized.length > 1)
-        normalized = normalized.replace(/\/+$/, "");
+    // Collapse duplicate slashes, resolve "." and ".." path segments, and strip trailing slash except root "/".
+    const rawParts = expanded.split("/");
+    const resolved = [];
+    for (let i = 0; i < rawParts.length; i++) {
+        const seg = rawParts[i];
+        if (!seg || seg === ".")
+            continue;
+        if (seg === "..") {
+            if (resolved.length > 0) resolved.pop();
+            continue;
+        }
+        resolved.push(seg);
+    }
+    const normalized = "/" + resolved.join("/");
     const slash = normalized.lastIndexOf("/");
     const name = normalized === "/" ? "/" : normalized.slice(slash + 1);
     const parent = normalized === "/" ? "/" : (slash === 0 ? "/" : normalized.slice(0, slash));
@@ -2844,7 +2854,7 @@ export function parseFilePath(query, homeDir = "") {
 // Parse macOS Spotlight dictionary queries: "define <word>", "definition of <word>", "meaning of <word>".
 export function parseDefineQuery(raw) {
     const s = String(raw ?? "").trim();
-    const m = s.match(/^(?:define|definition(?:\s+of)?|meaning(?:\s+of)?)\s+([a-zA-Z][a-zA-Z'-]{1,39})$/i);
+    const m = s.match(/^(?:define|definition(?:\s+of)?|meaning(?:\s+of)?)\s+([a-zA-Z\u00C0-\u024F][a-zA-Z\u00C0-\u024F'-]{1,39})$/i);
     return m ? m[1].toLowerCase() : "";
 }
 
@@ -2943,7 +2953,7 @@ export function parseWordNetText(word, text) {
 // "timer 1h 30m", "timer 90s", "timer 1:30 tea", "set timer for 10 minutes".
 export function parseTimerQuery(raw) {
     const s = String(raw ?? "").trim();
-    const m = s.match(/^(?:set\s+(?:a\s+)?)?timer(?:\s+for)?\s+(.+)$/i);
+    const m = s.match(/^(?:set\s+(?:a\s+)?)?(?:timer|countdown)(?:\s+for)?\s+(.+)$/i);
     if (!m)
         return null;
     let rest = m[1].trim();
@@ -3021,11 +3031,11 @@ export function parseWeatherQuery(raw) {
     if (s.length < 4 || s.length > 64)
         return "";
     let city = "";
-    const prefix = s.match(/^(?:weather|forecast)(?:\s+(?:in|for|at))?\s+([a-zA-Z\u00C0-\u024F][a-zA-Z\u00C0-\u024F\s,.'-]{1,46})$/i);
+    const prefix = s.match(/^(?:weather|forecast|temp(?:erature)?)(?:\s+(?:in|for|at))?\s+([a-zA-Z\u00C0-\u024F][a-zA-Z\u00C0-\u024F\s,.'-]{1,46})$/i);
     if (prefix) {
         city = prefix[1].trim();
     } else {
-        const suffix = s.match(/^([a-zA-Z\u00C0-\u024F][a-zA-Z\u00C0-\u024F\s,.'-]{1,46})\s+(?:weather|forecast)$/i);
+        const suffix = s.match(/^([a-zA-Z\u00C0-\u024F][a-zA-Z\u00C0-\u024F\s,.'-]{1,46})\s+(?:weather|forecast|temp(?:erature)?)$/i);
         if (suffix)
             city = suffix[1].trim();
     }
@@ -3078,19 +3088,30 @@ export function parseSystemStatus(raw) {
     const availGb = Number(kv.diskAvailGb);
     const diskTotalGb = Number(kv.diskTotalGb);
     if (Number.isFinite(availGb) && Number.isFinite(diskTotalGb) && diskTotalGb > 0) {
+        const fmtGb = (g) => g >= 1024 ? `${(g / 1024).toFixed(1)} TB` : `${g} GB`;
         const usedGb = Math.round(Math.max(0, diskTotalGb - availGb) * 10) / 10;
         const pct = Math.max(0, Math.min(100, Math.round((usedGb / diskTotalGb) * 100)));
-        out.diskSummary = `${availGb} GB available of ${diskTotalGb} GB`;
-        out.diskDetail = `${usedGb} GB used (${pct}%) · Open Storage Settings`;
+        out.diskSummary = `${fmtGb(availGb)} available of ${fmtGb(diskTotalGb)}`;
+        out.diskDetail = `${fmtGb(usedGb)} used (${pct}%) · Open Storage Settings`;
     }
     return out;
 }
 
-// Match live Spotlight system status queries: ip, uptime, ram/memory, disk/storage.
+// Match live Spotlight system status queries: ip, hostname, uptime, ram/memory, disk/storage.
 export function matchSystemStatusQuery(raw, status) {
     if (!status) return null;
     const q = String(raw ?? "").trim().toLowerCase();
     if (!q) return null;
+    if ((q === "hostname" || q === "host" || q === "computer name" || q === "my hostname") && status.host) {
+        return {
+            kind: "host",
+            answer: status.host,
+            copyValue: status.host,
+            detail: status.ip ? `Hostname · ${status.ip} · Click to copy` : "Hostname · Click to copy",
+            category: "System",
+            icon: "computer",
+        };
+    }
     if ((q === "ip" || q === "my ip" || q === "local ip" || q === "ip address") && status.ip) {
         return {
             kind: "ip",
