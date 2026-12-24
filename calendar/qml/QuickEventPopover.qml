@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Qt.labs.platform as Platform
 import Ambrosia
+import Calendar
 import "calendar.mjs" as Logic
 
 // macOS 27.3 Golden Gate Calendar Quick Event popover (toolbar + button):
@@ -29,9 +30,22 @@ Item {
     readonly property color focusRing: Theme.dark ? "#2b6f9e" : "#93b3f7"
     readonly property color accentInk: Theme.accentName === "blue" ? (Theme.dark ? "#0a84ff" : "#007aff") : Theme.accent.bg
 
-    readonly property var parsed: input.text.trim() !== ""
-        ? Logic.parseQuickEvent(input.text, Date.now(), defaultDuration)
-        : null
+    readonly property var parsed: {
+        const trimmed = input.text.trim();
+        if (trimmed === "")
+            return null;
+        if (!Prefs.recognizeEventDetails) {
+            return {
+                title: trimmed,
+                day: (window && window.day) ? window.day : Logic.dayOf(Date.now()),
+                time: "",
+                duration: defaultDuration,
+                allDay: true,
+                location: ""
+            };
+        }
+        return Logic.parseQuickEvent(input.text, Date.now(), defaultDuration);
+    }
 
     function showAt(ax, ay) {
         anchorX = ax;

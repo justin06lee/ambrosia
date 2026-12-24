@@ -352,13 +352,16 @@ PreferencesWindow {
                 target: App
                 function onMediaFolderChosen(displayPath, absPath) {
                     if (displayPath) Prefs.mediaLocation = displayPath;
-                    if (absPath) Library.importFiles([absPath]);
+                    if (absPath) Library.setMediaLocation(absPath);
                 }
             }
             FlatButton {
                 x: 243; y: 144; width: 81
                 text: "Reset"
-                onClicked: Prefs.mediaLocation = "~/Music/Media"
+                onClicked: {
+                    Prefs.mediaLocation = "~/Music/Media";
+                    Library.setMediaLocation(Prefs.mediaLocation);
+                }
             }
 
             Check {

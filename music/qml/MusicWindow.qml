@@ -494,7 +494,10 @@ Window {
         }
     }
     onVisibleChanged: ensureShown()
-    Component.onCompleted: ensureShown()
+    Component.onCompleted: {
+        Library.setMediaLocation(Prefs.mediaLocation);
+        ensureShown();
+    }
 
     MenuBar { win: win }
 

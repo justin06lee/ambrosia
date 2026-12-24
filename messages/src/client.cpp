@@ -286,6 +286,7 @@ void MessagesClient::seedWelcome()
             {QStringLiteral("isFromMe"), false},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
             {QStringLiteral("timeLabel"), formatTimestamp(now - 120000)},
+            {QStringLiteral("timestamp"), now - 120000},
             {QStringLiteral("delivered"), false},
             {QStringLiteral("reactions"), QStringList{}},
         },
@@ -295,6 +296,7 @@ void MessagesClient::seedWelcome()
             {QStringLiteral("isFromMe"), false},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
             {QStringLiteral("timeLabel"), formatTimestamp(now - 60000)},
+            {QStringLiteral("timestamp"), now - 60000},
             {QStringLiteral("delivered"), false},
             {QStringLiteral("reactions"), QStringList{}},
         },
@@ -304,6 +306,7 @@ void MessagesClient::seedWelcome()
             {QStringLiteral("isFromMe"), true},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
             {QStringLiteral("timeLabel"), formatTimestamp(now)},
+            {QStringLiteral("timestamp"), now},
             {QStringLiteral("delivered"), true},
             {QStringLiteral("reactions"), QStringList{QStringLiteral("❤️")}},
         },
@@ -626,6 +629,7 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
                 {QStringLiteral("isFromMe"), fromMe},
                 {QStringLiteral("service"), isImessage ? QStringLiteral("iMessage") : QStringLiteral("SMS")},
                 {QStringLiteral("timeLabel"), formatTimestamp(ts)},
+                {QStringLiteral("timestamp"), ts},
                 {QStringLiteral("delivered"), delivered},
                 {QStringLiteral("reactions"), reactionsByGuid.value(guid)},
             };
@@ -658,12 +662,14 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text)
             break;
         }
     }
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
     const QVariantMap optimistic{
         {QStringLiteral("guid"), tempGuid},
         {QStringLiteral("text"), trimmed},
         {QStringLiteral("isFromMe"), true},
         {QStringLiteral("service"), service},
-        {QStringLiteral("timeLabel"), formatTimestamp(QDateTime::currentMSecsSinceEpoch())},
+        {QStringLiteral("timeLabel"), formatTimestamp(nowMs)},
+        {QStringLiteral("timestamp"), nowMs},
         {QStringLiteral("delivered"), true},
         {QStringLiteral("reactions"), QStringList{}},
     };
@@ -756,12 +762,14 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
         {QStringLiteral("mimeType"), mime},
         {QStringLiteral("size"), fi.size()},
     }};
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
     const QVariantMap optimistic{
         {QStringLiteral("guid"), tempGuid},
         {QStringLiteral("text"), summary},
         {QStringLiteral("isFromMe"), true},
         {QStringLiteral("service"), service},
-        {QStringLiteral("timeLabel"), formatTimestamp(QDateTime::currentMSecsSinceEpoch())},
+        {QStringLiteral("timeLabel"), formatTimestamp(nowMs)},
+        {QStringLiteral("timestamp"), nowMs},
         {QStringLiteral("delivered"), true},
         {QStringLiteral("reactions"), QStringList{}},
         {QStringLiteral("attachments"), attList},
@@ -1061,13 +1069,15 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
             {QStringLiteral("unread"), false},
             {QStringLiteral("tint"), QStringLiteral("#34c759")},
         });
+        const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
         m_localMessages[guid] = {
             QVariantMap{
                 {QStringLiteral("guid"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
                 {QStringLiteral("text"), msg},
                 {QStringLiteral("isFromMe"), true},
                 {QStringLiteral("service"), QStringLiteral("iMessage")},
-                {QStringLiteral("timeLabel"), formatTimestamp(QDateTime::currentMSecsSinceEpoch())},
+                {QStringLiteral("timeLabel"), formatTimestamp(nowMs)},
+                {QStringLiteral("timestamp"), nowMs},
                 {QStringLiteral("delivered"), true},
                 {QStringLiteral("reactions"), QStringList{}},
             },
