@@ -431,8 +431,8 @@ export function model(blocks, drives) {
         if (disk.volumes.length > 0)
             disks.push(disk);
     }
-    const order = { internal: 0, external: 1, image: 2 };
-    disks.sort((a, b) => order[a.section] - order[b.section] || natural(a.block?.device ?? a.key, b.block?.device ?? b.key));
+    const order = Object.assign(Object.create(null), { internal: 0, external: 1, image: 2 });
+    disks.sort((a, b) => (order[a.section] ?? 9) - (order[b.section] ?? 9) || natural(a.block?.device ?? a.key, b.block?.device ?? b.key));
     return { disks: disks };
 }
 
@@ -456,7 +456,7 @@ export function diskOf(all, item) {
     return item.kind === "disk" ? item : (all.disks.find(disk => disk.key === item.disk) ?? null);
 }
 
-const sectionTitles = { internal: "Internal", external: "External", image: "Disk Images" };
+const sectionTitles = Object.assign(Object.create(null), { internal: "Internal", external: "External", image: "Disk Images" });
 
 // The sidebar: under Internal, External and Disk Images, the volumes
 // (`everything` false, as a Mac's Show Only Volumes) or each disk with its

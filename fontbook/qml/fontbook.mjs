@@ -6,7 +6,7 @@
 
 // What a font can write (the Library's keys), by name, with the letters
 // that stand for it on a card and a line of it for a sample.
-export const scripts = {
+export const scripts = Object.assign(Object.create(null), {
     latin: { name: "Latin", sample: "Aa", line: "The quick brown fox jumps over the lazy dog and runs away." },
     cyrillic: { name: "Cyrillic", sample: "Жж", line: "Съешь же ещё этих мягких французских булок, да выпей чаю." },
     greek: { name: "Greek", sample: "Αα", line: "Ξεσκεπάζω την ψυχοφθόρα βδελυγμία." },
@@ -39,7 +39,7 @@ export const scripts = {
     braille: { name: "Braille", sample: "⠿", line: "⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏" },
     emoji: { name: "Emoji", sample: "😀", line: "😀😃😄😁😆😅😂🙂😉😊😍😎" },
     math: { name: "Mathematical Symbols", sample: "∑", line: "∑∏∫∂∆∇√∞≈≠≤≥±×÷" },
-};
+});
 // Scripts that say what a typeface is for, ahead of the Latin most carry.
 const own = ["arabic", "hebrew", "devanagari", "bengali", "gurmukhi", "gujarati", "oriya", "tamil", "telugu", "kannada", "malayalam", "sinhala",
              "thai", "lao", "tibetan", "myanmar", "khmer", "ethiopic", "cherokee", "mongolian", "armenian", "georgian"];
