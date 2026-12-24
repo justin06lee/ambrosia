@@ -8,7 +8,7 @@ import FontBook
 Item {
     id: slider
 
-    required property Window window
+    required property var window
     // 0 to 1.
     property real value: 0.5
     signal moved(real value)

@@ -194,7 +194,7 @@ Item {
                 Keys.onEnterPressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 30
+                    width: 28
                     height: 28
                     radius: 14
                     color: toolbar.window.infoShown
@@ -204,7 +204,7 @@ Item {
                 }
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 30
+                    width: 28
                     height: 28
                     radius: 14
                     color: "transparent"

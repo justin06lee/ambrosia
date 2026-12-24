@@ -83,8 +83,21 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
   - Seen live (`out/live/audit-dark-mission.png`): Mission Control Spaces bar `+` is a bare skinny glyph instead of a translucent circular glass pill; Spaces bar glass/blur needs 27.3 match.
   - Real-use crash fixed (2026-12-24): opening Konsole triggered a `SIGBUS` crash in `kwin_wayland` due to `STB_GNU_UNIQUE` ELF symbol collision on `Ambrosia::Tokens::{light,dark}` between `org.ambrosia.decoration.so`, `styles/ambrosia.so`, and `ambrosia_glass.so`. Re-shoot live KDecoration3 (active/inactive Light & Dark), `⌘Tab`, and window open/close/minimize motion timing once `tenet` logs back in with the fixed packages.
 
-- [ ] **A10. Native Apps live visual sweep (Notes, TextEdit, Preview, Calculator, Calendar, Reminders, Mail, Messages, Music, Photos, Activity Monitor, Disk Utility, Font Book)**
-  - Real-use crash fixed (2026-12-24): 12 of 15 apps exited `1` at launch due to missing `../kit/PrefRadio.qml` (9 apps), root-aliased `mathnotes.mjs` (4 apps), and `TitlebarRenamePopover` alias (2 apps). Once rebuilt on `tenet`, photograph every app live (Light & Dark) against macOS 27.3 and add per-app visual gaps here.
+- [ ] **A10. Native Apps live visual sweep (Notes, TextEdit, Preview, Calculator, Calendar, Reminders, Mail, Messages, Music, Photos, Activity Monitor, Disk Utility, Font Book)** *(offline `qmlshot` FreeType SBS vs real macOS 27.3 done for capturable surfaces; live `tenet` check pending)*
+  - Real-use crash fixed (2026-12-24): 12 of 15 apps exited `1` at launch due to missing `../kit/PrefRadio.qml` (9 apps), root-aliased `mathnotes.mjs` (4 apps), and `TitlebarRenamePopover` alias (2 apps). Once rebuilt on `tenet`, verify all 15/15 apps launch cleanly and capture live Light & Dark SBS against macOS 27.3.
+  - **Verified via FreeType `qmlshot` labeled `macOS 27.3 | Ambrosia | 3x Diff` SBS (`out/ref/`)**:
+    - **Disk Utility** (`out/ref/disk-utility-27-3/sbs-du-v2-{light,dark}.png`, Light MAE `5.96`, Dark MAE `6.26` — toolbar 11pt Regular labels, unselected 400 sidebar rows, `First Aid`/`volumeGroup`/`volume` glyphs, brushed-aluminum drive + system badge, `ElideRight`, active lights & disabled `Restore`).
+    - **Font Book** (`out/ref/font-book-27-3/sbs-fb-{light,dark}.png`, Light MAE `9.57`, Dark MAE `9.80` — removed erroneous `0.75×` specimen shrink in `TypefacePage.qml`, fixed unselected 400 sidebar rows, `8 pt` active pill radius, `28×28` circular blue Info button & Light capsule rims).
+    - **Messages header chrome** (`out/ref/messages-chrome-27-3/sbs-mac27-messages-hdr-{light,dark}.png`, Light MAE `2.56`, Dark MAE `4.52` — `305 pt` sidebar, `36×36` Filter funnel + pane Compose circle, `16 pt` continuous corners; chrome-only capture, zero private content).
+    - **Notes toolbar chrome** (`out/ref/notes-sidebar-27-3/sbs-mac27-notes-tb-{light,dark}.png`, Light MAE `3.69`, Dark MAE `7.02` — `16 pt` corners, frosted Light/Dark capsules & pane fills; chrome-only capture, zero private content).
+    - **Music toolbar & floating PlayerBar** (`out/ref/music-chrome-27-3/sbs-mac27-music-{top,pill}-{light,dark}.png`, Top Light MAE `3.66`, Dark MAE `3.70` — `208 pt` sidebar, `16 pt` corners, unified `52 pt` toolbar with Filter circle + `220×36` Search pill, 4-icon PlayerBar right cluster with volume popover; chrome-only capture, zero private content).
+    - **Force Quit** (`out/ref/force-quit-27-3/sbs-fq-{light,dark}.png`, Light MAE `9.20`, Dark MAE `10.63`).
+  - **Not yet captured against live macOS 27.3 (NOT claimed matched)**:
+    - **Photos**: `charizard` shows first-run "Welcome to Photos" onboarding (per `photos/NOTES.md`, never click through) — library toolbar (`36 pt` capsules) & sidebar hairline remain unmeasured against live macOS 27.3 Photos.
+    - **Reminders**: `charizard` is gated by "Never Miss a Reminder" onboarding sheet (never press Continue) — main window colors, tiles & toolbar remain unmeasured against live macOS 27.3 Reminders.
+    - **Mail**: `charizard` has no Mail account configured (shows first-run account chooser) — main 3-pane viewer chrome remains unmeasured against live macOS 27.3 Mail.
+    - **Notes Sidebar Tag Browser**: yellow active tag pill ink (`#1c1c1e` for contrast) is unmeasured against a live Mac capture (private sidebar not captured).
+    - **Welcome Setup Assistant (`shell/Welcome.qml`)**: no live capturable macOS counterpart (Setup Assistant only runs on out-of-box boot); original Ambrosia design inspired by macOS, not pixel-matched to a live Mac capture.
 
 ### Always in front of you
 
