@@ -58,8 +58,8 @@ QtObject {
     // on 39.5; a rule under each from 35 to 16 short of the right.
     readonly property int listWidth: 280
     readonly property real listTitleX: 21
-    readonly property real listTitleBase: 24.5
-    readonly property real listCountBase: 37.5
+    readonly property real listTitleBase: 23.0
+    readonly property real listCountBase: 36.5
     readonly property int listHeading: 40
     readonly property real listHeadingX: 17
     readonly property real listHeadingBase: 24.5
@@ -106,14 +106,14 @@ QtObject {
     readonly property color divider: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
     readonly property color rule: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
     readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
-    readonly property color capsule: dark ? "#43413f" : "#f2f2f2"
-    readonly property color capsuleRim: borders ? (dark ? "#9c9b9b" : "#8c8c8c") : (dark ? "#595755" : "#d8d8d8")
+    readonly property color capsule: dark ? "#454442" : "#f2f2f2"
+    readonly property color capsuleRim: borders ? (dark ? "#9c9b9b" : "#8c8c8c") : (dark ? "#333231" : "#d3d3d3")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
-    readonly property color glyphInactive: dark ? "#7b7776" : "#b8b8b8"
+    readonly property color glyphInactive: dark ? "#7c7b79" : "#acacac"
     readonly property color glyphOff: dark ? "#656463" : "#cccccc"
     readonly property color title: dark ? "#ececec" : "#1e1e1e"
-    readonly property color titleInactive: dark ? "#6d6c6b" : "#aeaeae"
+    readonly property color titleInactive: dark ? "#706f6d" : "#b0b0b0"
     readonly property color subtitle: dark ? "#9e9e9e" : "#808080"
 
     // Notes' own color: the insertion point, a ticked item, the chosen
