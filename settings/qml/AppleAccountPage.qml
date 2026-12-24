@@ -229,6 +229,7 @@ Page {
         id: appSheet
         settings: page.settings
         sheetWidth: 440
+        onOpenChanged: if (!open) appPasswordField.text = ""
         onAccepted: {
             if (appAppleId.text.trim() !== "" && appPasswordField.text.trim() !== "")
                 AppleAccount.loginApp(appAppleId.text, appDisplayName.text, appPasswordField.text);
@@ -261,7 +262,7 @@ Page {
                     id: appDisplayName
                     width: 220
                     ring: false
-                    placeholder: "Justin Lee"
+                    placeholder: qsTr("Full Name")
                 }
             }
             FormRow {
@@ -297,6 +298,7 @@ Page {
         id: webSheet
         settings: page.settings
         sheetWidth: 420
+        onOpenChanged: if (!open) webPasswordField.text = ""
         onAccepted: {
             if (webAppleId.text.trim() !== "" && webPasswordField.text !== "")
                 AppleAccount.loginWeb(webAppleId.text, webPasswordField.text);
@@ -352,7 +354,7 @@ Page {
         id: twoFactorSheet
         settings: page.settings
         sheetWidth: 400
-        onOpenChanged: if (open) { twoFactorCode.text = ""; twoFactorCode.forceActiveFocus(); }
+        onOpenChanged: { twoFactorCode.text = ""; if (open) twoFactorCode.forceActiveFocus(); }
         onAccepted: {
             if (twoFactorCode.text.trim().length === 6)
                 AppleAccount.verifyTwoFactor(twoFactorCode.text.trim());
@@ -439,6 +441,8 @@ Page {
             }
             Platform.Menu {
                 id: twoFactorMenu
+                onAboutToShow: page.settings.menusOpen += 1
+                onAboutToHide: page.settings.menusOpen = Math.max(0, page.settings.menusOpen - 1)
                 Platform.MenuItem { text: qsTr("Paste"); enabled: twoFactorCode.canPaste; onTriggered: twoFactorCode.paste() }
                 Platform.MenuItem { text: qsTr("Clear"); enabled: twoFactorCode.text.length > 0; onTriggered: twoFactorCode.text = "" }
             }

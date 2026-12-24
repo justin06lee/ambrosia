@@ -29,7 +29,7 @@ TextInput {
     selectByMouse: true
     clip: true
     Accessible.role: Accessible.EditableText
-    Accessible.passwordEdit: field.echoMode === TextInput.Password
+    Accessible.passwordEdit: field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit
 
     onEditingFinished: {
         if (text !== value)
@@ -55,9 +55,9 @@ TextInput {
     }
     Platform.Menu {
         id: fieldMenu
-        Platform.MenuItem { text: "Cut"; enabled: field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.cut() }
+        Platform.MenuItem { text: "Cut"; enabled: !field.readOnly && field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.cut() }
         Platform.MenuItem { text: "Copy"; enabled: field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: field.paste() }
+        Platform.MenuItem { text: "Paste"; enabled: !field.readOnly && field.canPaste; onTriggered: field.paste() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Select All"; enabled: field.text.length > 0; onTriggered: field.selectAll() }
     }

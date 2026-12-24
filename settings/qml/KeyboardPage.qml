@@ -417,6 +417,8 @@ Page {
                     }
                     Platform.Menu {
                         id: repKeyMenu
+                        onAboutToShow: page.settings.menusOpen += 1
+                        onAboutToHide: page.settings.menusOpen = Math.max(0, page.settings.menusOpen - 1)
                         Platform.MenuItem { text: qsTr("Cut"); enabled: repKeyField.selectedText.length > 0; onTriggered: repKeyField.cut() }
                         Platform.MenuItem { text: qsTr("Copy"); enabled: repKeyField.selectedText.length > 0; onTriggered: repKeyField.copy() }
                         Platform.MenuItem { text: qsTr("Paste"); enabled: repKeyField.canPaste; onTriggered: repKeyField.paste() }
@@ -452,6 +454,8 @@ Page {
                     }
                     Platform.Menu {
                         id: repValMenu
+                        onAboutToShow: page.settings.menusOpen += 1
+                        onAboutToHide: page.settings.menusOpen = Math.max(0, page.settings.menusOpen - 1)
                         Platform.MenuItem { text: qsTr("Cut"); enabled: repValField.selectedText.length > 0; onTriggered: repValField.cut() }
                         Platform.MenuItem { text: qsTr("Copy"); enabled: repValField.selectedText.length > 0; onTriggered: repValField.copy() }
                         Platform.MenuItem { text: qsTr("Paste"); enabled: repValField.canPaste; onTriggered: repValField.paste() }

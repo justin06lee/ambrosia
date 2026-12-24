@@ -41,6 +41,13 @@ Page {
             open = true;
             (Accounts.passwordSet ? oldField : newField).forceActiveFocus();
         }
+        onOpenChanged: {
+            if (!open) {
+                oldField.text = "";
+                newField.text = "";
+                verifyField.text = "";
+            }
+        }
         onAccepted: {
             if (!ready)
                 return;
