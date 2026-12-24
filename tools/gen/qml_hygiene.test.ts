@@ -5508,4 +5508,113 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("88. R2611–R2619 100% OS Label/Words PlainText default, 0 missing QML module imports, 100% mounted sheets Esc/Cmd+. Shortcut, PipWindow & Spotlight/Shell MJS hardening", () => {
+        const missing: string[] = [];
+
+        // 1. R2611–R2612 100% OS-wide Label.qml & Kit/Inspector Words/Line Text.PlainText defaults
+        for (const rel of [
+            "shell/Label.qml", "settings/qml/Label.qml", "files/qml/Label.qml",
+            "activity-monitor/qml/Label.qml", "calendar/qml/Label.qml", "disk-utility/qml/Label.qml",
+            "fontbook/qml/Label.qml", "notes/qml/Label.qml", "photos/qml/Label.qml",
+            "preview-app/qml/Label.qml", "reminders/qml/Label.qml", "textedit/qml/Label.qml",
+            "kit/AlertWindow.qml", "kit/SavePanel.qml", "kit/PrintPanel.qml",
+            "kit/FontPanel.qml", "kit/ColorPanel.qml", "kit/PageSetupPanel.qml",
+            "kit/AboutWindow.qml", "kit/DocumentTitlebarPopover.qml", "kit/SpellingPanel.qml",
+            "photos/qml/InfoWindow.qml", "activity-monitor/qml/InspectorWindow.qml",
+            "settings/qml/KeyboardPage.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("textFormat: Text.PlainText"))
+                missing.push(`${rel} missing textFormat: Text.PlainText`);
+        }
+
+        // 2. R2613 100% zero missing Qt/Ambrosia module imports across all 3,166 QML files + PipWindow & TextEdit Settings Meta+W
+        const qmlRoots = [
+            "activity-monitor", "calculator", "calendar", "decoration", "disk-utility",
+            "files", "fontbook", "glass", "kit", "mail", "messages", "music",
+            "notes", "photos", "preview-app", "reminders", "session", "settings",
+            "shell", "textedit",
+        ];
+        const modChecks: ReadonlyArray<[RegExp, RegExp, string]> = [
+            [/\bTheme\./, /^\s*import\s+Ambrosia\b/m, "Ambrosia"],
+            [/\bMultiEffect\s*\{/, /^\s*import\s+QtQuick\.Effects\b/m, "QtQuick.Effects"],
+            [/\bPlatform\./, /^\s*import\s+Qt\.labs\.platform\s+as\s+Platform\b/m, "Qt.labs.platform as Platform"],
+            [/\bShape\s*\{/, /^\s*import\s+QtQuick\.Shapes\b/m, "QtQuick.Shapes"],
+            [/\bControls\./, /^\s*import\s+QtQuick\.Controls(?:\.Basic)?\s+as\s+Controls\b/m, "QtQuick.Controls as Controls"],
+            [/\bStandardPaths\./, /^\s*import\s+QtCore\b/m, "QtCore"],
+        ];
+        const walkImports = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    walkImports(full);
+                    continue;
+                }
+                if (!entry.name.endsWith(".qml") || entry.name === "Theme.qml") continue;
+                const src = readFileSync(full, "utf8");
+                const code = src.replace(/\/\/.*/g, "");
+                for (const [useRe, impRe, label] of modChecks) {
+                    if (useRe.test(code) && !impRe.test(src))
+                        missing.push(`${full.slice(ROOT.length + 1)} uses ${label} without importing it`);
+                }
+            }
+        };
+        for (const root of qmlRoots) walkImports(join(ROOT, root));
+
+        const pip = readFileSync(join(ROOT, "photos/qml/PipWindow.qml"), "utf8");
+        if (!pip.includes("import Ambrosia") || !pip.includes('sequences: ["Ctrl+W", "Meta+W"]') || !pip.includes("onClosing:"))
+            missing.push("photos/qml/PipWindow.qml missing Ambrosia import, Cmd+W shortcut, or onClosing");
+        if (!readFileSync(join(ROOT, "textedit/qml/SettingsWindow.qml"), "utf8").includes('sequences: ["Ctrl+W", "Meta+W"]'))
+            missing.push("textedit/qml/SettingsWindow.qml missing Meta+W close parity");
+
+        // 3. R2614–R2617 100% mounted app sheets have focus-independent Esc/Cmd+. Shortcut dismissal + Preview PDF password selectByMouse + Shell Overlay Cmd+.
+        const appDirs = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files",
+            "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "reminders", "textedit",
+        ];
+        const mountedSheets = new Set<string>();
+        for (const app of appDirs) {
+            const qdir = join(ROOT, app, "qml");
+            if (!existsSync(qdir)) continue;
+            for (const f of readdirSync(qdir)) {
+                if (!f.endsWith("Window.qml")) continue;
+                const wsrc = readFileSync(join(qdir, f), "utf8");
+                for (const m of wsrc.matchAll(/\b([A-Z]\w*Sheet)\s*\{/g)) {
+                    const sp = join(qdir, `${m[1]}.qml`);
+                    if (existsSync(sp)) mountedSheets.add(sp);
+                }
+            }
+        }
+        for (const sp of mountedSheets) {
+            const ssrc = readFileSync(sp, "utf8");
+            if (/^\s*Sheet\s*\{/m.test(ssrc)) continue; // inherits textedit/qml/Sheet.qml
+            if (!ssrc.includes("Shortcut") || (!ssrc.includes("Ctrl+.") && !ssrc.includes("Meta+.")))
+                missing.push(`${sp.slice(ROOT.length + 1)} missing Esc/Cmd+. Shortcut dismissal`);
+        }
+        if (!readFileSync(join(ROOT, "textedit/qml/Sheet.qml"), "utf8").includes('sequences: ["Esc", "Ctrl+.", "Meta+."]'))
+            missing.push("textedit/qml/Sheet.qml missing focus-independent Esc/Cmd+. Shortcut");
+        if (!readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8").includes('sequences: ["Escape", "Ctrl+.", "Meta+."]'))
+            missing.push("mail/qml/ComposeSheet.qml missing Cmd+. cancel parity");
+        if (!readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8").includes("event.key === Qt.Key_Period"))
+            missing.push("shell/Overlay.qml missing Cmd+. cancel parity");
+        if (!readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8").includes("id: pdfPwdMenu"))
+            missing.push("preview-app/qml/PreviewWindow.qml missing PDF unlock selectByMouse/context menu");
+
+        // 4. R2618–R2619 Spotlight & Shell MJS hardening
+        const conv = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        for (const marker of ["target.getUTCFullYear() <= 9999", "/^ascii\\s+(.)$/iu", 'kind: "host"', "(?:timer|countdown)"]) {
+            if (!conv.includes(marker))
+                missing.push(`shell/search_convert.mjs missing ${marker}`);
+        }
+        if (!readFileSync(join(ROOT, "shell/nc_mail.mjs"), "utf8").includes("Number.isFinite(rawTs)"))
+            missing.push("shell/nc_mail.mjs missing finite timestamp guard");
+        if (!readFileSync(join(ROOT, "shell/nc_notes.mjs"), "utf8").includes("Number.isFinite(rawMtime)"))
+            missing.push("shell/nc_notes.mjs missing finite mtime guard");
+        if (!readFileSync(join(ROOT, "shell/recent_docs.mjs"), "utf8").includes("/[\\r\\n\\0]/.test(decoded)"))
+            missing.push("shell/recent_docs.mjs missing NUL/newline guard");
+
+        expect(missing).toEqual([]);
+    });
 });
