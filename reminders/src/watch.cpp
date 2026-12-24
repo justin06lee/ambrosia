@@ -4,6 +4,7 @@
 #include <QDBusMessage>
 #include <QDateTime>
 #include <QDir>
+#include <QFileInfo>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QVariantMap>
@@ -48,6 +49,22 @@ Watcher::Watcher(const QString &root, QObject *parent)
     m_timer.setSingleShot(true);
     connect(&m_timer, &QTimer::timeout, this, &Watcher::check);
     connect(&m_store, &Store::changed, this, &Watcher::check);
+    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
+    if (cfgDir.isEmpty())
+        cfgDir = QDir::homePath() + QStringLiteral("/.config");
+    const QString ambDir = cfgDir + QStringLiteral("/ambrosia");
+    m_prefsFile = ambDir + QStringLiteral("/reminders.conf");
+    if (QFileInfo::exists(ambDir))
+        m_prefsWatch.addPath(ambDir);
+    if (QFileInfo(m_prefsFile).isFile())
+        m_prefsWatch.addPath(m_prefsFile);
+    auto onPrefsChanged = [this]() {
+        if (QFileInfo(m_prefsFile).isFile() && !m_prefsWatch.files().contains(m_prefsFile))
+            m_prefsWatch.addPath(m_prefsFile);
+        check();
+    };
+    connect(&m_prefsWatch, &QFileSystemWatcher::fileChanged, this, onPrefsChanged);
+    connect(&m_prefsWatch, &QFileSystemWatcher::directoryChanged, this, onPrefsChanged);
     check();
     // The Dock hears the count only while it listens: at login this may
     // be up before the shell is, and a shell started again knows nothing.
@@ -73,11 +90,10 @@ QJSValue Watcher::files()
 QString Watcher::dayTime() const
 {
     // What the Settings window keeps (qml/Prefs.qml).
-    QString cfgDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
-    if (cfgDir.isEmpty())
-        cfgDir = QDir::homePath() + QStringLiteral("/.config");
-    const QSettings prefs(cfgDir + QStringLiteral("/ambrosia/reminders.conf"),
-                          QSettings::IniFormat);
+    const QFileInfo fi(m_prefsFile);
+    if (fi.exists() && !fi.isFile())
+        return QStringLiteral("09:00");
+    const QSettings prefs(m_prefsFile, QSettings::IniFormat);
     if (!prefs.value(QStringLiteral("reminders/todayNotify"), true).toBool())
         return {};
     return prefs.value(QStringLiteral("reminders/todayAt"), QStringLiteral("09:00")).toString();
@@ -188,8 +204,12 @@ void Watcher::acted(uint id, const QString &action)
         const QJSValue text = ask(action == QLatin1String("complete") ? QStringLiteral("completed") : QStringLiteral("later"),
                                   {file.value(QStringLiteral("text")).toString(), list, uid, double(QDateTime::currentMSecsSinceEpoch())});
         // (Written, the Store says so, and what is due is looked at again.)
-        if (text.isString() && !text.toString().isEmpty() && !m_store.write(list, text.toString()))
-            qWarning("Reminders: couldn’t write the list %s", qPrintable(list));
+        if (text.isString() && !text.toString().isEmpty()) {
+            if (!m_store.write(list, text.toString()))
+                qWarning("Reminders: couldn’t write the list %s", qPrintable(list));
+            else if (action == QLatin1String("complete"))
+                QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+        }
         break;
     }
 }
