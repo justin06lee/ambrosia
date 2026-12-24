@@ -729,6 +729,9 @@ Item {
         items.push({ text: "Rotate Left", value: "rotateLeft" });
         items.push({ text: "Rotate Right", value: "rotateRight" });
         items.push({});
+        items.push({ text: "Slideshow", value: "slideshow" });
+        items.push({ text: "Show in Files", value: "reveal" });
+        items.push({});
         items.push({ text: view.window.inspecting ? "Hide Inspector" : "Show Inspector", value: "inspect" });
         pdfContextMenu.current = "mode:" + view.mode;
         pdfContextMenu.items = items;
@@ -759,6 +762,8 @@ Item {
             else if (value === "zoomOut") view.zoomOut();
             else if (value === "rotateLeft") view.rotate(-1);
             else if (value === "rotateRight") view.rotate(1);
+            else if (value === "slideshow") view.window.toggleSlideshow();
+            else if (value === "reveal") view.window.revealDocument();
             else if (value === "inspect") view.window.inspect();
         }
     }

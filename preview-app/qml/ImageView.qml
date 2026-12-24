@@ -999,6 +999,12 @@ Item {
                     items.push({ text: "Rotate Left", value: "rotateLeft" });
                     items.push({ text: "Rotate Right", value: "rotateRight" });
                     items.push({});
+                    items.push({ text: "Slideshow", value: "slideshow" });
+                    if (!view.failed) {
+                        items.push({ text: "Set Desktop Picture", value: "desktopPicture" });
+                        items.push({ text: "Show in Files", value: "reveal" });
+                    }
+                    items.push({});
                     items.push({ text: view.window.inspecting ? "Hide Inspector" : "Show Inspector", value: "inspect" });
                     imageContextMenu.items = items;
                     imageContextMenu.x = Math.max(6, Math.min(view.width - imageContextMenu.implicitWidth - 6, mouse.x - flick.contentX));
@@ -1139,6 +1145,9 @@ Item {
             else if (value === "zoomOut") view.zoomOut();
             else if (value === "rotateLeft") view.rotate(-1);
             else if (value === "rotateRight") view.rotate(1);
+            else if (value === "slideshow") view.window.toggleSlideshow();
+            else if (value === "desktopPicture") view.window.setDesktopPicture();
+            else if (value === "reveal") view.window.revealDocument();
             else if (value === "inspect") view.window.inspect();
         }
     }
