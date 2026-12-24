@@ -41,6 +41,12 @@ Rectangle {
     // Nothing under the card takes a click while it asks.
     MouseArea { visible: !sheet.matchNib; anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.cancelled()
+    }
+
     Rectangle {
         id: card
         anchors.centerIn: parent
