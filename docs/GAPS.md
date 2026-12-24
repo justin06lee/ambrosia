@@ -73,7 +73,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     1. Missing macOS 27.3's 4 floating circular mode buttons (`Applications`, `Files`, `Actions`, `Clipboard`) alongside the Spotlight search bar.
     2. Light-mode pill frost too transparent over warm wallpaper.
 
-- [ ] **A8. System Settings Window — inactive accent dimming & Appearance preview (opened regularly; Light & Dark)**
+- [ ] **A8. System Settings Window — inactive accent dimming & Appearance preview (opened regularly; Light & Dark)** *(coded in `feat-settings-window-27-3-a8`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/live/audit-light-files-active.png`, `out/live/audit-dark-files-settings.png`):
     1. Toggle switches (`Show on all Spaces`) stay bright blue `#007aff` when the System Settings window is inactive instead of dimming to neutral grey.
     2. Appearance Liquid Glass preview card uses flat vector circles instead of a realistic glass-toolbar preview.
