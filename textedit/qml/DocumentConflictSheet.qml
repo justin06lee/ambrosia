@@ -42,10 +42,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bordered 54pt-row alternating conflict versions well (20, 56, 400x183)
@@ -88,8 +89,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -114,8 +116,9 @@ Item {
             text: "Keep Selected"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

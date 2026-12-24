@@ -21,7 +21,7 @@ Item {
     signal moveClicked()
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
-    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
+    readonly property color textPrimary: dk ? "#e3e3e3" : "#343434"
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
     readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
@@ -39,10 +39,11 @@ Item {
         text: "Move To:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -61,10 +62,11 @@ Item {
             text: root.destinations[root.destinationIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -114,8 +116,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -139,8 +142,9 @@ Item {
             text: "Move"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
