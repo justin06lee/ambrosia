@@ -17,13 +17,14 @@ Item {
     property string errorMessage: "The password is incorrect."
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color primaryText: dark ? "#ffffff" : "#000000"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
     readonly property color errorColor: "#ff2600"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color secureFill: dark ? "#181818" : "#ffffff"
-    readonly property color secureBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#434242" : "#d0d0d0"
+    readonly property color secureFill: dark ? "#171717" : "#ffffff"
+    readonly property color secureBorder: dark ? "#3f3e3e" : "#e5e5e5"
+    readonly property color placeholderColor: dark ? "#aeaeae" : "#9c9c9c"
+    readonly property color hintPlaceholderColor: dark ? "#b8b8b8" : "#767676"
 
     Rectangle {
         anchors.fill: parent
@@ -40,6 +41,8 @@ Item {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.primaryText
     }
 
@@ -60,6 +63,8 @@ Item {
             visible: pwInput.text.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.placeholderColor
         }
 
@@ -75,6 +80,8 @@ Item {
             onTextChanged: root.passwordText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.primaryText
             clip: true
         }
@@ -92,6 +99,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         color: root.errorColor
     }
 
@@ -105,6 +114,8 @@ Item {
         text: "Verify:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.primaryText
     }
 
@@ -125,6 +136,8 @@ Item {
             visible: verInput.text.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.placeholderColor
         }
 
@@ -140,6 +153,8 @@ Item {
             onTextChanged: root.verifyText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.primaryText
             clip: true
         }
@@ -155,6 +170,8 @@ Item {
         text: "Password Hint:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.primaryText
     }
 
@@ -168,6 +185,8 @@ Item {
         text: "(Recommended)"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         color: root.primaryText
     }
 
@@ -190,7 +209,9 @@ Item {
             visible: hintInput.text.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.placeholderColor
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.hintPlaceholderColor
         }
 
         TextEdit {
@@ -204,6 +225,8 @@ Item {
             onTextChanged: root.hintText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.primaryText
             wrapMode: TextEdit.Wrap
             clip: true

@@ -12,7 +12,8 @@ Item {
 
     property bool isDark: Theme.dark
     property alias dark: root.isDark
-    property bool checked: true
+    property bool matchNib: false
+    property bool checked: !matchNib
     property string label: "Enable this account"
     signal toggled(bool checked)
 
@@ -30,8 +31,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.checked
-                ? (root.isDark ? "#434141" : "#dbdbdb")
-                : (root.isDark ? "#393838" : "#e6e6e6")
+                ? "#017aff"
+                : (root.isDark ? "#3f3e3e" : "#ededed")
 
             Canvas {
                 id: cbGlyph
@@ -41,7 +42,7 @@ Item {
                     if (!ctx) return
                     ctx.reset()
                     if (!root.checked) return
-                    ctx.strokeStyle = root.isDark ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -59,7 +60,9 @@ Item {
             text: root.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#dddddd" : "#262626"
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.isDark ? "#e3e3e3" : "#343434"
         }
 
         MouseArea {
