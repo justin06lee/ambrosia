@@ -180,7 +180,7 @@ Window {
     function sync() {
         if (!ready)
             return;
-        const seen = {};
+        const seen = Object.create(null);
         for (const file of Array.from(Store.stamps()))
             seen[keyOf(file.folder, file.id)] = file;
         const made = [];

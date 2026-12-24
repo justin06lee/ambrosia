@@ -48,6 +48,7 @@ Rectangle {
             anchors.fill: parent
             anchors.margins: 8
             text: root.certificateDetails
+            textFormat: Text.PlainText
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 12
