@@ -118,8 +118,8 @@ QStringList Store::folders() const
             return;
         const QString base = rel.isEmpty() ? m_root : m_root + QLatin1Char('/') + rel;
         const QDir::Filters filters = rel.isEmpty()
-            ? (QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden)
-            : (QDir::Dirs | QDir::NoDotAndDotDot);
+            ? (QDir::Dirs | QDir::NoDotAndDotDot | QDir::Hidden | QDir::NoSymLinks)
+            : (QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks);
         const QStringList found = QDir(base).entryList(filters, QDir::Name);
         for (const QString &seg : found) {
             const QString next = rel.isEmpty() ? seg : rel + QLatin1Char('/') + seg;
@@ -211,6 +211,7 @@ bool Store::write(const QString &folder, const QString &id, const QString &text)
     QSaveFile target(path);
     if (!target.open(QIODevice::WriteOnly))
         return false;
+    target.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray bytes = text.toUtf8();
     if (target.write(bytes) != bytes.size()) {
         target.cancelWriting();
@@ -222,7 +223,7 @@ bool Store::write(const QString &folder, const QString &id, const QString &text)
 bool Store::move(const QString &id, const QString &from, const QString &to)
 {
     const QString source = file(from, id), target = file(to, id);
-    if (source.isEmpty() || target.isEmpty() || !QFile::exists(source) || QFile::exists(target) || !QDir().mkpath(dir(to)))
+    if (source.isEmpty() || target.isEmpty() || !QFileInfo(source).isFile() || QFileInfo::exists(target) || QFileInfo(target).isSymLink() || !QDir().mkpath(dir(to)))
         return false;
     return QFile::rename(source, target);
 }
@@ -299,6 +300,7 @@ bool Store::saveSmartFolders(const QVariantList &list)
     QSaveFile target(m_root + QStringLiteral("/.smart-folders.json"));
     if (!target.open(QIODevice::WriteOnly))
         return false;
+    target.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray bytes = QJsonDocument(QJsonArray::fromVariantList(list)).toJson(QJsonDocument::Indented);
     if (target.write(bytes) != bytes.size()) {
         target.cancelWriting();
@@ -324,7 +326,7 @@ bool Store::writeExternalFile(const QUrl &target, const QString &text) const
 {
     const QString path = target.isLocalFile() ? target.toLocalFile()
         : (target.scheme().isEmpty() ? target.toString() : QString());
-    if (path.isEmpty())
+    if (path.isEmpty() || QFileInfo(path).isDir())
         return false;
     QDir().mkpath(QFileInfo(path).absolutePath());
     QSaveFile out(path);
