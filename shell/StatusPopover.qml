@@ -113,8 +113,11 @@ Item {
     function formatTrackTime(secs) {
         const raw = Number(secs);
         const s = Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
-        const m = Math.floor(s / 60);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
         const r = s % 60;
+        if (h > 0)
+            return h + ":" + (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
         return m + ":" + (r < 10 ? "0" : "") + r;
     }
 
