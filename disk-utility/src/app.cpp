@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 
@@ -156,12 +157,7 @@ void App::activate(QQuickWindow *window)
 
 void App::reveal(const QString &path)
 {
-    if (path.isEmpty())
-        return;
-    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("/org/freedesktop/FileManager1"),
-                                                       QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("ShowFolders"));
-    call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
-    QDBusConnection::sessionBus().asyncCall(call);
+    kitRevealInFiles(path, true);
 }
 
 void App::Open(const QStringList &files, const QString &token)

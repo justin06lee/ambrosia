@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 
@@ -534,22 +535,7 @@ void App::revealAttachment(const QString &path) const
     const QFileInfo fi(local);
     if (local.isEmpty() || !fi.isFile())
         return;
-    const QString abs = fi.absoluteFilePath();
-    QDBusConnection bus = QDBusConnection::sessionBus();
-    if (bus.isConnected() && bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.ambrosia.files"))) {
-        QDBusMessage call = QDBusMessage::createMethodCall(
-            QStringLiteral("org.ambrosia.files"),
-            QStringLiteral("/org/freedesktop/FileManager1"),
-            QStringLiteral("org.freedesktop.FileManager1"),
-            QStringLiteral("ShowItems"));
-        call << QStringList{QUrl::fromLocalFile(abs).toString()} << QString();
-        bus.asyncCall(call);
-        return;
-    }
-    if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-files")).isEmpty())
-        QProcess::startDetached(QStringLiteral("ambrosia-files"), {QStringLiteral("--select"), fi.fileName(), QStringLiteral("--"), fi.absolutePath()});
-    else
-        QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absolutePath()));
+    kitRevealInFiles(fi.absoluteFilePath(), false);
 }
 
 void App::chooseImportMail(QQuickWindow *parent)

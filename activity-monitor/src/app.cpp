@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 
@@ -305,12 +306,7 @@ bool App::makePrintPdf(const QString &title, const QString &subtitle, const QStr
 
 void App::reveal(const QString &path)
 {
-    if (path.isEmpty())
-        return;
-    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("/org/freedesktop/FileManager1"),
-                                                       QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("ShowItems"));
-    call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
-    QDBusConnection::sessionBus().asyncCall(call);
+    kitRevealInFiles(path, false);
 }
 
 void App::Show(const QString &token)

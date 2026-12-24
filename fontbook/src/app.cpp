@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../../kit/clock.h"
 #include "../../kit/highlight.h"
+#include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 
@@ -159,12 +160,7 @@ void App::activate(QQuickWindow *window)
 
 void App::reveal(const QString &path)
 {
-    if (path.isEmpty())
-        return;
-    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("/org/freedesktop/FileManager1"),
-                                                       QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("ShowItems"));
-    call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
-    QDBusConnection::sessionBus().asyncCall(call);
+    kitRevealInFiles(path, false);
 }
 
 void App::copyText(const QString &text) const

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "docx.h"
 #include "../../kit/placing.h"
@@ -675,16 +676,7 @@ bool App::moveToTrash(const QUrl &file) const
 
 void App::reveal(const QUrl &file) const
 {
-    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
-    if (path.isEmpty())
-        return;
-    QDBusMessage call = QDBusMessage::createMethodCall(
-        QStringLiteral("org.freedesktop.FileManager1"),
-        QStringLiteral("/org/freedesktop/FileManager1"),
-        QStringLiteral("org.freedesktop.FileManager1"),
-        QStringLiteral("ShowItems"));
-    call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
-    QDBusConnection::sessionBus().asyncCall(call);
+    kitRevealInFiles(file.isLocalFile() ? file.toLocalFile() : file.toString(), false);
 }
 
 void App::shareFile(const QString &target, const QUrl &file) const
