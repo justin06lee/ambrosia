@@ -510,7 +510,7 @@ Window {
         }
         return String(list[0].email || "").trim();
     }
-    function openCompose(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths) {
+    function openCompose(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat) {
         let cc = ccAddr || "";
         let bcc = bccAddr || "";
         if (Prefs.autoCopySelf) {
@@ -527,7 +527,7 @@ Window {
                 }
             }
         }
-        composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc, attPaths || []);
+        composeSheet.openWith(toAddr, subj, bodyText, dId, cc, bcc, attPaths || [], forceFormat || "");
     }
     function openMailto(uri, attPaths) {
         const parsed = App.parseMailto(uri || "");
@@ -792,12 +792,18 @@ Window {
                 : raw;
             replyBody = "\n\nOn " + currentMsg.dateLabel + ", " + currentMsg.sender + " wrote:\n" + quoted;
         }
-        openCompose(primaryTo, subj, replyBody, "", cc);
+        const origFmt = Prefs.sameFormatAsOriginal
+            ? ((currentMsg.htmlBody && String(currentMsg.htmlBody).trim() !== "") ? "rich" : "plain")
+            : "";
+        openCompose(primaryTo, subj, replyBody, "", cc, "", [], origFmt);
     }
     function forwardSelected() {
         if (!currentMsg.id) return;
         const subj = currentMsg.subject.startsWith("Fwd:") ? currentMsg.subject : ("Fwd: " + currentMsg.subject);
-        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "", "", currentMsg.attachments || []);
+        const origFmt = Prefs.sameFormatAsOriginal
+            ? ((currentMsg.htmlBody && String(currentMsg.htmlBody).trim() !== "") ? "rich" : "plain")
+            : "";
+        openCompose("", subj, "\n\n---------- Forwarded message ----------\nFrom: " + currentMsg.sender + "\nSubject: " + currentMsg.subject + "\n\n" + currentMsg.body, "", "", "", currentMsg.attachments || [], origFmt);
     }
     function redirectSelected() {
         if (!currentMsg.id) return;

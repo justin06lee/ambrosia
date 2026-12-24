@@ -13,8 +13,18 @@ Rectangle {
     property string initialBody: ""
     property string errorText: ""
     property bool sendLaterMenuOpen: false
+    property bool plainFormat: Prefs.messageFormat === "plain"
     property var attachments: []
     property var hostWindow: null
+    function parseFontSpec(spec, fallbackFamily, fallbackSize) {
+        const s = String(spec || "").trim();
+        const m = s.match(/^(.*?)\s+(\d+(?:\.\d+)?)$/);
+        if (m) {
+            const sz = Math.max(9, Math.min(36, Math.round(Number(m[2]))));
+            return { family: m[1].trim() || fallbackFamily, size: sz };
+        }
+        return { family: s || fallbackFamily, size: fallbackSize };
+    }
     signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc, var attachments)
     signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc, var attachments)
     signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason, var attachments)
@@ -89,13 +99,15 @@ Rectangle {
         return false;
     }
 
-    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths) {
+    function openWith(toAddr, subj, bodyText, dId, ccAddr, bccAddr, attPaths, forceFormat) {
         draftId = dId || "";
         toField.text = toAddr || "";
         ccField.text = ccAddr || "";
         bccField.text = bccAddr || "";
         subjField.text = subj || "";
         bodyEdit.text = bodyText || "";
+        plainFormat = forceFormat === "plain" ? true
+            : (forceFormat === "rich" ? false : Prefs.messageFormat === "plain");
         attachments = Array.isArray(attPaths)
             ? attPaths.map(a => (a && typeof a === "object") ? String(a.path || "") : String(a || "")).filter(Boolean)
             : [];
@@ -487,7 +499,10 @@ Rectangle {
                     TextEdit {
                         id: bodyEdit
                         width: parent.width
-                        font.family: Theme.uiFont; font.pixelSize: 13
+                        readonly property var activeFont: sheet.plainFormat
+                            ? sheet.parseFontSpec(Prefs.fixedFont, Theme.monoFont, 12)
+                            : sheet.parseFontSpec(Prefs.messageFont, Theme.uiFont, 13)
+                        font.family: activeFont.family; font.pixelSize: activeFont.size
                         color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
                         selectByMouse: true
                         wrapMode: TextEdit.Wrap
@@ -534,6 +549,10 @@ Rectangle {
                             Platform.MenuItem { text: "Select All"; enabled: bodyEdit.text.length > 0; onTriggered: bodyEdit.selectAll() }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Add Link…"; onTriggered: sheet.openAddLink() }
+                            Platform.MenuItem {
+                                text: sheet.plainFormat ? "Make Rich Text" : "Make Plain Text"
+                                onTriggered: sheet.plainFormat = !sheet.plainFormat
+                            }
                             Platform.Menu {
                                 title: "Substitutions"
                                 Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
