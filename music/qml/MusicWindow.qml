@@ -482,7 +482,7 @@ Window {
     height: Look.windowHeight
     minimumWidth: 760
     minimumHeight: 480
-    flags: Qt.Window | Qt.FramelessWindowHint | ((win.miniPlayer && Prefs.keepMiniPlayerOnTop) ? Qt.WindowStaysOnTopHint : 0)
+    flags: Qt.Window | Qt.FramelessWindowHint | (((win.miniPlayer && Prefs.keepMiniPlayerOnTop) || ((win.fullScreenPlayerOpen || win.visualizerOpen) && Prefs.keepVideoOnTop)) ? Qt.WindowStaysOnTopHint : 0)
     color: "transparent"
 
     property bool decorated: false
