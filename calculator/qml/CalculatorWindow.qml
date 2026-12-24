@@ -742,6 +742,8 @@ Window {
     }
     Platform.Menu {
         id: modeMenu
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem { text: "Basic"; checkable: true; checked: win.mode === "basic"; onTriggered: win.setMode("basic") }
         Platform.MenuItem { text: "Scientific"; checkable: true; checked: win.mode === "scientific"; onTriggered: win.setMode("scientific") }
         Platform.MenuItem { text: "Programmer"; checkable: true; checked: win.mode === "programmer"; onTriggered: win.setMode("programmer") }
@@ -751,6 +753,8 @@ Window {
     }
     Platform.Menu {
         id: displayMenu
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem { text: "Copy"; onTriggered: win.copy() }
         Platform.MenuItem {
             text: "Copy Expression"

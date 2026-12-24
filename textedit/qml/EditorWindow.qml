@@ -2016,6 +2016,8 @@ Window {
             }
             Platform.Menu {
                 id: context
+                onAboutToShow: win.menusOpen += 1
+                onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                 // The misspelled word it was opened on ("" for none),
                 // where, and what it may have been.
                 property string word: ""

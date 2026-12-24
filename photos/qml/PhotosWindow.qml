@@ -922,6 +922,8 @@ Window {
     // A picture's shortcut menu (a row's is the sidebar's).
     Platform.Menu {
         id: photoMenu
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem { text: "Get Info"; onTriggered: info.show() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Edit Photo"; visible: !win.filmOpen; onTriggered: win.toggleEditMode() }
