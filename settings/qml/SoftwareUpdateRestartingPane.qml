@@ -15,7 +15,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Canvas {
@@ -32,12 +32,15 @@ Item {
             ctx.reset()
             ctx.save()
             ctx.translate(8, 8)
-            ctx.strokeStyle = root.isDark ? "#605f5f" : "#b9b9b9"
+            var shades = root.isDark
+                ? ["#737373", "#646464", "#555555", "#474747", "#3a3a3a", "#323232", "#404040", "#5a5a5a"]
+                : ["#9a9a9a", "#a9a9a9", "#b8b8b8", "#c8c8c8", "#d6d6d6", "#e1e1e1", "#cccccc", "#b0b0b0"]
             ctx.lineWidth = 1.6
             ctx.lineCap = "round"
             for (var i = 0; i < 8; i++) {
                 ctx.save()
                 ctx.rotate(i * Math.PI / 4)
+                ctx.strokeStyle = shades[i]
                 ctx.beginPath()
                 ctx.moveTo(0, -3.5)
                 ctx.lineTo(0, -6.8)
@@ -55,7 +58,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

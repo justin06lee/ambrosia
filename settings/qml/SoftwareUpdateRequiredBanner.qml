@@ -17,18 +17,19 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
         x: 2
-        y: 5
+        y: 4
         width: parent.width - 4
         text: root.message
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -37,8 +38,9 @@ Item {
         text: root.secondaryActionLabel
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#e5e5e5" : "#303030"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
