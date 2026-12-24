@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property string findText: ""
     property string replaceText: ""
@@ -36,7 +37,9 @@ Item {
     readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
     readonly property color comboPillFill: dk ? "#2c2c2c" : "#e9e9e9"
     readonly property color chkOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color chkOn: dk ? "#434141" : "#dbdbdb"
+    readonly property color chkOn: matchNib ? (dk ? "#434141" : "#dbdbdb") : "#017aff"
+    readonly property color chkTick: matchNib ? textControl : "#ffffff"
+    readonly property color chkText: dk ? "#e3e3e3" : "#343434"
     readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
 
@@ -65,10 +68,11 @@ Item {
             onTextEdited: parent.edited(text)
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -110,10 +114,11 @@ Item {
         text: "Find:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     PatternCombo {
@@ -131,10 +136,11 @@ Item {
         text: "Replace with:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     PatternCombo {
@@ -152,10 +158,11 @@ Item {
         text: root.statusBadge
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textMuted
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Ignore case checkbox (98.5, 82)
@@ -174,7 +181,7 @@ Item {
             Canvas {
                 anchors.fill: parent
                 visible: root.ignoreCase
-                property color ink: root.textControl
+                property color ink: root.chkTick
                 onInkChanged: requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
@@ -202,9 +209,10 @@ Item {
             text: "Ignore case"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.chkText
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -230,7 +238,7 @@ Item {
             Canvas {
                 anchors.fill: parent
                 visible: root.wrapAround
-                property color ink: root.textControl
+                property color ink: root.chkTick
                 onInkChanged: requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
@@ -258,9 +266,10 @@ Item {
             text: "Wrap around"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.chkText
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -287,9 +296,10 @@ Item {
             text: root.matchModes[root.matchModeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -339,8 +349,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

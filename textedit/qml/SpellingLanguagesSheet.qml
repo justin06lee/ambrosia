@@ -42,10 +42,12 @@ Item {
         text: root.introText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        lineHeight: 1.04
+        font.variableAxes: ({ "opsz": 13 })
+        lineHeight: 16
+        lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bordered 20pt-row alternating language list well (20, 76, 314x224)
@@ -78,15 +80,17 @@ Item {
     Text {
         x: 20
         y: 308
-        width: 314
+        width: 304
         height: 48
         text: root.hintText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        lineHeight: 1.04
+        font.variableAxes: ({ "opsz": 13 })
+        lineHeight: 16
+        lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Cancel (190, 364, 66x24)
@@ -103,8 +107,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -129,8 +134,9 @@ Item {
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -55,9 +55,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component NumericField: Rectangle {
@@ -81,11 +82,12 @@ Item {
                 anchors.rightMargin: 6
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 horizontalAlignment: TextInput.AlignRight
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -170,8 +172,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -266,9 +269,10 @@ Item {
         text: "px"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     PillColorWell {
@@ -299,9 +303,10 @@ Item {
             text: root.backgroundMode
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {

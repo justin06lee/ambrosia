@@ -54,9 +54,10 @@ Item {
         text: "Display Font Sizes as:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component CheckRow: Item {
@@ -104,9 +105,10 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -154,10 +156,11 @@ Item {
         text: "New Size:"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ "opsz": 10 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -180,11 +183,12 @@ Item {
                 onTextEdited: root.newSizeText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 14
+                font.variableAxes: ({ "opsz": 14 })
                 color: root.textPrimary
                 horizontalAlignment: TextInput.AlignHCenter
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -271,10 +275,11 @@ Item {
         text: "Max:"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ "opsz": 10 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -297,11 +302,12 @@ Item {
                 onTextEdited: root.maxSizeText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 14
+                font.variableAxes: ({ "opsz": 14 })
                 color: root.textPrimary
                 horizontalAlignment: TextInput.AlignHCenter
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -346,10 +352,11 @@ Item {
         text: "Min:"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ "opsz": 10 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -372,11 +379,12 @@ Item {
                 onTextEdited: root.minSizeText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 14
+                font.variableAxes: ({ "opsz": 14 })
                 color: root.textPrimary
                 horizontalAlignment: TextInput.AlignHCenter
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -395,8 +403,9 @@ Item {
             text: "Reset Sizes"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -421,8 +430,9 @@ Item {
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
