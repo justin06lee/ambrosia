@@ -368,6 +368,7 @@ Page {
                         x: 10; width: 130; anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: modelData.replace
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 12
                         color: sel ? "#ffffff" : Theme.color.label.primary
                     }
@@ -375,6 +376,7 @@ Page {
                         x: 150; width: parent.width - 160; anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: modelData.with
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 12
                         color: sel ? "#ffffff" : Theme.color.label.primary
                     }

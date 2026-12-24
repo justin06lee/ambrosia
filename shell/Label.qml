@@ -11,5 +11,6 @@ Text {
     font.letterSpacing: style.tracking
     color: Theme.color.label.primary
     verticalAlignment: Text.AlignVCenter
+    textFormat: Text.PlainText
     renderType: Text.NativeRendering
 }
