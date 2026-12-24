@@ -642,4 +642,29 @@ Rectangle {
     property alias toField: toRow.input
     property alias ccField: ccRow.input
     property alias subjField: subjRow.input
+
+    DropArea {
+        anchors.fill: parent
+        enabled: sheet.visible
+        keys: ["text/uri-list"]
+        onEntered: function(drag) {
+            const urls = drag.urls || [];
+            drag.accepted = urls.some(u => String(u).startsWith("file://"));
+        }
+        onDropped: function(drop) {
+            if (!drop.hasUrls) return;
+            const paths = [];
+            for (let i = 0; i < drop.urls.length; ++i) {
+                const raw = String(drop.urls[i] || "");
+                if (!raw.startsWith("file://")) continue;
+                const local = App.mailFilePath(raw);
+                if (local !== "")
+                    paths.push(local);
+            }
+            if (paths.length > 0) {
+                sheet.addAttachments(paths);
+                drop.acceptProposedAction();
+            }
+        }
+    }
 }

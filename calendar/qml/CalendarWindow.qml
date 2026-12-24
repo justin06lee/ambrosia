@@ -1907,6 +1907,43 @@ Window {
             border.color: Look.rim
         }
 
+        DropArea {
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onEntered: function(drag) {
+                const urls = drag.urls || [];
+                drag.accepted = urls.some(u => {
+                    const s = String(u).toLowerCase();
+                    return s.startsWith("file://") && (s.endsWith(".ics") || s.endsWith(".icbu"));
+                });
+            }
+            onDropped: function(drop) {
+                if (!drop.hasUrls) return;
+                const batch = [];
+                for (let i = 0; i < drop.urls.length; ++i) {
+                    const u = drop.urls[i];
+                    const s = String(u || "").toLowerCase();
+                    if (!s.startsWith("file://")) continue;
+                    if (s.endsWith(".icbu")) {
+                        const archived = App.readArchive(u);
+                        if (Array.isArray(archived)) {
+                            for (let k = 0; k < archived.length; ++k)
+                                if (archived[k] && archived[k].text !== undefined)
+                                    batch.push(archived[k]);
+                        }
+                    } else if (s.endsWith(".ics")) {
+                        const one = App.readFile(u);
+                        if (one && one.text !== undefined)
+                            batch.push(one);
+                    }
+                }
+                if (batch.length > 0) {
+                    win.takeIn(batch);
+                    drop.acceptProposedAction();
+                }
+            }
+        }
+
         // Resizing by the edges and corners.
         Repeater {
             model: win.maximized ? [] : [

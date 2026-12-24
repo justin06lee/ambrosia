@@ -2081,5 +2081,43 @@ Window {
         }
         TrackingProtectionSheet { id: trackingProtectionSheet; visible: false }
         PrintingProgressSheet { id: printingProgressSheet; anchors.fill: parent; window: win }
+
+        DropArea {
+            anchors.fill: parent
+            enabled: !composeSheet.visible
+            keys: ["text/uri-list"]
+            onEntered: function(drag) {
+                const urls = drag.urls || [];
+                drag.accepted = urls.some(u => String(u).startsWith("file://"));
+            }
+            onDropped: function(drop) {
+                if (!drop.hasUrls) return;
+                const attachPaths = [];
+                let imported = 0;
+                for (let i = 0; i < drop.urls.length; ++i) {
+                    const raw = String(drop.urls[i] || "");
+                    if (!raw.startsWith("file://")) continue;
+                    const local = App.mailFilePath(raw);
+                    if (local === "") continue;
+                    const low = local.toLowerCase();
+                    if (low.endsWith(".eml")) {
+                        if (MailStore.importEmlFile(local, win.mailbox) !== "")
+                            imported++;
+                    } else if (low.endsWith(".mbox")) {
+                        imported += MailStore.importMboxFile(local, win.mailbox);
+                    } else {
+                        attachPaths.push(local);
+                    }
+                }
+                if (imported > 0) {
+                    win.remindToastText = imported === 1 ? "Imported 1 message" : ("Imported " + imported + " messages");
+                    remindToastTimer.restart();
+                }
+                if (attachPaths.length > 0)
+                    composeSheet.openWith("", "", "", "", "", "", attachPaths);
+                if (imported > 0 || attachPaths.length > 0)
+                    drop.acceptProposedAction();
+            }
+        }
     }
 }
