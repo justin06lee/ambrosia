@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // What Finder's preview lists under an item's name (in the gallery's pane
@@ -83,7 +84,7 @@ Item {
                 }
                 Label {
                     id: value
-                    readonly property real room: details.width - details.textX - details.valueRight - name.implicitWidth - 12
+                    readonly property real room: Math.max(24, details.width - details.textX - details.valueRight - name.implicitWidth - 12)
                     x: details.width - details.valueRight - width
                     y: 15.5 - baselineOffset
                     width: Math.min(implicitWidth, room)
@@ -92,6 +93,16 @@ Item {
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignRight
                     text: row.modelData.value
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    onPressed: (mouse) => {
+                        mouse.accepted = true;
+                        metaMenu.fieldName = String(row.modelData.label ?? "");
+                        metaMenu.fieldValue = String(row.modelData.value ?? "");
+                        metaMenu.open();
+                    }
                 }
                 Rectangle {
                     visible: row.index < details.rows.length - 1
@@ -125,5 +136,25 @@ Item {
         textTop: 1
         placeholderSize: 12
         placeholderColor: Theme.color.label.tertiary
+    }
+
+    Platform.Menu {
+        id: metaMenu
+        property string fieldName: ""
+        property string fieldValue: ""
+        onAboutToShow: details.finder.menusOpen += 1
+        onAboutToHide: details.finder.menusOpen = Math.max(0, details.finder.menusOpen - 1)
+        Platform.MenuItem {
+            text: metaMenu.fieldValue !== ""
+                ? ("Copy “" + (metaMenu.fieldValue.length > 36 ? metaMenu.fieldValue.slice(0, 35) + "…" : metaMenu.fieldValue).replace(/&/g, "&&") + "”")
+                : "Copy Value"
+            enabled: metaMenu.fieldValue !== ""
+            onTriggered: FileOps.copyText(metaMenu.fieldValue)
+        }
+        Platform.MenuItem {
+            text: "Copy Row"
+            enabled: metaMenu.fieldName !== "" && metaMenu.fieldValue !== ""
+            onTriggered: FileOps.copyText(metaMenu.fieldName + ": " + metaMenu.fieldValue)
+        }
     }
 }

@@ -146,7 +146,7 @@ Rectangle {
                         id: drop
                         anchors.fill: parent
                         anchors.margins: -4
-                        enabled: crumb.modelData.url.toString().startsWith("file:///") && crumb.modelData.url.toString() !== "file:///"
+                        enabled: crumb.modelData.item !== true && crumb.modelData.url.toString().startsWith("file:///") && crumb.modelData.url.toString() !== "file:///"
                         keys: ["text/uri-list"]
                         onEntered: (drag) => {
                             drag.accept(drag.supportedActions & Qt.MoveAction ? Qt.MoveAction : Qt.CopyAction);

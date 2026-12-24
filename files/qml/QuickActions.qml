@@ -58,6 +58,39 @@ Item {
                                         : actions.hasLocalItem
             readonly property color ink: !works ? Theme.color.label.tertiary : press.pressed ? Theme.color.label.primary : Finder.listSecondaryInk
             enabled: works
+            activeFocusOnTab: works
+            Accessible.role: Accessible.Button
+            Accessible.name: modelData[1]
+            function trigger() {
+                if (!works)
+                    return;
+                if (button.kind === "rotateLeft") {
+                    actions.finder.rotateLeft([actions.item]);
+                } else if (button.kind === "markup") {
+                    App.markup(actions.item);
+                } else {
+                    const at = press.mapToItem(null, press.width / 2, 0);
+                    actions.finder.quickActionsMenu(actions.item, at.x, at.y);
+                }
+            }
+            Keys.onPressed: (event) => {
+                if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    button.trigger();
+                    event.accepted = true;
+                }
+            }
+
+            Rectangle {
+                visible: button.activeFocus && button.focusReason === Qt.TabFocusReason
+                x: button.middle - actions.pitch / 2 + 2
+                y: actions.glyphMiddle - 16
+                width: actions.pitch - 4
+                height: actions.labelBase + 8 - y
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Theme.accent.bg
+            }
 
             Glyph {
                 x: button.middle - width / 2
@@ -81,18 +114,7 @@ Item {
                 width: actions.pitch
                 height: actions.labelBase + 8 - y
                 cursorShape: button.works ? Qt.PointingHandCursor : Qt.ArrowCursor
-                Accessible.role: Accessible.Button
-                Accessible.name: button.modelData[1]
-                onClicked: {
-                    if (button.kind === "rotateLeft") {
-                        actions.finder.rotateLeft([actions.item]);
-                    } else if (button.kind === "markup") {
-                        App.markup(actions.item);
-                    } else {
-                        const at = press.mapToItem(null, width / 2, 0);
-                        actions.finder.quickActionsMenu(actions.item, at.x, at.y);
-                    }
-                }
+                onClicked: button.trigger()
             }
         }
     }
