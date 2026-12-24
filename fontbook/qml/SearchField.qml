@@ -82,6 +82,8 @@ Capsule {
         }
         Platform.Menu {
             id: searchMenu
+            onAboutToShow: if (field.window) field.window.menusOpen++
+            onAboutToHide: if (field.window) field.window.menusOpen = Math.max(0, field.window.menusOpen - 1)
             Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
             Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
             Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }

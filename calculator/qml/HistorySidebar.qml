@@ -122,6 +122,8 @@ Rectangle {
             }
             Platform.Menu {
                 id: histSearchMenu
+                onAboutToShow: if (sidebar.window) sidebar.window.menusOpen++
+                onAboutToHide: if (sidebar.window) sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
                 Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: { searchInput.cut(); sidebar.window.historyQuery = searchInput.text; } }
                 Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
                 Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: { searchInput.paste(); sidebar.window.historyQuery = searchInput.text; } }

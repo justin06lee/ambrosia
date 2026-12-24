@@ -210,6 +210,8 @@ Window {
                 }
                 Platform.Menu {
                     id: unitSearchMenu
+                    onAboutToShow: { const w = picker.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                    onAboutToHide: { const w = picker.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
                     Platform.MenuItem { text: "Cut"; enabled: search.selectedText.length > 0; onTriggered: search.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: search.selectedText.length > 0; onTriggered: search.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: search.canPaste; onTriggered: search.paste() }
