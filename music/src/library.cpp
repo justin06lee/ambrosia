@@ -377,10 +377,12 @@ QVariantMap Library::readTrack(const QString &filePath)
 void Library::rescan()
 {
     QVariantList found;
-    QDirIterator it(m_root, QDir::Files, QDirIterator::Subdirectories);
-    while (it.hasNext()) {
+    QDirIterator it(m_root, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    constexpr int kMaxTracks = 50000;
+    while (it.hasNext() && found.size() < kMaxTracks) {
         const QString p = it.next();
-        if (isAudioSuffix(QFileInfo(p).suffix()))
+        const QFileInfo fi(p);
+        if (fi.isFile() && isAudioSuffix(fi.suffix()))
             found.append(readTrack(p));
     }
     std::sort(found.begin(), found.end(), [](const QVariant &a, const QVariant &b) {
@@ -479,9 +481,12 @@ void Library::importFiles(const QStringList &paths)
         if (!fi.exists())
             continue;
         if (fi.isDir()) {
-            QDirIterator it(local, QDir::Files, QDirIterator::Subdirectories);
-            while (it.hasNext())
+            QDirIterator it(local, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+            int seen = 0;
+            while (it.hasNext() && seen < 10000) {
+                ++seen;
                 ingestOne(it.next());
+            }
             continue;
         }
         ingestOne(local);
