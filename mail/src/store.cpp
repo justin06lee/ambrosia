@@ -371,9 +371,38 @@ QString MailStore::classifyCategory(const QString &from, const QString &subject)
     return QStringLiteral("primary");
 }
 
+namespace {
+
+QStringList tokenizeSearchQuery(const QString &query)
+{
+    QStringList tokens;
+    QString cur;
+    bool inQuotes = false;
+    for (qsizetype i = 0; i < query.size(); ++i) {
+        const QChar ch = query.at(i);
+        if (ch == QLatin1Char('"')) {
+            inQuotes = !inQuotes;
+            continue;
+        }
+        if (!inQuotes && ch.isSpace()) {
+            if (!cur.isEmpty()) {
+                tokens.append(cur);
+                cur.clear();
+            }
+            continue;
+        }
+        cur.append(ch);
+    }
+    if (!cur.isEmpty())
+        tokens.append(cur);
+    return tokens;
+}
+
+} // namespace
+
 QVariantList MailStore::filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const
 {
-    const QString q = query.trimmed().toLower();
+    const QStringList tokens = tokenizeSearchQuery(query.trimmed().toLower());
     QVariantList out;
     for (const QVariant &v : m_messages) {
         const QVariantMap m = v.toMap();
@@ -399,13 +428,72 @@ QVariantList MailStore::filtered(const QString &mailbox, const QString &category
         }
         if (unreadOnly && m.value(QStringLiteral("read")).toBool())
             continue;
-        if (!q.isEmpty()) {
-            const bool hit = m.value(QStringLiteral("sender")).toString().toLower().contains(q) ||
-                             m.value(QStringLiteral("from")).toString().toLower().contains(q) ||
-                             m.value(QStringLiteral("to")).toString().toLower().contains(q) ||
-                             m.value(QStringLiteral("subject")).toString().toLower().contains(q) ||
-                             m.value(QStringLiteral("body")).toString().toLower().contains(q);
-            if (!hit)
+        if (!tokens.isEmpty()) {
+            const QString sender = m.value(QStringLiteral("sender")).toString().toLower();
+            const QString from = m.value(QStringLiteral("from")).toString().toLower();
+            const QString to = m.value(QStringLiteral("to")).toString().toLower();
+            const QString cc = m.value(QStringLiteral("cc")).toString().toLower();
+            const QString subject = m.value(QStringLiteral("subject")).toString().toLower();
+            const QString body = m.value(QStringLiteral("body")).toString().toLower();
+            const QVariantList attachments = m.value(QStringLiteral("attachments")).toList();
+            const bool isRead = m.value(QStringLiteral("read")).toBool();
+            const bool isFlagged = m.value(QStringLiteral("flagged")).toBool();
+            const bool vipMatch = isVip(from) || isVip(sender);
+            bool allMatch = true;
+            for (QString tok : tokens) {
+                bool negate = false;
+                if (tok.startsWith(QLatin1Char('-')) && tok.size() > 1) {
+                    negate = true;
+                    tok = tok.mid(1);
+                }
+                bool hit = false;
+                if (tok.startsWith(QLatin1String("from:"))) {
+                    const QString val = tok.mid(5);
+                    hit = val.isEmpty() || sender.contains(val) || from.contains(val);
+                } else if (tok.startsWith(QLatin1String("to:"))) {
+                    const QString val = tok.mid(3);
+                    hit = val.isEmpty() || to.contains(val) || cc.contains(val);
+                } else if (tok.startsWith(QLatin1String("cc:"))) {
+                    const QString val = tok.mid(3);
+                    hit = val.isEmpty() || cc.contains(val);
+                } else if (tok.startsWith(QLatin1String("subject:"))) {
+                    const QString val = tok.mid(8);
+                    hit = val.isEmpty() || subject.contains(val);
+                } else if (tok == QLatin1String("is:unread")) {
+                    hit = !isRead;
+                } else if (tok == QLatin1String("is:read")) {
+                    hit = isRead;
+                } else if (tok == QLatin1String("is:flagged")) {
+                    hit = isFlagged;
+                } else if (tok == QLatin1String("is:unflagged")) {
+                    hit = !isFlagged;
+                } else if (tok == QLatin1String("is:vip")) {
+                    hit = vipMatch;
+                } else if (tok == QLatin1String("has:attachment") || tok == QLatin1String("has:attachments")) {
+                    hit = !attachments.isEmpty();
+                } else {
+                    hit = sender.contains(tok) || from.contains(tok) || to.contains(tok)
+                        || cc.contains(tok) || subject.contains(tok) || body.contains(tok);
+                    if (!hit && !attachments.isEmpty()) {
+                        for (const QVariant &av : attachments) {
+                            const QString attName = av.typeId() == QMetaType::QVariantMap
+                                ? av.toMap().value(QStringLiteral("name")).toString().toLower()
+                                : av.toString().toLower();
+                            if (attName.contains(tok)) {
+                                hit = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (negate)
+                    hit = !hit;
+                if (!hit) {
+                    allMatch = false;
+                    break;
+                }
+            }
+            if (!allMatch)
                 continue;
         }
         out.append(m);

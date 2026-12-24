@@ -936,8 +936,8 @@ void MessagesClient::deleteMessage(const QString &messageGuid)
 
 QVariantList MessagesClient::filteredChats(const QString &query) const
 {
-    const QString q = query.trimmed().toLower();
-    if (q.isEmpty()) {
+    const QString trimmed = query.trimmed().toLower();
+    if (trimmed.isEmpty()) {
         if (m_pinnedGuids.isEmpty())
             return m_chats;
         QVariantList out;
@@ -947,12 +947,107 @@ QVariantList MessagesClient::filteredChats(const QString &query) const
         }
         return out;
     }
+
+    QStringList tokens;
+    QString cur;
+    bool inQuotes = false;
+    for (qsizetype i = 0; i < trimmed.size(); ++i) {
+        const QChar ch = trimmed.at(i);
+        if (ch == QLatin1Char('"')) {
+            inQuotes = !inQuotes;
+            continue;
+        }
+        if (!inQuotes && ch.isSpace()) {
+            if (!cur.isEmpty()) {
+                tokens.append(cur);
+                cur.clear();
+            }
+            continue;
+        }
+        cur.append(ch);
+    }
+    if (!cur.isEmpty())
+        tokens.append(cur);
+
     QVariantList out;
     for (const QVariant &v : m_chats) {
         const QVariantMap c = v.toMap();
-        if (c.value(QStringLiteral("name")).toString().toLower().contains(q)
-            || c.value(QStringLiteral("preview")).toString().toLower().contains(q)
-            || c.value(QStringLiteral("address")).toString().toLower().contains(q))
+        const QString guid = c.value(QStringLiteral("guid")).toString();
+        const QString name = c.value(QStringLiteral("name")).toString().toLower();
+        const QString preview = c.value(QStringLiteral("preview")).toString().toLower();
+        const QString address = c.value(QStringLiteral("address")).toString().toLower();
+        const QString service = c.value(QStringLiteral("service")).toString().toLower();
+        const bool isUnread = c.value(QStringLiteral("unread"), false).toBool();
+        const bool isPinned = m_pinnedGuids.contains(guid);
+        const bool isMuted = m_mutedGuids.contains(guid);
+        const QVariantList localMsgs = m_localMessages.value(guid);
+        const bool isActive = (guid == m_activeChatGuid);
+
+        auto messageListContains = [](const QVariantList &msgs, const QString &needle) -> bool {
+            for (const QVariant &mv : msgs) {
+                const QVariantMap mm = mv.toMap();
+                if (mm.value(QStringLiteral("text")).toString().toLower().contains(needle)
+                    || mm.value(QStringLiteral("sender")).toString().toLower().contains(needle))
+                    return true;
+            }
+            return false;
+        };
+
+        auto chatHasAttachment = [&]() -> bool {
+            if (preview.contains(QStringLiteral("attachment")) || preview.contains(QStringLiteral("📎"))
+                || preview.contains(QStringLiteral("photo")) || preview.contains(QStringLiteral("video")))
+                return true;
+            for (const QVariant &mv : localMsgs) {
+                if (!mv.toMap().value(QStringLiteral("attachments")).toList().isEmpty())
+                    return true;
+            }
+            if (isActive) {
+                for (const QVariant &mv : m_activeMessages) {
+                    if (!mv.toMap().value(QStringLiteral("attachments")).toList().isEmpty())
+                        return true;
+                }
+            }
+            return false;
+        };
+
+        bool allMatch = true;
+        for (QString tok : tokens) {
+            bool negate = false;
+            if (tok.startsWith(QLatin1Char('-')) && tok.size() > 1) {
+                negate = true;
+                tok = tok.mid(1);
+            }
+            bool hit = false;
+            if (tok.startsWith(QLatin1String("from:"))) {
+                const QString val = tok.mid(5);
+                hit = val.isEmpty() || name.contains(val) || address.contains(val);
+            } else if (tok == QLatin1String("is:unread")) {
+                hit = isUnread;
+            } else if (tok == QLatin1String("is:read")) {
+                hit = !isUnread;
+            } else if (tok == QLatin1String("is:pinned")) {
+                hit = isPinned;
+            } else if (tok == QLatin1String("is:muted")) {
+                hit = isMuted;
+            } else if (tok == QLatin1String("is:imessage")) {
+                hit = service.contains(QStringLiteral("imessage"));
+            } else if (tok == QLatin1String("is:sms")) {
+                hit = service.contains(QStringLiteral("sms"));
+            } else if (tok == QLatin1String("has:attachment") || tok == QLatin1String("has:attachments")) {
+                hit = chatHasAttachment();
+            } else {
+                hit = name.contains(tok) || preview.contains(tok) || address.contains(tok)
+                    || messageListContains(localMsgs, tok)
+                    || (isActive && messageListContains(m_activeMessages, tok));
+            }
+            if (negate)
+                hit = !hit;
+            if (!hit) {
+                allMatch = false;
+                break;
+            }
+        }
+        if (allMatch)
             out.append(c);
     }
     return out;
