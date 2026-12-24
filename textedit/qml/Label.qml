@@ -11,5 +11,6 @@ Text {
     font.weight: style?.weight ?? 400
     font.letterSpacing: style?.tracking ?? 0
     color: Theme.color.label.primary
+    textFormat: Text.PlainText
     renderType: Text.NativeRendering
 }
