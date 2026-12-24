@@ -21,7 +21,7 @@
 // end, which nothing draws) and any found with no full-screen window as
 // the script starts are removed.
 
-const mark = "​";
+const mark = "\u200b";
 // The window's id → { space, from, everywhere }.
 const spaces = new Map();
 
@@ -111,8 +111,10 @@ function fits(window) {
 
 function sameApp(one, other) {
     if (!one || !other) return false;
+    const rc1 = String(one.resourceClass || "");
+    const rc2 = String(other.resourceClass || "");
     return (one.pid > 0 && one.pid === other.pid)
-        || (one.resourceClass !== "" && String(one.resourceClass) === String(other.resourceClass));
+        || (rc1 !== "" && rc1 === rc2);
 }
 
 function watch(window) {

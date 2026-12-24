@@ -155,7 +155,9 @@ function fillActive() {
     if (!active || active.deleted || !active.normalWindow)
         return;
     const area = workspace.clientArea(KWin.MaximizeArea, active);
-    placeRect(active, area.x + margin, area.y + margin, area.width - 2 * margin, area.height - 2 * margin);
+    if (!area || area.width < 1 || area.height < 1)
+        return;
+    placeRect(active, area.x + margin, area.y + margin, Math.max(100, area.width - 2 * margin), Math.max(80, area.height - 2 * margin));
 }
 
 function centerActive() {
@@ -163,9 +165,11 @@ function centerActive() {
     if (!active || active.deleted || !active.normalWindow)
         return;
     const area = workspace.clientArea(KWin.MaximizeArea, active);
+    if (!area || area.width < 1 || area.height < 1)
+        return;
     const g = active.frameGeometry;
-    const w = Math.min(g.width, area.width - 2 * margin);
-    const h = Math.min(g.height, area.height - 2 * margin);
+    const w = Math.max(100, Math.min(g.width, area.width - 2 * margin));
+    const h = Math.max(80, Math.min(g.height, area.height - 2 * margin));
     placeRect(active, area.x + (area.width - w) / 2, area.y + (area.height - h) / 2, w, h);
 }
 
@@ -178,9 +182,11 @@ function moveNextScreen() {
     const next = screens[(idx + 1 + screens.length) % screens.length];
     if (!next) return;
     const area = workspace.clientArea(KWin.MaximizeArea, next, workspace.currentDesktop);
+    if (!area || area.width < 1 || area.height < 1)
+        return;
     const g = active.frameGeometry;
-    const w = Math.min(g.width, area.width - 2 * margin);
-    const h = Math.min(g.height, area.height - 2 * margin);
+    const w = Math.max(100, Math.min(g.width, area.width - 2 * margin));
+    const h = Math.max(80, Math.min(g.height, area.height - 2 * margin));
     placeRect(active, area.x + (area.width - w) / 2, area.y + (area.height - h) / 2, w, h);
 }
 
@@ -192,12 +198,14 @@ function arrangeWindows(slotsBuilder) {
     if (wins.length === 0)
         return;
     const area = workspace.clientArea(KWin.MaximizeArea, active);
+    if (!area || area.width < 1 || area.height < 1)
+        return;
     const x0 = area.x + margin;
     const y0 = area.y + margin;
-    const W = area.width - 2 * margin;
-    const H = area.height - 2 * margin;
-    const halfW = (W - margin) / 2;
-    const halfH = (H - margin) / 2;
+    const W = Math.max(100, area.width - 2 * margin);
+    const H = Math.max(80, area.height - 2 * margin);
+    const halfW = Math.max(100, (W - margin) / 2);
+    const halfH = Math.max(80, (H - margin) / 2);
     const slots = slotsBuilder(x0, y0, W, H, halfW, halfH);
     const n = Math.min(wins.length, slots.length);
     for (let i = 0; i < n; ++i) {
@@ -210,7 +218,7 @@ function arrangeWindows(slotsBuilder) {
 
 function returnPreviousSize() {
     const active = workspace.activeWindow;
-    if (!active || active.deleted)
+    if (!active || active.deleted || !active.normalWindow)
         return;
     const k = keyOf(active);
     const prev = previousGeometry[k];
@@ -245,12 +253,14 @@ function tileSlot(kind) {
     if (!active || active.deleted || !active.normalWindow)
         return;
     const area = workspace.clientArea(KWin.MaximizeArea, active);
+    if (!area || area.width < 1 || area.height < 1)
+        return;
     const x0 = area.x + margin;
     const y0 = area.y + margin;
-    const W = area.width - 2 * margin;
-    const H = area.height - 2 * margin;
-    const halfW = (W - margin) / 2;
-    const halfH = (H - margin) / 2;
+    const W = Math.max(100, area.width - 2 * margin);
+    const H = Math.max(80, area.height - 2 * margin);
+    const halfW = Math.max(100, (W - margin) / 2);
+    const halfH = Math.max(80, (H - margin) / 2);
     if (kind === "left") placeRect(active, x0, y0, halfW, H);
     else if (kind === "right") placeRect(active, x0 + halfW + margin, y0, halfW, H);
     else if (kind === "top") placeRect(active, x0, y0, W, halfH);

@@ -50,6 +50,13 @@ static struct zwp_input_method_v1 *method;
 static uint32_t method_name;
 static struct zwp_input_method_context_v1 *context;
 static uint32_t serial;
+static volatile sig_atomic_t stop_requested;
+
+static void on_stop_signal(int sig)
+{
+    (void)sig;
+    stop_requested = 1;
+}
 
 // The one request being served: who asked, what to type, and until when.
 static int asker = -1;
@@ -351,7 +358,13 @@ int main(int argc, char **argv)
     }
     chmod(address.sun_path, 0600);
 
-    for (;;) {
+    struct sigaction sa;
+    memset(&sa, 0, sizeof sa);
+    sa.sa_handler = on_stop_signal;
+    sigaction(SIGTERM, &sa, NULL);
+    sigaction(SIGINT, &sa, NULL);
+
+    for (; !stop_requested;) {
         while (wl_display_dispatch_pending(display) > 0) { }
         if (wl_display_flush(display) < 0 && errno != EAGAIN)
             break;
@@ -386,6 +399,8 @@ int main(int argc, char **argv)
                 continue;
             break;
         }
+        if (stop_requested)
+            break;
 
         if (fds[0].revents & (POLLERR | POLLHUP))
             break;

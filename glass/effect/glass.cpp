@@ -265,7 +265,7 @@ void GlassEffect::readGlassTint()
 
     float next = 0.5f;
     bool nextReduceTransparency = false;
-    if (fi.exists()) {
+    if (fi.exists() && fi.isFile()) {
         QFile file(m_settingsPath);
         if (!file.open(QIODevice::ReadOnly))
             return;
