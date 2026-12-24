@@ -183,11 +183,8 @@ void App::openUrl(const QString &url)
 
 void App::playSendSound() const
 {
-    const QString soundPath = QStringLiteral("/usr/share/sounds/ambrosia/stereo/message-new-instant.wav");
-    if (!QFile::exists(soundPath))
-        return;
-    if (!QProcess::startDetached(QStringLiteral("pw-play"), { soundPath }))
-        QProcess::startDetached(QStringLiteral("paplay"), { soundPath });
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"),
+                            {QStringLiteral("message-sent-email")});
 }
 
 void App::playReceivedSound(const QString &soundName) const
@@ -202,18 +199,16 @@ void App::playReceivedSound(const QString &soundName) const
             break;
         }
     }
-    QString soundPath;
     if (safeKey && key != QLatin1String("note") && key != QLatin1String("default")) {
-        const QString themed = QStringLiteral("/usr/share/sounds/ambrosia-%1/stereo/bell.wav").arg(key);
-        if (QFile::exists(themed))
-            soundPath = themed;
+        const QString theme = QStringLiteral("ambrosia-") + key;
+        if (QFile::exists(QStringLiteral("/usr/share/sounds/%1/stereo/bell.wav").arg(theme))) {
+            QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"),
+                                    {QStringLiteral("bell"), theme});
+            return;
+        }
     }
-    if (soundPath.isEmpty())
-        soundPath = QStringLiteral("/usr/share/sounds/ambrosia/stereo/message-new-instant.wav");
-    if (!QFile::exists(soundPath))
-        return;
-    if (!QProcess::startDetached(QStringLiteral("pw-play"), { soundPath }))
-        QProcess::startDetached(QStringLiteral("paplay"), { soundPath });
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"),
+                            {QStringLiteral("message-new-instant")});
 }
 
 bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const
