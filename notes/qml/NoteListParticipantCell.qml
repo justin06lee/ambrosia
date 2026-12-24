@@ -38,10 +38,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Timestamp (x=17, y=27, w=86, h=15, right-aligned)
@@ -53,11 +54,13 @@ Item {
         text: root.dateText
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 12 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Snippet preview (x=110, y=27, w=120, h=15)
@@ -69,10 +72,12 @@ Item {
         text: root.snippetText
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 12 })
         color: root.textSecondary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Participants row (x=19, y=45, w=210, h=15)
@@ -84,10 +89,12 @@ Item {
         text: root.participantsText
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 12 })
         color: root.textSecondary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Right 53x53 attachment thumbnail host (matches nib NSView at 244, 7)

@@ -8,7 +8,7 @@ Rectangle {
     id: root
 
     implicitWidth: 668
-    implicitHeight: 24
+    implicitHeight: 22
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
@@ -24,29 +24,30 @@ Rectangle {
     signal rangeModeClicked()
     signal unitModeClicked()
 
-    readonly property color popFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color dateInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color dateInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     component FilterPopup: Rectangle {
         property string label: ""
         signal clicked()
-        y: 0; height: 24; radius: 6
+        y: 0; height: 22; radius: 6
         color: root.popFill
 
         Text {
-            x: 10; width: parent.width - 30; height: parent.height
+            x: 12; width: parent.width - 30; height: parent.height
             text: parent.label
             color: root.popInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
         Canvas {
-            x: parent.width - 20; y: 4; width: 14; height: 16
+            x: parent.width - 20; y: 3; width: 14; height: 16
             property color ink: root.popInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -69,44 +70,47 @@ Rectangle {
 
     FilterPopup { x: 0; width: 139.5; label: root.rangeMode; onClicked: root.rangeModeClicked() }
 
-    // Start date field (x=145.5, y=-1, w=82, h=25, r=6)
+    // Start date field (x=145.5, y=-1, w=82, h=24, r=6)
     Rectangle {
-        x: 145.5; y: -1; width: 82; height: 25; radius: 6
+        x: 145.5; y: -1; width: 82; height: 24; radius: 6
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
-            anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 6; anchors.topMargin: 1
+            anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 6; anchors.topMargin: 2
             text: root.startDate; color: root.dateInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); font.features: ({ "tnum": 1 })
             verticalAlignment: TextInput.AlignVCenter; selectByMouse: true; clip: true
             onTextEdited: root.startDate = text
         }
     }
 
-    Text { x: 233.5; y: 3; height: 16; text: "to"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 233.5; y: 2; height: 16; text: "to"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); verticalAlignment: Text.AlignVCenter }
 
-    // End date field (x=252, y=-1.5, w=82, h=25, r=6)
+    // End date field (x=252, y=-1, w=82, h=24, r=6)
     Rectangle {
-        x: 252; y: -1.5; width: 82; height: 25; radius: 6
+        x: 252; y: -1; width: 82; height: 24; radius: 6
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
-            anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 6; anchors.topMargin: 1
+            anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 6; anchors.topMargin: 2
             text: root.endDate; color: root.dateInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); font.features: ({ "tnum": 1 })
             verticalAlignment: TextInput.AlignVCenter; selectByMouse: true; clip: true
             onTextEdited: root.endDate = text
         }
     }
 
-    Text { x: 340; y: 3; height: 16; text: "In the Past"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 340; y: 2; height: 16; text: "In the Past"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); verticalAlignment: Text.AlignVCenter }
 
-    // Numeric count field (x=411, y=-1, w=52, h=25, r=6)
+    // Numeric count field (x=411, y=-1, w=52, h=24, r=6)
     Rectangle {
-        x: 411; y: -1; width: 52; height: 25; radius: 6
+        x: 411; y: -1; width: 52; height: 24; radius: 6
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             text: root.countText; color: root.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); font.features: ({ "tnum": 1 })
             verticalAlignment: TextInput.AlignVCenter; selectByMouse: true; clip: true
             onTextEdited: root.countText = text
         }
