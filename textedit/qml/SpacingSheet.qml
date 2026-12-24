@@ -14,7 +14,7 @@ Sheet {
     cardWidth: 293
     cardHeight: 267
     cardRadius: 16
-    cardColor: dark ? "#242222" : "#ffffff"
+    cardColor: dark ? "#2a2727" : "#ffffff"
     cardBorder: true
     // Called with the options when OK is pressed.
     property var then: null
@@ -119,7 +119,7 @@ Sheet {
         width: 44
         height: 20
         radius: 5.5
-        color: sheet.dark ? "#353333" : "#ebebeb"
+        color: sheet.dark ? "#3d3a3a" : "#ebebeb"
         Sign { glyph: "equal"; chosen: sheet.matchNib || sheet.exact; onTapped: sheet.exact = true }
         Sign { x: 22; glyph: "atLeast"; chosen: !sheet.matchNib && !sheet.exact; onTapped: sheet.exact = false }
     }
@@ -132,7 +132,7 @@ Sheet {
         height: 20
         radius: 5.5
         opacity: sheet.exact ? 0.45 : 1
-        color: sheet.capped && !sheet.exact ? (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (sheet.dark ? "#353333" : "#ebebeb")
+        color: sheet.capped && !sheet.exact ? (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (sheet.dark ? "#3d3a3a" : "#ebebeb")
         Glyph {
             anchors.centerIn: parent
             name: "atMost"

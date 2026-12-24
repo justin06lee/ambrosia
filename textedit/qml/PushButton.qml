@@ -14,15 +14,15 @@ Rectangle {
     property bool onAlert: false
     property bool small: false
     // The face when not the default button.
-    property color face: dark ? "#353333" : "#ebebeb"
+    property color face: dark ? "#3d3a3a" : "#ebebeb"
     signal clicked()
 
     implicitWidth: Math.max(primary && !small ? 64 : 0, label.implicitWidth + (small ? 20 : 26))
     implicitHeight: small ? 20 : 24
     radius: small ? 5 : 6
-    color: !enabled ? (dark ? "#2f2d2d" : "#f2f2f2")
+    color: !enabled ? (dark ? "#33312f" : "#f2f2f2")
          : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
-                   : (tap.pressed ? (dark ? "#454343" : "#dcdcdc") : (onAlert ? (dark ? "#565656" : "#e2e2e2") : face))
+                   : (tap.pressed ? (dark ? "#4a4746" : "#dcdcdc") : (onAlert ? (dark ? "#565656" : "#e2e2e2") : face))
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: primary ? (dark ? "#ffffff" : "#1c1c1e") : (dark ? "#9a9a9a" : "#444444")
     activeFocusOnTab: enabled
@@ -47,9 +47,9 @@ Rectangle {
         anchors.centerIn: parent
         text: button.text
         style: button.small ? Theme.text.caption : Theme.text.body
-        font.weight: button.onAlert ? 500 : style.weight
+        font.weight: button.primary ? 600 : (button.onAlert ? 500 : 400)
         color: !button.enabled ? (button.dark ? "#6d6d6d" : "#c3c3c3")
-             : button.primary ? Theme.accent.fg : (button.dark ? "#e0e0e0" : "#242424")
+             : button.primary ? Theme.accent.fg : (button.dark ? "#e4e4e4" : "#242424")
     }
     MouseArea {
         id: tap
