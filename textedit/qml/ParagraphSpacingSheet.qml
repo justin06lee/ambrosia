@@ -71,11 +71,13 @@ Item {
                     text: parent.parent.parent.valueText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
+                    font.features: ({ "tnum": 1 })
                     color: root.textPrimary
                     horizontalAlignment: TextInput.AlignRight
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
             }
         }
@@ -145,19 +147,20 @@ Item {
             text: parent.unitText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
     // Labels
-    Text { x: 20; y: 25; height: 14; text: "Line height multiple"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-    Text { x: 20; y: 78; height: 14; text: "Line height"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-    Text { x: 20; y: 129; height: 14; text: "Inter-line spacing"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-    Text { x: 20; y: 180; height: 14; text: "Paragraph spacing"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-    Text { x: 124; y: 163; width: 42; height: 14; text: "before"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-    Text { x: 124; y: 197; width: 42; height: 14; text: "after"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+    Text { x: 20; y: 25; height: 14; text: "Line height multiple"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 20; y: 78; height: 14; text: "Line height"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 20; y: 129; height: 14; text: "Inter-line spacing"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 20; y: 180; height: 14; text: "Paragraph spacing"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 124; y: 163; width: 42; height: 14; text: "before"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 124; y: 197; width: 42; height: 14; text: "after"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
 
     // Line height comparator segmented control (= | ≥) (120, 58, 44x20)
     Rectangle {
@@ -182,10 +185,11 @@ Item {
             text: "="
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ "opsz": 12 })
             color: root.textControl
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.heightComparator = 0 }
         }
 
@@ -194,10 +198,11 @@ Item {
             text: "≥"
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ "opsz": 12 })
             color: root.textControl
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.heightComparator = 1 }
         }
     }
@@ -216,8 +221,9 @@ Item {
             text: "≤"
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ "opsz": 12 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -243,8 +249,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -269,8 +276,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

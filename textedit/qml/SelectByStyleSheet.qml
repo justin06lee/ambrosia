@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property bool byFontFamily: true
     property bool byFont: true
@@ -27,7 +28,9 @@ Item {
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
     readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dk ? "#424141" : "#dbdbdb"
+    readonly property color cbOn: matchNib ? (dk ? "#424141" : "#dbdbdb") : "#017aff"
+    readonly property color cbMark: matchNib ? textControl : "#ffffff"
+    readonly property color chkText: dk ? "#e3e3e3" : "#343434"
     readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
 
@@ -52,7 +55,7 @@ Item {
 
             Canvas {
                 visible: parent.parent.checked
-                property color ink: root.textControl
+                property color ink: root.cbMark
                 onInkChanged: requestPaint()
                 anchors.fill: parent
                 onPaint: {
@@ -79,9 +82,10 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.chkText
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -118,7 +122,7 @@ Item {
                 width: 5
                 height: 5
                 radius: 2.5
-                color: root.textControl
+                color: root.cbMark
             }
         }
 
@@ -129,9 +133,10 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.chkText
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -158,8 +163,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -184,8 +190,9 @@ Item {
             text: "Select"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

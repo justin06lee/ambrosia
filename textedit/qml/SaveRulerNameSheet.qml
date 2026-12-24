@@ -43,9 +43,10 @@ Item {
         text: "Type a name for the current ruler:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Ruler name field (20, 42, 207x22)
@@ -71,10 +72,11 @@ Item {
                 onTextEdited: root.rulerName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -123,9 +125,10 @@ Item {
             text: "Include the font with the ruler"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -149,8 +152,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -175,8 +179,9 @@ Item {
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property int strokeMode: 0 // 0 = Fill Interior, 1 = Stroke Outline, 2 = Both
     property color textColor: "#1537ff"
@@ -29,7 +30,8 @@ Item {
     readonly property color wellOuter: dk ? "#393838" : "#e6e6e6"
     readonly property color wellInnerRim: dk ? "#3557ff" : "#0017df"
     readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dk ? "#424141" : "#dbdbdb"
+    readonly property color cbOn: matchNib ? (dk ? "#424141" : "#dbdbdb") : "#017aff"
+    readonly property color cbMark: matchNib ? textControl : "#ffffff"
     readonly property color trackFilled: dk ? "#545454" : "#c5c5c5"
     readonly property color trackUnfilled: dk ? "#393838" : "#e6e6e6"
     readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
@@ -78,10 +80,11 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -113,7 +116,7 @@ Item {
                 width: 5
                 height: 5
                 radius: 2.5
-                color: root.textControl
+                color: root.cbMark
             }
         }
 
@@ -124,9 +127,10 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -185,8 +189,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

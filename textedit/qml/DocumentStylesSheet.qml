@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property int selectedTab: 0 // 0 = Document Styles, 1 = Favorite Styles
     property string selectedStyleName: "Default"
@@ -67,10 +68,11 @@ Item {
             text: "Document Styles"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
 
             MouseArea {
                 anchors.fill: parent
@@ -87,10 +89,11 @@ Item {
             text: "Favorite Styles"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
 
             MouseArea {
                 anchors.fill: parent
@@ -107,7 +110,7 @@ Item {
         width: 410
         height: 95
         radius: 5
-        color: "#ffffff"
+        color: (root.dk && !root.matchNib) ? "#1e1e1e" : "#ffffff"
 
         Text {
             x: 19
@@ -117,10 +120,11 @@ Item {
             text: root.previewSample
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.dk ? "#ffffff" : "#050505"
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -131,10 +135,11 @@ Item {
             text: root.previewDescription
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.dk ? "#ffffff" : "#050505"
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -219,9 +224,10 @@ Item {
             text: root.selectedStyleName
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -274,8 +280,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
