@@ -23,10 +23,15 @@ Item {
     property real hoveredCx: 0
 
     readonly property bool recordingMode: mode.startsWith("record-")
-    readonly property color ink: Theme.dark ? "#e8e8ea" : "#404042"
+    readonly property color ink: Theme.increaseContrast
+        ? (Theme.dark ? "#f0f0f0" : "#222222")
+        : (Theme.dark ? "#909090" : "#848484")
+    readonly property color selectedInk: Theme.increaseContrast
+        ? (Theme.dark ? "#ffffff" : "#111111")
+        : (Theme.dark ? "#b4b4b4" : "#686868")
     readonly property color sepColor: Theme.increaseContrast
         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.32))
-        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14))
+        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.14))
     readonly property color pillColor: Theme.dark ? "#575757" : "#d1d1d1"
     readonly property color hoverColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05)
 
@@ -67,25 +72,25 @@ Item {
             height: 16
             radius: 8
             color: closeMouse.pressed
-                ? (Theme.dark ? "#99999e" : "#2c2c2e")
+                ? (Theme.dark ? "#b0b0b4" : "#666668")
                 : closeMouse.containsMouse
-                    ? (Theme.dark ? "#84848a" : "#3a3a3c")
-                    : (Theme.dark ? "#6c6c70" : "#4c4c4f")
+                    ? (Theme.dark ? "#a0a0a4" : "#747476")
+                    : bar.ink
 
             Shape {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeColor: Theme.dark ? "#1c1c1e" : "#f2f2f4"
-                    strokeWidth: 1.75
+                    strokeColor: Theme.dark ? "#343434" : "#e3e3e3"
+                    strokeWidth: 1.65
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
                     startX: 5.2; startY: 5.2
                     PathLine { x: 10.8; y: 10.8 }
                 }
                 ShapePath {
-                    strokeColor: Theme.dark ? "#1c1c1e" : "#f2f2f4"
-                    strokeWidth: 1.75
+                    strokeColor: Theme.dark ? "#343434" : "#e3e3e3"
+                    strokeWidth: 1.65
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
                     startX: 10.8; startY: 5.2
@@ -111,6 +116,7 @@ Item {
         property real cx: 0
 
         readonly property bool selected: bar.mode === key
+        readonly property color glyphInk: selected ? bar.selectedInk : bar.ink
         readonly property real iconW: recordBadge ? 32.5 : 27.5
         readonly property real iconH: recordBadge ? 24.0 : 21.5
 
@@ -147,8 +153,8 @@ Item {
                 height: 21.5
                 radius: 4.5
                 color: "transparent"
-                border.width: 1.85
-                border.color: bar.ink
+                border.width: 1.75
+                border.color: btn.glyphInk
             }
 
             // Open-corner rounded frame for Screen & Window WITH Record badge
@@ -159,8 +165,8 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
-                    strokeColor: bar.ink
-                    strokeWidth: 1.85
+                    strokeColor: btn.glyphInk
+                    strokeWidth: 1.75
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
@@ -183,7 +189,7 @@ Item {
                 y: 4.5
                 width: 24.5
                 height: 1.6
-                color: bar.ink
+                color: btn.glyphInk
             }
 
             // Dock pill at bottom of Entire Screen
@@ -194,7 +200,7 @@ Item {
                 width: btn.recordBadge ? 11.4 : 18.0
                 height: 3.4
                 radius: 1.5
-                color: bar.ink
+                color: btn.glyphInk
             }
 
             // 3 traffic-light dots at top-left of Selected Window
@@ -205,7 +211,7 @@ Item {
                 spacing: 1.8
                 Repeater {
                     model: 3
-                    Rectangle { width: 2.0; height: 2.0; radius: 1.0; color: bar.ink }
+                    Rectangle { width: 2.0; height: 2.0; radius: 1.0; color: btn.glyphInk }
                 }
             }
 
@@ -217,8 +223,8 @@ Item {
 
                 // Top-left corner + top edge dashes + top-right corner
                 ShapePath {
-                    strokeColor: bar.ink
-                    strokeWidth: 1.85
+                    strokeColor: btn.glyphInk
+                    strokeWidth: 1.75
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
@@ -247,8 +253,8 @@ Item {
 
                 // Right/bottom dashes shown only when there is no Record badge at BR
                 ShapePath {
-                    strokeColor: btn.recordBadge ? "transparent" : bar.ink
-                    strokeWidth: 1.85
+                    strokeColor: btn.recordBadge ? "transparent" : btn.glyphInk
+                    strokeWidth: 1.75
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
@@ -265,8 +271,8 @@ Item {
 
                 // Short stub dash on bottom-mid when Record badge is present
                 ShapePath {
-                    strokeColor: btn.recordBadge ? bar.ink : "transparent"
-                    strokeWidth: 1.85
+                    strokeColor: btn.recordBadge ? btn.glyphInk : "transparent"
+                    strokeWidth: 1.75
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
                     startX: 15.2; startY: 20.6
@@ -283,15 +289,15 @@ Item {
                 height: 11.8
                 radius: 5.9
                 color: "transparent"
-                border.width: 1.6
-                border.color: bar.ink
+                border.width: 1.55
+                border.color: btn.glyphInk
 
                 Rectangle {
                     anchors.centerIn: parent
                     width: 6.4
                     height: 6.4
                     radius: 3.2
-                    color: bar.ink
+                    color: btn.glyphInk
                 }
             }
         }
@@ -373,7 +379,7 @@ Item {
             Label {
                 text: "Options"
                 style: Theme.text.body
-                font.weight: Font.Medium
+                font.weight: Font.Normal
                 color: bar.ink
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -414,7 +420,11 @@ Item {
         width: 76
         height: 36
         radius: 10
-        color: actMouse.pressed ? Theme.accent.pressed : Theme.accent.bg
+        color: actMouse.pressed
+            ? Theme.accent.pressed
+            : (Theme.accentName === "blue" && !Theme.increaseContrast
+                ? (Theme.dark ? "#00c4ff" : "#007bee")
+                : Theme.accent.bg)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.35)
 
@@ -423,7 +433,7 @@ Item {
             text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
             style: Theme.text.body
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
             color: Theme.accent.fg
         }
 
