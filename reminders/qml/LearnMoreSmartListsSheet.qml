@@ -14,7 +14,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#dadada" : "#515151"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -61,9 +61,9 @@ Item {
             x: 140; y: 14; width: 250; height: 88
             Repeater {
                 model: [
-                    { x: 16, y: 24, w: 34, h: 34, r: 9, bg: "#fff5d6", glyph: "💬", ink: "#c89618", rot: -12 },
-                    { x: 46, y: 16, w: 48, h: 48, r: 12, bg: "#b5e6b5", glyph: "📄", ink: "#2d7a36", rot: -7 },
-                    { x: 158, y: 16, w: 48, h: 48, r: 12, bg: "#e0b8e8", glyph: "💼", ink: "#7c3b8a", rot: 7 },
+                    { x: 16, y: 24, w: 34, h: 34, r: 9, bg: "#fff5d6", glyph: "•••", ink: "#c89618", rot: -12 },
+                    { x: 46, y: 16, w: 48, h: 48, r: 12, bg: "#b5e6b5", glyph: "$", ink: "#2d7a36", rot: -7 },
+                    { x: 158, y: 16, w: 48, h: 48, r: 12, bg: "#e0b8e8", glyph: "▤", ink: "#7c3b8a", rot: 7 },
                     { x: 198, y: 26, w: 32, h: 32, r: 9, bg: "#ffe4c4", glyph: "★", ink: "#c97a2b", rot: 12 },
                     { x: 93, y: 8, w: 66, h: 66, r: 16, bg: "#a8d8f8", glyph: "⌂", ink: "#1b5f9e", rot: 0 }
                 ]
@@ -71,7 +71,7 @@ Item {
                     required property var modelData
                     x: modelData.x; y: modelData.y; width: modelData.w; height: modelData.h; radius: modelData.r
                     color: modelData.bg; rotation: modelData.rot
-                    Text { anchors.centerIn: parent; text: modelData.glyph; color: modelData.ink; font.pixelSize: Math.round(parent.width * 0.48); font.weight: Font.Bold }
+                    Text { anchors.centerIn: parent; text: modelData.glyph; color: modelData.ink; font.family: Theme.uiFont; font.pixelSize: Math.round(parent.width * 0.44); font.weight: Font.Bold }
                 }
             }
             Rectangle {
@@ -84,8 +84,8 @@ Item {
             }
         }
 
-        Text { x: 20; y: 123; width: 490; height: 19; text: "Why Smart Lists?"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 158; width: 490; text: "Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:"; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { x: 20; y: 123; width: 490; height: 19; text: "Why Smart Lists?"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 158; width: 490; text: "Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:"; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
         // Filter category badges (y=206, 6 pills 36×26 r=6, 6pt gap)
         Row {
@@ -93,7 +93,7 @@ Item {
             Repeater {
                 model: [
                     { bg: sheet.dark ? "#313541" : "#dce5ef", fg: sheet.dark ? "#8e9bb0" : "#5e6a78", glyph: "#" },
-                    { bg: sheet.dark ? "#502324" : "#ffcfd2", fg: "#ff453a", glyph: "📅" },
+                    { bg: sheet.dark ? "#502324" : "#ffcfd2", fg: "#ff453a", glyph: "⊞" },
                     { bg: sheet.dark ? "#202c39" : "#e5f1ff", fg: "#0a84ff", glyph: "➤" },
                     { bg: sheet.dark ? "#202c39" : "#e5f1ff", fg: "#0a84ff", glyph: "◷" },
                     { bg: sheet.dark ? "#3a2e1f" : "#fff3e5", fg: "#ff9f0a", glyph: "⚑" },
@@ -102,32 +102,32 @@ Item {
                 Rectangle {
                     required property var modelData
                     width: 36; height: 26; radius: 6; color: modelData.bg
-                    Text { anchors.centerIn: parent; text: modelData.glyph; color: modelData.fg; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold }
+                    Text { anchors.centerIn: parent; text: modelData.glyph; color: modelData.fg; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
                 }
             }
         }
 
-        Text { x: 20; y: 248; width: 490; height: 16; text: "Example"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 280; width: 490; text: "Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { x: 20; y: 248; width: 490; height: 16; text: "Example"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 280; width: 490; text: "Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-        Text { x: 20; y: 328; width: 490; height: 19; text: "Creating Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 328; width: 490; height: 19; text: "Creating Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         Text {
-            x: 20; y: 363; width: 490
+            x: 20; y: 363; width: 468
             text: sheet.matchNib
                 ? "To make a Smart List, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE Add List then choose Smart List as the List Type.\nSmart Lists can also be created directly from the tag browser. Select one or more tags and choose File > Create Smart List.\nYou can make regular lists into Smart Lists. Select the list, then choose File > Convert to Smart List."
                 : "To make a Smart List, click Add List (+) then choose Smart List as the List Type.\nSmart Lists can also be created directly from the tag browser. Select one or more tags and choose File > Create Smart List.\nYou can make regular lists into Smart Lists. Select the list, then choose File > Convert to Smart List."
-            color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
+            color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
-        Text { x: 20; y: 475; width: 490; height: 19; text: "Add Reminders to Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 510; width: 490; text: "When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { x: 20; y: 475; width: 490; height: 19; text: "Add Reminders to Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 510; width: 490; text: "When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
         Text {
             x: 20; y: 574; width: 490
             text: sheet.matchNib
                 ? "Check out our _HOW_TO_DO_NOT_LOCALIZE for even more ideas on how to use Smart Lists."
                 : "Check out the Reminders User Guide for even more ideas on how to use Smart Lists."
-            color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
+            color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
     }
 

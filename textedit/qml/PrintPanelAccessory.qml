@@ -14,10 +14,10 @@ Rectangle {
 
     readonly property color chkOnFill: activeControls
         ? (dark ? "#067eff" : "#0078f9")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color btnInk: dark ? "#e3e3e3" : "#343434"
 
     implicitWidth: 406
     implicitHeight: 49
@@ -47,6 +47,7 @@ Rectangle {
             text: "Print header and footer"
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; onClicked: root.printHeaderAndFooter = !root.printHeaderAndFooter }
@@ -75,6 +76,7 @@ Rectangle {
             text: "Rewrap contents to fit page"
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; onClicked: root.rewrapToFitPage = !root.rewrapToFitPage }

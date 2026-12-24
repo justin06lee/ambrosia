@@ -15,7 +15,7 @@ Rectangle {
 
     property string message: "Click (+) to add disks"
 
-    readonly property color messageInk: dark ? "#ffffff" : "#aaaaaa"
+    readonly property color messageInk: dark ? "#fefefe" : "#aaaaaa"
 
     Text {
         anchors.centerIn: parent
@@ -24,5 +24,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 22
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 22 })
+        renderType: Text.NativeRendering
     }
 }
