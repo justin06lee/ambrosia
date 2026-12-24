@@ -1,4 +1,5 @@
 import QtQuick
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // An item's tags, a token each, then a field for another, as Get Info and
@@ -56,6 +57,16 @@ Rectangle {
                     text: token.modelData
                     color: Finder.tagTokenText(token.color_)
                 }
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    enabled: !tagInput.readOnly
+                    onPressed: (mouse) => {
+                        mouse.accepted = true;
+                        tokenMenu.tagName = token.modelData;
+                        tokenMenu.open();
+                    }
+                }
             }
         }
         TextInput {
@@ -65,6 +76,8 @@ Rectangle {
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             readOnly: !field.item.url.toString().startsWith("file:")
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Tags"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: Theme.color.label.primary
@@ -72,9 +85,26 @@ Rectangle {
             selectedTextColor: Theme.color.label.primary
             selectByMouse: true
             renderType: Text.NativeRendering
+            function commitTyped(raw) {
+                if (readOnly)
+                    return;
+                const parts = String(raw || "").split(",");
+                for (let i = 0; i < parts.length; ++i) {
+                    const one = parts[i].trim();
+                    if (one !== "")
+                        Tags.add([field.item.url], one);
+                }
+            }
+            onTextEdited: {
+                if (!readOnly && text.indexOf(",") >= 0) {
+                    const idx = text.lastIndexOf(",");
+                    commitTyped(text.slice(0, idx));
+                    text = text.slice(idx + 1).replace(/^\s+/, "");
+                }
+            }
             Keys.onReturnPressed: {
                 if (text.trim() !== "")
-                    Tags.add([field.item.url], text);
+                    commitTyped(text);
                 text = "";
             }
             Keys.onEnterPressed: Keys.returnPressed(event)
@@ -83,9 +113,18 @@ Rectangle {
                 focus = false;
             }
             Keys.onPressed: (event) => {
-                if (event.key === Qt.Key_Backspace && text === "" && field.item.tags.length > 0) {
+                if (!readOnly && event.key === Qt.Key_Backspace && text === "" && field.item.tags.length > 0) {
                     Tags.remove([field.item.url], field.item.tags[field.item.tags.length - 1]);
                     event.accepted = true;
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => {
+                    mouse.accepted = true;
+                    tagInput.forceActiveFocus();
+                    tagInputMenu.open();
                 }
             }
             Label {
@@ -97,5 +136,28 @@ Rectangle {
                 color: field.placeholderColor
             }
         }
+    }
+
+    Platform.Menu {
+        id: tokenMenu
+        property string tagName: ""
+        Platform.MenuItem {
+            text: tokenMenu.tagName !== "" ? ("Remove Tag “" + tokenMenu.tagName.replace(/&/g, "&&") + "”") : "Remove Tag"
+            enabled: !tagInput.readOnly && tokenMenu.tagName !== ""
+            onTriggered: Tags.remove([field.item.url], tokenMenu.tagName)
+        }
+        Platform.MenuItem {
+            text: "Copy Tag Name"
+            enabled: tokenMenu.tagName !== ""
+            onTriggered: FileOps.copyText(tokenMenu.tagName)
+        }
+    }
+    Platform.Menu {
+        id: tagInputMenu
+        Platform.MenuItem { text: "Cut"; enabled: !tagInput.readOnly && tagInput.selectedText.length > 0; onTriggered: tagInput.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: tagInput.selectedText.length > 0; onTriggered: tagInput.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: !tagInput.readOnly && tagInput.canPaste; onTriggered: tagInput.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: tagInput.text.length > 0; onTriggered: tagInput.selectAll() }
     }
 }

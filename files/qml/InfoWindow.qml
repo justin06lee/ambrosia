@@ -15,7 +15,9 @@ Window {
 
     required property url startUrl
     readonly property url url: info.url
-    readonly property bool looksActive: active || App.active
+    property int menusOpen: 0
+    readonly property bool looksActive: active || menusOpen > 0 || App.active
+    onActiveChanged: if (active) menusOpen = 0
     readonly property Appearance appearance: Appearance {}
     readonly property int titleBar: 32
 
@@ -92,6 +94,8 @@ Window {
         id: fieldMenu
         property string valueText: ""
         property url pathUrl: ""
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
             text: "Copy Value"
             enabled: fieldMenu.valueText !== ""
@@ -111,6 +115,8 @@ Window {
     Platform.Menu {
         id: inputMenu
         property var field: null
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
             text: "Cut"
             enabled: inputMenu.field !== null && !inputMenu.field.readOnly && inputMenu.field.selectedText.length > 0
@@ -612,6 +618,8 @@ Window {
                     }
                     Platform.Menu {
                         id: openWithMenu
+                        onAboutToShow: win.menusOpen += 1
+                        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                         Instantiator {
                             model: info.openWithApps ?? []
                             delegate: Platform.MenuItem {
@@ -769,6 +777,8 @@ Window {
                         id: permMenu
                         property int who: 0
                         property string currentPriv: ""
+                        onAboutToShow: win.menusOpen += 1
+                        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                         Platform.MenuItem { text: "Read && Write"; checkable: true; checked: permMenu.currentPriv === "Read & Write"; onTriggered: info.setPrivilege(permMenu.who, "Read & Write") }
                         Platform.MenuItem { text: "Read only"; checkable: true; checked: permMenu.currentPriv === "Read only"; onTriggered: info.setPrivilege(permMenu.who, "Read only") }
                         Platform.MenuItem { visible: info.isDir; text: "Write only (Drop Box)"; checkable: true; checked: permMenu.currentPriv === "Write only (Drop Box)"; onTriggered: info.setPrivilege(permMenu.who, "Write only (Drop Box)") }
