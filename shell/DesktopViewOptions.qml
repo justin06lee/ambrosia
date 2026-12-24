@@ -94,6 +94,7 @@ Item {
         property real minVal: 0
         property real maxVal: 100
         property real value: 50
+        property real defaultVal: 50
         property real stepSize: 4
         signal moved(real nextVal)
         readonly property real frac: Math.max(0, Math.min(1, (value - minVal) / Math.max(0.001, maxVal - minVal)))
@@ -168,6 +169,7 @@ Item {
             }
             onPressed: mouse => updateAt(mouse.x)
             onPositionChanged: mouse => { if (pressed) updateAt(mouse.x); }
+            onDoubleClicked: sl.moved(sl.defaultVal)
         }
     }
 
@@ -389,6 +391,7 @@ Item {
                 label: "Icon size"
                 minVal: 32
                 maxVal: 96
+                defaultVal: Theme.size.desktop.icon
                 stepSize: 4
                 value: hud.curIconSize
                 onMoved: nextVal => Settings.desktopIconSize = Math.round(nextVal)
@@ -421,6 +424,7 @@ Item {
                 label: "Grid spacing"
                 minVal: -12
                 maxVal: 28
+                defaultVal: 0
                 stepSize: 4
                 value: hud.curSpacing
                 onMoved: nextVal => Settings.desktopGridSpacing = Math.round(nextVal)

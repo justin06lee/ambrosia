@@ -186,6 +186,7 @@ PanelWindow {
                     elide: Text.ElideRight
                     maximumLineCount: 1
                     text: card.modelData.appName
+                    textFormat: Text.PlainText
                     font.pixelSize: 11
                     font.weight: 600
                     color: Theme.color.label.primary
@@ -223,12 +224,14 @@ PanelWindow {
                                 { separator: true },
                                 { text: "Turn Off Stage Manager", action: () => Settings.stageManager = false }
                             );
+                            if (!strip.screen) return;
                             const sx = strip.onRight
                                 ? (strip.screen.width - strip.implicitWidth - 12 + pt.x)
                                 : (12 + pt.x);
                             const sy = Settings.menuBarHeight + 18 + pt.y;
                             Popups.openMenu(strip.screen, "stage-" + card.modelData.appId, items,
-                                Math.max(8, Math.min(sx, strip.screen.width - 210)), Math.max(8, sy));
+                                Math.max(8, Math.min(sx, strip.screen.width - 210)),
+                                Math.max(8, Math.min(sy, Math.max(8, strip.screen.height - 260))));
                             return;
                         }
                         const add = (mouse.modifiers & Qt.ShiftModifier) !== 0;

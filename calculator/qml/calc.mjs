@@ -243,6 +243,7 @@ function grouped(whole) {
 export function format(x, places = 8) {
     if (!Number.isFinite(x))
         return "Not a number";
+    const p = Math.max(0, Math.min(most, Number.isFinite(Number(places)) ? Math.trunc(Number(places)) : 8));
     x = tidy(x);
     if (x === 0)
         return "0";
@@ -250,7 +251,7 @@ export function format(x, places = 8) {
     // though the double nearest 0.125 may lie under it.)
     const a = Math.abs(x) * (1 + Number.EPSILON), minus = x < 0 ? "−" : "";
     const powered = () => {
-        const parts = a.toExponential(Math.min(places, most - 1)).split("e");
+        const parts = a.toExponential(Math.min(p, most - 1)).split("e");
         const figures = parts[0].includes(".") ? parts[0].replace(/\.?0+$/, "") : parts[0];
         return minus + figures + "e" + parts[1].replace("+", "").replace("-", "−");
     };
@@ -258,7 +259,7 @@ export function format(x, places = 8) {
         return powered();
     // No figure past the fifteenth: a double has nothing true there.
     const whole = a >= 1 ? Math.floor(Math.log10(a)) + 1 : 0;
-    let s = a.toFixed(Math.max(0, Math.min(places, most - whole)));
+    let s = a.toFixed(Math.max(0, Math.min(p, most - whole)));
     if (s.includes("."))
         s = s.replace(/\.?0+$/, "");
     if (!/[1-9]/.test(s))
@@ -340,7 +341,10 @@ export function copied(state) {
 
 // The text of a paste as a state to go on from, or null when it is no number.
 export function pasted(state, text) {
-    let cleaned = String(text ?? "").trim().replace(/[−–]/g, "-");
+    const raw = String(text ?? "").trim();
+    if (raw.length === 0 || raw.length > 256)
+        return null;
+    let cleaned = raw.replace(/[−–]/g, "-");
     cleaned = cleaned.replace(/^([+-]?)\s*[$€£¥₩]\s*([+-]?)/, (_, a, b) => (a && b ? a + b : a || b));
     cleaned = cleaned.replace(/[,_\s\u00a0\u202f]+/g, "");
     if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(cleaned))
