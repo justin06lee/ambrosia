@@ -171,7 +171,10 @@ PreferencesWindow {
                     { text: "Sonar", value: "sonar" },
                 ]
                 current: Prefs.newMailSound
-                onChosen: (v) => Prefs.newMailSound = v
+                onChosen: (v) => {
+                    Prefs.newMailSound = v;
+                    App.playNewMailSound(v);
+                }
             }
 
             RightLabel { rightEdge: 205; topY: 96; text: "Dock unread count:" }

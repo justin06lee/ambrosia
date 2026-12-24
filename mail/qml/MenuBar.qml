@@ -32,7 +32,7 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Save Attachments…"
             enabled: Array.isArray(bar.win.currentMsg.attachments) && bar.win.currentMsg.attachments.length > 0
-            onTriggered: App.saveAllAttachments(bar.win, bar.win.currentMsg.attachments)
+            onTriggered: App.saveAllAttachments(bar.win, bar.win.currentMsg.attachments, Prefs.downloadsFolder)
         }
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.printSelected() }
         Platform.MenuSeparator {}

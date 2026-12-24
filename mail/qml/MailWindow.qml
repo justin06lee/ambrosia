@@ -314,6 +314,13 @@ Window {
         return String(raw || "").trim().replace(/^(?:(?:re|fwd|fw)\s*:\s*)+/i, "").trim().toLowerCase();
     }
     readonly property var currentMsg: (rev, selectedId !== "" ? MailStore.messageById(selectedId) : ({}))
+    readonly property int inboxUnreadCount: (rev, MailStore.countFor("inbox", true))
+    property int lastInboxUnreadCount: -1
+    onInboxUnreadCountChanged: {
+        if (lastInboxUnreadCount >= 0 && inboxUnreadCount > lastInboxUnreadCount)
+            App.playNewMailSound(Prefs.newMailSound);
+        lastInboxUnreadCount = inboxUnreadCount;
+    }
     readonly property int unreadCount: {
         rev;
         if (mailbox.startsWith("smart:")) {
@@ -1770,7 +1777,7 @@ Window {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: App.saveAllAttachments(win, win.currentMsg.attachments)
+                                onClicked: App.saveAllAttachments(win, win.currentMsg.attachments, Prefs.downloadsFolder)
                             }
                         }
                     }
@@ -1789,7 +1796,7 @@ Window {
                         Platform.MenuItem {
                             text: "Save Attachment…"
                             enabled: attChipMenu.attPath !== ""
-                            onTriggered: App.saveAttachment(win, attChipMenu.attPath, attChipMenu.attName)
+                            onTriggered: App.saveAttachment(win, attChipMenu.attPath, attChipMenu.attName, Prefs.downloadsFolder)
                         }
                         Platform.MenuSeparator {}
                         Platform.MenuItem {
