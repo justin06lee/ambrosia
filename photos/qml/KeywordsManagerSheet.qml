@@ -20,15 +20,15 @@ Item {
     implicitHeight: 300
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color zebraAlt: dark ? "#292929" : "#f4f5f5"
-    readonly property color tableRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color hdrSep: dark ? "#383838" : "#e5e5e5"
-    readonly property color hdrSubSep: dark ? "#2e2e2e" : "#e5e5e5"
-    readonly property color colTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color zebraAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
+    readonly property color colTick: dark ? "#444444" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
     readonly property color segDiv: dark ? "#696767" : "#b4b4b4"
 
     Rectangle {
@@ -85,8 +85,8 @@ Item {
             }
 
             // Header labels
-            Text { x: 11; y: 8; text: "Keyword"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
-            Text { x: 408; y: 8; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 600; renderType: Text.NativeRendering }
+            Text { x: 11; y: 8; text: "Keyword"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 408; y: 8; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             // Column divider tick (x=416 in root => x=402 inside box)
             Rectangle { x: 402; y: 7; width: 1; height: 16; color: root.colTick }
@@ -111,21 +111,21 @@ Item {
         Rectangle {
             x: 84; y: 265; width: 73; height: 24; radius: 7
             color: renMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Rename"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Rename"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: renMa; anchors.fill: parent; onClicked: root.renameRequested() }
         }
 
         Rectangle {
             x: 163; y: 265; width: 76.5; height: 24; radius: 7
             color: scMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: scMa; anchors.fill: parent; onClicked: root.shortcutRequested() }
         }
 
         Rectangle {
             x: 421; y: 265; width: 66; height: 24; radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted() }
         }
     }

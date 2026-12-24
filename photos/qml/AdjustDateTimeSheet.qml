@@ -62,15 +62,15 @@ Item {
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
+        : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color comboBtnFill: dark ? "#2b2b2b" : "#e8e8e8"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function formatDeltaText(diffMin) {
         const absMin = Math.abs(Math.round(diffMin));
@@ -199,6 +199,7 @@ Item {
             x: 258; y: 16; width: 341
             text: "Adjust date and time of selected photos"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -207,6 +208,7 @@ Item {
             text: sheet.photoTitle
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -217,6 +219,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: "Original:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -224,6 +227,7 @@ Item {
             x: 334; y: 78; width: 250
             text: sheet.originalDateText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -235,6 +239,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: "Adjusted:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -486,6 +491,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Revert"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -507,6 +513,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -523,7 +530,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Adjust"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

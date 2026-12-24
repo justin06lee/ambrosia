@@ -52,28 +52,28 @@ Item {
     readonly property color innerBoxFill: dark ? "#323030" : "#efefef"
     readonly property color outerPopFill: dark ? "#3b3939" : "#e4e4e4"
     readonly property color innerPopFill: dark ? "#413f3f" : "#dddddd"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color innerFieldFill: dark ? "#181818" : "#fefefe"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color innerFieldFill: dark ? "#171717" : "#fefefe"
     readonly property color outerFieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#3f3d3d" : "#d2d2d2")
+        : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color innerFieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#92908e" : "#6c6c6c")
         : (dark ? "#454343" : "#cbcbcb")
-    readonly property color checkUnchecked: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color checkUnchecked: dark ? "#403e3e" : "#dfdfdf"
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#484646" : "#d5d5d5")
+        : (dark ? "#4c4b4b" : "#d5d5d5")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (dark ? "#e3e2e2" : "#212121")
-    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
+        : (dark ? "#e5e5e5" : "#262626")
+    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open() {
         photoKind = "JPEG";
@@ -124,6 +124,7 @@ Item {
             width: parent.width - 32; elide: Text.ElideRight
             text: pop.value
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -183,6 +184,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -568,6 +570,7 @@ Item {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk; renderType: Text.NativeRendering
             }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -583,7 +586,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Export"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk; renderType: Text.NativeRendering
             }
             MouseArea {
