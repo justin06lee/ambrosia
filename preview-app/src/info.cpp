@@ -261,7 +261,7 @@ QVariantList Info::pictureMore(const QString &path)
             }
             exif_loader_unref(loader);
         }
-        if (!loaded) {
+        if (!loaded && QFileInfo(path).isFile()) {
             QFile rawFile(path);
             if (rawFile.open(QIODevice::ReadOnly)) {
                 const QByteArray raw = rawFile.read(16 * 1024 * 1024);

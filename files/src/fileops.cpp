@@ -884,6 +884,8 @@ void resetExifOrientation(QByteArray &payload)
 bool spliceJpegMetadata(const QString &srcPath, const QString &dstPath)
 {
     constexpr qint64 maxJpegBytes = 128ll << 20;
+    if (!QFileInfo(srcPath).isFile())
+        return false;
     QFile sf(srcPath);
     if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > maxJpegBytes)
         return false;
@@ -928,6 +930,8 @@ bool spliceJpegMetadata(const QString &srcPath, const QString &dstPath)
     if (preserved.isEmpty())
         return true;
 
+    if (!QFileInfo(dstPath).isFile())
+        return false;
     QFile df(dstPath);
     if (!df.open(QIODevice::ReadOnly) || df.size() <= 0 || df.size() > maxJpegBytes)
         return false;

@@ -657,6 +657,11 @@ void Disks::attach(const QUrl &file)
             return;
         }
     }
+    const QFileInfo imgInfo(path);
+    if (!imgInfo.exists() || !imgInfo.isFile()) {
+        Q_EMIT failed(QStringLiteral("attach"), QStringLiteral("other"), QStringLiteral("Disk image must be a regular file."));
+        return;
+    }
     QFile image(path);
     // An ISO is never written to; nor is a file that can't be.
     bool readOnly = path.endsWith(QLatin1String(".iso"), Qt::CaseInsensitive);
@@ -1257,6 +1262,11 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
                     Q_EMIT imageOpLine(QStringLiteral("Streaming block data from source volume…"));
                     streamFds(srcFd.fileDescriptor(), dstFd.fileDescriptor(), srcSize, {});
                 });
+                return;
+            }
+            const QFileInfo srcInfo(sourcePath);
+            if (!srcInfo.exists() || !srcInfo.isFile()) {
+                Q_EMIT imageOpDone(false, QStringLiteral("Restore image must be a regular file."));
                 return;
             }
             QFile srcFile(sourcePath);
