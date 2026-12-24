@@ -20,7 +20,7 @@ function mode(r: Resolved, name: Mode): string {
     return `{${argb(s.color)}, ${s.layers.length}, {${layers.join(", ")}}}`;
   };
   const c = m.windowControls;
-  return `inline constexpr Mode ${name} = {
+  return `static constexpr Mode ${name} = {
     .window = ${argb(m.bg.window)},
     .title = ${argb(m.label.primary)},
     .titleInactive = ${argb(m.label.tertiary)},
@@ -70,18 +70,18 @@ struct Mode {
     Shadow shadow, shadowInactive;
 };
 
-inline constexpr double titlebar = ${t.size.titlebar.height};
-inline constexpr double diameter = ${t.size.windowControls.diameter};
-inline constexpr double gap = ${t.size.windowControls.gap};
-inline constexpr double radius = ${t.radius.window};
+static constexpr double titlebar = ${t.size.titlebar.height};
+static constexpr double diameter = ${t.size.windowControls.diameter};
+static constexpr double gap = ${t.size.windowControls.gap};
+static constexpr double radius = ${t.radius.window};
 
 // The glyphs all three lights show on hover: filled polygons on the light's
 // ${t.size.windowControls.diameter}-unit box, black at glyphOpacity. Each polygon is its point count,
 // then its x, y pairs; 0 ends the list.
-inline constexpr double glyphOpacity = ${t.windowGlyphs.opacity};
-inline constexpr double closeGlyph[] = {${run(glyphs.close)}};
-inline constexpr double minimizeGlyph[] = {${run(glyphs.minimize)}};
-inline constexpr double zoomGlyph[] = {${run(glyphs.zoom)}};
+static constexpr double glyphOpacity = ${t.windowGlyphs.opacity};
+static constexpr double closeGlyph[] = {${run(glyphs.close)}};
+static constexpr double minimizeGlyph[] = {${run(glyphs.minimize)}};
+static constexpr double zoomGlyph[] = {${run(glyphs.zoom)}};
 
 ${mode(r, "light")}
 

@@ -32,6 +32,7 @@ set_source_files_properties(../kit/PreferencesWindow.qml PROPERTIES QT_RESOURCE_
 set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS Preferences.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
 set_source_files_properties(../kit/PrefCheck.qml PROPERTIES QT_RESOURCE_ALIAS PrefCheck.qml)
+set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-fontbook
@@ -48,6 +49,7 @@ qt_add_qml_module(ambrosia-fontbook
         ../kit/Preferences.qml
         ../kit/PrefPopup.qml
         ../kit/PrefCheck.qml
+        ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml
         ../kit/Printing.qml
         qml/Main.qml

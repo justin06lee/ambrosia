@@ -30,7 +30,7 @@ function mode(r: Resolved, name: Mode): string {
     accent: accent.bg,
     accentText: accent.fg,
   };
-  return `inline constexpr Mode ${name} = {
+  return `static constexpr Mode ${name} = {
 ${own.join("\n")}
 ${Object.entries(palette).map(([key, c]) => `    .${key} = ${argb(c)},`).join("\n")}
 };`;
@@ -39,8 +39,8 @@ ${Object.entries(palette).map(([key, c]) => `    .${key} = ${argb(c)},`).join("\
 export function qstyle(r: Resolved): string {
   const sizes = Object.entries(t.controls).flatMap(([group, v]) =>
     typeof v === "number"
-      ? [`inline constexpr double ${group} = ${v};`]
-      : Object.entries(v).map(([key, n]) => `inline constexpr double ${snake(group, key)} = ${n};`),
+      ? [`static constexpr double ${group} = ${v};`]
+      : Object.entries(v).map(([key, n]) => `static constexpr double ${snake(group, key)} = ${n};`),
   );
   return `// ${HEADER}
 #pragma once
@@ -53,11 +53,11 @@ struct Mode {
 };
 
 ${sizes.join("\n")}
-inline constexpr double focusRing = ${t.size.focusRing.width};
-inline constexpr double focusRingOffset = ${t.size.focusRing.offset};
-inline constexpr double scrollbarThin = ${t.size.scrollbar.thin};
-inline constexpr double scrollbarHover = ${t.size.scrollbar.hover};
-inline constexpr double scrollbarInset = ${t.size.scrollbar.inset};
+static constexpr double focusRing = ${t.size.focusRing.width};
+static constexpr double focusRingOffset = ${t.size.focusRing.offset};
+static constexpr double scrollbarThin = ${t.size.scrollbar.thin};
+static constexpr double scrollbarHover = ${t.size.scrollbar.hover};
+static constexpr double scrollbarInset = ${t.size.scrollbar.inset};
 
 ${mode(r, "light")}
 

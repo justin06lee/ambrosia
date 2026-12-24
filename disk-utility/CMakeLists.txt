@@ -24,6 +24,7 @@ set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/AboutWindow.qml PROPERTIES QT_RESOURCE_ALIAS AboutWindow.qml)
 set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
+set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-disk-utility
@@ -37,6 +38,7 @@ qt_add_qml_module(ambrosia-disk-utility
         ../kit/AboutWindow.qml
         ../kit/About.qml
         ../kit/PrefPopup.qml
+        ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml
         ../kit/Printing.qml
         qml/Main.qml

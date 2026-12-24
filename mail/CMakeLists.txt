@@ -29,7 +29,7 @@ set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS Pr
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
 set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
 set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
-set_source_files_properties(../calculator/qml/mathnotes.mjs PROPERTIES QT_RESOURCE_ALIAS mathnotes.mjs)
+set_source_files_properties(../calculator/qml/mathnotes.mjs PROPERTIES QT_RESOURCE_ALIAS qml/mathnotes.mjs)
 
 qt_add_qml_module(ambrosia-mail
     URI Mail

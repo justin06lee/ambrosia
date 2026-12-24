@@ -48,7 +48,7 @@ set_source_files_properties(../kit/SpellingPanel.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(../kit/SpellingWindow.qml PROPERTIES QT_RESOURCE_ALIAS SpellingWindow.qml)
 set_source_files_properties(../kit/SubstitutionsPanel.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsPanel.qml)
 set_source_files_properties(../kit/SubstitutionsWindow.qml PROPERTIES QT_RESOURCE_ALIAS SubstitutionsWindow.qml)
-set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS TitlebarRenamePopover.qml)
+set_source_files_properties(../kit/DocumentTitlebarPopover.qml PROPERTIES QT_RESOURCE_ALIAS TitlebarRenamePopover.qml QT_QML_SOURCE_TYPENAME TitlebarRenamePopover)
 set_source_files_properties(../kit/CustomizeToolbarSheet.qml PROPERTIES QT_RESOURCE_ALIAS CustomizeToolbarSheet.qml)
 set_source_files_properties(../kit/DocumentConflictSheet.qml PROPERTIES QT_RESOURCE_ALIAS DocumentConflictSheet.qml)
 set_source_files_properties(../kit/FindReplacePanel.qml PROPERTIES QT_RESOURCE_ALIAS FindReplacePanel.qml)
@@ -65,7 +65,7 @@ set_source_files_properties(../kit/CertDisplaySheet.qml PROPERTIES QT_RESOURCE_A
 set_source_files_properties(../kit/CertGroupSheet.qml PROPERTIES QT_RESOURCE_ALIAS CertGroupSheet.qml)
 set_source_files_properties(../kit/CertTrustSheet.qml PROPERTIES QT_RESOURCE_ALIAS CertTrustSheet.qml)
 set_source_files_properties(../kit/ChooseIdentitySheet.qml PROPERTIES QT_RESOURCE_ALIAS ChooseIdentitySheet.qml)
-set_source_files_properties(../calculator/qml/mathnotes.mjs PROPERTIES QT_RESOURCE_ALIAS mathnotes.mjs)
+set_source_files_properties(../calculator/qml/mathnotes.mjs PROPERTIES QT_RESOURCE_ALIAS qml/mathnotes.mjs)
 set_source_files_properties(qml/Prefs.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(ambrosia-textedit
     URI TextEditor

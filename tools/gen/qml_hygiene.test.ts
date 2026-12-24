@@ -661,7 +661,8 @@ describe("QML runtime hygiene", () => {
                 const src = readFileSync(file, "utf8");
                 for (const m of src.matchAll(/import\s+"([^"]+\.(?:mjs|js))"\s+as\s+\w+/g)) {
                     const rel = m[1] ?? "";
-                    if (aliases.has(rel)) continue;
+                    const qrcRel = `qml/${rel}`;
+                    if (aliases.has(qrcRel)) continue;
                     const target = join(appDir, "qml", rel);
                     try {
                         statSync(target);
@@ -669,6 +670,9 @@ describe("QML runtime hygiene", () => {
                         missingImports.push(`${relative(ROOT, file)}: unresolved import "${rel}"`);
                     }
                 }
+            }
+            if (cmake.includes("../kit/PrintPanel.qml") && !cmake.includes("../kit/PrefRadio.qml")) {
+                missingFiles.push(`${app}/CMakeLists.txt: PrintPanel.qml requires ../kit/PrefRadio.qml`);
             }
         }
 
@@ -732,7 +736,7 @@ describe("QML runtime hygiene", () => {
             for (const m of src.matchAll(/^import\s+"([^"]+\.mjs)"\s+as\s+(\w+)/gm)) {
                 const mod = m[1] ?? "";
                 const alias = m[2] ?? "";
-                const resolved = (appAliases && appAliases.get(mod)) || join(file, "..", mod);
+                const resolved = (appAliases && (appAliases.get(`qml/${mod}`) || appAliases.get(mod))) || join(file, "..", mod);
                 imports.push({ alias, target: resolved });
             }
             if (imports.length === 0) continue;
