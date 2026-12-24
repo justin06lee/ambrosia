@@ -44,6 +44,7 @@ Window {
     // the bar must not leave the window lit for good.
     property bool shellOpen: false
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    onActiveChanged: if (active) menusOpen = 0
     readonly property int corner: Look.inspectorRadius
 
     function refresh() {
@@ -165,6 +166,8 @@ Window {
     Platform.Menu {
         id: factMenu
         property string valueText: ""
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
             text: "Copy Value"
             enabled: factMenu.valueText !== ""
@@ -184,6 +187,8 @@ Window {
     Platform.Menu {
         id: textMenu
         property var edit: null
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
             text: "Copy"
             enabled: textMenu.edit !== null && textMenu.edit.selectedText.length > 0

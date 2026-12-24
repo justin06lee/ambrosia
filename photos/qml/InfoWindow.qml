@@ -47,7 +47,9 @@ Window {
     readonly property bool one: about.name !== undefined
     readonly property bool many: paths.length > 1
     readonly property var exposure: [about.iso, about.focal, about.ev, about.aperture, about.shutter].filter(each => each !== undefined)
-    readonly property bool looksActive: active || App.active
+    property int menusOpen: 0
+    readonly property bool looksActive: active || menusOpen > 0 || App.active
+    onActiveChanged: if (active) menusOpen = 0
     readonly property int bar: 32
     readonly property int tall: bar + (one ? column.height + 28 : many ? multiColumn.height + 28 : 96)
 
@@ -102,9 +104,11 @@ Window {
     Platform.Menu {
         id: fieldMenu
         property var edit: null
+        onAboutToShow: panel.menusOpen += 1
+        onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
         Platform.MenuItem {
             text: "Cut"
-            enabled: fieldMenu.edit !== null && fieldMenu.edit.selectedText.length > 0
+            enabled: fieldMenu.edit !== null && !fieldMenu.edit.readOnly && fieldMenu.edit.selectedText.length > 0
             onTriggered: fieldMenu.edit.cut()
         }
         Platform.MenuItem {
@@ -114,7 +118,7 @@ Window {
         }
         Platform.MenuItem {
             text: "Paste"
-            enabled: fieldMenu.edit !== null && fieldMenu.edit.canPaste
+            enabled: fieldMenu.edit !== null && !fieldMenu.edit.readOnly && fieldMenu.edit.canPaste
             onTriggered: fieldMenu.edit.paste()
         }
         Platform.MenuSeparator {}
@@ -126,6 +130,8 @@ Window {
     }
     Platform.Menu {
         id: photoInfoMenu
+        onAboutToShow: panel.menusOpen += 1
+        onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
         Platform.MenuItem {
             text: "Copy Photo Info"
             enabled: panel.one

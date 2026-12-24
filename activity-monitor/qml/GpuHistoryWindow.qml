@@ -17,6 +17,7 @@ Window {
     property bool shellOpen: false
     property bool keepOnTop: false
     readonly property bool looksActive: active || menusOpen > 0 || shellOpen || App.active
+    onActiveChanged: if (active) menusOpen = 0
 
     function toggleZoom() {
         if (visibility === Window.Maximized)
@@ -160,6 +161,8 @@ Window {
 
     Platform.Menu {
         id: ctxMenu
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem { text: "Keep GPU History on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "CPU Usage"; onTriggered: win.monitor.cpuUsageRequested() }

@@ -57,6 +57,8 @@ Item {
         id: rowMenu
         property string rowLabel: ""
         property string rowValue: ""
+        onAboutToShow: panel.window.menusOpen += 1
+        onAboutToHide: panel.window.menusOpen = Math.max(0, panel.window.menusOpen - 1)
         Platform.MenuItem {
             text: "Copy Value"
             enabled: rowMenu.rowValue !== "" && rowMenu.rowValue !== "-"
