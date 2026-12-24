@@ -763,6 +763,12 @@ bool turnLeft(const QString &path, const QByteArray &format, QString *why)
     if (!ok) {
         QImageReader reader(path);
         reader.setAutoTransform(true);
+        const QSize imgSize = reader.size();
+        if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
+            *why = QStringLiteral("Image dimensions are too large to rotate.");
+            return false;
+        }
         const QImage picture = reader.read();
         if (picture.isNull()) {
             *why = reader.errorString();
@@ -1240,6 +1246,10 @@ QString FileOps::copyLiveText(const QUrl &url) const
         return {};
     QImageReader reader(fi.filePath());
     reader.setAutoTransform(true);
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+        return {};
     const QImage src = reader.read();
     if (src.isNull())
         return {};
@@ -1261,6 +1271,10 @@ bool FileOps::copySubject(const QUrl &url) const
         return false;
     QImageReader reader(fi.filePath());
     reader.setAutoTransform(true);
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+        return false;
     const QImage src = reader.read();
     if (src.isNull())
         return false;

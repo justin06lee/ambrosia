@@ -223,6 +223,10 @@ bool turnWhole(const QString &path, bool left)
     if (!ok) {
         QImageReader reader(path);
         reader.setAutoTransform(true);
+        const QSize imgSize = reader.size();
+        if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+            return false;
         const QImage picture = reader.read();
         if (picture.isNull())
             return false;
@@ -1933,8 +1937,14 @@ bool Library::applyEdits(const QString &path, const QVariantMap &params)
 
 QVariantMap Library::autoEnhance(const QString &path)
 {
+    if (!QFileInfo(path).isFile())
+        return {};
     QImageReader reader(path);
     reader.setAutoTransform(true);
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+        return {};
     const QImage src = reader.read();
     if (src.isNull())
         return {};
@@ -2006,10 +2016,14 @@ void Library::copy(const QStringList &paths)
     for (const QString &path : paths)
         urls.append(QUrl::fromLocalFile(path));
     mime->setUrls(urls);
-    if (paths.size() == 1) {
+    if (paths.size() == 1 && QFileInfo(paths.first()).isFile()) {
         QImageReader reader(paths.first());
         reader.setAutoTransform(true);
-        const QImage picture = reader.read();
+        const QSize imgSize = reader.size();
+        const bool safeSize = !imgSize.isValid()
+            || (imgSize.width() <= 32768 && imgSize.height() <= 32768
+                && qint64(imgSize.width()) * imgSize.height() <= 200'000'000LL);
+        const QImage picture = safeSize ? reader.read() : QImage();
         if (!picture.isNull())
             mime->setImageData(picture);
     }
@@ -2297,8 +2311,14 @@ int Library::sendOut(const QStringList &paths, const QUrl &folder, const QVarian
             continue;
         }
 
+        if (!QFileInfo(path).isFile())
+            continue;
         QImageReader reader(path);
         reader.setAutoTransform(true);
+        const QSize imgSize = reader.size();
+        if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+            continue;
         QImage image = reader.read();
         if (image.isNull())
             continue;
@@ -2714,8 +2734,14 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
         const int row = m_rows.value(path, -1);
         if (row >= 0 && row < m_photos.size() && m_photos[row].duration > 0)
             continue;
+        if (!QFileInfo(path).isFile())
+            continue;
         QImageReader reader(path);
         reader.setAutoTransform(true);
+        const QSize imgSize = reader.size();
+        if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                                  || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+            continue;
         const QImage picture = reader.read();
         if (picture.isNull())
             continue;
