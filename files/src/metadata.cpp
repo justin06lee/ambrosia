@@ -22,6 +22,58 @@ quint32 be32(const uchar *p)
     return quint32(p[0]) << 24 | quint32(p[1]) << 16 | quint32(p[2]) << 8 | p[3];
 }
 
+quint64 be64(const uchar *p)
+{
+    return (quint64(be32(p)) << 32) | quint64(be32(p + 4));
+}
+
+quint16 be16(const uchar *p)
+{
+    return quint16(p[0] << 8 | p[1]);
+}
+
+quint16 le16(const uchar *p)
+{
+    return quint16(p[0] | p[1] << 8);
+}
+
+quint32 le32(const uchar *p)
+{
+    return quint32(p[0]) | (quint32(p[1]) << 8) | (quint32(p[2]) << 16) | (quint32(p[3]) << 24);
+}
+
+quint64 le64(const uchar *p)
+{
+    return quint64(le32(p)) | (quint64(le32(p + 4)) << 32);
+}
+
+QString formatDuration(double secs)
+{
+    if (!std::isfinite(secs) || secs <= 0.0 || secs > 86400.0 * 365.0)
+        return {};
+    const qint64 total = qRound64(secs);
+    const qint64 h = total / 3600;
+    const qint64 m = (total % 3600) / 60;
+    const qint64 s = total % 60;
+    if (h > 0)
+        return QStringLiteral("%1:%2:%3").arg(h).arg(m, 2, 10, QLatin1Char('0')).arg(s, 2, 10, QLatin1Char('0'));
+    return QStringLiteral("%1:%2").arg(m, 2, 10, QLatin1Char('0')).arg(s, 2, 10, QLatin1Char('0'));
+}
+
+QString formatRateHz(quint32 hz)
+{
+    if (hz == 0)
+        return {};
+    return QLocale(QLocale::English).toString(hz) + QStringLiteral(" Hz");
+}
+
+QString formatBitrateKbps(quint32 kbps)
+{
+    if (kbps == 0)
+        return {};
+    return QLocale(QLocale::English).toString(kbps) + QStringLiteral(" kbps");
+}
+
 // "5.0938", "5.8", "4": at most the decimals given, without trailing zeros.
 QString number(double value, int decimals)
 {
@@ -55,6 +107,7 @@ struct Picture {
     double exposure = 0, aperture = -1, fNumber = 0, focal = 0;
     int iso = 0;
     int exifSpace = 0; // EXIF's ColorSpace: 1 sRGB
+    int alpha = -1; // -1 unknown, 0 No, 1 Yes
 };
 
 // An EXIF block (a TIFF header and its IFDs): the camera, its settings,
@@ -259,7 +312,7 @@ void readPng(QIODevice &file, Picture &pic)
         const QByteArray type = header.mid(4, 4);
         if (type == "IDAT" || type == "IEND" || length > 4 * 1024 * 1024)
             return;
-        const bool wanted = type == "IHDR" || type == "pHYs" || type == "iCCP" || type == "sRGB" || type == "eXIf";
+        const bool wanted = type == "IHDR" || type == "pHYs" || type == "iCCP" || type == "sRGB" || type == "eXIf" || type == "tRNS";
         if (!wanted) {
             if (!file.seek(file.pos() + qint64(length) + 4))
                 return;
@@ -272,6 +325,9 @@ void readPng(QIODevice &file, Picture &pic)
         const auto *d = reinterpret_cast<const uchar *>(data.constData());
         if (type == "IHDR" && data.size() >= 13) {
             pic.space = d[9] == 0 || d[9] == 4 ? QStringLiteral("Gray") : QStringLiteral("RGB");
+            pic.alpha = (d[9] == 4 || d[9] == 6) ? 1 : 0;
+        } else if (type == "tRNS") {
+            pic.alpha = 1;
         } else if (type == "pHYs" && data.size() >= 9 && d[8] == 1) { // dots a metre
             pic.dpiX = be32(d) * 0.0254;
             pic.dpiY = be32(d + 4) * 0.0254;
@@ -311,17 +367,24 @@ void readWebp(QIODevice &file, Picture &pic)
         const qint64 padded = qint64(size) + (size & 1u);
         if (size > 4 * 1024 * 1024)
             return;
-        if (fourcc == "EXIF" || fourcc == "ICCP") {
+        if (fourcc == "EXIF" || fourcc == "ICCP" || fourcc == "VP8X") {
             const QByteArray payload = file.read(size);
             if (size & 1u)
                 file.read(1);
-            if (fourcc == "ICCP") {
+            if (fourcc == "VP8X") {
+                if (payload.size() >= 1)
+                    pic.alpha = (uchar(payload[0]) & 0x10u) ? 1 : 0;
+            } else if (fourcc == "ICCP") {
                 pic.profile = iccName(payload);
             } else {
                 const auto *d = reinterpret_cast<const uchar *>(payload.constData());
                 qsizetype off = (payload.size() >= 6 && std::memcmp(d, "Exif\0\0", 6) == 0) ? 6 : 0;
                 readTiff(d + off, payload.size() - off, pic);
             }
+        } else if (fourcc == "ALPH") {
+            pic.alpha = 1;
+            if (!file.seek(file.pos() + padded))
+                return;
         } else {
             if (!file.seek(file.pos() + padded))
                 return;
@@ -438,6 +501,374 @@ QList<Row> readPdf(QIODevice &file)
     return rows;
 }
 
+QList<Row> readWav(QIODevice &file)
+{
+    file.seek(0);
+    const QByteArray riff = file.read(12);
+    if (riff.size() < 12 || riff.left(4) != "RIFF" || riff.mid(8, 4) != "WAVE")
+        return {};
+    quint16 formatTag = 0, channels = 0, bitsPerSample = 0;
+    quint32 sampleRate = 0, byteRate = 0;
+    qint64 dataBytes = -1;
+    for (int i = 0; i < 64; ++i) {
+        const QByteArray hdr = file.read(8);
+        if (hdr.size() < 8)
+            break;
+        const QByteArray id = hdr.left(4);
+        const quint32 sz = le32(reinterpret_cast<const uchar *>(hdr.constData()) + 4);
+        const qint64 padded = qint64(sz) + (sz & 1u);
+        if (id == "fmt " && sz >= 16 && sz <= 4096) {
+            const QByteArray body = file.read(sz);
+            if (sz & 1u)
+                file.read(1);
+            if (body.size() >= 16) {
+                const auto *b = reinterpret_cast<const uchar *>(body.constData());
+                formatTag = le16(b);
+                channels = le16(b + 2);
+                sampleRate = le32(b + 4);
+                byteRate = le32(b + 8);
+                bitsPerSample = le16(b + 14);
+            }
+        } else if (id == "data") {
+            dataBytes = sz;
+            break;
+        } else {
+            if (!file.seek(file.pos() + padded))
+                break;
+        }
+    }
+    QList<Row> rows;
+    if (dataBytes > 0 && byteRate > 0) {
+        if (const QString dur = formatDuration(double(dataBytes) / double(byteRate)); !dur.isEmpty())
+            rows.append({QStringLiteral("Duration"), dur, false});
+    }
+    if (sampleRate > 0)
+        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
+    if (channels > 0)
+        rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
+    if (bitsPerSample > 0)
+        rows.append({QStringLiteral("Bits per sample"), QString::number(bitsPerSample), true});
+    if (byteRate > 0)
+        rows.append({QStringLiteral("Audio bit rate"), formatBitrateKbps(quint32((quint64(byteRate) * 8) / 1000)), true});
+    if (formatTag == 1)
+        rows.append({QStringLiteral("Codecs"), QStringLiteral("Linear PCM"), true});
+    else if (formatTag == 3)
+        rows.append({QStringLiteral("Codecs"), QStringLiteral("IEEE Float PCM"), true});
+    return rows;
+}
+
+QList<Row> readFlac(QIODevice &file)
+{
+    file.seek(0);
+    const QByteArray head = file.read(42);
+    if (head.size() < 42 || head.left(4) != "fLaC")
+        return {};
+    const auto *p = reinterpret_cast<const uchar *>(head.constData());
+    const uchar blockType = p[4] & 0x7Fu;
+    const quint32 blockLen = (quint32(p[5]) << 16) | (quint32(p[6]) << 8) | p[7];
+    if (blockType != 0 || blockLen < 34)
+        return {};
+    const uchar *s = p + 8;
+    const quint32 sampleRate = (quint32(s[10]) << 12) | (quint32(s[11]) << 4) | (quint32(s[12]) >> 4);
+    const quint32 channels = ((s[12] >> 1) & 0x07u) + 1u;
+    const quint32 bps = (((quint32(s[12]) & 0x01u) << 4) | (quint32(s[13]) >> 4)) + 1u;
+    const quint64 totalSamples = (quint64(s[13] & 0x0Fu) << 32) | quint64(be32(s + 14));
+    QList<Row> rows;
+    if (sampleRate > 0 && totalSamples > 0) {
+        if (const QString dur = formatDuration(double(totalSamples) / double(sampleRate)); !dur.isEmpty())
+            rows.append({QStringLiteral("Duration"), dur, false});
+    }
+    if (sampleRate > 0)
+        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
+    rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
+    rows.append({QStringLiteral("Bits per sample"), QString::number(bps), true});
+    rows.append({QStringLiteral("Codecs"), QStringLiteral("FLAC"), true});
+    return rows;
+}
+
+QList<Row> readMp3(QIODevice &file)
+{
+    file.seek(0);
+    qint64 audioStart = 0;
+    const QByteArray tagHdr = file.read(10);
+    if (tagHdr.size() == 10 && tagHdr.left(3) == "ID3") {
+        const auto *t = reinterpret_cast<const uchar *>(tagHdr.constData());
+        const qint64 tagSize = (qint64(t[6] & 0x7Fu) << 21) | (qint64(t[7] & 0x7Fu) << 14)
+                             | (qint64(t[8] & 0x7Fu) << 7) | qint64(t[9] & 0x7Fu);
+        const bool footer = (t[5] & 0x10u) != 0;
+        audioStart = 10 + tagSize + (footer ? 10 : 0);
+    }
+    if (audioStart < 0 || !file.seek(audioStart))
+        return {};
+    const QByteArray buf = file.read(16 * 1024);
+    const auto *p = reinterpret_cast<const uchar *>(buf.constData());
+    const qsizetype n = buf.size();
+
+    static const quint16 brV1L3[16] = {0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0};
+    static const quint16 brV2L3[16] = {0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0};
+    static const quint16 srV1[4] = {44100, 48000, 32000, 0};
+    static const quint16 srV2[4] = {22050, 24000, 16000, 0};
+    static const quint16 srV25[4] = {11025, 12000, 8000, 0};
+
+    for (qsizetype i = 0; i + 4 <= n; ++i) {
+        if (p[i] != 0xFF || (p[i + 1] & 0xE0u) != 0xE0u)
+            continue;
+        const int ver = (p[i + 1] >> 3) & 0x03;
+        const int layer = (p[i + 1] >> 1) & 0x03;
+        const int brIdx = (p[i + 2] >> 4) & 0x0F;
+        const int srIdx = (p[i + 2] >> 2) & 0x03;
+        const int chanMode = (p[i + 3] >> 6) & 0x03;
+        if (ver == 1 || layer != 1 || brIdx == 0 || brIdx == 15 || srIdx == 3)
+            continue;
+        const quint32 bitrate = (ver == 3) ? brV1L3[brIdx] : brV2L3[brIdx];
+        const quint32 sampleRate = (ver == 3) ? srV1[srIdx] : (ver == 2 ? srV2[srIdx] : srV25[srIdx]);
+        if (bitrate == 0 || sampleRate == 0)
+            continue;
+        const int channels = (chanMode == 3) ? 1 : 2;
+        const int samplesPerFrame = (ver == 3) ? 1152 : 576;
+        double duration = 0.0;
+        // Check for Xing/Info VBR header inside this first frame.
+        const qsizetype xingOff = i + 4 + ((ver == 3) ? (channels == 1 ? 17 : 32) : (channels == 1 ? 9 : 17));
+        if (xingOff + 12 <= n && (std::memcmp(p + xingOff, "Xing", 4) == 0 || std::memcmp(p + xingOff, "Info", 4) == 0)) {
+            const quint32 flags = be32(p + xingOff + 4);
+            if ((flags & 0x01u) != 0) {
+                const quint32 frames = be32(p + xingOff + 8);
+                if (frames > 0)
+                    duration = (double(frames) * samplesPerFrame) / double(sampleRate);
+            }
+        }
+        if (duration <= 0.0 && file.size() > audioStart + i)
+            duration = double(file.size() - audioStart - i) * 8.0 / (double(bitrate) * 1000.0);
+
+        QList<Row> rows;
+        if (const QString dur = formatDuration(duration); !dur.isEmpty())
+            rows.append({QStringLiteral("Duration"), dur, false});
+        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
+        rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
+        rows.append({QStringLiteral("Audio bit rate"), formatBitrateKbps(bitrate), true});
+        rows.append({QStringLiteral("Codecs"), QStringLiteral("MP3"), true});
+        return rows;
+    }
+    return {};
+}
+
+QList<Row> readOgg(QIODevice &file)
+{
+    file.seek(0);
+    const QByteArray head = file.read(4096);
+    if (head.size() < 28 || head.left(4) != "OggS")
+        return {};
+    const auto *p = reinterpret_cast<const uchar *>(head.constData());
+    const qsizetype segCount = p[26];
+    const qsizetype payloadOff = 27 + segCount;
+    if (payloadOff >= head.size())
+        return {};
+    QString codec;
+    quint32 channels = 0, sampleRate = 0, bitrateKbps = 0;
+    quint64 granuleRate = 0;
+    if (payloadOff + 30 <= head.size() && std::memcmp(p + payloadOff, "\x01vorbis", 7) == 0) {
+        codec = QStringLiteral("Vorbis");
+        channels = p[payloadOff + 11];
+        sampleRate = le32(p + payloadOff + 12);
+        const qint32 nom = qint32(le32(p + payloadOff + 20));
+        if (nom > 0)
+            bitrateKbps = quint32(nom / 1000);
+        granuleRate = sampleRate;
+    } else if (payloadOff + 19 <= head.size() && std::memcmp(p + payloadOff, "OpusHead", 8) == 0) {
+        codec = QStringLiteral("Opus");
+        channels = p[payloadOff + 9];
+        sampleRate = 48000;
+        granuleRate = 48000;
+    } else {
+        return {};
+    }
+    double duration = 0.0;
+    if (granuleRate > 0 && file.size() > 27) {
+        const qint64 tailStart = std::max<qint64>(0, file.size() - 65536);
+        file.seek(tailStart);
+        const QByteArray tail = file.read(65536);
+        const qsizetype last = tail.lastIndexOf("OggS");
+        if (last >= 0 && last + 14 <= tail.size()) {
+            const quint64 granule = le64(reinterpret_cast<const uchar *>(tail.constData()) + last + 6);
+            if (granule != ~quint64(0) && granule > 0)
+                duration = double(granule) / double(granuleRate);
+        }
+    }
+    QList<Row> rows;
+    if (const QString dur = formatDuration(duration); !dur.isEmpty())
+        rows.append({QStringLiteral("Duration"), dur, false});
+    if (sampleRate > 0)
+        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
+    if (channels > 0)
+        rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
+    if (bitrateKbps > 0)
+        rows.append({QStringLiteral("Audio bit rate"), formatBitrateKbps(bitrateKbps), true});
+    rows.append({QStringLiteral("Codecs"), codec, true});
+    return rows;
+}
+
+QString mp4CodecName(const QByteArray &fourcc)
+{
+    if (fourcc == "avc1" || fourcc == "avc3") return QStringLiteral("H.264");
+    if (fourcc == "hvc1" || fourcc == "hev1") return QStringLiteral("HEVC");
+    if (fourcc == "av01") return QStringLiteral("AV1");
+    if (fourcc == "vp09") return QStringLiteral("VP9");
+    if (fourcc == "mp4v") return QStringLiteral("MPEG-4 Video");
+    if (fourcc == "mp4a") return QStringLiteral("AAC");
+    if (fourcc == "Opus") return QStringLiteral("Opus");
+    if (fourcc == "fLaC") return QStringLiteral("FLAC");
+    if (fourcc == "alac") return QStringLiteral("Apple Lossless");
+    if (fourcc == "ac-3" || fourcc == "ec-3") return QStringLiteral("Dolby Digital");
+    return {};
+}
+
+QList<Row> readMp4(QIODevice &file)
+{
+    file.seek(0);
+    const qint64 total = file.size();
+    QByteArray moov;
+    for (int boxes = 0; boxes < 64 && file.pos() + 8 <= total; ++boxes) {
+        const qint64 start = file.pos();
+        const QByteArray hdr = file.read(8);
+        if (hdr.size() < 8)
+            break;
+        const auto *h = reinterpret_cast<const uchar *>(hdr.constData());
+        qint64 boxSize = be32(h);
+        const QByteArray type = hdr.mid(4, 4);
+        qint64 hdrLen = 8;
+        if (boxSize == 1) {
+            const QByteArray ext = file.read(8);
+            if (ext.size() < 8)
+                break;
+            const quint64 big = be64(reinterpret_cast<const uchar *>(ext.constData()));
+            if (big > quint64(total - start))
+                break;
+            boxSize = qint64(big);
+            hdrLen = 16;
+        } else if (boxSize == 0) {
+            boxSize = total - start;
+        }
+        if (boxSize < hdrLen || boxSize > total - start)
+            break;
+        if (type == "moov") {
+            if (boxSize - hdrLen <= 4 * 1024 * 1024)
+                moov = file.read(boxSize - hdrLen);
+            break;
+        }
+        if (!file.seek(start + boxSize))
+            break;
+    }
+    if (moov.isEmpty())
+        return {};
+
+    double duration = 0.0;
+    int videoW = 0, videoH = 0;
+    quint32 audioChannels = 0, audioRate = 0;
+    QStringList codecs;
+
+    auto walkBoxes = [](const uchar *base, qsizetype len, auto &&fn) {
+        qsizetype pos = 0;
+        for (int guard = 0; guard < 128 && pos + 8 <= len; ++guard) {
+            qsizetype sz = qsizetype(be32(base + pos));
+            const QByteArray type(reinterpret_cast<const char *>(base + pos + 4), 4);
+            qsizetype hdr = 8;
+            if (sz == 1 && pos + 16 <= len) {
+                const quint64 big = be64(base + pos + 8);
+                if (big > quint64(len - pos))
+                    break;
+                sz = qsizetype(big);
+                hdr = 16;
+            } else if (sz == 0) {
+                sz = len - pos;
+            }
+            if (sz < hdr || pos + sz > len)
+                break;
+            fn(type, base + pos + hdr, sz - hdr);
+            pos += sz;
+        }
+    };
+
+    const auto *mp = reinterpret_cast<const uchar *>(moov.constData());
+    walkBoxes(mp, moov.size(), [&](const QByteArray &type, const uchar *data, qsizetype len) {
+        if (type == "mvhd" && len >= 20) {
+            const uchar ver = data[0];
+            if (ver == 0 && len >= 20) {
+                const quint32 ts = be32(data + 12);
+                const quint32 dur = be32(data + 16);
+                if (ts > 0 && dur > 0)
+                    duration = double(dur) / double(ts);
+            } else if (ver == 1 && len >= 32) {
+                const quint32 ts = be32(data + 20);
+                const quint64 dur = be64(data + 24);
+                if (ts > 0 && dur > 0)
+                    duration = double(dur) / double(ts);
+            }
+        } else if (type == "trak") {
+            int tw = 0, th = 0;
+            QByteArray handler;
+            QByteArray sampleFourcc;
+            quint32 ch = 0, sr = 0;
+            walkBoxes(data, len, [&](const QByteArray &tt, const uchar *td, qsizetype tl) {
+                if (tt == "tkhd" && tl >= 84) {
+                    const uchar ver = td[0];
+                    const qsizetype off = (ver == 1) ? 88 : 76;
+                    if (off + 8 <= tl) {
+                        tw = int(be32(td + off) >> 16);
+                        th = int(be32(td + off + 4) >> 16);
+                    }
+                } else if (tt == "mdia") {
+                    walkBoxes(td, tl, [&](const QByteArray &mt, const uchar *md, qsizetype ml) {
+                        if (mt == "hdlr" && ml >= 12) {
+                            handler = QByteArray(reinterpret_cast<const char *>(md + 8), 4);
+                        } else if (mt == "minf") {
+                            walkBoxes(md, ml, [&](const QByteArray &it, const uchar *id, qsizetype il) {
+                                if (it == "stbl") {
+                                    walkBoxes(id, il, [&](const QByteArray &st, const uchar *sd, qsizetype sl) {
+                                        if (st == "stsd" && sl >= 16) {
+                                            const quint32 entrySize = be32(sd + 8);
+                                            if (entrySize >= 8 && qsizetype(8 + entrySize) <= sl) {
+                                                sampleFourcc = QByteArray(reinterpret_cast<const char *>(sd + 12), 4);
+                                                if (handler == "soun" && entrySize >= 36) {
+                                                    ch = be16(sd + 8 + 24);
+                                                    sr = be32(sd + 8 + 32) >> 16;
+                                                }
+                                            }
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+            if (handler == "vide" && tw > 0 && th > 0 && videoW == 0) {
+                videoW = tw;
+                videoH = th;
+            }
+            if (handler == "soun") {
+                if (ch > 0 && audioChannels == 0) audioChannels = ch;
+                if (sr > 0 && audioRate == 0) audioRate = sr;
+            }
+            const QString cname = mp4CodecName(sampleFourcc);
+            if (!cname.isEmpty() && !codecs.contains(cname))
+                codecs.append(cname);
+        }
+    });
+
+    QList<Row> rows;
+    if (videoW > 0 && videoH > 0)
+        rows.append({QStringLiteral("Dimensions"), QStringLiteral("%1×%2").arg(videoW).arg(videoH), false});
+    if (const QString dur = formatDuration(duration); !dur.isEmpty())
+        rows.append({QStringLiteral("Duration"), dur, false});
+    if (!codecs.isEmpty())
+        rows.append({QStringLiteral("Codecs"), codecs.join(QStringLiteral(", ")), true});
+    if (audioRate > 0)
+        rows.append({QStringLiteral("Sample rate"), formatRateHz(audioRate), true});
+    if (audioChannels > 0)
+        rows.append({QStringLiteral("Audio channels"), QString::number(audioChannels), true});
+    return rows;
+}
+
 } // namespace
 
 namespace Metadata {
@@ -447,8 +878,23 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
     const QString ext = QFileInfo(name).suffix().toLower();
     if (ext == u"pdf")
         return readPdf(file);
-    if (!shown.isValid() || ext == u"svg" || ext == u"svgz")
-        return shown.isValid() ? QList<Row>{{QStringLiteral("Dimensions"), QStringLiteral("%1×%2").arg(shown.width()).arg(shown.height())}} : QList<Row>{};
+    if (ext == u"wav" || ext == u"wave")
+        return readWav(file);
+    if (ext == u"flac")
+        return readFlac(file);
+    if (ext == u"mp3")
+        return readMp3(file);
+    if (ext == u"ogg" || ext == u"oga" || ext == u"opus")
+        return readOgg(file);
+    if (ext == u"mp4" || ext == u"m4a" || ext == u"m4v" || ext == u"mov")
+        return readMp4(file);
+    if (!shown.isValid() || ext == u"svg" || ext == u"svgz") {
+        if (!shown.isValid())
+            return {};
+        QList<Row> rows;
+        rows.append({QStringLiteral("Dimensions"), QStringLiteral("%1×%2").arg(shown.width()).arg(shown.height()), false});
+        return rows;
+    }
 
     Picture pic;
     if (ext == u"jpg" || ext == u"jpeg" || ext == u"jpe" || ext == u"jfif") {
@@ -489,6 +935,8 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
         pic.profile = QStringLiteral("sRGB IEC61966-2.1");
     if (!pic.profile.isEmpty())
         rows.append({QStringLiteral("Color profile"), pic.profile, true});
+    if (pic.alpha >= 0)
+        rows.append({QStringLiteral("Alpha channel"), pic.alpha ? QStringLiteral("Yes") : QStringLiteral("No"), true});
     if (!pic.make.isEmpty())
         rows.append({QStringLiteral("Device make"), pic.make, true});
     if (!pic.model.isEmpty())
