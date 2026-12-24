@@ -175,6 +175,18 @@ def atomic_write_bytes(path: Path, data: bytes, mode: int | None = None) -> None
 def atomic_write_text(path: Path, text: str, mode: int | None = None) -> None:
     atomic_write_bytes(path, text.encode("utf-8"), mode=mode)
 
+def _read_regular_text(path: Path, max_bytes: int = 16 << 20) -> str | None:
+    try:
+        if not path.is_file():
+            return None
+        with path.open("rb") as fh:
+            data = fh.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            return None
+        return data.decode("utf-8", errors="replace")
+    except Exception:
+        return None
+
 def safe_child_path(root: Path, raw_name: str, fallback: str = "file") -> Path:
     name = raw_name.replace("\x00", "").replace("/", "_").replace("\\", "_").strip()
     while name.startswith("."):
@@ -189,6 +201,50 @@ def safe_child_path(root: Path, raw_name: str, fallback: str = "file") -> Path:
 
 def _clean_ics_line(text: str) -> str:
     return text.replace("\r", "").replace("\n", " ").strip()
+
+def _escape_ics_text(text: str) -> str:
+    s = text.replace("\r\n", "\n").replace("\r", "\n")
+    s = s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+    return s
+
+def _ck_field(fields: Any, key: str) -> Any:
+    if not isinstance(fields, dict):
+        return None
+    entry = fields.get(key)
+    return entry.get("value") if isinstance(entry, dict) else None
+
+def _decode_cloudkit_filename(raw: Any, fallback: str) -> str:
+    if not isinstance(raw, str):
+        return fallback
+    s = raw.strip()
+    if not s:
+        return fallback
+    if "." not in s and len(s) >= 8 and re.fullmatch(r"[A-Za-z0-9+/=_-]+", s):
+        try:
+            padded = s + "=" * (-len(s) % 4)
+            decoded = base64.b64decode(padded, validate=True).decode("utf-8").strip()
+            if decoded and all(ord(c) >= 32 and ord(c) != 127 for c in decoded) and "/" not in decoded and "\\" not in decoded:
+                return decoded
+        except Exception:
+            pass
+    return s
+
+def _format_reminder_due(due: Any) -> str:
+    if isinstance(due, list) and len(due) >= 6:
+        try:
+            y, m, d, hh, mm = int(due[1]), int(due[2]), int(due[3]), int(due[4]), int(due[5])
+            if 1970 <= y <= 2999 and 1 <= m <= 12 and 1 <= d <= 31 and 0 <= hh <= 23 and 0 <= mm <= 59:
+                return f"{y:04d}{m:02d}{d:02d}T{hh:02d}{mm:02d}00"
+        except (TypeError, ValueError):
+            return ""
+    elif isinstance(due, (int, float)) and due > 0:
+        secs = due / 1000.0 if due > 1e11 else float(due)
+        try:
+            tm = time.gmtime(secs)
+            return time.strftime("%Y%m%dT%H%M%SZ", tm)
+        except (OSError, OverflowError, ValueError):
+            return ""
+    return ""
 
 def _is_http_url(url: Any) -> bool:
     if not isinstance(url, str):
@@ -235,10 +291,10 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
 
 def load_state() -> dict[str, Any]:
     state = json.loads(json.dumps(DEFAULT_STATE))
-    p = config_file()
-    if p.exists():
+    raw_text = _read_regular_text(config_file(), 2 << 20)
+    if raw_text is not None:
         try:
-            raw = json.loads(p.read_text(encoding="utf-8"))
+            raw = json.loads(raw_text)
             if isinstance(raw, dict):
                 for k, v in raw.items():
                     if k in ("services", "lastSync", "counts", "webservices") and isinstance(v, dict):
@@ -296,9 +352,10 @@ def secret_set(account: str, kind: str, value: str) -> None:
             pass
     sf = _secrets_file()
     data: dict[str, str] = {}
-    if sf.exists():
+    sf_text = _read_regular_text(sf, 1 << 20)
+    if sf_text is not None:
         try:
-            loaded = json.loads(sf.read_text(encoding="utf-8"))
+            loaded = json.loads(sf_text)
             if isinstance(loaded, dict):
                 data = loaded
         except Exception:
@@ -324,10 +381,10 @@ def secret_get(account: str, kind: str) -> str:
                 return res.stdout.decode("utf-8").strip()
         except Exception:
             pass
-    sf = _secrets_file()
-    if sf.exists():
+    sf_text = _read_regular_text(_secrets_file(), 1 << 20)
+    if sf_text is not None:
         try:
-            data = json.loads(sf.read_text(encoding="utf-8"))
+            data = json.loads(sf_text)
             if isinstance(data, dict):
                 return str(data.get(f"{account}:{kind}", ""))
         except Exception:
@@ -352,9 +409,10 @@ def secret_clear(account: str) -> None:
             except Exception:
                 pass
     sf = _secrets_file()
-    if sf.exists():
+    sf_text = _read_regular_text(sf, 1 << 20)
+    if sf_text is not None:
         try:
-            data = json.loads(sf.read_text(encoding="utf-8"))
+            data = json.loads(sf_text)
             if not isinstance(data, dict):
                 data = {}
             for k in list(data.keys()):
@@ -430,11 +488,12 @@ def configure_mail(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     display = state.get("displayName") or "iCloud"
     acc_path = mail_accounts_file()
     accounts: list[dict[str, Any]] = []
-    if acc_path.exists():
+    acc_text = _read_regular_text(acc_path, 4 << 20)
+    if acc_text is not None:
         try:
-            raw = json.loads(acc_path.read_text(encoding="utf-8"))
+            raw = json.loads(acc_text)
             if isinstance(raw, list):
-                accounts = raw
+                accounts = [a for a in raw if isinstance(a, dict)]
         except Exception:
             accounts = []
 
@@ -464,12 +523,13 @@ def configure_mail(state: dict[str, Any], app_password: str) -> dict[str, Any]:
 
 def remove_mail_account(apple_id: str) -> None:
     acc_path = mail_accounts_file()
-    if not acc_path.exists():
+    acc_text = _read_regular_text(acc_path, 4 << 20)
+    if acc_text is None:
         return
     try:
-        raw = json.loads(acc_path.read_text(encoding="utf-8"))
+        raw = json.loads(acc_text)
         if isinstance(raw, list):
-            kept = [a for a in raw if a.get("id") != "icloud" and a.get("email") != apple_id]
+            kept = [a for a in raw if isinstance(a, dict) and a.get("id") != "icloud" and a.get("email") != apple_id]
             atomic_write_text(acc_path, json.dumps(kept, indent=2) + "\n", mode=0o600)
     except Exception:
         pass
@@ -497,12 +557,13 @@ def _extract_vevents(ics_text: str) -> dict[str, str]:
     alarm_depth = 0
     uid = ""
     for line in lines:
-        if line == "BEGIN:VEVENT":
+        upper = line.upper()
+        if upper == "BEGIN:VEVENT":
             in_event = True
             alarm_depth = 0
             cur = [line]
             uid = ""
-        elif line == "END:VEVENT" and in_event:
+        elif upper == "END:VEVENT" and in_event:
             cur.append(line)
             if not uid:
                 uid = hashlib.sha1("\n".join(cur).encode("utf-8")).hexdigest()
@@ -512,13 +573,13 @@ def _extract_vevents(ics_text: str) -> dict[str, str]:
             cur = []
         elif in_event:
             cur.append(line)
-            upper = line.upper()
             if upper == "BEGIN:VALARM":
                 alarm_depth += 1
             elif upper == "END:VALARM" and alarm_depth > 0:
                 alarm_depth -= 1
-            elif alarm_depth == 0 and upper.startswith("UID:"):
-                uid = line.split(":", 1)[1].strip()
+            elif alarm_depth == 0 and (upper.startswith("UID:") or upper.startswith("UID;")):
+                if ":" in line:
+                    uid = line.split(":", 1)[1].strip()
     return events
 
 def _wrap_calendar_ics(name: str, color: str, vevents: dict[str, str]) -> str:
@@ -625,9 +686,10 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     user = state["appleId"]
     cal_state_path = icloud_state_dir() / "caldav-state.json"
     cal_state: dict[str, Any] = {}
-    if cal_state_path.exists():
+    cs_text = _read_regular_text(cal_state_path, 8 << 20)
+    if cs_text is not None:
         try:
-            loaded = json.loads(cal_state_path.read_text(encoding="utf-8"))
+            loaded = json.loads(cs_text)
             if isinstance(loaded, dict):
                 cal_state = loaded
         except Exception:
@@ -682,8 +744,10 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
 
         # 2. Diff against local .ics (push locally added/edited events & remote deletes)
         local_events: dict[str, str] = {}
-        if ics_path.exists():
-            local_events = _extract_vevents(ics_path.read_text(encoding="utf-8"))
+        local_ics = _read_regular_text(ics_path, 32 << 20)
+        had_local = local_ics is not None
+        if local_ics is not None:
+            local_events = _extract_vevents(local_ics)
 
         merged: dict[str, str] = dict(remote_events)
         new_meta: dict[str, dict[str, str]] = dict(remote_meta)
@@ -723,7 +787,7 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
                         }
 
         # Deleted locally (existed in prev_map, unchanged remotely, missing locally) -> DELETE on server
-        if ics_path.exists():
+        if had_local:
             for uid, prev in prev_map.items():
                 if uid not in local_events and uid in remote_events and remote_meta[uid]["hash"] == prev.get("hash"):
                     dcode, _, _ = dav_request(remote_meta[uid]["href"], "DELETE", user, app_password)
@@ -848,6 +912,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     index: list[dict[str, Any]] = []
     cdir = contacts_dir()
     used_vcf: set[str] = set()
+    synced_books = 0
     for book_url in books:
         code, _, raw = dav_request(
             book_url, "REPORT", user, app_password, report_xml,
@@ -855,6 +920,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
         )
         if code not in (200, 207):
             continue
+        synced_books += 1
         for resp in ET.fromstring(raw).iter():
             if resp.tag.split("}", 1)[-1] != "response":
                 continue
@@ -870,6 +936,11 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
             used_vcf.add(fname)
             atomic_write_text(cdir / fname, vcard.strip() + "\n")
 
+    if books and synced_books == len(books):
+        for stale in cdir.glob("*.vcf"):
+            if stale.is_file() and stale.name not in used_vcf:
+                stale.unlink(missing_ok=True)
+
     index.sort(key=lambda c: c["name"].lower())
     atomic_write_text(cdir / "index.json", json.dumps(index, indent=2) + "\n")
     state["counts"]["contacts"] = len(index)
@@ -883,7 +954,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
 def _cookie_jar() -> http.cookiejar.MozillaCookieJar:
     cj_path = icloud_state_dir() / "cookies.txt"
     jar = http.cookiejar.MozillaCookieJar(str(cj_path))
-    if cj_path.exists():
+    if cj_path.is_file():
         try:
             jar.load(ignore_discard=True, ignore_expires=True)
         except Exception:
@@ -954,7 +1025,9 @@ def _complete_web_account_login(state: dict[str, Any], jar: http.cookiejar.Mozil
     if code != 200:
         raise RuntimeError(f"iCloud accountLogin failed (HTTP {code})")
     data = json.loads(raw.decode("utf-8"))
-    ds = data.get("dsInfo", {})
+    if not isinstance(data, dict):
+        raise RuntimeError("iCloud accountLogin returned invalid JSON payload")
+    ds = data.get("dsInfo") if isinstance(data.get("dsInfo"), dict) else {}
     if ds.get("fullName"):
         state["displayName"] = ds["fullName"]
     if ds.get("appleId"):
@@ -1092,7 +1165,9 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
                 jar, f"{docws.rstrip('/')}/ws/{z}/download/by_id?document_id={urllib.parse.quote(str(item['docwsid']), safe='')}",
             )
             if dcode == 200:
-                dl_url = json.loads(draw.decode("utf-8")).get("data_token", {}).get("url")
+                dl_meta = json.loads(draw.decode("utf-8"))
+                if isinstance(dl_meta, dict) and isinstance(dl_meta.get("data_token"), dict):
+                    dl_url = dl_meta["data_token"].get("url")
         if _is_http_url(dl_url):
             fcode, _, fbytes = _web_request(jar, dl_url)
             if fcode == 200:
@@ -1116,20 +1191,31 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
     )
     if code != 200:
         raise RuntimeError(f"iCloud Photos query failed (HTTP {code})")
-    records = json.loads(raw.decode("utf-8")).get("records", [])
+    payload = json.loads(raw.decode("utf-8"))
+    records = payload.get("records", []) if isinstance(payload, dict) and isinstance(payload.get("records"), list) else []
     downloaded = 0
+    used_names: set[str] = set()
+    media_exts = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".gif", ".webp", ".mov", ".mp4")
     for rec in records:
-        fields = rec.get("fields", {})
-        res = fields.get("resOriginalRes") or fields.get("resJPEGThumbRes") or {}
-        val = res.get("value", {}) if isinstance(res, dict) else {}
-        dl_url = val.get("downloadURL")
-        fname = (fields.get("filenameEnc", {}).get("value") or rec.get("recordName") or "photo")
-        if not fname.lower().endswith((".jpg", ".jpeg", ".png", ".heic")):
+        if not isinstance(rec, dict):
+            continue
+        fields = rec.get("fields") if isinstance(rec.get("fields"), dict) else {}
+        val = _ck_field(fields, "resOriginalRes") or _ck_field(fields, "resJPEGThumbRes")
+        dl_url = val.get("downloadURL") if isinstance(val, dict) else None
+        raw_name = _ck_field(fields, "filenameEnc") or rec.get("recordName") or "photo"
+        fname = _decode_cloudkit_filename(raw_name, str(rec.get("recordName") or "photo"))
+        if not fname.lower().endswith(media_exts):
             fname += ".jpg"
+        dest = safe_child_path(root, fname, fallback="photo.jpg")
+        if dest.name.lower() in used_names:
+            rec_hash = hashlib.sha1(str(rec.get("recordName") or downloaded).encode("utf-8")).hexdigest()[:8]
+            stem, suffix = os.path.splitext(dest.name)
+            dest = safe_child_path(root, f"{stem}-{rec_hash}{suffix}", fallback=f"photo-{rec_hash}.jpg")
+        used_names.add(dest.name.lower())
         if _is_http_url(dl_url):
             fcode, _, fbytes = _web_request(jar, dl_url)
             if fcode == 200:
-                atomic_write_bytes(safe_child_path(root, fname, fallback="photo.jpg"), fbytes)
+                atomic_write_bytes(dest, fbytes)
                 downloaded += 1
     count = sum(1 for p in root.iterdir() if p.is_file() and not p.name.startswith("."))
     state["counts"]["photos"] = count
@@ -1146,15 +1232,16 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
     code, _, raw = _web_request(jar, url, "POST", {"query": {"recordType": "Note"}, "resultsLimit": 100})
     if code != 200:
         raise RuntimeError(f"iCloud Notes query failed (HTTP {code})")
-    records = json.loads(raw.decode("utf-8")).get("records", [])
+    payload = json.loads(raw.decode("utf-8"))
+    records = payload.get("records", []) if isinstance(payload, dict) and isinstance(payload.get("records"), list) else []
     synced = 0
     used_names: set[str] = set()
     for rec in records:
         if not isinstance(rec, dict):
             continue
-        fields = rec.get("fields", {}) if isinstance(rec.get("fields"), dict) else {}
-        title = (fields.get("Title", {}).get("value") or rec.get("recordName") or "Untitled Note").strip()
-        body = (fields.get("Snippet", {}).get("value") or fields.get("Body", {}).get("value") or "").strip()
+        fields = rec.get("fields") if isinstance(rec.get("fields"), dict) else {}
+        title = str(_ck_field(fields, "Title") or rec.get("recordName") or "Untitled Note").strip()
+        body = str(_ck_field(fields, "Snippet") or _ck_field(fields, "Body") or "").strip()
         base = slugify(title)[:80]
         fname = f"{base}.md"
         if fname in used_names:
@@ -1180,20 +1267,31 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
     if code != 200:
         raise RuntimeError(f"iCloud Reminders fetch failed (HTTP {code})")
     data = json.loads(raw.decode("utf-8"))
-    items = data.get("Reminders") or data.get("records") or []
+    raw_items = (data.get("Reminders") or data.get("records") or []) if isinstance(data, dict) else []
+    items = raw_items if isinstance(raw_items, list) else []
     vtodos: list[str] = []
     for item in items:
-        fields = item.get("fields", {}) if isinstance(item.get("fields"), dict) else {}
+        if not isinstance(item, dict):
+            continue
+        fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
         uid = item.get("guid") or item.get("recordName") or hashlib.sha1(json.dumps(item, sort_keys=True).encode()).hexdigest()
-        title = item.get("title") or fields.get("Title", {}).get("value") or "Reminder"
-        done = bool(item.get("completedDate") or fields.get("Completed", {}).get("value"))
+        title = item.get("title") or _ck_field(fields, "Title") or "Reminder"
+        desc = item.get("description") or _ck_field(fields, "Notes") or _ck_field(fields, "Description") or ""
+        due_str = _format_reminder_due(item.get("dueDate") or _ck_field(fields, "DueDate"))
+        done = bool(item.get("completedDate") or _ck_field(fields, "Completed"))
         lines = [
             "BEGIN:VTODO",
             f"UID:{_clean_ics_line(str(uid))}",
-            f"SUMMARY:{_clean_ics_line(str(title))}",
+            f"SUMMARY:{_escape_ics_text(str(title))}",
+        ]
+        if str(desc).strip():
+            lines.append(f"DESCRIPTION:{_escape_ics_text(str(desc))}")
+        if due_str:
+            lines.append(f"DUE:{due_str}")
+        lines.extend([
             f"STATUS:{'COMPLETED' if done else 'NEEDS-ACTION'}",
             "END:VTODO",
-        ]
+        ])
         vtodos.append("\r\n".join(lines))
     ics = "\r\n".join([
         "BEGIN:VCALENDAR",
