@@ -14,7 +14,7 @@ Rectangle {
     z: 45
 
     function openSheet() {
-        urlIn.text = MessagesClient.serverUrl || "http://charizard:1234";
+        urlIn.text = MessagesClient.serverUrl || "http://my-mac.local:1234";
         passIn.text = "";
         errorText = "";
         visible = true;
@@ -74,7 +74,7 @@ Rectangle {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Run BlueBubbles Server on your Mac mini (charizard) and enter its Tailscale address & server password to send and receive real blue-bubble iMessages."
+                text: "Run BlueBubbles Server on your Mac and enter its network address & server password to send and receive blue-bubble iMessages."
                 font.family: Theme.uiFont; font.pixelSize: 12
                 color: Look.secondary
                 renderType: Text.NativeRendering
@@ -140,7 +140,7 @@ Rectangle {
                 }
             }
 
-            InputLine { id: urlIn; placeholder: "BlueBubbles Server URL (e.g. http://charizard:1234)"; onSubmitted: passIn.input.forceActiveFocus() }
+            InputLine { id: urlIn; placeholder: "BlueBubbles Server URL (e.g. http://my-mac.local:1234)"; onSubmitted: passIn.input.forceActiveFocus() }
             InputLine { id: passIn; placeholder: "BlueBubbles Server Password"; secret: true; onSubmitted: sheet.submitConnect() }
 
             Text {

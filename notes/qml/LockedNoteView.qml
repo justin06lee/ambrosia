@@ -14,6 +14,12 @@ Item {
     property string hint: ""
     property string errorText: ""
     signal unlockRequested(string password)
+    onVisibleChanged: {
+        if (!visible) {
+            pw.text = "";
+            errorText = "";
+        }
+    }
 
     readonly property color ink: dark ? "#fbfbfb" : "#1d1d1f"
     readonly property color mutedInk: dark ? "#9c9a99" : "#6e6e73"
@@ -87,6 +93,7 @@ Item {
             text: view.hint !== ""
                 ? ("Enter the password for “" + view.noteTitle + "” (Hint: " + view.hint + ")")
                 : ("Enter the password to view “" + view.noteTitle + "”.")
+            textFormat: Text.PlainText
             wrapMode: Text.Wrap
             font.family: Theme.uiFont
             font.pixelSize: 13
