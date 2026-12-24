@@ -33,6 +33,7 @@ Rectangle {
         width: Look.headerTextWidth
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
+        font.weight: 400
         text: header.pane.description ?? ""
         color: Theme.color.label.secondary
     }

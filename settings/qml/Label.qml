@@ -9,7 +9,7 @@ Text {
 
     font.family: Theme.uiFont
     font.pixelSize: style?.size ?? 13
-    font.weight: style?.weight ?? 400
+    font.weight: style === Theme.text.body ? 500 : (style?.weight ?? 500)
     font.letterSpacing: Theme.trackingFor(_opsz)
     font.variableAxes: ({ "opsz": _opsz })
     color: Theme.color.label.primary

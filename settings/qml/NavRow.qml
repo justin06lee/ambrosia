@@ -50,8 +50,8 @@ Item {
         x: row.width - Look.chevronRight - width + 3
         anchors.verticalCenter: parent.verticalCenter
         name: "chevronRight"
-        size: 12
-        color: Theme.color.label.tertiary
+        size: 14
+        color: Look.dark ? "#7d7b7a" : "#9c9c9c"
     }
     MouseArea {
         anchors.fill: parent

@@ -59,8 +59,8 @@ Page {
                 }
                 Item {
                     id: playAlertBtn
-                    width: 17
-                    height: 17
+                    width: 19
+                    height: 19
                     anchors.verticalCenter: parent.verticalCenter
                     activeFocusOnTab: Sound.themes.length > 0
                     Accessible.role: Accessible.Button
@@ -80,7 +80,7 @@ Page {
                     Glyph {
                         anchors.centerIn: parent
                         name: "play"
-                        size: 17
+                        size: 19
                         color: Theme.color.label.secondary
                     }
                     MouseArea { anchors.fill: parent; onClicked: Sound.playAlert() }
