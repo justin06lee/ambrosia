@@ -244,13 +244,13 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: row.modelData.glyph
                                 size: 19
-                                color: row.activeChosen ? "#ffffff" : row.modelData.dim ? row.ink : sidebar.window.looksActive ? Look.sidebarGlyph : Look.sidebarGlyphInactive
+                                color: row.activeChosen ? "#ffffff" : row.modelData.dim ? Qt.alpha(Look.sidebarGlyph, 0.35) : sidebar.window.looksActive ? Look.sidebarGlyph : Look.sidebarGlyphInactive
                             }
                             Label {
                                 id: name
                                 visible: !row.renaming
                                 x: Look.sidebarTextX + row.indent
-                                width: parent.width - x - (row.modelData.eject ? 42 : 16)
+                                width: parent.width - x - (row.modelData.eject ? 44 : 22)
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: row.modelData.name
