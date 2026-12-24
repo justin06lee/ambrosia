@@ -104,6 +104,11 @@ Rectangle {
             }
             Platform.Menu {
                 id: dateInputMenu
+                onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                Platform.MenuItem { text: "Undo"; enabled: dateInput.canUndo; onTriggered: { dateInput.undo(); root.dateText = dateInput.text; } }
+                Platform.MenuItem { text: "Redo"; enabled: dateInput.canRedo; onTriggered: { dateInput.redo(); root.dateText = dateInput.text; } }
+                Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Cut"; enabled: dateInput.selectedText.length > 0; onTriggered: { dateInput.cut(); root.dateText = dateInput.text; } }
                 Platform.MenuItem { text: "Copy"; enabled: dateInput.selectedText.length > 0; onTriggered: dateInput.copy() }
                 Platform.MenuItem { text: "Paste"; enabled: dateInput.canPaste; onTriggered: { dateInput.paste(); root.dateText = dateInput.text; } }

@@ -72,11 +72,16 @@ Item {
     Platform.Menu {
         id: groupInfoMenu
         property var targetField: null
-        Platform.MenuItem { text: "Cut"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.selectedText.length > 0; onTriggered: groupInfoMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.selectedText.length > 0; onTriggered: groupInfoMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.canPaste; onTriggered: groupInfoMenu.targetField.paste() }
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+        Platform.MenuItem { text: "Undo"; enabled: Boolean(groupInfoMenu.targetField && groupInfoMenu.targetField.canUndo); onTriggered: groupInfoMenu.targetField.undo() }
+        Platform.MenuItem { text: "Redo"; enabled: Boolean(groupInfoMenu.targetField && groupInfoMenu.targetField.canRedo); onTriggered: groupInfoMenu.targetField.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: groupInfoMenu.targetField && groupInfoMenu.targetField.text.length > 0; onTriggered: groupInfoMenu.targetField.selectAll() }
+        Platform.MenuItem { text: "Cut"; enabled: Boolean(groupInfoMenu.targetField && groupInfoMenu.targetField.selectedText.length > 0); onTriggered: groupInfoMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: Boolean(groupInfoMenu.targetField && groupInfoMenu.targetField.selectedText.length > 0); onTriggered: groupInfoMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: Boolean(groupInfoMenu.targetField && groupInfoMenu.targetField.canPaste); onTriggered: groupInfoMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: Boolean(groupInfoMenu.targetField && groupInfoMenu.targetField.text.length > 0); onTriggered: groupInfoMenu.targetField.selectAll() }
     }
 
     Rectangle {
