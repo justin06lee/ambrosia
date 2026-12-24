@@ -19,11 +19,11 @@ Rectangle {
     signal connectAsClicked()
     signal shareScreenClicked()
 
-    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color btnFill: dark ? "#3b3939" : "#e4e4e4"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color btnFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color mutedInk: dark ? "#8b8b8b" : "#6c6c6c"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
@@ -34,6 +34,7 @@ Rectangle {
 
         // Original Ambrosia glass network globe badge (28×28)
         Canvas {
+            visible: root.serverName.length > 0
             x: 114; y: 26; width: 28; height: 28
             onPaint: {
                 var ctx = getContext("2d")
@@ -79,6 +80,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 12 })
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -91,6 +93,8 @@ Rectangle {
             color: root.mutedInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -115,8 +119,9 @@ Rectangle {
                 text: "Connect As..."
                 color: root.btnInk
                 font.family: Theme.uiFont
-                font.pixelSize: 13
+                font.pixelSize: 11
                 font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.connectAsClicked() }
@@ -140,8 +145,9 @@ Rectangle {
                 text: "Share Screen..."
                 color: root.btnInk
                 font.family: Theme.uiFont
-                font.pixelSize: 13
+                font.pixelSize: 11
                 font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.shareScreenClicked() }
