@@ -1,5 +1,6 @@
 #include "storage.h"
 #include "dryrun.h"
+#include "../../kit/reveal.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -210,23 +211,7 @@ void Storage::revealInFiles(const QString &path) const
 {
     if (path.isEmpty() || dryRun("reveal path in Files"))
         return;
-    const QFileInfo fi(path);
-    if (fi.isDir()) {
-        QProcess::startDetached(u"ambrosia-files"_s, {u"--"_s, fi.absoluteFilePath()});
-        return;
-    }
-    QDBusConnection bus = QDBusConnection::sessionBus();
-    if (bus.isConnected() && bus.interface() && bus.interface()->isServiceRegistered(u"org.ambrosia.files"_s)) {
-        QDBusMessage call = QDBusMessage::createMethodCall(
-            u"org.ambrosia.files"_s,
-            u"/org/freedesktop/FileManager1"_s,
-            u"org.freedesktop.FileManager1"_s,
-            u"ShowItems"_s);
-        call << QStringList{QUrl::fromLocalFile(fi.absoluteFilePath()).toString()} << QString();
-        bus.asyncCall(call);
-        return;
-    }
-    QProcess::startDetached(u"ambrosia-files"_s, {u"--select"_s, fi.fileName(), u"--"_s, fi.absolutePath()});
+    kitRevealInFiles(path, true);
 }
 
 void Storage::trashItem(const QString &path, const QString &categoryName)

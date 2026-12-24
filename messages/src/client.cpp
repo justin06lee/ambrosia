@@ -1,5 +1,6 @@
 #include "client.h"
 #include "../../kit/clock.h"
+#include "../../kit/reveal.h"
 
 #include <QDateTime>
 #include <QDBusConnection>
@@ -922,23 +923,8 @@ void MessagesClient::revealAttachment(const QString &guid, const QString &name, 
 {
     resolveAttachment(guid, name, localPath, [](const QString &path) {
         const QFileInfo fi(path);
-        if (!fi.isFile())
-            return;
-        QDBusConnection bus = QDBusConnection::sessionBus();
-        if (bus.isConnected() && bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.ambrosia.files"))) {
-            QDBusMessage call = QDBusMessage::createMethodCall(
-                QStringLiteral("org.ambrosia.files"),
-                QStringLiteral("/org/freedesktop/FileManager1"),
-                QStringLiteral("org.freedesktop.FileManager1"),
-                QStringLiteral("ShowItems"));
-            call << QStringList{QUrl::fromLocalFile(fi.absoluteFilePath()).toString()} << QString();
-            bus.asyncCall(call);
-            return;
-        }
-        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-files")).isEmpty())
-            QProcess::startDetached(QStringLiteral("ambrosia-files"), {QStringLiteral("--select"), fi.fileName(), QStringLiteral("--"), fi.absolutePath()});
-        else
-            QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absolutePath()));
+        if (fi.isFile())
+            kitRevealInFiles(fi.absoluteFilePath(), false);
     });
 }
 

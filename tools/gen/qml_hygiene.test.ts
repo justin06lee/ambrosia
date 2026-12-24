@@ -5373,8 +5373,9 @@ describe("QML runtime hygiene", () => {
         const prevCpp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
         if (!prevCpp.includes("privateArgBase") || !prevCpp.includes('QStringLiteral("-dSAFER")') || !prevCpp.includes("ambrosia-gs-XXXXXX.args"))
             missing.push("preview-app/src/app.cpp missing Ghostscript -dSAFER private RuntimeLocation @argfile");
-        if (!readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8").includes('{u"--select"_s, fi.fileName(), u"--"_s, fi.absolutePath()}'))
-            missing.push("settings/src/storage.cpp missing --select fileName + parent dir reveal fix");
+        if (!readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8").includes("kitRevealInFiles(") ||
+            !readFileSync(join(ROOT, "kit/reveal.h"), "utf8").includes('{QStringLiteral("--select"), fi.fileName(), QStringLiteral("--"), fi.absolutePath()}'))
+            missing.push("settings/src/storage.cpp or kit/reveal.h missing --select fileName + parent dir reveal fix");
         if (!readFileSync(join(ROOT, "files/src/app.cpp"), "utf8").includes('{QStringLiteral("--markup"), QStringLiteral("--"), url.toLocalFile()}'))
             missing.push("files/src/app.cpp missing -- guard on ambrosia-preview --markup");
         if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes('QStringList{QStringLiteral("--")} + paths'))

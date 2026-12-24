@@ -1,5 +1,6 @@
 #include "app.h"
 #include "../../kit/highlight.h"
+#include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "shadow.h"
 #include "../../kit/placing.h"
@@ -518,16 +519,7 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
 
 void App::revealInFiles(const QString &path) const
 {
-    if (path.isEmpty())
-        return;
-    const QString uri = QUrl::fromLocalFile(path).toString();
-    QProcess::startDetached(
-        QStringLiteral("sh"),
-        {QStringLiteral("-c"),
-         QStringLiteral("for name in org.ambrosia.files org.freedesktop.FileManager1; do "
-                        "busctl --user --auto-start=yes call \"$name\" /org/freedesktop/FileManager1 "
-                        "org.freedesktop.FileManager1 ShowItems ass 1 \"$1\" \"\" >/dev/null 2>&1 && break; done"),
-         QStringLiteral("sh"), uri});
+    kitRevealInFiles(path, false);
 }
 
 void App::copyText(const QString &text) const

@@ -1,6 +1,7 @@
 #include "app.h"
 #include "../../kit/clock.h"
 #include "../../kit/highlight.h"
+#include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
 #include "../../kit/share.h"
 #include "../../kit/livetext.h"
@@ -172,14 +173,7 @@ QList<QUrl> App::takeFiles()
 
 void App::reveal(const QString &path)
 {
-    if (path.isEmpty())
-        return;
-    const bool folder = QFileInfo(path).isDir();
-    QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.freedesktop.FileManager1"), QStringLiteral("/org/freedesktop/FileManager1"),
-                                                       QStringLiteral("org.freedesktop.FileManager1"),
-                                                       folder ? QStringLiteral("ShowFolders") : QStringLiteral("ShowItems"));
-    call << QStringList{QUrl::fromLocalFile(path).toString()} << QString();
-    QDBusConnection::sessionBus().asyncCall(call);
+    kitRevealInFiles(path, true);
 }
 
 bool App::setDesktopPicture(const QString &path) const
