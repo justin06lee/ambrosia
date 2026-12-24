@@ -17,6 +17,7 @@ Item {
     property string heading: "“Birthdays” Info"
     property bool ignoreAlerts: true
     signal openContactsRequested()
+    signal accepted(bool ignoreAlerts)
 
     implicitWidth: 525
     implicitHeight: 148
@@ -48,6 +49,12 @@ Item {
             window.takeKeys();
     }
 
+    function accept() {
+        const val = ignoreAlerts;
+        dismiss();
+        accepted(val);
+    }
+
     anchors.fill: parent
     visible: false
     z: 45
@@ -56,6 +63,11 @@ Item {
         sequences: ["Esc", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !sheet.matchNib
         onActivated: sheet.dismiss()
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.accept()
     }
 
     Rectangle {
@@ -107,6 +119,7 @@ Item {
             x: 91; y: 19.5; width: 414
             elide: Text.ElideRight
             text: sheet.heading
+            textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: 700
@@ -128,6 +141,11 @@ Item {
         // Ignore alerts checkbox (x=104, y=65)
         Item {
             x: 104; y: 65; width: 200; height: 16
+            activeFocusOnTab: true
+            Accessible.role: Accessible.CheckBox
+            Accessible.name: "Ignore alerts"
+            Accessible.checked: sheet.ignoreAlerts
+            Keys.onSpacePressed: (e) => { sheet.ignoreAlerts = !sheet.ignoreAlerts; e.accepted = true; }
             Rectangle {
                 x: 0; y: 0; width: 16; height: 16; radius: 4.5
                 color: sheet.ignoreAlerts ? sheet.chkChecked : sheet.chkUnchecked
@@ -202,7 +220,7 @@ Item {
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }
-            MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.dismiss() }
+            MouseArea { id: okMa; anchors.fill: parent; onClicked: sheet.accept() }
         }
     }
 }
