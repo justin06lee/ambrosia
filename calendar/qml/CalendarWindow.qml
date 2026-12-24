@@ -1410,7 +1410,7 @@ Window {
             id: birthdaySheet
             anchors.fill: parent
             window: win
-            onOpenContactsRequested: App.openSettings("internetaccounts")
+            onOpenContactsRequested: App.openSettings("appleaccount")
         }
 
         Platform.Menu {

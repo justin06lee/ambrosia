@@ -66,10 +66,13 @@ int main(int argc, char *argv[])
     const QCommandLineOption grab(QStringLiteral("grab"), QStringLiteral("Save the window to a PNG once its pane is shown, then quit."), QStringLiteral("file"));
     const QCommandLineOption active(QStringLiteral("active"), QStringLiteral("Draw the window as the active one (for grabs, where no window has the keyboard)."));
     parser.addOptions({pane, appearance, grab, active});
+    parser.addPositionalArgument(QStringLiteral("pane"), QStringLiteral("Optional pane ID to open when --pane is omitted."));
     parser.process(app);
 
     App::Options options;
     options.pane = parser.value(pane);
+    if (options.pane.isEmpty() && !parser.positionalArguments().isEmpty())
+        options.pane = parser.positionalArguments().constFirst().trimmed();
     options.appearance = parser.value(appearance);
     options.grab = parser.value(grab);
     options.active = parser.isSet(active);
