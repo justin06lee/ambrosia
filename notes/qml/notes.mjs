@@ -1180,44 +1180,96 @@ export function sections(rows, now, by, grouped, pinnedApart) {
     return made;
 }
 
-// Every word of what was typed is somewhere in the note, plus macOS Notes
-// smart search tokens: is:pinned, is:locked, has:checklist, has:unchecked,
-// has:attachments, tag:<name>, and folder:<name>.
+function tokenizeSearch(query) {
+    const raw = String(query ?? "").trim().toLowerCase();
+    if (raw === "")
+        return [];
+    const tokens = [];
+    let i = 0;
+    while (i < raw.length) {
+        while (i < raw.length && /\s/.test(raw[i]))
+            ++i;
+        if (i >= raw.length)
+            break;
+        let tok = "";
+        if (raw[i] === "-" && i + 1 < raw.length && raw[i + 1] === '"') {
+            tok += "-";
+            i += 2;
+            while (i < raw.length && raw[i] !== '"')
+                tok += raw[i++];
+            if (i < raw.length && raw[i] === '"')
+                ++i;
+        } else if (raw[i] === '"') {
+            ++i;
+            while (i < raw.length && raw[i] !== '"')
+                tok += raw[i++];
+            if (i < raw.length && raw[i] === '"')
+                ++i;
+        } else {
+            while (i < raw.length && !/\s/.test(raw[i])) {
+                if (raw[i] === '"') {
+                    ++i;
+                    while (i < raw.length && raw[i] !== '"')
+                        tok += raw[i++];
+                    if (i < raw.length && raw[i] === '"')
+                        ++i;
+                } else {
+                    tok += raw[i++];
+                }
+            }
+        }
+        if (tok !== "" && tok !== "-")
+            tokens.push(tok);
+    }
+    return tokens;
+}
+
+// Every word, quoted phrase, or -negated term is matched in the note, plus macOS Notes
+// smart search tokens: is:pinned, is:unpinned, is:locked, is:unlocked, has:checklist,
+// has:unchecked, has:attachments, has:links, tag:<name>, and folder:<name>.
 export function found(rows, query) {
     if (!Array.isArray(rows))
         return [];
-    const words = String(query ?? "").toLowerCase().split(/\s+/).filter(word => word !== "");
+    const words = tokenizeSearch(query);
     if (words.length === 0)
         return rows;
-    return rows.filter(row => words.every(word => {
-        if (word === "is:pinned")
-            return !!row.pinned;
-        if (word === "is:unpinned")
-            return !row.pinned;
-        if (word === "is:locked")
-            return !!row.locked;
-        if (word === "is:unlocked")
-            return !row.locked;
-        if (word === "has:checklist" || word === "has:checklists")
-            return !!row.hasChecklist;
-        if (word === "has:unchecked")
-            return !!row.hasUnchecked;
-        if (word === "has:attachment" || word === "has:attachments")
-            return (row.pictures || []).length > 0;
-        if (word === "has:link" || word === "has:links")
-            return (row.links || []).length > 0;
-        if (word.startsWith("tag:")) {
+    return rows.filter(row => words.every(rawWord => {
+        let neg = false;
+        let word = rawWord;
+        if (word.startsWith("-") && word.length > 1) {
+            neg = true;
+            word = word.slice(1);
+        }
+        let hit = false;
+        if (word === "is:pinned") {
+            hit = !!row.pinned;
+        } else if (word === "is:unpinned") {
+            hit = !row.pinned;
+        } else if (word === "is:locked") {
+            hit = !!row.locked;
+        } else if (word === "is:unlocked") {
+            hit = !row.locked;
+        } else if (word === "has:checklist" || word === "has:checklists") {
+            hit = !!row.hasChecklist;
+        } else if (word === "has:unchecked") {
+            hit = !!row.hasUnchecked;
+        } else if (word === "has:attachment" || word === "has:attachments") {
+            hit = (row.pictures || []).length > 0;
+        } else if (word === "has:link" || word === "has:links") {
+            hit = (row.links || []).length > 0;
+        } else if (word.startsWith("tag:")) {
             const want = word.slice(4).replace(/^#/, "");
-            return want === ""
+            hit = want === ""
                 ? (row.tags || []).length > 0
                 : (row.tags || []).some(t => String(t).toLowerCase() === want);
-        }
-        if (word.startsWith("folder:")) {
+        } else if (word.startsWith("folder:")) {
             const want = word.slice(7);
             const f = String(row.folder || "").toLowerCase();
-            return want === "" || f === want || f.endsWith("/" + want) || f.includes(want);
+            hit = want === "" || f === want || f.endsWith("/" + want) || f.includes(want);
+        } else {
+            hit = String(row.plain || "").includes(word);
         }
-        return String(row.plain || "").includes(word);
+        return neg ? !hit : hit;
     }));
 }
 

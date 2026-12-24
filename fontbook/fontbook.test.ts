@@ -274,5 +274,9 @@ describe("filter bar facets and glyph codepoints", () => {
         expect(Book.listed(list, { section: "collection:constructor", collections: {} })).toEqual([]);
         expect(Book.listed(list, { section: "collection:toString", collections: {} })).toEqual([]);
         expect(Book.parseCollections('{"__proto__":["Inter"],"Work":["Inter"]}')).toEqual({ Work: ["Inter"] });
+        // Quoted phrases, -negation, and structured font tokens
+        expect(Book.listed(list, { section: "all", search: '"source serif" is:user -is:disabled' }).map((f: any) => f.family)).toEqual(["Source Serif"]);
+        expect(Book.listed(list, { section: "all", search: "is:variable is:system" }).map((f: any) => f.family)).toEqual(["Inter"]);
+        expect(Book.listed(list, { section: "all", search: "is:mono format:truetype" }).map((f: any) => f.family)).toEqual(["Fira Code"]);
     });
 });
