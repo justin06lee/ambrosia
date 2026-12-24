@@ -60,7 +60,7 @@ Item {
     // True sRGB measured in .deviceRGB 2x Retina on macOS 27.3 Golden Gate Finder.
     readonly property color titleFill: dark ? "#2e2d2c" : "#ffffff"
     readonly property color titleSep: dark ? "#383737" : "#e8e8e8"
-    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ground: dark ? "#242323" : "#ffffff"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
@@ -392,14 +392,14 @@ Item {
             }
         }
 
-        // macOS 26 vertical capsule thumb
+        // macOS 27.3 vertical capsule thumb
         Rectangle {
             x: Math.round(ts.thumbX * 2) / 2
             y: -1
             width: ts.thumbW; height: ts.thumbH; radius: ts.thumbW / 2
             color: "#ffffff"
             border.width: Theme.dark ? 0 : 0.5
-            border.color: Theme.dark ? "transparent" : "#d8d8d8"
+            border.color: Theme.dark ? "transparent" : "#e4e4e4"
         }
 
         MouseArea {
@@ -463,11 +463,23 @@ Item {
 
             Rectangle {
                 x: 8
-                y: 8
+                y: 7
                 width: 10; height: 10; radius: 5
-                color: sheet.activeControls ? "#ff5f57" : (Theme.dark ? "#575656" : "#f1f1f4")
-                border.width: !sheet.activeControls ? 0.5 : 0
-                border.color: Theme.dark ? "#7c7c7b" : "#d0d0d4"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: sheet.activeControls ? (sheet.dark ? "#f8b8ae" : "#fbada7") : (sheet.dark ? "#9a9a99" : "#e6e6ea") }
+                    GradientStop { position: 0.5; color: sheet.activeControls ? (sheet.dark ? "#ee5a50" : "#e0554d") : (sheet.dark ? "#545353" : "#c8c8cc") }
+                    GradientStop { position: 1.0; color: sheet.activeControls ? (sheet.dark ? "#f8c0b6" : "#f6b2b0") : (sheet.dark ? "#8e8e8d" : "#e2e2e6") }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: sheet.activeControls ? (sheet.dark ? "#f8655a" : "#fe7066") : (sheet.dark ? "#585757" : "#f4f4f8") }
+                        GradientStop { position: 0.5; color: sheet.activeControls ? (sheet.dark ? "#f55247" : "#fa7970") : (sheet.dark ? "#4b4a4a" : "#efeff2") }
+                        GradientStop { position: 1.0; color: sheet.activeControls ? (sheet.dark ? "#ef675f" : "#f78f8a") : (sheet.dark ? "#464545" : "#f6f6f8") }
+                    }
+                }
                 MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
             }
 
@@ -478,7 +490,7 @@ Item {
                 elide: Text.ElideMiddle
                 text: sheet.finder ? sheet.finder.placeName : "Files"
                 font.pixelSize: 12
-                font.weight: 600
+                font.weight: 400
                 color: sheet.titleInk
             }
 
@@ -696,12 +708,12 @@ Item {
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = stroke;
-                        ctx.lineWidth = 1.6;
-                        const s = 6.0, step = 8.4;
+                        ctx.lineWidth = 1.75;
+                        const s = 5.6, step = 8.6;
                         for (let r = 0; r < 3; r++) {
                             for (let c = 0; c < 3; c++) {
                                 ctx.beginPath();
-                                ctx.roundedRect(0.9 + c * step, 0.9 + r * step, s, s, 1.5, 1.5);
+                                ctx.roundedRect(1.0 + c * step, 1.0 + r * step, s, s, 1.4, 1.4);
                                 ctx.stroke();
                             }
                         }

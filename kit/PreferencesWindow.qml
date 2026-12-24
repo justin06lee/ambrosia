@@ -309,7 +309,7 @@ Window {
                             color: tab.ink
                             font.family: Theme.uiFont
                             font.pixelSize: 11
-                            font.weight: Font.Medium
+                            font.weight: 400
                             font.variableAxes: ({ "opsz": 11 })
                             renderType: Text.NativeRendering
                         }
