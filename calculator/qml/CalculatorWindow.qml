@@ -92,7 +92,7 @@ Window {
         value: App.reduceTransparency
     }
 
-    readonly property int radius: 26
+    readonly property int radius: 16
     readonly property int keySize: 48
     readonly property int keyPitch: 54
     readonly property real keysX: 10
@@ -831,47 +831,34 @@ Window {
 
             Repeater {
                 model: [
-                    { color: "#ea564c", rim: "#d23a31", caustic: "#f99089", glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => win.close() },
-                    { color: "#f7b734", rim: "#d49419", caustic: "#fdee61", glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => win.showMinimized() },
-                    { color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, caustic: "transparent", glyph: "", glyphColor: Theme.windowControls.zoomGlyph, off: true, act: () => {} },
+                    { top: "#f55d53", bot: "#f46d64", rimTop: "#d45a52", rimBot: "#f7c4bb", glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, act: () => win.close() },
+                    { top: "#fcb60e", bot: "#fcce0a", rimTop: "#d99f18", rimBot: "#f7f66d", glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => win.showMinimized() },
+                    { top: "#484745", bot: "#484745", rimTop: "#5e5d5b", rimBot: "#686765", glyph: "", glyphColor: Theme.windowControls.zoomGlyph, off: true, act: () => {} },
                 ]
 
-                Rectangle {
+                Item {
                     id: light
                     required property var modelData
                     readonly property bool lit: !modelData.off && (win.looksActive || overLights.hovered)
-                    readonly property color causticColor: modelData.caustic
                     width: 14
                     height: 14
-                    radius: 7
-                    color: lit ? modelData.color : "#474644"
-                    border.width: 0.5
-                    border.color: lit ? modelData.rim : "#5d5c5a"
 
-                    // macOS 26 Liquid Glass lower caustic dome glow on lit lights.
                     Rectangle {
-                        visible: light.lit
                         anchors.fill: parent
-                        anchors.margins: 0.5
-                        radius: width / 2
+                        radius: 7
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: "#28ffffff" }
-                            GradientStop { position: 0.30; color: "transparent" }
-                            GradientStop { position: 0.68; color: Qt.rgba(light.causticColor.r, light.causticColor.g, light.causticColor.b, 0.18) }
-                            GradientStop { position: 1.0; color: Qt.rgba(light.causticColor.r, light.causticColor.g, light.causticColor.b, 0.52) }
+                            GradientStop { position: 0.0; color: light.lit ? light.modelData.rimTop : "#5e5d5b" }
+                            GradientStop { position: 0.45; color: light.lit ? light.modelData.rimTop : "#52514f" }
+                            GradientStop { position: 1.0; color: light.lit ? light.modelData.rimBot : "#686765" }
                         }
                     }
-                    // Subtle vertical specular meniscus on disabled/inactive orb.
                     Rectangle {
-                        visible: !light.lit
                         anchors.fill: parent
-                        anchors.margins: 0.5
+                        anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: "#18ffffff" }
-                            GradientStop { position: 0.30; color: "transparent" }
-                            GradientStop { position: 0.75; color: "transparent" }
-                            GradientStop { position: 1.0; color: "#38ffffff" }
+                            GradientStop { position: 0.0; color: light.lit ? light.modelData.top : "#4a4947" }
+                            GradientStop { position: 1.0; color: light.lit ? light.modelData.bot : "#454442" }
                         }
                     }
 
