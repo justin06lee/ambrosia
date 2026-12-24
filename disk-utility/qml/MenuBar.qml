@@ -49,6 +49,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Get Info"; shortcut: "Ctrl+I"; enabled: bar.disks.may.info; onTriggered: bar.disks.act("info", bar.disks.showInfo) }
         Platform.MenuItem { text: "Save Disk Info…"; shortcut: "Ctrl+S"; enabled: bar.disks.item !== null; onTriggered: bar.disks.act("saveInfo", bar.disks.saveDiskInfo) }
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.disks.item !== null; onTriggered: bar.disks.act("print", bar.disks.printDiskInfo) }
         Platform.MenuItem { text: "Encrypt…"; enabled: bar.disks.item !== null && !bar.disks.item.system; onTriggered: bar.disks.act("encrypt", bar.disks.askEncrypt) }
         Platform.MenuItem { text: "Change Password…"; enabled: bar.disks.item !== null && !!bar.disks.item.encrypted; onTriggered: bar.disks.act("changePassword", bar.disks.askChangePassword) }
         Platform.MenuItem { text: "Rename"; enabled: bar.disks.may.rename; onTriggered: bar.disks.startRename() }

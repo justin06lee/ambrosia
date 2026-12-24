@@ -3,6 +3,10 @@
 #include <QColor>
 #include <QObject>
 #include <QQuickWindow>
+#include <QSizeF>
+#include <QStringList>
+#include <QUrl>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
 class QQmlEngine;
@@ -70,6 +74,7 @@ public:
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void copy(const QString &text);
     Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text);
+    Q_INVOKABLE bool makePrintPdf(const QString &title, const QString &subtitle, const QStringList &headers, const QVariantList &rows, const QUrl &target, const QSizeF &paper) const;
     // Show a file in its folder, in Files (org.freedesktop.FileManager1).
     Q_INVOKABLE void reveal(const QString &path);
     // Live Activity Monitor Dock Icon telemetry ($XDG_RUNTIME_DIR/ambrosia-activity-dock.json).

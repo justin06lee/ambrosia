@@ -344,7 +344,7 @@ package_ambrosia-activity-monitor() {
   # org.ambrosia.activitymonitor icon. kservice: the launcher's apps, for a
   # process's name and icon. polkit: pkexec, to quit another user's process
   # (it asks for an administrator's password). The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem kservice polkit inter-font)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem kservice polkit libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-activity-monitor"
 }
 
@@ -364,7 +364,7 @@ package_ambrosia-disk-utility() {
   # everything to them, asking through polkit when its rules say so.
   # e2fsprogs, dosfstools and exfatprogs: the file systems Erase offers and
   # First Aid checks (ext4, MS-DOS (FAT), ExFAT). The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem udisks2 polkit e2fsprogs dosfstools exfatprogs inter-font)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem udisks2 polkit e2fsprogs dosfstools exfatprogs libcups inter-font)
   optdepends=('btrfs-progs: erase as Btrfs' 'xfsprogs: erase as XFS' 'ntfs-3g: erase as NTFS'
               'cryptsetup: open encrypted (LUKS) volumes')
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-disk-utility"

@@ -7,20 +7,31 @@
 #include <KWindowSystem>
 
 #include <QClipboard>
+#include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFont>
 #include <QGuiApplication>
+#include <QMarginsF>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPainter>
 #include <QPalette>
+#include <QPdfWriter>
 #include <QQmlEngine>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
+#include <QUuid>
 #include <QWindow>
+#include <cmath>
+#include <cstdio>
 
 App *App::s_instance = nullptr;
 
@@ -247,6 +258,100 @@ void App::copyText(const QString &text) const
 {
     if (QClipboard *cb = QGuiApplication::clipboard())
         cb->setText(text);
+}
+
+bool App::makePrintPdf(const QString &title, const QString &subtitle, const QVariantList &rows, const QUrl &target, const QSizeF &paper) const
+{
+    const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    if (path.isEmpty())
+        return false;
+
+    const qreal pw = (std::isfinite(paper.width()) && paper.width() > 72 && paper.width() <= 14400) ? paper.width() : 612.0;
+    const qreal ph = (std::isfinite(paper.height()) && paper.height() > 72 && paper.height() <= 14400) ? paper.height() : 792.0;
+    const QString tmpPath = path + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+
+    {
+        QPdfWriter pdf(tmpPath);
+        pdf.setResolution(72);
+        pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
+        pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
+        const QString heading = title.trimmed().isEmpty() ? QStringLiteral("Disk Utility Info") : title.trimmed();
+        pdf.setTitle(heading);
+
+        QPainter painter(&pdf);
+        if (!painter.isActive()) {
+            QFile::remove(tmpPath);
+            return false;
+        }
+        painter.setRenderHint(QPainter::Antialiasing, true);
+
+        auto makeFont = [](const QString &fam, qreal pt, QFont::Weight w = QFont::Normal) {
+            QFont f(fam);
+            f.setPointSizeF(pt);
+            f.setWeight(w);
+            return f;
+        };
+
+        const qreal margin = 48.0;
+        const QRectF area(margin, margin, pw - 2.0 * margin, ph - 2.0 * margin);
+        const qreal keyW = qMin<qreal>(area.width() * 0.36, 185.0);
+        const qreal valW = area.width() - keyW - 14.0;
+        qreal y = area.top();
+
+        painter.setFont(makeFont(QStringLiteral("Inter"), 14.0, QFont::DemiBold));
+        painter.setPen(QColor(QStringLiteral("#111111")));
+        painter.drawText(QRectF(area.left(), y, area.width() - 120.0, 20.0), Qt::AlignLeft | Qt::AlignVCenter, heading);
+        painter.setFont(makeFont(QStringLiteral("Inter"), 9.0));
+        painter.setPen(QColor(QStringLiteral("#6e6e73")));
+        painter.drawText(QRectF(area.left(), y, area.width(), 20.0), Qt::AlignRight | Qt::AlignVCenter,
+                         QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy HH:mm")));
+        y += 20.0;
+        if (!subtitle.trimmed().isEmpty()) {
+            painter.setFont(makeFont(QStringLiteral("Inter"), 9.5));
+            painter.setPen(QColor(QStringLiteral("#6e6e73")));
+            painter.drawText(QRectF(area.left(), y, area.width(), 15.0), Qt::AlignLeft | Qt::AlignVCenter, subtitle.trimmed());
+            y += 18.0;
+        } else {
+            y += 6.0;
+        }
+        painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.75));
+        painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
+        y += 12.0;
+
+        const QFont keyFont = makeFont(QStringLiteral("Inter"), 9.5, QFont::DemiBold);
+        const QFont valFont = makeFont(QStringLiteral("Inter"), 9.5);
+
+        for (int i = 0; i < rows.size(); ++i) {
+            const QStringList pair = rows[i].toStringList();
+            const QString k = pair.size() > 0 ? pair[0] : QString();
+            const QString v = pair.size() > 1 ? pair[1] : QString();
+            painter.setFont(keyFont);
+            const QRectF kb = painter.boundingRect(QRectF(0, 0, keyW, 2000.0), Qt::AlignLeft | Qt::TextWordWrap, k);
+            painter.setFont(valFont);
+            const QRectF vb = painter.boundingRect(QRectF(0, 0, valW, 2000.0), Qt::AlignLeft | Qt::TextWordWrap, v);
+            const qreal rh = qMax<qreal>(18.0, qMax(kb.height(), vb.height()) + 6.0);
+            if (y + rh > area.bottom() && y > area.top() + 30.0) {
+                pdf.newPage();
+                y = area.top();
+            }
+            if ((i % 2) == 0)
+                painter.fillRect(QRectF(area.left(), y, area.width(), rh), QColor(QStringLiteral("#f7f7f9")));
+            painter.setFont(keyFont);
+            painter.setPen(QColor(QStringLiteral("#3a3a3c")));
+            painter.drawText(QRectF(area.left() + 6.0, y + 3.0, keyW - 6.0, rh - 6.0), Qt::AlignLeft | Qt::TextWordWrap, k);
+            painter.setFont(valFont);
+            painter.setPen(QColor(QStringLiteral("#111111")));
+            painter.drawText(QRectF(area.left() + keyW + 10.0, y + 3.0, valW - 4.0, rh - 6.0), Qt::AlignLeft | Qt::TextWordWrap, v);
+            y += rh;
+        }
+        painter.end();
+    }
+
+    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(path).constData()) != 0) {
+        QFile::remove(tmpPath);
+        return false;
+    }
+    return true;
 }
 
 void App::saveTextFile(const QString &suggestedName, const QString &content)

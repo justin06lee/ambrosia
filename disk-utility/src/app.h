@@ -3,6 +3,7 @@
 #include <QColor>
 #include <QObject>
 #include <QQuickWindow>
+#include <QSizeF>
 #include <QStringList>
 #include <QUrl>
 #include <QVariantList>
@@ -92,6 +93,7 @@ public:
     Q_INVOKABLE bool exists(const QString &path) const;
     Q_INVOKABLE void copyText(const QString &text) const;
     Q_INVOKABLE void saveTextFile(const QString &suggestedName, const QString &content);
+    Q_INVOKABLE bool makePrintPdf(const QString &title, const QString &subtitle, const QVariantList &rows, const QUrl &target, const QSizeF &paper) const;
 
 public Q_SLOTS:
     // A second launch: open these disk images (none: bring the window

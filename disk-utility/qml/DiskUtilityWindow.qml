@@ -172,6 +172,24 @@ Window {
         const safe = title.replace(/[\/\\:*?"<>|]/g, "-").trim() || "Disk";
         App.saveTextFile(safe + " Info.txt", lines.join("\n") + "\n");
     }
+    function printDiskInfo() {
+        if (!item)
+            return;
+        const rows = Logic.info(all, item).map(pair => [String(pair[0] ?? ""), String(pair[1] ?? "")]);
+        const title = (item.name || "Untitled") + " — Disk Utility Info";
+        const parts = [];
+        if (item.block?.device)
+            parts.push(item.block.device);
+        if (told?.kind)
+            parts.push(told.kind);
+        if (told?.capacity)
+            parts.push(told.capacity);
+        const subtitle = parts.join(" · ");
+        Printing.show({
+            title: title,
+            make: (file, size) => App.makePrintPdf(title, subtitle, rows, file, size)
+        }, win);
+    }
     function openImage() {
         App.chooseImage();
     }
@@ -810,6 +828,7 @@ Window {
     Shortcut { sequences: ["Ctrl+Alt+O", "Meta+Alt+O"]; onActivated: win.act("open", win.openImage); onActivatedAmbiguously: win.act("open", win.openImage) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", win.showInfo); onActivatedAmbiguously: win.act("info", win.showInfo) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.item !== null; onActivated: win.act("saveInfo", win.saveDiskInfo); onActivatedAmbiguously: win.act("saveInfo", win.saveDiskInfo) }
+    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: win.item !== null; onActivated: win.act("print", win.printDiskInfo); onActivatedAmbiguously: win.act("print", win.printDiskInfo) }
     Shortcut { sequences: ["Ctrl+E", "Meta+E"]; onActivated: win.act("eject", () => win.eject(win.chosen)); onActivatedAmbiguously: win.act("eject", () => win.eject(win.chosen)) }
     Shortcut { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; onActivated: win.act("erase", win.askErase); onActivatedAmbiguously: win.act("erase", win.askErase) }
     Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.act("restore", win.askRestore); onActivatedAmbiguously: win.act("restore", win.askRestore) }
