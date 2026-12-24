@@ -87,9 +87,14 @@ Item {
                 }
                 Platform.Menu {
                     id: ruleDescCtxMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: descInput.canUndo; onTriggered: { descInput.undo(); root.description = descInput.text; } }
+                    Platform.MenuItem { text: "Redo"; enabled: descInput.canRedo; onTriggered: { descInput.redo(); root.description = descInput.text; } }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: descInput.selectedText.length > 0; onTriggered: { descInput.cut(); root.description = descInput.text; } }
                     Platform.MenuItem { text: "Copy"; enabled: descInput.selectedText.length > 0; onTriggered: descInput.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: { descInput.paste(); root.description = descInput.text; } }
+                    Platform.MenuItem { text: "Paste"; enabled: descInput.canPaste; onTriggered: { descInput.paste(); root.description = descInput.text; } }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: descInput.text.length > 0; onTriggered: descInput.selectAll() }
                 }

@@ -36,7 +36,9 @@ Window {
     // Follows Theme.dark (bound by each app's Appearance) and can be overridden.
     property bool dark: Theme.dark
     property bool forceActive: false
-    readonly property bool looksActive: active || forceActive
+    property int menusOpen: 0
+    readonly property bool looksActive: active || menusOpen > 0 || forceActive
+    onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB measured from live active macOS 27.3 Golden Gate Settings (Dark & Light).
     property color strip: dark ? "#312e2d" : "#ffffff"

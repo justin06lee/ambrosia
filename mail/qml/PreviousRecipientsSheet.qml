@@ -247,6 +247,8 @@ Item {
                 }
                 Platform.Menu {
                     id: prevSearchMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
                     Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: searchInput.paste() }

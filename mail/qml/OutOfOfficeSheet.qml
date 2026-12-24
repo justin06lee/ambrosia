@@ -105,11 +105,16 @@ Item {
     Platform.Menu {
         id: oofEditMenu
         property var targetField: null
-        Platform.MenuItem { text: "Cut"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.selectedText.length > 0; onTriggered: oofEditMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.selectedText.length > 0; onTriggered: oofEditMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.canPaste; onTriggered: oofEditMenu.targetField.paste() }
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+        Platform.MenuItem { text: "Undo"; enabled: Boolean(oofEditMenu.targetField && oofEditMenu.targetField.canUndo); onTriggered: oofEditMenu.targetField.undo() }
+        Platform.MenuItem { text: "Redo"; enabled: Boolean(oofEditMenu.targetField && oofEditMenu.targetField.canRedo); onTriggered: oofEditMenu.targetField.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: oofEditMenu.targetField && oofEditMenu.targetField.text.length > 0; onTriggered: oofEditMenu.targetField.selectAll() }
+        Platform.MenuItem { text: "Cut"; enabled: Boolean(oofEditMenu.targetField && oofEditMenu.targetField.selectedText.length > 0); onTriggered: oofEditMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: Boolean(oofEditMenu.targetField && oofEditMenu.targetField.selectedText.length > 0); onTriggered: oofEditMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: Boolean(oofEditMenu.targetField && oofEditMenu.targetField.canPaste); onTriggered: oofEditMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: Boolean(oofEditMenu.targetField && oofEditMenu.targetField.text.length > 0); onTriggered: oofEditMenu.targetField.selectAll() }
     }
 
     Rectangle {

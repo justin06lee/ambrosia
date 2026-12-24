@@ -111,6 +111,11 @@ PreferencesWindow {
             }
             Platform.Menu {
                 id: niMenu
+                onAboutToShow: settings.menusOpen++
+                onAboutToHide: settings.menusOpen = Math.max(0, settings.menusOpen - 1)
+                Platform.MenuItem { text: "Undo"; enabled: ti.canUndo; onTriggered: { ti.undo(); ni.edited(ti.text); } }
+                Platform.MenuItem { text: "Redo"; enabled: ti.canRedo; onTriggered: { ti.redo(); ni.edited(ti.text); } }
+                Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: { ti.cut(); ni.edited(ti.text); } }
                 Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
                 Platform.MenuItem { text: "Paste"; enabled: ti.canPaste; onTriggered: { ti.paste(); ni.edited(ti.text); } }

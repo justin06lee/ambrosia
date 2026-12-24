@@ -209,9 +209,14 @@ Item {
                 }
                 Platform.Menu {
                     id: smbNameCtxMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: nameInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: nameInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: nameInput.paste() }
+                    Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                 }
@@ -423,9 +428,14 @@ Item {
                                 }
                                 Platform.Menu {
                                     id: ruleValCtxMenu
+                                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                                    Platform.MenuItem { text: "Undo"; enabled: ruleValInput.canUndo; onTriggered: { ruleValInput.undo(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: ruleValInput.text }); sheet.rules = next; } }
+                                    Platform.MenuItem { text: "Redo"; enabled: ruleValInput.canRedo; onTriggered: { ruleValInput.redo(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: ruleValInput.text }); sheet.rules = next; } }
+                                    Platform.MenuSeparator {}
                                     Platform.MenuItem { text: "Cut"; enabled: ruleValInput.selectedText.length > 0; onTriggered: { ruleValInput.cut(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: ruleValInput.text }); sheet.rules = next; } }
                                     Platform.MenuItem { text: "Copy"; enabled: ruleValInput.selectedText.length > 0; onTriggered: ruleValInput.copy() }
-                                    Platform.MenuItem { text: "Paste"; onTriggered: { ruleValInput.paste(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: ruleValInput.text }); sheet.rules = next; } }
+                                    Platform.MenuItem { text: "Paste"; enabled: ruleValInput.canPaste; onTriggered: { ruleValInput.paste(); const next = sheet.rules.slice(); next[index] = Object.assign({}, next[index], { value: ruleValInput.text }); sheet.rules = next; } }
                                     Platform.MenuSeparator {}
                                     Platform.MenuItem { text: "Select All"; enabled: ruleValInput.text.length > 0; onTriggered: ruleValInput.selectAll() }
                                 }
