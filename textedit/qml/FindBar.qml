@@ -37,12 +37,12 @@ Rectangle {
     implicitWidth: 600
     implicitHeight: replacing ? 58 : 32
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#262322" : "#ffffff"
 
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnFill: dark ? "#393737" : "#ebebeb"
     readonly property color btnPress: dark ? "#454343" : "#dcdcdc"
     readonly property color btnRule: dark ? "#646363" : "#b4b4b4"
-    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnText: dark ? "#e4e3e3" : "#242424"
     readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: dark ? "#2e2c2c" : "#ebebeb"
 
@@ -126,11 +126,13 @@ Rectangle {
         }
         TextInput {
             id: entry
-            x: field.glyph === "search" ? 22.5 : field.glyph !== "" ? 24 : 8
+            x: field.glyph === "search" ? 26 : field.glyph !== "" ? 24 : 8
             width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
             color: bar.dark ? "#fafafa" : "#060606"
             selectionColor: Theme.textHighlight
             selectedTextColor: Look.controlText
@@ -189,9 +191,9 @@ Rectangle {
             anchors.right: parent.right
             anchors.rightMargin: 5.5
             anchors.verticalCenter: parent.verticalCenter
-            width: 11
-            height: 11
-            radius: 5.5
+            width: 12
+            height: 12
+            radius: 6
             color: bar.dark ? "#8d8d8d" : "#7f7f7f"
             Accessible.role: Accessible.Button
             Accessible.name: "Clear " + field.hint
@@ -231,7 +233,7 @@ Rectangle {
         id: search
         x: 7
         y: 5
-        width: arrows.x - x - 7
+        width: (bar.replacing ? replaceGroup.x - 7.5 : arrows.x - 7) - x
         height: 22
         hint: "Find"
         glyph: "search"
@@ -242,7 +244,7 @@ Rectangle {
     }
     Rectangle {
         id: arrows
-        x: doneButton.x - width - 8
+        x: bar.replacing ? bar.width - 133.5 : doneButton.x - width - 8
         y: 6
         width: 32
         height: 20
@@ -326,8 +328,8 @@ Rectangle {
     }
     Rectangle {
         id: doneButton
-        x: replaceCheck.x - width - 8
-        y: 6
+        x: bar.replacing ? bar.width - 55.5 : replaceCheck.x - width - 8
+        y: bar.replacing ? 31 : 6
         width: 47.5
         height: 20
         radius: 5
@@ -425,7 +427,7 @@ Rectangle {
     Rectangle {
         id: replaceGroup
         visible: bar.replacing
-        x: arrows.x
+        x: bar.width - 159
         y: 31
         width: 95.5
         height: 20

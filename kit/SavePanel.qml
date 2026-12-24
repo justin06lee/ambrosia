@@ -334,6 +334,8 @@ Window {
         color: panel.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": Math.round(font.pixelSize) })
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
     }
@@ -444,6 +446,8 @@ Window {
                     focus: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: panel.ink
                     selectionColor: Theme.textHighlight
                     selectedTextColor: panel.ink
@@ -490,6 +494,8 @@ Window {
                     clip: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: panel.ink
                     selectionColor: Theme.textHighlight
                     selectedTextColor: panel.ink
@@ -846,6 +852,8 @@ Window {
                                 clip: true
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
+                                font.weight: 400
+                                font.variableAxes: ({ "opsz": 13 })
                                 color: panel.ink
                                 selectionColor: Theme.textHighlight
                                 selectedTextColor: panel.ink
@@ -898,6 +906,8 @@ Window {
                                 echoMode: TextInput.Password
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
+                                font.weight: 400
+                                font.variableAxes: ({ "opsz": 13 })
                                 color: panel.ink
                                 selectionColor: Theme.textHighlight
                                 selectedTextColor: panel.ink

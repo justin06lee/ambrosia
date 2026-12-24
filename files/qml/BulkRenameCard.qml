@@ -28,16 +28,16 @@ Item {
     property string formatWhere: "after"   // "after" | "before"
     property string openPopup: ""          // "" | "mode" | "addWhere" | "formatKind" | "formatWhere"
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color ground: dark ? "#2a2726" : "#ffffff"
+    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#383636" : "#d9d9d9")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnFace: dark ? "#3d3a39" : "#ebebeb"
+    readonly property color btnPressed: dark ? "#4a4746" : "#dcdcdc"
     readonly property color hairline: Theme.increaseContrast
         ? (dark ? "#7a7878" : "#8c8c8c")
-        : (dark ? "#3f3d3d" : "#e5e5e5")
+        : (dark ? "#484646" : "#e5e5e5")
     readonly property color headInk: "#868686"
     readonly property color ink: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
@@ -169,6 +169,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
             color: sheet.ink
             selectionColor: Theme.textHighlight
             selectedTextColor: sheet.ink
@@ -437,7 +439,7 @@ Item {
                 y: 8
                 width: 73
                 height: 24
-                radius: 6
+                radius: 7
                 color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: sheet.fieldRim
@@ -455,10 +457,10 @@ Item {
                 y: 8
                 width: 73
                 height: 24
-                radius: 6
+                radius: 7
                 color: sheet.matchNib
                     ? sheet.btnFace
-                    : (!sheet.canRename ? (sheet.dark ? "#2b2a2a" : "#f4f4f4") : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg))
+                    : (!sheet.canRename ? (sheet.dark ? "#33312f" : "#f4f4f4") : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg))
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: sheet.fieldRim
                 Label {
