@@ -19,10 +19,10 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
 
     Text {
         x: 28
@@ -30,6 +30,8 @@ Rectangle {
         text: root.automaticSharing ? "Automatic Sharing: ON" : "Automatic Sharing: OFF"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -46,6 +48,8 @@ Rectangle {
             text: root.automaticSharing ? "Turn Off..." : "Turn On..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
@@ -64,6 +68,8 @@ Rectangle {
         text: "Content shared in Messages can automatically appear in selected apps.\nWhen turned off, content that you pin will still appear in apps."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         color: root.labelText
@@ -92,6 +98,8 @@ Rectangle {
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: Text.NativeRendering
                     color: root.labelText
                 }
             }
@@ -111,7 +119,8 @@ Rectangle {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.helpClicked() }

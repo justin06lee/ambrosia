@@ -17,8 +17,8 @@ Rectangle {
     signal privacyClicked()
     signal helpClicked()
 
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Item {
         id: host
@@ -41,6 +41,8 @@ Rectangle {
             text: "About iMessage and FaceTime & Privacy\u2026"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.privacyClicked() }
@@ -59,7 +61,8 @@ Rectangle {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.helpClicked() }
