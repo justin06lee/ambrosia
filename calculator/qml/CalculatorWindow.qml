@@ -1065,16 +1065,20 @@ Window {
                         color: "#4c4a48"
                     }
                     Text {
+                        y: 2
                         width: parent.width
-                        height: parent.height
+                        height: parent.height - 2
                         horizontalAlignment: Text.AlignRight
                         verticalAlignment: Text.AlignVCenter
                         text: stackRow.modelData
                         color: "#ffffff"
                         font.family: Theme.uiFont
                         font.pixelSize: 27
+                        font.weight: 450
+                        font.variableAxes: ({ "opsz": 27 })
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 11
+                        renderType: Text.NativeRendering
                     }
                 }
             }
@@ -1156,7 +1160,7 @@ Window {
                     label: modelData.name === "ac" ? win.clearLabel : modelData.name === "=" && win.rpn ? "enter" : modelData.label ?? ""
                     glyph: modelData.glyph ?? ""
                     kind: modelData.kind ?? "digit"
-                    textSize: modelData.name === "=" && win.rpn ? (win.scientific ? 19 : 16) : 0
+                    textSize: modelData.name === "=" && win.rpn ? (win.scientific ? 19 : 18) : 0
                     lit: win.looksActive
                     flashed: win.flashed === modelData.name
                     onPressed: win.press(modelData.name)

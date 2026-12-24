@@ -57,13 +57,15 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignBottom
             text: line.typedInto ? view.typedText : view.otherText
-            color: line.typedInto ? "#e1e1e1" : "#a6a5a4"
+            color: line.typedInto ? "#e8e7e6" : "#a6a5a4"
             font.family: Theme.uiFont
             font.pixelSize: 31
-            font.weight: 450
+            font.weight: 420
             font.letterSpacing: -0.7
+            font.variableAxes: ({ "opsz": 31 })
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 11
+            renderType: Text.NativeRendering
         }
         Item {
             id: middle
@@ -90,6 +92,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 500
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
             Rectangle {
@@ -135,7 +138,7 @@ Item {
     // Swap Units: the typing moves to the other line, its number with it.
     Item {
         x: 2
-        y: 105.5
+        y: 108
         width: 34
         height: 30
         Accessible.role: Accessible.Button
