@@ -19,17 +19,19 @@ Rectangle {
         y: 197
         width: 90
         height: 24
-        radius: 7
+        radius: 6
         color: cancelArea.pressed
-            ? (root.dark ? "#454444" : "#dcdcdc")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         MouseArea {
@@ -44,17 +46,19 @@ Rectangle {
         y: 197
         width: 90
         height: 24
-        radius: 7
+        radius: 6
         color: okArea.pressed
-            ? (root.dark ? "#454444" : "#dcdcdc")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         MouseArea {

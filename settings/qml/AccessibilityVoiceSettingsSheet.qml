@@ -22,16 +22,18 @@ Item {
     signal accepted()
 
     property bool dark: Theme.dark
-    property bool voiceEnabled: true
     property bool matchNib: false
+    property bool voiceEnabled: !matchNib
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
     readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
+    readonly property color chkTextColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color disabledFill: dark ? "#302f2f" : "#f7f7f7"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackActive: dark ? "#626161" : "#d0d0d0"
     readonly property color tickColor: dark ? "#666666" : "#c9c9c9"
 
     onDarkChanged: {
@@ -52,9 +54,11 @@ Item {
         x: 45
         y: 23
         text: "Voice:"
-        color: root.textColor
+        color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -62,10 +66,10 @@ Item {
         y: 19
         width: 202
         height: 24
-        radius: 7
+        radius: 6
         color: !root.voiceEnabled
             ? root.disabledFill
-            : (popArea.pressed ? (root.dark ? "#454444" : "#dcdcdc") : root.controlFill)
+            : (popArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill)
 
         Text {
             x: 12
@@ -74,6 +78,8 @@ Item {
             color: !root.voiceEnabled ? root.disabledInk : root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -152,9 +158,11 @@ Item {
         x: 67
         y: 64
         text: "Use custom rate"
-        color: root.textColor
+        color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         MouseArea { anchors.fill: parent; onClicked: root.customRate = !root.customRate }
     }
 
@@ -197,7 +205,7 @@ Item {
         radius: 8
         color: "#ffffff"
         border.width: root.dark ? 0 : 0.5
-        border.color: "#d4d4d4"
+        border.color: "#eaeaea"
     }
 
     MouseArea {
@@ -209,9 +217,9 @@ Item {
         onPositionChanged: function(m) { if (pressed) root.speechRate = Math.max(0, Math.min(1, m.x / width)) }
     }
 
-    Text { x: 85; y: 109; text: "Slow"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium }
-    Text { x: 171; y: 109; text: "Normal"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium }
-    Text { x: 272; y: 109; text: "Fast"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium }
+    Text { x: 85; y: 109; text: "Slow"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+    Text { x: 171; y: 109; text: "Normal"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+    Text { x: 272; y: 109; text: "Fast"; color: root.labelColor; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
 
     // Use custom volume checkbox (x:45 y:136 w:16 h:16)
     Rectangle {
@@ -252,9 +260,11 @@ Item {
         x: 67
         y: 137
         text: "Use custom volume"
-        color: root.textColor
+        color: root.chkTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         MouseArea { anchors.fill: parent; onClicked: root.customVolume = !root.customVolume }
     }
 
@@ -297,7 +307,7 @@ Item {
         radius: 8
         color: "#ffffff"
         border.width: root.dark ? 0 : 0.5
-        border.color: "#d4d4d4"
+        border.color: "#eaeaea"
     }
 
     MouseArea {
@@ -315,10 +325,10 @@ Item {
         y: 205
         width: 72
         height: 24
-        radius: 7
-        color: playArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
+        radius: 6
+        color: playArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
-        Text { anchors.centerIn: parent; text: "Play"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Play"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { id: playArea; anchors.fill: parent; onClicked: root.playRequested() }
     }
 
@@ -328,10 +338,10 @@ Item {
         y: 205
         width: 72
         height: 24
-        radius: 7
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
+        radius: 6
+        color: cancelArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { id: cancelArea; anchors.fill: parent; onClicked: root.cancelled() }
     }
 
@@ -341,10 +351,10 @@ Item {
         y: 205
         width: 72
         height: 24
-        radius: 7
-        color: okArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.controlFill
+        radius: 6
+        color: okArea.pressed ? (root.dark ? "#4a4949" : "#dfdfdf") : root.controlFill
 
-        Text { anchors.centerIn: parent; text: "OK"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.textColor; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { id: okArea; anchors.fill: parent; onClicked: root.accepted() }
     }
 }

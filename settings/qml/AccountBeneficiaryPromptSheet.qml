@@ -23,11 +23,12 @@ Rectangle {
 
     color: isDark ? "#242222" : "#ffffff"
 
-    readonly property color primaryText: isDark ? "#ffffff" : "#000000"
-    readonly property color secondaryText: isDark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color dividerColor: isDark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color btnFill: isDark ? "#353333" : "#ebebeb"
-    readonly property color btnPress: isDark ? "#454444" : "#dcdcdc"
+    readonly property color primaryText: isDark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryText: isDark ? "#d1d1d1" : "#5c5c5c"
+    readonly property color dividerColor: isDark ? "#474646" : "#eaeaea"
+    readonly property color btnFill: isDark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: isDark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnText: isDark ? "#e5e5e5" : "#262626"
 
     // Contact avatar placeholder ring (20, 20, 44×44, 0.5pt rim)
     Rectangle {
@@ -49,6 +50,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -58,6 +61,8 @@ Rectangle {
         color: root.secondaryText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -76,6 +81,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -85,49 +92,57 @@ Rectangle {
         color: root.primaryText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     // Remove button
     Rectangle {
-        x: 20; y: 164; width: 72.5; height: 24; radius: 7
+        x: 20; y: 164; width: 72.5; height: 24; radius: 6
         color: removeArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Remove"
-            color: root.primaryText
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea { id: removeArea; anchors.fill: parent; onClicked: root.removeClicked() }
     }
 
     // View Access Key button
     Rectangle {
-        x: 206; y: 164; width: 126; height: 24; radius: 7
+        x: 206; y: 164; width: 126; height: 24; radius: 6
         color: keyArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "View Access Key"
-            color: root.primaryText
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea { id: keyArea; anchors.fill: parent; onClicked: root.viewAccessKeyClicked() }
     }
 
     // Request Access button
     Rectangle {
-        x: 344; y: 164; width: 121; height: 24; radius: 7
+        x: 344; y: 164; width: 121; height: 24; radius: 6
         color: reqArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Request Access"
-            color: root.primaryText
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea { id: reqArea; anchors.fill: parent; onClicked: root.requestAccessClicked() }
     }
@@ -142,15 +157,17 @@ Rectangle {
 
     // Done button
     Rectangle {
-        x: 409; y: 220; width: 56; height: 24; radius: 7
+        x: 409; y: 220; width: 56; height: 24; radius: 6
         color: doneArea.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Done"
-            color: root.primaryText
+            color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea { id: doneArea; anchors.fill: parent; onClicked: root.doneClicked() }
     }

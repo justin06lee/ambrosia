@@ -19,11 +19,11 @@ Rectangle {
     signal cancelled()
     signal accepted(string code)
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 18
@@ -32,6 +32,8 @@ Rectangle {
         text: "Enter the accessory setup code."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -55,6 +57,8 @@ Rectangle {
             onTextEdited: root.part1 = text
             font.family: Theme.uiFont
             font.pixelSize: 28
+            font.variableAxes: ({ "opsz": 28 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -70,6 +74,8 @@ Rectangle {
         text: "-"
         font.family: Theme.uiFont
         font.pixelSize: 28
+        font.variableAxes: ({ "opsz": 28 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -92,6 +98,8 @@ Rectangle {
             onTextEdited: root.part2 = text
             font.family: Theme.uiFont
             font.pixelSize: 28
+            font.variableAxes: ({ "opsz": 28 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -107,6 +115,8 @@ Rectangle {
         text: "-"
         font.family: Theme.uiFont
         font.pixelSize: 28
+        font.variableAxes: ({ "opsz": 28 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -129,6 +139,8 @@ Rectangle {
             onTextEdited: root.part3 = text
             font.family: Theme.uiFont
             font.pixelSize: 28
+            font.variableAxes: ({ "opsz": 28 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -139,7 +151,7 @@ Rectangle {
         y: 145
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -147,6 +159,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -157,7 +171,7 @@ Rectangle {
         y: 145
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -165,6 +179,8 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.accepted(root.part1 + "-" + root.part2 + "-" + root.part3) }
