@@ -17,10 +17,10 @@ Rectangle {
 
     signal unlockSubmitted(string pw)
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color phInk: dark ? "#8e8d8d" : "#787878"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     // Minimal lock glyph (196.5,164.5 13×15)
     Canvas {
@@ -39,7 +39,8 @@ Rectangle {
         x: 83; y: 224; width: 240; height: 16
         text: "This document is password protected."
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
 
@@ -47,7 +48,8 @@ Rectangle {
         x: 111.5; y: 248; width: 183.5; height: 14
         text: "Please enter the password below."
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
 
@@ -59,11 +61,13 @@ Rectangle {
                 anchors.centerIn: parent; visible: root.password.length === 0
                 text: "Password"; color: root.phInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             TextInput {
                 anchors.fill: parent; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password; Accessible.passwordEdit: true; text: root.password; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 onTextEdited: root.password = text
                 onAccepted: root.unlockSubmitted(root.password)
             }
