@@ -29,20 +29,20 @@ Item {
     property int securityLevel: 0
     property var onErase: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color ground: dark ? "#2b2827" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3e3b3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4e4b4a" : "#dfdfdf"
+    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
+        : (dark ? "#42403f" : "#d9d9d9")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#286d9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color focusInnerRim: Theme.accentName === "blue" ? (dark ? "#2f72a1" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
     readonly property color selectionFill: Theme.textHighlight
     readonly property color selectionInk: dark ? "#ffffff" : "#000000"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#f0efee" : "#262626"
+    readonly property color labelInk: dark ? "#ecebeb" : "#262626"
+    readonly property color btnInk: dark ? "#ecebeb" : "#262626"
 
     function open(name, wholeDisk, formats, initialFmt, cb) {
         diskName = name || "Disk";
@@ -130,6 +130,8 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             font.weight: Font.Bold
             color: sheet.headingInk
             verticalAlignment: Text.AlignVCenter
@@ -146,6 +148,8 @@ Item {
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             font.weight: Font.Normal
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -164,6 +168,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             font.weight: Font.Normal
             color: sheet.labelInk
         }
@@ -203,6 +209,8 @@ Item {
                     onTextEdited: sheet.volumeName = text
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
                     color: sheet.labelInk
                     selectionColor: sheet.selectionFill
                     selectedTextColor: sheet.selectionInk
@@ -251,6 +259,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             font.weight: Font.Normal
             color: sheet.labelInk
         }
@@ -272,6 +282,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 color: sheet.btnInk
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
@@ -322,6 +334,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             font.weight: Font.Normal
             color: sheet.labelInk
         }
@@ -344,6 +358,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 color: sheet.btnInk
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
@@ -397,6 +413,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 font.weight: Font.Normal
                 color: sheet.btnInk
             }
@@ -425,6 +443,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 font.weight: Font.Normal
                 color: sheet.btnInk
             }
@@ -453,6 +473,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 font.weight: Font.Normal
                 color: sheet.btnInk
             }
