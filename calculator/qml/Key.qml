@@ -110,7 +110,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: _px
         font.weight: key.kind === "science" ? 500 : key.label === "%" ? 500 : key.label.length > 1 ? 540 : 540
-        font.letterSpacing: key.label.length > 1 ? -0.8 : 0
+        font.letterSpacing: (key.kind !== "science" && key.label.length > 1) ? -0.8 : 0
         font.variableAxes: ({ "opsz": _px })
         renderType: Text.NativeRendering
     }

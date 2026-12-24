@@ -53,10 +53,10 @@ Item {
                     // A rule between two that are both unchosen.
                     Rectangle {
                         visible: cell.index > 0 && !cell.on && segments.chosen !== segments.choices[cell.index - 1].name
-                        y: 6
+                        y: 4
                         width: 1
-                        height: 12
-                        color: "#605f5f"
+                        height: 16
+                        color: "#72706f"
                     }
                     Text {
                         anchors.centerIn: parent
@@ -64,7 +64,7 @@ Item {
                         color: panel.ink
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: 500
+                        font.weight: cell.on ? 600 : 500
                         renderType: Text.NativeRendering
                     }
                     MouseArea {
@@ -86,8 +86,8 @@ Item {
     }
     Rectangle {
         // Midway between the two groups.
-        x: 260.5 - width / 2
-        width: hide.implicitWidth + 22
+        x: 256.5 - width / 2
+        width: hide.implicitWidth + 26
         height: 24
         radius: 6
         color: hideArea.pressed ? "#4c4a49" : "#3a3837"
@@ -135,9 +135,10 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: panel.window.bitList[index] ? "1" : "0"
-                color: "#a4a4a4"
+                color: "#a8a7a6"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: 500
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.Button
                 Accessible.name: "Bit " + place
@@ -159,10 +160,11 @@ Item {
                 height: 13
                 verticalAlignment: Text.AlignVCenter
                 text: modelData.text
-                color: "#e1e1e1"
+                color: "#f0f0f0"
                 font.family: Theme.uiFont
                 font.pixelSize: 10
-                font.weight: 500
+                font.weight: 600
+                font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }
         }
