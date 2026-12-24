@@ -75,6 +75,7 @@ public:
     Q_INVOKABLE bool scheduleReminder(const QString &subject, const QString &sender, const QString &dueIso) const;
     Q_INVOKABLE void chooseImportMail(QQuickWindow *parent);
     Q_INVOKABLE void chooseAttachments(QQuickWindow *parent);
+    Q_INVOKABLE void chooseDownloadsFolder(QQuickWindow *parent, const QString &current = QString());
     Q_INVOKABLE bool openAttachment(const QString &path) const;
     Q_INVOKABLE void saveAttachment(QQuickWindow *parent, const QString &sourcePath, const QString &suggestedName, const QString &defaultDir = QString());
     Q_INVOKABLE void saveAllAttachments(QQuickWindow *parent, const QVariantList &attachments, const QString &defaultDir = QString());
@@ -102,6 +103,7 @@ Q_SIGNALS:
     void importFileRequested(const QString &path);
     void importFilesChosen(const QStringList &paths);
     void attachmentsChosen(const QStringList &paths);
+    void downloadsFolderChosen(const QString &path);
     void speakingChanged();
 
 private:

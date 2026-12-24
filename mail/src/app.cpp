@@ -434,6 +434,32 @@ void App::playNewMailSound(const QString &soundName) const
                             {QStringLiteral("message-new-instant")});
 }
 
+void App::chooseDownloadsFolder(QQuickWindow *parent, const QString &current)
+{
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Choose Downloads Folder"));
+    dialog->setFileMode(QFileDialog::Directory);
+    dialog->setOption(QFileDialog::ShowDirsOnly, true);
+    dialog->setDirectory(resolveDownloadsDir(current));
+    dialog->winId();
+    if (parent && dialog->windowHandle())
+        dialog->windowHandle()->setTransientParent(parent);
+    const QString home = QDir::homePath();
+    connect(dialog, &QFileDialog::fileSelected, this, [this, home](const QString &dirPath) {
+        const QFileInfo di(dirPath);
+        if (dirPath.isEmpty() || !di.isDir())
+            return;
+        QString shown = di.absoluteFilePath();
+        if (shown == home)
+            shown = QStringLiteral("~");
+        else if (shown.startsWith(home + QLatin1Char('/')))
+            shown = QStringLiteral("~") + shown.mid(home.size());
+        Q_EMIT downloadsFolderChosen(shown);
+    });
+    dialog->open();
+}
+
 void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const QString &suggestedName, const QString &defaultDir)
 {
     const QString local = mailFilePath(sourcePath);

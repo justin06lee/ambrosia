@@ -60,6 +60,7 @@ public:
     Q_INVOKABLE void shown(QQuickWindow *window);
     Q_INVOKABLE void activate(QQuickWindow *window);
     Q_INVOKABLE void chooseFiles();
+    Q_INVOKABLE void chooseMediaFolder(QQuickWindow *parent = nullptr, const QString &current = QString());
     Q_INVOKABLE void chooseImportPlaylist();
     Q_INVOKABLE void chooseExportPlaylist(const QString &suggestedName);
     Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
@@ -77,6 +78,7 @@ Q_SIGNALS:
     void accentChanged();
     void raiseRequested();
     void filesChosen(const QStringList &files);
+    void mediaFolderChosen(const QString &displayPath, const QString &absPath);
     void importPlaylistChosen(const QString &path);
     void exportPlaylistChosen(const QString &path);
 
