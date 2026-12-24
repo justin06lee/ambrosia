@@ -91,8 +91,9 @@ function line(text) {
 // A whole file: the components at its top (one VCALENDAR, as a rule).
 // Lines that are no content line, and an END with no BEGIN, are dropped.
 export function parse(text) {
+    const cleanText = String(text ?? "").replace(/^\uFEFF/, "");
     const lines = [];
-    for (const raw of String(text).split(/\r\n|\n|\r/)) {
+    for (const raw of cleanText.split(/\r\n|\n|\r/)) {
         // A line that starts with a space or a tab goes on from the last.
         if ((raw.startsWith(" ") || raw.startsWith("\t")) && lines.length > 0)
             lines[lines.length - 1] += raw.slice(1);
@@ -135,8 +136,9 @@ function octets(code) {
 // A line folded: no piece longer than 75 octets, none cut inside a
 // character; each piece after the first starts with a space.
 export function fold(text) {
+    const flat = String(text ?? "").replace(/\r\n|\r|\n/g, " ");
     let out = "", used = 0;
-    for (const char of text) {
+    for (const char of flat) {
         const size = octets(char.codePointAt(0));
         if (used + size > 75) {
             out += "\r\n ";
@@ -217,7 +219,9 @@ function two(n) {
 }
 
 function daysInMonth(year, month) {
-    return new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const d = new Date(0);
+    d.setUTCFullYear(year, month, 0);
+    return d.getUTCDate();
 }
 
 // A DATE or DATE-TIME value: { date: "2026-12-10", time: "09:30" (none for
@@ -247,7 +251,7 @@ export function stamp(ms) {
     const at = new Date(Number.isFinite(Number(ms)) ? Number(ms) : 0);
     if (!Number.isFinite(at.getTime()))
         return "19700101T000000Z";
-    return at.getUTCFullYear() + two(at.getUTCMonth() + 1) + two(at.getUTCDate()) + "T" + two(at.getUTCHours()) + two(at.getUTCMinutes()) + two(at.getUTCSeconds()) + "Z";
+    return String(at.getUTCFullYear()).padStart(4, "0") + two(at.getUTCMonth() + 1) + two(at.getUTCDate()) + "T" + two(at.getUTCHours()) + two(at.getUTCMinutes()) + two(at.getUTCSeconds()) + "Z";
 }
 
 // Named zones. The engine these run in knows this computer's zone and

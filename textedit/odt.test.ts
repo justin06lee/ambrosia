@@ -481,4 +481,9 @@ test("xml handles single-quoted '>' attrs & uppercase &#X...; refs, and ODT acce
     expect(parsedHuge.paragraphs[0].cell.column).toBeLessThanOrEqual(256);
     expect(parsedHuge.paragraphs[0].cell.columns).toBeLessThanOrEqual(64);
     expect(parsedHuge.paragraphs[0].cell.rows).toBeLessThanOrEqual(1000);
+
+    // Executable hyperlink schemes in text:a are dropped
+    const badLink = `<office:document-content ${ns} xmlns:xlink="http://www.w3.org/1999/xlink"><office:body><office:text><text:p><text:a xlink:href="javascript:alert(1)">Bad</text:a><text:a xlink:href="https://example.com">Good</text:a></text:p></office:text></office:body></office:document-content>`;
+    const parsedLink = Odt.parse({ "content.xml": badLink });
+    expect(parsedLink.paragraphs[0].runs.map((r: any) => r.link ?? "")).toEqual(["", "https://example.com"]);
 });

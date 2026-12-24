@@ -620,9 +620,12 @@ export function parse(source, base, options) {
         });
     };
 
-    const address = (href) => {
-        const to = href.trim();
-        if (to === "" || to.startsWith("#") || /^javascript:/i.test(to))
+    const address = (href, allowDataImage) => {
+        const to = String(href ?? "").trim();
+        const flat = to.replace(/[\x00-\x20]+/g, "");
+        if (to === "" || to.startsWith("#") || /^(?:javascript|vbscript):/i.test(flat))
+            return "";
+        if (/^data:/i.test(flat) && !(allowDataImage && /^data:image\/(?!svg)/i.test(flat)))
             return "";
         if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(to))
             return to;
@@ -936,7 +939,7 @@ export function parse(source, base, options) {
                 continue;
             }
             if (tag === "img") {
-                const from = pictures ? address(c.a.src ?? "") : "";
+                const from = pictures ? address(c.a.src ?? "", true) : "";
                 if (from !== "") {
                     if (!now)
                         begin(look, box);

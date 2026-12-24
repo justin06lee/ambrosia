@@ -463,4 +463,14 @@ test("XML reader guards prototype entity/namespace keys, null source, and deep f
     const parsedTbl = Docx.parse({ "word/document.xml": hugeTbl });
     expect(parsedTbl.paragraphs[0].cell.column).toBeLessThanOrEqual(64);
     expect(parsedTbl.paragraphs[0].cell.columns).toBeLessThanOrEqual(64);
+
+    // Executable hyperlink schemes are blocked in both fields and external rels
+    expect(Docx.linkOf('HYPERLINK "javascript:alert(1)"')).toBe("");
+    expect(Docx.linkOf('HYPERLINK "data:text/html,1"')).toBe("");
+    expect(Docx.linkOf('HYPERLINK "https://example.com"')).toBe("https://example.com");
+    const badRelDoc = Docx.parse({
+        "word/document.xml": `<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body><w:p><w:hyperlink r:id="rId1"><w:r><w:t>Click</w:t></w:r></w:hyperlink></w:p></w:body></w:document>`,
+        "word/_rels/document.xml.rels": `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="javascript:alert(1)" TargetMode="External"/></Relationships>`,
+    });
+    expect(badRelDoc.paragraphs[0].runs[0].link ?? "").toBe("");
 });
