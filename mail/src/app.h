@@ -28,6 +28,7 @@ class App : public QObject {
     Q_PROPERTY(bool showBorders READ showBorders NOTIFY accentChanged)
     Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY accentChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
+    Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(QString initialMailto READ initialMailto CONSTANT)
     Q_PROPERTY(QStringList initialAttachments READ initialAttachments CONSTANT)
@@ -50,6 +51,7 @@ public:
     }
 
     QString version() const;
+    bool offscreen() const;
     bool dark() const { return m_dark; }
     QColor accent() const;
     QString highlightColor() const;

@@ -27,6 +27,7 @@ class App : public QObject {
     Q_PROPERTY(bool showBorders READ showBorders NOTIFY accentChanged)
     Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY accentChanged)
     Q_PROPERTY(bool active READ active CONSTANT)
+    Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     Q_PROPERTY(QString grab READ grab CONSTANT)
     Q_PROPERTY(bool speaking READ speaking NOTIFY speakingChanged)
     Q_PROPERTY(bool hour24 READ hour24 CONSTANT)
@@ -47,6 +48,7 @@ public:
     }
 
     QString version() const;
+    bool offscreen() const;
     bool dark() const { return m_dark; }
     QColor accent() const;
     QString highlightColor() const;

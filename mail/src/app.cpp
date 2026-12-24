@@ -116,6 +116,11 @@ QString App::version() const
     return QStringLiteral(MAIL_VERSION);
 }
 
+bool App::offscreen() const
+{
+    return QGuiApplication::platformName() == QLatin1String("offscreen");
+}
+
 void App::updateDark()
 {
     bool next = false;

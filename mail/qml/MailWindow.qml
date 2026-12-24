@@ -1,5 +1,6 @@
 import QtCore
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Qt.labs.platform as Platform
 import Ambrosia
@@ -971,12 +972,24 @@ Window {
     }
 
     Rectangle {
+        id: windowMask
+        anchors.fill: parent
+        radius: win.corner
+        visible: false
+        layer.enabled: true
+    }
+
+    Rectangle {
+        id: frame
         anchors.fill: parent
         radius: win.corner
         color: Look.canvas
-        border.width: win.maximized ? 0 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#28ffffff" : "#18000000")
         clip: true
+        layer.enabled: win.corner > 0 && !App.offscreen
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: windowMask
+        }
 
         // Keyboard navigation & macOS Mail shortcuts when no modal sheet or search input is active.
         Item {
@@ -2166,5 +2179,14 @@ Window {
                     drop.acceptProposedAction();
             }
         }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: win.corner
+        color: "transparent"
+        border.width: win.maximized ? 0 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#28ffffff" : "#18000000")
+        z: 999
     }
 }

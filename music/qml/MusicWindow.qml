@@ -665,13 +665,24 @@ Window {
 
     // Main rounded window frame
     Rectangle {
+        id: windowMask
+        anchors.fill: parent
+        radius: win.corner
+        visible: false
+        layer.enabled: true
+    }
+
+    Rectangle {
         id: frame
         anchors.fill: parent
         radius: win.corner
         color: Look.canvas
-        border.width: win.maximized ? 0 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#28ffffff" : "#18000000")
         clip: true
+        layer.enabled: win.corner > 0 && !App.offscreen
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: windowMask
+        }
 
         // Drag-and-drop audio files right onto Music to import & play!
         DropArea {
@@ -2951,6 +2962,15 @@ Window {
                 onClicked: win.setSleepTimer("")
             }
         }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: win.corner
+        color: "transparent"
+        border.width: win.maximized ? 0 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#28ffffff" : "#18000000")
+        z: 999
     }
 
     Platform.Menu {

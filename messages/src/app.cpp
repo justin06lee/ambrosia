@@ -113,6 +113,11 @@ QString App::version() const
     return QStringLiteral(MESSAGES_VERSION);
 }
 
+bool App::offscreen() const
+{
+    return QGuiApplication::platformName() == QLatin1String("offscreen");
+}
+
 void App::updateDark()
 {
     bool next = false;
