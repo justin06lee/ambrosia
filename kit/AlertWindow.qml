@@ -227,6 +227,7 @@ Window {
                             acceptedButtons: Qt.RightButton
                             onPressed: (mouse) => {
                                 if (mouse.button === Qt.RightButton) {
+                                    mouse.accepted = true;
                                     input.forceActiveFocus();
                                     alertPwCtxMenu.open();
                                 }
@@ -234,9 +235,11 @@ Window {
                         }
                         Platform.Menu {
                             id: alertPwCtxMenu
-                            Platform.MenuItem { text: "Cut"; visible: alert.showSecret; enabled: alert.showSecret && input.selectedText.length > 0; onTriggered: input.cut() }
-                            Platform.MenuItem { text: "Copy"; visible: alert.showSecret; enabled: alert.showSecret && input.selectedText.length > 0; onTriggered: input.copy() }
-                            Platform.MenuItem { text: "Paste"; onTriggered: input.paste() }
+                            onAboutToShow: { const w = input.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                            onAboutToHide: { const w = input.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
+                            Platform.MenuItem { text: "Cut"; visible: !alert.secret || alert.showSecret; enabled: (!alert.secret || alert.showSecret) && input.selectedText.length > 0; onTriggered: input.cut() }
+                            Platform.MenuItem { text: "Copy"; visible: !alert.secret || alert.showSecret; enabled: (!alert.secret || alert.showSecret) && input.selectedText.length > 0; onTriggered: input.copy() }
+                            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
                         }
@@ -249,9 +252,9 @@ Window {
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
                         Accessible.name: alert.showSecret ? "Hide password" : "Show password"
-                        Keys.onSpacePressed: alert.showSecret = !alert.showSecret
-                        Keys.onReturnPressed: alert.showSecret = !alert.showSecret
-                        Keys.onEnterPressed: alert.showSecret = !alert.showSecret
+                        Keys.onSpacePressed: (e) => { alert.showSecret = !alert.showSecret; e.accepted = true; }
+                        Keys.onReturnPressed: (e) => { alert.showSecret = !alert.showSecret; e.accepted = true; }
+                        Keys.onEnterPressed: (e) => { alert.showSecret = !alert.showSecret; e.accepted = true; }
                         property bool shown: alert.showSecret
                         property color ink: alert.dark ? "#9e9c9a" : "#6e6e73"
                         onShownChanged: requestPaint()
