@@ -80,6 +80,8 @@ int main(int argc, char *argv[])
     QString dir = parser.value(storeOpt);
     if (dir.isEmpty())
         dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dir.isEmpty())
+        dir = QDir::homePath() + QStringLiteral("/.local/share/ambrosia-mail");
     QDir().mkpath(dir);
 
     App mailApp(options);

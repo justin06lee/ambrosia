@@ -4,6 +4,7 @@
 
 #include <QColor>
 #include <QObject>
+#include <QPointer>
 #include <QQuickWindow>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -24,6 +25,7 @@ class App : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    Q_CLASSINFO("D-Bus Interface", "org.ambrosia.Calculator")
     // Draw the window as the one in front (for grabs, where none is).
     Q_PROPERTY(bool active READ active CONSTANT)
     Q_PROPERTY(bool dark READ dark NOTIFY appearanceChanged)
@@ -87,6 +89,10 @@ public:
     // kept are fresh.
     Q_INVOKABLE void wantRates();
 
+public Q_SLOTS:
+    // A second launch: bring the window forward.
+    Q_SCRIPTABLE void Show(const QString &token);
+
 signals:
     void appearanceChanged();
     void ratesChanged();
@@ -101,6 +107,7 @@ private:
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
+    QPointer<QQuickWindow> m_window;
     QVariantMap m_rates;
     double m_ratesAt = 0;
     double m_askedAt = 0;
