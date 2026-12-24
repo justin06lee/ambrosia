@@ -489,3 +489,11 @@ test("UTF-8 ansicpg65001 byte sequences, direct scalar \\uN, and bidi/zero-width
     const parsedBad = Rtf.parse(badGraphic);
     expect(parsedBad.paragraphs[0].runs.some((r: any) => r.attachment)).toBe(false);
 });
+
+test("prototype-key RTF control words and highlight schemes never leak Object.prototype", () => {
+    const parsed = Rtf.parse("{\\rtf1\\ansi{\\info{\\constructor bad}{\\toString evil}}\\f0\\fs24 \\constructor \\toString ok}");
+    expect(parsed.paragraphs[0].runs.map((r: any) => r.text).join("")).toBe("ok");
+    expect(parsed.info).toBeUndefined();
+    const hl = Rtf.highlightColors("constructor", false, "#007aff");
+    expect(hl).toEqual({ ink: "#007aff", fill: "#e2ecff" });
+});

@@ -120,7 +120,7 @@ function bullet(text) {
     return "disc";
 }
 
-const numberFormats = { "1": "decimal", a: "lower-alpha", A: "upper-alpha", i: "lower-roman", I: "upper-roman" };
+const numberFormats = Object.assign(Object.create(null), { "1": "decimal", a: "lower-alpha", A: "upper-alpha", i: "lower-roman", I: "upper-roman" });
 
 // A font's family as a style names it: 'Liberation Serif', or the first
 // of several.
@@ -950,8 +950,8 @@ const pageText = 468;
 const inches = (value) => (Math.round((value || 0) / 72 * 10000) / 10000) + "in";
 const pointsOf = (value) => (Math.round((value || 0) * 100) / 100) + "pt";
 
-const formatNames = { decimal: "1", "lower-alpha": "a", "upper-alpha": "A", "lower-roman": "i", "upper-roman": "I" };
-const bullets = { disc: "•", circle: "◦", square: "▪", hyphen: "⁃", check: "✓", diamond: "◆", box: "▫" };
+const formatNames = Object.assign(Object.create(null), { decimal: "1", "lower-alpha": "a", "upper-alpha": "A", "lower-roman": "i", "upper-roman": "I" });
+const bullets = Object.assign(Object.create(null), { disc: "•", circle: "◦", square: "▪", hyphen: "⁃", check: "✓", diamond: "◆", box: "▫" });
 const quoted = (text) => escaped(text).replace(/"/g, "&quot;");
 
 /** A model as an OpenDocument text: { parts: each part's text under its
