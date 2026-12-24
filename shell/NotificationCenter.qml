@@ -53,6 +53,7 @@ Item {
     property int revision: 0
     property real maxHeight: 600
     property var calChunks: []
+    property var hiddenCalendars: []
     property var todayEvents: []
     property var dueReminders: []
     property var batteries: []
@@ -356,14 +357,26 @@ Item {
         }
     }
 
+    FileView {
+        id: calConf
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/calendar.conf"
+        watchChanges: true
+        printErrors: false
+        onLoaded: {
+            const raw = text();
+            nc.hiddenCalendars = (raw && raw.length <= (1 << 20)) ? NcCal.parseHiddenCalendars(raw) : [];
+            nc.todayEvents = NcCal.parseTodayEvents(nc.calChunks, nc.todayIso(), Settings.clock24, nc.hiddenCalendars);
+        }
+        onFileChanged: reload()
+    }
     Process {
         id: calReader
-        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/calendars"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -f "$f" ] && [ ! -L "$f" ] && [ -r "$f" ] || continue; head -c 4194304 -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
+        command: ["sh", "-c", 'dir="${XDG_DATA_HOME:-$HOME/.local/share}/ambrosia/calendars"; [ -d "$dir" ] || exit 0; for f in "$dir"/*.ics; do [ -f "$f" ] && [ ! -L "$f" ] && [ -r "$f" ] || continue; b=$(basename -- "$f" .ics); printf "X-AMBROSIA-CALID:%s\\n" "$b"; head -c 4194304 -- "$f"; printf "\\n---AMBROSIA-ICS-SPLIT---\\n"; done']
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
                 nc.calChunks = chunks;
-                nc.todayEvents = NcCal.parseTodayEvents(chunks, nc.todayIso(), Settings.clock24);
+                nc.todayEvents = NcCal.parseTodayEvents(chunks, nc.todayIso(), Settings.clock24, nc.hiddenCalendars);
             }
         }
     }
@@ -401,7 +414,7 @@ Item {
             + '  if up == "BEGIN:VTODO": in_t, alarm_d, block, match = True, 0, [ln], False\n'
             + '  elif up == "END:VTODO" and in_t:\n'
             + '    if match:\n'
-            + '      hs = hc = hp = False\n'
+            + '      hs = hc = hp = hm = False\n'
             + '      upd, sub_a = [], 0\n'
             + '      for b in block:\n'
             + '        bu = b.strip().upper()\n'
@@ -410,10 +423,12 @@ Item {
             + '        if sub_a == 0 and (bu.startswith("STATUS:") or bu.startswith("STATUS;")): hs = True; upd.append("STATUS:COMPLETED")\n'
             + '        elif sub_a == 0 and (bu.startswith("COMPLETED:") or bu.startswith("COMPLETED;")): hc = True; upd.append("COMPLETED:" + stamp)\n'
             + '        elif sub_a == 0 and (bu.startswith("PERCENT-COMPLETE:") or bu.startswith("PERCENT-COMPLETE;")): hp = True; upd.append("PERCENT-COMPLETE:100")\n'
+            + '        elif sub_a == 0 and (bu.startswith("LAST-MODIFIED:") or bu.startswith("LAST-MODIFIED;")): hm = True; upd.append("LAST-MODIFIED:" + stamp)\n'
             + '        else: upd.append(b)\n'
             + '      if not hs: upd.append("STATUS:COMPLETED")\n'
             + '      if not hc: upd.append("COMPLETED:" + stamp)\n'
             + '      if not hp: upd.append("PERCENT-COMPLETE:100")\n'
+            + '      if not hm: upd.append("LAST-MODIFIED:" + stamp)\n'
             + '      out.extend(upd)\n'
             + '    else: out.extend(block)\n'
             + '    out.append(ln); in_t, alarm_d, block = False, 0, []\n'
@@ -1289,7 +1304,7 @@ Item {
         }
         readonly property var shownEvents: isShowingToday
             ? nc.todayEvents
-            : NcCal.parseTodayEvents(nc.calChunks, shownIso, Settings.clock24)
+            : NcCal.parseTodayEvents(nc.calChunks, shownIso, Settings.clock24, nc.hiddenCalendars)
         Connections {
             target: nc
             function onOpenChanged() {
