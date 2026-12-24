@@ -7,7 +7,7 @@ import Mail
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property var headers: []
 
     signal addHeaderRequested()
@@ -18,14 +18,14 @@ Item {
     implicitHeight: 231
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableRim: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color tableRim: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color hdrSep: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color hdrSubSep: dark ? "#323232" : "#e8e8e8"
     readonly property color colTick: dark ? "#444444" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -46,7 +46,8 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 600
+                font.weight: 400
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
 
@@ -91,22 +92,22 @@ Item {
             }
         }
 
-        // "+" button (20, 187, 37.5x24, r=7)
+        // "+" button (20, 187, 37.5x24, r=6)
         Rectangle {
             x: 20; y: 187
             width: 37.5; height: 24
-            radius: 7
+            radius: 6
             color: addMa.pressed ? root.btnPressed : root.btnBg
 
             Rectangle {
                 x: 13.75; y: 11.5
-                width: 10; height: 1.25
+                width: 10; height: 1.15
                 radius: 0.5
                 color: root.ink
             }
             Rectangle {
-                x: 18.125; y: 7
-                width: 1.25; height: 10
+                x: 18.175; y: 7
+                width: 1.15; height: 10
                 radius: 0.5
                 color: root.ink
             }
@@ -118,11 +119,11 @@ Item {
             }
         }
 
-        // Cancel button (174, 187, 70x24, r=7)
+        // Cancel button (174, 187, 70x24, r=6)
         Rectangle {
             x: 174; y: 187
             width: 70; height: 24
-            radius: 7
+            radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -130,6 +131,7 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -139,11 +141,11 @@ Item {
             }
         }
 
-        // OK button (256, 187, 70x24, r=7)
+        // OK button (256, 187, 70x24, r=6)
         Rectangle {
             x: 256; y: 187
             width: 70; height: 24
-            radius: 7
+            radius: 6
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
@@ -151,6 +153,7 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {

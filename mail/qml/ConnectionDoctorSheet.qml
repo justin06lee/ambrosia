@@ -27,18 +27,19 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeOdd: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color stripeOdd: dark ? "#2d2d2d" : "#f5f5f5"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color hdrLineBot: dark ? "#323232" : "#e8e8e8"
     readonly property color hdrSep: dark ? "#444444" : "#e5e5e5"
-    readonly property color chkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOnFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
     readonly property color secInk: dark ? "#9e9e9e" : "#666666"
 
     function refreshEntries(triggerSync) {
@@ -136,15 +137,15 @@ Item {
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.increaseContrast
-            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (Theme.dark ? "#3a3a3a" : "#e0e0e0")
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -176,8 +177,9 @@ Item {
                     x: 13; width: 36; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Status"
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-                    color: sheet.ink
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
                 Rectangle { x: 51; y: 6; width: 1; height: 16; color: sheet.hdrSep }
@@ -186,8 +188,9 @@ Item {
                     x: 57; width: 126; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Account Name"
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-                    color: sheet.ink
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
                 Rectangle { x: 189; y: 6; width: 1; height: 16; color: sheet.hdrSep }
@@ -196,8 +199,9 @@ Item {
                     x: 195; width: 104; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Account Type"
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-                    color: sheet.ink
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
                 Rectangle { x: 303.5; y: 6; width: 1; height: 16; color: sheet.hdrSep }
@@ -206,8 +210,9 @@ Item {
                     x: 309.5; width: 350; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Details"
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 500
-                    color: sheet.ink
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
                 Rectangle { x: 664; y: 6; width: 1; height: 16; color: sheet.hdrSep }
@@ -312,7 +317,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Log Connection Activity"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
-                color: sheet.bodyInk
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.checkInk
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -321,14 +327,15 @@ Item {
             }
         }
 
-        // Show Logs button (x=620, y=326, w=90, h=24, r=7)
+        // Show Logs button (x=620, y=326, w=90, h=24, r=6)
         Rectangle {
-            x: 620; y: 326; width: 90; height: 24; radius: 7
+            x: 620; y: 326; width: 90; height: 24; radius: 6
             color: logsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: "Show Logs"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -350,6 +357,7 @@ Item {
                 anchors.centerIn: parent
                 text: "?"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -364,25 +372,26 @@ Item {
             visible: sheet.helpOpen
             z: 30
             x: 20; y: 320; width: 280; height: 42; radius: 8
-            color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
-            border.width: 1; border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
+            color: sheet.dark ? "#2c2c2c" : "#f9f9f9"
+            border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
                 text: "Connection Doctor tests IMAP and SMTP connectivity for every configured Mail account."
                 wrapMode: Text.WordWrap
-                font.family: Theme.uiFont; font.pixelSize: 10; color: sheet.bodyInk
+                font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
         }
 
-        // Show Detail button (x=502, y=370, w=96, h=24, r=7)
+        // Show Detail button (x=502, y=370, w=96, h=24, r=6)
         Rectangle {
-            x: 502; y: 370; width: 96; height: 24; radius: 7
+            x: 502; y: 370; width: 96; height: 24; radius: 6
             color: detailMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: sheet.detailOpen ? "Hide Detail" : "Show Detail"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -393,14 +402,15 @@ Item {
             }
         }
 
-        // Check Again button (x=610, y=370, w=100, h=24, r=7)
+        // Check Again button (x=610, y=370, w=100, h=24, r=6)
         Rectangle {
-            x: 610; y: 370; width: 100; height: 24; radius: 7
+            x: 610; y: 370; width: 100; height: 24; radius: 6
             color: checkMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: "Check Again"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -415,7 +425,7 @@ Item {
         Rectangle {
             visible: sheet.detailOpen
             x: 20; y: 408; width: 690; height: 108
-            color: Theme.dark ? "#161616" : "#fafafa"
+            color: sheet.dark ? "#161616" : "#fafafa"
             border.width: 1; border.color: sheet.boxBorder
             clip: true
 

@@ -23,14 +23,15 @@ Item {
     implicitHeight: 513
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color leftRim: dark ? "#a3a3a3" : "#8b8b8b"
     readonly property color rightRim: "#f9f9fe"
-    readonly property color divider: dark ? "#404040" : "#e8e8e8"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color innerBtnBg: dark ? "#343434" : "#eeeeee"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color divider: dark ? "#474646" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color innerBtnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -105,6 +106,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 700
+                    font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
                 }
 
@@ -117,6 +119,7 @@ Item {
                     color: root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
                 }
 
@@ -129,9 +132,10 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "Uninstall"
-                        color: root.ink
+                        color: root.btnInk
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.variableAxes: ({ opsz: 11 })
                         renderType: Text.NativeRendering
                     }
                     MouseArea {
@@ -169,29 +173,31 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 200; y: 436
             width: 333; height: 24
-            radius: 7
+            radius: 6
             color: root.btnBg
 
             Text {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.securityExtension
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
 
             Canvas {
                 x: parent.width - 17; y: 6
                 width: 9; height: 12
-                property color strokeColor: root.ink
+                property color strokeColor: root.btnInk
                 onStrokeColorChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
@@ -209,18 +215,19 @@ Item {
             }
         }
 
-        // More Extensions… button (581.5, 474, 134.5x24, r=7)
+        // More Extensions… button (581.5, 474, 134.5x24, r=6)
         Rectangle {
             x: 581.5; y: 474
             width: 134.5; height: 24
-            radius: 7
+            radius: 6
             color: moreMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
                 text: "More Extensions…"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -239,10 +246,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 14
-                font.weight: 500
+                font.weight: 400
+                font.variableAxes: ({ opsz: 14 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
