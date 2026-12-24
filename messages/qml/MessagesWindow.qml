@@ -887,6 +887,7 @@ Window {
                         }
                         Text {
                             text: MessagesClient.connected ? MessagesClient.statusText : "Connect Mac Relay…"
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                             color: Look.secondary
                             elide: Text.ElideRight
@@ -1199,6 +1200,7 @@ Window {
                                 Text {
                                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 6; rightMargin: 6 }
                                     text: modelData
+                                    textFormat: Text.PlainText
                                     elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: Look.imessageBlue; renderType: Text.NativeRendering

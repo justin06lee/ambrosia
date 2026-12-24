@@ -138,8 +138,8 @@ Rectangle {
                             Row {
                                 anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                                 spacing: 6
-                                Text { text: modelData.name; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: ma.containsMouse ? "#ffffff" : Look.ink; renderType: Text.NativeRendering }
-                                Text { text: modelData.address; font.family: Theme.uiFont; font.pixelSize: 11; color: ma.containsMouse ? "#e6ffffff" : Look.secondary; elide: Text.ElideRight; renderType: Text.NativeRendering }
+                                Text { text: modelData.name; textFormat: Text.PlainText; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: ma.containsMouse ? "#ffffff" : Look.ink; renderType: Text.NativeRendering }
+                                Text { text: modelData.address; textFormat: Text.PlainText; font.family: Theme.uiFont; font.pixelSize: 11; color: ma.containsMouse ? "#e6ffffff" : Look.secondary; elide: Text.ElideRight; renderType: Text.NativeRendering }
                             }
                             MouseArea {
                                 id: ma

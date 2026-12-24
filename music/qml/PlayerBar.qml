@@ -190,6 +190,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         elide: Text.ElideRight
                         text: Library.currentTrack.title || ""
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.weight: Font.DemiBold
@@ -223,6 +224,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             text: (Library.currentTrack.artist || "") + (Library.currentTrack.album ? " — " + Library.currentTrack.album : "")
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             color: Look.secondary

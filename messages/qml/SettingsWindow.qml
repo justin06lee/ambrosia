@@ -419,6 +419,7 @@ PreferencesWindow {
             Text {
                 x: 204.5; y: 30
                 text: MessagesClient.connected ? "Connected (" + MessagesClient.serverUrl + ")" : "Not Connected"
+                textFormat: Text.PlainText
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 13

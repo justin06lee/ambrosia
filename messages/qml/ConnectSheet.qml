@@ -148,6 +148,7 @@ Rectangle {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: sheet.errorText
+                textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 12; color: "#ff3b30"
                 renderType: Text.NativeRendering
             }
