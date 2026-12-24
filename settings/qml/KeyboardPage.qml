@@ -28,11 +28,11 @@ Page {
                     value: Keyboard.repeatStep / 7
                     onMoved: (value) => Keyboard.repeatStep = Math.round(value * 7)
                     Label {
-                        x: 31
+                        x: 28
                         y: parent.height - height
                         text: qsTr("Slow")
                         style: Theme.text.caption
-                        color: Theme.color.label.secondary
+                        color: Theme.color.label.primary
                     }
                 }
             }
