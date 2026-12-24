@@ -50,12 +50,12 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     3. Green traffic-light diagonal-arrow glyph looks nearly merged into a dark square at 1×.
     4. Toolbar capsules: `< | >` pill casts a heavy blurry grey shadow halo in Light mode, and Dark toolbar pills are flat matte grey without macOS 27.3 Liquid Glass specular rims.
 
-- [ ] **A4. Control Center — vertical pitch/heights, Liquid Glass rims, `Edit Controls` pill, Now Playing & Sound AirPlay icon (opened constantly; Light & Dark)** *(coded in `feat-control-center-27-3-a4`, not checked live on tenet yet — waiting for `seat0`)*
-  - Seen live (`out/ref/audit-2026-12-24/sbs-cc-light.png`, `out/ref/audit-2026-12-24/sbs-cc-dark.png`):
-    1. Non-macOS `Accent` color-dot bar at the bottom instead of macOS 27.3's centered `Edit Controls` Liquid Glass pill.
-    2. Wrong vertical spacing and taller capsule heights across the grid (entire layout drifts downward vs macOS 27.3).
-    3. Flat matte grey capsules in Light mode missing macOS 27.3's bright luminous specular Liquid Glass rims.
-    4. Now Playing: `Not Playing` sits too high, artwork box lacks subtle border, transport glyphs too small; Sound output button shows a rectangle box instead of macOS's AirPlay icon; middle circle is Keyboard Brightness on macOS 27.3.
+- [x] **A4. Control Center — vertical pitch/heights, Liquid Glass rims, `Edit Controls` pill, Now Playing & Sound AirPlay icon (opened constantly; Light & Dark)** *(live-verified on `tenet` in Light & Dark against macOS 27.3; `out/ref/a4-control-center/sbs-{light,dark}-cc.png`)*
+  - Fixed & verified live:
+    1. Replaced non-macOS Accent color-dot bar with centered `Edit Controls` Liquid Glass pill (24 pt tall, 17 pt below Sound), locked 0–1 px to macOS 27.3 in 3× diff.
+    2. Matched 63 pt cells / 13 pt gap (76 pt pitch) across all 6 rows, with 0 px vertical drift from Row 0 through `Edit Controls` in `sbs-dark-cc.png`.
+    3. Inset Light contrast scrim inside luminous specular Liquid Glass catch-light rims; solid white Dark Mode circle matches macOS 27.3.
+    4. Aligned Now Playing typography/artwork/transport glyphs, replaced Sound output icon with AirPlay (`airplayAudio`), and sharpened `sunMin` & `speakerLow` slider icons (`shell/ControlCenter.qml`, `shell/icons.js`).
 
 - [x] **A5. Menu Bar Dropdowns & Context Menus — Light glass opacity/frost, disabled submenu chevron, outer corner seam (opened constantly; Light & Dark)** *(live-verified on `tenet` in Light & Dark against macOS 27.3; `out/ref/a5-menus/sbs-{light,dark}-apple-menu.png`, Light MAE `12.16/255`, Dark MAE `20.90/255`)*
   - Fixed & verified live:

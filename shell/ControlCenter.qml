@@ -1056,9 +1056,9 @@ Item {
                     id: low
                     anchors.verticalCenter: parent.verticalCenter
                     name: barModule.lowIcon
-                    size: barModule.lowIcon === "sunMin" ? 16 : 15
+                    size: barModule.lowIcon === "sunMin" ? 17 : 16
                     color: cc.ccInk
-                    opacity: (barModule.lowIcon === "sunMin" ? 0.62 : 0.92) * (barModule.sliderEnabled ? 1 : 0.72)
+                    opacity: (barModule.lowIcon === "sunMin" ? 0.84 : 0.94) * (barModule.sliderEnabled ? 1 : 0.78)
 
                     MouseArea {
                         anchors.fill: parent
