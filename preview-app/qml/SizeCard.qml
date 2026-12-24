@@ -126,16 +126,16 @@ Rectangle {
     color: "#33000000"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
-    readonly property color sheetBg: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: Theme.dark ? "#2b2929" : "#f7f7f7"
-    readonly property color popupBg: Theme.dark ? "#353333" : "#ebebeb"
-    readonly property color fieldBg: Theme.dark ? "#181818" : "#ffffff"
+    readonly property color sheetBg: Theme.dark ? "#2f2b27" : "#ffffff"
+    readonly property color cardBg: Theme.dark ? "#36332f" : "#f8f8f8"
+    readonly property color popupBg: Theme.dark ? "#484642" : "#e7e7e7"
+    readonly property color fieldBg: Theme.dark ? "#1c1a1a" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (Theme.dark ? "#8e8c8a" : "#707070")
-        : (Theme.dark ? "#383636" : "#d9d9d9")
-    readonly property color cancelBg: Theme.dark ? "#353333" : "#ebebeb"
-    readonly property color ink: Theme.dark ? "#e0e0e0" : "#242424"
-    readonly property color headingInk: Theme.dark ? "#e0e0e0" : "#242424"
+        : (Theme.dark ? "#44413e" : "#d9d9d9")
+    readonly property color cancelBg: Theme.dark ? "#413e3a" : "#efefef"
+    readonly property color ink: Theme.dark ? "#e8e7e6" : "#242424"
+    readonly property color headingInk: Theme.dark ? "#e8e7e6" : "#242424"
 
     component Field: Rectangle {
         id: field
@@ -170,6 +170,7 @@ Rectangle {
             horizontalAlignment: TextInput.AlignLeft
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             selectionColor: Theme.textHighlight
             selectedTextColor: sheet.ink
@@ -244,6 +245,7 @@ Rectangle {
             text: "Image Dimensions"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -267,6 +269,7 @@ Rectangle {
                 text: "Fit into:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -293,6 +296,7 @@ Rectangle {
                 text: "pixels"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -306,6 +310,7 @@ Rectangle {
                 text: "Width:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -328,6 +333,7 @@ Rectangle {
                 text: "Height:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -392,6 +398,7 @@ Rectangle {
                 text: "Resolution:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -452,6 +459,7 @@ Rectangle {
             text: "Resulting Size"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -472,6 +480,7 @@ Rectangle {
                     : Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))) + " percent"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -482,6 +491,7 @@ Rectangle {
                     : sheet.across + " × " + sheet.down + " pixels (was " + sheet.was.width + " × " + sheet.was.height + ")"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -504,6 +514,7 @@ Rectangle {
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -525,7 +536,8 @@ Rectangle {
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 500
+                font.weight: 600
+                font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.fine ? (Theme.dark ? "#767574" : "#a8a8a8") : "#ffffff"
                 renderType: Text.NativeRendering
             }

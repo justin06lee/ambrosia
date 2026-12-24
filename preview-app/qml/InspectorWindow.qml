@@ -228,13 +228,15 @@ Item {
                                     id: labelMetrics
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Font.Medium
+                                    font.weight: Font.Normal
+                                    font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.label
                                 }
                                 TextMetrics {
                                     id: valueMetrics
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
+                                    font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.value
                                 }
 
@@ -253,7 +255,8 @@ Item {
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Font.Medium
+                                    font.weight: Font.Normal
+                                    font.variableAxes: ({ "opsz": 11 })
                                     color: panel.labelInk
                                     renderType: Text.NativeRendering
                                 }
@@ -267,6 +270,7 @@ Item {
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
+                                    font.variableAxes: ({ "opsz": 11 })
                                     color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk
                                     renderType: Text.NativeRendering
                                 }
@@ -330,6 +334,7 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.weight: 500
+                            font.variableAxes: ({ "opsz": 11 })
                             color: panel.labelInk
                             renderType: Text.NativeRendering
                         }
