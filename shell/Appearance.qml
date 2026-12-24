@@ -73,8 +73,11 @@ Singleton {
     }
     function syncAllKdeGlobals() {
         const key = safeHighlightKey();
+        const wantScheme = Settings.dark ? "AmbrosiaDark" : "AmbrosiaLight";
         Quickshell.execDetached(["sh", "-c",
-            'kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
+            'want="$6"; cur=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme 2>/dev/null || true); '
+            + 'if [ "$cur" != "$want" ]; then plasma-apply-colorscheme "$want" >/dev/null 2>&1; plasma-apply-colorscheme --accent-color "$7" >/dev/null 2>&1; fi; '
+            + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key HighlightColor "$1" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key DifferentiateWithoutColor "$2" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key IncreaseContrast "$3" && '
             + 'kwriteconfig6 --file kdeglobals --group Ambrosia --key ShowBorders "$4" && '
@@ -84,7 +87,9 @@ Singleton {
             Settings.differentiateWithoutColor ? "true" : "false",
             Settings.increaseContrast ? "true" : "false",
             Settings.showBorders ? "true" : "false",
-            Settings.reduceTransparency ? "true" : "false"]);
+            Settings.reduceTransparency ? "true" : "false",
+            wantScheme,
+            appearance.accentHex()]);
     }
 
     Connections {

@@ -151,8 +151,10 @@ Rectangle {
         Accessible.description: String(root.passwordLength) + " characters"
         Keys.onLeftPressed: event => { root.passwordLength = Math.max(root.minLength, root.passwordLength - 1); event.accepted = true; }
         Keys.onRightPressed: event => { root.passwordLength = Math.min(root.maxLength, root.passwordLength + 1); event.accepted = true; }
-        Keys.onHomePressed: event => { root.passwordLength = root.minLength; event.accepted = true; }
-        Keys.onEndPressed: event => { root.passwordLength = root.maxLength; event.accepted = true; }
+        Keys.onPressed: event => {
+            if (event.key === Qt.Key_Home) { root.passwordLength = root.minLength; event.accepted = true; }
+            else if (event.key === Qt.Key_End) { root.passwordLength = root.maxLength; event.accepted = true; }
+        }
 
         Rectangle {
             visible: slider.activeFocus

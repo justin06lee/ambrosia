@@ -235,8 +235,10 @@ PreferencesWindow {
                 Accessible.name: "Crossfade Duration"
                 Keys.onLeftPressed: Prefs.crossfadeSeconds = Math.max(1, Prefs.crossfadeSeconds - 1)
                 Keys.onRightPressed: Prefs.crossfadeSeconds = Math.min(12, Prefs.crossfadeSeconds + 1)
-                Keys.onHomePressed: Prefs.crossfadeSeconds = 1
-                Keys.onEndPressed: Prefs.crossfadeSeconds = 12
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Home) { Prefs.crossfadeSeconds = 1; event.accepted = true; }
+                    else if (event.key === Qt.Key_End) { Prefs.crossfadeSeconds = 12; event.accepted = true; }
+                }
                 Rectangle {
                     visible: cfSlider.activeFocus && cfSlider.focusReason === Qt.TabFocusReason
                     x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10
