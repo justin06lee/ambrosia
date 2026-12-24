@@ -127,6 +127,7 @@ Window {
                     focus: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#fafafa" : "#060606"
                     selectionColor: Theme.textHighlight
                     selectedTextColor: panel.dark ? "#fafafa" : "#060606"
@@ -177,7 +178,8 @@ Window {
                     text: "Select"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: Font.Medium
+                    font.weight: selectBtn.isPrimary ? Font.DemiBold : Font.Medium
+                    font.variableAxes: ({ "opsz": 13 })
                     color: selectBtn.isPrimary ? "#ffffff" : (panel.dark ? "#e0e0e0" : "#242424")
                     renderType: Text.NativeRendering
                 }

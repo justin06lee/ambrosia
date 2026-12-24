@@ -109,6 +109,7 @@ Rectangle {
                 textFormat: TextEdit.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.caption.size
+                font.variableAxes: ({ "opsz": Math.round(Theme.text.caption.size) })
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.color.label.primary

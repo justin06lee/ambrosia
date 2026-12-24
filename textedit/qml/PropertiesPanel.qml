@@ -85,6 +85,7 @@ Window {
         verticalAlignment: Text.AlignVCenter
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: panel.ink
         renderType: Text.NativeRendering
     }
@@ -343,6 +344,7 @@ Window {
         text: "Document properties are not saved in plain text documents."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         font.wordSpacing: 0.3
         color: panel.ink
         renderType: Text.NativeRendering
