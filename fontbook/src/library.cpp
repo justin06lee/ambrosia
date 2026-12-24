@@ -625,7 +625,10 @@ void Library::loadDisabled()
     static constexpr qint64 kMaxDisabledStoreBytes = 4 << 20;
     m_disabledFiles.clear();
     m_disabledPaths.clear();
-    QFile f(disabledStorePath());
+    const QString dp = disabledStorePath();
+    if (!QFileInfo(dp).isFile())
+        return;
+    QFile f(dp);
     if (!f.open(QIODevice::ReadOnly))
         return;
     const QByteArray raw = f.read(kMaxDisabledStoreBytes + 1);

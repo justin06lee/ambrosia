@@ -48,8 +48,9 @@ App::App(const Options &options, QObject *parent)
         QString cfg = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation);
         if (cfg.isEmpty())
             cfg = QDir::homePath() + QStringLiteral("/.config");
-        QFile f(cfg + QStringLiteral("/ambrosia/icloud.json"));
-        if (f.open(QIODevice::ReadOnly)) {
+        const QString icPath = cfg + QStringLiteral("/ambrosia/icloud.json");
+        QFile f(icPath);
+        if (QFileInfo(icPath).isFile() && f.open(QIODevice::ReadOnly)) {
             static constexpr qint64 kMaxIcloudBytes = 1 << 20;
             const QByteArray raw = f.read(kMaxIcloudBytes + 1);
             QJsonParseError err;

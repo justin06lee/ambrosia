@@ -1083,6 +1083,8 @@ void Library::clearQueue()
 
 void Library::loadFavorites()
 {
+    if (!QFileInfo(m_favoritesFile).isFile())
+        return;
     QFile f(m_favoritesFile);
     if (!f.open(QIODevice::ReadOnly) || f.size() > (8 << 20))
         return;

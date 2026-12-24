@@ -62,7 +62,10 @@ void Tags::load()
     for (const Tag &tag : std::as_const(m_tags))
         m_favorites << tag.name;
     static constexpr qint64 kMaxTagsBytes = 4 << 20;
-    QFile file(storePath());
+    const QString sp = storePath();
+    if (!QFileInfo(sp).isFile())
+        return;
+    QFile file(sp);
     if (!file.open(QIODevice::ReadOnly))
         return;
     const QByteArray raw = file.read(kMaxTagsBytes + 1);

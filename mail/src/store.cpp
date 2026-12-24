@@ -771,6 +771,8 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                 rawPayload += body.toUtf8() + "\r\n";
                 QMimeDatabase mimeDb;
                 for (const QString &attPath : std::as_const(validAtts)) {
+                    if (!QFileInfo(attPath).isFile())
+                        continue;
                     QFile af(attPath);
                     if (!af.open(QIODevice::ReadOnly))
                         continue;
