@@ -7,7 +7,8 @@ Rectangle {
 
     property bool dk: Theme.dark
     property alias dark: root.dk
-    property bool gidEnabled: true
+    property bool matchNib: false
+    property bool gidEnabled: !matchNib
     property bool mapUid: false
     property bool mapUserGid: false
     property bool mapGroupGid: false
@@ -32,11 +33,12 @@ Rectangle {
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         text: qsTr("Select options below to use specific Active Directory attributes instead of dynamically generated information for macOS:")
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     // Row 0: Map UID to attribute
@@ -52,7 +54,7 @@ Rectangle {
             width: 16
             height: 16
             radius: 4.5
-            color: root.mapUid ? (root.dk ? "#0a84ff" : "#007aff") : (root.dk ? "#393838" : "#e6e6e6")
+            color: root.mapUid ? "#017aff" : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cb0Tick
@@ -87,10 +89,11 @@ Rectangle {
             x: 23
             y: 5
             text: qsTr("Map UID to attribute:")
-            color: root.dk ? "#dfdfdf" : "#262626"
+            color: root.dk ? "#e3e3e3" : "#343434"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
 
             MouseArea {
                 anchors.fill: parent
@@ -107,9 +110,9 @@ Rectangle {
             width: 263.5
             height: 26
             radius: 7.5
-            color: root.dk ? "#181818" : "#ffffff"
+            color: root.dk ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#383636" : "#d9d9d9"
+            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
             Text {
                 anchors.left: parent.left
@@ -120,7 +123,8 @@ Rectangle {
                 color: root.dk ? "#adadad" : "#898989"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             TextInput {
@@ -130,10 +134,11 @@ Rectangle {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.uidAttribute
-                color: root.dk ? "#dfdfdf" : "#000000"
+                color: root.dk ? "#fbfbfb" : "#050505"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 onTextEdited: {
                     root.uidAttribute = text
                     root.attributeEdited("uid", text)
@@ -156,8 +161,8 @@ Rectangle {
             height: 16
             radius: 4.5
             color: root.mapUserGid
-                ? (root.dk ? "#0a84ff" : "#007aff")
-                : (root.gidEnabled ? (root.dk ? "#393838" : "#e6e6e6") : (root.dk ? "#343232" : "#f5f5f5"))
+                ? "#017aff"
+                : (root.gidEnabled ? (root.dk ? "#403f3f" : "#ebebeb") : (root.dk ? "#302f2f" : "#f7f7f7"))
 
             Canvas {
                 id: cb1Tick
@@ -192,10 +197,11 @@ Rectangle {
             x: 23
             y: 5
             text: qsTr("Map user GID to attribute:")
-            color: root.gidEnabled ? (root.dk ? "#dfdfdf" : "#262626") : (root.dk ? "#737272" : "#9a9a9a")
+            color: root.gidEnabled ? (root.dk ? "#e3e3e3" : "#343434") : (root.dk ? "#6d6d6d" : "#c3c3c3")
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
 
             MouseArea {
                 anchors.fill: parent
@@ -212,9 +218,9 @@ Rectangle {
             width: 263.5
             height: 26
             radius: 7.5
-            color: root.dk ? "#181818" : "#ffffff"
+            color: root.dk ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#383636" : "#d9d9d9"
+            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
             Text {
                 anchors.left: parent.left
@@ -222,10 +228,11 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: userGidInput.text.length === 0
                 text: qsTr("primaryGroupID")
-                color: root.dk ? "#adadad" : "#898989"
+                color: root.dk ? "#d1d1d1" : "#555555"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             TextInput {
@@ -235,10 +242,11 @@ Rectangle {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.userGidAttribute
-                color: root.dk ? "#dfdfdf" : "#000000"
+                color: root.dk ? "#fbfbfb" : "#050505"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 onTextEdited: {
                     root.userGidAttribute = text
                     root.attributeEdited("userGid", text)
@@ -261,8 +269,8 @@ Rectangle {
             height: 16
             radius: 4.5
             color: root.mapGroupGid
-                ? (root.dk ? "#0a84ff" : "#007aff")
-                : (root.gidEnabled ? (root.dk ? "#393838" : "#e6e6e6") : (root.dk ? "#343232" : "#f5f5f5"))
+                ? "#017aff"
+                : (root.gidEnabled ? (root.dk ? "#403f3f" : "#ebebeb") : (root.dk ? "#302f2f" : "#f7f7f7"))
 
             Canvas {
                 id: cb2Tick
@@ -297,10 +305,11 @@ Rectangle {
             x: 23
             y: 5
             text: qsTr("Map group GID to attribute:")
-            color: root.gidEnabled ? (root.dk ? "#dfdfdf" : "#262626") : (root.dk ? "#737272" : "#9a9a9a")
+            color: root.gidEnabled ? (root.dk ? "#e3e3e3" : "#343434") : (root.dk ? "#6d6d6d" : "#c3c3c3")
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
 
             MouseArea {
                 anchors.fill: parent
@@ -317,9 +326,9 @@ Rectangle {
             width: 263.5
             height: 26
             radius: 7.5
-            color: root.dk ? "#181818" : "#ffffff"
+            color: root.dk ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dk ? "#383636" : "#d9d9d9"
+            border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
             Text {
                 anchors.left: parent.left
@@ -327,10 +336,11 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: groupGidInput.text.length === 0
                 text: qsTr("gidNumber")
-                color: root.dk ? "#adadad" : "#898989"
+                color: root.dk ? "#d1d1d1" : "#555555"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             TextInput {
@@ -340,10 +350,11 @@ Rectangle {
                 anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.groupGidAttribute
-                color: root.dk ? "#dfdfdf" : "#000000"
+                color: root.dk ? "#fbfbfb" : "#050505"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 onTextEdited: {
                     root.groupGidAttribute = text
                     root.attributeEdited("groupGid", text)

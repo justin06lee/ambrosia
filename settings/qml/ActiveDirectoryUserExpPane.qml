@@ -15,7 +15,7 @@ Item {
     property bool createMobileAccount: false
     property bool requireConfirmation: false
     property bool forceLocalHome: false
-    property bool useUncPath: false
+    property bool useUncPath: matchNib
     property var protocols: ["afp:", "smb:"]
     property int protocolIndex: 0
     property bool customDefaultShell: false
@@ -41,10 +41,10 @@ Item {
             color: !co.enabledOpt
                    ? (co.checked
                       ? (root.isDark ? "#3a3939" : "#f0f0f0")
-                      : (root.isDark ? "#343232" : "#f5f5f5"))
+                      : (root.isDark ? "#302f2f" : "#f7f7f7"))
                    : (co.checked
-                      ? (root.isDark ? "#434141" : "#dbdbdb")
-                      : (root.isDark ? "#393838" : "#e6e6e6"))
+                      ? "#017aff"
+                      : (root.isDark ? "#403f3f" : "#ebebeb"))
 
             Canvas {
                 id: tickC
@@ -59,8 +59,8 @@ Item {
                     if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = !en
-                        ? (dk ? "#737272" : "#bdbdbd")
-                        : (dk ? "#e7e7e7" : "#2c2c2c")
+                        ? (dk ? "#6d6d6d" : "#c3c3c3")
+                        : "#ffffff"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -77,10 +77,11 @@ Item {
             text: co.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: !co.enabledOpt
-                ? (root.isDark ? "#737272" : "#9a9a9a")
-                : (root.isDark ? "#ffffff" : "#000000")
-            renderType: Text.QtRendering
+                ? (root.isDark ? "#6d6d6d" : "#c3c3c3")
+                : (root.isDark ? "#e3e3e3" : "#343434")
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -105,7 +106,7 @@ Item {
         x: 40; y: 34; width: 370
         label: "Require confirmation before creating a mobile account"
         checked: root.requireConfirmation
-        enabledOpt: true
+        enabledOpt: !root.matchNib && root.createMobileAccount
         onToggled: function(next) {
             root.requireConfirmation = next
             root.optionChanged("requireConfirmation", next)
@@ -139,8 +140,9 @@ Item {
         text: "Network protocol to be used:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 13 })
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -148,10 +150,10 @@ Item {
         y: 106
         width: 77.5
         height: 24
-        radius: 7
+        radius: 6
         color: root.matchNib
-            ? (root.isDark ? "#2d2b2b" : "#f5f5f5")
-            : (root.isDark ? "#353333" : "#ebebeb")
+            ? (root.isDark ? "#302f2f" : "#f7f7f7")
+            : (root.isDark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 11.5
@@ -159,8 +161,9 @@ Item {
             text: root.matchNib ? "" : root.protocols[root.protocolIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.isDark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -179,8 +182,8 @@ Item {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = nib
-                    ? (dk ? "#6f6e6e" : "#9a9a9a")
-                    : (dk ? "#e5e5e5" : "#303030")
+                    ? (dk ? "#6d6d6d" : "#c3c3c3")
+                    : (dk ? "#e5e5e5" : "#262626")
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -218,9 +221,9 @@ Item {
         width: 144.5
         height: 26
         radius: 7.5
-        color: root.isDark ? "#181818" : "#ffffff"
+        color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#383636" : "#d9d9d9"
+        border.color: root.isDark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -230,10 +233,11 @@ Item {
             text: root.defaultUserShell
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.defaultUserShell = text
                 root.optionChanged("defaultUserShell", text)

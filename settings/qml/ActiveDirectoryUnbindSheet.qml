@@ -18,11 +18,11 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelText: dark ? "#ffffff" : "#000000"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 18
@@ -32,6 +32,8 @@ Rectangle {
         text: "Username:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
     Rectangle {
@@ -53,6 +55,8 @@ Rectangle {
             onTextEdited: root.username = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -66,6 +70,8 @@ Rectangle {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
     Rectangle {
@@ -89,6 +95,8 @@ Rectangle {
             onTextEdited: root.password = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -109,7 +117,7 @@ Rectangle {
         y: 89
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -117,7 +125,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
@@ -132,7 +142,7 @@ Rectangle {
         y: 89
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -140,7 +150,9 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
