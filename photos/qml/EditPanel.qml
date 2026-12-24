@@ -67,6 +67,7 @@ Rectangle {
         property real minVal: -1.0
         property real maxVal: 1.0
         property real value: 0.0
+        property real defaultVal: 0.0
         signal moved(real v)
         width: parent ? parent.width : 236
         height: 36
@@ -126,6 +127,7 @@ Rectangle {
                 }
                 onPressed: (m) => setAt(m.x)
                 onPositionChanged: (m) => { if (pressed) setAt(m.x); }
+                onDoubleClicked: sr.moved(sr.defaultVal)
             }
         }
     }
@@ -185,18 +187,24 @@ Rectangle {
             SliderRow { label: "Contrast"; minVal: -1; maxVal: 1; value: panel.params.contrast ?? 0; onMoved: (v) => panel.commitPatch({ contrast: v }) }
             SliderRow { label: "Highlights"; minVal: -1; maxVal: 1; value: panel.params.highlights ?? 0; onMoved: (v) => panel.commitPatch({ highlights: v }) }
             SliderRow { label: "Shadows"; minVal: -1; maxVal: 1; value: panel.params.shadows ?? 0; onMoved: (v) => panel.commitPatch({ shadows: v }) }
-            SliderRow { label: "Saturation"; minVal: 0; maxVal: 2; value: panel.params.saturation ?? 1; onMoved: (v) => panel.commitPatch({ saturation: v }) }
+            SliderRow { label: "Saturation"; minVal: 0; maxVal: 2; defaultVal: 1; value: panel.params.saturation ?? 1; onMoved: (v) => panel.commitPatch({ saturation: v }) }
             SliderRow { label: "Warmth"; minVal: -1; maxVal: 1; value: panel.params.warmth ?? 0; onMoved: (v) => panel.commitPatch({ warmth: v }) }
             Row {
                 width: parent.width
                 spacing: 8
                 Rectangle {
+                    id: bwCheck
                     width: 15; height: 15; radius: 4
                     anchors.verticalCenter: parent.verticalCenter
                     color: panel.params.bw ? Theme.accent.bg : (panel.dark ? "#403f3e" : "#dcdcdc")
+                    border.width: bwCheck.activeFocus ? 1.5 : 0
+                    border.color: Theme.accent.bg
+                    activeFocusOnTab: true
                     Accessible.role: Accessible.CheckBox
                     Accessible.name: "Black & White"
                     Accessible.checked: !!panel.params.bw
+                    Keys.onSpacePressed: (e) => { panel.commitPatch({ bw: !panel.params.bw }); e.accepted = true; }
+                    Keys.onReturnPressed: (e) => { panel.commitPatch({ bw: !panel.params.bw }); e.accepted = true; }
                     Label { visible: !!panel.params.bw; anchors.centerIn: parent; text: "✓"; font.pixelSize: 10; font.weight: 700; color: "#ffffff" }
                     MouseArea { anchors.fill: parent; onClicked: panel.commitPatch({ bw: !panel.params.bw }) }
                 }
@@ -224,6 +232,14 @@ Rectangle {
                     height: 30
                     radius: 7
                     color: active ? Theme.accent.bg : (panel.dark ? "#302f2e" : "#e9e9e9")
+                    border.width: activeFocus ? 1.5 : 0
+                    border.color: Theme.accent.bg
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: modelData
+                    Accessible.checked: active
+                    Keys.onSpacePressed: (e) => { panel.commitPatch({ filter: modelData }); e.accepted = true; }
+                    Keys.onReturnPressed: (e) => { panel.commitPatch({ filter: modelData }); e.accepted = true; }
                     Label {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter
@@ -263,6 +279,14 @@ Rectangle {
                     height: 30
                     radius: 7
                     color: active ? Theme.accent.bg : (panel.dark ? "#302f2e" : "#e9e9e9")
+                    border.width: activeFocus ? 1.5 : 0
+                    border.color: Theme.accent.bg
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: modelData.label
+                    Accessible.checked: active
+                    Keys.onSpacePressed: (e) => { panel.commitPatch({ crop: modelData.id }); e.accepted = true; }
+                    Keys.onReturnPressed: (e) => { panel.commitPatch({ crop: modelData.id }); e.accepted = true; }
                     Label {
                         x: 10
                         anchors.verticalCenter: parent.verticalCenter

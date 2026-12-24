@@ -213,7 +213,7 @@ Item {
     function jump(page, y) {
         if (page < 0 || page >= pageCount)
             return;
-        cameFrom = cameFrom.concat([here()]);
+        cameFrom = cameFrom.concat([here()]).slice(-50);
         wentTo = [];
         goToPage(page, y);
     }
@@ -235,7 +235,7 @@ Item {
         if (!canGoBack)
             return;
         const places = cameFrom.slice(), to = places.pop();
-        wentTo = wentTo.concat([here()]);
+        wentTo = wentTo.concat([here()]).slice(-50);
         cameFrom = places;
         goBackTo(to);
     }
@@ -243,7 +243,7 @@ Item {
         if (!canGoForward)
             return;
         const places = wentTo.slice(), to = places.pop();
-        cameFrom = cameFrom.concat([here()]);
+        cameFrom = cameFrom.concat([here()]).slice(-50);
         wentTo = places;
         goBackTo(to);
     }
@@ -705,6 +705,7 @@ Item {
                     items.push({ text: "Highlight (Green)", value: "hl:green" });
                     items.push({ text: "Highlight (Blue)", value: "hl:blue" });
                     items.push({ text: "Highlight (Pink)", value: "hl:pink" });
+                    items.push({ text: "Highlight (Purple)", value: "hl:purple" });
                     items.push({ text: "Underline", value: "hl:underline" });
                     items.push({ text: "Strikethrough", value: "hl:strike" });
                 }
