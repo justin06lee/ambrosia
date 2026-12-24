@@ -83,10 +83,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 14
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 14 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -97,10 +98,11 @@ Item {
         text: root.versionText
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.textSecondary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bordered credits scroll well (8, 126, 268x18)
@@ -124,9 +126,10 @@ Item {
                 text: root.creditsText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.textPrimary
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -139,9 +142,10 @@ Item {
         text: root.copyrightText
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.textSecondary
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

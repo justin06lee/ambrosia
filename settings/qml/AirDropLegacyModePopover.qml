@@ -14,30 +14,32 @@ Item {
     property bool searchEnabled: true
     signal searchOlderMacRequested()
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
-    readonly property color btnBg: searchEnabled ? (dk ? "#353333" : "#ebebeb") : (dk ? "#2d2b2b" : "#f5f5f5")
-    readonly property color btnInk: searchEnabled ? (dk ? "#e5e5e5" : "#303030") : (dk ? "#6f6e6e" : "#9a9a9a")
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
+    readonly property color btnBg: searchEnabled ? (dk ? "#303030" : "#e3e3e3") : (dk ? "#292929" : "#ededed")
+    readonly property color btnInk: searchEnabled ? (dk ? "#e0e0e0" : "#242424") : (dk ? "#6f6e6e" : "#9a9a9a")
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
-        x: 12; y: 15; width: 237
+        x: 12; y: 14; width: 237
         horizontalAlignment: Text.AlignHCenter
         text: "To share with someone using iOS, ask them\nto open Control Center and turn on\nAirDrop. On a Mac, ask them to go to\nAirDrop in the Finder"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight; lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Search for an Older Mac button (45, 81, 171x24, r=6)
     Rectangle {
-        x: 45; y: 81; width: 171; height: 24; radius: 7; color: root.btnBg
+        x: 45; y: 81; width: 171; height: 24; radius: 6; color: root.btnBg
         Text {
             anchors.centerIn: parent
             text: "Search for an Older Mac"
             color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; enabled: root.searchEnabled; cursorShape: Qt.PointingHandCursor
