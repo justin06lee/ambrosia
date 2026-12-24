@@ -115,6 +115,9 @@ fi
 export PLASMA_INTEGRATION_USE_PORTAL=1
 export GTK_USE_PORTAL=1
 export GDK_DEBUG=portals
+# Allow QML XMLHttpRequest local file reads so kscreenlocker_greet (LockScreen.qml)
+# loads ~/.config/ambrosia/{settings,timer-state}.json preferences & Live Activities.
+export QML_XHR_ALLOW_FILE_READ=1
 
 if [ -r /usr/share/ambrosia/environment.d/50-ambrosia-fonts.conf ]; then
   set -a
