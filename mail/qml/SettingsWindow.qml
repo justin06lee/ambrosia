@@ -167,8 +167,18 @@ PreferencesWindow {
                     { text: "New Messages Sound", value: "new-mail" },
                     { text: "Boop", value: "boop" },
                     { text: "Breeze", value: "breeze" },
+                    { text: "Bubble", value: "bubble" },
                     { text: "Crystal", value: "crystal" },
+                    { text: "Funky", value: "funky" },
+                    { text: "Heroine", value: "heroine" },
+                    { text: "Jump", value: "jump" },
+                    { text: "Mezzo", value: "mezzo" },
+                    { text: "Pebble", value: "pebble" },
+                    { text: "Pluck", value: "pluck" },
+                    { text: "Pong", value: "pong" },
                     { text: "Sonar", value: "sonar" },
+                    { text: "Sonumi", value: "sonumi" },
+                    { text: "Submerge", value: "submerge" },
                 ]
                 current: Prefs.newMailSound
                 onChosen: (v) => {

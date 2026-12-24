@@ -283,19 +283,26 @@ PreferencesWindow {
                 items: [
                     { text: "None", value: "none" },
                     { text: "Note", value: "note" },
-                    { text: "Bamboo", value: "bamboo" },
-                    { text: "Chord", value: "chord" },
-                    { text: "Circles", value: "circles" },
-                    { text: "Complete", value: "complete" },
-                    { text: "Hello", value: "hello" },
-                    { text: "Input", value: "input" },
-                    { text: "Keys", value: "keys" },
-                    { text: "Popcorn", value: "popcorn" },
-                    { text: "Pulse", value: "pulse" },
-                    { text: "Synth", value: "synth" },
+                    { text: "Boop", value: "boop" },
+                    { text: "Breeze", value: "breeze" },
+                    { text: "Bubble", value: "bubble" },
+                    { text: "Crystal", value: "crystal" },
+                    { text: "Funky", value: "funky" },
+                    { text: "Heroine", value: "heroine" },
+                    { text: "Jump", value: "jump" },
+                    { text: "Mezzo", value: "mezzo" },
+                    { text: "Pebble", value: "pebble" },
+                    { text: "Pluck", value: "pluck" },
+                    { text: "Pong", value: "pong" },
+                    { text: "Sonar", value: "sonar" },
+                    { text: "Sonumi", value: "sonumi" },
+                    { text: "Submerge", value: "submerge" },
                 ]
                 current: Prefs.receivedSound
-                onChosen: (v) => Prefs.receivedSound = v
+                onChosen: (v) => {
+                    Prefs.receivedSound = v;
+                    App.playReceivedSound(v);
+                }
             }
 
             // Text size 7-tick slider

@@ -199,6 +199,11 @@ void App::playReceivedSound(const QString &soundName) const
             break;
         }
     }
+    if (safeKey && key == QLatin1String("complete")) {
+        QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"),
+                                {QStringLiteral("complete")});
+        return;
+    }
     if (safeKey && key != QLatin1String("note") && key != QLatin1String("default")) {
         const QString theme = QStringLiteral("ambrosia-") + key;
         if (QFile::exists(QStringLiteral("/usr/share/sounds/%1/stereo/bell.wav").arg(theme))) {
