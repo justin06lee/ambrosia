@@ -12,25 +12,25 @@ Rectangle {
     property bool preserveFolders: true
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg
+    readonly property color accentBlue: Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg
     readonly property color checkOnFill: activeControls
         ? accentBlue
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
 
     implicitWidth: 730
-    implicitHeight: 40
+    implicitHeight: 38
     width: implicitWidth
     height: implicitHeight
     color: ground
 
     Item {
         x: 12
-        y: 12
+        y: 10
         width: 240
         height: 16
 
@@ -67,12 +67,15 @@ Rectangle {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             height: 16
             text: "Preserve folder structure on import"
             color: accessory.labelInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
         }
 

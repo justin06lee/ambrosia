@@ -42,8 +42,11 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "All"
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             color: root.pillText
         }
         MouseArea {

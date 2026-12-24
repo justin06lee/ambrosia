@@ -20,16 +20,16 @@ Item {
     property bool detailsOpen: false
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444242" : "#dadada"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dadada"
     readonly property color primaryFill: (activeControls && !matchNib) ? "#017aff" : ctrlFill
     readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color chevronInk: dark ? "#808080" : "#bfbfbf"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevronInk: dark ? "#808080" : "#b5b5b5"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
 
     function open(msg, log) {
         if (msg) bodyText = msg;
@@ -66,20 +66,20 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 526
-        height: sheet.detailsOpen ? 278 : 178
+        height: sheet.detailsOpen ? 276 : 176
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.increaseContrast
-            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (Theme.dark ? "#3a3a3a" : "#e0e0e0")
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -130,39 +130,43 @@ Item {
             }
         }
 
-        // Heading ("Some files weren't imported.", 106, 19, 398×16 pt, 13pt Bold).
+        // Heading ("Some files weren't imported.", 106, 17.5, 398×16 pt, 13pt Bold).
         Text {
             x: 106
-            y: 19
+            y: 17.5
             width: 398
             height: 16
             text: sheet.headingText
             textFormat: Text.PlainText
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.headingInk
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Subtitle (106, 44, 400×32 pt, 12pt Regular).
+        // Subtitle (106, 42.5, 400×32 pt, 12pt Regular).
         Text {
             x: 106
-            y: 44
+            y: 42.5
             width: 400
             text: sheet.bodyText
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 12 })
             color: sheet.labelInk
         }
 
-        // More Info disclosure toggle (106, 80).
+        // More Info disclosure toggle (106, 78).
         Item {
             x: 106
-            y: 80
+            y: 78
             width: 120
             height: 16
 
@@ -195,13 +199,15 @@ Item {
 
             Text {
                 x: 17
-                y: 0
+                y: 0.5
                 height: 16
                 text: "More Info"
                 textFormat: Text.PlainText
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.labelInk
                 verticalAlignment: Text.AlignVCenter
             }
@@ -212,10 +218,10 @@ Item {
             }
         }
 
-        // Error log text box (106, 104, 400×20 collapsed, 400×120 expanded).
+        // Error log text box (106, 102, 400×20 collapsed, 400×120 expanded).
         Rectangle {
             x: 106
-            y: 104
+            y: 102
             width: 400
             height: sheet.detailsOpen ? 120 : 20
             color: sheet.boxFill
@@ -238,8 +244,10 @@ Item {
                     wrapMode: TextEdit.Wrap
                     text: sheet.logText
                     textFormat: TextEdit.PlainText
+                    renderType: Text.NativeRendering
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
                     color: sheet.labelInk
                     selectionColor: Theme.textHighlight
                     selectedTextColor: sheet.labelInk
@@ -272,8 +280,11 @@ Item {
                 anchors.centerIn: parent
                 text: "OK"
                 textFormat: Text.PlainText
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: (sheet.activeControls && !sheet.matchNib) ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk
             }
             MouseArea { id: okArea; anchors.fill: parent; onClicked: sheet.dismiss() }
