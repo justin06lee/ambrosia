@@ -42,6 +42,7 @@ Item {
     }
 
     function dismiss() {
+        password = "";
         visible = false;
         onDecrypt = null;
     }
@@ -51,6 +52,7 @@ Item {
             return;
         const cb = onDecrypt;
         const pw = password;
+        password = "";
         visible = false;
         onDecrypt = null;
         if (cb) cb(pw);

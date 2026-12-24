@@ -45,6 +45,9 @@ Item {
     }
 
     function dismiss() {
+        oldInput.text = "";
+        newInput.text = "";
+        verifyInput.text = "";
         visible = false;
         if (window && window.takeKeys) window.takeKeys();
     }

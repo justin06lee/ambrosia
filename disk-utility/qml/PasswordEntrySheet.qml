@@ -41,6 +41,8 @@ Item {
     }
 
     function dismiss() {
+        pwInput.text = "";
+        verInput.text = "";
         visible = false;
         onDone = null;
     }

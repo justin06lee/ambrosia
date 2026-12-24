@@ -13,6 +13,7 @@ Rectangle {
     z: 45
 
     function dismiss() {
+        passIn.text = "";
         sheet.visible = false;
         sheet.closed();
     }

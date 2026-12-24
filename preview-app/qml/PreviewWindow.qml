@@ -1174,6 +1174,7 @@ Window {
                         clip: true
                         onAccepted: {
                             if (document.unlock(text)) {
+                                text = "";
                                 win.arrange();
                                 win.takeKeys();
                             } else {
