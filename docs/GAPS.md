@@ -43,7 +43,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     3. Dock pill height/rim/right-end spacing: top edge sits ~3–4 pt lower than macOS 27.3 with dimmer Light specular rim + faint dark outer outline; Trash sits ~12 pt left of macOS 27.3; Files lacks Finder's always-present running dot on the Desktop.
     4. Downloads Stack Fan (`out/live/audit-light-stack-c.png`): opaque matte beige label pills and ASCII `>` (`Open in Files >`) instead of Liquid Glass pills + chevron; Downloads folder sits misaligned higher than app tiles.
 
-- [ ] **A3. Files (Finder) Window Chrome — square right corners, missing green-light tiling popover, toolbar glass (open constantly; Light & Dark)**
+- [ ] **A3. Files (Finder) Window Chrome — square right corners, missing green-light tiling popover, toolbar glass (open constantly; Light & Dark)** *(coded in `feat-files-window-chrome-a3`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/ref/audit-2026-12-24/files-square-corners.png`, `out/ref/audit-2026-12-24/files-green-hover-no-popover.png`):
     1. **Top-right and bottom-right corners are 90° razor-sharp squares** in both Light and Dark mode (left corners are rounded `r=14`, right content pane paints opaque over the corner mask!).
     2. **Hovering the green traffic light does NOT open the Window Tiling Popover** (glyphs light up, popover never appears).

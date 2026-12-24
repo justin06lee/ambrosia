@@ -40,6 +40,7 @@ class App : public QObject
     Q_PROPERTY(QStringList expand READ expand CONSTANT)
     Q_PROPERTY(QString select READ select CONSTANT)
     Q_PROPERTY(bool active READ active CONSTANT)
+    Q_PROPERTY(bool offscreen READ offscreen CONSTANT)
     // "flush" (macOS 27.2.1 full-height Liquid Glass panel, default) or "floating" (inset glass panel).
     Q_PROPERTY(QString sidebar READ sidebar CONSTANT)
     // How many Finder windows are open (Window ▸ Merge All Windows).
@@ -89,6 +90,7 @@ public:
     QStringList expand() const { return m_options.expand; }
     QString select() const { return m_options.select; }
     bool active() const { return m_options.active; }
+    bool offscreen() const { return !m_options.grab.isEmpty(); }
     QString sidebar() const { return m_options.sidebar; }
 
     // select: the name of an item to select once the folder is read.

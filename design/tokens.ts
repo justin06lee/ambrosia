@@ -359,7 +359,7 @@ export const windowGlyphs = {
   opacity: 0.5,
   close: { box: [3.5, 10.5], stroke: 2 },
   minimize: { ends: [4, 10], radius: 1 },
-  zoom: { box: [4, 10], gap: 1.4 },
+  zoom: { box: [4, 10], gap: 2.0 },
   plus: { ends: [4, 10], radius: 1 },
 } as const;
 
