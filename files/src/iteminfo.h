@@ -48,6 +48,7 @@ class ItemInfo : public QObject
     Q_PROPERTY(QString where READ where NOTIFY changed)
     Q_PROPERTY(QString created READ created NOTIFY changed)
     Q_PROPERTY(QString modified READ modified NOTIFY changed)
+    Q_PROPERTY(QString modifiedShort READ modifiedShort NOTIFY changed)
     Q_PROPERTY(QString modifiedSeconds READ modifiedSeconds NOTIFY changed)
     Q_PROPERTY(QString opened READ opened NOTIFY changed)
     // "422 bytes", "524 KB" (Get Info's header, Quick Look).
@@ -101,6 +102,7 @@ public:
     QString where() const { return m_where; }
     QString created() const { return m_created; }
     QString modified() const { return m_modified; }
+    QString modifiedShort() const { return m_modifiedShort; }
     QString modifiedSeconds() const { return m_modifiedSeconds; }
     QString opened() const { return m_opened; }
     QString size() const;
@@ -148,7 +150,7 @@ private:
     QString m_name, m_kind, m_badge, m_preview, m_where, m_text;
     QUrl m_fileUrl;
     QSize m_pictureSize;
-    QString m_created, m_modified, m_modifiedSeconds, m_opened;
+    QString m_created, m_modified, m_modifiedShort, m_modifiedSeconds, m_opened;
     QString m_appName, m_appIcon, m_appId, m_mimeType, m_comment, m_access;
     QString m_entryName, m_entryIcon; // an application's desktop entry: the application's name and icon
     QVariantList m_permissions, m_details, m_openWithApps;
