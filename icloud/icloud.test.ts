@@ -322,3 +322,65 @@ test("Tier 2: iCloud Web 2FA flow unlocks Drive, Photos, Notes, and Reminders sy
   expect(out.json.state.hasAppPassword).toBe(false);
   expect(out.json.state.hasWebSession).toBe(false);
 });
+
+test("Redirect handler blocks HTTPS downgrades and strips auth headers on untrusted cross-host redirects", async () => {
+  const py = `
+import importlib.machinery, importlib.util, urllib.error, urllib.request
+loader = importlib.machinery.SourceFileLoader("ambrosia_icloud_mod", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader(loader.name, loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+h = mod._SafeRedirectHandler()
+assert h.max_redirections == 5
+
+def make_req(url):
+    return urllib.request.Request(url, headers={
+        "Authorization": "Basic c2VjcmV0",
+        "Cookie": "sid=abc",
+        "X-Apple-ID-Session-Id": "sess-1",
+        "scnt": "tok-1",
+        "Accept": "application/json",
+    })
+
+# 1. HTTPS -> HTTP downgrade refused
+try:
+    h.redirect_request(make_req("https://caldav.icloud.com/a"), None, 302, "Found", {}, "http://caldav.icloud.com/b")
+    raise AssertionError("expected downgrade error")
+except urllib.error.HTTPError as e:
+    assert e.code == 403 and "downgrade" in e.reason.lower()
+
+# 2. Trusted Apple HTTPS partition redirect preserves Authorization
+r_apple = h.redirect_request(make_req("https://caldav.icloud.com/a"), None, 302, "Found", {}, "https://p123-caldav.icloud.com/b")
+assert r_apple.get_header("Authorization") == "Basic c2VjcmV0"
+
+# 3. Untrusted cross-host redirect strips sensitive headers but keeps Accept
+r_ext = h.redirect_request(make_req("https://caldav.icloud.com/a"), None, 302, "Found", {}, "https://evil.example.com/b")
+for k in ("Authorization", "Cookie", "X-apple-id-session-id", "Scnt"):
+    assert r_ext.get_header(k) is None, f"leaked {k}"
+assert r_ext.get_header("Accept") == "application/json"
+
+# 4. Suffix-spoofed domain (noticloud.com) is treated as untrusted
+r_spoof = h.redirect_request(make_req("https://caldav.icloud.com/a"), None, 302, "Found", {}, "https://noticloud.com/b")
+assert r_spoof.get_header("Authorization") is None
+assert r_spoof.get_header("Cookie") is None
+
+# 5. Non-HTTP redirect refused
+try:
+    h.redirect_request(make_req("https://caldav.icloud.com/a"), None, 302, "Found", {}, "file:///etc/passwd")
+    raise AssertionError("expected non-http error")
+except urllib.error.HTTPError as e:
+    assert e.code == 403
+
+print("REDIRECT_HARDENING_OK")
+`;
+  const proc = Bun.spawn(["python3", "-c", py], { stdout: "pipe", stderr: "pipe" });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  expect(stderr).toBe("");
+  expect(code).toBe(0);
+  expect(stdout.trim()).toBe("REDIRECT_HARDENING_OK");
+});
