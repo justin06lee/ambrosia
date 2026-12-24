@@ -20,17 +20,18 @@ Item {
     implicitHeight: 164
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color ctrlOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color disOn: dark ? "#343232" : "#f0f0f0"
-    readonly property color disOff: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disDot: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#e3e3e3" : "#343434"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color ctrlOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color ctrlDot: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color disOn: dark ? "#323131" : "#f2f2f2"
+    readonly property color disOff: dark ? "#2e2d2d" : "#f6f6f6"
+    readonly property color disDot: dark ? "#6d6d6d" : "#c3c3c3"
 
     component RadioRow: Item {
         id: rb
@@ -48,17 +49,19 @@ Item {
             Rectangle {
                 visible: rb.checked
                 anchors.centerIn: parent
-                width: 5; height: 5; radius: 2.5
+                width: 6; height: 6; radius: 3
                 color: rb.rowEnabled ? root.ctrlDot : root.disDot
             }
         }
         Text {
-            x: 22; y: 0
+            x: 22; y: 0; height: 16
             text: rb.label
             color: rb.rowEnabled ? root.ink : root.disInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
+            verticalAlignment: Text.AlignVCenter
         }
         MouseArea {
             anchors.fill: parent
@@ -75,10 +78,10 @@ Item {
         Item {
             x: 15; y: 22; width: 160; height: 16
             Rectangle {
-                width: 16; height: 16; radius: 4
-                color: root.autoRotate ? root.ctrlOn : root.ctrlOff
+                width: 16; height: 16; radius: 4.5
+                color: (!root.matchNib && root.autoRotate) ? root.ctrlOn : root.ctrlOff
                 Canvas {
-                    visible: root.autoRotate; anchors.fill: parent
+                    visible: !root.matchNib && root.autoRotate; anchors.fill: parent
                     property color g: root.ctrlDot; onGChanged: requestPaint()
                     onPaint: {
                         var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
@@ -87,15 +90,16 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0; text: "Auto Rotate"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 22; y: 0; height: 16; text: "Auto Rotate"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             MouseArea { anchors.fill: parent; onClicked: root.autoRotate = !root.autoRotate }
         }
 
-        // Show Notes checkbox (224, 20)
+        // Show Notes checkbox (224, 20) — hidden in image nib
         Item {
+            visible: !root.matchNib
             x: 224; y: 20; width: 140; height: 16
             Rectangle {
-                width: 16; height: 16; radius: 4
+                width: 16; height: 16; radius: 4.5
                 color: root.showNotes ? root.ctrlOn : root.ctrlOff
                 Canvas {
                     visible: root.showNotes; anchors.fill: parent
@@ -107,7 +111,7 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0; text: "Show Notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 22; y: 0; height: 16; text: "Show Notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             MouseArea { anchors.fill: parent; onClicked: root.showNotes = !root.showNotes }
         }
 
@@ -128,7 +132,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 enabled: !root.scaleToFit
                 text: root.scalePercent; onTextEdited: root.scalePercent = text
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
             }
         }
 
@@ -143,15 +147,15 @@ Item {
         // Sub-radios under Scale to Fit (224, 77 & 95)
         RadioRow {
             x: 224; y: 77
-            checked: !root.fillEntirePaper
-            rowEnabled: root.matchNib || root.scaleToFit
+            checked: root.matchNib ? false : !root.fillEntirePaper
+            rowEnabled: root.scaleToFit
             label: "Print Entire Image"
             onClicked: root.fillEntirePaper = false
         }
         RadioRow {
             x: 224; y: 95
-            checked: root.fillEntirePaper
-            rowEnabled: root.matchNib || root.scaleToFit
+            checked: root.matchNib ? true : root.fillEntirePaper
+            rowEnabled: root.scaleToFit
             label: "Fill Entire Paper"
             onClicked: root.fillEntirePaper = true
         }
@@ -160,9 +164,10 @@ Item {
         Text {
             x: 15; y: 126
             text: "Copies per page:"
-            color: root.ink
+            color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -171,12 +176,12 @@ Item {
             color: root.btnBg
             Text {
                 x: 10; anchors.verticalCenter: parent.verticalCenter
-                text: root.copiesPerPage; color: root.ink
-                font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+                text: root.matchNib ? "" : root.copiesPerPage; color: root.ink
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             Canvas {
                 x: parent.width - 17; y: 6; width: 9; height: 12
-                property color s: root.ink; onSChanged: requestPaint()
+                property color s: root.ctrlDot; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";

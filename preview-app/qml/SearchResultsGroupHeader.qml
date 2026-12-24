@@ -16,12 +16,14 @@ Rectangle {
     property string title: ""
 
     Text {
-        x: 6; y: 10; width: root.width - 10; height: 15
+        x: 6; y: 9.5; width: root.width - 6; height: 15
         text: root.title
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }

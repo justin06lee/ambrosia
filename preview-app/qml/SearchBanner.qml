@@ -17,11 +17,11 @@ Rectangle {
     signal doneClicked()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color scopeOnFill: dark ? "#3f3e3e" : "#dfdfdf"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color sortInk: dark ? "#a8a8a8" : "#6a6a6a"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color scopeOnFill: dark ? "#474646" : "#e5e5e5"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color sortInk: dark ? "#dadada" : "#515151"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
 
     width: 761
@@ -38,6 +38,8 @@ Rectangle {
         color: banner.sortInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -59,6 +61,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 12 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -87,6 +91,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 12 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -107,6 +113,8 @@ Rectangle {
         color: banner.sortInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -217,6 +225,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 12 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
