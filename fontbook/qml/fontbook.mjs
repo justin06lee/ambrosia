@@ -247,14 +247,59 @@ export function sectionTitle(key, languages, smartCollections) {
     return "All Fonts";
 }
 
+function tokenizeFontSearch(raw) {
+    const s = (typeof raw === "string" ? raw : "").trim().toLowerCase();
+    if (s === "")
+        return [];
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+        while (i < s.length && /\s/.test(s[i]))
+            ++i;
+        if (i >= s.length)
+            break;
+        let tok = "";
+        if (s[i] === "-" && i + 1 < s.length && s[i + 1] === '"') {
+            tok += "-";
+            i += 2;
+            while (i < s.length && s[i] !== '"')
+                tok += s[i++];
+            if (i < s.length && s[i] === '"')
+                ++i;
+        } else if (s[i] === '"') {
+            ++i;
+            while (i < s.length && s[i] !== '"')
+                tok += s[i++];
+            if (i < s.length && s[i] === '"')
+                ++i;
+        } else {
+            while (i < s.length && !/\s/.test(s[i])) {
+                if (s[i] === '"') {
+                    ++i;
+                    while (i < s.length && s[i] !== '"')
+                        tok += s[i++];
+                    if (i < s.length && s[i] === '"')
+                        ++i;
+                } else {
+                    tok += s[i++];
+                }
+            }
+        }
+        if (tok !== "" && tok !== "-")
+            out.push(tok);
+    }
+    return out;
+}
+
 // The typefaces a place holds, those whose names (or a style's) hold every
-// word searched for, and any active Filter Bar facet chips.
+// word, quoted phrase, -negated term, or structured token (is:mono/user/system/variable/disabled/active, script:, format:),
+// and any active Filter Bar facet chips.
 export function listed(families, options) {
     if (!Array.isArray(families))
         return [];
     const opts = options || {};
     const section = typeof opts.section === "string" ? opts.section : "all";
-    const words = (typeof opts.search === "string" ? opts.search : "").toLowerCase().split(/\s+/).filter(word => word !== "");
+    const words = tokenizeFontSearch(opts.search);
     const colName = section.startsWith("collection:") ? section.slice(11) : "";
     const members = section.startsWith("collection:")
         ? (hasKey(opts.collections, colName) && Array.isArray(opts.collections[colName]) ? opts.collections[colName] : [])
@@ -299,8 +344,36 @@ export function listed(families, options) {
         if (words.length === 0)
             return true;
         const scriptNames = (family.scripts || []).map(k => (scripts[k] ? scripts[k].name : k)).join(" ");
-        const text = (family.family + " " + (family.format || "") + " " + scriptNames + " " + family.styles.map(style => style.name + " " + (style.postscript || "")).join(" ")).toLowerCase();
-        return words.every(word => text.includes(word));
+        const fmtLower = String(family.format || "").toLowerCase();
+        const text = (family.family + " " + (family.format || "") + " " + scriptNames + " " + (family.styles || []).map(style => style.name + " " + (style.postscript || "")).join(" ")).toLowerCase();
+        return words.every(rawWord => {
+            let neg = false;
+            let word = rawWord;
+            if (word.startsWith("-") && word.length > 1) {
+                neg = true;
+                word = word.slice(1);
+            }
+            let hit = false;
+            if (word === "is:mono")
+                hit = !!family.mono;
+            else if (word === "is:user")
+                hit = !!family.user;
+            else if (word === "is:system")
+                hit = !family.user;
+            else if (word === "is:variable")
+                hit = !!family.variable || fmtLower.includes("variable");
+            else if (word === "is:disabled")
+                hit = !!family.disabled;
+            else if (word === "is:active")
+                hit = !family.disabled;
+            else if (word.startsWith("script:"))
+                hit = scriptNames.toLowerCase().includes(word.slice(7));
+            else if (word.startsWith("format:"))
+                hit = fmtLower.includes(word.slice(7));
+            else
+                hit = text.includes(word);
+            return neg ? !hit : hit;
+        });
     });
 }
 

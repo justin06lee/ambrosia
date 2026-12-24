@@ -2477,7 +2477,47 @@ void Shelf::refill()
     if (!library)
         return;
     const QList<Photo> &all = library->photos();
-    const QStringList words = m_query.toLower().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    // Tokenize search query with quoted phrases ("...") and -negation.
+    QStringList words;
+    {
+        const QString raw = m_query.trimmed().toLower();
+        qsizetype i = 0;
+        while (i < raw.size()) {
+            while (i < raw.size() && raw.at(i).isSpace())
+                ++i;
+            if (i >= raw.size())
+                break;
+            QString tok;
+            if (raw.at(i) == QLatin1Char('-') && i + 1 < raw.size() && raw.at(i + 1) == QLatin1Char('"')) {
+                tok += QLatin1Char('-');
+                i += 2;
+                while (i < raw.size() && raw.at(i) != QLatin1Char('"'))
+                    tok += raw.at(i++);
+                if (i < raw.size() && raw.at(i) == QLatin1Char('"'))
+                    ++i;
+            } else if (raw.at(i) == QLatin1Char('"')) {
+                ++i;
+                while (i < raw.size() && raw.at(i) != QLatin1Char('"'))
+                    tok += raw.at(i++);
+                if (i < raw.size() && raw.at(i) == QLatin1Char('"'))
+                    ++i;
+            } else {
+                while (i < raw.size() && !raw.at(i).isSpace()) {
+                    if (raw.at(i) == QLatin1Char('"')) {
+                        ++i;
+                        while (i < raw.size() && raw.at(i) != QLatin1Char('"'))
+                            tok += raw.at(i++);
+                        if (i < raw.size() && raw.at(i) == QLatin1Char('"'))
+                            ++i;
+                    } else {
+                        tok += raw.at(i++);
+                    }
+                }
+            }
+            if (!tok.isEmpty() && tok != QLatin1String("-"))
+                words.append(tok);
+        }
+    }
     const QLocale english(QLocale::English);
     QList<int> rows;
     int videos = 0;
@@ -2487,15 +2527,43 @@ void Shelf::refill()
             continue;
         if (!words.isEmpty()) {
             // A picture is found by its name, title, caption, keywords, folder,
-            // and the month and year it was taken.
+            // month/year taken, plus structured filters (is:favorite/video/photo/edited/landscape/portrait, keyword:, year:).
             const QDate day = QDateTime::fromMSecsSinceEpoch(photo.taken).date();
+            const QString kws = library->keywords(photo.path).join(QLatin1Char(' ')).toLower();
+            const QString yearStr = QString::number(day.year());
             const QString said = (photo.path.section(QLatin1Char('/'), -2) + QLatin1Char(' ') + library->title(photo.path) + QLatin1Char(' ')
-                                  + library->caption(photo.path) + QLatin1Char(' ') + library->keywords(photo.path).join(QLatin1Char(' ')) + QLatin1Char(' ')
-                                  + english.monthName(day.month()) + QLatin1Char(' ') + QString::number(day.year()))
+                                  + library->caption(photo.path) + QLatin1Char(' ') + kws + QLatin1Char(' ')
+                                  + english.monthName(day.month()) + QLatin1Char(' ') + yearStr)
                                      .toLower();
             bool fits = true;
-            for (const QString &word : words) {
-                if (!said.contains(word)) {
+            for (const QString &rawTok : std::as_const(words)) {
+                bool neg = false;
+                QString tok = rawTok;
+                if (tok.startsWith(QLatin1Char('-')) && tok.size() > 1) {
+                    neg = true;
+                    tok = tok.mid(1);
+                }
+                bool hit = false;
+                if (tok == QLatin1String("is:favorite") || tok == QLatin1String("is:fav")) {
+                    hit = library->isFavorite(photo.path);
+                } else if (tok == QLatin1String("is:video")) {
+                    hit = photo.duration > 0;
+                } else if (tok == QLatin1String("is:photo")) {
+                    hit = photo.duration <= 0;
+                } else if (tok == QLatin1String("is:edited")) {
+                    hit = library->hasEdits(photo.path);
+                } else if (tok == QLatin1String("is:landscape")) {
+                    hit = photo.width > photo.height;
+                } else if (tok == QLatin1String("is:portrait")) {
+                    hit = photo.height > photo.width;
+                } else if (tok.startsWith(QLatin1String("keyword:"))) {
+                    hit = kws.contains(tok.mid(8));
+                } else if (tok.startsWith(QLatin1String("year:"))) {
+                    hit = yearStr == tok.mid(5);
+                } else {
+                    hit = said.contains(tok);
+                }
+                if (neg ? hit : !hit) {
                     fits = false;
                     break;
                 }

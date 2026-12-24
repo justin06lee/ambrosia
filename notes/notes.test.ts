@@ -638,6 +638,8 @@ describe("locked notes", () => {
         const pinned = Object.assign(Notes.entry("Notes", "p1", Notes.parse("Pinned", 1000)), { pinned: true });
         expect(Notes.found([withLink, pinned], "has:links").map((r: any) => r.id)).toEqual(["l1"]);
         expect(Notes.found([withLink, pinned], "is:unpinned is:unlocked").map((r: any) => r.id)).toEqual(["l1"]);
+        expect(Notes.found([withLink, pinned], '"see https" -is:pinned').map((r: any) => r.id)).toEqual(["l1"]);
+        expect(Notes.found([withLink, pinned], "-has:links").map((r: any) => r.id)).toEqual(["p1"]);
         expect(Notes.found(null as any, "foo")).toEqual([]);
     });
 });
