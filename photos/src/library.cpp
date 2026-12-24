@@ -536,16 +536,18 @@ void Library::rescan()
                 }, Qt::QueuedConnection);
             }
         };
-        QDirIterator all(root, QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
-        while (all.hasNext()) {
+        QDirIterator all(root, QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDirIterator::Subdirectories);
+        int scanned = 0;
+        while (all.hasNext() && scanned < 200000) {
             if (*walk != mine)
                 return;
+            ++scanned;
             const QFileInfo info = all.nextFileInfo();
             if (info.isDir()) {
                 folders.append(info.filePath());
                 continue;
             }
-            if (!kinds().contains(info.suffix().toLower()))
+            if (!info.isFile() || !kinds().contains(info.suffix().toLower()))
                 continue;
             Photo photo;
             photo.path = info.filePath();
@@ -2049,12 +2051,17 @@ void Library::bringIn(const QList<QUrl> &files, bool copyFiles)
     QThreadPool::globalInstance()->start([=] {
         QStringList sources;
         for (const QUrl &url : files) {
+            if (!url.isLocalFile() && !url.scheme().isEmpty())
+                continue;
             const QFileInfo info(url.isLocalFile() ? url.toLocalFile() : url.toString());
             if (info.isDir()) {
-                QDirIterator inside(info.filePath(), QDir::Files, QDirIterator::Subdirectories);
-                while (inside.hasNext())
-                    sources.append(inside.next());
-            } else if (info.isFile()) {
+                QDirIterator inside(info.filePath(), QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+                while (inside.hasNext() && sources.size() < 20000) {
+                    const QFileInfo fi = inside.nextFileInfo();
+                    if (fi.isFile())
+                        sources.append(fi.filePath());
+                }
+            } else if (info.isFile() && sources.size() < 20000) {
                 sources.append(info.filePath());
             }
         }

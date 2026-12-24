@@ -125,9 +125,11 @@ QVariantList iccProfiles()
     for (const QString &dir : std::as_const(dirs)) {
         if (!QFileInfo(dir).isDir())
             continue;
-        QDirIterator it(dir, {QStringLiteral("*.icc"), QStringLiteral("*.icm")}, QDir::Files, QDirIterator::Subdirectories);
-        while (it.hasNext()) {
+        QDirIterator it(dir, {QStringLiteral("*.icc"), QStringLiteral("*.icm")}, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+        while (it.hasNext() && profiles.size() < 2000) {
             const QFileInfo file(it.next());
+            if (!file.isFile())
+                continue;
             const QString canon = file.canonicalFilePath();
             if (canon.isEmpty() || seen.contains(canon))
                 continue;
