@@ -177,11 +177,12 @@ Item {
         id: title
         x: toolbar.titleLeft + (titleProxyIcon.visible ? 20 : 0)
         y: subtitle.visible ? 13 : Math.round((Look.toolbar - height) / 2)
-        width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 22 : 14))
+        width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 29 : 14))
         elide: Text.ElideRight
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         font.pixelSize: 15
         font.weight: 700
+        font.letterSpacing: -0.25
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
         function openPathPopup() {
             const cur = toolbar.window.activeFile;
@@ -283,7 +284,7 @@ Item {
                 window: toolbar.window
                 width: 37.5
                 glyph: "highlighter"
-                glyphSize: 19
+                glyphSize: 22
                 usable: toolbar.ready && toolbar.window.pdf
                 onClicked: {
                     if (toolbar.view && toolbar.view.selectedText && toolbar.view.selectedText.trim() !== "")
@@ -328,7 +329,7 @@ Item {
                 window: toolbar.window
                 width: toolbar.window.pdf && !toolbar.overflowing ? 39.5 : 37.5
                 glyph: "rotateLeft"
-                glyphSize: 19.5
+                glyphSize: 22
                 usable: toolbar.ready
                 onClicked: toolbar.view.rotate(-1)
             }

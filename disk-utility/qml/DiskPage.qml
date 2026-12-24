@@ -86,7 +86,7 @@ Item {
     Label {
         visible: text !== ""
         x: box.x
-        y: box.y + box.height + 5
+        y: box.y + box.height + 2.5
         width: box.width
         horizontalAlignment: Text.AlignHCenter
         text: page.told?.caption ?? ""
