@@ -63,7 +63,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     2. Disabled submenu rows (`Group Stacks By >`) render a **full-black enabled `>` chevron** next to disabled grey text.
     3. Faint rectangular shadow/corner bleed just outside the rounded corners of Light menus; System Settings row in Apple menu uses a spikey cog instead of macOS 27.3's circular gear glyph.
 
-- [ ] **A6. Notification Center — raw HTML tag bug, Light card glass, header & default widgets (opened frequently; Light & Dark)**
+- [ ] **A6. Notification Center — raw HTML tag bug, Light card glass, header & default widgets (opened frequently; Light & Dark)** *(coded in `feat-notification-center-27-3-a6`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/ref/audit-2026-12-24/nc-raw-html-light.png`):
     1. Live Freedesktop notification bodies render raw HTML tags verbatim (`<html>The background service <tt>ollama.service</tt> has been terminated...`).
     2. Light-mode notification cards look muddy/purple-grey instead of macOS 27.3's crisp milky frosted cards; giant white `"Notification Center"` heading + bare `x` button and zero default widgets.
