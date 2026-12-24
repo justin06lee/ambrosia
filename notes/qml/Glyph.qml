@@ -54,10 +54,11 @@ Item {
             PathSvg { path: glyph.shape.dim ?? "" }
         }
         ShapePath {
-            strokeColor: glyph.shape.cut ? (Theme.dark ? "#464443" : "#fcfcfc") : "transparent"
+            strokeColor: glyph.shape.cut ? (Theme.dark ? "#464443" : "#f2f2f2") : "transparent"
             strokeWidth: 1.75
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
             PathSvg { path: glyph.shape.cut ?? "" }
         }
     }

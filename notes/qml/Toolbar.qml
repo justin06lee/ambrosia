@@ -62,7 +62,7 @@ Item {
         visible: toolbar.window.sidebarShown
         x: Look.sidebarWidth - Look.edge - 2 * Look.control - Look.gap
         glyph: "folderPlus"
-        glyphSize: 21
+        glyphSize: 24
         name: "New Folder"
         onClicked: toolbar.window.newFolder()
     }
@@ -70,7 +70,7 @@ Item {
         id: shut
         x: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.edge - Look.control : Look.lightsX + 3 * Look.lightPitch + 4
         glyph: "sidebar"
-        glyphSize: 20.5
+        glyphSize: 23.5
         name: toolbar.window.sidebarShown ? "Hide Folders" : "Show Folders"
         onClicked: toolbar.window.sidebarShown = !toolbar.window.sidebarShown
     }
@@ -87,7 +87,7 @@ Item {
             width: parent.width
             elide: Text.ElideRight
             text: toolbar.window.searching && toolbar.window.query.trim() !== "" ? "Search" : toolbar.window.folderTitle
-            font.pixelSize: 13
+            font.pixelSize: 14
             font.weight: 700
             color: toolbar.front ? Look.title : Look.titleInactive
         }
@@ -96,7 +96,8 @@ Item {
             width: parent.width
             elide: Text.ElideRight
             text: toolbar.window.countTitle
-            style: Theme.text.footnote
+            font.pixelSize: 11
+            font.weight: 500
             color: toolbar.front ? Look.subtitle : Look.titleInactive
         }
     }
@@ -104,7 +105,7 @@ Item {
         id: options
         x: toolbar.listX + Look.listWidth - Look.edge - Look.control
         glyph: "more"
-        glyphSize: 18
+        glyphSize: 19.5
         name: "View Options"
         Item { id: underOptions; y: Look.control + 4; width: 1; height: 1 }
         onClicked: optionsMenu.open(underOptions)
@@ -114,7 +115,7 @@ Item {
         id: compose
         x: toolbar.noteX + Look.composeX
         glyph: "compose"
-        glyphSize: 19.5
+        glyphSize: 22
         name: "New Note"
         onClicked: toolbar.window.newNote()
     }
@@ -159,8 +160,8 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
                 text: "Aa"
-                font.pixelSize: 16
-                font.weight: 500
+                font.pixelSize: 18
+                font.weight: 400
                 color: !toolbar.window.editable ? Look.glyphOff : toolbar.front ? Look.glyph : Look.glyphInactive
             }
             MouseArea {
@@ -174,7 +175,7 @@ Item {
             width: 38
             window: toolbar.window
             glyph: "checklist"
-            glyphSize: 20
+            glyphSize: 22.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Checklist"
@@ -184,7 +185,7 @@ Item {
             width: 38
             window: toolbar.window
             glyph: "table"
-            glyphSize: 20
+            glyphSize: 22.5
             usable: toolbar.window.editable && !toolbar.window.inTable
             Accessible.role: Accessible.Button
             Accessible.name: "Table"
@@ -194,7 +195,7 @@ Item {
             width: 37
             window: toolbar.window
             glyph: "attach"
-            glyphSize: 19.5
+            glyphSize: 22.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Attach"
@@ -204,7 +205,7 @@ Item {
             width: 37
             window: toolbar.window
             glyph: "markup"
-            glyphSize: 19.5
+            glyphSize: 22.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Markup"
@@ -214,7 +215,7 @@ Item {
             width: 38
             window: toolbar.window
             glyph: "writingTools"
-            glyphSize: 20.5
+            glyphSize: 23.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
             Accessible.name: "Writing Tools"
@@ -233,7 +234,7 @@ Item {
             width: 40
             window: toolbar.window
             glyph: "share"
-            glyphSize: 19.5
+            glyphSize: 22.5
             usable: toolbar.window.open !== null
             Accessible.role: Accessible.Button
             Accessible.name: "Share"
@@ -244,7 +245,7 @@ Item {
             width: 42
             window: toolbar.window
             glyph: "more"
-            glyphSize: 18
+            glyphSize: 19.5
             usable: toolbar.window.open !== null
             Accessible.role: Accessible.Button
             Accessible.name: "More"
@@ -257,7 +258,7 @@ Item {
         visible: !toolbar.searchExpanded
         x: toolbar.width - Look.edge - Look.control
         glyph: "search"
-        glyphSize: 20
+        glyphSize: 21.5
         name: "Search"
         onClicked: toolbar.focusSearch()
     }

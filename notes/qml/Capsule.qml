@@ -25,11 +25,11 @@ Item {
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
 
-    // Feathered 4-layer floating Liquid Glass drop shadow (works identically on GPU & offscreen).
+    // Feathered drop shadow (subtle in Dark, whisper-light in Light to match macOS 27.3).
     Repeater {
         model: Look.dark
-            ? [{ pad: 3.5, dy: 1.8, col: "#0a000000" }, { pad: 2.0, dy: 1.2, col: "#10000000" }, { pad: 1.0, dy: 0.6, col: "#16000000" }]
-            : [{ pad: 3.5, dy: 1.4, col: "#02000000" }, { pad: 2.0, dy: 0.8, col: "#03000000" }, { pad: 0.8, dy: 0.3, col: "#04000000" }]
+            ? [{ pad: 3.0, dy: 1.4, col: "#08000000" }, { pad: 1.5, dy: 0.8, col: "#0c000000" }]
+            : [{ pad: 2.0, dy: 0.6, col: "#02000000" }]
         Rectangle {
             required property var modelData
             x: -modelData.pad
@@ -41,51 +41,25 @@ Item {
         }
     }
 
-    // Dark mode: 45-degree diagonal Liquid Glass specular rim + dark glass well.
-    Shape {
-        visible: Look.dark && capsule.pillPath !== ""
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeWidth: -1
-            fillGradient: LinearGradient {
-                x1: 0
-                y1: 0
-                x2: 0
-                y2: capsule.height
-                GradientStop { position: 0.0; color: Look.capsuleRim }
-                GradientStop { position: 0.36; color: Look.capsule }
-                GradientStop { position: 0.64; color: Look.capsule }
-                GradientStop { position: 1.0; color: Look.capsuleRim }
-            }
-            PathSvg { path: capsule.pillPath }
-        }
-    }
+    // Dark mode: crisp macOS 27.3 dark glass well with subtle outer bezel.
     Rectangle {
         visible: Look.dark
         anchors.fill: parent
-        anchors.margins: 1
-        radius: Math.max(0, capsule.cornerRadius - 1)
+        radius: capsule.cornerRadius
         color: Look.capsule
+        border.width: 0.75
+        border.color: Look.capsuleRim
     }
 
-    // Light mode: crisp floating white Liquid Glass pill with whisper-thin hairline
-    // and bright inner rim (matched to macOS 26.6.2 Notes).
+    // Light mode: crisp floating frosted Liquid Glass pill with hairline rim
+    // (matched to macOS 27.3 Notes).
     Rectangle {
         visible: !Look.dark
         anchors.fill: parent
         radius: capsule.cornerRadius
         color: Look.capsule
-        border.width: 0.5
+        border.width: 0.75
         border.color: Look.capsuleRim
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 0.5
-            radius: Math.max(0, capsule.cornerRadius - 0.5)
-            color: "transparent"
-            border.width: 1
-            border.color: "#ddffffff"
-        }
     }
 
     Rectangle {
