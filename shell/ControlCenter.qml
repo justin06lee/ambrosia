@@ -276,6 +276,7 @@ Item {
     // Clicks between modules land here, not on the Overlay behind.
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
     }
 
     Item {

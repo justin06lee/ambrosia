@@ -134,6 +134,7 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
     }
 
     // macOS 27 NSAlert layout: left-aligned icon, bold 13pt title, 13pt primary body,
@@ -216,6 +217,7 @@ Item {
             width: parent.width
             wrapMode: Text.Wrap
             text: dialog.confirmation?.title ?? ""
+            textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: Font.Bold
             lineHeightMode: Text.FixedHeight
@@ -231,6 +233,7 @@ Item {
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
+            textFormat: Text.PlainText
             font.pixelSize: 13
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
@@ -286,6 +289,7 @@ Item {
                 width: parent.width - 22
                 wrapMode: Text.Wrap
                 text: dialog.confirmation?.check?.text ?? ""
+                textFormat: Text.PlainText
                 font.pixelSize: 13
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 16
@@ -332,6 +336,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
                 text: accountBox.shownAccount
+                textFormat: Text.PlainText
                 font.pixelSize: Theme.text.body.size
                 color: Theme.dark ? "#b5b4b3" : "#5e5e5e"
             }
@@ -351,7 +356,7 @@ Item {
         }
 
         Item {
-            visible: dialog.confirmation?.password === true && (dialog.confirmation?.account ?? "") !== ""
+            visible: accountBox.visible
             width: 1
             height: 8
         }
@@ -398,13 +403,14 @@ Item {
                 Accessible.passwordEdit: !(dialog.confirmation?.shown || dialog.revealPassword)
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
+                renderType: Text.NativeRendering
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.color.label.primary
                 selectByMouse: true
                 clip: true
                 onAccepted: dialog.accept()
-                Keys.onEscapePressed: Popups.close()
+                Keys.onEscapePressed: (event) => { Popups.close(); event.accepted = true; }
                 Keys.onPressed: event => {
                     const cmd = (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
                     if (cmd && event.key === Qt.Key_Period) {
@@ -494,6 +500,7 @@ Item {
                 width: dialog.confirmation?.alone ? 228 : 110
                 text: dialog.confirmation?.accept ?? "OK"
                 primary: true
+                enabled: !dialog.waiting
                 opacity: dialog.waiting ? 0.5 : 1
                 onClicked: dialog.accept()
             }

@@ -188,7 +188,7 @@ Item {
             if (liveRow >= 0) Apps.forceQuit(liveRow);
         }
         if (relaunchFiles) {
-            Quickshell.execDetached(["ambrosia-files"]);
+            Quickshell.execDetached(["sh", "-c", "sleep 0.35 && exec ambrosia-files"]);
             if (targets.length === 1) Popups.forceQuitOpen = false;
         }
     }
@@ -264,7 +264,10 @@ Item {
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
         clip: true
 
-        MouseArea { anchors.fill: parent }
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
 
         // Title bar (32pt): red active, yellow disabled, green active, bold title at x=84.
         Item {
@@ -508,7 +511,10 @@ Item {
                                     else
                                         panel.selectSingle(row.index);
                                 }
-                                onDoubleClicked: Apps.activate(row.modelData.row)
+                                onDoubleClicked: {
+                                    const liveRow = panel.resolveLiveRow(row.modelData);
+                                    if (liveRow >= 0) Apps.activate(liveRow);
+                                }
                             }
                         }
                     }

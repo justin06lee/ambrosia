@@ -647,7 +647,10 @@ Item {
         ring: true
     }
 
-    MouseArea { anchors.fill: parent }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+    }
 
     // macOS 26 Now Playing compact horizontal Liquid Glass popover (308×76 idle)
     Item {

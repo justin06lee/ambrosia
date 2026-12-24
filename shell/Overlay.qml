@@ -114,7 +114,9 @@ PopupWindow {
                 }
                 if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
+                    else if (fielded && depth === 1 && Popups.query !== "") Popups.query = "";
                     else if (notificationCenter.open && notificationCenter.handleEscape()) {}
+                    else if (stack.visible && stack.canGoBack) stack.goBack();
                     else Popups.close();
                     event.accepted = true;
                     return;
@@ -263,14 +265,6 @@ PopupWindow {
                     }
                     if (notificationCenter.open && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) && event.key === Qt.Key_E) {
                         notificationCenter.editingWidgets = !notificationCenter.editingWidgets;
-                        break;
-                    }
-                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
-                        if (depth > 1) Popups.closeSubmenus(depth - 2);
-                        else if (fielded && depth === 1 && Popups.query !== "") Popups.query = "";
-                        else if (notificationCenter.open && notificationCenter.handleEscape()) {}
-                        else if (stack.visible && stack.canGoBack) stack.goBack();
-                        else Popups.close();
                         break;
                     }
                     if (desktopViewOptions.visible && (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_J) {
@@ -479,7 +473,7 @@ PopupWindow {
             request: Popups.stack
             readonly property string edge: request?.edge ?? "bottom"
             x: Math.max(Theme.space.s2, Math.min(area.width - width - Theme.space.s2,
-                edge === "left" ? request.x : edge === "right" ? request.x - width : (request?.x ?? 0) - stack.anchorX))
+                edge === "left" ? (request?.x ?? 0) : edge === "right" ? (request?.x ?? 0) - width : (request?.x ?? 0) - stack.anchorX))
             y: Math.max(Theme.space.s2, Math.min(area.height - height - Theme.space.s2,
                 edge === "bottom" ? (request?.y ?? 0) - height : (request?.y ?? 0) - height / 2))
         }
