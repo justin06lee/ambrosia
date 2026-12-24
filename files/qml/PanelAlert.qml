@@ -19,7 +19,22 @@ Rectangle {
     // card ("Keep .txt" for a changed extension); Cancel and nothing.
     property string cancelText: "Cancel"
     property var otherwise: null
+    property int focusedBtn: -1
     signal replaced()
+
+    function accept() {
+        const then = alert.then;
+        alert.then = null;
+        alert.otherwise = null;
+        focusedBtn = -1;
+        if (then) {
+            alert.dismiss();
+            then();
+        } else {
+            alert.visible = false;
+            alert.replaced();
+        }
+    }
 
     function ask(name, folderName) {
         alert.name = name;
@@ -34,10 +49,12 @@ Rectangle {
         alert.then = then;
         alert.cancelText = cancelText ?? "Cancel";
         alert.otherwise = otherwise ?? null;
+        alert.focusedBtn = -1;
         visible = true;
         card.forceActiveFocus();
     }
     function dismiss() {
+        focusedBtn = -1;
         visible = false;
         finder.panelFocus();
         const otherwise = alert.otherwise;
@@ -74,6 +91,17 @@ Rectangle {
         Keys.onEnterPressed: alert.dismiss()
         Keys.onEscapePressed: alert.dismiss()
         Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
+                alert.focusedBtn = alert.focusedBtn === 0 ? 1 : 0;
+                event.accepted = true;
+                return;
+            }
+            if (event.key === Qt.Key_Space && alert.focusedBtn >= 0) {
+                if (alert.focusedBtn === 0) alert.accept();
+                else alert.dismiss();
+                event.accepted = true;
+                return;
+            }
             if (!(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))) return;
             if (event.key === Qt.Key_Period) {
                 alert.dismiss();
@@ -129,17 +157,15 @@ Rectangle {
                     radius: 14
                     onAlert: true
                     text: alert.acceptText
-                    onClicked: {
-                        const then = alert.then;
-                        alert.then = null;
-                        alert.otherwise = null;
-                        if (then) {
-                            alert.dismiss();
-                            then();
-                        } else {
-                            alert.visible = false;
-                            alert.replaced();
-                        }
+                    onClicked: alert.accept()
+                    Rectangle {
+                        visible: alert.focusedBtn === 0
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: 17
+                        color: "transparent"
+                        border.width: 2.5
+                        border.color: Qt.alpha(Theme.accent.bg, 0.75)
                     }
                 }
                 PushButton {
@@ -150,6 +176,15 @@ Rectangle {
                     primary: true
                     text: alert.cancelText
                     onClicked: alert.dismiss()
+                    Rectangle {
+                        visible: alert.focusedBtn === 1
+                        anchors.fill: parent
+                        anchors.margins: -3
+                        radius: 17
+                        color: "transparent"
+                        border.width: 2.5
+                        border.color: Qt.alpha(Theme.accent.bg, 0.75)
+                    }
                 }
             }
         }
