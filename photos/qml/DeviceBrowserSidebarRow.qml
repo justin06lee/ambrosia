@@ -35,6 +35,7 @@ Item {
         height: 16
         verticalAlignment: Text.AlignVCenter
         text: root.matchNib ? "Label" : root.deviceName
+        textFormat: Text.PlainText
         color: root.primaryInk
         font.family: Theme.uiFont
         font.pixelSize: 13

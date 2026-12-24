@@ -46,6 +46,7 @@ Item {
     Text {
         x: 119; y: 20; width: 398; height: 14
         text: root.matchNib ? "<Do Not Localize>" : root.executablePath
+        textFormat: Text.PlainText
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11

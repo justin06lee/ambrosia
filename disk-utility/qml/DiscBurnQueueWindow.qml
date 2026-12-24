@@ -91,7 +91,7 @@ Rectangle {
     }
     Text {
         x: 218; y: 294; width: 104; height: 14
-        text: root.trackText; color: root.labelInk
+        text: root.trackText; textFormat: Text.PlainText; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }

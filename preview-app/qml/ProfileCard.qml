@@ -147,6 +147,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 text: sheet.profile
+                textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400

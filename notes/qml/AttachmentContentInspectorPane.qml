@@ -309,6 +309,7 @@ Item {
             width: 240
             height: 16
             text: root.noteTitle
+            textFormat: Text.PlainText
             color: root.textPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -332,6 +333,7 @@ Item {
             width: 240
             height: 16
             text: root.noteId
+            textFormat: Text.PlainText
             color: root.textPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -449,6 +451,7 @@ Item {
             width: 514
             height: 16
             text: root.mediaUrl
+            textFormat: Text.PlainText
             color: root.textPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
