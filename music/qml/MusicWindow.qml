@@ -985,6 +985,7 @@ Window {
                                 id: coverImg
                                 anchors.fill: parent
                                 source: albumCard.modelData.art || ""
+                                sourceSize: Qt.size(360, 360)
                                 fillMode: Image.PreserveAspectCrop
                                 asynchronous: true
                             }
@@ -1316,7 +1317,7 @@ Window {
                                 Rectangle {
                                     width: 28; height: 28; radius: 14; color: Look.cardFill; clip: true
                                     Glyph { visible: arImg.status !== Image.Ready; anchors.centerIn: parent; name: "artist"; width: 15; height: 15; color: Look.secondary }
-                                    Image { id: arImg; anchors.fill: parent; source: modelData.art || ""; fillMode: Image.PreserveAspectCrop }
+                                    Image { id: arImg; anchors.fill: parent; source: modelData.art || ""; sourceSize: Qt.size(56, 56); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                                 }
                                 Text {
                                     text: modelData.artist; textFormat: Text.PlainText; width: 155; elide: Text.ElideRight
@@ -1643,7 +1644,9 @@ Window {
                 Image {
                     anchors.fill: parent
                     source: (miniView.track && miniView.track.art) ? miniView.track.art : ""
+                    sourceSize: Qt.size(520, 520)
                     fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
                     visible: status === Image.Ready
                 }
                 Text {
@@ -1817,7 +1820,9 @@ Window {
                             Image {
                                 anchors.fill: parent
                                 source: win.infoTrack.art || ""
+                                sourceSize: Qt.size(136, 136)
                                 fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
                                 visible: source.toString() !== ""
                             }
                             Glyph {
@@ -2100,7 +2105,9 @@ Window {
                             id: vizArtImg
                             anchors.fill: parent
                             source: (Library.currentTrack && Library.currentTrack.art) ? Library.currentTrack.art : ""
+                            sourceSize: Qt.size(96, 96)
                             fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
                         }
                     }
                     Column {
@@ -2277,6 +2284,7 @@ Window {
                 anchors.fill: parent
                 visible: status === Image.Ready
                 source: (win.fullScreenPlayerOpen && Library.currentTrack && Library.currentTrack.art) ? Library.currentTrack.art : ""
+                sourceSize: Qt.size(640, 640)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 layer.enabled: true
@@ -2382,6 +2390,7 @@ Window {
                             anchors.fill: parent
                             visible: status === Image.Ready
                             source: (win.fullScreenPlayerOpen && Library.currentTrack && Library.currentTrack.art) ? Library.currentTrack.art : ""
+                            sourceSize: Qt.size(840, 840)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                         }
@@ -2700,6 +2709,7 @@ Window {
                                             anchors.fill: parent
                                             visible: status === Image.Ready
                                             source: modelData.art || ""
+                                            sourceSize: Qt.size(72, 72)
                                             fillMode: Image.PreserveAspectCrop
                                             asynchronous: true
                                         }

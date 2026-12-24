@@ -180,6 +180,7 @@ Item {
                         Image {
                             anchors { left: parent.left; right: parent.right; top: parent.top; bottom: photoCaption.top }
                             source: browser.tab === "photos" ? Places.url(Store.attachments + "/" + card.modelData.name) : ""
+                            sourceSize: Qt.size(360, 260)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             mipmap: true
