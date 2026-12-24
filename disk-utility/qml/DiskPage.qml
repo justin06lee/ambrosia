@@ -31,6 +31,7 @@ Item {
         x: Look.pad
         y: Look.iconY
         kind: page.told?.icon ?? "internal"
+        system: page.told?.system ?? false
     }
     Label {
         id: title
@@ -164,7 +165,7 @@ Item {
             Rectangle {
                 width: 10
                 height: 10
-                radius: 2.5
+                radius: 3
                 color: Look.partFill(modelData.color)
                 border.width: 1
                 border.color: Look.partLine(modelData.color)
@@ -176,7 +177,7 @@ Item {
                 elide: Text.ElideRight
                 text: modelData.name
                 font.pixelSize: 12
-                font.weight: 700
+                font.weight: 600
                 color: Look.text
             }
             Label {
@@ -242,7 +243,7 @@ Item {
                             width: Math.max(0, parent.width - x - Look.tablePad + 1)
                             anchors.verticalCenter: parent.verticalCenter
                             horizontalAlignment: Text.AlignRight
-                            elide: Text.ElideMiddle
+                            elide: Text.ElideRight
                             text: row.modelData[1]
                             textFormat: Text.PlainText
                             font.pixelSize: 12

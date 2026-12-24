@@ -170,7 +170,7 @@ Item {
                             x: 16
                             y: 23 - height / 2
                             text: part.modelData.title
-                            style: Theme.text.footnote
+                            font.pixelSize: 11
                             font.weight: 600
                             color: sidebar.window.looksActive ? Look.sidebarHeading : Look.sidebarHeadingInactive
                         }
@@ -250,11 +250,11 @@ Item {
                                 id: name
                                 visible: !row.renaming
                                 x: Look.sidebarTextX + row.indent
-                                width: parent.width - x - (row.modelData.eject ? 40 : 16)
+                                width: parent.width - x - (row.modelData.eject ? 42 : 16)
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: row.modelData.name
-                                font.weight: row.chosen ? 600 : 500
+                                font.weight: row.chosen ? 600 : 400
                                 color: row.ink
                             }
                             Item {
@@ -265,7 +265,7 @@ Item {
                                 Glyph {
                                     anchors.centerIn: parent
                                     name: "eject"
-                                    size: 13
+                                    size: 12
                                     color: ejectArea.pressed ? Look.sidebarText : sidebar.window.looksActive ? Look.sidebarEject : Look.sidebarHeadingInactive
                                 }
                                 MouseArea {

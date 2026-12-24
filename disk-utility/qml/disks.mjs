@@ -585,6 +585,7 @@ export function page(all, item, system) {
     const readOnly = item.mounted && (fs.readOnly || fs.mountedReadOnly);
     return {
         kind: "volume", icon: disk ? disk.section : "internal",
+        system: !!(fs.mounts?.includes("/")),
         title: item.name,
         subtitle: kindWords(disk, "volume") + " • " + words,
         third: fs.mounts?.includes("/") ? (system ?? "") : "",

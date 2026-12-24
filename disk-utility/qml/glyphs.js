@@ -24,15 +24,17 @@ var glyphs = {
     driveInternal: { stroke: rect(2.5, 6.5, 19, 11, 3) + "M2.5 13.2h19", fill: circle(18, 15.4, 0.95) },
     // One plugged in: the same box, taller in front, a slot under its top.
     driveExternal: { stroke: "M5.6 6h12.8a2 2 0 0 1 1.9 1.4l1.6 5.4v3.2a2 2 0 0 1-2 2H4.1a2 2 0 0 1-2-2v-3.2l1.6-5.4A2 2 0 0 1 5.6 6zM2.3 12.8h19.4", fill: circle(18, 15.4, 0.95) },
+    // A volume group / container: three stacked diamond layers.
+    volumeGroup: { stroke: "M12 3.2l8.4 4.8L12 12.8L3.6 8.0zM3.6 12.0L12 16.8l8.4-4.8M3.6 16.0L12 20.8l8.4-4.8", width: 1.55 },
     // A volume: a drive seen from the front, lines of its grille.
-    volume: { stroke: "M5.6 6.5h12.8a2 2 0 0 1 1.9 1.4l1.4 4.6v3a2 2 0 0 1-2 2H4.3a2 2 0 0 1-2-2v-3l1.4-4.6a2 2 0 0 1 1.9-1.4zM2.5 12.4h19M6.5 15h.01M9 15h.01M11.5 15h.01", fill: circle(17.8, 15, 0.9), width: 1.4 },
+    volume: { stroke: "M7.0 6.2h10.0a2.1 2.1 0 0 1 1.9 1.4l1.5 5.0v2.8a2.2 2.2 0 0 1-2.2 2.2H5.8a2.2 2.2 0 0 1-2.2-2.2v-2.8l1.5-5.0A2.1 2.1 0 0 1 7.0 6.2zM3.8 12.8h16.4M7.2 15.2h.01M9.6 15.2h.01M12.0 15.2h.01M14.4 15.2h.01", fill: circle(17.2, 15.2, 0.85), width: 1.5 },
     // One that is locked: the same under a padlock.
     volumeLocked: { stroke: "M5.6 9.5h12.8a2 2 0 0 1 1.9 1.3l1.2 3.6v3.1a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2v-3.1l1.2-3.6a2 2 0 0 1 1.9-1.3zM2.7 14.6h18.6M10 9.2V6.6a2 2 0 0 1 4 0v2.6", width: 1.4 },
     // Out with it: a bar under a triangle.
     eject: { fill: "M12 5.2l7 8.6H5zM5 16.2h14v2.6H5z" },
-    // First Aid: a stethoscope, its two ear tubes meeting in a loop that
-    // runs round to the chest piece.
-    firstAid: { stroke: "M5.2 3.2v5.8a4.6 4.6 0 0 0 9.2 0V3.2M9.8 13.6v2.6a4.4 4.4 0 0 0 8.8 0v-1.4" + circle(18.6, 12.2, 2.4), fill: circle(5.2, 3.2, 1.0) + circle(14.4, 3.2, 1.0), width: 1.55 },
+    // First Aid: a stethoscope, its two ear tubes curving out from top dots
+    // down to a U-join, sweeping in an S-loop to the circular chest piece.
+    firstAid: { stroke: "M6.6 3.6c-2.0 0-3.5 1.4-3.5 3.6c0 3.7 2.4 6.4 5.2 6.4s5.2-2.7 5.2-6.4c0-2.2-1.5-3.6-3.5-3.6M8.3 13.6v2.8a3.7 3.7 0 0 0 7.4 0v-3.8a2.3 2.3 0 0 1 4.6 0v1.8" + circle(20.3, 16.6, 2.2), fill: circle(6.8, 3.6, 1.15) + circle(9.8, 3.6, 1.15), width: 1.55 },
     // Partition: a pie chart circle split into three slices.
     partition: { stroke: circle(12, 12, 8.8) + "M12 12V3.2M12 12l7.6-4.4M12 12l6.2 6.2", width: 1.6 },
     // Erase: a drive with a filled badge containing a cut-out cross at its bottom-left.
