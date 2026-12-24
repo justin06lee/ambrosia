@@ -15,10 +15,10 @@ Item {
     readonly property real maxGamma: 3.5
     signal gammaEdited(real gamma)
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dk ? "#fbfbfb" : "#050505"
-    readonly property color trackLeft: dk ? "#565454" : "#c5c5c5"
-    readonly property color trackRight: dk ? "#393838" : "#e6e6e6"
+    readonly property color trackLeft: dk ? "#505050" : "#bababa"
+    readonly property color trackRight: dk ? "#343434" : "#dedede"
     readonly property color tickCol: dk ? "#5a5959" : "#bdbdbd"
 
     readonly property real frac: Math.max(0, Math.min(1, (gammaValue - minGamma) / (maxGamma - minGamma)))
@@ -36,10 +36,10 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -50,10 +50,10 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Slider track + ticks + pill knob
@@ -97,14 +97,16 @@ Item {
             }
         }
 
-        // White pill knob (20x12, radius 6)
+        // White pill knob (21x16, radius 8)
         Rectangle {
-            x: Math.round(root.frac * 100)
-            y: 2
-            width: 20
-            height: 12
-            radius: 6
+            x: Math.round(root.frac * 99)
+            y: 0
+            width: 21
+            height: 16
+            radius: 8
             color: "#ffffff"
+            border.width: root.dk ? 0 : 0.5
+            border.color: "#d4d4d4"
         }
 
         MouseArea {
@@ -128,7 +130,8 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -138,7 +141,8 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -150,7 +154,7 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 }

@@ -7,6 +7,7 @@ Rectangle {
 
     property bool dk: Theme.dark
     property alias dark: root.dk
+    property bool matchNib: false
     property int startupMode: 1 // 0=Browse, 1=Send File, 2=None
 
     signal startupModeSelected(int mode)
@@ -15,17 +16,18 @@ Rectangle {
     implicitHeight: 116
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#242222" : "#ffffff"
+    color: dk ? "#1e1e1e" : "#f6f6f6"
 
     Text {
         x: 20
         y: 20.5
         text: qsTr("On start-up, show window for:")
-        color: root.dk ? "#fafafa" : "#060606"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -50,16 +52,16 @@ Rectangle {
                 height: 16
                 radius: 8
                 color: root.startupMode === index
-                    ? (root.dk ? "#434141" : "#dbdbdb")
-                    : (root.dk ? "#393838" : "#e6e6e6")
+                    ? (root.matchNib ? (root.dk ? "#3e3e3e" : "#d4d4d4") : "#017aff")
+                    : (root.dk ? "#343434" : "#dedede")
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 6
-                    height: 6
-                    radius: 3
+                    width: 5
+                    height: 5
+                    radius: 2.5
                     visible: root.startupMode === index
-                    color: root.dk ? "#e3e2e2" : "#212121"
+                    color: root.matchNib ? (root.dk ? "#e3e2e2" : "#212121") : "#ffffff"
                 }
             }
 
@@ -67,10 +69,11 @@ Rectangle {
                 x: 22.5
                 y: 0
                 text: modelData.label
-                color: root.dk ? "#dedddd" : "#272727"
+                color: root.dk ? "#e3e3e3" : "#242424"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

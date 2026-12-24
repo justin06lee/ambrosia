@@ -24,7 +24,7 @@ Item {
     property string nativeWpK: "0000"
     property string targetWpK: "0000"
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dk ? "#fbfbfb" : "#050505"
 
     Rectangle {
@@ -41,9 +41,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -55,9 +56,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -68,7 +70,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Row 0: Name
@@ -76,14 +79,14 @@ Item {
         x: 20; y: 148; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Name:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 148
         text: root.profileName
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Row 1: Native Gamma
@@ -91,14 +94,14 @@ Item {
         x: 20; y: 164; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Native Gamma:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 164
         text: root.nativeGamma
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Row 2: Target Gamma
@@ -106,14 +109,14 @@ Item {
         x: 20; y: 178; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Target Gamma:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 178
         text: root.targetGamma
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Row 3: Chromaticities / x / y
@@ -121,22 +124,22 @@ Item {
         x: 20; y: 193; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Chromaticities"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 193; width: 30
         horizontalAlignment: Text.AlignHCenter
         text: "x"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 192; y: 193; width: 30
         horizontalAlignment: Text.AlignHCenter
         text: "y"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Row 4: Red Phosphor
@@ -144,16 +147,16 @@ Item {
         x: 20; y: 210; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Red Phosphor:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 210; text: root.redX
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
     Text {
         x: 192; y: 210; text: root.redY
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
 
     // Row 5: Green Phosphor
@@ -161,16 +164,16 @@ Item {
         x: 20; y: 224; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Green Phosphor:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 224; text: root.greenX
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
     Text {
         x: 192; y: 224; text: root.greenY
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
 
     // Row 6: Blue Phosphor
@@ -178,16 +181,16 @@ Item {
         x: 20; y: 238; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Blue Phosphor:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 238; text: root.blueX
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
     Text {
         x: 192; y: 238; text: root.blueY
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
 
     // Row 7: Native White Point
@@ -195,20 +198,20 @@ Item {
         x: 20; y: 252; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Native White Point:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 252; text: root.nativeWpX
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
     Text {
         x: 192; y: 252; text: root.nativeWpY
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
     Text {
         x: 231; y: 252; text: root.nativeWpK
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
 
     // Row 8: Target White Point
@@ -216,12 +219,12 @@ Item {
         x: 20; y: 268; width: 125
         horizontalAlignment: Text.AlignRight
         text: "Target White Point:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 154; y: 268; text: root.targetWpK
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 }); renderType: Text.NativeRendering
     }
 
     Text {
@@ -234,6 +237,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 }
