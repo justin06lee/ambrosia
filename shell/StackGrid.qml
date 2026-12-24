@@ -84,11 +84,11 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "clear"
+        material: "regular"
         radius: 22
-        tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.54) : Qt.rgba(1, 1, 1, 0.64)
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.86)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
+        tint: Theme.dark ? Qt.rgba(0.12, 0.12, 0.14, 0.62) : Qt.rgba(0.98, 0.98, 0.99, 0.72)
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(1, 1, 1, 0.86)
+        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.08)
         shadow: Theme.color.shadow.popover
         ring: true
     }

@@ -642,13 +642,13 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "clear"
+        material: "regular"
         radius: 20
         tint: isNowPlaying
-            ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.14))
-            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.05) : Qt.rgba(1, 1, 1, 0.34))
-        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.48)
-        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.12)
+            ? (Theme.dark ? Qt.rgba(0.12, 0.12, 0.14, 0.64) : Qt.rgba(0.97, 0.98, 0.99, 0.72))
+            : (Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.68) : Qt.rgba(0.98, 0.98, 0.99, 0.76))
+        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.78)
+        edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.36) : Qt.rgba(0, 0, 0, 0.10)
         shadow: Theme.color.shadow.popover
         ring: true
     }

@@ -762,11 +762,11 @@ Item {
 
                     Glass {
                         anchors.fill: parent
-                        material: "clear"
+                        material: "regular"
                         radius: 22
-                        tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.36)
-                        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.62)
-                        edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.55) : Qt.rgba(0, 0, 0, 0.14)
+                        tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.54) : Qt.rgba(0.96, 0.97, 1.0, 0.58)
+                        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.88)
+                        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
                         shadow: Theme.color.shadow.popover
                         ring: true
                     }
@@ -895,11 +895,11 @@ Item {
 
                     Glass {
                         anchors.fill: parent
-                        material: "clear"
+                        material: "regular"
                         radius: 19
-                        tint: Theme.dark ? Qt.rgba(0.35, 0.34, 0.84, 0.18) : Qt.rgba(0.35, 0.34, 0.84, 0.14)
-                        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(1, 1, 1, 0.56)
-                        edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.48) : Qt.rgba(0, 0, 0, 0.12)
+                        tint: Theme.dark ? Qt.rgba(0.24, 0.23, 0.44, 0.58) : Qt.rgba(0.93, 0.93, 0.99, 0.68)
+                        rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(1, 1, 1, 0.86)
+                        edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
                         shadow: Theme.color.shadow.popover
                         ring: true
                     }
@@ -1842,10 +1842,10 @@ Item {
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: nc.widgetStyleTint(0.50)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.86)
-            edgeColor: Qt.rgba(1, 1, 1, 0.16)
+            material: nc.widgetMaterial
+            tint: nc.widgetStyleTint(0.56)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.08)
             radius: 22
             shadow: Theme.color.shadow.popover
             ring: true
