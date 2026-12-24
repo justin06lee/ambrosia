@@ -86,6 +86,7 @@ Item {
         Text {
             x: 92; y: 20; width: 348; height: 16
             text: sheet.mainText
+            textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
@@ -95,6 +96,7 @@ Item {
         Text {
             x: 92; y: 51; width: 348; height: 14
             text: sheet.otherText
+            textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
@@ -142,7 +144,7 @@ Item {
                 }
             }
             Text {
-                x: 33; y: 0; height: 16; text: sheet.summaryText
+                x: 33; y: 0; height: 16; text: sheet.summaryText; textFormat: Text.PlainText
                 color: sheet.mutedInk; font.family: Theme.uiFont; font.pixelSize: 13
                 verticalAlignment: Text.AlignVCenter
             }

@@ -178,6 +178,7 @@ Item {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 32; elide: Text.ElideRight
                 text: sheet.selectedMailbox
+                textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -300,6 +301,7 @@ Item {
                             Text {
                                 x: 24; anchors.verticalCenter: parent.verticalCenter
                                 text: modelData
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: rowMa.containsMouse ? "#ffffff" : sheet.bodyInk
                                 renderType: Text.NativeRendering

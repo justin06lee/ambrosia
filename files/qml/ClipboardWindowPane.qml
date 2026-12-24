@@ -34,6 +34,7 @@ Rectangle {
             x: 12; y: 12; width: parent.width - 24
             visible: root.clipText.length > 0 && root.clipImageUrl.length === 0
             text: root.clipText
+            textFormat: Text.PlainText
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13

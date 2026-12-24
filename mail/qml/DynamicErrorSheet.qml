@@ -119,6 +119,7 @@ Item {
             width: 367
             height: 16
             text: sheet.titleText
+            textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -134,6 +135,7 @@ Item {
             width: 367
             height: 14
             text: sheet.detailText
+            textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11

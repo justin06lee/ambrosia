@@ -176,6 +176,7 @@ Item {
                         width: parent.width - 52
                         height: parent.height
                         text: modelData.name
+                        textFormat: Text.PlainText
                         color: sheet.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13

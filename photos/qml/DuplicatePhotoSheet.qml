@@ -111,6 +111,7 @@ Item {
             x: 20; y: 18; width: parent.width - 40
             horizontalAlignment: Text.AlignHCenter
             text: sheet.headingText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -142,6 +143,7 @@ Item {
             x: 31; y: 199; width: 145; elide: Text.ElideMiddle
             horizontalAlignment: Text.AlignHCenter
             text: sheet.importingName
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -173,6 +175,7 @@ Item {
             x: 201; y: 199; width: 145; elide: Text.ElideMiddle
             horizontalAlignment: Text.AlignHCenter
             text: sheet.existingName
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             color: sheet.labelInk
             renderType: Text.NativeRendering

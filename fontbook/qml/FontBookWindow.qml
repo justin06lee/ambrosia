@@ -1010,6 +1010,7 @@ Window {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: win.dragFamily
+                    textFormat: Text.PlainText
                     font.family: win.dragFamily
                     font.pixelSize: 13
                     color: Look.text

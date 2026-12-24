@@ -161,6 +161,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: view.errorText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 12
             color: view.errInk

@@ -141,6 +141,7 @@ Item {
         Text {
             x: 32; y: 20; width: 310
             text: "Automatically copy new purchases from “" + sheet.libraryName + "” for:"
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
             color: sheet.headingInk
             renderType: Text.NativeRendering
