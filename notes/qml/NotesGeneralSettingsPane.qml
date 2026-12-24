@@ -9,7 +9,7 @@ Rectangle {
     property bool dark: Theme.dark
     property bool activeControls: true
     implicitWidth: 548
-    implicitHeight: 751
+    implicitHeight: 745
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -35,16 +35,16 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color helperInk: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color helperInk: dark ? "#dadada" : "#515151"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
     readonly property color accentBlue: Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg
-    readonly property color checkOnFill: activeControls ? accentBlue : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color checkOnFill: activeControls ? accentBlue : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color sliderFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
-    readonly property color trackGray: dark ? "#393838" : "#e6e6e6"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackGray: dark ? "#403f3f" : "#ebebeb"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     component SettingPopup: Rectangle {
         property string label: ""
@@ -57,7 +57,8 @@ Rectangle {
             text: parent.label
             visible: parent.label.length > 0
             color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
@@ -90,7 +91,7 @@ Rectangle {
         height: 16; width: 320
 
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 5
+            x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: parent.checked ? root.checkOnFill : root.trackGray
 
             Canvas {
@@ -118,6 +119,7 @@ Rectangle {
             text: parent.label
             color: root.checkInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -125,43 +127,43 @@ Rectangle {
     }
 
     Item {
-        x: 0; y: 6; width: root.width; height: 745
+        x: 0; y: 0; width: root.width; height: 745
 
     // Section 1: Sort / Start With / Default Account
-    Text { x: 18; y: 13; width: 131; height: 16; text: "Sort notes by:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 13; width: 131; height: 16; text: "Sort notes by:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SettingPopup { y: 9; label: root.sortBy }
 
-    Text { x: 18; y: 44; width: 131; height: 16; text: "New notes start with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 44; width: 131; height: 16; text: "New notes start with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SettingPopup { y: 40; label: root.newNotesStartWith }
 
-    Text { x: 18; y: 75; width: 131; height: 16; text: "Default account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 75; width: 131; height: 16; text: "Default account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SettingPopup { y: 71; label: root.defaultAccount }
 
-    Text { x: 163; y: 103; width: 365; height: 14; text: "Siri uses this default account when creating notes."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 163; y: 103; width: 365; height: 14; text: "Siri uses this default account when creating notes."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 
     SettingCheck { x: 157; y: 132; checked: root.groupByDate; label: "Group notes by date"; onClicked: root.groupByDate = !root.groupByDate }
-    Text { x: 177; y: 152; width: 352; height: 14; text: "When sorted by Date Edited or Date Created, group notes by date."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 177; y: 152; width: 352; height: 14; text: "When sorted by Date Edited or Date Created, group notes by date."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 
     SettingCheck { x: 157; y: 186; checked: root.resumeQuickNote; label: "Always resume to last Quick Note"; onClicked: root.resumeQuickNote = !root.resumeQuickNote }
-    Text { x: 177; y: 206; width: 352; height: 28; text: "When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
+    Text { x: 177; y: 206; width: 368; height: 28; text: "When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
 
     SettingCheck { x: 157; y: 254; checked: root.sortCheckedItems; label: "Automatically sort checked items"; onClicked: root.sortCheckedItems = !root.sortCheckedItems }
-    Text { x: 177; y: 274; width: 352; height: 28; text: "Automatically move checklist items to the bottom of the list as they are checked."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
+    Text { x: 177; y: 274; width: 368; height: 28; text: "Automatically move checklist items to the bottom of the list as they are checked."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
 
     SettingCheck { x: 157; y: 322; checked: root.allowMentionNotifications; label: "Allow mention notifications"; onClicked: root.allowMentionNotifications = !root.allowMentionNotifications }
-    Text { x: 177; y: 342; width: 352; height: 28; text: "Receive notifications on this Mac when your name is mentioned in shared notes."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
+    Text { x: 177; y: 342; width: 368; height: 28; text: "Receive notifications on this Mac when your name is mentioned in shared notes."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
 
     SettingCheck { x: 158; y: 390; checked: root.enableOnMyMac; label: "Enable the On My Mac account"; onClicked: root.enableOnMyMac = !root.enableOnMyMac }
-    Text { x: 178; y: 410; width: 352; height: 28; text: "Notes in On My Mac are stored on this computer. Disabling this account doesn’t affect your other notes."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
+    Text { x: 178; y: 410; width: 368; height: 28; text: "Notes in On My Mac are stored on this computer. Disabling this account doesn’t affect your other notes."; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; wrapMode: Text.WordWrap; lineHeightMode: Text.FixedHeight; lineHeight: 14 }
 
     // Divider 1 (y=453.5)
     Rectangle { x: 20; y: 453.5; width: 508; height: 1; color: root.sepColor }
 
     // Section 2: Default text size slider + dark backgrounds
-    Text { x: 18; y: 484; width: 131; height: 16; text: "Default text size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 484; width: 131; height: 16; text: "Default text size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
-    Text { x: 158; y: 472; text: "A"; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 9 }
-    Text { x: 518; y: 470; text: "A"; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 158; y: 472; text: "A"; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 9; font.variableAxes: ({ opsz: 9 }); renderType: Text.NativeRendering }
+    Text { x: 518; y: 470; text: "A"; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // 7-tick macOS 27.3 slider (x=157, y=487, w=371, track h=6, knob 20×16 r=8)
     Item {
@@ -212,31 +214,31 @@ Rectangle {
     Rectangle { x: 20; y: 546.5; width: 508; height: 1; color: root.sepColor }
 
     // Section 3: Locked notes
-    Text { x: 18; y: 569; width: 131; height: 16; text: "Locked notes:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 569; width: 131; height: 16; text: "Locked notes:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SettingPopup { y: 565; label: root.lockedAccount }
     SettingPopup { y: 597; label: root.lockMethod }
 
     Rectangle {
         x: 157; y: 629; width: 130.5; height: 24; radius: 6
         color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Set Password…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Set Password…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setPasswordClicked() }
     }
 
     Rectangle {
         x: 299.5; y: 629; width: 130.5; height: 24; radius: 6
         color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Reset Password…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Reset Password…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.resetPasswordClicked() }
     }
 
     SettingCheck { x: 158; y: 665; checked: root.useTouchId; label: "Use Touch ID"; onClicked: root.useTouchId = !root.useTouchId }
-    Text { x: 178; y: 685; width: 220; height: 14; text: root.touchIdNote; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 178; y: 685; width: 220; height: 14; text: root.touchIdNote; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
         x: 178; y: 708; width: 110; height: 20; radius: 5
         color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Enter Password…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Enter Password…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.enterPasswordClicked() }
     }
 
@@ -244,7 +246,7 @@ Rectangle {
     Rectangle {
         x: 504; y: 707; width: 24; height: 24; radius: 12
         color: root.btnFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "?"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
     }

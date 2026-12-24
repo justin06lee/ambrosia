@@ -18,8 +18,8 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color subHeadingInk: dark ? "#8e8e93" : "#767676"
-    readonly property color bodyInk: dark ? "#9a9a9a" : "#666666"
+    readonly property color subHeadingInk: dark ? "#8e8e93" : "#808080"
+    readonly property color bodyInk: dark ? "#9a9a9a" : "#808080"
     readonly property color btnBg: "#e4af09"
     readonly property color btnPressed: "#c99907"
     readonly property color btnInk: dark ? "#000000" : "#ffffff"
@@ -38,6 +38,7 @@ Item {
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 28
+            font.variableAxes: ({ opsz: 28 })
             renderType: Text.NativeRendering
         }
 
@@ -48,6 +49,7 @@ Item {
             color: root.subHeadingInk
             font.family: Theme.uiFont
             font.pixelSize: 28
+            font.variableAxes: ({ opsz: 28 })
             renderType: Text.NativeRendering
         }
 
@@ -75,8 +77,8 @@ Item {
                 c.beginPath(); c.moveTo(35, 38); c.lineTo(43.5, 43); c.lineTo(35, 48); c.closePath(); c.fill();
             }
         }
-        Text { x: 148; y: 224; text: "Add Almost Anything"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; renderType: Text.NativeRendering }
-        Text { x: 148; y: 249; width: 263; wrapMode: Text.WordWrap; text: "Capture documents, audio, photos, and more for a richer Notes experience."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 148; y: 224; text: "Add Almost Anything"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; font.variableAxes: ({ opsz: 16 }); renderType: Text.NativeRendering }
+        Text { x: 148; y: 249; width: 263; wrapMode: Text.WordWrap; text: "Capture documents, audio, photos, and more for a richer Notes experience."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
         // Row 2: Note to Self, or with Anyone (blue people icon)
         Canvas {
@@ -94,8 +96,8 @@ Item {
                 c.beginPath(); c.arc(38, 48, 16, Math.PI, 0); c.closePath(); c.fill();
             }
         }
-        Text { x: 148; y: 316; text: "Note to Self, or with Anyone"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; renderType: Text.NativeRendering }
-        Text { x: 148; y: 341; width: 263; wrapMode: Text.WordWrap; text: "Invite others to view or make changes to a note."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 148; y: 316; text: "Note to Self, or with Anyone"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; font.variableAxes: ({ opsz: 16 }); renderType: Text.NativeRendering }
+        Text { x: 148; y: 341; width: 263; wrapMode: Text.WordWrap; text: "Invite others to view or make changes to a note."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
         // Row 3: Organize Your Thoughts (gold check circle)
         Canvas {
@@ -110,20 +112,20 @@ Item {
                 c.beginPath(); c.moveTo(19, 34.5); c.lineTo(27.5, 43); c.lineTo(41, 24); c.stroke();
             }
         }
-        Text { x: 148; y: 408; text: "Organize Your Thoughts"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; renderType: Text.NativeRendering }
-        Text { x: 148; y: 433; width: 263; wrapMode: Text.WordWrap; text: "Format your notes with tables, titles, checklists, and text styles."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 148; y: 408; text: "Organize Your Thoughts"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; font.variableAxes: ({ opsz: 16 }); renderType: Text.NativeRendering }
+        Text { x: 148; y: 433; width: 263; wrapMode: Text.WordWrap; text: "Format your notes with tables, titles, checklists, and text styles."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
         // Bottom buttons
         Rectangle {
             x: 218; y: 556; width: 113.5; height: 24; radius: 6
             color: secMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: root.secondaryLabel; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: root.secondaryLabel; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: secMa; anchors.fill: parent; onClicked: root.secondaryClicked() }
         }
         Rectangle {
             x: 341.5; y: 556; width: 113.5; height: 24; radius: 6
             color: priMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: root.primaryLabel; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: root.primaryLabel; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: priMa; anchors.fill: parent; onClicked: root.primaryClicked() }
         }
     }
