@@ -551,6 +551,12 @@ Page {
             open = true;
             fullField.forceActiveFocus();
         }
+        onOpenChanged: {
+            if (!open) {
+                passwordField.text = "";
+                verifyNew.text = "";
+            }
+        }
         onAccepted: {
             if (!ready)
                 return;
