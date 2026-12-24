@@ -71,19 +71,20 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color subInk: dark ? "#dadada" : "#515151"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
+        : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color divider: Theme.increaseContrast
         ? (dark ? "#7a7878" : "#8c8c8c")
-        : (dark ? "#3f3d3d" : "#e5e5e5")
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444242" : "#dadada"
-    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+        : (dark ? "#474646" : "#eaeaea")
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dadada"
+    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     Rectangle {
         anchors.fill: parent
@@ -96,15 +97,17 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
         Text {
             x: 20; y: 56
             text: "Name:"
-            color: root.ink
+            color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -123,12 +126,13 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.folderName
                 onTextEdited: root.folderName = text
-                color: root.ink
+                color: root.headingInk
                 selectionColor: Theme.textHighlight
-                selectedTextColor: root.ink
+                selectedTextColor: root.headingInk
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 clip: true
                 Keys.onReturnPressed: {
@@ -188,6 +192,7 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: root.makeSmart = !root.makeSmart }
@@ -196,9 +201,10 @@ Item {
         Text {
             x: 40; y: 110
             text: "Organize using tags and other filters."
-            color: root.ink
+            color: root.subInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -208,9 +214,10 @@ Item {
         Text {
             x: 20; y: 163
             text: "Include notes matching"
-            color: root.ink
+            color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -224,6 +231,7 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             Canvas {
@@ -244,9 +252,10 @@ Item {
         Text {
             x: 246.5; y: 163
             text: "of the following filters:"
-            color: root.ink
+            color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -368,7 +377,7 @@ Item {
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
@@ -377,7 +386,7 @@ Item {
             color: okMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okMa; anchors.fill: parent
                 onClicked: {

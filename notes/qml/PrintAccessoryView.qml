@@ -18,10 +18,10 @@ Item {
     height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color ink: dark ? "#e3e3e3" : "#343434"
+    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     component CheckRow: Item {
         id: cr
@@ -30,7 +30,7 @@ Item {
         signal toggled()
         width: 220; height: 16
         Rectangle {
-            width: 16; height: 16; radius: 4
+            width: 16; height: 16; radius: 4.5
             color: cr.checked ? root.chkOn : root.chkOff
             Canvas {
                 visible: cr.checked; anchors.fill: parent
@@ -43,12 +43,14 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0
+            x: 22; y: 0; height: 16
             text: cr.label
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
+            verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }

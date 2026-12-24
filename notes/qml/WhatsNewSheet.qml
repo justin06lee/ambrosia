@@ -23,7 +23,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color subInk: dark ? "#b0b0b0" : "#4d4d4d"
+    readonly property color subInk: dark ? "#dadada" : "#515151"
     readonly property color ringGold: "#e4af09"
     readonly property color btnBg: "#e4af09"
     readonly property color btnPressed: "#c99907"
@@ -39,6 +39,7 @@ Item {
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 28
+            font.variableAxes: ({ opsz: 28 })
             renderType: Text.NativeRendering
         }
 
@@ -68,6 +69,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 700
+                    font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
                 }
 
@@ -79,6 +81,7 @@ Item {
                     color: root.subInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
                 }
             }
@@ -96,6 +99,7 @@ Item {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea { id: contMa; anchors.fill: parent; onClicked: root.continued() }
