@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     readonly property bool dk: dark
+    property bool matchNib: false
     property int selectedIndex: 0
 
     readonly property var options: [
@@ -26,7 +27,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -36,11 +37,11 @@ Item {
         text: "Select the white point setting you want for your display.  This will adjust\nthe overall color tint of the display.  In most cases it is best to use the\ndisplay\u2019s native white point or a standard white point such as D50 or\nD65."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -60,8 +61,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedIndex === index
-                    ? (root.dk ? "#434141" : "#dbdbdb")
-                    : (root.dk ? "#393838" : "#e6e6e6")
+                    ? (root.matchNib ? (root.dk ? "#3e3e3e" : "#d4d4d4") : "#017aff")
+                    : (root.dk ? "#343434" : "#dedede")
 
                 Rectangle {
                     visible: root.selectedIndex === index
@@ -69,7 +70,7 @@ Item {
                     width: 5
                     height: 5
                     radius: 2.5
-                    color: root.dk ? "#e3e2e2" : "#212121"
+                    color: root.matchNib ? (root.dk ? "#e3e2e2" : "#212121") : "#ffffff"
                 }
             }
 
@@ -80,8 +81,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Bold
+                font.variableAxes: ({ opsz: 12 })
                 color: root.dk ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -91,11 +93,11 @@ Item {
                 text: modelData.desc
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.variableAxes: ({ opsz: 11 })
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
                 color: root.dk ? "#fbfbfb" : "#050505"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -116,8 +118,8 @@ Item {
         text: "After you have done this step, click the Continue button."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

@@ -12,9 +12,9 @@ Item {
     property alias dk: root.dark
     signal resendRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
@@ -29,8 +29,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -39,8 +40,9 @@ Item {
         text: "Check your email for instructions for verifying your account."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -56,8 +58,9 @@ Item {
             text: "Resend Verification Email"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

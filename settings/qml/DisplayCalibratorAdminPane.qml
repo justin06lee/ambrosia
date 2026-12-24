@@ -13,12 +13,12 @@ Item {
     property bool allowOtherUsers: false
     signal allowOtherUsersToggled(bool allowed)
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dk ? "#fbfbfb" : "#050505"
-    readonly property color checkInk: dk ? "#e0e0e0" : "#242424"
-    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dk ? "#434141" : "#dbdbdb"
-    readonly property color cbTick: dk ? "#e3e2e2" : "#212121"
+    readonly property color checkInk: dk ? "#e3e3e3" : "#242424"
+    readonly property color cbOff: dk ? "#343434" : "#dedede"
+    readonly property color cbOn: "#017aff"
+    readonly property color cbTick: "#ffffff"
 
     Rectangle {
         anchors.fill: parent
@@ -33,10 +33,10 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -47,10 +47,10 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -101,7 +101,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -124,8 +125,8 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     onDkChanged: tickCanvas.requestPaint()

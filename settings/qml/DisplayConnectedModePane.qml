@@ -15,7 +15,7 @@ Rectangle {
     implicitHeight: 153
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#242222" : "#ffffff"
+    color: dk ? "#1e1e1e" : "#f6f6f6"
 
     Text {
         x: 40
@@ -24,18 +24,18 @@ Rectangle {
         color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
-    // Mirror Displays button (33, 56, 131×24, r=7)
+    // Mirror Displays button (33, 56, 131×24, r=6)
     Rectangle {
         x: 33
         y: 56
         width: 131
         height: 24
-        radius: 7
-        color: root.dk ? "#353333" : "#ebebeb"
+        radius: 6
+        color: root.dk ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
@@ -43,8 +43,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -53,14 +53,14 @@ Rectangle {
         }
     }
 
-    // Extend Desktop button (33, 89, 136×24, r=7)
+    // Extend Desktop button (33, 89, 136×24, r=6)
     Rectangle {
         x: 33
         y: 89
         width: 136
         height: 24
-        radius: 7
-        color: root.dk ? "#353333" : "#ebebeb"
+        radius: 6
+        color: root.dk ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
@@ -68,8 +68,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
