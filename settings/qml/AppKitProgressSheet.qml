@@ -42,10 +42,11 @@ Item {
         text: root.messageText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Nested-rim 8pt progress bar (20, 52, 218x8)
@@ -68,7 +69,7 @@ Item {
                 x: 0
                 y: 0
                 height: parent.height
-                width: Math.max(6, Math.min(parent.width, parent.width * root.progress))
+                width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
                 radius: 3.5
                 color: root.capFill
             }
@@ -88,8 +89,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

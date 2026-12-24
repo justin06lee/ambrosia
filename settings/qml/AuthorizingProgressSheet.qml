@@ -13,10 +13,10 @@ Item {
     property string statusText: "Authorizing..."
     property real progress: 0.0
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#fafafa" : "#060606"
-    readonly property color barBg: dk ? "#353333" : "#f0f0f0"
-    readonly property color barBorder: dk ? "#3d3b3b" : "#dfdfdf"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
+    readonly property color barBg: dk ? "#303030" : "#e8e8e8"
+    readonly property color barBorder: dk ? "#3a3a3a" : "#d5d5d5"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -25,7 +25,8 @@ Item {
         y: 23
         text: root.statusText
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Progress bar (18, 64, 222x8, r=4)

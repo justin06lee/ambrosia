@@ -13,11 +13,11 @@ Item {
     property alias dark: root.dk
     signal turnOnWifiRequested()
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
     readonly property color emblemInk: dk ? "#5a5959" : "#bdbdbd"
-    readonly property color titleInk: dk ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dk ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dk ? "#e5e5e5" : "#303030"
+    readonly property color titleInk: dk ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dk ? "#303030" : "#e3e3e3"
+    readonly property color btnInk: dk ? "#e0e0e0" : "#242424"
 
     onDkChanged: emblemCanvas.requestPaint()
 
@@ -62,32 +62,35 @@ Item {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 158
+        y: 157
         text: "AirDrop"
         font.family: Theme.uiFont
         font.pixelSize: 20
+        font.variableAxes: ({ opsz: 20 })
         color: root.titleInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 188
+        y: 187
         text: "AirDrop lets you send files wirelessly to people around you."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.titleInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 204
+        y: 203
         text: "To use AirDrop, turn on Wi-Fi."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.titleInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -95,7 +98,7 @@ Item {
         y: 234
         width: 108.5
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -103,8 +106,9 @@ Item {
             text: "Turn On Wi-Fi"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
