@@ -297,7 +297,10 @@ Singleton {
             property bool dockMinimizeToApp: false
             property string menuBarAutohide: "fullscreen"
             property bool menuBarBackground: false
-            property list<string> menuBarHidden: ["bluetooth", "airdrop", "extra:xdg-desktop-portal-kde"]
+            property list<string> menuBarHidden: [
+                "bluetooth", "airdrop", "extra:xdg-desktop-portal-kde",
+                "extra:Discover Notifier_org.kde.DiscoverNotifier", "extra:org.kde.DiscoverNotifier"
+            ]
             property list<string> menuBarAlways: []
             // Apps' status items seen so far, as "id\ttitle", for Settings
             // to list (hidden ones are "extra:<id>" in menuBarHidden).
@@ -446,13 +449,30 @@ Singleton {
         if (adapter.migrated < 5) {
             // macOS 27.3 defaults to a transparent menu bar without AirDrop or KDE portal clutter.
             adapter.menuBarBackground = false;
-            const hidden = Array.from(adapter.menuBarHidden || []);
-            if (!hidden.includes("airdrop") && !(adapter.menuBarAlways || []).includes("airdrop"))
+            const hidden = settings.toPlain(adapter.menuBarHidden) || [];
+            const always = settings.toPlain(adapter.menuBarAlways) || [];
+            if (!hidden.includes("airdrop") && !always.includes("airdrop"))
                 hidden.push("airdrop");
             if (!hidden.includes("extra:xdg-desktop-portal-kde"))
                 hidden.push("extra:xdg-desktop-portal-kde");
             adapter.menuBarHidden = hidden;
             adapter.migrated = 5;
+        }
+        if (adapter.migrated < 6) {
+            // Hide KDE Discover Notifier & ensure portal/airdrop defaults apply via Qt-safe list copy.
+            const hidden = settings.toPlain(adapter.menuBarHidden) || [];
+            const always = settings.toPlain(adapter.menuBarAlways) || [];
+            for (const key of [
+                "airdrop",
+                "extra:xdg-desktop-portal-kde",
+                "extra:Discover Notifier_org.kde.DiscoverNotifier",
+                "extra:org.kde.DiscoverNotifier"
+            ]) {
+                if (!hidden.includes(key) && !always.includes(key))
+                    hidden.push(key);
+            }
+            adapter.menuBarHidden = hidden;
+            adapter.migrated = 6;
         }
     }
 }

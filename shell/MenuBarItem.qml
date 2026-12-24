@@ -52,7 +52,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: item.lightInk ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.11)
+        color: item.lightInk ? Qt.rgba(1, 1, 1, item.active ? 0.22 : 0.18) : Qt.rgba(0, 0, 0, 0.11)
         opacity: hover.hovered || item.active ? 1 : 0
         // Lights at once while a menu is open, so switching titles is crisp.
         Behavior on opacity {
@@ -65,9 +65,9 @@ Item {
         visible: label.visible && item.lightInk && !Theme.dark
         x: label.x
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: 0
+        anchors.verticalCenterOffset: 1
         text: item.text
-        opacity: item.textOpacity * 0.16
+        opacity: item.textOpacity * 0.18
         style: label.style
         font.pixelSize: label.font.pixelSize
         font.weight: label.font.weight
@@ -81,7 +81,7 @@ Item {
         visible: (!item.pictured && !item.badge && !item.analogClock) || (item.analogClock && item.text !== "")
         x: item.leftPadding
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -1
+        anchors.verticalCenterOffset: 0
         text: item.text
         opacity: item.textOpacity
         color: item.inkColor
