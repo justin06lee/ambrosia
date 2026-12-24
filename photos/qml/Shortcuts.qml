@@ -10,6 +10,10 @@ Item {
     id: keys
 
     required property var window
+    readonly property bool inField: {
+        const f = window ? window.activeFocusItem : null;
+        return !!(f && typeof f.copy === "function" && typeof f.selectAll === "function");
+    }
 
     component Key: Shortcut {
         property string name
@@ -24,8 +28,8 @@ Item {
     Key { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; name: "export"; run: () => keys.window.exportPicked() }
     Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printPicked() }
     Key { sequences: ["Ctrl+I", "Meta+I"]; name: "info"; run: () => keys.window.showInfo() }
-    Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyPicked() }
-    Key { sequences: ["Ctrl+A", "Meta+A"]; name: "all"; run: () => keys.window.pickAll() }
+    Key { sequences: ["Ctrl+C", "Meta+C"]; enabled: !keys.inField; name: "copy"; run: () => keys.window.copyPicked() }
+    Key { sequences: ["Ctrl+A", "Meta+A"]; enabled: !keys.inField; name: "all"; run: () => keys.window.pickAll() }
     Key { sequences: ["Ctrl+Alt+A", "Meta+Alt+A"]; name: "none"; run: () => keys.window.clearPicked() }
     Key { sequences: ["Ctrl+R", "Meta+R"]; name: "left"; run: () => keys.window.rotate(true) }
     Key { sequences: ["Ctrl+Alt+R", "Meta+Alt+R"]; name: "right"; run: () => keys.window.rotate(false) }

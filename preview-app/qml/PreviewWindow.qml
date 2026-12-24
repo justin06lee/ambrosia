@@ -493,6 +493,8 @@ Window {
     }
     readonly property bool textInputFocused: toolbar.search.editing
         || (activeFocusItem !== null && typeof activeFocusItem.insert === "function" && !activeFocusItem.readOnly)
+    readonly property bool anyFieldFocused: toolbar.search.editing
+        || (activeFocusItem !== null && typeof activeFocusItem.copy === "function" && typeof activeFocusItem.selectAll === "function")
     property bool magnifierOn: false
     property real magnifierZoom: 2.5
     property real magnifierX: 320
@@ -812,9 +814,9 @@ Window {
     }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.quit); onActivatedAmbiguously: win.act("quit", win.quit) }
-    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: win.view?.canUndo ?? false; onActivated: win.act("undo", () => win.view.undo()); onActivatedAmbiguously: win.act("undo", () => win.view.undo()) }
-    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: win.view?.canRedo ?? false; onActivated: win.act("redo", () => win.view.redo()); onActivatedAmbiguously: win.act("redo", () => win.view.redo()) }
-    Shortcut { sequences: ["Ctrl+X", "Meta+X"]; enabled: win.editable && (win.view?.selected ?? false); onActivated: win.act("cut", () => win.view.cut()); onActivatedAmbiguously: win.act("cut", () => win.view.cut()) }
+    Shortcut { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: !win.anyFieldFocused && (win.view?.canUndo ?? false); onActivated: win.act("undo", () => win.view.undo()); onActivatedAmbiguously: win.act("undo", () => win.view.undo()) }
+    Shortcut { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: !win.anyFieldFocused && (win.view?.canRedo ?? false); onActivated: win.act("redo", () => win.view.redo()); onActivatedAmbiguously: win.act("redo", () => win.view.redo()) }
+    Shortcut { sequences: ["Ctrl+X", "Meta+X"]; enabled: !win.anyFieldFocused && win.editable && (win.view?.selected ?? false); onActivated: win.act("cut", () => win.view.cut()); onActivatedAmbiguously: win.act("cut", () => win.view.cut()) }
     Shortcut { sequences: ["Ctrl+Shift+I", "Meta+Shift+I"]; enabled: win.editable && (win.view?.selected ?? false); onActivated: win.act("invertSelection", () => win.view.invertSelection()); onActivatedAmbiguously: win.act("invertSelection", () => win.view.invertSelection()) }
     Shortcut { sequences: ["Ctrl+Alt+G", "Meta+Alt+G"]; enabled: win.showsDocument; onActivated: win.act("goTo", win.goTo); onActivatedAmbiguously: win.act("goTo", win.goTo) }
     Shortcut { sequences: ["Ctrl+[", "Meta+[", "Alt+Left"]; enabled: win.view?.canGoBack ?? false; onActivated: win.act("back", () => win.view.back()); onActivatedAmbiguously: win.act("back", () => win.view.back()) }
@@ -828,8 +830,8 @@ Window {
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.editable; onActivated: win.act("crop", () => win.view.crop()); onActivatedAmbiguously: win.act("crop", () => win.view.crop()) }
     Shortcut { sequences: ["Ctrl+Shift+K", "Meta+Shift+K"]; enabled: win.editable; onActivated: win.act("removeBackground", () => win.view.removeBackground()); onActivatedAmbiguously: win.act("removeBackground", () => win.view.removeBackground()) }
     Shortcut { sequences: ["Ctrl+,", "Meta+,"]; onActivated: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")); onActivatedAmbiguously: win.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }
-    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
-    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !win.anyFieldFocused; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
+    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !win.anyFieldFocused; onActivated: win.act("selectAll", win.selectAll); onActivatedAmbiguously: win.act("selectAll", win.selectAll) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.act("find", win.find); onActivatedAmbiguously: win.act("find", win.find) }
     Shortcut { sequences: ["Ctrl+G", "Meta+G"]; onActivated: win.act("findNext", () => win.findNext(1)); onActivatedAmbiguously: win.act("findNext", () => win.findNext(1)) }
     Shortcut { sequences: ["Ctrl+Shift+G", "Meta+Shift+G"]; onActivated: win.act("findPrevious", () => win.findNext(-1)); onActivatedAmbiguously: win.act("findPrevious", () => win.findNext(-1)) }
