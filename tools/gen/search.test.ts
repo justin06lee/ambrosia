@@ -627,4 +627,23 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("cron */15 * * * *", ref)?.answer).toBe("Every 15 minutes");
         expect(evaluateQuickInfo("cron 0 9 * * 1-5", ref)?.answer).toBe("At 09:00 · Mon–Fri");
     });
+
+    test("normalizes dot-segments in file paths, supports accented define, countdown timers, temp weather, TB disks, and hostname status", () => {
+        expect(parseFilePath("~/Documents/../Downloads", "/home/alice")).toEqual({
+            path: "/home/alice/Downloads",
+            name: "Downloads",
+            parent: "/home/alice",
+            display: "~/Downloads",
+        });
+        expect(parseFilePath("/etc/./hosts", "/home/alice")?.path).toBe("/etc/hosts");
+        expect(parseDefineQuery("define café")).toBe("café");
+        expect(parseDefineQuery("definition of naïve")).toBe("naïve");
+        expect(parseTimerQuery("countdown 10m break")).toEqual({ seconds: 600, label: "break", display: "10 min" });
+        expect(parseWeatherQuery("temp in Tokyo")).toBe("Tokyo");
+        expect(parseWeatherQuery("Seoul temperature")).toBe("Seoul");
+        const tb = parseSystemStatus("host=ambrosia-box\nip=10.0.0.5\ndiskAvailGb=1536\ndiskTotalGb=2048\n");
+        expect(tb.diskSummary).toBe("1.5 TB available of 2.0 TB");
+        expect(matchSystemStatusQuery("hostname", tb)?.answer).toBe("ambrosia-box");
+        expect(matchSystemStatusQuery("computer name", tb)?.copyValue).toBe("ambrosia-box");
+    });
 });
