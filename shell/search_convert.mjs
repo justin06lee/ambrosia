@@ -378,6 +378,49 @@ export function parseLocalItems(text) {
     return out;
 }
 
+// Spotlight relevance scoring:
+// 3.0 = exact name prefix
+// 2.2 = exact multi-word acronym / initials (e.g. "am" -> "Activity Monitor", "du" -> "Disk Utility")
+// 2.0 = any word prefix in name or keywords
+// 1.8 = acronym prefix (e.g. "vs" -> "Visual Studio Code")
+// 1.6 / 1.1 = multi-word AND query (all tokens match word-prefix / substring across name + keywords)
+// 1.0 = single-token substring match
+// 0   = no match
+export function scoreQuery(rawQuery, rawName, words) {
+    const q = String(rawQuery ?? "").trim().toLowerCase();
+    if (!q) return 0;
+    const name = String(rawName ?? "").toLowerCase();
+    const list = Array.isArray(words) ? words.map(w => String(w ?? "").toLowerCase()).filter(Boolean) : [name];
+    if (name.startsWith(q)) return 3;
+    const allParts = [];
+    for (const w of list) {
+        const split = w.split(/[\s&_.()\[\]-]+/);
+        for (const p of split)
+            if (p) allParts.push(p);
+    }
+    if (allParts.some(p => p.startsWith(q))) return 2;
+    if (/^[a-z0-9]{2,6}$/.test(q)) {
+        const nameParts = name.split(/[\s&_.()\[\]-]+/).filter(Boolean);
+        if (nameParts.length >= 2) {
+            const initials = nameParts.map(p => p[0]).join("");
+            if (initials === q) return 2.2;
+            if (initials.startsWith(q)) return 1.8;
+        }
+    }
+    if (/\s/.test(q)) {
+        const tokens = q.split(/\s+/).filter(Boolean);
+        if (tokens.length >= 2) {
+            const hay = list.join(" ");
+            if (tokens.every(t => hay.includes(t))) {
+                const allPrefix = tokens.every(t => allParts.some(p => p.startsWith(t)));
+                return allPrefix ? 1.6 : 1.1;
+            }
+        }
+        return 0;
+    }
+    return list.some(w => w.includes(q)) ? 1 : 0;
+}
+
 const MATH_FUNCS = nullMap({
     sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs,
     sin: Math.sin, cos: Math.cos, tan: Math.tan,
