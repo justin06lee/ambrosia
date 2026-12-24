@@ -139,20 +139,49 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Find"; shortcut: "Ctrl+F"; onTriggered: bar.finder.act("find", bar.finder.openSearch) }
     }
     Platform.Menu {
+        id: editMenu
         onAboutToShow: bar.finder.menusOpen += 1
         onAboutToHide: bar.finder.menusOpen = Math.max(0, bar.finder.menusOpen - 1)
         title: "Edit"
-        Platform.MenuItem { text: String(FileOps.undoText ?? "").replace(/&/g, "&&"); shortcut: "Ctrl+Z"; enabled: FileOps.canUndo; onTriggered: bar.finder.act("undo", FileOps.undo) }
-        Platform.MenuItem { text: String(FileOps.redoText ?? "").replace(/&/g, "&&"); shortcut: "Ctrl+Shift+Z"; enabled: FileOps.canRedo; onTriggered: bar.finder.act("redo", FileOps.redo) }
-        Platform.MenuSeparator {}
-        // Finder cuts no files: Copy, then Paste or Move Item Here.
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: false }
+        readonly property var field: {
+            const f = bar.finder.activeFocusItem;
+            return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+        }
+        readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Copy “" + String(bar.finder.model.nameAt(bar.finder.current) ?? "").replace(/&/g, "&&") + "”"
-                : bar.finder.selectedCount > 1 ? "Copy " + bar.finder.selectedCount + " Items" : "Copy"
+            text: editMenu.field !== null ? "Undo" : String(FileOps.undoText ?? "").replace(/&/g, "&&")
+            shortcut: "Ctrl+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : FileOps.canUndo
+            onTriggered: editMenu.field !== null ? (editMenu.field.canUndo ? editMenu.field.undo() : undefined) : bar.finder.act("undo", FileOps.undo)
+        }
+        Platform.MenuItem {
+            text: editMenu.field !== null ? "Redo" : String(FileOps.redoText ?? "").replace(/&/g, "&&")
+            shortcut: "Ctrl+Shift+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : FileOps.canRedo
+            onTriggered: editMenu.field !== null ? (editMenu.field.canRedo ? editMenu.field.redo() : undefined) : bar.finder.act("redo", FileOps.redo)
+        }
+        Platform.MenuSeparator {}
+        // Finder cuts no files: only active non-secret text fields cut text.
+        Platform.MenuItem {
+            text: "Cut"
+            shortcut: "Ctrl+X"
+            enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0
+            onTriggered: { if (editMenu.field && !editMenu.secret && !editMenu.field.readOnly) editMenu.field.cut(); }
+        }
+        Platform.MenuItem {
+            text: editMenu.field !== null
+                ? "Copy"
+                : (bar.finder.selectedCount === 1 ? "Copy “" + String(bar.finder.model.nameAt(bar.finder.current) ?? "").replace(/&/g, "&&") + "”"
+                    : bar.finder.selectedCount > 1 ? "Copy " + bar.finder.selectedCount + " Items" : "Copy")
             shortcut: "Ctrl+C"
-            enabled: bar.finder.hasSelection
-            onTriggered: bar.finder.act("copy", bar.finder.copySelection)
+            enabled: editMenu.field !== null ? (!editMenu.secret && String(editMenu.field.selectedText || "").length > 0) : bar.finder.hasSelection
+            onTriggered: {
+                if (editMenu.field !== null) {
+                    if (!editMenu.secret) editMenu.field.copy();
+                } else {
+                    bar.finder.act("copy", bar.finder.copySelection);
+                }
+            }
         }
         Platform.MenuItem {
             text: bar.finder.selectedCount === 1 ? "Copy “" + String(bar.finder.model.nameAt(bar.finder.current) ?? "").replace(/&/g, "&&") + "” as Pathname"
@@ -162,10 +191,18 @@ Platform.MenuBar {
             onTriggered: bar.finder.act("copyPathnames", bar.finder.copyPathnames)
         }
         Platform.MenuItem {
-            text: FileOps.clipboardCount === 1 ? "Paste Item" : FileOps.clipboardCount > 1 ? "Paste " + FileOps.clipboardCount + " Items" : "Paste"
+            text: editMenu.field !== null
+                ? "Paste"
+                : (FileOps.clipboardCount === 1 ? "Paste Item" : FileOps.clipboardCount > 1 ? "Paste " + FileOps.clipboardCount + " Items" : "Paste")
             shortcut: "Ctrl+V"
-            enabled: FileOps.clipboardCount > 0 && bar.finder.local
-            onTriggered: bar.finder.act("paste", () => bar.finder.paste(false))
+            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canPaste)) : (FileOps.clipboardCount > 0 && bar.finder.local)
+            onTriggered: {
+                if (editMenu.field !== null) {
+                    if (!editMenu.field.readOnly) editMenu.field.paste();
+                } else {
+                    bar.finder.act("paste", () => bar.finder.paste(false));
+                }
+            }
         }
         // Finder shows this one in Paste's place while Option is down; a
         // menu over DBusMenu can't swap items, so it has its own.
@@ -175,7 +212,11 @@ Platform.MenuBar {
             enabled: FileOps.clipboardCount > 0 && bar.finder.local
             onTriggered: bar.finder.act("moveHere", () => bar.finder.paste(true))
         }
-        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.finder.act("all", bar.finder.selectAll) }
+        Platform.MenuItem {
+            text: "Select All"
+            shortcut: "Ctrl+A"
+            onTriggered: editMenu.field !== null ? editMenu.field.selectAll() : bar.finder.act("all", bar.finder.selectAll)
+        }
         Platform.MenuItem { text: "Deselect All"; shortcut: "Ctrl+Alt+A"; enabled: bar.finder.hasSelection; onTriggered: bar.finder.act("deselectAll", bar.finder.clearSelection) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show Clipboard"; onTriggered: bar.finder.act("showClipboard", App.openClipboard) }

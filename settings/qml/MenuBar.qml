@@ -10,8 +10,12 @@ Platform.MenuBar {
     id: bar
 
     required property var settings
-    // The text field with the keyboard, for Edit's items.
-    readonly property var field: settings.activeFocusItem instanceof TextInput ? settings.activeFocusItem : null
+    // The text field with the keyboard, for Edit's items (TextInput or TextEdit).
+    readonly property var field: {
+        const f = settings.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
+    readonly property bool secretField: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
 
     // The menu named for the app. Ambrosia's menu bar shows its rows in its
     // own menu of that name, over Hide and Quit (shell/AppMenu.qml), as a
@@ -29,10 +33,13 @@ Platform.MenuBar {
         onAboutToShow: bar.settings.menusOpen += 1
         onAboutToHide: bar.settings.menusOpen = Math.max(0, bar.settings.menusOpen - 1)
         title: "Edit"
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null; onTriggered: bar.field?.cut() }
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.field !== null; onTriggered: bar.field?.copy() }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field?.paste() }
-        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field?.selectAll() }
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.field !== null && Boolean(bar.field.canUndo); onTriggered: { if (bar.field && bar.field.canUndo) bar.field.undo(); } }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.field !== null && Boolean(bar.field.canRedo); onTriggered: { if (bar.field && bar.field.canRedo) bar.field.redo(); } }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null && !bar.secretField && !bar.field.readOnly && String(bar.field.selectedText || "").length > 0; onTriggered: { if (bar.field && !bar.secretField && !bar.field.readOnly) bar.field.cut(); } }
+        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.field !== null && !bar.secretField && String(bar.field.selectedText || "").length > 0; onTriggered: { if (bar.field && !bar.secretField) bar.field.copy(); } }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null && !bar.field.readOnly && Boolean(bar.field.canPaste); onTriggered: { if (bar.field && !bar.field.readOnly) bar.field.paste(); } }
+        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: { if (bar.field) bar.field.selectAll(); } }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Find"; shortcut: "Ctrl+F"; onTriggered: bar.settings.act("find", bar.settings.findPane) }
     }
@@ -48,7 +55,7 @@ Platform.MenuBar {
             model: Panes.alphabetical
             delegate: Platform.MenuItem {
                 required property var modelData
-                text: modelData.name
+                text: String(modelData.name ?? "").replace(/&/g, "&&")
                 checkable: true
                 checked: bar.settings.sidebarPane === modelData.id
                 onTriggered: bar.settings.choose(modelData.id)

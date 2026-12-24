@@ -84,14 +84,67 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.act("print", bar.preview.printOut) }
     }
     Menu {
+        id: editMenu
         title: "Edit"
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.view?.canUndo ?? false; onTriggered: bar.preview.act("undo", () => bar.view.undo()) }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.view?.canRedo ?? false; onTriggered: bar.preview.act("redo", () => bar.view.redo()) }
+        readonly property var field: {
+            const f = bar.preview.activeFocusItem;
+            return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+        }
+        readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
+        Platform.MenuItem {
+            text: "Undo"
+            shortcut: "Ctrl+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : (bar.view?.canUndo ?? false)
+            onTriggered: editMenu.field !== null ? (editMenu.field.canUndo ? editMenu.field.undo() : undefined) : bar.preview.act("undo", () => bar.view.undo())
+        }
+        Platform.MenuItem {
+            text: "Redo"
+            shortcut: "Ctrl+Shift+Z"
+            enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : (bar.view?.canRedo ?? false)
+            onTriggered: editMenu.field !== null ? (editMenu.field.canRedo ? editMenu.field.redo() : undefined) : bar.preview.act("redo", () => bar.view.redo())
+        }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("cut", () => bar.view.cut()) }
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.view?.hasSelection ?? false; onTriggered: bar.preview.act("copy", bar.preview.copy) }
+        Platform.MenuItem {
+            text: "Cut"
+            shortcut: "Ctrl+X"
+            enabled: editMenu.field !== null
+                ? (!editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0)
+                : (bar.preview.editable && (bar.view?.selected ?? false))
+            onTriggered: {
+                if (editMenu.field !== null) {
+                    if (!editMenu.secret && !editMenu.field.readOnly) editMenu.field.cut();
+                } else {
+                    bar.preview.act("cut", () => bar.view.cut());
+                }
+            }
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: editMenu.field !== null
+                ? (!editMenu.secret && String(editMenu.field.selectedText || "").length > 0)
+                : (bar.view?.hasSelection ?? false)
+            onTriggered: {
+                if (editMenu.field !== null) {
+                    if (!editMenu.secret) editMenu.field.copy();
+                } else {
+                    bar.preview.act("copy", bar.preview.copy);
+                }
+            }
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            shortcut: "Ctrl+V"
+            enabled: editMenu.field !== null && !editMenu.field.readOnly && Boolean(editMenu.field.canPaste)
+            onTriggered: { if (editMenu.field && !editMenu.field.readOnly) editMenu.field.paste(); }
+        }
         Platform.MenuItem { text: "Delete"; enabled: bar.preview.editable && ((bar.view?.selected ?? false) || (bar.view?.chosen ?? -1) >= 0); onTriggered: bar.preview.act("delete", () => bar.view.deleteSelection()) }
-        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.view?.canSelectAll ?? false; onTriggered: bar.preview.act("selectAll", bar.preview.selectAll) }
+        Platform.MenuItem {
+            text: "Select All"
+            shortcut: "Ctrl+A"
+            enabled: editMenu.field !== null || (bar.view?.canSelectAll ?? false)
+            onTriggered: editMenu.field !== null ? editMenu.field.selectAll() : bar.preview.act("selectAll", bar.preview.selectAll)
+        }
         Platform.MenuItem { text: "Invert Selection"; shortcut: "Ctrl+Shift+I"; enabled: bar.preview.editable && (bar.view?.selected ?? false); onTriggered: bar.preview.act("invertSelection", () => bar.view.invertSelection()) }
         Platform.MenuSeparator {}
         Menu {
