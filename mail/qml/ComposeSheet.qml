@@ -149,7 +149,7 @@ Rectangle {
         onActivated: sheet.saveDraftAndClose()
     }
     Shortcut {
-        sequences: ["Escape"]
+        sequences: ["Escape", "Ctrl+.", "Meta+."]
         enabled: sheet.visible && !linkSheet.visible
         onActivated: {
             if (sheet.sendLaterMenuOpen) sheet.sendLaterMenuOpen = false;

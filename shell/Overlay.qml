@@ -112,6 +112,13 @@ PopupWindow {
                     const key = event.key;
                     if (key === Qt.Key_Space || ((key === Qt.Key_Left || key === Qt.Key_Right) && Popups.query !== "")) return;
                 }
+                if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                    if (depth > 1) Popups.closeSubmenus(depth - 2);
+                    else if (notificationCenter.open && notificationCenter.handleEscape()) {}
+                    else Popups.close();
+                    event.accepted = true;
+                    return;
+                }
                 switch (event.key) {
                 case Qt.Key_Escape:
                     if (depth > 1) Popups.closeSubmenus(depth - 2);
