@@ -1009,5 +1009,9 @@ describe("custom smart lists", () => {
         expect(R.sections([l], "list:work", now, {})[0].rows.length).toBe(2);
         const tmpl = R.makeTemplate(l, "Copy", "copy", now);
         expect(tmpl.reminders[1].parent).toBe(tmpl.reminders[0].uid);
+        expect(R.takeDate("Midnight deploy tomorrow at midnight", now)).toEqual({
+            title: "Midnight deploy",
+            due: { date: "2026-12-11", time: "00:00" },
+        });
     });
 });

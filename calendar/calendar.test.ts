@@ -1039,5 +1039,14 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         expect(Ical.readDate("20260230")).toBeNull();
         expect(Ical.readDate("20260229T100000Z")).toBeNull();
         expect(Ical.readDate("20280229T100000Z")).toEqual({ date: "2028-02-29", time: "10:00", utc: true });
+        expect(C.parseQuickEvent("Midnight deploy tomorrow at midnight", new Date(2026, 11, 24, 10, 0))).toEqual({
+            title: "Midnight deploy", day: "2026-12-25", time: "00:00", duration: 60, allDay: false, location: "",
+        });
+        expect(C.parseQuickEvent("Call Mom in 2 hours", new Date(2026, 11, 24, 10, 0))).toEqual({
+            title: "Call Mom", day: "2026-12-24", time: "12:00", duration: 60, allDay: false, location: "",
+        });
+        expect(C.parseQuickEvent("Check oven in 30 mins", new Date(2026, 11, 24, 23, 45))).toEqual({
+            title: "Check oven", day: "2026-12-25", time: "00:15", duration: 60, allDay: false, location: "",
+        });
     });
 });
