@@ -695,11 +695,21 @@ Item {
     }
     TapHandler {
         acceptedButtons: Qt.LeftButton
-        onDoubleTapped: viewer.window.closeViewer()
+        onDoubleTapped: (pt) => {
+            if (pt.position.y < Look.toolbar)
+                return;
+            if (editPanel.visible && pt.position.x >= editPanel.x)
+                return;
+            if (filmstrip.shown && viewer.shelf.count > 1 && pt.position.y >= viewer.height - filmstrip.reservedHeight - 8)
+                return;
+            if (viewer.film && pt.position.y >= viewer.height - 80)
+                return;
+            viewer.window.closeViewer();
+        }
     }
     DragHandler {
         target: null
-        enabled: viewer.zoom <= 1
+        enabled: viewer.zoom <= 1 && !viewer.editing
         onActiveChanged: {
             if (active)
                 viewer.window.startDrag(viewer.row);
@@ -709,7 +719,11 @@ Item {
     }
     TapHandler {
         acceptedButtons: Qt.RightButton
-        onTapped: viewer.window.menuAt(viewer.row)
+        onTapped: (pt) => {
+            if (editPanel.visible && pt.position.x >= editPanel.x)
+                return;
+            viewer.window.menuAt(viewer.row);
+        }
     }
     // Floating macOS Photos "ORIGINAL" pill while holding Compare / M.
     Rectangle {

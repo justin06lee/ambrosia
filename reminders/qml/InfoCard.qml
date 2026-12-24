@@ -116,11 +116,13 @@ Item {
     Platform.Menu {
         id: infoEditMenu
         property var field: null
-        Platform.MenuItem { text: "Cut"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: infoEditMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: infoEditMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: infoEditMenu.field !== null && infoEditMenu.field.canPaste; onTriggered: infoEditMenu.field.paste() }
+        onAboutToShow: card.window.menusOpen++
+        onAboutToHide: card.window.menusOpen = Math.max(0, card.window.menusOpen - 1)
+        Platform.MenuItem { text: "Cut"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: infoEditMenu.field !== null && infoEditMenu.field.canPaste; onTriggered: if (infoEditMenu.field) infoEditMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: infoEditMenu.field !== null && infoEditMenu.field.text.length > 0; onTriggered: infoEditMenu.field.selectAll() }
+        Platform.MenuItem { text: "Select All"; enabled: infoEditMenu.field !== null && infoEditMenu.field.text.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.selectAll() }
         Platform.MenuSeparator { visible: infoEditMenu.field === urlField && urlField.text.trim() !== "" }
         Platform.MenuItem {
             text: "Open URL"
