@@ -9,6 +9,7 @@ import QtQuick.Shapes
 import Qt.labs.folderlistmodel
 import Ambrosia
 import "icons.js" as Icons
+import "desktop_stacks.mjs" as Stacks
 
 // The Dock: pinned apps, then the others that have windows, then Downloads
 // and the Trash, which shows full while the trash has anything in it and
@@ -168,7 +169,19 @@ PanelWindow {
     // The folder is made first, so there's one to watch.
     readonly property string trashDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/Trash/files"
     property bool trashWatched: false
+    property bool warnEmptyTrash: true
     readonly property bool trashFull: trashWatched && trashFiles.count > 0
+    FileView {
+        id: dockFilesConf
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/files.conf"
+        watchChanges: true
+        printErrors: false
+        onLoaded: {
+            const raw = text();
+            dock.warnEmptyTrash = (raw && raw.length <= (1 << 20)) ? Stacks.parseFilesConf(raw).warnEmptyTrash : true;
+        }
+        onFileChanged: reload()
+    }
     FolderListModel {
         id: trashFiles
         showHidden: true
@@ -724,11 +737,13 @@ PanelWindow {
                     badgeIcon: Quickshell.iconPath(Apps.iconName(modelData.icon), "application-x-executable")
                     onClicked: Apps.restoreWindow(modelData.row, modelData.child)
                     onMiddleClicked: Apps.closeChildWindow(modelData.row, modelData.child)
-                    onMenuRequested: dock.openMenu(minItem, [
+                    onMenuRequested: (x, y, alt) => dock.openMenu(minItem, () => [
                         { text: "Show", action: () => Apps.restoreWindow(modelData.row, modelData.child) },
                         { text: "Close Window", action: () => Apps.closeChildWindow(modelData.row, modelData.child) },
                         { separator: true },
-                        { text: "Quit " + (modelData.appName || "App"), action: () => Apps.quit(modelData.row) },
+                        (alt || Popups.optionHeld)
+                            ? { text: "Force Quit " + (modelData.appName || "App"), action: () => Apps.forceQuit(modelData.row) }
+                            : { text: "Quit " + (modelData.appName || "App"), action: () => Apps.quit(modelData.row) },
                     ])
                 }
             }
@@ -913,7 +928,7 @@ PanelWindow {
                 onMenuRequested: (x, y, alt) => dock.openMenu(trash, () => [
                     { text: "Open", action: () => Session.open("trash:/") },
                     { separator: true },
-                    (alt || Popups.optionHeld)
+                    (alt || Popups.optionHeld || !dock.warnEmptyTrash)
                         ? { text: "Empty Trash", enabled: dock.trashFull, action: () => Session.emptyTrash(dock.trashFull) }
                         : { text: "Empty Trash…", enabled: dock.trashFull, action: () => Popups.confirm(dock.screen, {
                             title: "Are you sure you want to permanently erase the items in the Trash?",

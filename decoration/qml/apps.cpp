@@ -6,6 +6,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCall>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
@@ -37,7 +38,12 @@ QVariantMap Apps::badges() const
     if (runtime.isEmpty()) {
         return {};
     }
-    QFile file(runtime + QStringLiteral("/ambrosia-badges.json"));
+    const QString badgePath = runtime + QStringLiteral("/ambrosia-badges.json");
+    const QFileInfo fi(badgePath);
+    if (!fi.isFile() || fi.isSymLink() || fi.size() > 65536) {
+        return {};
+    }
+    QFile file(badgePath);
     // A few lines at most; anything larger isn't the shell's.
     if (!file.open(QIODevice::ReadOnly) || file.size() > 65536) {
         return {};
@@ -52,7 +58,11 @@ QVariantMap Apps::badges() const
 
 void Apps::invokeKWin(const QString &shortcut) const
 {
-    if (shortcut.isEmpty()) {
+    if (shortcut.isEmpty() || shortcut.size() > 128) {
+        return;
+    }
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected()) {
         return;
     }
     QDBusMessage call = QDBusMessage::createMethodCall(
@@ -61,7 +71,7 @@ void Apps::invokeKWin(const QString &shortcut) const
         QStringLiteral("org.kde.kglobalaccel.Component"),
         QStringLiteral("invokeShortcut"));
     call << shortcut;
-    QDBusConnection::sessionBus().asyncCall(call);
+    bus.asyncCall(call);
 }
 
 }
