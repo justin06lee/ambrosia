@@ -587,7 +587,60 @@ Window {
     function openNewFavorite() { newFavoriteSheet.open(); }
     function openDeliveryFallback(reason) { deliveryFallbackSheet.open(reason); }
     function openOutOfOffice() { outOfOfficeSheet.open(); }
-    function openQuotaLimits() { imapQuotaSheet.open(); }
+    function formatQuotaBytes(bytes) {
+        const b = Math.max(0, Number(bytes) || 0);
+        if (b < 1024) return Math.round(b) + " B";
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+        if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
+        return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    }
+    function openQuotaLimits() {
+        const msgs = MailStore.messages || [];
+        const stdOrder = [
+            { id: "inbox", name: "INBOX" },
+            { id: "sent", name: "Sent" },
+            { id: "drafts", name: "Drafts" },
+            { id: "archive", name: "Archive" },
+            { id: "junk", name: "Junk" },
+            { id: "trash", name: "Trash" },
+        ];
+        const buckets = Object.create(null);
+        for (const s of stdOrder)
+            buckets[s.id] = { id: s.id, name: s.name, count: 0, bytes: 0 };
+        let totalBytes = 0;
+        for (const m of msgs) {
+            const key = String(m.mailbox || "inbox").toLowerCase();
+            if (!buckets[key])
+                buckets[key] = { id: key, name: String(m.mailbox || key), count: 0, bytes: 0 };
+            const sz = 256
+                + String(m.subject || "").length
+                + String(m.from || "").length
+                + String(m.to || "").length
+                + String(m.cc || "").length
+                + String(m.body || "").length * 2;
+            buckets[key].count += 1;
+            buckets[key].bytes += sz;
+            totalBytes += sz;
+        }
+        const rows = [];
+        for (const s of stdOrder) {
+            const b = buckets[s.id];
+            rows.push({ id: b.id, name: b.name, count: b.count, size: formatQuotaBytes(b.bytes) });
+        }
+        for (const k of Object.keys(buckets)) {
+            if (stdOrder.some(s => s.id === k)) continue;
+            const b = buckets[k];
+            rows.push({ id: b.id, name: b.name, count: b.count, size: formatQuotaBytes(b.bytes) });
+        }
+        const qOpts = ["Overall"];
+        for (const a of (MailStore.accounts || [])) {
+            const n = String(a.name || a.email || "").trim();
+            if (n !== "" && qOpts.indexOf(n) < 0) qOpts.push(n);
+        }
+        imapQuotaSheet.quotaOptions = qOpts;
+        imapQuotaSheet.selectedQuota = "Overall";
+        imapQuotaSheet.open(rows, formatQuotaBytes(totalBytes) + " (" + msgs.length + " messages)", "Local Mail Store");
+    }
     function openDynamicError(title, detail, secText, priText, onSec, onPri) { dynamicErrorSheet.open(title, detail, secText, priText, onSec, onPri); }
     function openTrackingProtection() { trackingProtectionSheet.open(); }
     function openConnectionDoctor() { connectionDoctorSheet.open(); }
@@ -1901,7 +1954,18 @@ Window {
             }
         }
         OutOfOfficeSheet { id: outOfOfficeSheet; visible: false }
-        ImapQuotaSheet { id: imapQuotaSheet; visible: false }
+        ImapQuotaSheet {
+            id: imapQuotaSheet
+            visible: false
+            onShowMessages: function(mailboxName) {
+                const lower = String(mailboxName || "").toLowerCase();
+                if (["inbox", "sent", "drafts", "archive", "junk", "trash"].indexOf(lower) >= 0)
+                    win.mailbox = lower;
+                else if (mailboxName)
+                    win.mailbox = mailboxName;
+                win.selectedId = "";
+            }
+        }
         DynamicErrorSheet { id: dynamicErrorSheet; visible: false }
         TrackingProtectionSheet { id: trackingProtectionSheet; visible: false }
         PrintingProgressSheet { id: printingProgressSheet; anchors.fill: parent; window: win }

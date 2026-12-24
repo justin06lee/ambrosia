@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Ambrosia
+import Photos
 
 // Library Permissions Repair progress sheet, pixel-matched to macOS 27.3 Photos'
 // IPXLibraryRepairProgressController.nib (492×84 pt).
@@ -27,12 +28,48 @@ Item {
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     function open() {
+        statusText = "Repairing library permissions…";
         progress = 0.0;
+        if (!matchNib)
+            activeControls = true;
         visible = true;
+        if (!matchNib) {
+            progress = 0.15;
+            Library.rescan();
+            repairTimer.restart();
+        }
     }
 
     function dismiss() {
+        repairTimer.stop();
+        closeTimer.stop();
         visible = false;
+    }
+
+    Timer {
+        id: repairTimer
+        interval: 180
+        repeat: true
+        onTriggered: {
+            if (Library.scanning) {
+                sheet.statusText = "Rescanning library photos and metadata…";
+                sheet.progress = Math.min(0.85, sheet.progress + 0.12);
+            } else if (sheet.progress < 0.9) {
+                sheet.statusText = "Verifying library albums and thumbnails…";
+                sheet.progress = Math.min(0.95, sheet.progress + 0.25);
+            } else {
+                sheet.statusText = "Library repair complete.";
+                sheet.progress = 1.0;
+                repairTimer.stop();
+                closeTimer.restart();
+            }
+        }
+    }
+    Timer {
+        id: closeTimer
+        interval: 450
+        repeat: false
+        onTriggered: sheet.dismiss()
     }
 
     visible: false
@@ -72,6 +109,7 @@ Item {
         Text {
             x: 20; y: 20; width: 452; height: 16
             text: sheet.statusText
+            textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
