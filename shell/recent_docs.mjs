@@ -24,11 +24,15 @@ function fileUriToPath(uri) {
         rest = uri.slice("file://".length);
     else
         return "";
+    let decoded = rest;
     try {
-        return decodeURIComponent(rest);
+        decoded = decodeURIComponent(rest);
     } catch (_) {
-        return rest;
+        decoded = rest;
     }
+    if (/[\r\n\0]/.test(decoded))
+        return "";
+    return decoded;
 }
 
 function readAttr(attrs, name) {

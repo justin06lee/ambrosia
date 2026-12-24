@@ -59,7 +59,8 @@ export function parseInboxSummary(rawJson, limit, nowDate, clock24) {
         const sender = String(m.sender || m.from || "Unknown").trim() || "Unknown";
         const subject = String(m.subject || "(No Subject)").trim() || "(No Subject)";
         const preview = String(m.preview || "").replace(/\s+/g, " ").trim();
-        const ts = Number(m.timestamp) || 0;
+        const rawTs = Number(m.timestamp);
+        const ts = Number.isFinite(rawTs) ? rawTs : 0;
         inbox.push({
             id: String(m.id || ""),
             sender,
