@@ -19,18 +19,16 @@ Rectangle {
     height: implicitHeight
     color: dk ? "#242222" : "#ffffff"
 
-    onDkChanged: diagProgressCanvas.requestPaint()
-    onProgressChanged: diagProgressCanvas.requestPaint()
-
     Text {
         x: 20
         y: 20.5
         text: root.headingText
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -40,59 +38,56 @@ Rectangle {
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         text: root.messageText
-        color: root.dk ? "#e5e5e5" : "#262626"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
-    // Pill progress bar (20, 102, 409×8, r=4)
-    Canvas {
-        id: diagProgressCanvas
+    // Pill progress bar (20, 102, 409×8, r=4) — Rectangle-based (no unsupported Canvas.roundedRect)
+    Rectangle {
+        id: diagProgressTrack
         x: 20
         y: 102
         width: 409
         height: 8
-        onPaint: {
-            var ctx = getContext("2d")
-            if (!ctx) return
-            ctx.clearRect(0, 0, width, height)
-            var dk = root.dk
-            ctx.fillStyle = dk ? "#353333" : "#f0f0f0"
-            ctx.beginPath()
-            ctx.roundedRect(0.25, 0.25, width - 0.5, height - 0.5, 3.75, 3.75)
-            ctx.fill()
-            ctx.strokeStyle = dk ? "#3d3b3b" : "#dfdfdf"
-            ctx.lineWidth = 0.5
-            ctx.stroke()
+        radius: 4
+        clip: true
+        color: root.dk ? "#3b3a3a" : "#f3f3f3"
+        border.width: 0.5
+        border.color: root.dk ? "#454444" : "#e5e5e5"
 
-            var clamped = Math.max(0, Math.min(1, root.progress))
-            var fillW = clamped > 0 ? Math.max(8, clamped * width) : 4
-            ctx.fillStyle = clamped > 0 ? (dk ? "#0a84ff" : "#007aff") : "#aaaaaa"
-            ctx.beginPath()
-            ctx.roundedRect(0, 0, fillW, height, fillW < height ? fillW / 2 : 4, 4)
-            ctx.fill()
+        Rectangle {
+            readonly property real clamped: Math.max(0, Math.min(1, root.progress))
+            x: 0
+            y: 0
+            width: clamped > 0 ? Math.max(8, clamped * parent.width) : 4
+            height: parent.height
+            radius: Math.min(4, width / 2)
+            color: clamped > 0 ? "#017aff" : (root.dk ? "#787878" : "#aaaaaa")
         }
     }
 
-    // Cancel button (363, 134, 66×24, r=7)
+    // Cancel button (363, 134, 66×24, r=6)
     Rectangle {
         x: 363
         y: 134
         width: 66
         height: 24
-        radius: 7
-        color: root.dk ? "#353333" : "#ebebeb"
+        radius: 6
+        color: root.dk ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dk ? "#e5e5e5" : "#303030"
+            color: root.dk ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -20,9 +20,9 @@ Rectangle {
     signal cancelClicked()
     signal addClicked()
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 97; y: 20; width: 418; height: 174
@@ -30,13 +30,15 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
 
-    Text { x: 275.5; y: 206; width: 60.5; height: 16; text: "Keychain:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 275.5; y: 206; width: 60.5; height: 16; text: "Keychain:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
-        x: 342; y: 202; width: 173; height: 24; radius: 7; color: root.ctrlFill
-        Text { x: 12; y: 0; width: parent.width - 30; height: 24; text: root.keychainName; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        x: 342; y: 202; width: 173; height: 24; radius: 6; color: root.ctrlFill
+        Text { x: 12; y: 0; width: parent.width - 30; height: 24; text: root.keychainName; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         Canvas {
             x: parent.width - 19; y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
@@ -50,20 +52,20 @@ Rectangle {
     }
 
     Rectangle {
-        x: 20; y: 245; width: 127; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "View Certificates"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 20; y: 245; width: 127; height: 24; radius: 6; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "View Certificates"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.viewCertificatesClicked() }
     }
 
     Rectangle {
-        x: 343; y: 245; width: 80; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 343; y: 245; width: 80; height: 24; radius: 6; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
-        x: 435; y: 245; width: 80; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Add"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 435; y: 245; width: 80; height: 24; radius: 6; color: root.ctrlFill
+        Text { anchors.centerIn: parent; text: "Add"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
     }
 }

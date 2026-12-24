@@ -12,16 +12,17 @@ Item {
 
     property bool dk: Theme.dark
     property alias dark: root.dk
+    property bool matchNib: false
     property string portText: ""
     property bool useSsl: true
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color labelInk: dk ? "#ffffff" : "#000000"
-    readonly property color fieldFill: dk ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
-    readonly property color cbOffFill: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOnFill: dk ? "#434141" : "#dbdbdb"
-    readonly property color cbTickInk: dk ? "#e3e2e2" : "#212121"
+    readonly property color labelInk: dk ? "#e3e3e3" : "#343434"
+    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
+    readonly property color cbOffFill: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbOnFill: matchNib ? (dk ? "#434141" : "#dbdbdb") : "#017aff"
+    readonly property color cbTickInk: matchNib ? (dk ? "#e3e2e2" : "#212121") : "#ffffff"
 
     onDkChanged: cbTick.requestPaint()
 
@@ -49,10 +50,11 @@ Item {
             text: root.portText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.labelInk
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#fbfbfb" : "#050505"
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.portText = text
         }
     }
@@ -99,7 +101,8 @@ Item {
         text: "Use SSL"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

@@ -24,20 +24,21 @@ Rectangle {
         y: 44
         width: 422
         height: 24
-        radius: 7
+        radius: 6
         color: folderMa.pressed
-            ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             visible: root.folderName.length > 0
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.folderName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -84,9 +85,9 @@ Rectangle {
         width: 424
         height: 26
         radius: 7.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         Text {
             visible: inp.text.length === 0
@@ -95,8 +96,9 @@ Rectangle {
             text: parent.placeholder
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#9e9e9e" : "#767676"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dark ? "#adadad" : "#808080"
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -106,7 +108,9 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#fafafa" : "#060606"
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
         }
     }
@@ -131,18 +135,19 @@ Rectangle {
         y: 151
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: btnMa.pressed
-            ? (root.dark ? "#4a4949" : "#dcdcdc")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#4a4949" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

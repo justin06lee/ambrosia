@@ -6,6 +6,7 @@ Rectangle {
     id: root
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string statusText: qsTr("Canceling Diagnostics...")
 
     implicitWidth: 449
@@ -48,10 +49,11 @@ Rectangle {
         x: 152
         y: 21
         text: root.statusText
-        color: root.dk ? "#dfdfdf" : "#000000"
+        color: root.dk ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 }
