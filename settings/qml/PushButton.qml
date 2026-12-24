@@ -14,12 +14,19 @@ Rectangle {
     property real minimumWidth: 0
     signal clicked()
 
+    readonly property bool windowActive: {
+        const w = button.Window.window;
+        if (!w) return true;
+        return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
+    }
+    readonly property bool primaryActive: primary && windowActive && !(!enabled && Boolean(button.Window.window?.underSheet))
+
     implicitWidth: Math.max(primary ? 64 : 0, minimumWidth, label.implicitWidth + 22)
     implicitHeight: Look.popupHeight
     radius: Look.pushRadius
     color: !enabled ? Look.faceDisabled
-         : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
-                   : (tap.pressed ? Look.facePressed : (onWindow ? Look.windowFace : Look.face))
+         : primaryActive ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
+                         : (tap.pressed ? Look.facePressed : (onWindow ? Look.windowFace : Look.face))
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: primary
         ? (Look.dark ? "#ffffff" : "#1c1c1e")
@@ -48,7 +55,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
-        color: !button.enabled ? Look.inkDisabled : button.primary ? Theme.accent.fg : Theme.color.label.primary
+        color: !button.enabled ? Look.inkDisabled : button.primaryActive ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {
         anchors.fill: parent

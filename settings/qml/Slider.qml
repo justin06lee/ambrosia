@@ -55,6 +55,13 @@ Item {
         size: slider.minSize
         color: Theme.color.label.secondary
     }
+    readonly property bool windowActive: {
+        const w = slider.Window.window;
+        if (!w) return true;
+        return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
+    }
+    readonly property bool inactiveAccent: !windowActive || (!slider.enabled && Boolean(slider.Window.window?.underSheet))
+
     Item {
         id: groove
         x: slider.lead
@@ -73,7 +80,7 @@ Item {
             width: knob.x + knob.width / 2
             height: Look.sliderTrack
             radius: height / 2
-            color: Look.accentBlue
+            color: slider.inactiveAccent ? Look.switchInactive : Look.accentBlue
         }
         Repeater {
             model: slider.ticks

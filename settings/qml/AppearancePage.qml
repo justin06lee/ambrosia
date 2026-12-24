@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Ambrosia
 import Settings
@@ -83,106 +84,339 @@ Page {
                 text: qsTr("Liquid Glass")
             }
             // Scenic preview card showing a miniature Liquid Glass toolbar
-            // whose translucency responds live to the clear-to-tinted slider.
+            // with real blurred backdrop refraction responding live to glassTint.
             Rectangle {
+                id: cardMask
+                x: 182; y: 10; width: 280; height: 179; radius: 16
+                visible: false
+                layer.enabled: true
+            }
+            Item {
                 id: glassPreview
                 x: 182
                 y: 10
                 width: 280
                 height: 179
-                radius: 16
-                clip: true
-                color: Look.dark ? "#1e2a38" : "#c9dff5"
-                border.width: 0.5
-                border.color: Look.dark ? "#30ffffff" : "#22000000"
 
-                // Sky & sunlit horizon backdrop
-                Rectangle {
+                // Original sunlit courtyard & curved-glass pavilion scene
+                Item {
+                    id: previewScene
                     anchors.fill: parent
-                    radius: parent.radius
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#76aee8" }
-                        GradientStop { position: 0.48; color: "#bad9f5" }
-                        GradientStop { position: 0.65; color: "#507a32" }
-                        GradientStop { position: 1.0; color: "#223318" }
+                    layer.enabled: true
+
+                    // Sunlit sky with wispy horizon clouds
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            GradientStop { position: 0.00; color: "#5e9ee2" }
+                            GradientStop { position: 0.34; color: "#9bc6ee" }
+                            GradientStop { position: 0.56; color: "#d6e8f8" }
+                            GradientStop { position: 0.60; color: "#4e7531" }
+                            GradientStop { position: 0.84; color: "#2d481e" }
+                            GradientStop { position: 1.00; color: "#1c2a14" }
+                        }
+                    }
+
+                    // Soft cirrus cloud band
+                    Rectangle { x: 18; y: 18; width: 112; height: 18; radius: 9; color: "#58ffffff" }
+                    Rectangle { x: 52; y: 30; width: 138; height: 14; radius: 7; color: "#44ffffff" }
+                    Rectangle { x: 130; y: 14; width: 92; height: 14; radius: 7; color: "#48ffffff" }
+
+                    // Distant sunlit ridge silhouette
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: 0
+                            fillColor: "#6f966a"
+                            startX: 0; startY: 112
+                            PathQuad { x: 100; y: 92; controlX: 52; controlY: 88 }
+                            PathQuad { x: 205; y: 100; controlX: 152; controlY: 96 }
+                            PathLine { x: 280; y: 96 }
+                            PathLine { x: 280; y: 145 }
+                            PathLine { x: 0; y: 145 }
+                        }
+                    }
+
+                    // Curved glass architectural pavilion on the right with metallic canopies
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        // Upper facade curve
+                        ShapePath {
+                            strokeWidth: 0
+                            fillGradient: LinearGradient {
+                                x1: 148; y1: 16; x2: 280; y2: 140
+                                GradientStop { position: 0.0; color: "#eef3f8" }
+                                GradientStop { position: 0.45; color: "#c9d4df" }
+                                GradientStop { position: 1.0; color: "#8e9ba8" }
+                            }
+                            startX: 168; startY: 42
+                            PathQuad { x: 280; y: 16; controlX: 218; controlY: 20 }
+                            PathLine { x: 280; y: 134 }
+                            PathLine { x: 152; y: 134 }
+                            PathQuad { x: 168; y: 42; controlX: 150; controlY: 78 }
+                        }
+                        // Dark sky-reflecting glass floor ribbons
+                        ShapePath {
+                            strokeWidth: 0; fillColor: "#46586b"
+                            startX: 160; startY: 58
+                            PathQuad { x: 280; y: 38; controlX: 218; controlY: 42 }
+                            PathLine { x: 280; y: 54 }
+                            PathQuad { x: 158; y: 72; controlX: 218; controlY: 57 }
+                        }
+                        ShapePath {
+                            strokeWidth: 0; fillColor: "#3a4b5d"
+                            startX: 156; startY: 84
+                            PathQuad { x: 280; y: 66; controlX: 218; controlY: 70 }
+                            PathLine { x: 280; y: 82 }
+                            PathQuad { x: 155; y: 98; controlX: 218; controlY: 85 }
+                        }
+                        ShapePath {
+                            strokeWidth: 0; fillColor: "#2d3c4c"
+                            startX: 154; startY: 108
+                            PathQuad { x: 280; y: 94; controlX: 218; controlY: 97 }
+                            PathLine { x: 280; y: 112 }
+                            PathQuad { x: 154; y: 124; controlX: 218; controlY: 113 }
+                        }
+                    }
+
+                    // Sunlit walkway curving into the trees
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: 0
+                            fillGradient: LinearGradient {
+                                x1: 120; y1: 130; x2: 195; y2: 155
+                                GradientStop { position: 0.0; color: "#c9c5b8" }
+                                GradientStop { position: 1.0; color: "#8e8b7e" }
+                            }
+                            startX: 130; startY: 132
+                            PathQuad { x: 196; y: 155; controlX: 156; controlY: 142 }
+                            PathLine { x: 126; y: 155 }
+                            PathQuad { x: 122; y: 132; controlX: 118; controlY: 142 }
+                        }
+                    }
+
+                    // Organic layered sunlit grove on the left (canopy shadows + warm leaf highlights)
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: 0
+                            fillGradient: LinearGradient {
+                                x1: 0; y1: 56; x2: 140; y2: 155
+                                GradientStop { position: 0.0; color: "#4e7c2d" }
+                                GradientStop { position: 0.55; color: "#2d521b" }
+                                GradientStop { position: 1.0; color: "#192d10" }
+                            }
+                            startX: 0; startY: 66
+                            PathQuad { x: 46; y: 58; controlX: 22; controlY: 48 }
+                            PathQuad { x: 88; y: 74; controlX: 70; controlY: 56 }
+                            PathQuad { x: 126; y: 92; controlX: 110; controlY: 74 }
+                            PathQuad { x: 148; y: 124; controlX: 144; controlY: 102 }
+                            PathLine { x: 148; y: 156 }
+                            PathLine { x: 0; y: 156 }
+                        }
+                        ShapePath {
+                            strokeWidth: 0; fillColor: "#689a38"
+                            startX: 14; startY: 76
+                            PathQuad { x: 64; y: 74; controlX: 40; controlY: 58 }
+                            PathQuad { x: 92; y: 96; controlX: 84; controlY: 76 }
+                            PathQuad { x: 42; y: 106; controlX: 68; controlY: 108 }
+                            PathQuad { x: 14; y: 76; controlX: 16; controlY: 94 }
+                        }
+                        ShapePath {
+                            strokeWidth: 0; fillColor: "#7bb042"
+                            startX: 62; startY: 96
+                            PathQuad { x: 114; y: 102; controlX: 90; controlY: 82 }
+                            PathQuad { x: 122; y: 128; controlX: 126; controlY: 114 }
+                            PathQuad { x: 74; y: 128; controlX: 98; controlY: 134 }
+                            PathQuad { x: 62; y: 96; controlX: 60; controlY: 114 }
+                        }
+                    }
+
+                    // Bottom caption bar (real frosted header strip)
+                    Rectangle {
+                        x: 0; y: parent.height - 26; width: parent.width; height: 26
+                        color: Look.dark ? "#e81b1b1d" : "#f2fafafc"
+                        Label {
+                            x: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: qsTr("Welcome to Ambrosia")
+                            font.pixelSize: 13
+                            font.weight: 600
+                            color: Look.dark ? "#ffffff" : "#1d1d1f"
+                        }
                     }
                 }
-                // Architectural curved pavilion accent on right
-                Rectangle {
-                    x: 158; y: 12; width: 152; height: 120; radius: 44
-                    color: "#dde6ef"
-                    opacity: 0.92
-                    Rectangle { x: 10; y: 30; width: 130; height: 14; radius: 7; color: "#5e6a78"; opacity: 0.55 }
-                    Rectangle { x: 14; y: 54; width: 126; height: 14; radius: 7; color: "#4e5b68"; opacity: 0.50 }
-                    Rectangle { x: 18; y: 78; width: 120; height: 14; radius: 7; color: "#3d4a58"; opacity: 0.45 }
-                }
-                // Foliage depth silhouette on left
-                Rectangle { x: -16; y: 58; width: 126; height: 112; radius: 56; color: "#2d511c"; opacity: 0.85 }
-                Rectangle { x: 46; y: 74; width: 108; height: 94; radius: 48; color: "#3d6b24"; opacity: 0.80 }
 
-                // Miniature Liquid Glass toolbar pills (opacity tracks glassTint)
+                // Blurred copy of the scene for authentic Liquid Glass refraction inside pills
+                Item {
+                    id: blurredScene
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: true
+                    MultiEffect {
+                        anchors.fill: parent
+                        source: previewScene
+                        blurEnabled: true
+                        blur: 0.72
+                        blurMax: 24
+                        saturation: 0.25
+                    }
+                }
+
+                // Miniature Liquid Glass toolbar pills sampling the live blurred scene
                 Row {
+                    id: previewToolbar
                     x: 10
                     y: 10
                     spacing: 8
-                    readonly property real frost: 0.34 + page.glassTint * 0.42
-                    readonly property color pillBg: Look.dark
-                        ? Qt.rgba(0.22, 0.22, 0.24, frost)
-                        : Qt.rgba(0.97, 0.98, 1.0, frost)
-                    readonly property color pillRim: Look.dark ? "#55ffffff" : "#88ffffff"
+                    readonly property real frost: Look.dark ? (0.28 + page.glassTint * 0.44) : (0.34 + page.glassTint * 0.48)
+                    readonly property color pillTint: Look.dark
+                        ? Qt.rgba(0.14, 0.14, 0.16, frost)
+                        : Qt.rgba(0.98, 0.99, 1.0, frost)
+                    readonly property color pillRim: Look.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.84)
+                    readonly property color pillEdge: Look.dark ? Qt.rgba(0, 0, 0, 0.36) : Qt.rgba(0, 0, 0, 0.10)
                     readonly property color pillInk: Look.dark ? "#f5f5f7" : "#1d1d1f"
 
-                    // Share + More pill
-                    Rectangle {
-                        width: 68; height: 32; radius: 16
-                        color: parent.pillBg
-                        border.width: 1; border.color: parent.pillRim
+                    // Share + More glass pill
+                    Item {
+                        id: sharePill
+                        width: 68; height: 32
+                        Rectangle { id: shareMask; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true }
+                        ShaderEffectSource {
+                            anchors.fill: parent
+                            sourceItem: blurredScene
+                            sourceRect: Qt.rect(previewToolbar.x + sharePill.x, previewToolbar.y, width, height)
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: shareMask
+                            }
+                        }
+                        Rectangle {
+                            anchors.fill: parent; radius: 16
+                            color: previewToolbar.pillTint
+                            border.width: 0.75; border.color: previewToolbar.pillEdge
+                            Rectangle {
+                                anchors.fill: parent; anchors.margins: 0.75; radius: 15.25
+                                color: "transparent"; border.width: 0.75; border.color: previewToolbar.pillRim
+                            }
+                        }
                         Row {
                             anchors.centerIn: parent
                             spacing: 16
-                            Label { text: "↑"; font.pixelSize: 13; font.weight: 600; color: parent.parent.parent.pillInk }
-                            Label { text: "•••"; font.pixelSize: 10; font.weight: 700; color: parent.parent.parent.pillInk; anchors.verticalCenter: parent.verticalCenter }
+                            // Share box-with-up-arrow vector glyph
+                            Shape {
+                                width: 12; height: 14; anchors.verticalCenter: parent.verticalCenter
+                                preferredRendererType: Shape.CurveRenderer
+                                ShapePath {
+                                    strokeColor: previewToolbar.pillInk; strokeWidth: 1.35; fillColor: "transparent"
+                                    capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
+                                    startX: 6; startY: 8.5
+                                    PathLine { x: 6; y: 1.5 }
+                                    PathMove { x: 3.5; y: 4 }
+                                    PathLine { x: 6; y: 1.5 }
+                                    PathLine { x: 8.5; y: 4 }
+                                    PathMove { x: 3.5; y: 5.5 }
+                                    PathLine { x: 2; y: 5.5 }
+                                    PathLine { x: 2; y: 12.5 }
+                                    PathLine { x: 10; y: 12.5 }
+                                    PathLine { x: 10; y: 5.5 }
+                                    PathLine { x: 8.5; y: 5.5 }
+                                }
+                            }
+                            Row {
+                                spacing: 2.5; anchors.verticalCenter: parent.verticalCenter
+                                Repeater {
+                                    model: 3
+                                    Rectangle { width: 2.5; height: 2.5; radius: 1.25; color: previewToolbar.pillInk }
+                                }
+                            }
                         }
                     }
-                    // Tabs circle
-                    Rectangle {
-                        width: 32; height: 32; radius: 16
-                        color: parent.pillBg
-                        border.width: 1; border.color: parent.pillRim
+
+                    // Tabs glass circle
+                    Item {
+                        id: tabsPill
+                        width: 32; height: 32
+                        Rectangle { id: tabsMask; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true }
+                        ShaderEffectSource {
+                            anchors.fill: parent
+                            sourceItem: blurredScene
+                            sourceRect: Qt.rect(previewToolbar.x + tabsPill.x, previewToolbar.y, width, height)
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: tabsMask
+                            }
+                        }
                         Rectangle {
-                            anchors.centerIn: parent
-                            width: 11; height: 11; radius: 2.5
-                            color: "transparent"
-                            border.width: 1.5; border.color: parent.parent.pillInk
+                            anchors.fill: parent; radius: 16
+                            color: previewToolbar.pillTint
+                            border.width: 0.75; border.color: previewToolbar.pillEdge
+                            Rectangle {
+                                anchors.fill: parent; anchors.margins: 0.75; radius: 15.25
+                                color: "transparent"; border.width: 0.75; border.color: previewToolbar.pillRim
+                            }
+                        }
+                        // Overlapping tabs glyph
+                        Item {
+                            anchors.centerIn: parent; width: 13; height: 13
+                            Rectangle { x: 0; y: 3; width: 9; height: 9; radius: 2; color: "transparent"; border.width: 1.35; border.color: previewToolbar.pillInk }
+                            Rectangle { x: 4; y: 0; width: 9; height: 9; radius: 2; color: "transparent"; border.width: 1.35; border.color: previewToolbar.pillInk; opacity: 0.78 }
                         }
                     }
-                    // Search pill
-                    Rectangle {
-                        width: 140; height: 32; radius: 16
-                        color: parent.pillBg
-                        border.width: 1; border.color: parent.pillRim
+
+                    // Search glass pill
+                    Item {
+                        id: searchPill
+                        width: 140; height: 32
+                        Rectangle { id: searchMask; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true }
+                        ShaderEffectSource {
+                            anchors.fill: parent
+                            sourceItem: blurredScene
+                            sourceRect: Qt.rect(previewToolbar.x + searchPill.x, previewToolbar.y, width, height)
+                            layer.enabled: true
+                            layer.effect: MultiEffect {
+                                maskEnabled: true
+                                maskSource: searchMask
+                            }
+                        }
+                        Rectangle {
+                            anchors.fill: parent; radius: 16
+                            color: previewToolbar.pillTint
+                            border.width: 0.75; border.color: previewToolbar.pillEdge
+                            Rectangle {
+                                anchors.fill: parent; anchors.margins: 0.75; radius: 15.25
+                                color: "transparent"; border.width: 0.75; border.color: previewToolbar.pillRim
+                            }
+                        }
                         Row {
                             x: 12
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 6
-                            Glyph { name: "search"; size: 12; color: parent.parent.parent.pillInk; anchors.verticalCenter: parent.verticalCenter }
-                            Label { text: qsTr("Search"); font.pixelSize: 13; color: parent.parent.parent.pillInk; anchors.verticalCenter: parent.verticalCenter }
+                            Glyph { name: "search"; size: 12; color: previewToolbar.pillInk; anchors.verticalCenter: parent.verticalCenter }
+                            Label { text: qsTr("Search"); font.pixelSize: 13; color: previewToolbar.pillInk; opacity: 0.76; anchors.verticalCenter: parent.verticalCenter }
                         }
                     }
                 }
 
-                // Bottom caption bar (darkened in Dark, translucent white in Light)
+                // Round the whole preview card cleanly via MultiEffect mask + subtle outer rim
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: cardMask
+                }
                 Rectangle {
-                    x: 0; y: parent.height - 24; width: parent.width; height: 24
-                    color: Look.dark ? "#d818181a" : "#e8f8f8fa"
-                    Label {
-                        x: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Welcome to Ambrosia")
-                        font.pixelSize: 13
-                        font.weight: 600
-                        color: Look.dark ? "#ffffff" : "#1d1d1f"
-                    }
+                    anchors.fill: parent
+                    radius: 16
+                    color: "transparent"
+                    border.width: 0.5
+                    border.color: Look.dark ? "#34ffffff" : "#22000000"
                 }
             }
 

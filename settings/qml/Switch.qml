@@ -39,11 +39,18 @@ Item {
             : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
     }
 
+    readonly property bool windowActive: {
+        const w = control.Window.window;
+        if (!w) return true;
+        return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
+    }
+    readonly property bool inactiveAccent: !windowActive || (!control.enabled && Boolean(control.Window.window?.underSheet))
+
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        // Under a sheet (disabled there), gray; a sheet's own keeps the accent.
-        color: !control.checked ? Look.switchOff : !control.enabled && control.Window.window?.underSheet ? Look.switchInactive : Look.accentBlue
+        // Dim to neutral gray when the window is inactive or dimmed under a sheet, as on macOS.
+        color: !control.checked ? Look.switchOff : control.inactiveAccent ? Look.switchInactive : Look.accentBlue
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.increaseContrast ? (Look.dark ? "#9e9c9a" : "#48484a") : (Look.dark ? "#636160" : "#a8a8ac")
         Behavior on color { enabled: control.animated && !Theme.reduceMotion; ColorAnimation { duration: Theme.fade.fast } }

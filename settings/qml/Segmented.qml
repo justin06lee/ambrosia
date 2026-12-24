@@ -43,6 +43,13 @@ Rectangle {
             : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
     }
 
+    readonly property bool windowActive: {
+        const w = control.Window.window;
+        if (!w) return true;
+        return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
+    }
+    readonly property bool inactiveAccent: !windowActive || (!control.enabled && Boolean(control.Window.window?.underSheet))
+
     Row {
         anchors.fill: parent
         Repeater {
@@ -60,12 +67,12 @@ Rectangle {
                     anchors.fill: parent
                     radius: Look.segmentedRadius
                     visible: segment.chosen
-                    color: Look.accentBlue
+                    color: control.inactiveAccent ? Look.selectionInactive : Look.accentBlue
                 }
                 Label {
                     anchors.centerIn: parent
                     text: segment.modelData.text
-                    color: segment.chosen ? Theme.accent.fg : Theme.color.label.primary
+                    color: segment.chosen && !control.inactiveAccent ? Theme.accent.fg : Theme.color.label.primary
                 }
                 MouseArea { anchors.fill: parent; onClicked: control.chosen(segment.modelData.value) }
             }
