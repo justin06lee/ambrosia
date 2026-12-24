@@ -8,6 +8,10 @@ Item {
     id: keys
 
     required property var window
+    readonly property bool inField: {
+        const f = window ? window.activeFocusItem : null;
+        return !!(f && typeof f.copy === "function" && typeof f.selectAll === "function");
+    }
 
     component Key: Shortcut {
         property string name
@@ -25,14 +29,14 @@ Item {
     Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
     Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+,", "Meta+,"]; name: "settings"; run: () => keys.window.showSettings() }
-    Key { sequences: ["Ctrl+Z", "Meta+Z"]; name: "undo"; run: () => keys.window.undo() }
-    Key { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; name: "redo"; run: () => keys.window.redo() }
+    Key { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: !keys.inField; name: "undo"; run: () => keys.window.undo() }
+    Key { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: !keys.inField; name: "redo"; run: () => keys.window.redo() }
     // (In a field these four are the field's: it takes them first.)
-    Key { sequences: ["Ctrl+X", "Meta+X"]; name: "cut"; run: () => keys.window.cutPicked() }
-    Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyPicked() }
-    Key { sequences: ["Ctrl+V", "Meta+V"]; name: "paste"; run: () => keys.window.pasteRows() }
-    Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicatePicked() }
-    Key { sequences: ["Ctrl+A", "Meta+A"]; name: "selectAll"; run: () => keys.window.selectAll() }
+    Key { sequences: ["Ctrl+X", "Meta+X"]; enabled: !keys.inField; name: "cut"; run: () => keys.window.cutPicked() }
+    Key { sequences: ["Ctrl+C", "Meta+C"]; enabled: !keys.inField; name: "copy"; run: () => keys.window.copyPicked() }
+    Key { sequences: ["Ctrl+V", "Meta+V"]; enabled: !keys.inField; name: "paste"; run: () => keys.window.pasteRows() }
+    Key { sequences: ["Ctrl+D", "Meta+D"]; enabled: !keys.inField; name: "duplicate"; run: () => keys.window.duplicatePicked() }
+    Key { sequences: ["Ctrl+A", "Meta+A"]; enabled: !keys.inField; name: "selectAll"; run: () => keys.window.selectAll() }
     Key { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; name: "done"; run: () => keys.window.markDone() }
     Key { sequences: ["Ctrl+]", "Meta+]"]; name: "indent"; run: () => keys.window.indent() }
     Key { sequences: ["Ctrl+[", "Meta+["]; name: "outdent"; run: () => keys.window.outdent() }

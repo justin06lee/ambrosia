@@ -8,6 +8,10 @@ Item {
     id: keys
 
     required property var window
+    readonly property bool inField: {
+        const f = window ? window.activeFocusItem : null;
+        return !!(f && typeof f.copy === "function" && typeof f.selectAll === "function");
+    }
 
     component Key: Shortcut {
         property string name
@@ -23,16 +27,16 @@ Item {
     Key { sequences: ["Ctrl+E", "Meta+E"]; name: "edit"; run: () => keys.window.editEvent() }
     Key { sequences: ["Ctrl+D", "Meta+D"]; name: "duplicate"; run: () => keys.window.duplicate() }
     // (With no field in use: the chosen event's.)
-    Key { sequences: ["Ctrl+X", "Meta+X"]; name: "cut"; run: () => keys.window.cutEvent() }
-    Key { sequences: ["Ctrl+C", "Meta+C"]; name: "copy"; run: () => keys.window.copyEvent() }
-    Key { sequences: ["Ctrl+V", "Meta+V"]; name: "paste"; run: () => keys.window.pasteEvent() }
+    Key { sequences: ["Ctrl+X", "Meta+X"]; enabled: !keys.inField; name: "cut"; run: () => keys.window.cutEvent() }
+    Key { sequences: ["Ctrl+C", "Meta+C"]; enabled: !keys.inField; name: "copy"; run: () => keys.window.copyEvent() }
+    Key { sequences: ["Ctrl+V", "Meta+V"]; enabled: !keys.inField; name: "paste"; run: () => keys.window.pasteEvent() }
     Key { sequences: ["Ctrl+P", "Meta+P"]; name: "print"; run: () => keys.window.printCurrent() }
     Key { sequences: ["Ctrl+W", "Meta+W"]; name: "close"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+M", "Meta+M"]; name: "minimize"; run: () => keys.window.showMinimized() }
     Key { sequences: ["Ctrl+Q", "Meta+Q"]; name: "quit"; run: () => keys.window.close() }
     Key { sequences: ["Ctrl+,", "Meta+,"]; name: "settings"; run: () => keys.window.showSettings() }
-    Key { sequences: ["Ctrl+Z", "Meta+Z"]; name: "undo"; run: () => keys.window.undo() }
-    Key { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; name: "redo"; run: () => keys.window.redo() }
+    Key { sequences: ["Ctrl+Z", "Meta+Z"]; enabled: !keys.inField; name: "undo"; run: () => keys.window.undo() }
+    Key { sequences: ["Ctrl+Shift+Z", "Meta+Shift+Z"]; enabled: !keys.inField; name: "redo"; run: () => keys.window.redo() }
     Key { sequences: ["Ctrl+1", "Meta+1"]; name: "day"; run: () => keys.window.show("day") }
     Key { sequences: ["Ctrl+2", "Meta+2"]; name: "week"; run: () => keys.window.show("week") }
     Key { sequences: ["Ctrl+3", "Meta+3"]; name: "month"; run: () => keys.window.show("month") }
