@@ -100,6 +100,13 @@ test("filtering history rows by expression, result, operator alias, or unit", ()
   expect(bySlash.map((r: any) => r.heading ?? r.entry.asked)).toEqual(["Yesterday", "100÷4"]);
   expect(bySlash[1].index).toBe(2);
 
+  // Multi-token AND across value + unit and comma-insensitive number search
+  expect(History.rows(list, now, "10 kg").map((r: any) => r.heading ?? r.entry.asked)).toEqual(["Today", "10"]);
+  expect(History.rows(list, now, "kg lb").map((r: any) => r.heading ?? r.entry.asked)).toEqual(["Today", "10"]);
+  const big = [sum("1,000+250", "1,250", 1250, now)];
+  expect(History.rows(big, now, "1250").length).toBe(2);
+  expect(History.rows(big, now, "1000").length).toBe(2);
+
   expect(History.rows(list, now, "99999")).toEqual([]);
 });
 

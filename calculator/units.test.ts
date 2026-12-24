@@ -90,6 +90,11 @@ test("a search looks through every kind", () => {
   expect(Units.found("kilogram").map((u: any) => u.name)).toEqual(["Kilogram", "Kilogram-Force"]);
   expect(Units.found("kg").map((u: any) => u.id)).toEqual(["kilogram"]);
   expect(Units.found("temperature").map((u: any) => u.id)).toEqual(["celsius", "fahrenheit", "kelvin"]);
+  // Accent-folded and multi-word AND unit search
+  expect(Units.found("korea won").map((u: any) => u.id)).toEqual(["KRW"]);
+  expect(Units.found("sao tome").map((u: any) => u.id)).toEqual(["STN"]);
+  expect(Units.found("iceland krona").map((u: any) => u.id)).toEqual(["ISK"]);
+  expect(Units.found("km hour").map((u: any) => u.id)).toContain("kilometer per hour");
   expect(Units.found("  ")).toEqual([]);
 });
 

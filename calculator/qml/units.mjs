@@ -278,26 +278,32 @@ export function opening(currency) {
     return { from: from, to: partnerOf(from) };
 }
 
+function foldText(s) {
+    return String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 // The units whose name, sign, or category has the words searched for, of any
-// kind: the one named or signed just so first, then those that begin with them,
-// then name matches, then category matches (e.g. "temperature", "pressure").
+// kind: exact name/symbol first, then prefix, then substring, then multi-word
+// AND across name+symbol+category (accent-folded), then category matches.
 export function found(text) {
     if (typeof text !== "string")
         return [];
-    const wanted = text.trim().toLowerCase();
+    const wanted = foldText(text).trim();
     if (wanted === "")
         return [];
+    const tokens = wanted.split(/\s+/).filter(Boolean);
     const ranked = [[], [], [], []];
     for (const category of categories) {
-        const catLow = category.name.toLowerCase();
-        const catMatch = wanted.length >= 3 && catLow.includes(wanted);
+        const catLow = foldText(category.name);
+        const catMatch = tokens.length === 1 && wanted.length >= 3 && catLow.includes(wanted);
         for (const one of category.units) {
-            const name = one.name.toLowerCase();
-            if (name === wanted || one.symbol.toLowerCase() === wanted)
+            const name = foldText(one.name);
+            const sym = foldText(one.symbol);
+            if (name === wanted || sym === wanted)
                 ranked[0].push(one);
             else if (name.startsWith(wanted))
                 ranked[1].push(one);
-            else if (name.includes(wanted))
+            else if (name.includes(wanted) || (tokens.length > 1 && tokens.every(t => (name + " " + sym + " " + catLow).includes(t))))
                 ranked[2].push(one);
             else if (catMatch)
                 ranked[3].push(one);
