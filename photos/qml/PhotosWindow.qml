@@ -52,6 +52,13 @@ Window {
     property bool hiddenUnlocked: false
     property bool hiddenAuthPending: false
     readonly property bool hiddenLocked: source === "hidden" && Prefs.requirePassword && !hiddenUnlocked
+    onHiddenLockedChanged: {
+        if (hiddenLocked) {
+            showing = -1;
+            picked = ({});
+            ++pickRevision;
+        }
+    }
     onSourceChanged: {
         if (source !== "hidden") {
             hiddenUnlocked = false;
@@ -206,7 +213,7 @@ Window {
         ++pickRevision;
     }
     function pickAll() {
-        if (viewing || cards)
+        if (viewing || cards || hiddenLocked)
             return;
         const next = {};
         const all = shelf.paths(0, shelf.count - 1);
@@ -242,6 +249,8 @@ Window {
             .sort((a, b) => a.row - b.row).map(each => each.path);
     }
     function targets() {
+        if (hiddenLocked)
+            return [];
         return viewing ? [shelf.pathAt(showing)].filter(path => path !== "") : pickedPaths();
     }
     function settle() {
@@ -332,7 +341,7 @@ Window {
         grid.reveal(next);
     }
     function open(row) {
-        if (row < 0 || row >= shelf.count)
+        if (hiddenLocked || row < 0 || row >= shelf.count)
             return;
         pickOnly(row);
         showing = row;
@@ -716,7 +725,7 @@ Window {
     // Play Slideshow: the chosen pictures when there are several, else
     // all of the row shown, from the one open or chosen (none: the first
     // in view).
-    readonly property bool canPlay: !cards && shelf.count > 0
+    readonly property bool canPlay: !cards && !hiddenLocked && shelf.count > 0
     function playSlideshow() {
         if (!canPlay || slideshow.visible)
             return;

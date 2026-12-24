@@ -133,7 +133,7 @@ QtObject {
             pane.changeCase(how);
     }
     function startSpeaking() {
-        if (window.open === null || !pane.edit)
+        if (window.open === null || window.isChosenLocked || !pane.edit)
             return;
         const text = pane.edit.selectedText !== "" ? pane.edit.selectedText : pane.edit.getText(0, pane.edit.length);
         App.speak(text);
@@ -150,7 +150,7 @@ QtObject {
     }
 
     function exportPdf() {
-        if (window.open === null)
+        if (window.open === null || window.isChosenLocked)
             return;
         const title = Logic.titleOf(window.open);
         Saving.show({
@@ -182,7 +182,7 @@ QtObject {
     // The Print panel, over the window (kit/Printing.qml): the note as a
     // PDF made for the paper chosen there.
     function printOut() {
-        if (window.open === null)
+        if (window.open === null || window.isChosenLocked)
             return;
         const title = Logic.titleOf(window.open);
         Printing.show({

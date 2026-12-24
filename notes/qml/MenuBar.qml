@@ -98,7 +98,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Import to Notes…"; onTriggered: bar.notes.importNotes() }
         Platform.MenuItem { text: "Export as Markdown…"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.exportMarkdown() }
-        Platform.MenuItem { text: "Export as PDF…"; enabled: bar.notes.open !== null; onTriggered: bar.notes.exportPdf() }
+        Platform.MenuItem { text: "Export as PDF…"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.exportPdf() }
         Menu {
             title: "Share"
             enabled: bar.notes.open !== null && !bar.notes.isChosenLocked
@@ -106,7 +106,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: "Messages"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.shareNote("messages") }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.notes.open !== null; onTriggered: bar.notes.act("print", bar.notes.printOut) }
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.act("print", bar.notes.printOut) }
     }
     Menu {
         id: editMenu
