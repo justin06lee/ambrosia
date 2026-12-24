@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Ambrosia
 import Mail
@@ -20,21 +21,23 @@ Item {
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
 
-    Repeater {
-        model: [
-            { dy: 2.2, pad: 3.5, a: Look.dark ? 0.12 : 0.015 },
-            { dy: 1.2, pad: 2.0, a: Look.dark ? 0.14 : 0.020 },
-            { dy: 0.5, pad: 0.8, a: Look.dark ? 0.16 : 0.025 },
-        ]
-        Rectangle {
-            required property var modelData
-            x: -modelData.pad
-            y: modelData.dy - modelData.pad
-            width: cap.width + 2 * modelData.pad
-            height: cap.height + 2 * modelData.pad
-            radius: cap.radius + modelData.pad
-            color: Qt.rgba(0, 0, 0, modelData.a)
-        }
+    // Smooth Gaussian Liquid Glass drop shadow (no stepped halo rings)
+    Rectangle {
+        id: shadowSrc
+        anchors.fill: parent
+        radius: cap.radius
+        color: Look.dark ? "#ff000000" : "#ffffffff"
+        visible: false
+    }
+    MultiEffect {
+        source: shadowSrc
+        anchors.fill: shadowSrc
+        shadowEnabled: true
+        shadowBlur: 0.55
+        shadowHorizontalOffset: 0
+        shadowVerticalOffset: 2
+        shadowColor: Look.dark ? "#4a000000" : "#15000000"
+        autoPaddingEnabled: true
     }
 
     // Dark mode: vertical Liquid Glass specular meniscus rim + translucent dark well.
