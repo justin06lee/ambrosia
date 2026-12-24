@@ -185,6 +185,9 @@ Window {
                 selectedTextColor: "white"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 onTextEdited: picker.query = text
                 Keys.onEscapePressed: picker.close()
                 Keys.onDownPressed: picker.stepHighlight(1)
@@ -227,6 +230,7 @@ Window {
                     text: "Search all units"
                     color: "#a7a6a5"
                     font: search.font
+                    renderType: Text.NativeRendering
                 }
             }
             Rectangle {
@@ -245,6 +249,8 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 700
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     id: clearUnitArea
@@ -300,6 +306,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 700
+                    font.variableAxes: ({ "opsz": 11 })
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
@@ -311,6 +318,23 @@ Window {
                         kinds.positionViewAtIndex(Math.max(0, picker.categoryTabs.findIndex((one) => one.name === kind.modelData.name)), ListView.Contain);
                     }
                 }
+            }
+        }
+        // Horizontal scrollbar under categories when overflowing (matches macOS 27.3).
+        Rectangle {
+            visible: kinds.contentWidth > kinds.width
+            x: 3
+            y: 78
+            width: parent.width - 6
+            height: 8
+            radius: 4
+            color: "#1e1d1b"
+            Rectangle {
+                height: parent.height
+                radius: 4
+                color: "#7f7e7c"
+                width: Math.max(24, Math.round(parent.width * Math.min(1, kinds.visibleArea.widthRatio)))
+                x: Math.round(parent.width * Math.max(0, Math.min(1 - kinds.visibleArea.widthRatio, kinds.visibleArea.xPosition)))
             }
         }
         Rectangle {
@@ -374,6 +398,8 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 500
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
                 }
                 Text {
                     x: 34
@@ -383,6 +409,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 10
                     font.weight: 500
+                    font.variableAxes: ({ "opsz": 10 })
                     renderType: Text.NativeRendering
                 }
                 Rectangle {
@@ -399,6 +426,23 @@ Window {
                 }
             }
         }
+        // Vertical scrollbar track + thumb on right edge of units list.
+        Rectangle {
+            visible: list.contentHeight > list.height
+            x: parent.width - 12
+            y: 96
+            width: 8
+            height: list.height - 6
+            radius: 4
+            color: "#161514"
+            Rectangle {
+                width: parent.width
+                radius: 4
+                color: "#7f7e7c"
+                height: Math.max(24, Math.round(parent.height * Math.min(1, list.visibleArea.heightRatio)))
+                y: Math.round(parent.height * Math.max(0, Math.min(1 - list.visibleArea.heightRatio, list.visibleArea.yPosition)))
+            }
+        }
         Text {
             visible: picker.listed.length === 0
             anchors.horizontalCenter: parent.horizontalCenter
@@ -408,6 +452,8 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 17
             font.weight: 600
+            font.variableAxes: ({ "opsz": 17 })
+            renderType: Text.NativeRendering
         }
 
         // Whose rates the currencies go by, and how old they are.
@@ -430,6 +476,7 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 700
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
             Text {
@@ -439,6 +486,8 @@ Window {
                 color: "#989796"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
         }

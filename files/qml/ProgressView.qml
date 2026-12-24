@@ -108,18 +108,20 @@ Rectangle {
                     }
                 }
 
-                // Operation title ("Copying “Archive.bin” to “DestVol”", x=62, y=11 -> window y=35, 11pt Medium).
+                // Operation title ("Copying “Archive.bin” to “DestVol”", x=62, y=10.5 -> window y=34.5, 11pt Regular).
                 Text {
                     x: Finder.progressMargin
-                    y: 11
+                    y: 10.5
                     width: parent.width - x - 20
                     text: row.jobTitle
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: Font.Medium
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 11 })
                     color: Finder.progressTitleInk
                     elide: Text.ElideMiddle
+                    renderType: Text.NativeRendering
                 }
 
                 // Progress bar track (x=62, y=28 -> window y=52, 309×8 pt, r=4).
@@ -191,18 +193,20 @@ Rectangle {
                     TapHandler { onTapped: if (card.onStop) card.onStop(row.index) }
                 }
 
-                // Detail line ("1.69 GB of 2.52 GB – About 5 seconds", x=62, y=41 -> window y=65, 11pt Regular).
+                // Detail line ("1.69 GB of 2.52 GB – About 5 seconds", x=62, y=40 -> window y=64, 11pt Regular).
                 Text {
                     x: Finder.progressMargin
-                    y: 41
+                    y: 40
                     width: parent.width - x - 20
                     text: row.jobDetail
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: Font.Normal
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 11 })
                     color: Finder.progressDetailInk
                     elide: Text.ElideRight
+                    renderType: Text.NativeRendering
                 }
             }
         }
