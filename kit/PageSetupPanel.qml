@@ -26,7 +26,9 @@ Window {
 
     property bool dark: Theme.dark
     property bool forceActive: false
-    readonly property bool looksActive: active || forceActive
+    property int menusOpen: 0
+    readonly property bool looksActive: active || forceActive || menusOpen > 0
+    onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPageLayout over neutral backdrop (Dark & Light).
     readonly property color ground: dark ? "#292626" : "#ffffff"
@@ -224,6 +226,8 @@ Window {
         MouseArea { anchors.fill: parent; onClicked: menu.open(under) }
         Platform.Menu {
             id: menu
+            onAboutToShow: panel.menusOpen++
+            onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
             Instantiator {
                 model: chooser.items
                 delegate: Platform.MenuItem {
@@ -549,6 +553,7 @@ Window {
                             acceptedButtons: Qt.RightButton
                             onPressed: (mouse) => {
                                 if (mouse.button === Qt.RightButton) {
+                                    mouse.accepted = true;
                                     input.forceActiveFocus();
                                     scaleCtxMenu.open();
                                 }
@@ -556,9 +561,11 @@ Window {
                         }
                         Platform.Menu {
                             id: scaleCtxMenu
+                            onAboutToShow: panel.menusOpen++
+                            onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
                             Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-                            Platform.MenuItem { text: "Paste"; onTriggered: input.paste() }
+                            Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
                         }

@@ -38,7 +38,8 @@ Window {
 
     property bool dark: Theme.dark
     property bool forceActive: false
-    readonly property bool looksActive: active || forceActive
+    property int menusOpen: 0
+    readonly property bool looksActive: active || forceActive || menusOpen > 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPrintPanel over neutral backdrop (Dark & Light).
     readonly property color ground: dark ? "#272423" : "#ffffff"
@@ -359,7 +360,7 @@ Window {
 
     // A printer added while the panel is up (in Settings, say) is there
     // when the panel is come back to.
-    onActiveChanged: if (active) Cups.look()
+    onActiveChanged: if (active) { menusOpen = 0; Cups.look(); }
 
     property bool shaded: false
     onVisibleChanged: {
@@ -492,6 +493,8 @@ Window {
         MouseArea { anchors.fill: parent; onClicked: menu.open(under) }
         Platform.Menu {
             id: menu
+            onAboutToShow: panel.menusOpen++
+            onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
             Instantiator {
                 model: chooser.items
                 delegate: Platform.MenuItem {
@@ -1330,6 +1333,8 @@ Window {
                 MouseArea { x: 50; width: 22; height: parent.height; onClicked: pdfMenu.open(underPdf) }
                 Platform.Menu {
                     id: pdfMenu
+                    onAboutToShow: panel.menusOpen++
+                    onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
                     Platform.MenuItem {
                         text: "Open in Preview"
                         visible: panel.job !== null && (panel.job.make !== undefined || panel.job.file !== undefined)

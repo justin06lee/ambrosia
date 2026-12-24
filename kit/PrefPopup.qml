@@ -118,6 +118,8 @@ Rectangle {
 
     Platform.Menu {
         id: menu
+        onAboutToShow: { const w = button.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+        onAboutToHide: { const w = button.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
 
         Instantiator {
             id: entries
