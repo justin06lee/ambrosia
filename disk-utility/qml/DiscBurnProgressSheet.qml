@@ -19,11 +19,11 @@ Rectangle {
 
     signal stopClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
 
     // Hand-drawn optical burn emblem (56×56 at 23.5, 19)
     Canvas {
@@ -51,9 +51,10 @@ Rectangle {
     }
 
     Text {
-        x: 101; y: 15; width: 308; height: 16
+        x: 101; y: 15.5; width: 308; height: 16
         text: root.descriptionText; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -65,10 +66,11 @@ Rectangle {
             x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
             radius: 3.5; color: root.trackFill
         }
-        Rectangle {
+        Item {
             x: 0; y: 0
             width: Math.max(4, Math.min(308, Math.round(308 * root.progress)))
-            height: 8; radius: 4; color: "#aaaaaa"
+            height: 8; clip: true
+            Rectangle { width: Math.max(8, parent.width); height: 8; radius: 4; color: "#aaaaaa" }
         }
     }
 
@@ -76,12 +78,13 @@ Rectangle {
         x: 101; y: 101; width: 230; height: 14
         text: root.statusText; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
         x: 338; y: 95; width: 70; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Stop"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Stop"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.stopClicked() }
     }
 }
