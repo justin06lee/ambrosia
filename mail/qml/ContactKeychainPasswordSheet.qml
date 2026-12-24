@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string descriptionText: "<Panel Description>\n<Do Not Localize>"
     property string reasonText: "<Panel Reason>\n<Do Not Localize>"
     property string passwordText: ""
@@ -23,13 +24,14 @@ Rectangle {
     signal okClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color chkLabelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
     readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     Canvas {
         x: 24; y: 16; width: 64; height: 64
@@ -62,27 +64,34 @@ Rectangle {
     }
 
     Text {
-        x: 103; y: 31; width: 294; height: 32
+        x: 103; y: 31.5; width: 294; height: 32
         text: root.descriptionText; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-        lineHeight: 1.2
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
+        lineHeightMode: Text.FixedHeight; lineHeight: 16
     }
 
     Text {
-        x: 103; y: 69; width: 294; height: 28
-        text: root.reasonText; color: Theme.dark ? "#000000" : "#000000"
+        x: 103; y: 69.5; width: 294; height: 28
+        text: root.reasonText; color: root.matchNib ? "#000000" : root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
-        lineHeight: 1.2
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
+        lineHeightMode: Text.FixedHeight; lineHeight: 14
     }
 
     Rectangle {
-        x: 102; y: 122; width: 215; height: 26; radius: 7
+        x: 102; y: 122; width: 215; height: 26; radius: 6
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
         TextInput {
             id: pwdInput
             x: 6; y: 0; width: parent.width - 12; height: parent.height
             text: root.passwordText; echoMode: TextInput.Password; Accessible.passwordEdit: true; color: root.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: TextInput.AlignVCenter
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            verticalAlignment: TextInput.AlignVCenter
             onTextChanged: root.passwordText = text
             onAccepted: root.okClicked()
             Keys.onEscapePressed: root.cancelClicked()
@@ -103,18 +112,35 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: "Remember this password in my keychain"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text {
+            x: 22; y: 0; height: 16
+            text: "Remember this password in my keychain"; color: root.chkLabelInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+            verticalAlignment: Text.AlignVCenter
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.rememberInKeychain = !root.rememberInKeychain }
     }
 
     Rectangle {
-        x: 240; y: 184; width: 72; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 240; y: 184; width: 72; height: 24; radius: 6; color: root.ctrlFill
+        Text {
+            anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 324; y: 184; width: 72; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        x: 324; y: 184; width: 72; height: 24; radius: 6; color: root.ctrlFill
+        Text {
+            anchors.centerIn: parent; text: "OK"; color: root.ctrlInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked() }
     }
 }

@@ -18,12 +18,12 @@ Rectangle {
     signal accepted(string name)
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
-    readonly property color disBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disBtnText: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color disBtnFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disBtnText: dark ? "#6d6d6d" : "#c3c3c3"
 
     Text {
         x: 18.5
@@ -33,6 +33,8 @@ Rectangle {
         text: "Layout Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -56,6 +58,8 @@ Rectangle {
             onTextEdited: root.layoutName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -66,7 +70,7 @@ Rectangle {
         y: 69
         width: 70
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -74,6 +78,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -84,7 +90,7 @@ Rectangle {
         y: 69
         width: 70
         height: 24
-        radius: 7
+        radius: 6
         color: root.layoutName.length > 0 ? root.btnFill : root.disBtnFill
 
         Text {
@@ -92,6 +98,8 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.layoutName.length > 0 ? root.btnText : root.disBtnText
         }
         MouseArea {
