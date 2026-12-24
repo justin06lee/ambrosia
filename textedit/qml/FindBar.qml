@@ -155,6 +155,8 @@ Rectangle {
             }
             Platform.Menu {
                 id: entryMenu
+                onAboutToShow: if (bar.window) bar.window.menusOpen++
+                onAboutToHide: if (bar.window) bar.window.menusOpen = Math.max(0, bar.window.menusOpen - 1)
                 Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
                 Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
                 Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }

@@ -152,6 +152,8 @@ Rectangle {
             }
             Platform.Menu {
                 id: entryMenu
+                onAboutToShow: if (bar.window) bar.window.menusOpen++
+                onAboutToHide: if (bar.window) bar.window.menusOpen = Math.max(0, bar.window.menusOpen - 1)
                 Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
                 Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
                 Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
@@ -244,13 +246,26 @@ Rectangle {
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: bar.dark ? "#9a9a9a" : "#444444"
         Rectangle {
+            id: backBtn
             anchors.left: parent.left
             width: parent.width / 2
             height: parent.height
             topLeftRadius: 5; bottomLeftRadius: 5
             color: backArea.pressed && bar.matches > 0 ? bar.btnPress : "transparent"
+            activeFocusOnTab: bar.matches > 0
             Accessible.role: Accessible.Button
             Accessible.name: "Previous"
+            Keys.onPressed: (event) => {
+                if (bar.matches > 0 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    bar.next(-1);
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: backBtn.activeFocus && backBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Glyph {
                 anchors.centerIn: parent
                 name: "chevronLeft"
@@ -273,13 +288,26 @@ Rectangle {
             color: bar.btnRule
         }
         Rectangle {
+            id: fwdBtn
             anchors.right: parent.right
             width: parent.width / 2
             height: parent.height
             topRightRadius: 5; bottomRightRadius: 5
             color: fwdArea.pressed && bar.matches > 0 ? bar.btnPress : "transparent"
+            activeFocusOnTab: bar.matches > 0
             Accessible.role: Accessible.Button
             Accessible.name: "Next"
+            Keys.onPressed: (event) => {
+                if (bar.matches > 0 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
+                    bar.next(1);
+                    event.accepted = true;
+                }
+            }
+            Rectangle {
+                visible: fwdBtn.activeFocus && fwdBtn.focusReason === Qt.TabFocusReason
+                anchors.fill: parent; anchors.margins: -2
+                radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
+            }
             Glyph {
                 anchors.centerIn: parent
                 name: "chevronRight"

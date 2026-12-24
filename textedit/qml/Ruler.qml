@@ -41,7 +41,7 @@ Item {
         return Math.round(position / step) * step;
     }
     function place(x) {
-        return snapped(Math.max(0, Math.min(textWidth, (x - ruler.origin) / ruler.zoom)));
+        return snapped(Math.max(0, Math.min(Math.max(0, textWidth), (x - ruler.origin) / Math.max(0.05, ruler.zoom))));
     }
 
     clip: true
@@ -53,7 +53,7 @@ Item {
     Rectangle { y: parent.height - 0.5; width: parent.width; height: 0.5; color: Look.rulerEdge }
 
     Repeater {
-        model: Math.ceil(ruler.width / (ruler.mark * ruler.zoom)) + 1
+        model: Math.min(400, Math.max(0, Math.ceil(ruler.width / Math.max(1, ruler.mark * Math.max(0.05, ruler.zoom))) + 1))
         Item {
             id: tick
             required property int index
