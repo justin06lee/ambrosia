@@ -2,12 +2,14 @@ import QtQuick
 import Ambrosia
 
 // Mail Settings Viewing preference pane, pixel-matched to macOS 27.3 Mail's
-// ViewerPreferences.nib (543×434 pt).
+// ViewerPreferences.nib (543×412 pt).
 Rectangle {
     id: root
 
+    property bool showSummarize: false
+    readonly property int sumOffset: showSummarize ? 22 : 0
     implicitWidth: 543
-    implicitHeight: 434
+    implicitHeight: showSummarize ? 434 : 412
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
@@ -30,14 +32,15 @@ Rectangle {
     signal highlightColorClicked()
     signal helpClicked()
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color subInk: root.dark ? "#d8d8d8" : "#2f2f2f"
-    readonly property color ctrlFill: root.dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#303030"
-    readonly property color checkOffFill: root.dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: root.dark ? "#434141" : "#dbdbdb"
-    readonly property color checkOnTick: root.dark ? "#e7e7e7" : "#2c2c2c"
-    readonly property color wellOuter: root.dark ? "#393838" : "#e6e6e6"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: root.dark ? "#e3e3e3" : "#343434"
+    readonly property color subInk: root.dark ? "#dadada" : "#515151"
+    readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color wellOuter: root.dark ? "#403f3f" : "#ebebeb"
     readonly property color wellInnerBorder: root.dark ? "#455cff" : "#000be3"
 
     component ViewPopup: Rectangle {
@@ -52,6 +55,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -116,9 +121,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -129,10 +136,10 @@ Rectangle {
         }
     }
 
-    Text { x: 43; y: 20; text: "List preview:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 43; y: 20; text: "List preview:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     ViewPopup { x: 127.5; y: 16; width: 95; label: root.listPreview }
 
-    Text { x: 43; y: 54; text: "Move discarded messages into:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 43; y: 54; text: "Move discarded messages into:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     ViewPopup { x: 242; y: 50; width: 95; label: root.discardDestination }
 
     ViewCheck {
@@ -142,7 +149,7 @@ Rectangle {
         onToggled: root.autoViewNext = !root.autoViewNext
     }
 
-    Text { x: 43; y: 122; text: "Show message headers:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 43; y: 122; text: "Show message headers:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     ViewPopup { x: 198.5; y: 118; width: 115; label: root.messageHeaders }
 
     ViewCheck {
@@ -153,6 +160,7 @@ Rectangle {
     }
 
     ViewCheck {
+        visible: root.showSummarize
         x: 56; y: 172; width: 240
         checked: root.summarizePreviews
         label: "Summarize Message Previews"
@@ -160,45 +168,49 @@ Rectangle {
     }
 
     ViewCheck {
-        x: 56; y: 194; width: 220
+        x: 56; y: 172 + root.sumOffset; width: 220
         checked: root.useSmartAddresses
         label: "Use Smart Addresses"
         onToggled: root.useSmartAddresses = !root.useSmartAddresses
     }
     Text {
-        x: 77; y: 211
+        x: 77; y: 189 + root.sumOffset
         text: "Turn this off to always display names and addresses."
         color: root.subInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     ViewCheck {
-        x: 56; y: 230; width: 300
+        x: 56; y: 208 + root.sumOffset; width: 300
         checked: root.darkMessageBackgrounds
         label: "Use dark backgrounds for messages"
         onToggled: root.darkMessageBackgrounds = !root.darkMessageBackgrounds
     }
 
-    Text { x: 43; y: 258; text: "View conversations:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+    Text { x: 43; y: 236 + root.sumOffset; text: "View conversations:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     ViewCheck {
-        x: 56; y: 282; width: 315
+        x: 56; y: 260 + root.sumOffset; width: 315
         checked: root.highlightUngrouped
         label: "Highlight messages with color when not grouped"
         onToggled: root.highlightUngrouped = !root.highlightUngrouped
     }
     Text {
-        x: 75; y: 302
+        x: 75; y: 280 + root.sumOffset
         text: "Use the View menu to group messages by conversation."
         color: root.subInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
-    // Color well pill (x=382, y=282, w=53, h=28, r=14; inner 47×22, r=11)
+    // Color well pill (x=382, y=260, w=53, h=28, r=14; inner 47×22, r=11)
     Rectangle {
-        x: 382; y: 282; width: 53; height: 28; radius: 14
+        x: 382; y: 260 + root.sumOffset; width: 53; height: 28; radius: 14
         color: root.wellOuter
 
         Rectangle {
@@ -216,33 +228,35 @@ Rectangle {
     }
 
     ViewCheck {
-        x: 56; y: 323; width: 250
+        x: 56; y: 301 + root.sumOffset; width: 250
         checked: root.includeRelated
         label: "Include related messages"
         onToggled: root.includeRelated = !root.includeRelated
     }
 
     ViewCheck {
-        x: 56; y: 345; width: 280
+        x: 56; y: 323 + root.sumOffset; width: 280
         checked: root.mostRecentOnTop
         label: "Show most recent message at the top"
         onToggled: root.mostRecentOnTop = !root.mostRecentOnTop
     }
 
-    Text { x: 43; y: 377; text: "Mark as Read Behavior:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
-    ViewPopup { x: 193; y: 373; width: 127.5; label: root.markAsReadBehavior }
+    Text { x: 43; y: 355 + root.sumOffset; text: "Mark as Read Behavior:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    ViewPopup { x: 193; y: 351 + root.sumOffset; width: 127.5; label: root.markAsReadBehavior }
 
     Text {
-        x: 43; y: 401
+        x: 43; y: 379 + root.sumOffset
         text: "Visible messages are marked as read when opening a conversation."
         color: root.subInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
-    // Help button (x=503, y=394, 24×24, r=12)
+    // Help button (x=503, y=372, 24×24, r=12)
     Rectangle {
-        x: 503; y: 394; width: 24; height: 24; radius: 12
+        x: 503; y: 372 + root.sumOffset; width: 24; height: 24; radius: 12
         color: root.ctrlFill
 
         Text {
@@ -251,7 +265,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

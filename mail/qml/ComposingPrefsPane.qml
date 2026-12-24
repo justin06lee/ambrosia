@@ -34,16 +34,17 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color subInk: dark ? "#d8d8d8" : "#2f2f2f"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color radioOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color radioOnDot: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color phInk: dark ? "#a0a0a0" : "#767676"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color subInk: dark ? "#dadada" : "#515151"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color radioOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color radioOnDot: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color phInk: dark ? "#adadad" : "#898989"
 
     component MailPopup: Rectangle {
         property string label: ""
@@ -57,6 +58,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -120,9 +123,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -154,9 +159,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: parent.label
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -168,12 +175,12 @@ Rectangle {
     }
 
     // Section: Composing
-    Text { x: 40; y: 16; text: "Composing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+    Text { x: 40; y: 16; text: "Composing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-    Text { x: 74; y: 46; text: "Message format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 74; y: 46; text: "Message format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 187; y: 42; width: 163; label: root.messageFormat }
 
-    Text { x: 74; y: 80; text: "Check spelling:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 74; y: 80; text: "Check spelling:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 187; y: 76; width: 163; label: root.checkSpelling }
 
     MailCheck {
@@ -183,7 +190,7 @@ Rectangle {
         onToggled: root.autoCopySelf = !root.autoCopySelf
     }
     MailPopup { x: 187; y: 110; width: 109; label: root.copyMode }
-    Text { x: 306; y: 114; text: "myself"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 306; y: 114; text: "myself"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     MailCheck {
         x: 75; y: 144; width: 180
@@ -193,7 +200,7 @@ Rectangle {
     }
 
     // Section: Addressing
-    Text { x: 40; y: 174; text: "Addressing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+    Text { x: 40; y: 174; text: "Addressing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     MailCheck {
         x: 75; y: 204; width: 390
@@ -223,6 +230,8 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: TextInput.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             onTextChanged: root.markDomains = text
@@ -235,21 +244,23 @@ Rectangle {
             color: root.phInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
     }
 
-    Text { x: 75; y: 264; text: "Send new messages from:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 75; y: 264; text: "Send new messages from:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 240.5; y: 260; width: 252.5; label: root.sendFromAccount }
 
     // Section: Sending
-    Text { x: 40; y: 294; text: "Sending:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+    Text { x: 40; y: 294; text: "Sending:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-    Text { x: 75; y: 324; text: "Undo send delay:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+    Text { x: 75; y: 324; text: "Undo send delay:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 188.5; y: 320; width: 120; label: root.undoSendDelay }
 
     // Section: Responding
-    Text { x: 40; y: 354; text: "Responding:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+    Text { x: 40; y: 354; text: "Responding:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     MailCheck {
         x: 75; y: 384; width: 240
@@ -270,6 +281,8 @@ Rectangle {
         color: root.subInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     MailCheck {
@@ -292,6 +305,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     MailRadio {
@@ -319,7 +334,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

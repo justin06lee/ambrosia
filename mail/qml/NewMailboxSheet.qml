@@ -24,16 +24,16 @@ Item {
 
     readonly property bool canCreate: nameInput.text.trim().length > 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+        : (dark ? "#3f3e3e" : "#e0e0e0")
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function open() {
         nameInput.text = "";
@@ -151,11 +151,12 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Instruction message (x=90, y=49, w=310, 11 pt Regular)
+        // Instruction message (x=90, y=49, w=310, 11 pt Regular, 14 pt lineHeight)
         Text {
             x: 90; y: 49; width: 310
             textFormat: Text.PlainText
@@ -164,8 +165,10 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            lineHeight: 1.25
-            color: sheet.bodyInk
+            font.variableAxes: ({ opsz: 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            color: sheet.ink
             renderType: Text.NativeRendering
         }
 
@@ -176,7 +179,8 @@ Item {
             text: "Location:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -188,7 +192,7 @@ Item {
             color: locMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
-                x: 10
+                x: 12
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 30
                 elide: Text.ElideRight
@@ -197,6 +201,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
+                font.variableAxes: ({ opsz: 11 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -294,7 +299,8 @@ Item {
             text: "Name:"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -356,8 +362,9 @@ Item {
                 anchors.centerIn: parent
                 text: "?"
                 font.family: Theme.uiFont
-                font.pixelSize: 13
+                font.pixelSize: 14
                 font.weight: 400
+                font.variableAxes: ({ opsz: 14 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -401,6 +408,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -425,6 +433,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canCreate) ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canCreate ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering
