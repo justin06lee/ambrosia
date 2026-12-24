@@ -28,23 +28,24 @@ Rectangle {
         "Small System Font Text"
     ]
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8e8c8a" : "#707070") : (dark ? "#383636" : "#d9d9d9")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color tipsInk: dark ? "#e9e9e9" : "#343434"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8e8c8a" : "#707070") : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
-    readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
-    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color comboBtnFill: dark ? "#343434" : "#ededed"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color trackActive: activeControls
         ? Theme.accent.bg
-        : (dark ? "#565454" : "#c5c5c5")
-    readonly property color tickColor: dark ? "#626161" : "#c8c8c8"
-    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color tipsBorder: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color tipsFill: dark ? "#5f5f5f" : "#ffffff"
+        : (dark ? "#616060" : "#d0d0d0")
+    readonly property color tickColor: dark ? "#666565" : "#c8c8c8"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
+    readonly property color tipsBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color tipsFill: dark ? "#636363" : "#ffffff"
 
-    Text { x: 10; y: 15; width: 64.5; height: 14; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 15; width: 64.5; height: 14; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 80.5; y: 12; width: 255.5; height: 20; radius: 6
         color: root.ctrlFill
@@ -54,6 +55,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
@@ -79,7 +82,7 @@ Rectangle {
         }
     }
 
-    Text { x: 10; y: 43; width: 64.5; height: 14; text: "Suggestion:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 43; width: 64.5; height: 14; text: "Suggestion:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 79.5; y: 39; width: 257.5; height: 22; radius: 6
         color: root.fieldFill
@@ -100,6 +103,9 @@ Rectangle {
             clip: true
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
             MouseArea {
                 anchors.fill: parent
@@ -139,7 +145,7 @@ Rectangle {
         }
     }
 
-    Text { x: 10; y: 74; width: 64.5; height: 14; text: "Length:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 74; width: 64.5; height: 14; text: "Length:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
     Item {
         id: slider
@@ -188,7 +194,7 @@ Rectangle {
             y: 0; width: 10; height: 18; radius: 5
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: "#cccccc"
+            border.color: "#ebebeb"
         }
 
         MouseArea {
@@ -213,14 +219,18 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 10 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
 
-    Text { x: 10; y: 102; width: 64.5; height: 14; text: "Quality:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 102; width: 64.5; height: 14; text: "Quality:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
     // macOS 27.3 glossy red->orange->yellow->green password strength meter
     Rectangle {
+        visible: root.quality > 0
         x: 81; y: 98.5; width: 254; height: 21; radius: 5
         color: root.dark ? "#1e1e1e" : "#eeeeee"
         border.width: 1
@@ -270,7 +280,7 @@ Rectangle {
 
     Rectangle { x: 0; y: 127.5; width: 348; height: 1; color: root.dividerColor }
 
-    Text { x: 8; y: 137; width: 26; height: 13; text: "Tips:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 8; y: 137; width: 26; height: 13; text: "Tips:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
         x: 10; y: 155; width: 326; height: 60
@@ -286,9 +296,12 @@ Rectangle {
                 Text {
                     width: parent.width; height: 15
                     text: modelData
-                    color: root.labelInk
+                    color: root.tipsInk
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.weight: Font.Normal
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
                 }

@@ -23,10 +23,10 @@ Rectangle {
     signal crashClicked()
     signal continueClicked()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color boxBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
@@ -66,20 +66,25 @@ Rectangle {
     Text {
         x: 92; y: 20; width: 367; height: 16
         text: root.heading
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Text {
-        x: 92; y: 44; width: 367; height: 56
+        x: 92; y: 44.5; width: 367; height: 58
         text: root.message
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 11 })
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 14
         renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
@@ -104,6 +109,8 @@ Rectangle {
                 color: root.labelInk
                 font.family: Theme.monoFont
                 font.pixelSize: 11
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
                 wrapMode: Text.WrapAnywhere
             }
@@ -138,6 +145,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.showDetailsToggled() }
@@ -171,6 +179,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.crashClicked() }
@@ -204,6 +213,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.continueClicked() }
