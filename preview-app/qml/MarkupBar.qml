@@ -83,20 +83,20 @@ Item {
         }
         Glyph {
             visible: tool.glyph !== ""
-            x: tool.menu ? 2 : (parent.width - width) / 2
+            x: tool.menu ? 1 : (parent.width - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             name: tool.glyph
-            size: 17
+            size: 20
             color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
-        Item { id: inner; x: 0; width: tool.menu ? parent.width - 12 : parent.width; height: parent.height }
+        Item { id: inner; x: 0; width: tool.menu ? parent.width - 13 : parent.width; height: parent.height }
         Glyph {
             visible: tool.menu
             anchors.right: parent.right
-            anchors.rightMargin: 2
+            anchors.rightMargin: 1
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronDown"
-            size: 8
+            size: 10.5
             color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
         MouseArea {
