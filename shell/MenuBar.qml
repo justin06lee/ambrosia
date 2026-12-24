@@ -11,6 +11,7 @@ import QtQuick
 import Ambrosia
 import org.ambrosia.glass
 import "recent_docs.mjs" as RecentDocs
+import "menubar_ink.mjs" as MenubarInk
 
 // The menu bar: the Ambrosia menu, the focused app's name and its own menus
 // on the left; apps' own status items, then status, search, the control
@@ -32,6 +33,61 @@ PanelWindow {
     readonly property var appHelp: hasAppMenu && appEntries[appEntries.length - 1]?.text === "Help" ? appEntries[appEntries.length - 1] : null
     readonly property var appTitles: !hasAppMenu ? [] : appEntries.filter(entry => entry !== appHelp && entry !== lifted.own)
     readonly property bool appHasWindowMenu: appTitles.some(entry => entry.text === "Window")
+
+    // Adaptive menu bar ink matching macOS 27.3: adapts to the top-strip luminance
+    // behind the transparent menu bar (white over medium/dark wallpapers such as
+    // Nectar Day, dark over very bright/white wallpapers or a frosted light bar).
+    property real sampledTopLuminance: -1
+    readonly property string sampledWallpaperUrl: {
+        const wp = String(Settings.wallpaper || "").trim();
+        if (!wp.startsWith("/")) return "";
+        return FileKinds.url(wp);
+    }
+    onSampledWallpaperUrlChanged: {
+        sampledTopLuminance = -1;
+        if (sampledWallpaperUrl !== "") {
+            wpSampleCanvas.unloadImage(wpSampleCanvas.loadedUrl);
+            wpSampleCanvas.loadedUrl = sampledWallpaperUrl;
+            wpSampleCanvas.loadImage(sampledWallpaperUrl);
+        }
+    }
+    readonly property bool lightInk: MenubarInk.useLightInk({
+        dark: Theme.dark,
+        menuBarBackground: Settings.menuBarBackground,
+        reduceTransparency: Theme.reduceTransparency,
+        wallpaper: Settings.wallpaper,
+        sampledLuminance: bar.sampledTopLuminance,
+    })
+    readonly property color inkColor: lightInk
+        ? (Theme.dark ? Theme.color.label.primary : "#ffffff")
+        : Theme.color.label.primary
+
+    Canvas {
+        id: wpSampleCanvas
+        visible: false
+        width: 32
+        height: 4
+        property string loadedUrl: ""
+        onImageLoaded: requestPaint()
+        Component.onCompleted: {
+            if (bar.sampledWallpaperUrl !== "") {
+                loadedUrl = bar.sampledWallpaperUrl;
+                loadImage(loadedUrl);
+            }
+        }
+        onPaint: {
+            const ctx = getContext("2d");
+            if (!ctx || loadedUrl === "" || !isImageLoaded(loadedUrl)) return;
+            ctx.clearRect(0, 0, width, height);
+            try {
+                // Draw the full image scaled into 32x64 so y=0..3 samples the top ~6% strip.
+                ctx.drawImage(loadedUrl, 0, 0, width, 64);
+                const img = ctx.getImageData(0, 0, width, height);
+                if (img && img.data)
+                    bar.sampledTopLuminance = MenubarInk.rgbaStripLuminance(img.data);
+            } catch (e) {}
+        }
+    }
 
     // Over a full-screen window the bar is away and comes down when the
     // pointer reaches the top of the screen, as a Mac's. "desktop" hides on
@@ -556,6 +612,9 @@ PanelWindow {
             else if (top.text === "Edit") walk(bar.appEditMenu(top.loadedChildren?.values ?? []), ["Edit"]);
             else walk(top.loadedChildren?.values, [top.text]);
         }
+        if (fileTitle.visible) walk(bar.desktopFileMenu(), ["File"]);
+        if (editTitle.visible) walk(bar.desktopEditMenu(), ["Edit"]);
+        if (viewTitle.visible) walk(bar.desktopViewMenu(), ["View"]);
         if (goTitle.visible) walk(bar.goMenu(), ["Go"]);
         if (windowTitle.visible) walk(bar.windowMenu(), ["Window"]);
         return all;
@@ -603,6 +662,9 @@ PanelWindow {
             const item = titles.itemAt(i);
             if (item && item.text === top) return item;
         }
+        if (fileTitle.visible && top === "File") return fileTitle;
+        if (editTitle.visible && top === "Edit") return editTitle;
+        if (viewTitle.visible && top === "View") return viewTitle;
         if (goTitle.visible && top === "Go") return goTitle;
         if (windowTitle.visible && top === "Window") return windowTitle;
         return null;
@@ -630,6 +692,79 @@ PanelWindow {
         items.push({ separator: true });
         items.push({ text: "Open Keyboard Settings…", action: () => Session.settings("keyboard") });
         return items;
+    }
+
+    function desktopFileMenu() {
+        const home = Quickshell.env("HOME") || "";
+        const desk = home ? (home + "/Desktop") : "";
+        return [
+            { text: "New Files Window", shortcut: "⌘N", action: () => Session.launch("org.ambrosia.files") },
+            { text: "New Folder", shortcut: "⇧⌘N", action: () => {
+                if (!desk) return;
+                Quickshell.execDetached(["sh", "-c",
+                    'dir="$1"; mkdir -p -- "$dir" || exit 1; name="untitled folder"; n=2;'
+                    + ' while { [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; } && [ "$n" -lt 10000 ]; do name="untitled folder $n"; n=$((n + 1)); done;'
+                    + ' if [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; then exit 1; fi; mkdir -p -- "$dir/$name"', "sh", desk]);
+            } },
+            { text: "New Smart Folder", action: () => Session.run(["ambrosia-files", "--search"]) },
+            { separator: true },
+            { text: "Open Desktop in Files", action: () => { if (desk) Session.open(desk); } },
+            { text: "Get Info", shortcut: "⌘I", action: () => { if (desk) Session.run(["ambrosia-files", "--info", desk]); } },
+            { separator: true },
+            { text: "Find", shortcut: "⌘F", action: () => Popups.toggleSearch(bar.screen) },
+        ];
+    }
+
+    function desktopEditMenu() {
+        return [
+            { text: "Undo", shortcut: "⌘Z", enabled: false },
+            { text: "Redo", shortcut: "⇧⌘Z", enabled: false },
+            { separator: true },
+            { text: "Cut", shortcut: "⌘X", enabled: false },
+            { text: "Copy", shortcut: "⌘C", enabled: false },
+            { text: "Paste", shortcut: "⌘V", enabled: false },
+            { text: "Select All", shortcut: "⌘A", enabled: false },
+            { separator: true },
+            { text: "Show Clipboard", action: () => Popups.toggleSearch(bar.screen) },
+            { separator: true },
+            { text: "Start Dictation…", action: () => Session.settings("keyboard") },
+            { text: "Emoji & Symbols", shortcut: "⌃⌘Space", action: () => Popups.toggleEmoji(bar.screen) },
+        ];
+    }
+
+    function desktopViewMenu() {
+        const stacks = Settings.desktopStacks;
+        const grp = Settings.desktopStackGroup || "kind";
+        const sort = Settings.desktopSort || "name";
+        return [
+            { text: "Use Stacks", shortcut: "⌃⌘0", checked: stacks, action: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
+            {
+                text: "Group Stacks By",
+                enabled: stacks,
+                submenu: () => [
+                    { text: "Kind", checked: grp === "kind", action: () => { Settings.desktopStackGroup = "kind"; } },
+                    { text: "Date Last Opened", checked: grp === "opened", action: () => { Settings.desktopStackGroup = "opened"; } },
+                    { text: "Date Added", checked: grp === "added", action: () => { Settings.desktopStackGroup = "added"; } },
+                    { text: "Date Modified", checked: grp === "modified", action: () => { Settings.desktopStackGroup = "modified"; } },
+                    { text: "Date Created", checked: grp === "created", action: () => { Settings.desktopStackGroup = "created"; } },
+                    { text: "Tags", checked: grp === "tags", action: () => { Settings.desktopStackGroup = "tags"; } },
+                ],
+            },
+            { separator: true },
+            {
+                text: "Sort By",
+                submenu: () => [
+                    { text: "None", checked: sort === "none", action: () => { Settings.desktopSort = "none"; } },
+                    { separator: true },
+                    { text: "Name", checked: sort === "name", action: () => { Settings.desktopSort = "name"; } },
+                    { text: "Kind", checked: sort === "kind", action: () => { Settings.desktopSort = "kind"; } },
+                    { text: "Date Modified", checked: sort === "date", action: () => { Settings.desktopSort = "date"; } },
+                    { text: "Size", checked: sort === "size", action: () => { Settings.desktopSort = "size"; } },
+                ],
+            },
+            { separator: true },
+            { text: "Show View Options", shortcut: "⌘J", action: () => Popups.openDesktopViewOptions(bar.screen) },
+        ];
     }
 
     function goMenu() {
@@ -786,7 +921,7 @@ PanelWindow {
     readonly property string clockDatePart: ((Settings.clockWeekday ? "ddd " : "") + (Settings.clockDate ? "MMM d" : "")).trim()
     readonly property string clockFormat: {
         const time = (Settings.clock24 ? "HH:mm" : "h:mm") + (Settings.clockSeconds ? ":ss" : "")
-            + (!Settings.clock24 && Settings.clockAmPm ? "\u200AAP" : "");
+            + (!Settings.clock24 && Settings.clockAmPm ? "\u202FAP" : "");
         return clockDatePart === "" ? time : clockDatePart + "  " + time;
     }
     readonly property string clockDisplayText: {
@@ -814,6 +949,9 @@ PanelWindow {
     function menuItems() {
         const list = [logo, appName];
         for (let i = 0; i < titles.count; i++) list.push(titles.itemAt(i));
+        if (fileTitle.visible) list.push(fileTitle);
+        if (editTitle.visible) list.push(editTitle);
+        if (viewTitle.visible) list.push(viewTitle);
         if (goTitle.visible) list.push(goTitle);
         if (windowTitle.visible) list.push(windowTitle);
         if (helpTitle.visible) list.push(helpTitle);
@@ -894,8 +1032,8 @@ PanelWindow {
         Accessible.role: Accessible.MenuBar
         Accessible.name: "Application menu bar"
 
-        MenuBarItem { id: logo; owner: "ambrosia"; icon: "bowl"; iconSize: 18; padding: 9; menu: bar.ambrosiaMenu }
-        MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 8; menu: bar.appNameMenu }
+        MenuBarItem { id: logo; owner: "ambrosia"; icon: "bowl"; iconSize: 18; padding: 9; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
+        MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 8; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
         Repeater {
             id: titles
             model: bar.appTitles
@@ -905,16 +1043,23 @@ PanelWindow {
                 required property int index
                 owner: "menu:" + index
                 text: modelData.text
+                lightInk: bar.lightInk
+                inkColor: bar.inkColor
                 menu: modelData.text === "Window" ? ({ handle: modelData, compose: bar.appWindowMenu })
                     : modelData.text === "Edit" ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
             }
         }
-        MenuBarItem { id: goTitle; owner: "go"; visible: Apps.activeName === ""; text: "Go"; menu: bar.goMenu }
-        MenuBarItem { id: windowTitle; owner: "window"; visible: !bar.appHasWindowMenu; text: "Window"; menu: bar.windowMenu }
+        MenuBarItem { id: fileTitle; owner: "file"; visible: Apps.activeName === ""; text: "File"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopFileMenu }
+        MenuBarItem { id: editTitle; owner: "edit"; visible: Apps.activeName === ""; text: "Edit"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopEditMenu }
+        MenuBarItem { id: viewTitle; owner: "view"; visible: Apps.activeName === ""; text: "View"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopViewMenu }
+        MenuBarItem { id: goTitle; owner: "go"; visible: Apps.activeName === ""; text: "Go"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.goMenu }
+        MenuBarItem { id: windowTitle; owner: "window"; visible: !bar.appHasWindowMenu; text: "Window"; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.windowMenu }
         MenuBarItem {
             id: helpTitle
             owner: "menu:help"
             text: "Help"
+            lightInk: bar.lightInk
+            inkColor: bar.inkColor
             menu: bar.appHelp ? ({ search: true, handle: bar.appHelp, compose: bar.helpMenu })
                 : ({ search: true, build: () => bar.helpMenu([]) })
         }
@@ -935,6 +1080,8 @@ PanelWindow {
                 required property var modelData
                 owner: "extra:" + modelData.id
                 image: modelData.icon
+                lightInk: bar.lightInk
+                inkColor: bar.inkColor
                 visible: modelData.status !== Status.Passive && bar.shows(owner)
                 menu: modelData.hasMenu ? modelData.menu : null
                 onPressed: modelData.activate()
@@ -991,7 +1138,7 @@ PanelWindow {
                     font.pixelSize: 12
                     font.weight: Font.DemiBold
                     font.features: ({ "tnum": 1 })
-                    color: Theme.color.label.primary
+                    color: bar.inkColor
                 }
             }
             MouseArea {
@@ -1021,6 +1168,8 @@ PanelWindow {
             icon: "clock"
             iconSize: 14
             text: Timers.formatted
+            lightInk: bar.lightInk
+            inkColor: bar.inkColor
             textOpacity: Timers.paused ? 0.55 : 1
             iconOpacity: Timers.paused ? 0.55 : 1
             leftPadding: 8
@@ -1036,6 +1185,8 @@ PanelWindow {
                 owner: modelData
                 reorderable: true
                 badge: modelData === "input"
+                lightInk: bar.lightInk
+                inkColor: bar.inkColor
                 iconSize: modelData === "wifi" ? 18 : Theme.size.menubar.icon
                 leftPadding: modelData === "search" ? 9 : modelData === "wifi" ? 9 : 9.5
                 padding: modelData === "search" ? 10 : modelData === "wifi" ? 9 : 9.5
@@ -1066,7 +1217,7 @@ PanelWindow {
                     if (modelData === "battery") return UPower.displayDevice.isLaptopBattery;
                     if (modelData === "wifi") return bar.wifiDevice !== null;
                     if (modelData === "bluetooth") return !!Bluetooth.defaultAdapter;
-                    if (modelData === "airdrop") return true;
+                    if (modelData === "airdrop") return bar.always("airdrop");
                     if (modelData === "mirror") return bar.always("mirror") || Quickshell.screens.length > 1;
                     if (modelData === "display") return bar.always("display") || Appearance.nightLight;
                     if (modelData === "nowplaying") return bar.always("nowplaying") || bar.player !== null;
@@ -1206,6 +1357,8 @@ PanelWindow {
         MenuBarItem {
             id: ccMenuItem
             owner: "controlCenter"; icon: "controls"; iconSize: 16; leftPadding: 10.5; padding: 10.5
+            lightInk: bar.lightInk
+            inkColor: bar.inkColor
             active: Popups.kind === "controlCenter" && Popups.screen === bar.screen
             onPressed: Popups.toggleControlCenter(bar.screen)
             onAltPressed: { Popups.close(); Session.settings("menubar"); }
@@ -1250,6 +1403,8 @@ PanelWindow {
         MenuBarItem {
             owner: "clock"
             active: Popups.kind === "notificationCenter" && Popups.screen === bar.screen
+            lightInk: bar.lightInk
+            inkColor: bar.inkColor
             textOpacity: Settings.doNotDisturb ? 0.55 : 1
             onPressed: Popups.toggleNotificationCenter(bar.screen)
             onAltPressed: {

@@ -297,7 +297,7 @@ Singleton {
             property bool dockMinimizeToApp: false
             property string menuBarAutohide: "fullscreen"
             property bool menuBarBackground: false
-            property list<string> menuBarHidden: ["bluetooth", "airdrop"]
+            property list<string> menuBarHidden: ["bluetooth", "airdrop", "extra:xdg-desktop-portal-kde"]
             property list<string> menuBarAlways: []
             // Apps' status items seen so far, as "id\ttitle", for Settings
             // to list (hidden ones are "extra:<id>" in menuBarHidden).
@@ -442,6 +442,17 @@ Singleton {
             if (!adapter.dock.includes("org.ambrosia.textedit"))
                 adapter.dock = adapter.dock.map(id => id === "org.kde.kate" ? "org.ambrosia.textedit" : id);
             adapter.migrated = 4;
+        }
+        if (adapter.migrated < 5) {
+            // macOS 27.3 defaults to a transparent menu bar without AirDrop or KDE portal clutter.
+            adapter.menuBarBackground = false;
+            const hidden = Array.from(adapter.menuBarHidden || []);
+            if (!hidden.includes("airdrop") && !(adapter.menuBarAlways || []).includes("airdrop"))
+                hidden.push("airdrop");
+            if (!hidden.includes("extra:xdg-desktop-portal-kde"))
+                hidden.push("extra:xdg-desktop-portal-kde");
+            adapter.menuBarHidden = hidden;
+            adapter.migrated = 5;
         }
     }
 }
