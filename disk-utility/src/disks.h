@@ -69,6 +69,8 @@ public:
     Q_INVOKABLE void unmount(const QStringList &filesystems, const QStringList &lock);
     // Open an encrypted block with its password and mount what is inside.
     Q_INVOKABLE void unlock(const QString &block, const QString &passphrase);
+    // Change the LUKS passphrase on an encrypted block via UDisks2 Encrypted.ChangePassphrase.
+    Q_INVOKABLE void changePassphrase(const QString &block, const QString &oldPassphrase, const QString &newPassphrase);
     // Unmount and lock as above, then let the disk go: `how` is "loop" (a
     // disk image: its loop device, `disk`, is taken down), "off" (the
     // drive is powered off) or "eject" (its medium comes out).
@@ -99,7 +101,7 @@ public:
     // Make a disk image: a file of `bytes` at `path` (written over if it is
     // there), opened as attach() opens one and erased as erase() erases.
     // The file is taken away again if it comes to nothing.
-    Q_INVOKABLE void newImage(const QString &path, double bytes, const QString &format, const QString &name, const QString &scheme);
+    Q_INVOKABLE void newImage(const QString &path, double bytes, const QString &format, const QString &name, const QString &scheme, const QString &passphrase = QString());
     // Create a disk image populated from an existing folder (ISO for read-only/
     // DVD/CD master, SquashFS/zstd for compressed, ext4 image for read/write).
     Q_INVOKABLE void imageFromFolder(const QString &folder, const QString &targetPath, const QString &format);
@@ -125,6 +127,7 @@ Q_SIGNALS:
     // says nothing), `detail` UDisks2's own words.
     void failed(const QString &what, const QString &code, const QString &detail);
     void unlockDone(const QString &block, bool ok, const QString &code, const QString &detail);
+    void changePasswordDone(bool ok, const QString &code, const QString &detail);
     void firstAidLine(const QString &line);
     void firstAidDone(bool ok, const QString &code, const QString &detail);
     void eraseDone(bool ok, const QString &code, const QString &detail);
