@@ -295,10 +295,12 @@ Window {
         if (claims(event)) {
             const shift = event.modifiers & Qt.ShiftModifier;
             const alt = event.modifiers & Qt.AltModifier;
-            if (event.key === Qt.Key_Period)
+            if (event.key === Qt.Key_Period || (event.key === Qt.Key_W && !shift && !alt))
                 cancel();
             else if (taken === "") {
-                if (event.key === Qt.Key_Up && !shift && !alt && folder !== "" && folder !== "/") {
+                if (event.key === Qt.Key_S && !shift && !alt)
+                    accept();
+                else if (event.key === Qt.Key_Up && !shift && !alt && folder !== "" && folder !== "/") {
                     const up = parentFolder(folder);
                     if (Places.isFolder(up))
                         folder = up;
