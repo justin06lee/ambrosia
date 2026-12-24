@@ -15,14 +15,14 @@ Rectangle {
     signal acceptClicked()
 
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: (activeControls && !matchNib)
+    readonly property color ctrlFill: activeControls
         ? "#017aff"
-        : (dark ? "#343434" : "#eeeeee")
-    readonly property color ctrlPressed: (activeControls && !matchNib) ? "#0066d6" : (dark ? "#444242" : "#dadada")
+        : (dark ? "#3b3a3a" : "#efefef")
+    readonly property color ctrlPressed: activeControls ? "#0066d6" : (dark ? "#4a4949" : "#dadada")
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color detailInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color iconInk: dark ? "#6a6a6a" : "#8c8c8c"
-    readonly property color btnInk: (activeControls && !matchNib) ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
+    readonly property color detailInk: dark ? "#b5b4b4" : "#4e4e4e"
+    readonly property color iconInk: dark ? "#6a6a6a" : "#9c9c9c"
+    readonly property color btnInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     width: 300
     height: 300
@@ -44,9 +44,9 @@ Rectangle {
             c.lineWidth = 1.25;
             c.lineCap = "round";
             c.lineJoin = "round";
-            // Bubble outline
+            // Speech-bubble outline (Qt Context2D.ellipse takes x, y, w, h)
             c.beginPath();
-            c.ellipse(11.0, 9.0, 8.8, 7.0, 0, 0, Math.PI * 2);
+            c.ellipse(2.2, 2.0, 17.6, 13.6);
             c.stroke();
             // Down arrow inside
             c.beginPath();
@@ -59,17 +59,19 @@ Rectangle {
         }
     }
 
-    // Centered 18pt Semibold heading (y=168, h=22)
+    // Centered 18pt Bold heading (y=168.5, h=22)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 168
+        y: 168.5
         width: Math.max(120, parent.width - 40)
         height: 22
         text: view.headingText
         color: view.headingInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 18
-        font.weight: Font.DemiBold
+        font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 18 })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -83,8 +85,11 @@ Rectangle {
         height: 16
         text: view.detailText
         color: view.detailInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -103,9 +108,11 @@ Rectangle {
             anchors.centerIn: parent
             text: view.buttonText
             color: view.btnInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: view.activeControls ? 500 : 400
+            font.weight: view.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {

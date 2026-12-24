@@ -10,18 +10,21 @@ Rectangle {
     implicitHeight: 115
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    property bool dark: Theme.dark
+    color: dark ? "#242222" : "#ffffff"
 
     property string tagsHeading: "Do not localize"
     property string dateHeading: "Do not localize"
 
-    readonly property color labelInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color secondaryInk: dark ? "#b5b4b4" : "#4e4e4e"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 0; y: 10; width: root.width; height: 13
         text: root.tagsHeading
-        color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 10
+        color: root.secondaryInk
+        renderType: Text.NativeRendering
+        font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 10 })
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -30,7 +33,8 @@ Rectangle {
         x: 0; y: 99; width: root.width; height: 16
         text: root.dateHeading
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13
+        renderType: Text.NativeRendering
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }

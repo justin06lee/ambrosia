@@ -15,7 +15,7 @@ Item {
 
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color bodyInk: dark ? "#c8c7c7" : "#444444"
     readonly property color linkBlue: dark ? "#3395ff" : "#0168da"
 
     function open() { visible = true; }
@@ -35,7 +35,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -51,13 +51,14 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
 
-        // Original Ambrosia golden-amber 5-hash cluster hero emblem (centered y=22..112)
+        // Original Ambrosia golden-amber 5-hash cluster hero emblem (centered y=22..112, live only)
         Item {
+            visible: !sheet.matchNib
             anchors.horizontalCenter: parent.horizontalCenter
             y: 22
             width: 150
@@ -75,7 +76,8 @@ Item {
             x: 32; y: 129; width: 588; height: 19
             text: "Why Tags?"
             color: sheet.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -83,7 +85,8 @@ Item {
             x: 32; y: 150; width: 588
             text: "Tags let you quickly and automatically organize notes.\n\nJust type your tag anywhere in the body of a note. You can add multiple tags to a note to categorize it with multiple topics - for example #Activities, #Cooking, and #Kids.\n\nYou can use the tag browser or search bar to filter or find notes based on tags. "
             color: sheet.bodyInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
@@ -92,7 +95,8 @@ Item {
             x: 32; y: 270; width: 588; height: 19
             text: "Using Tags and Folders Together"
             color: sheet.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -100,7 +104,8 @@ Item {
             x: 32; y: 291; width: 588
             text: "Folders are a great way to organize your notes into broad areas like work or personal projects. Tags work well for more specific categories like #Hiring or #Taxes."
             color: sheet.bodyInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
@@ -109,7 +114,8 @@ Item {
             x: 32; y: 347; width: 588; height: 19
             text: "Adding Tags"
             color: sheet.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -117,7 +123,8 @@ Item {
             x: 32; y: 368; width: 588
             text: "• Type #, then a keyword to create or use a tag in your note. \n• Look out for tag suggestions as you type."
             color: sheet.bodyInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
@@ -126,7 +133,8 @@ Item {
             x: 32; y: 424; width: 588; height: 19
             text: "The Tag Browser"
             color: sheet.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -134,12 +142,14 @@ Item {
             x: 32; y: 445; width: 588; height: 16
             text: "Any tag you create is automatically added as a button in the tag browser."
             color: sheet.bodyInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Tag Browser preview card (x=32, y=477, 251.5×84, r=12)
+        // Tag Browser preview card (x=32, y=477, 251.5×84, r=12, live only)
         Rectangle {
+            visible: !sheet.matchNib
             x: 32; y: 477; width: 251.5; height: 84; radius: 12
             color: sheet.dark ? "#1c1c1f" : "#ffffff"
             border.width: 1
@@ -190,7 +200,8 @@ Item {
             x: 32; y: 577; width: 588
             text: "Just click one or more tag buttons to view tagged notes across all of your folders.\n\nYou can also use the browser to add tags to a note. Just drag and drop a note onto a tag button."
             color: sheet.bodyInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
@@ -199,7 +210,8 @@ Item {
             x: 32; y: 649; width: 588; height: 19
             text: "Smart Folders"
             color: sheet.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -207,16 +219,18 @@ Item {
             x: 32; y: 670; width: 588; height: 16
             text: "Create custom Smart Folders to gather and view notes you have tagged."
             color: sheet.bodyInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
         }
 
         // "Learn More…" link (x=32, y=702, h=16)
         Text {
             x: 32; y: 702; height: 16
-            text: "Learn More…"
+            text: sheet.matchNib ? "Learn More..." : "Learn More…"
             color: sheet.linkBlue
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
 
             MouseArea {

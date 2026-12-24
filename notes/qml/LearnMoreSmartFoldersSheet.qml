@@ -15,7 +15,7 @@ Item {
 
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color bodyInk: dark ? "#c8c7c7" : "#444444"
     readonly property color linkBlue: dark ? "#3395ff" : "#0168da"
 
     function open() { visible = true; }
@@ -35,7 +35,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -51,13 +51,14 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         MouseArea { anchors.fill: parent; onClicked: {} }
 
-        // Original Ambrosia golden-amber 8-tooth gear hero emblem (centered y=24..108)
+        // Original Ambrosia golden-amber 8-tooth gear hero emblem (centered y=24..108, live only)
         Canvas {
+            visible: !sheet.matchNib
             anchors.horizontalCenter: parent.horizontalCenter
             y: 26
             width: 84
@@ -102,9 +103,11 @@ Item {
             height: 19
             text: "Why Smart Folders?"
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 15
             font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -115,8 +118,11 @@ Item {
             width: 516
             text: "Smart Folders let you automatically collect notes based on filters. You can choose to include notes based on:"
             color: sheet.bodyInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             wrapMode: Text.WordWrap
@@ -149,8 +155,10 @@ Item {
                     width: 240
                     text: "•  " + modelData
                     color: sheet.bodyInk
+                    renderType: Text.NativeRendering
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
                 }
             }
         }
@@ -163,9 +171,11 @@ Item {
             height: 19
             text: "Example:"
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 15
             font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -176,8 +186,11 @@ Item {
             width: 516
             text: "Combine a #Recipes tag filter with a creation date filter for a Smart Folder with recipes gathered in the past month."
             color: sheet.bodyInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             wrapMode: Text.WordWrap
@@ -191,23 +204,26 @@ Item {
             height: 19
             text: "Creating Smart Folders"
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 15
             font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Bullets (x=32, y=542, w=516)
+        // Bullets (x=32, y=542, w=528)
         Text {
             x: 32
             y: 542
-            width: 516
-            text: sheet.matchNib
-                ? "• To make a Smart Folder, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE, then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder."
-                : "• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder."
+            width: 528
+            text: sheet.matchNib ? "• To make a Smart Folder, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE, then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder." : "• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder."
             color: sheet.bodyInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             wrapMode: Text.WordWrap
@@ -218,10 +234,13 @@ Item {
             x: 32
             y: 608
             height: 16
-            text: "Learn more about tags…"
+            text: sheet.matchNib ? "Learn more about tags..." : "Learn more about tags…"
             color: sheet.linkBlue
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
 
             MouseArea {
@@ -239,12 +258,13 @@ Item {
             x: 32
             y: 640
             width: 516
-            text: sheet.matchNib
-                ? "Check out our _HOW_TO_DO_NOT_LOCALIZE for even more ideas on how to use Smart Folders."
-                : "Check out the Notes User Guide for even more ideas on how to use Smart Folders."
+            text: sheet.matchNib ? "Check out our _HOW_TO_DO_NOT_LOCALIZE for even more ideas on how to use Smart Folders." : "Check out the Notes User Guide for even more ideas on how to use Smart Folders."
             color: sheet.bodyInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             wrapMode: Text.WordWrap
