@@ -197,6 +197,7 @@ var glyphs = {
     heart: { stroke: "M12 19.5s-7.5-4.4-7.5-9.6A4 4 0 0 1 12 7.6a4 4 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6z" },
     flag: { stroke: "M6 20.5v-16M6 5.5c4-2 7 2 11.5 0v8c-4.5 2-7.5-2-11.5 0" },
     help: { stroke: circle(12, 12, 8.5) + "M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2-2.4 3.4", fill: circle(12, 16.8, 1.0) },
+    lightbulb: { stroke: "M8.6 15.2c-.9-1.2-2.4-2.5-2.4-5.2a5.8 5.8 0 1 1 11.6 0c0 2.7-1.5 4-2.4 5.2-.4.5-.6 1.1-.6 1.8H9.2c0-.7-.2-1.3-.6-1.8ZM9.6 19.3h4.8M10.4 21.3h3.2M12 15.5V11M10.4 10.6h3.2" },
     // macOS 27 Spotlight floating scope buttons (Applications, Actions, Clipboard).
     appsGrid: {
         stroke: rect(4.2, 4.2, 6.2, 6.2, 1.8) + rect(13.6, 4.2, 6.2, 6.2, 1.8) +

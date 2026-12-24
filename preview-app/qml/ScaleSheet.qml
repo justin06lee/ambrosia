@@ -23,16 +23,16 @@ Item {
     property string scaleText: ""
     property var onApply: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a8a" : "#8c8c8c") : (dark ? "#383636" : "#d9d9d9")
+    readonly property color ground: dark ? "#312d2b" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#464240" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#534f4d" : "#dfdfdf"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a8a" : "#8c8c8c") : (dark ? "#4b4846" : "#d9d9d9")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color primaryFill: activeControls ? (Theme.accentName === "blue" ? "#0078fb" : Theme.accent.bg) : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#ecebeb" : "#262626"
+    readonly property color btnInk: dark ? "#ecebeb" : "#262626"
 
     function open(currentPercent, cb) {
         scaleText = currentPercent ? String(Math.round(currentPercent)) : "100";
@@ -100,7 +100,8 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -137,6 +138,8 @@ Item {
                 onTextEdited: sheet.scaleText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
@@ -192,7 +195,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -219,7 +223,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

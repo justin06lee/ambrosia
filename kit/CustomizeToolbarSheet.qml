@@ -13,7 +13,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: 0
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#2c2c2c" : "#ffffff"
 
     property string palettePrompt: "Drag your favorite items into the toolbar..."
     property string defaultSetPrompt: "... or drag the default set into the toolbar."
@@ -23,12 +23,12 @@ Rectangle {
 
     signal doneClicked()
 
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color dividerColor: Theme.increaseContrast ? (dark ? "#7a7878" : "#8c8c8c") : (dark ? "#3f3d3d" : "#e5e5e5")
+    readonly property color labelInk: dark ? "#e8e8e8" : "#262626"
+    readonly property color ctrlFill: dark ? "#3d3d3d" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4c4c" : "#dedede"
+    readonly property color ctrlInk: dark ? "#e8e8e8" : "#262626"
+    readonly property color boxFill: dark ? "#333333" : "#f7f7f7"
+    readonly property color dividerColor: Theme.increaseContrast ? (dark ? "#7a7878" : "#8c8c8c") : (dark ? "#484848" : "#e5e5e5")
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property var displayModes: ["Icon Only", "Icon and Text", "Text Only"]
@@ -52,6 +52,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
     }
@@ -62,6 +64,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
     }
@@ -84,6 +88,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
     }
@@ -128,6 +134,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             renderType: Text.NativeRendering
         }
@@ -213,6 +221,8 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             renderType: Text.NativeRendering
         }
@@ -250,7 +260,8 @@ Rectangle {
             color: root.activeControls ? "#ffffff" : root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { id: doneMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
