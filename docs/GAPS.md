@@ -78,7 +78,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     1. Toggle switches (`Show on all Spaces`) stay bright blue `#007aff` when the System Settings window is inactive instead of dimming to neutral grey.
     2. Appearance Liquid Glass preview card uses flat vector circles instead of a realistic glass-toolbar preview.
 
-- [ ] **A9. Window Chrome (KDecoration3), `⌘Tab`, Mission Control & Motion (every few minutes)**
+- [ ] **A9. Window Chrome (KDecoration3), `⌘Tab`, Mission Control & Motion (every few minutes)** *(SpacesBar `+` pill, frost & single-desktop label coded in `feat-mission-control-27-3-a9`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/live/audit-dark-mission.png`): Mission Control Spaces bar `+` is a bare skinny glyph instead of a translucent circular glass pill; Spaces bar glass/blur needs 27.3 match.
   - Real-use crash fixed (2026-12-24): opening Konsole triggered a `SIGBUS` crash in `kwin_wayland` due to `STB_GNU_UNIQUE` ELF symbol collision on `Ambrosia::Tokens::{light,dark}` between `org.ambrosia.decoration.so`, `styles/ambrosia.so`, and `ambrosia_glass.so`. Re-shoot live KDecoration3 (active/inactive Light & Dark), `⌘Tab`, and window open/close/minimize motion timing once `tenet` logs back in with the fixed packages.
 
