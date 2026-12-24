@@ -2,11 +2,13 @@
 
 #include "store.h"
 
+#include <QFileSystemWatcher>
 #include <QHash>
 #include <QJSEngine>
 #include <QJSValue>
 #include <QJsonObject>
 #include <QObject>
+#include <QSet>
 #include <QSettings>
 #include <QTimer>
 
@@ -47,6 +49,7 @@ private Q_SLOTS:
 
 private:
     void check();
+    QSet<QString> hiddenCalendars() const;
     QJSValue ask(const QString &name, const QJSValueList &arguments);
     uint notify(const QString &title, const QString &body);
     // The banners put off: { key, title, body, day, at } each.
@@ -58,6 +61,8 @@ private:
     QJSValue m_module;
     QTimer m_timer;
     QSettings m_state;
+    QFileSystemWatcher m_prefsWatch;
+    QString m_prefsFile;
     // The banners up: a notification's number, and what it tells of.
     QHash<uint, QJsonObject> m_shown;
 };
