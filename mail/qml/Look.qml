@@ -32,6 +32,7 @@ QtObject {
     readonly property color selectedSidebar: dark ? "#464646" : "#dedede"
     readonly property color hoverRow: dark ? "#333333" : "#e5e5e5"
     readonly property color selectedMsg: dark ? "#1e3a5f" : "#dceaff"
+    readonly property color selectedMsgInactive: dark ? "#3a3938" : "#e5e5e5"
     readonly property color pillFill: dark ? "#363636" : "#efefef"
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#828282" : "#9c9c9c") : (dark ? "#424242" : "#e8e8e8")
 

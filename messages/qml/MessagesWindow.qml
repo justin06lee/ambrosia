@@ -620,7 +620,7 @@ Window {
                                 radius: 26
                                 color: pinItem.modelData.tint || Look.imessageBlue
                                 border.width: pinItem.sel ? 2.5 : 0
-                                border.color: Look.imessageBlue
+                                border.color: win.looksActive ? Look.imessageBlue : Look.selectedRowInactive
 
                                 Text {
                                     anchors.centerIn: parent
@@ -650,7 +650,7 @@ Window {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: pinItem.sel ? Font.DemiBold : Font.Normal
-                                color: pinItem.sel ? Look.imessageBlue : Look.secondary
+                                color: pinItem.sel ? (win.looksActive ? Look.imessageBlue : Look.ink) : Look.secondary
                                 renderType: Text.NativeRendering
                             }
                             MouseArea {
@@ -688,6 +688,7 @@ Window {
                         id: chatRow
                         required property var modelData
                         readonly property bool selected: modelData.guid === MessagesClient.activeChatGuid
+                        readonly property bool activeSelected: selected && win.looksActive
                         width: chatList.width
                         height: 66
 
@@ -695,7 +696,9 @@ Window {
                             x: 8; y: 1
                             width: parent.width - 16; height: parent.height - 2
                             radius: 12
-                            color: chatRow.selected ? Look.selectedRow : (rMouse.containsMouse ? Look.hoverRow : "transparent")
+                            color: chatRow.selected
+                                ? (win.looksActive ? Look.selectedRow : Look.selectedRowInactive)
+                                : (rMouse.containsMouse ? Look.hoverRow : "transparent")
                         }
 
                         // Unread blue dot
@@ -712,7 +715,7 @@ Window {
                             x: 24; anchors.verticalCenter: parent.verticalCenter
                             width: 42; height: 42; radius: 21
                             color: modelData.tint || Look.imessageBlue
-                            border.width: chatRow.selected ? 1.5 : 0
+                            border.width: chatRow.activeSelected ? 1.5 : 0
                             border.color: "#bbffffff"
                             Text {
                                 anchors.centerIn: parent
@@ -738,7 +741,7 @@ Window {
                                     width: parent.width - timeLbl.implicitWidth - 8
                                     elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
-                                    color: chatRow.selected ? "#ffffff" : Look.ink
+                                    color: chatRow.activeSelected ? "#ffffff" : Look.ink
                                     renderType: Text.NativeRendering
                                 }
                                 Text {
@@ -747,7 +750,7 @@ Window {
                                     text: modelData.timeLabel || ""
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
-                                    color: chatRow.selected ? "#d9ffffff" : Look.tertiary
+                                    color: chatRow.activeSelected ? "#d9ffffff" : Look.tertiary
                                     renderType: Text.NativeRendering
                                 }
                             }
@@ -759,7 +762,7 @@ Window {
                                 wrapMode: Text.Wrap
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont; font.pixelSize: 12
-                                color: chatRow.selected ? "#e6ffffff" : Look.secondary
+                                color: chatRow.activeSelected ? "#e6ffffff" : Look.secondary
                                 renderType: Text.NativeRendering
                             }
                         }
