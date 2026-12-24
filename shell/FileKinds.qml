@@ -92,22 +92,22 @@ Singleton {
             rows.push({ text: "Terminal", action: () => Session.openTerminal(path) });
         } else {
             if (isImg || isPdf)
-                rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", path]) });
+                rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", "--", path]) });
             if (isImg)
-                rows.push({ text: "Photos", action: () => Session.run(["ambrosia-photos", path]) });
+                rows.push({ text: "Photos", action: () => Session.run(["ambrosia-photos", "--", path]) });
             if (isIcs) {
-                rows.push({ text: "Calendar", action: () => Session.run(["ambrosia-calendar", path]) });
-                rows.push({ text: "Reminders", action: () => Session.run(["ambrosia-reminders", path]) });
+                rows.push({ text: "Calendar", action: () => Session.run(["ambrosia-calendar", "--", path]) });
+                rows.push({ text: "Reminders", action: () => Session.run(["ambrosia-reminders", "--", path]) });
             }
             if (isMail)
-                rows.push({ text: "Mail", action: () => Session.run(["ambrosia-mail", path]) });
+                rows.push({ text: "Mail", action: () => Session.run(["ambrosia-mail", "--", path]) });
             if (isAudio)
-                rows.push({ text: "Music", action: () => Session.run(["ambrosia-music", path]) });
+                rows.push({ text: "Music", action: () => Session.run(["ambrosia-music", "--", path]) });
             if (isFont)
-                rows.push({ text: "Font Book", action: () => Session.run(["ambrosia-fontbook", path]) });
-            rows.push({ text: "TextEdit", action: () => Session.run(["ambrosia-textedit", path]) });
+                rows.push({ text: "Font Book", action: () => Session.run(["ambrosia-fontbook", "--", path]) });
+            rows.push({ text: "TextEdit", action: () => Session.run(["ambrosia-textedit", "--", path]) });
             if (!isImg && !isPdf)
-                rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", path]) });
+                rows.push({ text: "Preview", action: () => Session.run(["ambrosia-preview", "--", path]) });
         }
         return rows;
     }
@@ -118,16 +118,16 @@ Singleton {
         const isImg = String(mime || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|heic|heif|tiff?)$/i.test(target);
         const onCopy = typeof copyAction === "function" ? copyAction : (() => Session.copyText(target));
         return [
-            { text: "Mail", action: () => Session.run(["ambrosia-mail", "--attach", target, "mailto:?subject=" + encodeURIComponent(base)]) },
+            { text: "Mail", action: () => Session.run(["ambrosia-mail", "--attach", target, "--", "mailto:?subject=" + encodeURIComponent(base)]) },
             { text: "Messages", action: () => {
                 if (isImg)
-                    Quickshell.execDetached(["sh", "-c", 'm=$(file --brief --mime-type -- "$1" 2>/dev/null); case "$m" in image/*) ;; *) m="image/png" ;; esac; wl-copy --type "$m" < "$1" 2>/dev/null || true; ambrosia-messages --new >/dev/null 2>&1 &', "sh", target]);
+                    Quickshell.execDetached(["sh", "-c", '[ -f "$1" ] && { m=$(file --brief --mime-type -- "$1" 2>/dev/null); case "$m" in image/*) ;; *) m="image/png" ;; esac; wl-copy --type "$m" < "$1" 2>/dev/null || true; }; ambrosia-messages --new >/dev/null 2>&1 &', "sh", target]);
                 else {
                     Session.copyText(target);
                     Session.run(["ambrosia-messages", "--new"]);
                 }
             } },
-            { text: "Notes", action: () => Session.run(["ambrosia-notes", target]) },
+            { text: "Notes", action: () => Session.run(["ambrosia-notes", "--", target]) },
             { separator: true },
             { text: "Copy Pathname", action: onCopy },
         ];
@@ -156,7 +156,7 @@ Singleton {
         if (allImages) {
             rows.push({ text: "Rotate Left", action: () => { runFilesQuickAction("rotateLeft", list); done(); } });
             if (one !== "")
-                rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", one]); done(); } });
+                rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", "--", one]); done(); } });
             rows.push({ text: "Create PDF", action: () => { runFilesQuickAction("createPdf", list); done(); } });
             rows.push({ text: "Remove Background", action: () => { runFilesQuickAction("removeBackground", list); done(); } });
             if (one !== "") {
@@ -171,7 +171,7 @@ Singleton {
                 rows.push({ text: "Set Desktop Picture", action: () => { setDesktopPicture(one); done(); } });
             }
         } else if (isPdf) {
-            rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", one]); done(); } });
+            rows.push({ text: "Markup", action: () => { Session.run(["ambrosia-preview", "--markup", "--", one]); done(); } });
         } else if (isDir) {
             rows.push({ text: "Open in Terminal", action: () => { Session.openTerminal(one); done(); } });
             const cleanDir = one.replace(/\/+$/, "");

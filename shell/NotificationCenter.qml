@@ -2300,7 +2300,7 @@ Item {
                         onClicked: {
                             Popups.close();
                             if (nRow.modelData.path)
-                                Session.run(["ambrosia-notes", nRow.modelData.path]);
+                                Session.run(["ambrosia-notes", "--", nRow.modelData.path]);
                             else
                                 Session.launch("org.ambrosia.notes");
                         }
