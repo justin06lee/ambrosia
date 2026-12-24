@@ -5701,4 +5701,82 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("90. R2631–R2639 Notes Markdown/link safety, Music h:mm:ss/ELRC, FIFO-safe C++ opens, iCloud redirect auth, Mail/Messages structured search, FontBook/Monitor/Photos/TextEdit/iCal/Clipboard/ReviewSite hardening", () => {
+        const missing: string[] = [];
+
+        // 1. R2631 Notes inline code verbatim preservation, executable link scheme blocking & search filters
+        const notesMjs = readFileSync(join(ROOT, "notes/qml/notes.mjs"), "utf8");
+        if (!notesMjs.includes("const marks = Object.assign(Object.create(null)") || !notesMjs.includes("is:unpinned") || !notesMjs.includes("has:link"))
+            missing.push("notes/qml/notes.mjs missing null-proto marks or is:unpinned/has:link search filters");
+        if (!notesMjs.includes("(?:javascript|vbscript|data):"))
+            missing.push("notes/qml/notes.mjs missing executable link scheme guard");
+
+        // 2. R2632 Music h:mm:ss durations, ELRC/3-digit LRC parsing & FIFO-safe sidecar reads
+        if (!readFileSync(join(ROOT, "music/src/app.cpp"), "utf8").includes("const qint64 hours = secs / 3600;"))
+            missing.push("music/src/app.cpp missing h:mm:ss formatTime support");
+        const musicLib = readFileSync(join(ROOT, "music/src/library.cpp"), "utf8");
+        if (!musicLib.includes("std::clamp<qint64>(v, -3600000, 3600000)") || !musicLib.includes("lrcInfo.isFile()"))
+            missing.push("music/src/library.cpp missing clamped LRC offsetMs or FIFO-safe isFile guard");
+
+        // 3. R2633 FIFO-safe QFileInfo::isFile() guards across 6 C++ modules
+        for (const rel of [
+            "calendar/src/app.cpp",
+            "disk-utility/src/disks.cpp",
+            "files/src/fileops.cpp",
+            "photos/src/library.cpp",
+            "preview-app/src/app.cpp",
+            "preview-app/src/info.cpp",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("isFile()"))
+                missing.push(`${rel} missing FIFO-safe QFileInfo::isFile() guard`);
+        }
+
+        // 4. R2634 iCloud redirect HTTPS downgrade & untrusted cross-host auth stripping
+        const icloudPy = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        for (const marker of ["max_redirections = 5", "Refused HTTPS downgrade redirect", "_SENSITIVE_REDIRECT_HEADERS", "_is_trusted_apple_host"]) {
+            if (!icloudPy.includes(marker))
+                missing.push(`icloud/ambrosia-icloud missing ${marker}`);
+        }
+
+        // 5. R2635 Mail & Messages structured multi-token search with quoted phrases & negation
+        if (!readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8").includes("tokenizeSearchQuery("))
+            missing.push("mail/src/store.cpp missing structured multi-token search");
+        const msgCli = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        if (!msgCli.includes('tok == QLatin1String("is:imessage")') || !msgCli.includes("chatHasAttachment"))
+            missing.push("messages/src/client.cpp missing structured multi-token search");
+
+        // 6. R2636 Font Book prototype-safe collections, Activity Monitor quoted/negated search, Photos h:mm:ss slideshow duration
+        if (!readFileSync(join(ROOT, "fontbook/qml/fontbook.mjs"), "utf8").includes('hasKey(opts.collections, colName)'))
+            missing.push("fontbook/qml/fontbook.mjs missing prototype-safe collection lookup");
+        if (!readFileSync(join(ROOT, "activity-monitor/qml/monitor.mjs"), "utf8").includes('tok.startsWith("ppid:")'))
+            missing.push("activity-monitor/qml/monitor.mjs missing quoted/negated/ppid search");
+        if (!readFileSync(join(ROOT, "photos/qml/photos.mjs"), "utf8").includes("const hours = Math.floor(totalSec / 3600);"))
+            missing.push("photos/qml/photos.mjs missing h:mm:ss slideshow duration");
+
+        // 7. R2637 TextEdit HTML/DOCX/ODT/RTF executable link scheme defense + iCal UTF-8 BOM & fold hardening
+        for (const rel of ["textedit/qml/html.mjs", "textedit/qml/docx.mjs", "textedit/qml/odt.mjs", "textedit/qml/rtf.mjs"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("vbscript"))
+                missing.push(`${rel} missing executable link scheme guard`);
+        }
+        const icalMjs = readFileSync(join(ROOT, "kit/ical.mjs"), "utf8");
+        if (!icalMjs.includes('.replace(/^\\uFEFF/, "")') || !icalMjs.includes("setUTCFullYear"))
+            missing.push("kit/ical.mjs missing UTF-8 BOM strip or setUTCFullYear");
+
+        // 8. R2638 Spotlight Clipboard History secret scrubbing & World Clock city name lookup
+        const clipMjs = readFileSync(join(ROOT, "shell/clipboard_history.mjs"), "utf8");
+        if (!clipMjs.includes("AKIA|ASIA") || !clipMjs.includes('return "JSON";'))
+            missing.push("shell/clipboard_history.mjs missing API token secret scrub or JSON kind");
+        if (!readFileSync(join(ROOT, "shell/nc_worldclock.mjs"), "utf8").includes("c.name.toLowerCase() === lower"))
+            missing.push("shell/nc_worldclock.mjs missing city name lookup in resolveCities");
+
+        // 9. R2639 Design Review server CSRF & regular-file guard + review.ts prototype guard
+        const siteSrv = readFileSync(join(ROOT, "site/server.ts"), "utf8");
+        if (!siteSrv.includes("isLocalOrigin(") || !siteSrv.includes("statSync(realFull).isFile()") || !siteSrv.includes("x-content-type-options"))
+            missing.push("site/server.ts missing CSRF origin guard, regular-file check, or nosniff header");
+        if (!readFileSync(join(ROOT, "site/review.ts"), "utf8").includes("FORBIDDEN_IDS"))
+            missing.push("site/review.ts missing prototype key guard");
+
+        expect(missing).toEqual([]);
+    });
 });
