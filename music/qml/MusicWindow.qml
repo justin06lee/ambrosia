@@ -2782,6 +2782,9 @@ Window {
         StoreAuthSheet {
             id: storeAuthSheet
             visible: false
+            onCreateAccount: () => { storeAuthSheet.dismiss(); Qt.openUrlExternally("https://account.apple.com/"); }
+            onHelpRequested: { Qt.openUrlExternally("https://support.apple.com/music"); }
+            onOtherRequested: { storeAuthSheet.dismiss(); Qt.openUrlExternally("https://music.apple.com/"); }
         }
         PrintSheet {
             id: printSheet

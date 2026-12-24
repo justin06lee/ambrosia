@@ -1966,7 +1966,14 @@ Window {
                 win.selectedId = "";
             }
         }
-        DynamicErrorSheet { id: dynamicErrorSheet; visible: false }
+        DynamicErrorSheet {
+            id: dynamicErrorSheet
+            visible: false
+            onHelpRequested: {
+                dynamicErrorSheet.dismiss();
+                connDoctorSheet.open();
+            }
+        }
         TrackingProtectionSheet { id: trackingProtectionSheet; visible: false }
         PrintingProgressSheet { id: printingProgressSheet; anchors.fill: parent; window: win }
     }
