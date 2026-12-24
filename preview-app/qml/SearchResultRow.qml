@@ -17,17 +17,19 @@ Rectangle {
     property string matchCount: "00 matches"
     property string snippet: "3 lines of\nresults\nin context"
 
-    readonly property color titleInk: dark ? "#7d8287" : "#7c7c7c"
-    readonly property color countInk: dark ? "#9fa3a8" : "#666666"
-    readonly property color bodyInk: dark ? "#8b8f94" : "#6b6b6b"
+    readonly property color titleInk: "#63686e"
+    readonly property color countInk: "#818b94"
+    readonly property color bodyInk: "#63686e"
 
     Text {
-        x: 4; y: 6; width: root.width - 78; height: 14
+        x: 6; y: 6; width: root.width - 80; height: 14
         text: root.title
         color: root.titleInk
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -38,17 +40,21 @@ Rectangle {
         color: root.countInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Light
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
 
     Text {
-        x: 4; y: 25; width: root.width - 8; height: 48
+        x: 6; y: 25.5; width: root.width - 10; height: 48
         text: root.snippet
         color: root.bodyInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
         wrapMode: Text.Wrap

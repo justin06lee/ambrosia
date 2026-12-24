@@ -18,9 +18,9 @@ Rectangle {
 
     signal toggled()
 
-    readonly property color ruleColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color chevronInk: dark ? "#999999" : "#6c6c6c"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ruleColor: dark ? "#474646" : "#eaeaea"
+    readonly property color chevronInk: dark ? "#808080" : "#bfbfbf"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     Rectangle { x: 0; y: 0; width: root.width; height: 0.5; color: root.ruleColor }
     Rectangle { x: 0; y: root.height - 1.5; width: root.width; height: 1; color: root.ruleColor }
@@ -35,7 +35,7 @@ Rectangle {
             if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = ink
-            ctx.lineWidth = 1.4
+            ctx.lineWidth = 1.7
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
             ctx.beginPath()
@@ -50,7 +50,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
