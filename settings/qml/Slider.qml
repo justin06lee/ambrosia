@@ -57,7 +57,7 @@ Item {
     }
     readonly property bool windowActive: {
         const w = slider.Window.window;
-        if (!w) return true;
+        if (!w || (w.looksActive === undefined && !w.visible)) return true;
         return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
     }
     readonly property bool inactiveAccent: !windowActive || (!slider.enabled && Boolean(slider.Window.window?.underSheet))

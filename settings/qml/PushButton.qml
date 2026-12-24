@@ -16,7 +16,7 @@ Rectangle {
 
     readonly property bool windowActive: {
         const w = button.Window.window;
-        if (!w) return true;
+        if (!w || (w.looksActive === undefined && !w.visible)) return true;
         return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
     }
     readonly property bool primaryActive: primary && windowActive && !(!enabled && Boolean(button.Window.window?.underSheet))
