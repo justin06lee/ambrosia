@@ -6622,4 +6622,100 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2731–R2739: iCloud SSRF/0600, 100% private 0600 stores, universal Search/Settings/Kit/Auth menusOpen & Shell Overlay right-click/ForceQuit/ConfirmDialog/TilePopover hardening (Test 100)", () => {
+        const missing: string[] = [];
+
+        // 1. R2731: iCloud sync engine resolve_href SSRF/downgrade blocking, 0600 state & safe_child_path
+        const icloudPy = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        if (!icloudPy.includes("def resolve_href(") || !icloudPy.includes("def safe_child_path(") || !icloudPy.includes("0o600"))
+            missing.push("icloud/ambrosia-icloud missing resolve_href, safe_child_path, or 0600 state permissions");
+
+        // 2. R2732–R2734: 100% private user data stores 0600 + Mail mbox cap + Music 16 MiB art cap + Messages header sanitization + Files 32-folder cap
+        const mailCpp = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        if (!mailCpp.includes("kMaxMboxMessages = 10000") || !mailCpp.includes("QFileDevice::ReadOwner | QFileDevice::WriteOwner"))
+            missing.push("mail/src/store.cpp missing 10k mbox cap or 0600 permissions");
+        if (!readFileSync(join(ROOT, "music/src/library.cpp"), "utf8").includes("static QByteArray boundedBytes("))
+            missing.push("music/src/library.cpp missing boundedBytes 16 MiB artwork cap");
+        for (const rel of [
+            "notes/src/store.cpp",
+            "calendar/src/store.cpp",
+            "reminders/src/store.cpp",
+            "photos/src/library.cpp",
+            "settings/src/preferences.cpp",
+            "files/src/tags.cpp",
+            "files/src/app.cpp",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("QFileDevice::ReadOwner | QFileDevice::WriteOwner"))
+                missing.push(`${rel} missing 0600 owner-only permissions`);
+        }
+        if (!readFileSync(join(ROOT, "notes/src/store.cpp"), "utf8").includes("QDir::NoSymLinks"))
+            missing.push("notes/src/store.cpp missing QDir::NoSymLinks folder guard");
+        if (!readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8").includes("fname.remove(QLatin1Char('\\r')).remove(QLatin1Char('\\n'))"))
+            missing.push("messages/src/client.cpp missing multipart filename CR/LF/quote sanitization");
+
+        // 3. R2735–R2736: Settings DisplaysPage FKA / AboutPage PlainText + 100% Settings & Search field menusOpen
+        if (!readFileSync(join(ROOT, "settings/qml/DisplaysPage.qml"), "utf8").includes("Accessible.RadioButton"))
+            missing.push("settings/qml/DisplaysPage.qml missing Full Keyboard Access RadioButton");
+        if (!readFileSync(join(ROOT, "settings/qml/AboutPage.qml"), "utf8").includes("textFormat: Text.PlainText"))
+            missing.push("settings/qml/AboutPage.qml missing PlainText hardware labels");
+        for (const rel of [
+            "settings/qml/NameField.qml",
+            "settings/qml/SearchField.qml",
+            "settings/qml/ChooserSheet.qml",
+            "files/qml/SearchField.qml",
+            "activity-monitor/qml/SearchField.qml",
+            "fontbook/qml/SearchField.qml",
+            "preview-app/qml/SearchField.qml",
+            "calculator/qml/HistorySidebar.qml",
+            "calculator/qml/UnitPicker.qml",
+            "calendar/qml/Toolbar.qml",
+            "notes/qml/Toolbar.qml",
+            "photos/qml/Toolbar.qml",
+            "reminders/qml/Toolbar.qml",
+            "music/qml/MusicWindow.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("menusOpen"))
+                missing.push(`${rel} missing Wayland menusOpen tracking`);
+        }
+
+        // 4. R2737–R2738: Shared Kit panels & Auth/Lock sheets menusOpen, Cut/Copy fix & password wipe
+        for (const rel of [
+            "kit/PrintPanel.qml",
+            "kit/PageSetupPanel.qml",
+            "kit/PrefPopup.qml",
+            "kit/AlertWindow.qml",
+            "mail/qml/AccountSheet.qml",
+            "messages/qml/ConnectSheet.qml",
+            "notes/qml/LockSheet.qml",
+            "notes/qml/LockedNoteView.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("menusOpen"))
+                missing.push(`${rel} missing Wayland menusOpen tracking`);
+        }
+        if (!readFileSync(join(ROOT, "kit/AlertWindow.qml"), "utf8").includes("!alert.secret || alert.showSecret"))
+            missing.push("kit/AlertWindow.qml missing non-secret Cut/Copy fix");
+
+        // 5. R2739: Shell Overlay right-click shields, ForceQuit Relaunch delay/liveRow, ConfirmDialog PlainText & dynamic TilePopover caret
+        const fqQml = readFileSync(join(ROOT, "shell/ForceQuit.qml"), "utf8");
+        if (!fqQml.includes("sleep 0.35 && exec ambrosia-files") || !fqQml.includes("panel.resolveLiveRow(row.modelData)"))
+            missing.push("shell/ForceQuit.qml missing 350ms Files Relaunch delay or liveRow double-click");
+        const cdQml = readFileSync(join(ROOT, "shell/ConfirmDialog.qml"), "utf8");
+        if (!cdQml.includes("acceptedButtons: Qt.AllButtons") || !cdQml.includes("visible: accountBox.visible"))
+            missing.push("shell/ConfirmDialog.qml missing AllButtons click shield or accountBox spacer fix");
+        if (!readFileSync(join(ROOT, "shell/TilePopover.qml"), "utf8").includes("Math.min(bodyW - 28.5, request.x - x + 3.0)"))
+            missing.push("shell/TilePopover.qml missing dynamic right-edge clamped caretTipX");
+        for (const rel of [
+            "shell/ControlCenter.qml",
+            "shell/DesktopViewOptions.qml",
+            "shell/StatusPopover.qml",
+            "shell/EmojiPicker.qml",
+            "shell/MenuView.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("acceptedButtons: Qt.AllButtons"))
+                missing.push(`${rel} missing acceptedButtons: Qt.AllButtons overlay click shield`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
