@@ -18,10 +18,10 @@ Item {
     signal accepted(int index)
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color primaryText: dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPress: dark ? "#454444" : "#dcdcdc"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPress: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -36,6 +36,8 @@ Item {
         text: "Select a Shortcut to run:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.primaryText
     }
 
@@ -57,6 +59,8 @@ Item {
                 text: modelData
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 color: index === root.selectedIndex ? "#ffffff" : root.primaryText
             }
             MouseArea {
@@ -71,13 +75,15 @@ Item {
         y: 323
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: cancelMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
@@ -92,13 +98,15 @@ Item {
         y: 323
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: okMa.pressed ? root.btnPress : root.btnFill
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {

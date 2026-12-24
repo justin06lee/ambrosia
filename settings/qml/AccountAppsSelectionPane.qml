@@ -20,8 +20,10 @@ Rectangle {
         text: root.promptText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: root.dark ? "#ffffff" : "#000000"
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 
     Rectangle {

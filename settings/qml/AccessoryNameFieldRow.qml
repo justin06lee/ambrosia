@@ -11,11 +11,12 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string accessoryName: ""
     signal accessoryNameEdited(string value)
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dk ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dk ? "#3f3e3e" : "#e0e0e0"
 
@@ -33,7 +34,8 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -55,8 +57,9 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.accessoryName = text
                 root.accessoryNameEdited(text)
