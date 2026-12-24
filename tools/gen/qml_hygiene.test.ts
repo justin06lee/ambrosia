@@ -6875,4 +6875,67 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2761–R2769: Files iCloud remove warning & Wayland activation token (16/16 apps), Alert/Confirm empty-secret & Cmd+C, Photos/Notes lock-bypass guards, NC/Spotlight privacy & hidden calendars, Reminders live watch & iCloud locked-notes protection (Test 103)", () => {
+        const missing: string[] = [];
+
+        // 1. R2761: Files Prefs.warnRemoveICloud confirmation & PanelAlert FKA
+        if (!readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8").includes("function confirmICloudRemoval"))
+            missing.push("files/qml/FinderWindow.qml missing confirmICloudRemoval");
+        if (!readFileSync(join(ROOT, "files/qml/PanelAlert.qml"), "utf8").includes("event.key === Qt.Key_Tab"))
+            missing.push("files/qml/PanelAlert.qml missing FKA Tab focus");
+
+        // 2. R2762: AlertWindow & ConfirmDialog empty-password guards + Overlay Cmd+C copy
+        if (!readFileSync(join(ROOT, "kit/AlertWindow.qml"), "utf8").includes("function triggerButton"))
+            missing.push("kit/AlertWindow.qml missing triggerButton empty-secret guard");
+        if (!readFileSync(join(ROOT, "shell/ConfirmDialog.qml"), "utf8").includes("property bool needsSecret"))
+            missing.push("shell/ConfirmDialog.qml missing needsSecret empty-password guard");
+        if (!readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8").includes("confirm.copyAlertText()"))
+            missing.push("shell/Overlay.qml missing Cmd+C confirm.copyAlertText()");
+
+        // 3. R2763: Permanent 16/16 Wayland XDG_ACTIVATION_TOKEN handoff invariant + Files & kit/reveal.h
+        const appMainDirs = [
+            "activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook",
+            "mail", "messages", "music", "notes", "photos", "preview-app", "reminders", "settings", "textedit",
+        ];
+        for (const dir of appMainDirs) {
+            if (!readFileSync(join(ROOT, dir, "src/main.cpp"), "utf8").includes("XDG_ACTIVATION_TOKEN"))
+                missing.push(`${dir}/src/main.cpp missing Wayland XDG_ACTIVATION_TOKEN handoff`);
+        }
+        const filesAppCpp = readFileSync(join(ROOT, "files/src/app.cpp"), "utf8");
+        if (!filesAppCpp.includes("KWindowSystem::setCurrentXdgActivationToken") || !filesAppCpp.includes("void App::OpenWithToken"))
+            missing.push("files/src/app.cpp missing XDG activation token handoff");
+        if (!readFileSync(join(ROOT, "kit/reveal.h"), "utf8").includes("XDG_ACTIVATION_TOKEN"))
+            missing.push("kit/reveal.h missing XDG_ACTIVATION_TOKEN forwarding");
+
+        // 4. R2764–R2765: Photos Hidden album polkit lock & bypass guards, Preview/Files activate guards, Notes locked PDF/Print/Speech guards
+        if (!readFileSync(join(ROOT, "photos/src/app.cpp"), "utf8").includes("void App::authenticateHidden"))
+            missing.push("photos/src/app.cpp missing authenticateHidden");
+        const phWin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        if (!phWin.includes("property bool hiddenLocked") || !phWin.includes("if (hiddenLocked || row < 0"))
+            missing.push("photos/qml/PhotosWindow.qml missing hiddenLocked overlay or open() guard");
+        if (!readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8").includes("if (!window)"))
+            missing.push("preview-app/src/app.cpp missing null window guard in activate/shown");
+        const notesEdit = readFileSync(join(ROOT, "notes/qml/Editing.qml"), "utf8");
+        if (!notesEdit.includes("window.open === null || window.isChosenLocked || !pane.edit"))
+            missing.push("notes/qml/Editing.qml missing isChosenLocked guard on startSpeaking/exportPdf/printOut");
+        if (!readFileSync(join(ROOT, "notes/qml/MenuBar.qml"), "utf8").includes('text: "Export as PDF…"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked'))
+            missing.push("notes/qml/MenuBar.qml missing isChosenLocked gating on Export as PDF");
+
+        // 5. R2766–R2769: NC/Spotlight privacy & hidden calendars, Reminders live watch, iCloud Drive dedup & locked Notes preservation
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!ncQml.includes("featuredContent") || !ncQml.includes("X-AMBROSIA-CALID") || !ncQml.includes("LAST-MODIFIED:"))
+            missing.push("shell/NotificationCenter.qml missing featuredContent/hidden-calendar/LAST-MODIFIED wiring");
+        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes('title = title or "Locked Note"'))
+            missing.push("shell/Search.qml missing locked/deleted Notes guard");
+        if (!readFileSync(join(ROOT, "shell/nc_calendar.mjs"), "utf8").includes("export function parseHiddenCalendars"))
+            missing.push("shell/nc_calendar.mjs missing parseHiddenCalendars");
+        if (!readFileSync(join(ROOT, "reminders/src/watch.cpp"), "utf8").includes("m_prefsWatch.addPath"))
+            missing.push("reminders/src/watch.cpp missing live reminders.conf watcher");
+        const icloudPy = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        if (!icloudPy.includes("def _is_locally_locked_note") || !icloudPy.includes("drive-file-"))
+            missing.push("icloud/ambrosia-icloud missing _is_locally_locked_note or Drive collision dedup");
+
+        expect(missing).toEqual([]);
+    });
 });
