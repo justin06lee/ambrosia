@@ -62,7 +62,7 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
             QStringList args;
             for (const QString &p : std::as_const(paths))
                 args << QStringLiteral("--attach") << p;
-            args << mailto.toString();
+            args << QStringLiteral("--") << mailto.toString();
             QProcess::startDetached(QStringLiteral("ambrosia-mail"), args);
         } else {
             q.addQueryItem(QStringLiteral("body"), paths.join(QLatin1Char('\n')));

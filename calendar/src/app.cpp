@@ -809,7 +809,10 @@ void App::openReminders() const
 
 void App::openSettings(const QString &pane) const
 {
-    const QStringList args = pane.isEmpty() ? QStringList{} : QStringList{pane};
+    const QString clean = pane.trimmed();
+    const QStringList args = (!clean.isEmpty() && !clean.startsWith(QLatin1Char('-')))
+        ? QStringList{QStringLiteral("--pane"), clean}
+        : QStringList{};
     if (!QProcess::startDetached(QStringLiteral("ambrosia-settings"), args))
         qWarning("Calendar: couldn’t open System Settings");
 }
