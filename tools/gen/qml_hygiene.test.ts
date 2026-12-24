@@ -5782,4 +5782,83 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("91. R2641–R2649 TOCTOU-safe archive/RTFD/PIM FIFO guards, multilingual Shell OCR, Music real PDF printing & Custom encoders, Mail fixes, and final PlainText sweeps", () => {
+        const missing: string[] = [];
+
+        // 1. R2641 TOCTOU-safe O_NOFOLLOW archive reads, RTFD symlink/FIFO guard, PIM store isFile checks
+        const expandCpp = readFileSync(join(ROOT, "files/src/expand.cpp"), "utf8");
+        if (!expandCpp.includes("O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC") || !expandCpp.includes("::fstat(fd, &fst)"))
+            missing.push("files/src/expand.cpp missing TOCTOU-safe O_NOFOLLOW/fstat read");
+        if (!readFileSync(join(ROOT, "files/src/previews.cpp"), "utf8").includes("gfi.isFile() && !gfi.isSymLink()"))
+            missing.push("files/src/previews.cpp missing RTFD symlink/FIFO guard");
+        for (const rel of ["notes/src/store.cpp", "calendar/src/store.cpp", "reminders/src/store.cpp"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("!info.isFile()"))
+                missing.push(`${rel} missing !info.isFile() FIFO guard`);
+        }
+
+        // 2. R2642 Unified multilingual Live Text OCR helper + 0600 umask + multi-format clipboard images
+        const sessionQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
+        if (!sessionQml.includes("function extractTextFromScreen()") || !sessionQml.includes("umask 077;") || !sessionQml.includes("tesseract --list-langs"))
+            missing.push("shell/Session.qml missing unified multilingual OCR helper or umask 077");
+        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes("Session.extractTextFromImage("))
+            missing.push("shell/Screenshot.qml missing Session.extractTextFromImage() wiring");
+        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes('"image/png:png" "image/jpeg:jpg" "image/webp:webp"'))
+            missing.push("shell/MenuBar.qml missing multi-format clipboard image support");
+
+        // 3. R2643 & R2646 Last inert mounted sheet buttons wired + Mail DynamicErrorSheet id / PreviousRecipients / OutOfOffice
+        if (!readFileSync(join(ROOT, "mail/qml/DynamicErrorSheet.qml"), "utf8").includes("signal helpRequested()"))
+            missing.push("mail/qml/DynamicErrorSheet.qml missing helpRequested signal");
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("connectionDoctorSheet.open();"))
+            missing.push("mail/qml/MailWindow.qml missing connectionDoctorSheet.open() wiring on DynamicErrorSheet");
+        if (!readFileSync(join(ROOT, "music/qml/StoreAuthSheet.qml"), "utf8").includes("signal otherRequested()"))
+            missing.push("music/qml/StoreAuthSheet.qml missing help/other signals");
+        if (!readFileSync(join(ROOT, "mail/qml/PreviousRecipientsSheet.qml"), "utf8").includes("Object.create(null)"))
+            missing.push("mail/qml/PreviousRecipientsSheet.qml missing null-prototype seen map");
+        if (!readFileSync(join(ROOT, "mail/qml/OutOfOfficeSheet.qml"), "utf8").includes("App.hour24"))
+            missing.push("mail/qml/OutOfOfficeSheet.qml missing App.hour24 support");
+
+        // 4. R2644 & R2645 Music real atomic QPdfWriter printing + Custom encoder config sheets persisted in Prefs
+        if (!readFileSync(join(ROOT, "music/src/app.cpp"), "utf8").includes("bool App::makePrintPdf("))
+            missing.push("music/src/app.cpp missing makePrintPdf");
+        if (!readFileSync(join(ROOT, "music/CMakeLists.txt"), "utf8").includes("../kit/PrintPanel.qml"))
+            missing.push("music/CMakeLists.txt missing Kit PrintPanel wiring");
+        if (!readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8").includes("Printing.show({"))
+            missing.push("music/qml/MusicWindow.qml missing Printing.show wiring");
+        if (!readFileSync(join(ROOT, "music/qml/Prefs.qml"), "utf8").includes("encoderSettingsJson"))
+            missing.push("music/qml/Prefs.qml missing encoderSettingsJson");
+        if (!readFileSync(join(ROOT, "music/qml/ImportSettingsSheet.qml"), "utf8").includes("signal customRequested("))
+            missing.push("music/qml/ImportSettingsSheet.qml missing Custom… encoder trigger");
+        if (!readFileSync(join(ROOT, "music/qml/SettingsWindow.qml"), "utf8").includes("AacEncoderSheet { id: settingsAacSheet"))
+            missing.push("music/qml/SettingsWindow.qml missing live encoder config sheets");
+
+        // 5. R2647–R2649 Final PlainText sweeps across 15 mounted sheets, 8 Kit views, 6 inspectors/cards + Notes null-proto sync
+        if (!readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8").includes("const seen = Object.create(null);"))
+            missing.push("notes/qml/NotesWindow.qml missing null-prototype seen map");
+        for (const rel of [
+            "calendar/qml/AuthSheet.qml",
+            "calendar/qml/ImportProgressSheet.qml",
+            "disk-utility/qml/ChangePasswordSheet.qml",
+            "disk-utility/qml/PasswordEntrySheet.qml",
+            "disk-utility/qml/RaidAssistantSheet.qml",
+            "music/qml/SelectStringSheet.qml",
+            "notes/qml/LockSheet.qml",
+            "photos/qml/LibraryUpgradeSheet.qml",
+            "preview-app/qml/MultiErrorSheet.qml",
+            "kit/PrintPanel.qml",
+            "kit/CertDisplaySheet.qml",
+            "kit/ExceptionAlertSheet.qml",
+            "kit/SharedServerView.qml",
+            "kit/FontPanel.qml",
+            "activity-monitor/qml/ProcessInspectorPane.qml",
+            "notes/qml/AttachmentContentInspectorPane.qml",
+            "photos/qml/DeviceBrowserSidebarRow.qml",
+            "preview-app/qml/ProfileCard.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("textFormat: Text.PlainText"))
+                missing.push(`${rel} missing textFormat: Text.PlainText`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
