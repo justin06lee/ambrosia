@@ -33,7 +33,9 @@ Window {
 
     property bool dark: Theme.dark
     property bool forceActive: false
-    readonly property bool looksActive: active || forceActive
+    property int menusOpen: 0
+    readonly property bool looksActive: active || forceActive || menusOpen > 0
+    onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Sampled directly in true sRGB from live active macOS 27.3 Golden Gate compact NSSavePanel (Dark & Light).
     readonly property color titleBar: dark ? "#292623" : "#ffffff"
@@ -49,11 +51,13 @@ Window {
         id: saveEditMenu
         property var field: null
         readonly property bool isSecret: saveEditMenu.field !== null && (saveEditMenu.field.echoMode === TextInput.Password || saveEditMenu.field.echoMode === TextInput.PasswordEchoOnEdit)
-        Platform.MenuItem { text: "Cut"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: saveEditMenu.field !== null && saveEditMenu.field.canPaste; onTriggered: saveEditMenu.field.paste() }
+        onAboutToShow: panel.menusOpen++
+        onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
+        Platform.MenuItem { text: "Cut"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && !saveEditMenu.field.readOnly && saveEditMenu.field.selectedText.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: saveEditMenu.field !== null && !saveEditMenu.field.readOnly && saveEditMenu.field.canPaste; onTriggered: if (saveEditMenu.field) saveEditMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: saveEditMenu.field !== null && saveEditMenu.field.text.length > 0; onTriggered: saveEditMenu.field.selectAll() }
+        Platform.MenuItem { text: "Select All"; enabled: saveEditMenu.field !== null && saveEditMenu.field.text.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.selectAll() }
     }
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color push: dark ? "#3b3937" : "#efefef"

@@ -33,14 +33,16 @@ Rectangle {
     Platform.Menu {
         id: editMenu
         property var field: null
-        Platform.MenuItem { text: "Undo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: editMenu.field.undo() }
-        Platform.MenuItem { text: "Redo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: editMenu.field.redo() }
+        onAboutToShow: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+        onAboutToHide: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
+        Platform.MenuItem { text: "Undo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: if (editMenu.field) editMenu.field.undo() }
+        Platform.MenuItem { text: "Redo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: if (editMenu.field) editMenu.field.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.selectedText.length > 0; onTriggered: editMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: editMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.canPaste; onTriggered: editMenu.field.paste() }
+        Platform.MenuItem { text: "Cut"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.selectedText.length > 0; onTriggered: if (editMenu.field) editMenu.field.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: if (editMenu.field) editMenu.field.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.canPaste; onTriggered: if (editMenu.field) editMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: editMenu.field !== null && editMenu.field.text.length > 0; onTriggered: editMenu.field.selectAll() }
+        Platform.MenuItem { text: "Select All"; enabled: editMenu.field !== null && editMenu.field.text.length > 0; onTriggered: if (editMenu.field) editMenu.field.selectAll() }
     }
 
     signal locationClicked()
@@ -137,6 +139,8 @@ Rectangle {
             renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Name"
             KeyNavigation.tab: tagsInput
             onAccepted: root.committed()
             Keys.onEscapePressed: root.cancelled()
