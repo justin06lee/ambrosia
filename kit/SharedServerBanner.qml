@@ -19,12 +19,12 @@ Rectangle {
     signal shareScreenClicked()
     signal connectAsClicked()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnFill: actionsEnabled
-        ? (dark ? "#353333" : "#ebebeb")
-        : (dark ? "#2d2b2b" : "#f5f5f5")
+        ? (dark ? "#3b3a3a" : "#efefef")
+        : (dark ? "#2f2f2f" : "#f7f7f7")
     readonly property color btnInk: actionsEnabled
-        ? (dark ? "#e0e0e0" : "#242424")
+        ? (dark ? "#e5e5e5" : "#262626")
         : (dark ? "#6d6d6d" : "#c3c3c3")
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
@@ -36,6 +36,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 12 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -61,6 +62,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
         MouseArea {
@@ -91,6 +93,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
         MouseArea {
