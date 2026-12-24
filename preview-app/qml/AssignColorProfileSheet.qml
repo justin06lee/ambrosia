@@ -1,11 +1,11 @@
 import QtQuick
 import Ambrosia
 
-// Preview Assign ColorSync Profile to Image Sheet (PVProfileSelector.nib, 426x137).
-// Pixel-matched against macOS 27.3 Golden Gate Preview.app in Dark and Light via pixeq.
+// Preview Assign ColorSync Profile to Image Sheet (PVProfileSelector.nib, 554x137 default).
+// Pixel-matched against macOS 27.3 Golden Gate Preview.app in Dark and Light.
 Item {
     id: root
-    implicitWidth: 426
+    implicitWidth: 554
     implicitHeight: 137
     width: implicitWidth
     height: implicitHeight
@@ -21,29 +21,31 @@ Item {
     signal cancelled()
     signal accepted(int profileIndex, string profileName)
 
-    readonly property color bgColor: dk ? "#242222" : "#ffffff"
-    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
+    readonly property color bgColor: dk ? "#322e2a" : "#ffffff"
+    readonly property color textPrimary: dk ? "#fbfbfb" : "#1d1d1d"
+    readonly property color textControl: dk ? "#e5e5e4" : "#242424"
+    readonly property color ctrlFill: dk ? "#45413d" : "#ebebeb"
+    readonly property color ctrlPressed: dk ? "#524e49" : "#dadada"
 
     Rectangle {
         anchors.fill: parent
+        radius: 16
         color: root.bgColor
     }
 
     Text {
         x: 20
         y: 20
-        width: 386
+        width: root.width - 40
         height: 16
         text: root.heading
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -54,16 +56,18 @@ Item {
         text: "ColorSync Profile:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
-        x: 149
+        x: 149.5
         y: 55
-        width: 257
+        width: root.width - 169.5
         height: 24
         radius: 6
         color: profMa.pressed ? root.ctrlPressed : root.ctrlFill
@@ -75,9 +79,11 @@ Item {
             text: root.profiles[root.profileIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -92,8 +98,8 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
-                ctx.lineWidth = 1.45
+                ctx.strokeStyle = root.dk ? "#e5e5e4" : "#242424"
+                ctx.lineWidth = 1.65
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -111,11 +117,11 @@ Item {
     }
 
     Rectangle {
-        x: 262
+        x: root.width - 164
         y: 93
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: cancelMa.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
@@ -123,8 +129,10 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -135,20 +143,22 @@ Item {
     }
 
     Rectangle {
-        x: 340
+        x: root.width - 86
         y: 93
         width: 66
         height: 24
-        radius: 6
-        color: okMa.pressed ? root.ctrlPressed : root.ctrlFill
+        radius: 7
+        color: okMa.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#0078fb" : Theme.accent.bg)
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.textControl
-            renderType: Text.QtRendering
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 13 })
+            color: "#ffffff"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
