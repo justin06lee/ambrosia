@@ -59,6 +59,7 @@ public:
     void setRepeatMode(const QString &mode);
 
     Q_INVOKABLE void rescan();
+    Q_INVOKABLE void setMediaLocation(const QString &path);
     Q_INVOKABLE void importFiles(const QStringList &paths);
     Q_INVOKABLE void playFromList(const QVariantList &list, int startIndex);
     Q_INVOKABLE void playTrackPath(const QString &path);
@@ -111,6 +112,7 @@ private:
 
     static Library *s_instance;
     QString m_root;
+    QString m_extraRoot;
     QString m_cacheDir;
     QString m_playlistFile;
     QString m_favoritesFile;

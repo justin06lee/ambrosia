@@ -12,6 +12,7 @@
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QSet>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QUuid>
@@ -386,17 +387,43 @@ QVariantMap Library::readTrack(const QString &filePath)
     return m;
 }
 
+void Library::setMediaLocation(const QString &path)
+{
+    QString resolved = path.trimmed();
+    if (resolved == QLatin1String("~"))
+        resolved = QDir::homePath();
+    else if (resolved.startsWith(QLatin1String("~/")))
+        resolved = QDir::homePath() + resolved.mid(1);
+    const QString cleaned = resolved.isEmpty() ? QString() : QDir::cleanPath(resolved);
+    if (cleaned == m_extraRoot)
+        return;
+    m_extraRoot = cleaned;
+    rescan();
+}
+
 void Library::rescan()
 {
     QVariantList found;
-    QDirIterator it(m_root, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+    QSet<QString> seen;
     constexpr int kMaxTracks = 50000;
-    while (it.hasNext() && found.size() < kMaxTracks) {
-        const QString p = it.next();
-        const QFileInfo fi(p);
-        if (fi.isFile() && isAudioSuffix(fi.suffix()))
-            found.append(readTrack(p));
-    }
+    const auto scanDir = [&](const QString &dirPath) {
+        if (dirPath.isEmpty() || !QFileInfo(dirPath).isDir())
+            return;
+        QDirIterator it(dirPath, QDir::Files | QDir::NoSymLinks, QDirIterator::Subdirectories);
+        while (it.hasNext() && found.size() < kMaxTracks) {
+            const QString p = QDir::cleanPath(it.next());
+            if (seen.contains(p))
+                continue;
+            const QFileInfo fi(p);
+            if (fi.isFile() && isAudioSuffix(fi.suffix())) {
+                seen.insert(p);
+                found.append(readTrack(p));
+            }
+        }
+    };
+    scanDir(m_root);
+    if (!m_extraRoot.isEmpty() && m_extraRoot != QDir::cleanPath(m_root))
+        scanDir(m_extraRoot);
     std::sort(found.begin(), found.end(), [](const QVariant &a, const QVariant &b) {
         return a.toMap().value(QStringLiteral("added")).toLongLong() >
                b.toMap().value(QStringLiteral("added")).toLongLong();

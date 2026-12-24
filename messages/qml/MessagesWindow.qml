@@ -1372,7 +1372,18 @@ Window {
                 bottomMargin: 76
                 spacing: 0
                 clip: true
-                model: MessagesClient.activeMessages
+                readonly property var visibleMessages: {
+                    const all = MessagesClient.activeMessages || [];
+                    const keep = Prefs.keepMessages;
+                    if (keep !== "30days" && keep !== "1year")
+                        return all;
+                    const cutoff = Date.now() - (keep === "30days" ? 30 : 365) * 86400000;
+                    return all.filter(m => {
+                        const ts = Number(m?.timestamp ?? 0);
+                        return !Number.isFinite(ts) || ts <= 0 || ts >= cutoff;
+                    });
+                }
+                model: visibleMessages
                 footer: Column {
                     width: msgList.width
                     visible: win.activeScheduled.length > 0
@@ -1443,13 +1454,17 @@ Window {
                 onCountChanged: {
                     const guid = MessagesClient.activeChatGuid;
                     if (guid !== "" && guid === lastChatGuid && count > lastCount && Prefs.playSoundEffects) {
-                        const newest = MessagesClient.activeMessages[count - 1];
+                        const newest = msgList.visibleMessages[count - 1];
                         if (newest && newest.isFromMe !== true) {
                             const known = win.isKnownSender(MessagesClient.activeChat());
-                            const me = String(Prefs.firstName || "").trim();
-                            const body = String(newest.text || "");
-                            const mentioned = Prefs.notifyMentions && me !== ""
-                                && body.toLowerCase().indexOf(me.toLowerCase()) >= 0;
+                            const first = String(Prefs.firstName || "").trim();
+                            const last = String(Prefs.lastName || "").trim();
+                            const full = (first + " " + last).trim();
+                            const bodyLower = String(newest.text || "").toLowerCase();
+                            const mentioned = Prefs.notifyMentions && (
+                                (first !== "" && bodyLower.indexOf(first.toLowerCase()) >= 0) ||
+                                (full !== "" && bodyLower.indexOf(full.toLowerCase()) >= 0)
+                            );
                             if (known || !Prefs.screenUnknown || Prefs.notifyUnknown || mentioned)
                                 App.playReceivedSound(Prefs.receivedSound);
                         }
@@ -1469,9 +1484,9 @@ Window {
                     readonly property var attachments: Array.isArray(modelData.attachments) ? modelData.attachments : []
                     readonly property bool isLast: index === msgList.count - 1
                     readonly property bool isGroupHead: index === 0
-                        || ((MessagesClient.activeMessages[index - 1]?.isFromMe === true) !== fromMe)
+                        || ((msgList.visibleMessages[index - 1]?.isFromMe === true) !== fromMe)
                     readonly property bool isGroupTail: isLast
-                        || ((MessagesClient.activeMessages[index + 1]?.isFromMe === true) !== fromMe)
+                        || ((msgList.visibleMessages[index + 1]?.isFromMe === true) !== fromMe)
                     readonly property color bubbleFill: fromMe
                         ? (blue ? Look.imessageBlue : Look.smsGreen)
                         : Look.incomingBubble
