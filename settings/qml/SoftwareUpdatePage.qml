@@ -25,8 +25,8 @@ Page {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 size: 28
-                glyph: "update"
-                tint: "gray"
+                glyph: (page.count === 0 && Updates.state !== "failed") ? "check" : "update"
+                tint: (page.count === 0 && Updates.state !== "failed") ? "green" : "gray"
             }
             Column {
                 x: page.busy ? Look.boxPadding : Look.boxPadding + 28 + 10
@@ -43,7 +43,7 @@ Page {
                         : Updates.state === "failed" ? qsTr("Couldn't check for updates.")
                         : page.count === 1 ? qsTr("1 update available")
                         : page.count > 1 ? qsTr("%1 updates available").arg(page.count)
-                        : qsTr("%1 is up to date").arg(About.systemName)
+                        : qsTr("%1 is up to date.").arg(About.systemName)
                 }
                 Label {
                     visible: text !== ""
@@ -52,7 +52,8 @@ Page {
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
                     text: Updates.state === "failed" ? Updates.error
-                        : page.count > 0 ? qsTr("%1 packages ready to install").arg(page.count) : ""
+                        : page.count > 0 ? qsTr("%1 packages ready to install").arg(page.count)
+                        : (!page.busy && About.systemVersion) ? (About.systemName + " " + About.systemVersion) : ""
                 }
             }
             Row {
@@ -66,7 +67,7 @@ Page {
                 }
                 PushButton {
                     visible: !page.busy
-                    text: qsTr("Check Now")
+                    text: qsTr("Check for Updates")
                     onClicked: Updates.check()
                 }
                 PushButton {
@@ -100,6 +101,7 @@ Page {
     }
 
     Box {
+        visible: page.busy
         FormRow {
             height: 36
             label: qsTr("Installed")

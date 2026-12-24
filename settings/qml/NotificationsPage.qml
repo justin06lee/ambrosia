@@ -46,7 +46,6 @@ Page {
                 x: 48
                 y: 10
                 text: qsTr("Notifications")
-                font.weight: 600
             }
             Label {
                 x: 48
