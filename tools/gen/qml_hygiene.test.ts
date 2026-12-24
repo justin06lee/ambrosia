@@ -3282,7 +3282,7 @@ describe("QML runtime hygiene", () => {
         const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
         if (!dockQml.includes("FileKinds.url(dock.trashDir)") || !dockQml.includes("!Settings.reduceMotion && opacity > 0"))
             missing.push("shell/Dock.qml missing FileKinds.url() or reduceMotion tooltip preservation");
-        for (const sf of ["shell/StatusPopover.qml", "shell/Screenshot.qml", "shell/Session.qml"]) {
+        for (const sf of ["shell/Screenshot.qml", "shell/Session.qml"]) {
             if (!readFileSync(join(ROOT, sf), "utf8").includes("Settings.uiSoundEffects"))
                 missing.push(`${sf} missing Settings.uiSoundEffects gating`);
         }

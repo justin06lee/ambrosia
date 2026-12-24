@@ -467,7 +467,7 @@ PanelWindow {
     }
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
-    readonly property var activePlayer: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var activePlayer: (Mpris.players?.values ?? []).find(p => p && p.isPlaying) ?? (Mpris.players?.values ?? [])[0] ?? null
 
     // macOS 27 Spotlight Quick System Actions & Quick Keys.
     readonly property var actions: [
@@ -511,7 +511,7 @@ PanelWindow {
         { title: "Open Notification Center", detail: "System Action", icon: "preferences-desktop-notifications", quickKey: "nc", keywords: ["notification center", "notifications", "widgets", "today"], run: () => Popups.toggleNotificationCenter(search.home) },
         { title: "Clear All Notifications", detail: "Notification Center Action", icon: "preferences-desktop-notifications", quickKey: "cn", keywords: ["clear", "dismiss", "notifications"], run: () => NotificationStore.clearAll() },
         { title: "Clear Clipboard History", detail: "Spotlight Action", icon: "edit-paste", quickKey: "ccb", keywords: ["clear clipboard", "clipboard", "history", "pasteboard"], run: () => ClipboardHistory.clear() },
-        { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "mailto:"]) },
+        { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "--", "mailto:"]) },
         { title: "Send Message", detail: "Messages Action", icon: "org.ambrosia.messages", quickKey: "sm", keywords: ["send message", "new message", "messages", "chat"], run: () => Session.run(["ambrosia-messages", "--new"]) },
         { title: "New Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "nn", keywords: ["new note", "notes", "jot", "memo"], run: () => Session.run(["ambrosia-notes", "--new"]) },
         { title: "New Quick Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "qn", keywords: ["quick note", "notes", "jot", "scratchpad"], run: () => Session.run(["ambrosia-notes", "--quicknote"]) },
@@ -947,7 +947,7 @@ PanelWindow {
                     found.push({ name: item.title, detail: "Mail · " + item.detail, icon: "org.ambrosia.mail", category: "Mail", rank: rank - 0.12, open: () => Session.launch("org.ambrosia.mail") });
                 } else if (item.kind === "contact") {
                     const safeAddr = String(item.extra || "").trim().replace(/[?#&\s]/g, encodeURIComponent);
-                    found.push({ name: item.title, detail: item.detail, copyValue: item.extra, icon: "org.ambrosia.mail", category: "Contacts", rank: rank - 0.08, open: () => Session.run(["ambrosia-mail", "mailto:" + safeAddr]) });
+                    found.push({ name: item.title, detail: item.detail, copyValue: item.extra, icon: "org.ambrosia.mail", category: "Contacts", rank: rank - 0.08, open: () => Session.run(["ambrosia-mail", "--", "mailto:" + safeAddr]) });
                 } else if (item.kind === "music") {
                     found.push({ name: item.title, detail: "Music · " + item.detail, path: item.extra, icon: "org.ambrosia.music", category: "Music", rank: rank - 0.12, open: () => Session.run(["ambrosia-music", "--", item.extra]) });
                 }

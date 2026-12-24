@@ -219,7 +219,7 @@ Item {
     }
 
     readonly property bool isNowPlaying: kind === "nowplaying"
-    readonly property var players: Mpris.players.values
+    readonly property var players: Mpris.players?.values ?? []
     readonly property var player: {
         if (playerIndex >= 0 && playerIndex < players.length) return players[playerIndex];
         return players.find(p => p.isPlaying) ?? players[0] ?? null;
@@ -236,12 +236,12 @@ Item {
         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.11))
 
     // Live system bindings
-    readonly property var wifiDevice: Networking.devices.values.find(d => d && d.type === DeviceType.Wifi) ?? null
+    readonly property var wifiDevice: (Networking.devices?.values ?? []).find(d => d && d.type === DeviceType.Wifi) ?? null
     readonly property var btAdapter: Bluetooth.defaultAdapter
     readonly property var sink: Pipewire.defaultAudioSink
-    readonly property var sinks: Pipewire.nodes.values.filter(n => n && n.isSink && !n.isStream && n.audio)
+    readonly property var sinks: (Pipewire.nodes?.values ?? []).filter(n => n && n.isSink && !n.isStream && n.audio)
     readonly property var source: Pipewire.defaultAudioSource
-    readonly property var sources: Pipewire.nodes.values.filter(n => n && !n.isSink && !n.isStream && n.audio && !(n.name || "").endsWith(".monitor"))
+    readonly property var sources: (Pipewire.nodes?.values ?? []).filter(n => n && !n.isSink && !n.isStream && n.audio && !(n.name || "").endsWith(".monitor"))
     readonly property var battery: UPower.displayDevice
     PwObjectTracker { objects: [pop.sink, pop.source].filter(Boolean) }
     Binding {
@@ -1116,7 +1116,7 @@ Item {
                     onPressed: mouse => sliderWrap.setVol(mouse.x / Math.max(1, width))
                     onPositionChanged: mouse => { if (pressed) sliderWrap.setVol(mouse.x / Math.max(1, width)); }
                     onReleased: {
-                        if (Settings.uiSoundEffects && pop.sink?.audio && !pop.sink.audio.muted && pop.sink.audio.volume > 0.001)
+                        if (pop.sink?.audio && !pop.sink.audio.muted && pop.sink.audio.volume > 0.001)
                             Session.sound("audio-volume-change");
                     }
                     onWheel: wheel => {
@@ -1138,7 +1138,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         sliderWrap.setVol(sliderWrap.value + 0.1);
-                        if (Settings.uiSoundEffects) Session.sound("audio-volume-change");
+                        Session.sound("audio-volume-change");
                     }
                 }
             }

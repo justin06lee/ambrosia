@@ -735,7 +735,7 @@ PanelWindow {
     }
 
     function soundMenu() {
-        const sinks = Pipewire.nodes.values.filter(node => node.isSink && !node.isStream && node.audio);
+        const sinks = (Pipewire.nodes?.values ?? []).filter(node => node && node.isSink && !node.isStream && node.audio);
         const items = sinks.map(node => ({
             text: node.description || node.nickname || node.name,
             checked: node === Pipewire.defaultAudioSink,
@@ -746,7 +746,7 @@ PanelWindow {
         return items;
     }
 
-    readonly property var player: Mpris.players.values.find(each => each.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property var player: (Mpris.players?.values ?? []).find(each => each && each.isPlaying) ?? (Mpris.players?.values ?? [])[0] ?? null
     // Active PipeWire microphone & camera capture apps (drives macOS green/orange/purple privacy dot beside Control Center).
     readonly property var micApps: {
         const out = [];
@@ -1075,7 +1075,7 @@ PanelWindow {
                     if (modelData === "mirror") return bar.always("mirror") || Quickshell.screens.length > 1;
                     if (modelData === "display") return bar.always("display") || Appearance.nightLight;
                     if (modelData === "nowplaying") return bar.always("nowplaying") || bar.player !== null;
-                    if (modelData === "sound") return bar.always("sound") || Pipewire.nodes.values.some(node => node.isStream && node.audio);
+                    if (modelData === "sound") return bar.always("sound") || (Pipewire.nodes?.values ?? []).some(node => node && node.isStream && node.audio);
                     if (modelData === "hearing") return bar.always("hearing") || Settings.bgSoundsEnabled;
                     if (modelData === "focus") return bar.always("focus") || Settings.doNotDisturb;
                     return true;
