@@ -6104,4 +6104,146 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("95. R2681–R2689 OS-wide password-safe Edit menus & text-field-safe shortcuts, unified Shell Session & speechRate, Kit panel hardening, 100% QImageReader bomb sweep, shared kit/reveal.h & & mnemonic escaping", () => {
+        const missing: string[] = [];
+
+        // 1. R2681: Password-safe Cut/Copy across all 9 MenuBar.qml files + field-aware Edit in Settings/Files/Preview
+        for (const rel of [
+            "settings/qml/MenuBar.qml",
+            "files/qml/MenuBar.qml",
+            "preview-app/qml/MenuBar.qml",
+            "mail/qml/MenuBar.qml",
+            "messages/qml/MenuBar.qml",
+            "music/qml/MenuBar.qml",
+            "calendar/qml/MenuBar.qml",
+            "reminders/qml/MenuBar.qml",
+            "photos/qml/MenuBar.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("PasswordEchoOnEdit"))
+                missing.push(`${rel} missing PasswordEchoOnEdit secret field guard`);
+        }
+        if (!readFileSync(join(ROOT, "settings/qml/MenuBar.qml"), "utf8").includes('.replace(/&/g, "&&")'))
+            missing.push("settings/qml/MenuBar.qml missing & mnemonic escaping");
+
+        // 2. R2682: Window-level Edit Shortcut gates when text fields have focus
+        if (!readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8").includes("anyFieldFocused"))
+            missing.push("preview-app/qml/PreviewWindow.qml missing anyFieldFocused shortcut guard");
+        for (const rel of [
+            "calendar/qml/Shortcuts.qml",
+            "reminders/qml/Shortcuts.qml",
+            "photos/qml/Shortcuts.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("!keys.inField"))
+                missing.push(`${rel} missing !keys.inField shortcut guard`);
+        }
+
+        // 3. R2683 & R2689: Unified Shell Session helpers, speechRate sync, Spotlight speak/spk & Services polish
+        const sessQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
+        for (const sym of [
+            "function pickScreenColor()",
+            "function emptyTrash(",
+            "gio trash --empty",
+            "function speechParams()",
+            "function speak(",
+            "function speakClipboard()",
+            "function stopSpeaking()",
+        ]) {
+            if (!sessQml.includes(sym))
+                missing.push(`shell/Session.qml missing ${sym}`);
+        }
+        const settingsQml = readFileSync(join(ROOT, "shell/Settings.qml"), "utf8");
+        if (!settingsQml.includes("property alias speechRate:") || !settingsQml.includes('"speechRate"'))
+            missing.push("shell/Settings.qml missing speechRate sync");
+        const menuQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        for (const sym of [
+            'ambrosia-notes -- "$out"',
+            "Session.speakClipboard()",
+            "Session.stopSpeaking()",
+            "Object.prototype.hasOwnProperty.call(tips, who)",
+        ]) {
+            if (!menuQml.includes(sym))
+                missing.push(`shell/MenuBar.qml missing ${sym}`);
+        }
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        if (!searchQml.includes('quickKey: "spk"') || !searchQml.includes("Session.speak(phrase)"))
+            missing.push("shell/Search.qml missing spk quickKey or instant speak action");
+
+        // 4. R2684: Kit panel hardening + ZERO raw invisible U+200B repo-wide across all QML/MJS/JS
+        const savePanel = readFileSync(join(ROOT, "kit/SavePanel.qml"), "utf8");
+        if (!savePanel.includes("Object.assign(Object.create(null)") || !savePanel.includes("PasswordEchoOnEdit"))
+            missing.push("kit/SavePanel.qml missing prototype-safe lookup or PasswordEchoOnEdit guard");
+        if (!readFileSync(join(ROOT, "kit/DocumentTitlebarPopover.qml"), "utf8").includes("canUndo"))
+            missing.push("kit/DocumentTitlebarPopover.qml missing Undo/Redo menu items");
+        const zwspRoots = [
+            "shell", "kit", "settings", "files", "notes", "textedit", "preview-app", "photos",
+            "calendar", "reminders", "calculator", "mail", "messages", "music", "fontbook",
+            "disk-utility", "activity-monitor", "session", "style",
+        ];
+        const scanZwsp = (dir: string) => {
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) { scanZwsp(full); continue; }
+                if (!/\.(qml|mjs|js)$/.test(ent.name)) continue;
+                if (readFileSync(full, "utf8").includes("\u200b"))
+                    missing.push(`${relative(ROOT, full)} contains raw invisible U+200B`);
+            }
+        };
+        for (const r of zwspRoots) scanZwsp(join(ROOT, r));
+
+        // 5. R2685: 100% QImageReader decompression-bomb & FIFO protection
+        for (const rel of [
+            "files/src/fileops.cpp",
+            "photos/src/app.cpp",
+            "photos/src/library.cpp",
+            "preview-app/src/app.cpp",
+        ]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("32768") || !txt.includes(".isFile()"))
+                missing.push(`${rel} missing QImageReader dimension cap or isFile() FIFO guard`);
+        }
+
+        // 6. R2686 & R2687: Files --select ShowItems handoff + shared kit/reveal.h across all 10 apps & Settings
+        const filesMain = readFileSync(join(ROOT, "files/src/main.cpp"), "utf8");
+        if (!filesMain.includes('QStringLiteral("ShowItems")') || !filesMain.includes("QDir(dirPath).filePath(options.select)"))
+            missing.push("files/src/main.cpp missing --select ShowItems single-instance handoff");
+        const revealH = readFileSync(join(ROOT, "kit/reveal.h"), "utf8");
+        if (!revealH.includes("inline void kitRevealInFiles(") || !revealH.includes('QStringLiteral("org.ambrosia.files")'))
+            missing.push("kit/reveal.h missing kitRevealInFiles preferring org.ambrosia.files");
+        for (const rel of [
+            "activity-monitor/src/app.cpp",
+            "disk-utility/src/app.cpp",
+            "fontbook/src/app.cpp",
+            "mail/src/app.cpp",
+            "messages/src/client.cpp",
+            "music/src/app.cpp",
+            "photos/src/app.cpp",
+            "preview-app/src/app.cpp",
+            "settings/src/storage.cpp",
+            "textedit/src/app.cpp",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("kitRevealInFiles("))
+                missing.push(`${rel} missing kitRevealInFiles() unification`);
+        }
+
+        // 7. R2688: Repo-wide Platform.MenuItem & mnemonic escaping
+        const infoQml = readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8");
+        if (!infoQml.includes('text: "Read && Write"'))
+            missing.push('files/qml/InfoWindow.qml missing escaped "Read && Write"');
+        for (const rel of [
+            "reminders/qml/ListPane.qml",
+            "reminders/qml/MenuBar.qml",
+            "kit/PageSetupPanel.qml",
+            "kit/FindReplacePanel.qml",
+            "activity-monitor/qml/MenuBar.qml",
+            "activity-monitor/qml/Table.qml",
+            "calendar/qml/Sidebar.qml",
+            "files/qml/CompressOptionsSheet.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes('.replace(/&/g, "&&")'))
+                missing.push(`${rel} missing & -> && Platform.MenuItem escaping`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
