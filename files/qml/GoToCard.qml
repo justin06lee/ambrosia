@@ -151,7 +151,7 @@ Item {
         width: 460
         height: 183
         radius: 16
-        color: Theme.dark ? "#242222" : "#ffffff"
+        color: Theme.dark ? "#2d2b28" : "#ffffff"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.dark ? "#8e8c8a" : "#707070"
         clip: true
@@ -180,7 +180,7 @@ Item {
             height: 35.5
             topLeftRadius: 16
             topRightRadius: 16
-            color: Theme.dark ? "#242222" : "#ffffff"
+            color: Theme.dark ? "#2d2b28" : "#ffffff"
 
             TextInput {
                 id: input
@@ -189,6 +189,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 15
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 15 })
                 color: Theme.dark ? "#ffffff" : "#000000"
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
@@ -265,8 +267,8 @@ Item {
                 Glyph {
                     anchors.centerIn: parent
                     name: "close"
-                    size: 8
-                    color: Theme.dark ? "#242222" : "#ffffff"
+                    size: 9.5
+                    color: Theme.dark ? "#2d2b28" : "#ffffff"
                 }
                 MouseArea {
                     id: clearArea
@@ -297,7 +299,7 @@ Item {
             text: "Go to:"
             font.pixelSize: 12
             font.weight: 600
-            color: Theme.dark ? "#7d7c7b" : "#9c9c9c"
+            color: Theme.dark ? "#686765" : "#c5c5c5"
         }
 
         // Highlighted live breadcrumb pill.

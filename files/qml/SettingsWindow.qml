@@ -120,6 +120,8 @@ PreferencesWindow {
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
 
@@ -149,6 +151,8 @@ PreferencesWindow {
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
         }
@@ -324,6 +328,8 @@ PreferencesWindow {
                                 color: row.lit ? Theme.accent.fg : settings.colors.label.primary
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
+                                font.weight: 400
+                                font.variableAxes: ({ "opsz": 13 })
                                 renderType: Text.NativeRendering
                             }
                             MouseArea {
@@ -402,6 +408,8 @@ PreferencesWindow {
                                         color: settings.colors.label.primary
                                         font.family: Theme.uiFont
                                         font.pixelSize: 13
+                                        font.weight: 400
+                                        font.variableAxes: ({ "opsz": 13 })
                                         renderType: Text.NativeRendering
                                         selectionColor: Theme.textHighlight
                                         selectedTextColor: settings.colors.label.primary
@@ -682,6 +690,8 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
             }

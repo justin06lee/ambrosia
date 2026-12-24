@@ -27,26 +27,26 @@ Item {
     // True sRGB measured in .deviceRGB 2x Retina on macOS 27.3 Golden Gate Finder.
     readonly property color titleFill: dark ? "#302e2e" : "#ffffff"
     readonly property color titleSep: dark ? "#393838" : "#e8e8e8"
-    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ground: dark ? "#272624" : "#ffffff"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#383636" : "#d9d9d9")
     readonly property color pillFill: dark ? "#2c2c2c" : "#e9e9e9"
-    readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color tableFill: dark ? "#272624" : "#ffffff"
     readonly property color tableRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#848280" : "#787878")
-        : (dark ? "#353535" : "#e5e5e5")
-    readonly property color stripeOdd: dark ? "#272727" : "#f4f5f5"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+        : (dark ? "#3a3a3a" : "#e8e8e8")
+    readonly property color stripeOdd: dark ? "#333231" : "#f4f5f5"
+    readonly property color btnFace: dark ? "#3a3938" : "#efefef"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
     readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color helpFace: dark ? "#353333" : "#ebebeb"
+    readonly property color helpFace: dark ? "#3a3938" : "#efefef"
     readonly property color divColor: dark ? "#646363" : "#b4b4b4"
     readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color titleInk: dark ? "#9c9b9b" : "#4c4c4c"
+    readonly property color titleInk: dark ? "#a5a4a4" : "#565656"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color disabledInk: dark ? "#70706f" : "#b8b8b8"
 
     function normalizeUrl(raw) {
         const t = (raw ?? "").trim();
@@ -170,22 +170,52 @@ Item {
                 spacing: 9
                 Rectangle {
                     width: 14; height: 14; radius: 7
-                    color: "#ff5f57"
-                    border.width: 0.5
-                    border.color: "#e0443e"
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: sheet.dark ? "#f8b8ae" : "#fbada7" }
+                        GradientStop { position: 0.5; color: sheet.dark ? "#ee5a50" : "#e0554d" }
+                        GradientStop { position: 1.0; color: sheet.dark ? "#f8c0b6" : "#f6b2b0" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: sheet.dark ? "#f8655a" : "#fe7066" }
+                            GradientStop { position: 0.5; color: sheet.dark ? "#f55247" : "#fa7970" }
+                            GradientStop { position: 1.0; color: sheet.dark ? "#ef675f" : "#f78f8a" }
+                        }
+                    }
                     MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                 }
                 Rectangle {
                     width: 14; height: 14; radius: 7
-                    color: "#febc2e"
-                    border.width: 0.5
-                    border.color: "#d89e24"
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: sheet.dark ? "#fae0a4" : "#f9dca0" }
+                        GradientStop { position: 0.5; color: sheet.dark ? "#dba024" : "#d59a22" }
+                        GradientStop { position: 1.0; color: sheet.dark ? "#fae3ac" : "#f7dda6" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: sheet.dark ? "#ffd04d" : "#ffcf48" }
+                            GradientStop { position: 0.5; color: sheet.dark ? "#febc2e" : "#fec032" }
+                            GradientStop { position: 1.0; color: sheet.dark ? "#f9c956" : "#fad060" }
+                        }
+                    }
                 }
                 Rectangle {
                     width: 14; height: 14; radius: 7
-                    color: Theme.dark ? "#545453" : "#ececef"
-                    border.width: 0.5
-                    border.color: Theme.dark ? "#70706f" : "#d0d0d4"
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: sheet.dark ? "#b4b4b4" : "#eaeaee" }
+                        GradientStop { position: 0.5; color: sheet.dark ? "#545353" : "#c8c8cc" }
+                        GradientStop { position: 1.0; color: sheet.dark ? "#aeaeae" : "#e7e7eb" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: sheet.dark ? "#545353" : "#f4f4f8" }
+                            GradientStop { position: 0.5; color: sheet.dark ? "#4b4b4b" : "#eff0f1" }
+                            GradientStop { position: 1.0; color: sheet.dark ? "#484747" : "#f6f7f8" }
+                        }
+                    }
                 }
             }
             Label {
@@ -241,6 +271,8 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: sheet.ink
                     selectionColor: Theme.textHighlight
                     selectedTextColor: sheet.ink
@@ -353,6 +385,19 @@ Item {
                     anchors.margins: 1
                     clip: true
 
+                    // Always draw alternating 19 pt zebra stripes behind rows, matching macOS 27.3 NSTableView.
+                    Repeater {
+                        model: Math.ceil(parent.height / 19)
+                        Rectangle {
+                            required property int index
+                            y: index * 19
+                            width: parent.width
+                            height: 19
+                            visible: index % 2 === 1
+                            color: sheet.stripeOdd
+                        }
+                    }
+
                     ListView {
                         anchors.fill: parent
                         clip: true
@@ -363,7 +408,7 @@ Item {
                             readonly property bool chosen: index === sheet.selectedFavorite
                             width: ListView.view.width
                             height: 19
-                            color: chosen ? Theme.accent.bg : (index % 2 === 1 ? sheet.stripeOdd : "transparent")
+                            color: chosen ? Theme.accent.bg : "transparent"
                             Label {
                                 x: 6
                                 width: parent.width - 12
@@ -386,12 +431,12 @@ Item {
                 }
             }
 
-            // Bottom-left 3-segment control [ + | − | ⋯ ] (x=20, y=158, 73×24, r=7)
+            // Bottom-left 3-segment control [ + | − | (⋯) ⌄ ] (x=20, y=158, 87×24, r=7)
             Rectangle {
                 id: segBar
                 x: 20
                 y: 158
-                width: 73
+                width: 87
                 height: 24
                 radius: 7
                 color: sheet.btnFace
@@ -404,7 +449,7 @@ Item {
                     x: 0; y: 0; width: 24; height: 24
                     Canvas {
                         anchors.fill: parent
-                        property color ink: sheet.canConnect ? sheet.btnInk : sheet.btnInk
+                        property color ink: sheet.canConnect ? sheet.btnInk : sheet.disabledInk
                         property bool active: sheet.canConnect
                         onInkChanged: requestPaint()
                         onActiveChanged: requestPaint()
@@ -421,7 +466,7 @@ Item {
                             ctx.stroke();
                         }
                     }
-                    MouseArea { anchors.fill: parent; onClicked: sheet.addFavorite() }
+                    MouseArea { anchors.fill: parent; enabled: sheet.canConnect; onClicked: sheet.addFavorite() }
                 }
 
                 // Segment 1: −
@@ -429,7 +474,7 @@ Item {
                     x: 24.5; y: 0; width: 24; height: 24
                     Canvas {
                         anchors.fill: parent
-                        property color ink: sheet.selectedFavorite >= 0 ? sheet.btnInk : sheet.btnInk
+                        property color ink: sheet.selectedFavorite >= 0 ? sheet.btnInk : sheet.disabledInk
                         onInkChanged: requestPaint()
                         onPaint: {
                             const ctx = getContext("2d");
@@ -443,12 +488,12 @@ Item {
                             ctx.stroke();
                         }
                     }
-                    MouseArea { anchors.fill: parent; onClicked: sheet.removeFavorite() }
+                    MouseArea { anchors.fill: parent; enabled: sheet.selectedFavorite >= 0; onClicked: sheet.removeFavorite() }
                 }
 
-                // Segment 2: (⋯)
+                // Segment 2: (⋯) ⌄
                 Item {
-                    x: 49; y: 0; width: 24; height: 24
+                    x: 49; y: 0; width: 38; height: 24
                     Canvas {
                         anchors.fill: parent
                         property color ink: sheet.btnInk
@@ -459,26 +504,32 @@ Item {
                             ctx.clearRect(0, 0, width, height);
                             ctx.strokeStyle = ink;
                             ctx.fillStyle = ink;
-                            ctx.lineWidth = 1.2;
+                            ctx.lineWidth = 1.25;
                             ctx.lineCap = "round";
                             ctx.lineJoin = "round";
                             ctx.beginPath();
-                            ctx.arc(12, 12, 6.0, 0, Math.PI * 2);
+                            ctx.arc(12.5, 12, 6.0, 0, Math.PI * 2);
                             ctx.stroke();
                             for (const dx of [-2.8, 0, 2.8]) {
                                 ctx.beginPath();
-                                ctx.arc(12 + dx, 12, 0.85, 0, Math.PI * 2);
+                                ctx.arc(12.5 + dx, 12, 0.85, 0, Math.PI * 2);
                                 ctx.fill();
                             }
+                            ctx.lineWidth = 1.3;
+                            ctx.beginPath();
+                            ctx.moveTo(23.5, 10.4);
+                            ctx.lineTo(27.0, 13.9);
+                            ctx.lineTo(30.5, 10.4);
+                            ctx.stroke();
                         }
                     }
                     MouseArea { anchors.fill: parent; onClicked: sheet.moreOpen = !sheet.moreOpen }
                 }
             }
 
-            // ? Help circle (x=105, y=158, 24×24)
+            // ? Help circle (x=119, y=158, 24×24)
             Rectangle {
-                x: 105
+                x: 119
                 y: 158
                 width: 24
                 height: 24
@@ -488,7 +539,7 @@ Item {
                     anchors.centerIn: parent
                     text: "?"
                     font.pixelSize: 13
-                    font.weight: 500
+                    font.weight: 400
                     color: sheet.btnInk
                 }
                 MouseArea {
