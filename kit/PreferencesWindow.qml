@@ -88,8 +88,10 @@ Window {
         anchors.fill: parent
         radius: 16
         color: prefs.ground
-        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (prefs.dark ? "#8c8a8a" : "#8c8c8c") : "transparent"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders)
+            ? (prefs.dark ? "#8c8a8a" : "#8c8c8c")
+            : (prefs.dark ? "#28ffffff" : "#18000000")
         clip: true
 
         // Unified seamless header: 32 pt title bar + 56 pt tab strip (88 pt total).
@@ -97,6 +99,8 @@ Window {
             id: header
             width: parent.width
             height: prefs.headerHeight
+            topLeftRadius: 16
+            topRightRadius: 16
             color: prefs.strip
 
             DragHandler {
