@@ -14,13 +14,13 @@ Item {
     property bool dark: Theme.dark
     property bool disableBrightnessButtons: false
 
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
     readonly property color checkLabelColor: dark ? "#e0e0e0" : "#242424"
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color cbCheckColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
+    readonly property color cbOnFill: "#017aff"
+    readonly property color cbCheckColor: "#ffffff"
 
     Rectangle {
         anchors.fill: parent
@@ -35,10 +35,10 @@ Item {
         text: "Brightness Buttons"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Section divider rule (152.5,32.5 394.5x1)
@@ -58,10 +58,10 @@ Item {
         text: "To prevent the display's buttons from changing the brightness, select the checkbox below."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Disable brightness buttons checkbox (42,73 185x16)
@@ -113,9 +113,10 @@ Item {
             text: "Disable brightness buttons"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.checkLabelColor
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

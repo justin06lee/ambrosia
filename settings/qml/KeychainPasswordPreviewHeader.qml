@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -28,9 +28,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#242424"
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -41,9 +42,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#e5e5e5" : "#242424"
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -67,9 +69,10 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Bold
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dark ? "#b4b4b4" : "#555555"
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -80,9 +83,10 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Normal
-                color: root.dark ? "#e5e5e5" : "#242424"
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#fbfbfb" : "#050505"
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }

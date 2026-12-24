@@ -14,13 +14,13 @@ Item {
     property bool dark: Theme.dark
     property int selectedAction: -1 // 0 = toggle display, 1 = sleep/wake, 2 = nothing
 
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color textColor: dark ? "#fbfbfb" : "#050505"
     readonly property color radioLabelColor: dark ? "#e0e0e0" : "#242424"
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color radioOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color radioOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color radioDotColor: dark ? "#e3e2e2" : "#212121"
+    readonly property color sepColor: dark ? "#393939" : "#dddddd"
+    readonly property color radioOffFill: dark ? "#343434" : "#dedede"
+    readonly property color radioOnFill: "#017aff"
+    readonly property color radioDotColor: "#ffffff"
 
     Rectangle {
         anchors.fill: parent
@@ -35,10 +35,10 @@ Item {
         text: "Display Power Button"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Section divider rule (161,45.5 373x1)
@@ -58,10 +58,10 @@ Item {
         text: "Pressing the display's power button:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 11 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component PowerRadio: Item {
@@ -97,9 +97,10 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.radioLabelColor
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

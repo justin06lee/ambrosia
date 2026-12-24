@@ -17,7 +17,7 @@ Rectangle {
     implicitHeight: 234
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     Rectangle {
         x: 20
@@ -26,7 +26,7 @@ Rectangle {
         height: 150
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         ListView {
             anchors.fill: parent
@@ -50,7 +50,8 @@ Rectangle {
                     color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#fbfbfb" : "#050505")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -71,7 +72,7 @@ Rectangle {
         width: 124.5
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
@@ -79,8 +80,8 @@ Rectangle {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

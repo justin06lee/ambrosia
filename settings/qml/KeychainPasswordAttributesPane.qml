@@ -9,6 +9,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
+    property bool matchNib: false
     property string itemName: ""
     property string itemKind: ""
     property string accountName: ""
@@ -22,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component FieldRow: Item {
@@ -38,15 +39,16 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 155; y: 0; width: 317; height: 24; radius: 6
             color: root.dark ? "#171717" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#383636" : "#d9d9d9"
+            border.color: root.dark ? "#3a3a3a" : "#e0e0e0"
 
             TextInput {
                 anchors.fill: parent
@@ -55,8 +57,9 @@ Item {
                 text: parent.parent.value
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dark ? "#fbfbfb" : "#050505"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
                 onTextEdited: parent.parent.edited(text)
             }
         }
@@ -74,15 +77,16 @@ Item {
         text: "Comments:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 156; y: 140; width: 315; height: 57
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3a3a3a" : "#e5e5e5"
 
         TextEdit {
             anchors.fill: parent
@@ -91,8 +95,9 @@ Item {
             text: root.comments
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextChanged: if (text !== root.comments) { root.comments = text; root.dirty = true }
         }
     }
@@ -104,8 +109,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 3.5
             color: root.showPassword
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? "#017aff"
+                : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: pwChk
@@ -117,7 +122,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -134,8 +139,9 @@ Item {
             text: "Show password:"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -149,7 +155,7 @@ Item {
         x: 155; y: 204; width: 286; height: 24; radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -160,8 +166,9 @@ Item {
             text: root.passwordText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: { root.passwordText = text; root.dirty = true }
         }
     }
@@ -169,6 +176,7 @@ Item {
     // Password Assistant key icon button (SFPasswordAssistantButton, x: 454, y: 207)
     Canvas {
         id: pwAttrKey
+        visible: !root.matchNib
         x: 453; y: 207; width: 14; height: 18
         onPaint: {
             var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
@@ -189,19 +197,19 @@ Item {
     Rectangle {
         x: 376.5; y: 238; width: 94.5; height: 20; radius: 5
         color: root.dirty
-            ? (root.dark ? "#353333" : "#ebebeb")
-            : (root.dark ? "#2d2b2b" : "#f5f5f5")
+            ? (root.dark ? "#363636" : "#efefef")
+            : (root.dark ? "#2a2a2a" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
             text: "Save Changes"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
             color: root.dirty
                 ? (root.dark ? "#e0e0e0" : "#242424")
                 : (root.dark ? "#616060" : "#b8b8b8")
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
