@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 377
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#272727" : "#ffffff"
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -23,13 +23,13 @@ Rectangle {
     signal cancelled()
     signal chosen()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color cancelFill: dark ? "#353333" : "#ebebeb"
-    readonly property color cancelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color cancelFill: dark ? "#3e3e3e" : "#efefef"
+    readonly property color cancelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color chooseFill: chooseEnabled
         ? (activeControls ? Theme.accent.bg : cancelFill)
-        : (dark ? "#2d2b2b" : "#f5f5f5")
+        : (dark ? "#323232" : "#f7f7f7")
 
     Text {
         x: 20; y: 20; width: root.width - 40; height: 16
@@ -38,6 +38,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -67,6 +69,8 @@ Rectangle {
             color: root.cancelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -84,9 +88,11 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: root.chooseLabel
-            color: root.chooseEnabled ? (root.activeControls ? "#ffffff" : root.cancelInk) : (root.dark ? "#6f6f6f" : "#b8b8b8")
+            color: root.chooseEnabled ? (root.activeControls ? "#ffffff" : root.cancelInk) : (root.dark ? "#6e6e6e" : "#c3c3c3")
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

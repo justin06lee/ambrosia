@@ -19,13 +19,13 @@ Item {
     property string detailsText: ""
     property var onCancel: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4c4c" : "#dcdcdc"
     readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color chevronInk: dark ? "#888888" : "#999999"
 
     function open(name, cb) {
@@ -51,6 +51,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Theme.dark ? "#66000000" : "#33000000"
+        visible: !sheet.matchNib
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -102,6 +103,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -113,7 +116,7 @@ Item {
             width: 368
             height: 8
             radius: 4
-            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+            color: sheet.dark ? "#474747" : "#e5e5e5"
             clip: true
 
             Rectangle {
@@ -122,16 +125,21 @@ Item {
                 width: parent.width - 1
                 height: parent.height - 1
                 radius: 3.5
-                color: sheet.dark ? "#353333" : "#f0f0f0"
+                color: sheet.dark ? "#3e3e3e" : "#f3f3f3"
             }
 
-            Rectangle {
+            Item {
                 x: 0
                 y: 0
                 width: Math.max(4, Math.round(368 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
-                radius: 4
-                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                clip: true
+                Rectangle {
+                    width: Math.max(8, parent.width)
+                    height: 8
+                    radius: 4
+                    color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                }
             }
         }
 
@@ -182,6 +190,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
 
@@ -238,6 +248,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
