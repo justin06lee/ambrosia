@@ -621,4 +621,23 @@ describe("locked notes", () => {
         expect(secs.map((s: any) => s.title)).toEqual(["Earlier"]);
         expect(Notes.rowDate(Date.now(), NaN, false)).toBe("");
     });
+
+    test("preserves inline backtick spans verbatim, strips unsafe markdown links, and supports is:unpinned/is:unlocked/has:links", () => {
+        const parsed = Notes.parse("==hi== and `==code==` and `**raw**` plus [Bad](javascript:alert(1)) and [Ok](https://example.com)", 1000);
+        const runs = parsed.paragraphs[0].runs;
+        expect(runs.some((r: any) => r.highlight === "purple" && r.text === "hi")).toBe(true);
+        expect(runs.some((r: any) => r.highlight && r.text.includes("code"))).toBe(false);
+        expect(runs.some((r: any) => r.link === "javascript:alert(1)")).toBe(false);
+        expect(runs.some((r: any) => r.link === "https://example.com")).toBe(true);
+        const md = Notes.serialize(parsed);
+        expect(md).toContain("`==code==`");
+        expect(md).toContain("`**raw**`");
+        expect(md).not.toContain("javascript:alert");
+
+        const withLink = Notes.entry("Notes", "l1", Notes.parse("See https://ambrosia.dev", 1000));
+        const pinned = Object.assign(Notes.entry("Notes", "p1", Notes.parse("Pinned", 1000)), { pinned: true });
+        expect(Notes.found([withLink, pinned], "has:links").map((r: any) => r.id)).toEqual(["l1"]);
+        expect(Notes.found([withLink, pinned], "is:unpinned is:unlocked").map((r: any) => r.id)).toEqual(["l1"]);
+        expect(Notes.found(null as any, "foo")).toEqual([]);
+    });
 });
