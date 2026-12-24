@@ -74,6 +74,12 @@ Item {
     visible: false
     z: 45
 
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
     Rectangle {
         visible: !sheet.matchNib
         anchors.fill: parent
@@ -144,6 +150,7 @@ Item {
         Text {
             x: 95; y: 20; width: 432
             text: sheet.headingText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -154,6 +161,7 @@ Item {
             x: 100; y: 40; width: 428
             wrapMode: Text.WordWrap
             text: sheet.detailText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -185,6 +193,7 @@ Item {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 70; elide: Text.ElideRight
                         text: srvRow.modelData.name
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 12
                         color: srvRow.sel ? "#ffffff" : sheet.headingInk
                         renderType: Text.NativeRendering

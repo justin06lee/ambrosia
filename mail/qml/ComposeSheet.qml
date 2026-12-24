@@ -15,6 +15,7 @@ Rectangle {
     property bool sendLaterMenuOpen: false
     signal sendRequested(string draftId, string to, string cc, string subject, string body, string bcc)
     signal scheduleRequested(string draftId, string to, string cc, string subject, string body, real sendAtMs, string bcc)
+    signal sendFailed(string draftId, string to, string cc, string subject, string body, string bcc, string reason)
     signal closed()
 
     function triggerSchedule(preset) {
@@ -122,7 +123,12 @@ Rectangle {
             return;
         }
         const err = MailStore.sendMessage(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text);
-        if (err !== "") { sheet.errorText = err; return; }
+        if (err !== "") {
+            sheet.visible = false;
+            sheet.closed();
+            sheet.sendFailed(sheet.draftId, toField.text, ccField.text, subjField.text, bodyEdit.text, bccField.text, err);
+            return;
+        }
         sheet.visible = false;
         sheet.closed();
     }
