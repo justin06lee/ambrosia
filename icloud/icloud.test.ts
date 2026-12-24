@@ -384,3 +384,41 @@ print("REDIRECT_HARDENING_OK")
   expect(code).toBe(0);
   expect(stdout.trim()).toBe("REDIRECT_HARDENING_OK");
 });
+
+test("CardDAV _parse_vcard unescapes RFC 6350 text, falls back to N:, strips mailto:/tel:, and deduplicates", async () => {
+  const py = `
+import importlib.util, importlib.machinery
+loader = importlib.machinery.SourceFileLoader("ambrosia_icloud", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader(loader.name, loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+vcf = "\\ufeff" + "\\r\\n".join([
+    "BEGIN:VCARD",
+    "VERSION:4.0",
+    "UID:v4-1",
+    "N:Kim\\\\, Jr.;Minji;;;",
+    "item1.ORG:Acme\\\\, Inc.;Engineering",
+    "item1.EMAIL;TYPE=work:mailto:minji@example.com",
+    "EMAIL:minji@example.com",
+    "TEL;VALUE=uri:tel:+82-10-5555-0100",
+    "TEL:+82-10-5555-0100",
+    "END:VCARD",
+])
+parsed = mod._parse_vcard(vcf)
+assert parsed["name"] == "Minji Kim, Jr.", parsed
+assert parsed["org"] == "Acme, Inc.", parsed
+assert parsed["emails"] == ["minji@example.com"], parsed
+assert parsed["phones"] == ["+82-10-5555-0100"], parsed
+print("VCARD_PARSE_OK")
+`;
+  const proc = Bun.spawn(["python3", "-c", py], { stdout: "pipe", stderr: "pipe" });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  expect(stderr).toBe("");
+  expect(code).toBe(0);
+  expect(stdout.trim()).toBe("VCARD_PARSE_OK");
+});

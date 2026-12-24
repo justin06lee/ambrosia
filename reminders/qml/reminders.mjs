@@ -1239,9 +1239,82 @@ function compare(sort) {
     }
 }
 
-function matches(reminder, words) {
+function tokenizeQuery(query) {
+    const raw = String(query ?? "").trim().toLowerCase();
+    if (raw === "")
+        return [];
+    const tokens = [];
+    let i = 0;
+    while (i < raw.length) {
+        while (i < raw.length && /\s/.test(raw[i]))
+            ++i;
+        if (i >= raw.length)
+            break;
+        let tok = "";
+        if (raw[i] === "-" && i + 1 < raw.length && raw[i + 1] === '"') {
+            tok += "-";
+            i += 2;
+            while (i < raw.length && raw[i] !== '"')
+                tok += raw[i++];
+            if (i < raw.length && raw[i] === '"')
+                ++i;
+        } else if (raw[i] === '"') {
+            ++i;
+            while (i < raw.length && raw[i] !== '"')
+                tok += raw[i++];
+            if (i < raw.length && raw[i] === '"')
+                ++i;
+        } else {
+            while (i < raw.length && !/\s/.test(raw[i])) {
+                if (raw[i] === '"') {
+                    ++i;
+                    while (i < raw.length && raw[i] !== '"')
+                        tok += raw[i++];
+                    if (i < raw.length && raw[i] === '"')
+                        ++i;
+                } else {
+                    tok += raw[i++];
+                }
+            }
+        }
+        if (tok !== "" && tok !== "-")
+            tokens.push(tok);
+    }
+    return tokens;
+}
+
+function matches(reminder, words, listName) {
     const where = (reminder.title + "\n" + reminder.notes + "\n" + tagText(reminder.tags) + "\n" + (reminder.url ?? "")).toLowerCase();
-    return words.every(word => where.includes(word));
+    const lname = String(listName ?? "").toLowerCase();
+    for (const rawTok of words) {
+        let neg = false;
+        let tok = rawTok;
+        if (tok.startsWith("-") && tok.length > 1) {
+            neg = true;
+            tok = tok.slice(1);
+        }
+        let hit = false;
+        if (tok === "is:flagged") {
+            hit = !!reminder.flagged;
+        } else if (tok === "is:scheduled") {
+            hit = reminder.due !== null;
+        } else if (tok === "is:completed") {
+            hit = reminder.completed !== 0;
+        } else if (tok === "priority:high") {
+            hit = reminder.priority >= 1 && reminder.priority <= 4;
+        } else if (tok === "priority:medium") {
+            hit = reminder.priority === 5;
+        } else if (tok === "priority:low") {
+            hit = reminder.priority >= 6 && reminder.priority <= 9;
+        } else if (tok.startsWith("list:")) {
+            hit = lname.includes(tok.slice(5));
+        } else {
+            hit = where.includes(tok);
+        }
+        if (neg ? hit : !hit)
+            return false;
+    }
+    return true;
 }
 
 // Rows as a list has them: each reminder with its subtasks under it (and
@@ -1309,8 +1382,7 @@ export function sections(lists, view, now, options) {
     const opts = options ?? {};
     const keep = opts.keep ?? [];
     const folded = opts.folded ?? [];
-    const query = (opts.query ?? "").trim().toLowerCase();
-    const words = query === "" ? [] : query.split(/\s+/);
+    const words = tokenizeQuery(opts.query ?? "");
     const searching = words.length > 0;
     const inList = view.startsWith("list:") ? view.slice(5) : "";
     const inGroup = view.startsWith("group:") ? view.slice(6) : "";
@@ -1360,7 +1432,7 @@ export function sections(lists, view, now, options) {
                 if (inCustomSmartId !== "" && !searching && !matchesCustomSmartList(reminder, customSmartList, now))
                     continue;
             }
-            if (searching && !matches(reminder, words))
+            if (searching && !matches(reminder, words, list.name))
                 continue;
             mine.push(row(list, reminder));
         }
