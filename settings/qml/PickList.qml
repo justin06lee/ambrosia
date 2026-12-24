@@ -155,8 +155,8 @@ Rectangle {
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
-                    height: 12
-                    color: Look.hairline
+                    height: 15
+                    color: Look.dark ? "#545250" : "#dcdcdc"
                 }
                 Item {
                     readonly property bool usable: list.chosen !== "" && list.canRemove

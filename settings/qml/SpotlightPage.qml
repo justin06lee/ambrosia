@@ -42,7 +42,6 @@ Page {
                 spacing: 2
                 Label {
                     text: qsTr("Spotlight")
-                    font.weight: 600
                 }
                 Label {
                     width: parent.width
