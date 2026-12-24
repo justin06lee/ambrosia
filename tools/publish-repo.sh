@@ -43,7 +43,7 @@ assets=$(gh release view "$tag" "${release[@]}" --json assets --jq '.assets[].na
 qs="quickshell-$(sed -n 's/^pkgver=//p' "$root/packaging/quickshell/PKGBUILD")-$(sed -n 's/^pkgrel=//p' "$root/packaging/quickshell/PKGBUILD")-x86_64.pkg.tar.zst"
 # Capped: tenet also runs other projects' services and has no swap, and an
 # uncapped C++ build (ninja's default 18 jobs) starved it on 2026-10-21.
-cap="systemd-run --user --scope --quiet -p MemoryMax=6G nice -n 19 ionice -c3 env MAKEFLAGS=-j2 CMAKE_BUILD_PARALLEL_LEVEL=2"
+cap="systemd-run --user --scope --quiet -p MemoryMax=5G -p MemorySwapMax=0 -p OOMPolicy=kill nice -n 19 ionice -c3 env MAKEFLAGS=-j2 CMAKE_BUILD_PARALLEL_LEVEL=2"
 build="$cap make package"
 # Quickshell is built when the release lacks its version, unless the host
 # already has that build in out/pkg (bump pkgrel for a new one).

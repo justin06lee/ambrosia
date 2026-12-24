@@ -44,6 +44,19 @@ pkgver() {
   printf '0.1.0.r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
+_cmake_build() {
+  local src="$1"
+  local bld="$2"
+  local jobs="${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
+  cmake -S "$src" -B "$bld" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_JOB_POOLS=link=1 \
+    -DCMAKE_JOB_POOL_LINK=link \
+    -DCMAKE_EXE_LINKER_FLAGS="-Wl,--no-keep-memory -Wl,--reduce-memory-overheads"
+  cmake --build "$bld" --parallel "$jobs"
+}
+
 build() {
   cd "$_root"
   bun install --frozen-lockfile
@@ -51,44 +64,25 @@ build() {
   for w in nectar-day nectar-night; do
     rsvg-convert -w 3840 -h 2400 "assets/wallpapers/$w.svg" -o "$srcdir/$w.png"
   done
-  cmake -S files -B "$srcdir/build-files" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-files"
-  cmake -S decoration -B "$srcdir/build-decoration" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-decoration"
-  cmake -S settings -B "$srcdir/build-settings" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-settings"
-  cmake -S calculator -B "$srcdir/build-calculator" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-calculator"
-  cmake -S preview-app -B "$srcdir/build-preview" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-preview"
-  cmake -S textedit -B "$srcdir/build-textedit" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-textedit"
-  cmake -S activity-monitor -B "$srcdir/build-activity-monitor" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-activity-monitor"
-  cmake -S fontbook -B "$srcdir/build-fontbook" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-fontbook"
-  cmake -S disk-utility -B "$srcdir/build-disk-utility" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-disk-utility"
-  cmake -S notes -B "$srcdir/build-notes" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-notes"
-  cmake -S reminders -B "$srcdir/build-reminders" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-reminders"
-  cmake -S calendar -B "$srcdir/build-calendar" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-calendar"
-  cmake -S photos -B "$srcdir/build-photos" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-photos"
-  cmake -S music -B "$srcdir/build-music" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-music"
-  cmake -S mail -B "$srcdir/build-mail" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-mail"
-  cmake -S messages -B "$srcdir/build-messages" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-messages"
-  cmake -S style -B "$srcdir/build-style" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-style"
-  cmake -S input -B "$srcdir/build-input" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-input"
-  cmake -S glass -B "$srcdir/build-glass" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-  cmake --build "$srcdir/build-glass"
+  _cmake_build files "$srcdir/build-files"
+  _cmake_build decoration "$srcdir/build-decoration"
+  _cmake_build settings "$srcdir/build-settings"
+  _cmake_build calculator "$srcdir/build-calculator"
+  _cmake_build preview-app "$srcdir/build-preview"
+  _cmake_build textedit "$srcdir/build-textedit"
+  _cmake_build activity-monitor "$srcdir/build-activity-monitor"
+  _cmake_build fontbook "$srcdir/build-fontbook"
+  _cmake_build disk-utility "$srcdir/build-disk-utility"
+  _cmake_build notes "$srcdir/build-notes"
+  _cmake_build reminders "$srcdir/build-reminders"
+  _cmake_build calendar "$srcdir/build-calendar"
+  _cmake_build photos "$srcdir/build-photos"
+  _cmake_build music "$srcdir/build-music"
+  _cmake_build mail "$srcdir/build-mail"
+  _cmake_build messages "$srcdir/build-messages"
+  _cmake_build style "$srcdir/build-style"
+  _cmake_build input "$srcdir/build-input"
+  _cmake_build glass "$srcdir/build-glass"
 }
 
 package_ambrosia-keyring() {
