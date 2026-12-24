@@ -16,8 +16,8 @@ var glyphs = {
     sidebar: { stroke: rect(2.5, 4.5, 19, 15, 3.4) + "M9.2 4.5v15M5.2 8.2h1.7M5.2 11.4h1.7M5.2 14.6h1.7" },
     plus: { stroke: "M12 5.2v13.6M5.2 12h13.6", width: 1.7 },
     minus: { stroke: "M5.5 12h13", width: 1.7 },
-    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
-    chevronDown: { stroke: "M6.5 9.5l5.5 5.5 5.5-5.5", width: 2.2 },
+    chevronRight: { stroke: "M8.5 4.5L16 12l-7.5 7.5", width: 2.7 },
+    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.7 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
     // A drive inside the computer: a flat box, its light at the right of a
     // strip along its foot.

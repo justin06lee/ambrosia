@@ -28,10 +28,10 @@ var glyphs = {
     sidebar: { stroke: rect(2.2, 4.5, 19.6, 15, 3.4) + "M8.8 4.5v15M4.8 8.0h1.8M4.8 11.2h1.8M4.8 14.4h1.8", width: 1.55 },
     // Filter funnel bars (macOS 26 Font Book).
     filter: { stroke: "M4.8 7.6h14.4M7.4 12h9.2M9.8 16.4h4.4", width: 1.8 },
-    chevronLeft: { stroke: "M14.5 5.5L8 12l6.5 6.5", width: 2.2 },
-    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
-    chevronDown: { stroke: "M6.5 9.5l5.5 5.5 5.5-5.5", width: 2.2 },
-    chevronUpDown: { stroke: "M8 9.5l4-4 4 4M8 14.5l4 4 4-4", width: 2.2 },
+    chevronLeft: { stroke: "M15.5 4.5L8 12l7.5 7.5", width: 2.6 },
+    chevronRight: { stroke: "M8.5 4.5L16 12l-7.5 7.5", width: 2.6 },
+    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.6 },
+    chevronUpDown: { stroke: "M6.5 9.0L12 3.5l5.5 5.5M6.5 15.0L12 20.5l5.5-5.5", width: 2.6 },
     // The three views: cards, samples one under another, a list.
     viewGrid: { stroke: rect(3.5, 3.5, 7, 7, 1.8) + rect(13.5, 3.5, 7, 7, 1.8) + rect(3.5, 13.5, 7, 7, 1.8) + rect(13.5, 13.5, 7, 7, 1.8) },
     viewSamples: { stroke: rect(3, 3.5, 18, 7, 2) + rect(3, 13.5, 18, 7, 2) },

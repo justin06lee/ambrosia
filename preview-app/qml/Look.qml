@@ -12,7 +12,7 @@ import Ambrosia
 QtObject {
     readonly property bool dark: Theme.dark
 
-    readonly property int windowRadius: 26
+    readonly property int windowRadius: 16
     readonly property int minWidth: 708
     readonly property int minHeight: 300
     // What a new window leaves of the screen: the menu bar above, the Dock

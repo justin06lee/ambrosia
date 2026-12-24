@@ -33,19 +33,65 @@ Row {
         Rectangle {
             id: light
             required property var modelData
+            required property int index
             Accessible.role: Accessible.Button
             Accessible.name: modelData.label
             width: Look.lightSize
             height: width
             radius: width / 2
             readonly property bool lit: !modelData.off && (lights.active || hover.hovered)
-            color: lit ? modelData.color : (Look.dark ? "#565552" : "#ebebee")
-            border.width: lit ? 0.75 : (Look.dark ? 0 : 0.75)
-            border.color: lit ? modelData.rim : (Look.dark ? "transparent" : "#b4b5b9")
+            color: "transparent"
 
-            // macOS 27.3 inactive glass orb rim.
+            // macOS 27.3 active & inactive spherical glass traffic lights (Light & Dark).
+            readonly property bool _dark: Theme.dark
+            readonly property color _litTop: light.index === 0 ? (_dark ? "#f8645a" : "#fd6860")
+                : light.index === 1 ? (_dark ? "#fcb402" : "#f8b62c")
+                : (_dark ? "#44c316" : "#59c923")
+            readonly property color _litMid: light.index === 0 ? (_dark ? "#f65246" : "#fc726a")
+                : light.index === 1 ? (_dark ? "#fcb200" : "#fdc02f")
+                : (_dark ? "#02bc00" : "#6bd241")
+            readonly property color _litBot: light.index === 0 ? (_dark ? "#ef6a61" : "#f7928c")
+                : light.index === 1 ? (_dark ? "#fecf31" : "#ffd64e")
+                : (_dark ? "#4fc33a" : "#9ee082")
+            readonly property color _litRimLight: light.index === 0 ? "#dc5047" : light.index === 1 ? "#d89722" : "#44ac20"
+            readonly property color _litSpecDark: light.index === 0 ? "#f7c4bb" : light.index === 1 ? "#f7f66d" : "#b0f690"
+            readonly property color _litSideDark: light.index === 0 ? "#c93d33" : light.index === 1 ? "#cc8e00" : "#209400"
+
             Rectangle {
-                visible: !light.lit && Look.dark
+                visible: light.lit && light._dark
+                anchors.fill: parent
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: light._litSpecDark }
+                    GradientStop { position: 0.26; color: light._litSideDark }
+                    GradientStop { position: 0.74; color: light._litSideDark }
+                    GradientStop { position: 1.0; color: light._litSpecDark }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: light._litTop }
+                        GradientStop { position: 0.45; color: light._litMid }
+                        GradientStop { position: 1.0; color: light._litBot }
+                    }
+                }
+            }
+            Rectangle {
+                visible: light.lit && !light._dark
+                anchors.fill: parent
+                radius: width / 2
+                border.width: 0.85
+                border.color: light._litRimLight
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: light._litTop }
+                    GradientStop { position: 0.48; color: light._litMid }
+                    GradientStop { position: 1.0; color: light._litBot }
+                }
+            }
+            Rectangle {
+                visible: !light.lit && light._dark
                 anchors.fill: parent
                 radius: width / 2
                 gradient: Gradient {
@@ -65,28 +111,15 @@ Row {
                 }
             }
             Rectangle {
-                visible: !light.lit && !Look.dark
+                visible: !light.lit && !light._dark
                 anchors.fill: parent
-                anchors.margins: 0.75
                 radius: width / 2
+                border.width: 0.75
+                border.color: "#b4b5b9"
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: "#f2f2f4" }
                     GradientStop { position: 0.55; color: "#ebebee" }
                     GradientStop { position: 1.0; color: "#e1e1e4" }
-                }
-            }
-
-            // macOS 26 Liquid Glass lower caustic dome glow + specular meniscus on lit orbs.
-            Rectangle {
-                visible: light.lit
-                anchors.fill: parent
-                anchors.margins: 0.5
-                radius: width / 2
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Look.dark ? "#28ffffff" : "#32ffffff" }
-                    GradientStop { position: 0.28; color: "transparent" }
-                    GradientStop { position: 0.68; color: "transparent" }
-                    GradientStop { position: 1.0; color: Look.dark ? "#24ffffff" : "#28ffffff" }
                 }
             }
 
