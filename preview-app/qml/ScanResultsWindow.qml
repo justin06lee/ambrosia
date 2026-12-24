@@ -33,7 +33,7 @@ Rectangle {
         color: root.btnBg; border.width: 1; border.color: root.btnBorder
         Text {
             anchors.centerIn: parent; text: "Clear"; color: root.disInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         }
         MouseArea { enabled: root.canClear; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.clearClicked() }
     }

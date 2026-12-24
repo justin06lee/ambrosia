@@ -20,14 +20,14 @@ Rectangle {
 
     signal resetClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
     readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
     readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     component ToneRow: Item {
         property string label: ""
@@ -41,7 +41,7 @@ Rectangle {
         Text {
             x: 18; y: parent.labelSize === 11 ? 1 : 0; width: 68.5; height: parent.labelSize === 11 ? 14 : 16
             text: parent.label; color: root.labelInk
-            font.family: Theme.uiFont; font.pixelSize: parent.labelSize
+            font.family: Theme.uiFont; font.pixelSize: parent.labelSize; font.variableAxes: ({ opsz: parent.labelSize }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
 
@@ -68,7 +68,7 @@ Rectangle {
             Rectangle {
                 x: sld.thumbX; y: 1; width: 19; height: 14; radius: 7
                 color: "#ffffff"
-                border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
+                border.width: root.dark ? 0 : 0.5; border.color: "#ebebeb"
             }
             MouseArea {
                 anchors.fill: parent
@@ -84,7 +84,7 @@ Rectangle {
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 5; anchors.rightMargin: 5
                 text: parent.parent.fieldText; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: TextInput.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
             }
         }
@@ -97,7 +97,7 @@ Rectangle {
 
     Rectangle {
         x: 136; y: 142; width: 103.5; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Reset Sliders"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Reset Sliders"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
             onClicked: { root.kneeHigh = 0; root.kneeLow = 1.0; root.defog = 0; root.exposure = 0.50; root.resetClicked() }

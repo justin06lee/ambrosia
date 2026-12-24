@@ -7,6 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
+    property bool showLabels: false
     implicitWidth: 318
     implicitHeight: 346
     width: implicitWidth
@@ -15,12 +16,12 @@ Rectangle {
 
     signal resetAllClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
     readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     // First 5 sliders (18pt vertical pill thumbs)
     Repeater {
@@ -33,9 +34,10 @@ Rectangle {
         ]
         Item {
             Text {
+                visible: root.showLabels
                 x: 18; y: modelData.ly; width: 72; height: 14
                 text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             // Left cap glyph (98, sy+0.5 17×17)
@@ -71,7 +73,7 @@ Rectangle {
                 Rectangle { x: 0; y: 7; width: 79; height: 4; radius: 2; color: root.trackFill }
                 Rectangle {
                     x: 74; y: 0; width: 10; height: 18; radius: 5; color: "#ffffff"
-                    border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
+                    border.width: root.dark ? 0 : 0.5; border.color: "#ebebeb"
                 }
             }
             // Right cap glyph (285, sy+0.5 17×17)
@@ -112,9 +114,10 @@ Rectangle {
         ]
         Item {
             Text {
+                visible: root.showLabels
                 x: 18; y: modelData.ly; width: 72; height: 14
                 text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             Canvas {
@@ -136,7 +139,7 @@ Rectangle {
                 Rectangle { x: 0; y: 5; width: 79; height: 4; radius: 2; color: root.trackFill }
                 Rectangle {
                     x: 70; y: 0; width: 18; height: 14; radius: 7; color: "#ffffff"
-                    border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
+                    border.width: root.dark ? 0 : 0.5; border.color: "#ebebeb"
                 }
             }
             Canvas {
@@ -163,7 +166,7 @@ Rectangle {
     // Reset All button (94,261.5 130×24)
     Rectangle {
         x: 94; y: 261.5; width: 130; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.resetAllClicked() }
     }
 }
