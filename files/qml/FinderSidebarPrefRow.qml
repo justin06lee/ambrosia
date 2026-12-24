@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property bool checked: true
     property string labelText: "Label"
@@ -22,7 +23,8 @@ Item {
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
     readonly property color iconInk: dk ? "#989797" : "#848484"
     readonly property color chkOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color chkOn: dk ? "#434141" : "#dbdbdb"
+    readonly property color chkOn: matchNib ? (dk ? "#434141" : "#dbdbdb") : "#017aff"
+    readonly property color chkTick: matchNib ? textControl : "#ffffff"
 
     Rectangle {
         anchors.fill: parent
@@ -41,7 +43,7 @@ Item {
         Canvas {
             anchors.fill: parent
             visible: root.checked
-            property color ink: root.textControl
+            property color ink: root.chkTick
             onInkChanged: requestPaint()
             onVisibleChanged: if (visible) requestPaint()
             onPaint: {
@@ -114,10 +116,11 @@ Item {
         text: root.labelText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     MouseArea {

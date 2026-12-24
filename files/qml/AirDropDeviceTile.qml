@@ -21,7 +21,7 @@ Item {
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textSecondary: dk ? "#a0a0a0" : "#6e6e6e"
+    readonly property color textSecondary: dk ? "#a8a8a8" : "#a8a8a8"
 
     Rectangle {
         anchors.fill: parent
@@ -106,11 +106,12 @@ Item {
         text: root.titleText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -121,11 +122,13 @@ Item {
         text: root.subtitleText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textSecondary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     MouseArea {
