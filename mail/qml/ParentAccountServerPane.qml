@@ -19,14 +19,15 @@ Rectangle {
     signal accountClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color popFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 18; y: 23; width: 125; height: 14
+        x: 18; y: 23.5; width: 123.5; height: 14
         text: root.label
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -42,6 +43,7 @@ Rectangle {
             visible: root.selectedAccount.length > 0
             color: root.popInk
             font.family: Theme.uiFont; font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }

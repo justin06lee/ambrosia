@@ -18,10 +18,10 @@ Rectangle {
 
     signal cancelClicked()
 
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     // Determinate progress bar (20,14 310×20 -> 8pt bar centered at y=20)
     Rectangle {
@@ -41,15 +41,20 @@ Rectangle {
     }
 
     Text {
-        x: 18; y: 47; width: 240; height: 16
+        x: 20; y: 47; width: 240; height: 16
         text: root.statusText; color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
-        x: 264; y: 43; width: 66; height: 24; radius: 7; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 264; y: 43; width: 66; height: 24; radius: 6; color: root.btnFill
+        Text {
+            anchors.centerIn: parent; text: "Cancel"; color: root.btnInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 }
