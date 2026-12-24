@@ -20,22 +20,24 @@ Item {
     signal accepted(bool ignoreAlerts)
 
     implicitWidth: 525
-    implicitHeight: 148
+    implicitHeight: 145
     width: implicitWidth
     height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color chkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkChecked: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkTick: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : btnFace
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkLabelInk: dark ? "#e3e3e3" : "#343434"
 
     function open(titleText, ignore) {
         heading = titleText || "“Birthdays” Info";
@@ -86,7 +88,7 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 525
-        height: 148
+        height: 145
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -106,41 +108,61 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // 64×64 Calendar app icon (x=20, y=20)
+        // 64×64 Calendar app icon (x=20, y=17) or sky-blue folder placeholder in matchNib
         Image {
-            visible: sheet.useAppIcon
-            x: 20; y: 20; width: 64; height: 64
+            id: appIconImg
+            visible: sheet.useAppIcon && !sheet.matchNib && status === Image.Ready
+            x: 20; y: 17; width: 64; height: 64
             sourceSize: Qt.size(128, 128)
-            source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+            source: sheet.matchNib ? "" : "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+        }
+        Canvas {
+            visible: sheet.matchNib || !appIconImg.visible
+            x: 20; y: 17; width: 64; height: 64
+            onPaint: {
+                const c = getContext("2d");
+                if (!c) return;
+                c.clearRect(0, 0, width, height);
+                c.fillStyle = "#48b6ee";
+                c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
+                c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
+                const g = c.createLinearGradient(0, 16, 0, 56);
+                g.addColorStop(0, "#68caf8");
+                g.addColorStop(1, "#3baae6");
+                c.fillStyle = g;
+                c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+            }
         }
 
-        // Bold 14 pt title (x=91, y=19.5)
+        // Bold 14 pt title (x=91, y=17)
         Text {
-            x: 91; y: 19.5; width: 414
+            x: 91; y: 17; width: 414
             elide: Text.ElideRight
             text: sheet.heading
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: 700
+            font.variableAxes: ({ opsz: 14 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Description (x=104, y=45.5, 11 pt Regular)
+        // Description (x=104, y=41.5, 11 pt Regular)
         Text {
-            x: 104; y: 45.5; width: 405
+            x: 104; y: 41.5; width: 405
             text: "This calendar automatically displays birthdays listed in your contacts."
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Ignore alerts checkbox (x=104, y=65)
+        // Ignore alerts checkbox (x=104, y=62)
         Item {
-            x: 104; y: 65; width: 200; height: 16
+            x: 104; y: 62; width: 200; height: 16
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
             Accessible.name: "Ignore alerts"
@@ -177,7 +199,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
-                color: sheet.bodyInk
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.checkLabelInk
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -186,14 +209,15 @@ Item {
             }
         }
 
-        // Open Contacts… button (x=20, y=104, w=125.5, h=24, r=7)
+        // Open Contacts… button (x=20, y=101, w=125.5, h=24, r=6)
         Rectangle {
-            x: 20; y: 104; width: 125.5; height: 24; radius: 7
+            x: 20; y: 101; width: 125.5; height: 24; radius: 6
             color: contactsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
-                text: "Open Contacts…"
+                text: sheet.matchNib ? "Open Contacts..." : "Open Contacts…"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -207,16 +231,17 @@ Item {
             }
         }
 
-        // OK button (x=433, y=104, w=72, h=24, r=7)
+        // OK button (x=433, y=101, w=72, h=24, r=6)
         Rectangle {
-            x: 433; y: 104; width: 72; height: 24; radius: 7
+            x: 433; y: 101; width: 72; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? "#0066d6" : "#017aff"
+                : okMa.pressed ? "#0066d6" : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }

@@ -4,7 +4,7 @@ import Qt.labs.platform as Platform
 import Ambrosia
 
 // Subscribed Calendar Get Info sheet, pixel-matched to macOS 27.3 Calendar's
-// SubscriptionCalendarInspector.nib (525×341 pt).
+// SubscriptionCalendarInspector.nib (525×328 pt).
 Item {
     id: sheet
 
@@ -14,7 +14,7 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 525
-    implicitHeight: 341
+    implicitHeight: 328
 
     property string headingText: matchNib ? "<<do not localize>>" : "Subscribed Calendar"
     property string calendarName: ""
@@ -40,22 +40,23 @@ Item {
     property var onSave: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#424141" : "#dbdbdb")
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(info, cb) {
         headingText = (info && info.name) ? info.name : "Subscribed Calendar";
@@ -135,7 +136,7 @@ Item {
         id: card
         anchors.centerIn: parent
         width: 525
-        height: 341
+        height: 328
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
@@ -154,10 +155,10 @@ Item {
             shadowScale: 1
         }
 
-        // Folder / calendar icon (20, 20, 64×64 pt).
+        // Folder / calendar icon (20, 7, 64×64 pt).
         Canvas {
             x: 20
-            y: 20
+            y: 7
             width: 64
             height: 64
             onPaint: {
@@ -188,10 +189,10 @@ Item {
             }
         }
 
-        // Heading (92, 20, 413×17 pt, 14pt Bold).
+        // Heading (92, 7, 413×17 pt, 14pt Bold).
         Text {
             x: 92
-            y: 20
+            y: 7
             width: 413
             height: 17
             text: sheet.headingText
@@ -199,15 +200,17 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 14 })
             color: sheet.headingInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
         }
 
-        // Name: row (y = 47).
+        // Name: row (y = 33).
         Text {
             x: 90
-            y: 51
+            y: 38
             width: 122
             height: 16
             text: "Name:"
@@ -216,12 +219,14 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 219
-            y: 46
+            y: 33
             width: 232
             height: 26
             radius: 7
@@ -256,13 +261,13 @@ Item {
             }
         }
 
-        // Color swatch popup (464, 47, 41×24 pt, radius 7).
+        // Color swatch popup (464, 34, 41×24 pt, radius 6).
         Rectangle {
             x: 464
-            y: 47
+            y: 34
             width: 41
             height: 24
-            radius: 7
+            radius: 6
             color: colArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Rectangle {
@@ -307,10 +312,10 @@ Item {
             }
         }
 
-        // Subscribed to: row (y = 80).
+        // Subscribed to: row (y = 66).
         Text {
             x: 90
-            y: 84
+            y: 71
             width: 122
             height: 16
             text: "Subscribed to:"
@@ -319,12 +324,14 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 219
-            y: 79
+            y: 66
             width: 287
             height: 26
             radius: 7
@@ -358,10 +365,10 @@ Item {
             }
         }
 
-        // Location: row (y = 117).
+        // Location: row (y = 104).
         Text {
             x: 90
-            y: 121
+            y: 108
             width: 122
             height: 16
             text: "Location:"
@@ -370,15 +377,17 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 220
-            y: 117
+            y: 104
             width: 250
             height: 24
-            radius: 7
+            radius: 6
             color: locArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -390,9 +399,11 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -427,10 +438,10 @@ Item {
             }
         }
 
-        // Remove: Alerts & Attachments checkboxes (y = 153, y = 177).
+        // Remove: Alerts & Attachments checkboxes (y = 140, y = 164).
         Text {
             x: 90
-            y: 153
+            y: 140
             width: 122
             height: 16
             text: "Remove:"
@@ -439,12 +450,14 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
+            renderType: Text.NativeRendering
         }
 
         Item {
             x: 220
-            y: 153
+            y: 140
             width: 110
             height: 16
 
@@ -467,14 +480,15 @@ Item {
             }
             Text {
                 x: 22; y: 0; height: 16; text: "Alerts"; textFormat: Text.PlainText
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.labelInk; verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.removeAlerts = !sheet.removeAlerts }
         }
 
         Item {
             x: 220
-            y: 177
+            y: 164
             width: 130
             height: 16
 
@@ -497,15 +511,16 @@ Item {
             }
             Text {
                 x: 22; y: 0; height: 16; text: "Attachments"; textFormat: Text.PlainText
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.labelInk; verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.removeAttachments = !sheet.removeAttachments }
         }
 
-        // Last updated: row (y = 205).
+        // Last updated: row (y = 192).
         Text {
             x: 90
-            y: 205
+            y: 192
             width: 122
             height: 16
             text: "Last updated:"
@@ -514,26 +529,30 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
+            renderType: Text.NativeRendering
         }
         Text {
             x: 220
-            y: 205
+            y: 192
             width: 285
             height: 16
             text: sheet.lastUpdatedText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
         }
 
-        // Auto-refresh: row (y = 235).
+        // Auto-refresh: row (y = 222).
         Text {
             x: 90
-            y: 239
+            y: 226
             width: 122
             height: 16
             text: "Auto-refresh:"
@@ -542,15 +561,17 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 220
-            y: 235
+            y: 222
             width: 250
             height: 24
-            radius: 7
+            radius: 6
             color: refArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -562,8 +583,10 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -598,10 +621,10 @@ Item {
             }
         }
 
-        // Ignore alerts checkbox (220, 273).
+        // Ignore alerts checkbox (220, 260).
         Item {
             x: 220
-            y: 273
+            y: 260
             width: 140
             height: 16
 
@@ -624,18 +647,19 @@ Item {
             }
             Text {
                 x: 22; y: 0; height: 16; text: "Ignore alerts"; textFormat: Text.PlainText
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.labelInk; verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.ignoreAlerts = !sheet.ignoreAlerts }
         }
 
-        // Cancel button (349, 297, 72×24 pt, radius 7).
+        // Cancel button (349, 284, 72×24 pt, radius 6).
         Rectangle {
             x: 349
-            y: 297
+            y: 284
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -644,18 +668,20 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
             }
             MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK primary button (433, 297, 72×24 pt, radius 7).
+        // OK primary button (433, 284, 72×24 pt, radius 6).
         Rectangle {
             x: 433
-            y: 297
+            y: 284
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
@@ -665,7 +691,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
+                renderType: Text.NativeRendering
             }
             MouseArea { id: okArea; anchors.fill: parent; onClicked: sheet.submit() }
         }

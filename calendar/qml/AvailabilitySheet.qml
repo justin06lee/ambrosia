@@ -14,6 +14,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool activeControls: false
+    property bool showSteppers: dark
     property var dayLabels: [
         "<<do not localize>>", "<<do not localize>>", "<<do not localize>>",
         "<<do not localize>>", "<<do not localize>>", "<<do not localize>>",
@@ -26,16 +27,17 @@ Rectangle {
     signal cancelled()
     signal accepted()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#383737" : "#eaeaea"
     readonly property color stepDiv: dark ? "#585757" : "#c4c4c4"
-    readonly property color accentBlue: "#0078fb"
+    readonly property color accentBlue: "#017aff"
 
     component TimeStepper: Rectangle {
         width: 17; height: 20; radius: 5
@@ -63,7 +65,16 @@ Rectangle {
         }
     }
 
-    Text { x: 20; y: 20; text: "Availability:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+    Text {
+        x: 20; y: 20
+        text: "Availability:"
+        color: root.headingInk
+        font.family: Theme.uiFont
+        font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
+    }
 
     // 7 weekday checkboxes (y = 44 + i*21)
     Repeater {
@@ -98,7 +109,9 @@ Rectangle {
                 color: root.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -107,23 +120,44 @@ Rectangle {
     Repeater {
         model: 7
         Item {
-            x: 173.5; y: 43 + index * 25; width: 184; height: 20
+            x: 173.5; y: 43 + index * 25; width: 184; height: 21
 
             Rectangle {
-                x: 0; y: 0; width: 56.5; height: 20; radius: 5
+                x: 0; y: 0; width: 56.5; height: 21; radius: 5
                 color: root.fieldFill
-                Text { anchors.fill: parent; anchors.rightMargin: 4; text: root.startTime; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+                border.width: root.dark ? 0 : 1
+                border.color: root.fieldBorder
+                Text {
+                    anchors.fill: parent; anchors.rightMargin: 2
+                    text: root.startTime; color: root.labelInk
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+                    horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
+                }
             }
-            TimeStepper { x: 59.5; y: 0 }
+            TimeStepper { visible: root.showSteppers; x: 59.5; y: 0.5 }
 
-            Text { x: 86; y: 0; height: 20; text: "to"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+            Text {
+                x: 86; y: 0; height: 21; text: "to"; color: root.headingInk
+                font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+                verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
+            }
 
             Rectangle {
-                x: 107.5; y: 0; width: 56; height: 20; radius: 5
+                x: 107.5; y: 0; width: 56; height: 21; radius: 5
                 color: root.fieldFill
-                Text { anchors.fill: parent; anchors.rightMargin: 4; text: root.endTime; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+                border.width: root.dark ? 0 : 1
+                border.color: root.fieldBorder
+                Text {
+                    anchors.fill: parent; anchors.rightMargin: 2
+                    text: root.endTime; color: root.labelInk
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+                    horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
+                }
             }
-            TimeStepper { x: 166.5; y: 0 }
+            TimeStepper { visible: root.showSteppers; x: 166.5; y: 0.5 }
         }
     }
 
@@ -131,14 +165,22 @@ Rectangle {
     Rectangle {
         x: 205; y: 225; width: 72; height: 20; radius: 5
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        Text {
+            anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
     Rectangle {
         x: 285; y: 225; width: 72; height: 20; radius: 5
         color: root.activeControls ? root.accentBlue : root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        Text {
+            anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.ctrlInk
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }
