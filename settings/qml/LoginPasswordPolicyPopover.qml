@@ -13,8 +13,8 @@ Item {
     property bool dark: Theme.dark
     property string headingText: "Password requirements:"
 
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color fgColor: dark ? "#e5e5e5" : "#242424"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color fgColor: dark ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
@@ -29,6 +29,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 }

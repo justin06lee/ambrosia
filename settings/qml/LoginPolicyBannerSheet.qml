@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 557
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string bannerText: ""
@@ -25,7 +25,7 @@ Rectangle {
         radius: 0
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3939" : "#e5e5e5"
+        border.color: root.dark ? "#353535" : "#dddddd"
 
         Flickable {
             anchors.fill: parent
@@ -42,8 +42,10 @@ Rectangle {
                 text: root.bannerText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#fbfbfb" : "#050505"
                 selectByMouse: true
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -57,16 +59,17 @@ Rectangle {
         height: 24
         radius: 6
         color: acceptMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Accept"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
