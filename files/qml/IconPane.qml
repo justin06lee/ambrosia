@@ -9,6 +9,7 @@ FocusScope {
 
     required property var finder
     readonly property var model: finder.model
+    readonly property int topOffset: finder.isPanel ? 77 : Finder.iconTop
 
     FontMetrics {
         id: labelMetrics
@@ -89,7 +90,7 @@ FocusScope {
     Item {
         id: hits
         x: grid.x
-        y: Finder.iconTop
+        y: pane.topOffset
         width: grid.width
         height: pane.height - y
 
@@ -173,7 +174,7 @@ FocusScope {
             y: -view.y
             width: pane.width - x
             height: pane.height
-            topMargin: Finder.iconTop
+            topMargin: pane.topOffset
             focus: true
             model: pane.model
             reuseItems: true
@@ -310,7 +311,7 @@ FocusScope {
     Rectangle {
         y: Finder.windowRadius
         width: parent.width
-        height: Finder.iconTop - y
+        height: Math.max(0, pane.topOffset - y)
         gradient: Gradient {
             GradientStop { position: 0; color: Finder.content }
             GradientStop { position: 0.3; color: Qt.alpha(Finder.content, 0.62) }

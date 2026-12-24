@@ -21,7 +21,7 @@ Item {
             search.item.focusField();
     }
 
-    height: isPanel ? 46 : Finder.control + Finder.toolbarTop
+    height: isPanel ? 64 : Finder.control + Finder.toolbarTop
 
     TapHandler {
         enabled: !toolbar.isPanel
@@ -35,15 +35,22 @@ Item {
         visible: toolbar.isPanel
         anchors.fill: parent
 
-        readonly property color btnFill: Theme.dark ? "#323130" : "#ececec"
-        readonly property color btnHover: Theme.dark ? "#3e3d3c" : "#e2e2e2"
-        readonly property color btnRule: Theme.dark ? "#4a4948" : "#d4d4d4"
+        readonly property color btnFill: Theme.dark ? "#393837" : "#efefef"
+        readonly property color btnHover: Theme.dark ? "#454443" : "#e4e4e4"
+        readonly property color btnRule: Theme.dark ? "#535250" : "#d4d4d4"
+
+        Rectangle {
+            y: parent.height - 1
+            width: parent.width
+            height: 1
+            color: Theme.dark ? "#464443" : "#e8e8e8"
+        }
 
         // < | > nav pill (46×24, r=6)
         Rectangle {
             id: pNav
-            x: 8
-            y: 11
+            x: 20
+            y: 20
             width: 46
             height: 24
             radius: 6
@@ -92,9 +99,9 @@ Item {
         // View pop-up (54×24, r=6)
         Rectangle {
             id: pView
-            x: pNav.x + pNav.width + 8
-            y: 11
-            width: 54
+            x: pNav.x + pNav.width + 8.5
+            y: 20
+            width: 65
             height: 24
             radius: 6
             color: pViewMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
@@ -108,17 +115,17 @@ Item {
             Keys.onDownPressed: (event) => { pViewMenu.openOver(pView); event.accepted = true; }
 
             Glyph {
-                x: 11
+                x: 15
                 anchors.verticalCenter: parent.verticalCenter
                 name: toolbar.views.find(v => v.value === toolbar.finder.view)?.glyph ?? "viewList"
                 size: 16
                 color: Theme.color.label.primary
             }
             Glyph {
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 name: "chevronDown"
-                size: 10
-                color: Theme.color.label.secondary
+                size: 11
+                color: Theme.color.label.primary
             }
             MouseArea {
                 id: pViewMouse
@@ -137,9 +144,9 @@ Item {
         // Group / Sort pop-up (54×24, r=6)
         Rectangle {
             id: pGroup
-            x: pView.x + pView.width + 8
-            y: 11
-            width: 54
+            x: pView.x + pView.width + 8.5
+            y: 20
+            width: 64.5
             height: 24
             radius: 6
             color: pGroupMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
@@ -153,17 +160,17 @@ Item {
             Keys.onDownPressed: (event) => { pSortMenu.openOver(pGroup); event.accepted = true; }
 
             Glyph {
-                x: 12
+                x: 15
                 anchors.verticalCenter: parent.verticalCenter
                 name: "group"
-                size: 15
+                size: 16
                 color: Theme.color.label.primary
             }
             Glyph {
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 name: "chevronDown"
-                size: 10
-                color: Theme.color.label.secondary
+                size: 11
+                color: Theme.color.label.primary
             }
             MouseArea {
                 id: pGroupMouse
@@ -187,9 +194,9 @@ Item {
         // Location pop-up button ([ 📁 <folder> ↕ ], height 24, r=6)
         Rectangle {
             id: pLoc
-            x: pGroup.x + pGroup.width + 8
-            y: 11
-            width: Math.max(120, Math.min(230, pSearch.x - x - 10))
+            width: Math.max(120, Math.min(230, pSearch.x - (pGroup.x + pGroup.width) - 24))
+            x: Math.round((pGroup.x + pGroup.width + pSearch.x - width) / 2)
+            y: 20
             height: 24
             radius: 6
             color: pLocMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
@@ -239,16 +246,17 @@ Item {
                 }
             }
             Label {
-                anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: 22; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
+                font.weight: 500
                 text: toolbar.finder.placeName
                 elide: Text.ElideRight
                 color: Theme.color.label.primary
             }
             Glyph {
-                anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
+                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 name: "chevronUpDown"
-                size: 11
-                color: Theme.color.label.secondary
+                size: 14
+                color: Theme.color.label.primary
             }
             MouseArea {
                 id: pLocMouse
@@ -265,17 +273,17 @@ Item {
         // Always-visible compact Search field (w=172, h=24, r=6, 3pt outer focus ring)
         Rectangle {
             id: pSearch
-            anchors { right: parent.right; rightMargin: 16 }
-            y: 11
-            width: Math.max(120, Math.min(182, parent.width - (pGroup.x + pGroup.width + 148)))
-            height: 24
-            radius: 6
+            anchors { right: parent.right; rightMargin: 20 }
+            y: 19
+            width: Math.max(120, Math.min(194, parent.width - (pGroup.x + pGroup.width + 148)))
+            height: 26
+            radius: 6.5
             color: Theme.dark ? "#191818" : "#ffffff"
             border.width: 1
             border.color: panelSearchInput.activeFocus ? "transparent"
                 : ((Theme.increaseContrast || Theme.showBorders)
                     ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.30))
-                    : (Theme.dark ? "#313030" : "#eeeeee"))
+                    : (Theme.dark ? "#363534" : "#e2e2e2"))
 
             Rectangle {
                 visible: panelSearchInput.activeFocus
@@ -288,11 +296,11 @@ Item {
             }
 
             Glyph {
-                x: 8
+                x: 9
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 13
-                color: Theme.color.label.secondary
+                size: 14
+                color: Theme.dark ? "#929190" : "#8b8b8b"
             }
             TextInput {
                 id: panelSearchInput
@@ -345,19 +353,13 @@ Item {
                 Label {
                     visible: panelSearchInput.text === ""
                     anchors.verticalCenter: parent.verticalCenter
+                    font.weight: 500
                     text: "Search"
-                    color: Theme.color.label.tertiary
+                    color: Theme.dark ? "#949392" : "#808080"
                 }
             }
         }
 
-        Rectangle {
-            y: parent.height - 0.5
-            x: -toolbar.x
-            width: parent.width + toolbar.x
-            height: 0.5
-            color: Theme.dark ? "#353433" : "#e5e5e5"
-        }
     }
 
     Capsule {

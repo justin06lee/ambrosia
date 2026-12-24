@@ -1894,7 +1894,7 @@ Window {
             z: 1
             x: flush ? 0 : Finder.sidebarInset
             y: x
-            width: flush ? Finder.sidebarInset + Finder.sidebarWidth : Finder.sidebarWidth
+            width: win.isPanel ? Finder.panelSidebarWidth : (flush ? Finder.sidebarInset + Finder.sidebarWidth : Finder.sidebarWidth)
             height: parent.height - 2 * y
             sourceComponent: flush ? flushSidebar : floatingSidebar
         }
@@ -2003,7 +2003,7 @@ Window {
 
             Toolbar {
                 id: toolbar
-                x: win.sidebarShown ? Finder.toolbarGap : bareLights.x + bareLights.width + 14
+                x: win.isPanel ? 0 : (win.sidebarShown ? Finder.toolbarGap : bareLights.x + bareLights.width + 14)
                 width: parent.width - x
                 finder: win
             }
