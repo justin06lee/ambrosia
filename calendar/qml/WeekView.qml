@@ -155,6 +155,7 @@ Item {
                     maximumLineCount: 3
                     elide: Text.ElideRight
                     text: about.shown?.title ?? ""
+                    textFormat: Text.PlainText
                     font.pixelSize: 17
                     font.weight: 600
                     color: Look.text
@@ -165,6 +166,7 @@ Item {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: about.at?.event.location ?? ""
+                textFormat: Text.PlainText
                 color: Look.second
             }
             Item { width: 1; height: 4 }
@@ -184,7 +186,22 @@ Item {
                 width: parent.width
                 elide: Text.ElideRight
                 text: about.shown?.reminder ? "Reminders: " + about.shown.list : ""
+                textFormat: Text.PlainText
                 color: Look.second
+            }
+            Label {
+                readonly property string urlText: (about.at?.event.url ?? "").trim()
+                visible: urlText !== ""
+                width: parent.width
+                elide: Text.ElideRight
+                text: urlText
+                textFormat: Text.PlainText
+                color: Theme.accent.bg
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: App.openUrl(parent.urlText)
+                }
             }
             Item { width: 1; height: 4 }
             Label {
@@ -194,6 +211,7 @@ Item {
                 maximumLineCount: 8
                 elide: Text.ElideRight
                 text: about.at?.event.notes ?? ""
+                textFormat: Text.PlainText
                 color: Look.second
             }
         }
@@ -247,6 +265,14 @@ Item {
                     }
                 }
             }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: week.window.pick(head.modelData)
+                onDoubleClicked: {
+                    week.window.day = head.modelData;
+                    week.window.view = "day";
+                }
+            }
         }
     }
     // The week's number, over the gutter.
@@ -289,12 +315,17 @@ Item {
         y: Look.weekHead + 1
         width: week.columnsRight - x
         height: week.allDayHeight
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onPressed: (mouse) => {
+            if (mouse.button === Qt.RightButton && week.days.length > 0)
+                week.window.openDayMenu(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))], "");
+        }
         onClicked: (mouse) => {
-            if (week.days.length === 0) return;
+            if (mouse.button !== Qt.LeftButton || week.days.length === 0) return;
             week.window.pick(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))]);
         }
         onDoubleClicked: (mouse) => {
-            if (week.days.length === 0) return;
+            if (mouse.button !== Qt.LeftButton || week.days.length === 0) return;
             week.window.newEvent(week.days[Math.max(0, Math.min(week.days.length - 1, Math.floor(mouse.x / week.columnWidth)))], "");
         }
     }
@@ -610,6 +641,7 @@ Item {
                         width: parent.width
                         elide: Text.ElideRight
                         text: block.shown.title
+                        textFormat: Text.PlainText
                         font.pixelSize: 12
                         font.weight: 600
                         color: Look.eventInk(block.shown.color, block.chosen)

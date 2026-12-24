@@ -687,8 +687,8 @@ Item {
     Platform.Menu {
         id: columnMenu
         readonly property int count: pane.hands.cells.columns ?? 1
-        onAboutToShow: pane.menuShown += 1
-        onAboutToHide: pane.menuShown = Math.max(0, pane.menuShown - 1)
+        onAboutToShow: { pane.menuShown += 1; pane.window.menusOpen += 1; }
+        onAboutToHide: { pane.menuShown = Math.max(0, pane.menuShown - 1); pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1); }
         Platform.MenuItem { text: "Add Column Before"; onTriggered: pane.window.table("columnBefore") }
         Platform.MenuItem { text: "Add Column After"; onTriggered: pane.window.table("columnAfter") }
         Platform.MenuItem { text: columnMenu.count > 1 ? "Delete " + columnMenu.count + " Columns" : "Delete Column"; onTriggered: pane.window.table("deleteColumns") }
@@ -696,8 +696,8 @@ Item {
     Platform.Menu {
         id: rowMenu
         readonly property int count: pane.hands.cells.rows ?? 1
-        onAboutToShow: pane.menuShown += 1
-        onAboutToHide: pane.menuShown = Math.max(0, pane.menuShown - 1)
+        onAboutToShow: { pane.menuShown += 1; pane.window.menusOpen += 1; }
+        onAboutToHide: { pane.menuShown = Math.max(0, pane.menuShown - 1); pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1); }
         Platform.MenuItem { text: "Add Row Above"; onTriggered: pane.window.table("rowAbove") }
         Platform.MenuItem { text: "Add Row Below"; onTriggered: pane.window.table("rowBelow") }
         Platform.MenuItem { text: rowMenu.count > 1 ? "Delete " + rowMenu.count + " Rows" : "Delete Row"; onTriggered: pane.window.table("deleteRows") }
@@ -763,8 +763,8 @@ Item {
 
     Platform.Menu {
         id: context
-        onAboutToShow: pane.menuShown += 1
-        onAboutToHide: pane.menuShown = Math.max(0, pane.menuShown - 1)
+        onAboutToShow: { pane.menuShown += 1; pane.window.menusOpen += 1; }
+        onAboutToHide: { pane.menuShown = Math.max(0, pane.menuShown - 1); pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1); }
         // The misspelled word it was opened on ("" for none), where, and
         // what it may have been (five at most).
         property string word: ""

@@ -285,6 +285,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 text: piece.shown?.title ?? ""
+                textFormat: Text.PlainText
                 font.pixelSize: 12
                 font.weight: piece.modelData.bar ? 600 : 500
                 color: piece.modelData.bar ? Look.eventInk(piece.tint, piece.chosen) : piece.chosen ? "#ffffff"
