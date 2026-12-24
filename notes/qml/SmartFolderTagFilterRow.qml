@@ -20,11 +20,11 @@ Rectangle {
     signal modeClicked()
     signal accepted(string tags)
 
-    readonly property color popFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color inputInk: dark ? "#fafafa" : "#060606"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color inputInk: dark ? "#fbfbfb" : "#050505"
 
     // Mode pop-up button (x=0, y=0, w=178, h=24, r=6)
     Rectangle {
@@ -32,10 +32,11 @@ Rectangle {
         color: root.popFill
 
         Text {
-            x: 10; width: parent.width - 30; height: parent.height
+            x: 12; width: parent.width - 30; height: parent.height
             text: root.modeLabel
             color: root.popInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
@@ -75,7 +76,8 @@ Rectangle {
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             color: root.inputInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 })
             selectByMouse: true
             clip: true
             onAccepted: root.accepted(text)

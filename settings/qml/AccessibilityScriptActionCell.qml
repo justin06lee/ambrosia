@@ -19,9 +19,9 @@ Item {
     signal deleteRequested()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color labelColor: dark ? "#ffffff" : "#000000"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlText: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlText: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -30,12 +30,15 @@ Item {
 
     Text {
         x: 20
-        y: 8
+        y: 8.5
         width: 44
         height: 16
         text: "Script:"
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         color: root.labelColor
         verticalAlignment: Text.AlignVCenter
     }
@@ -46,7 +49,7 @@ Item {
         y: 32
         width: 160
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Text {
@@ -55,8 +58,11 @@ Item {
             width: 128
             height: 24
             text: root.selectedScript
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: root.ctrlText
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -111,14 +117,17 @@ Item {
         y: 64
         width: 63.5
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
             text: "Delete"
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: root.ctrlText
         }
 

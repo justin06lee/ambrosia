@@ -18,23 +18,24 @@ Rectangle {
 
     signal optionClicked()
 
-    readonly property color popFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popInk: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
-        x: 0; y: 0; width: 95; height: 24; radius: 6
+        x: 0; y: 0; width: 95; height: 22; radius: 6
         color: root.popFill
 
         Text {
-            x: 10; width: parent.width - 30; height: parent.height
+            x: 12; width: parent.width - 30; height: parent.height
             text: root.selectedOption
             color: root.popInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
         Canvas {
-            x: parent.width - 20; y: 4; width: 14; height: 16
+            x: parent.width - 20; y: 3; width: 14; height: 16
             property color ink: root.popInk
             onInkChanged: requestPaint()
             onPaint: {

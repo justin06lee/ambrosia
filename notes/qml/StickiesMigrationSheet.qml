@@ -18,18 +18,21 @@ Rectangle {
     signal cancelled()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 20
-        y: 20
+        y: 20.5
         width: 440
         text: root.message
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         color: root.labelText
     }
 
@@ -75,9 +78,11 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: root.btnText
         }
         MouseArea {

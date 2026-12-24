@@ -21,9 +21,9 @@ Rectangle {
     signal removeClicked()
     signal addClicked()
 
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
 
     // Filter type pop-up button (x=0, y=10, w=131, h=24, r=6)
     Rectangle {
@@ -34,7 +34,8 @@ Rectangle {
             x: 12; width: parent.width - 30; height: parent.height
             text: root.selectedType
             color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 

@@ -32,9 +32,10 @@ Item {
         text: "Text:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        color: root.dk ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        color: root.dk ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -43,10 +44,10 @@ Item {
         y: 31
         width: 195
         height: 26
-        radius: 7.5
-        color: root.dk ? "#181818" : "#ffffff"
+        radius: 6
+        color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             id: textInput
@@ -57,9 +58,10 @@ Item {
             text: root.actionText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#fafafa" : "#060606"
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#fbfbfb" : "#050505"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.actionText = text
                 root.actionTextEdited(text)
@@ -82,8 +84,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.stickyKey
-                ? (root.dk ? "#434141" : "#dbdbdb")
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? (root.dk ? "#4c4b4b" : "#e2e2e2")
+                : (root.dk ? "#403f3f" : "#ebebeb")
 
             Canvas {
                 id: cbTick
@@ -118,9 +120,11 @@ Item {
             text: root.stickyTitle
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -130,9 +134,11 @@ Item {
             text: root.stickySubtitle
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
