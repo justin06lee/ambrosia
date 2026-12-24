@@ -30,14 +30,14 @@ Item {
     property var onAccept: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color comboPillFill: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboPillFill: dark ? "#333232" : "#e9e9e9"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(currentTz, cb) {
         if (currentTz)
@@ -130,6 +130,7 @@ Item {
             text: "Select a new time zone."
             color: sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -139,6 +140,7 @@ Item {
             text: "Click on your part of the world, and then choose a city from the pop-up menu."
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -175,12 +177,14 @@ Item {
             x: 208; y: 314; width: 77; height: 16
             text: "Time zone:"; color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Text {
             x: 293; y: 314; width: 238; height: 16
             text: sheet.selectedTimeZone; color: sheet.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
@@ -189,6 +193,7 @@ Item {
             x: 208; y: 338; width: 77; height: 16
             text: "Closest city:"; color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
@@ -201,6 +206,7 @@ Item {
                 text: sheet.selectedCity; onTextChanged: sheet.selectedCity = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
@@ -277,7 +283,7 @@ Item {
         Rectangle {
             x: 515; y: 378; width: 72; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -285,7 +291,7 @@ Item {
         Rectangle {
             x: 599; y: 378; width: 72; height: 24; radius: 7
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }

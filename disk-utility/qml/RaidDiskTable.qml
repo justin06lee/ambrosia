@@ -31,7 +31,8 @@ Rectangle {
             x: 20.5; y: 7; height: 14
             text: "Name"
             color: root.headerInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -40,7 +41,8 @@ Rectangle {
             x: 215; y: 7; height: 14
             text: "Size"
             color: root.headerInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -49,7 +51,8 @@ Rectangle {
             x: 283; y: 7; height: 14
             text: "Type"
             color: root.headerInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -58,7 +61,8 @@ Rectangle {
             x: 351.5; y: 7; height: 14
             text: "Role"
             color: root.headerInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 

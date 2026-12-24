@@ -16,34 +16,35 @@ Rectangle {
     property string optionLabel: "If no extension is provided, use “.txt”."
     property bool optionChecked: false
 
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
         ? (dark ? "#067eff" : "#0078f9")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     implicitWidth: 462
-    implicitHeight: 64
+    implicitHeight: 60
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    // "Plain Text Encoding:" (x=22, y=12, w=122, h=16)
+    // "Plain Text Encoding:" (x=22, y=8, w=122, h=16)
     Text {
-        x: 22; y: 12; width: 122; height: 16
+        x: 22; y: 8; width: 122; height: 16
         text: "Plain Text Encoding:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Encoding popup (x=152, y=8, w=288, h=24, radius=7)
+    // Encoding popup (x=152, y=4, w=288, h=24, radius=7)
     Rectangle {
-        x: 152; y: 8; width: 288; height: 24; radius: 7
+        x: 152; y: 4; width: 288; height: 24; radius: 7
         color: popA.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
@@ -51,6 +52,7 @@ Rectangle {
             text: root.selectedEncoding
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
@@ -60,7 +62,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                c.strokeStyle = ink; c.lineWidth = 1.3; c.lineCap = "round"; c.lineJoin = "round";
+                c.strokeStyle = ink; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
                 c.beginPath();
                 c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6);
                 c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4);
@@ -77,9 +79,9 @@ Rectangle {
         }
     }
 
-    // Option checkbox (x=152, y=40, 16×16)
+    // Option checkbox (x=152, y=36, 16×16)
     Item {
-        x: 152; y: 40; width: 288; height: 16
+        x: 152; y: 36; width: 288; height: 16
         Rectangle {
             width: 16; height: 16; radius: 4.5
             color: root.optionChecked ? root.chkOnFill : root.chkOffFill
@@ -99,6 +101,7 @@ Rectangle {
             text: root.optionLabel
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; onClicked: root.optionChecked = !root.optionChecked }

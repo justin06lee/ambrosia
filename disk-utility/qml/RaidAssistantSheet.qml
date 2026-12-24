@@ -41,20 +41,20 @@ Item {
     property string failureReason: ""
     property var onFinish: null
 
-    readonly property color ground: dark ? "#242323" : "#ffffff"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color boxFill: dark ? Qt.rgba(0.333, 0.333, 0.333, 0.90) : Qt.rgba(1, 1, 1, 0.88)
-    readonly property color ctrlFill: dark ? "#383737" : "#eeeeee"
-    readonly property color ctrlDisabled: dark ? "#2e2d2d" : "#f6f6f6"
-    readonly property color ctrlPressed: dark ? "#484747" : "#dedede"
-    readonly property color radioOffFill: dark ? "#666666" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlDisabled: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color radioOffFill: dark ? "#666666" : "#ebebeb"
     readonly property color accentBlue: dark ? "#127eff" : "#0078fa"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
-    readonly property color headingInk: dark ? "#f0f0f0" : "#262626"
-    readonly property color labelInk: dark ? "#ececec" : "#262626"
-    readonly property color btnInk: dark ? "#ececec" : "#262626"
-    readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function open(capacity, cb) {
         step = 0;

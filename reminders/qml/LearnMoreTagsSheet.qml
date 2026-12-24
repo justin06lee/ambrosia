@@ -15,7 +15,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#dadada" : "#515151"
     readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
 
     function open() {
@@ -88,11 +88,11 @@ Item {
                 Text { x: 96; y: 42; text: "#"; color: "#7aa7e8"; font.family: Theme.uiFont; font.pixelSize: 32; font.weight: Font.Bold }
             }
 
-            Text { x: 20; y: 123; width: 490; height: 19; text: "Why Tags?"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 20; y: 158; width: 490; text: "Tags let you quickly and automatically organize reminders. Tap # and type one or more keywords."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 123; width: 490; height: 19; text: "Why Tags?"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 158; width: 490; text: "Tags let you quickly and automatically organize reminders. Tap # and type one or more keywords."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-            Text { x: 20; y: 206; width: 490; height: 16; text: "Example"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-            Text { x: 20; y: 238; width: 490; text: "Create a reminder to get birthday cake ingredients with tags like #Kids, #Errands, #Groceries."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 206; width: 490; height: 16; text: "Example"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 238; width: 490; text: "Create a reminder to get birthday cake ingredients with tags like #Kids, #Errands, #Groceries."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
             // Example reminder card illustration (20, 286, 246×47, r=8)
             Rectangle {
@@ -107,23 +107,23 @@ Item {
                         Row {
                             required property int modelData
                             spacing: 4
-                            Text { text: "#"; color: "#5e97e8"; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Bold }
+                            Text { text: "#"; color: "#5e97e8"; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Bold; font.variableAxes: ({ opsz: 10 }); renderType: Text.NativeRendering }
                             Rectangle { y: 4; width: modelData - 10; height: 5; radius: 2.5; color: sheet.dark ? "#3a4a60" : "#c8dcf5" }
                         }
                     }
                 }
             }
 
-            Text { x: 20; y: 349; width: 490; text: "You can use the tag browser or search bar to filter or find reminders based on tags."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 349; width: 490; text: "You can use the tag browser or search bar to filter or find reminders based on tags."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-            Text { x: 20; y: 397; width: 490; height: 19; text: "Using Tags and Lists Together"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 20; y: 432; width: 490; text: "Lists are a great way to organize your reminders into broad areas like work or home. Tags work well for more specific categories like #NewProject or #Renovation — or activities like #Calls or #Emails."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 397; width: 490; height: 19; text: "Using Tags and Lists Together"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 432; width: 490; text: "Lists are a great way to organize your reminders into broad areas like work or home. Tags work well for more specific categories like #NewProject or #Renovation — or activities like #Calls or #Emails."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-            Text { x: 20; y: 496; width: 490; height: 19; text: "Adding Tags"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 20; y: 531; width: 490; text: " • Click # from the quick toolbar, then type a keyword. You can also add a tag directly in the reminder title by typing the # sign.\n • Look out for tag suggestions in the Quick Toolbar as you type."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 496; width: 490; height: 19; text: "Adding Tags"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 531; width: 490; text: "• Click # from the quick toolbar, then type a keyword. You can also add a tag directly in the reminder title by typing the # sign.\n• Look out for tag suggestions in the Quick Toolbar as you type."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-            Text { x: 20; y: 595; width: 490; height: 19; text: "The Tag Browser"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 20; y: 630; width: 490; text: "Any tag you create is automatically added as a button in the tag browser."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 595; width: 490; height: 19; text: "The Tag Browser"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 630; width: 490; text: "Any tag you create is automatically added as a button in the tag browser."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
             // Tag browser card illustration (20, 662, 246×84, r=8)
             Rectangle {
@@ -132,8 +132,8 @@ Item {
                 Row {
                     x: 14; y: 14; spacing: 8
                     Rectangle { width: 58; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Rectangle { x: 10; y: 8; width: 38; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
-                    Rectangle { width: 88; height: 22; radius: 6; color: "#0a84ff"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold } Rectangle { x: 22; y: 8; width: 54; height: 6; radius: 3; color: "#66b2ff" } }
-                    Rectangle { width: 56; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold } Rectangle { x: 20; y: 8; width: 26; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
+                    Rectangle { width: 88; height: 22; radius: 6; color: "#0a84ff"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering } Rectangle { x: 22; y: 8; width: 54; height: 6; radius: 3; color: "#66b2ff" } }
+                    Rectangle { width: 56; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering } Rectangle { x: 20; y: 8; width: 26; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
                 }
                 Row {
                     x: 14; y: 46; spacing: 8
@@ -142,17 +142,17 @@ Item {
                         Rectangle {
                             required property int modelData
                             width: modelData; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"
-                            Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold }
+                            Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
                             Rectangle { x: 20; y: 8; width: parent.width - 28; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" }
                         }
                     }
                 }
             }
 
-            Text { x: 20; y: 762; width: 490; text: "Just click one or more tag buttons to view tagged reminders across all of your lists.\nYou can also use the browser to add tags to a reminder. Just drag and drop a reminder onto a tag button."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 762; width: 468; text: "Just click one or more tag buttons to view tagged reminders across all of your lists.\nYou can also use the browser to add tags to a reminder. Just drag and drop a reminder onto a tag button."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-            Text { x: 20; y: 842; width: 490; height: 19; text: "Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 20; y: 877; width: 475; text: "Combine tags with Smart Lists to create custom lists tailored to your workflow."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 20; y: 842; width: 490; height: 19; text: "Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 877; width: 475; text: "Combine tags with Smart Lists to create custom lists tailored to your workflow."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
             Text {
                 x: 20
@@ -162,6 +162,8 @@ Item {
                 color: sheet.accentBlue
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
 
                 MouseArea {
