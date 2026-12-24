@@ -6718,4 +6718,90 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("R2741–R2749: Calendar Get Info X-WR-CALDESC/ignoreAlerts, Disk Utility CSPRNG passwords, 100% OS-wide Wayland menusOpen invariant, PlainText XSS & Messages sound routing (Test 101)", () => {
+        const missing: string[] = [];
+
+        // 1. R2741: Calendar X-WR-CALDESC & X-AMBROSIA-IGNORE-ALERTS persistence + alert suppression + BulkRename path guard
+        const calMjs = readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8");
+        if (!calMjs.includes("X-WR-CALDESC") || !calMjs.includes("X-AMBROSIA-IGNORE-ALERTS") || !calMjs.includes("if (calendar.ignoreAlerts)"))
+            missing.push("calendar/qml/calendar.mjs missing X-WR-CALDESC, X-AMBROSIA-IGNORE-ALERTS, or eachAlert suppression");
+        if (!readFileSync(join(ROOT, "calendar/qml/CalendarSheet.qml"), "utf8").includes("window.updateCalendar(about, wanted, tint, descriptionText, ignoreAlerts)"))
+            missing.push("calendar/qml/CalendarSheet.qml missing descriptionText/ignoreAlerts save");
+        if (!readFileSync(join(ROOT, "files/qml/BulkRenameCard.qml"), "utf8").includes('next.indexOf("/") < 0'))
+            missing.push("files/qml/BulkRenameCard.qml missing invalid path separator guard");
+
+        // 2. R2742: Disk Utility CSPRNG QRandomGenerator::system() LUKS passwords (zero Math.random()) + password wipes on hide
+        if (!readFileSync(join(ROOT, "disk-utility/src/app.cpp"), "utf8").includes("QRandomGenerator::system()"))
+            missing.push("disk-utility/src/app.cpp missing QRandomGenerator::system() CSPRNG password generator");
+        for (const rel of ["disk-utility/qml/ChangePasswordSheet.qml", "disk-utility/qml/PasswordEntrySheet.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            if (src.includes("Math.random") || !src.includes("generateStrongPassword") || !src.includes("onVisibleChanged"))
+                missing.push(`${rel} regressed Math.random() or missing CSPRNG/onVisibleChanged password wipe`);
+        }
+
+        // 3. R2743–R2747: Kit PreferencesWindow menusOpen, Mail/TextEdit LinkSheet scheme guards, Notes AttachmentRenameSheet guard & 100% OS-wide app Platform.Menu menusOpen invariant
+        if (!readFileSync(join(ROOT, "kit/PreferencesWindow.qml"), "utf8").includes("property int menusOpen: 0"))
+            missing.push("kit/PreferencesWindow.qml missing menusOpen property");
+        if (!readFileSync(join(ROOT, "mail/qml/LinkSheet.qml"), "utf8").includes("javascript|vbscript|data|file"))
+            missing.push("mail/qml/LinkSheet.qml missing executable URL scheme block");
+        if (!readFileSync(join(ROOT, "textedit/qml/LinkSheet.qml"), "utf8").includes("javascript|vbscript|data"))
+            missing.push("textedit/qml/LinkSheet.qml missing executable URL scheme block");
+        if (!readFileSync(join(ROOT, "notes/qml/AttachmentRenameSheet.qml"), "utf8").includes('replace(/[\\0/\\\\]/g, "-")'))
+            missing.push("notes/qml/AttachmentRenameSheet.qml missing path separator sanitization");
+        for (const rel of [
+            "files/qml/DecryptDiskSheet.qml",
+            "files/qml/EncryptDiskSheet.qml",
+            "calendar/qml/AuthSheet.qml",
+            "calendar/qml/PasswordSheet.qml",
+            "calendar/qml/PublishSheet.qml",
+            "disk-utility/qml/Sheets.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("onVisibleChanged"))
+                missing.push(`${rel} missing onVisibleChanged password wipe`);
+        }
+        const appDirs = [
+            "disk-utility", "fontbook", "mail", "messages", "music", "notes", "photos",
+            "preview-app", "textedit", "files", "calendar", "reminders", "activity-monitor", "calculator",
+        ];
+        for (const appDir of appDirs) {
+            const qmlDir = join(ROOT, appDir, "qml");
+            for (const name of readdirSync(qmlDir)) {
+                if (!name.endsWith(".qml") || name === "MenuBar.qml") continue;
+                const src = readFileSync(join(qmlDir, name), "utf8");
+                if (src.includes("Platform.Menu {") && !src.includes("menusOpen"))
+                    missing.push(`${appDir}/qml/${name} has Platform.Menu without Wayland menusOpen tracking`);
+            }
+        }
+
+        // 4. R2748: PlainText XSS hardening across mounted Preview/TextEdit/FontBook/Music/Mail/Kit views
+        for (const rel of [
+            "preview-app/qml/InspectorWindow.qml",
+            "preview-app/qml/ProfileCard.qml",
+            "textedit/qml/PropertiesPanel.qml",
+            "textedit/qml/PanelBar.qml",
+            "fontbook/qml/FontFileWindow.qml",
+            "fontbook/qml/GridPane.qml",
+            "music/qml/EQPresetsSheet.qml",
+            "mail/qml/NewMailboxSheet.qml",
+            "kit/AlertWindow.qml",
+            "kit/PreferencesWindow.qml",
+            "kit/SpellingWindow.qml",
+            "kit/SubstitutionsWindow.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("textFormat: Text.PlainText"))
+                missing.push(`${rel} missing textFormat: Text.PlainText`);
+        }
+
+        // 5. R2749: session/sound optional THEME arg + unified Messages sound routing (zero duplicate send sound)
+        if (!readFileSync(join(ROOT, "session/sound"), "utf8").includes("override_theme="))
+            missing.push("session/sound missing optional THEME override parameter");
+        const msgAppCpp = readFileSync(join(ROOT, "messages/src/app.cpp"), "utf8");
+        if (!msgAppCpp.includes("/usr/lib/ambrosia/sound") || msgAppCpp.includes("pw-play"))
+            missing.push("messages/src/app.cpp must route sounds through /usr/lib/ambrosia/sound");
+        if (readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8").includes("message-sent-email"))
+            missing.push("messages/src/client.cpp regressed duplicate unconditional send sound");
+
+        expect(missing).toEqual([]);
+    });
 });
