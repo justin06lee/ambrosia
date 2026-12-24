@@ -15,7 +15,7 @@ Item {
     property bool onSidebar: false
     signal clicked()
 
-    readonly property color ink: lit ? "#ffffff" : "#8a8887"
+    readonly property color ink: lit ? "#e4e4e3" : "#8a8887"
     readonly property color baseFill: onSidebar ? (lit ? "#534a45" : "#403b38") : (lit ? "#494743" : "#3a3836")
     readonly property color fillColor: area.pressed ? Qt.lighter(baseFill, 1.35) : baseFill
     readonly property color rimTop: onSidebar ? (lit ? "#837a73" : "#5e5854") : (lit ? "#5f5b58" : "#52504d")
@@ -118,18 +118,18 @@ Item {
             bottomLeftRadius: 1.6
             bottomRightRadius: 1.6
             color: button.ink
-            // 3×3 dark button dots cut out of the solid keypad.
+            // 3×3 dark button dots cut out of the solid keypad (matching macOS 27.3).
             Grid {
                 anchors.centerIn: parent
                 columns: 3
-                columnSpacing: 1.6
-                rowSpacing: 1.6
+                columnSpacing: 0.9
+                rowSpacing: 0.9
                 Repeater {
                     model: 9
                     Rectangle {
-                        width: 1.5
-                        height: 1.5
-                        radius: 0.75
+                        width: 2.0
+                        height: 2.0
+                        radius: 1.0
                         color: button.fillColor
                     }
                 }

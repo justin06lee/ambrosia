@@ -26,8 +26,8 @@ var glyphs = {
     driveExternal: { stroke: "M5.6 6h12.8a2 2 0 0 1 1.9 1.4l1.6 5.4v3.2a2 2 0 0 1-2 2H4.1a2 2 0 0 1-2-2v-3.2l1.6-5.4A2 2 0 0 1 5.6 6zM2.3 12.8h19.4", fill: circle(18, 15.4, 0.95) },
     // A volume group / container: three stacked diamond layers.
     volumeGroup: { stroke: "M12 3.2l8.4 4.8L12 12.8L3.6 8.0zM3.6 12.0L12 16.8l8.4-4.8M3.6 16.0L12 20.8l8.4-4.8", width: 1.55 },
-    // A volume: a drive seen from the front, lines of its grille.
-    volume: { stroke: "M7.0 6.2h10.0a2.1 2.1 0 0 1 1.9 1.4l1.5 5.0v2.8a2.2 2.2 0 0 1-2.2 2.2H5.8a2.2 2.2 0 0 1-2.2-2.2v-2.8l1.5-5.0A2.1 2.1 0 0 1 7.0 6.2zM3.8 12.8h16.4M7.2 15.2h.01M9.6 15.2h.01M12.0 15.2h.01M14.4 15.2h.01", fill: circle(17.2, 15.2, 0.85), width: 1.5 },
+    // A volume: a drive seen from the front, lines of its grille (fills 24-unit box to match 19.5x14pt Mac sidebar icon).
+    volume: { stroke: "M5.8 4.6h12.4a2.4 2.4 0 0 1 2.2 1.7l1.8 6.0v3.5a2.4 2.4 0 0 1-2.4 2.4H4.2a2.4 2.4 0 0 1-2.4-2.4v-3.5l1.8-6.0A2.4 2.4 0 0 1 5.8 4.6zM2.0 12.6h20.0M6.0 15.4h.01M8.8 15.4h.01M11.6 15.4h.01M14.4 15.4h.01", fill: circle(18.0, 15.4, 0.95), width: 1.55 },
     // One that is locked: the same under a padlock.
     volumeLocked: { stroke: "M5.6 9.5h12.8a2 2 0 0 1 1.9 1.3l1.2 3.6v3.1a2 2 0 0 1-2 2H4.5a2 2 0 0 1-2-2v-3.1l1.2-3.6a2 2 0 0 1 1.9-1.3zM2.7 14.6h18.6M10 9.2V6.6a2 2 0 0 1 4 0v2.6", width: 1.4 },
     // Out with it: a bar under a triangle.

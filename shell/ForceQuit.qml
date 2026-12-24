@@ -415,6 +415,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Theme.dark ? 500 : 400
+            font.letterSpacing: 0.04
             font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
             renderType: Text.NativeRendering
@@ -564,7 +565,7 @@ Item {
             id: quit
             anchors.right: parent.right
             anchors.rightMargin: 16
-            y: panel.height - 46
+            y: panel.height - 44
             width: Math.max(84, quitLabel.implicitWidth + 20)
             height: 28
             radius: 14

@@ -37,7 +37,7 @@ var glyphs = {
     // Share tray with upward arrow.
     share: { stroke: "M6.5 10.5H5.5a1.8 1.8 0 0 0-1.8 1.8v6.8a1.8 1.8 0 0 0 1.8 1.8h13a1.8 1.8 0 0 0 1.8-1.8v-6.8a1.8 1.8 0 0 0-1.8-1.8h-1M12 14.5V3.5M8.5 7L12 3.5 15.5 7", width: 1.7 },
     // Highlight marker over underline (macOS 26 Preview Highlight & Notes split button).
-    highlighter: { stroke: "M4 20h15M8.5 16.5L6.5 17l.6-2.2 8.2-8.2a1.7 1.7 0 0 1 2.4 0l1.1 1.1a1.7 1.7 0 0 1 0 2.4l-8.2 8.2zM13.5 8.4l3.5 3.5", width: 1.55 },
+    highlighter: { stroke: "M3.2 20.6h16.6M7.6 17.2L5.2 17.8l.7-2.5 9.4-9.4a1.9 1.9 0 0 1 2.7 0l1.2 1.2a1.9 1.9 0 0 1 0 2.7l-9.4 9.4zM13.2 7.8l3.9 3.9", width: 1.55 },
     // Background/subject mask (rounded frame with diagonal hatch & center circle).
     removeBg: { stroke: rect(3, 5.5, 18, 13, 2.4) + circle(12, 12, 3.6) + "M4.5 10.2L9.2 5.5M4.5 16.8L8.4 12.9M14.8 18.5l4.7-4.7M15.6 10.9L19.5 7", width: 1.55 },
     // PDF AutoFill / Form Filling (rounded field with dots + angled pencil).
@@ -49,21 +49,21 @@ var glyphs = {
     // hand, a square and a circle (shapes), a T in a box (words), and
     // three lines each heavier than the last (how a line is drawn).
     markup: { stroke: circle(12, 12, 8.6) + "M12 6.6l2.9 5.6-1.5 4.6h-2.8l-1.5-4.6zM12 6.8v5.4", width: 1.5 },
-    selectRect: { stroke: "M4.5 8V6.5a2 2 0 0 1 2-2H8M11 4.5h2M16 4.5h1.5a2 2 0 0 1 2 2V8M19.5 11v2M19.5 16v1.5a2 2 0 0 1-2 2H16M13 19.5h-2M8 19.5H6.5a2 2 0 0 1-2-2V16M4.5 13v-2", width: 1.6 },
-    selectOval: { stroke: "M6.2 6.8a8.2 6.2 0 0 1 4.3-1.7M13.5 5.1a8.2 6.2 0 0 1 4.3 1.7M19.6 9.6a6.2 6.2 0 0 1 0 4.8M17.8 17.2a8.2 6.2 0 0 1-4.3 1.7M10.5 18.9a8.2 6.2 0 0 1-4.3-1.7M4.4 14.4a6.2 6.2 0 0 1 0-4.8", width: 1.6 },
-    selectLasso: { stroke: "M12 5.2c4.4 0 7.8 2.4 7.8 5.4s-3.4 5.4-7.8 5.4-7.8-2.4-7.8-5.4 3.4-5.4 7.8-5.4zM8.5 15.6c0 1.9-1.2 3.4-2.8 4.0M10.4 16.0c.5 1.4 1.6 2.5 3.1 3.0", width: 1.55 },
-    sketch: { stroke: "M3.8 16.2c1.6-6.4 4.3-9.6 6.2-8.4 2.1 1.4-2 7.6.6 8.6 2.2.8 3.4-4.2 5.6-5.2 1.6-.7 2.8.2 4 1.6", width: 1.7 },
+    selectRect: { stroke: "M4.5 8V6.5a2 2 0 0 1 2-2H8M11 4.5h2M16 4.5h1.5a2 2 0 0 1 2 2V8M19.5 11v2M19.5 16v1.5a2 2 0 0 1-2 2H16M13 19.5h-2M8 19.5H6.5a2 2 0 0 1-2-2V16M4.5 13v-2", width: 1.4 },
+    selectOval: { stroke: "M6.2 6.8a8.2 6.2 0 0 1 4.3-1.7M13.5 5.1a8.2 6.2 0 0 1 4.3 1.7M19.6 9.6a6.2 6.2 0 0 1 0 4.8M17.8 17.2a8.2 6.2 0 0 1-4.3 1.7M10.5 18.9a8.2 6.2 0 0 1-4.3-1.7M4.4 14.4a6.2 6.2 0 0 1 0-4.8", width: 1.4 },
+    selectLasso: { stroke: "M12 5.2c4.4 0 7.8 2.4 7.8 5.4s-3.4 5.4-7.8 5.4-7.8-2.4-7.8-5.4 3.4-5.4 7.8-5.4zM8.5 15.6c0 1.9-1.2 3.4-2.8 4.0M10.4 16.0c.5 1.4 1.6 2.5 3.1 3.0", width: 1.4 },
+    sketch: { stroke: "M3.8 16.2c1.6-6.4 4.3-9.6 6.2-8.4 2.1 1.4-2 7.6.6 8.6 2.2.8 3.4-4.2 5.6-5.2 1.6-.7 2.8.2 4 1.6", width: 1.45 },
     // Instant Alpha (starburst rays), Draw/Pen nib, Signature, Adjust Color (3 sliders),
     // Adjust Size (resize frame), Note (speech bubble with quotes), and Crop.
-    magicWand: { stroke: "M12 4.2v3.2M12 16.6v3.2M4.2 12h3.2M16.6 12h3.2M6.5 6.5l2.3 2.3M15.2 15.2l2.3 2.3M17.5 6.5l-2.3 2.3M8.8 15.2l-2.3 2.3", width: 1.6 },
-    penNib: { stroke: "M12 4.5l4.4 8.2-1.8 6.8H9.4l-1.8-6.8zM12 4.8v6.2", fill: circle(12, 12.2, 1.1), width: 1.55 },
-    signature: { stroke: "M2.5 17.5h19M3.6 14.8l2.4-2.4M6.0 14.8l-2.4-2.4M8.5 10.2c0-3.2 2.2-5.4 3.6-5.4 1.2 0 1.4 1.8.8 5.2l-1.2 6.4c-.5 2.4-1.8 3.4-2.8 2.8-.8-.5-.4-2.4 1.4-3.8l4.2-3.0c.8-.6 1.5-.1 1.3 1.0l-.4 2.0c-.2.9.6 1.3 1.5.5l1.6-1.5c.6-.5 1.3-.1 1.2.8l-.2 1.1c-.1.7.7 1.0 1.7.4", width: 1.35 },
-    adjustColor: { stroke: "M4 7h16M4 12h16M4 17h16", fill: circle(9, 7, 1.8) + circle(15, 12, 1.8) + circle(10.5, 17, 1.8), width: 1.5 },
-    adjustSize: { stroke: rect(3.2, 5.2, 17.6, 13.6, 2.2) + "M3.2 9.8h10.6v9.0", width: 1.5 },
-    noteQuote: { stroke: "M5.2 4.8h13.6a2.2 2.2 0 0 1 2.2 2.2v8.2a2.2 2.2 0 0 1-2.2 2.2h-7.4L7.2 20.6v-3.2H5.2A2.2 2.2 0 0 1 3.0 15.2V7.0a2.2 2.2 0 0 1 2.2-2.2z", fill: circle(9.4, 10.0, 1.45) + "M10.8 10.2L10.4 12.6L8.8 13.6L8.4 12.8L9.6 11.8Z" + circle(14.6, 10.0, 1.45) + "M16.0 10.2L15.6 12.6L14.0 13.6L13.6 12.8L14.8 11.8Z", width: 1.55 },
-    crop: { stroke: "M7.5 3.5v13h13M3.5 7.5h13v13", width: 1.6 },
-    shapes: { stroke: "M8.6 13.4A4.9 4.9 0 1 1 13.4 8.6" + rect(8.8, 8.8, 11.4, 11.4, 2.2), width: 1.5 },
-    textBox: { stroke: rect(3.2, 5.2, 17.6, 13.6, 2.8) + "M9.0 15.2L12.0 8.8L15.0 15.2M10.1 13.1h3.8", width: 1.55 },
+    magicWand: { stroke: "M12 4.2v3.2M12 16.6v3.2M4.2 12h3.2M16.6 12h3.2M6.5 6.5l2.3 2.3M15.2 15.2l2.3 2.3M17.5 6.5l-2.3 2.3M8.8 15.2l-2.3 2.3", width: 1.4 },
+    penNib: { stroke: "M12 4.5l4.4 8.2-1.8 6.8H9.4l-1.8-6.8zM12 4.8v6.2", fill: circle(12, 12.2, 1.0), width: 1.35 },
+    signature: { stroke: "M2.5 17.5h19M3.6 14.8l2.4-2.4M6.0 14.8l-2.4-2.4M8.5 10.2c0-3.2 2.2-5.4 3.6-5.4 1.2 0 1.4 1.8.8 5.2l-1.2 6.4c-.5 2.4-1.8 3.4-2.8 2.8-.8-.5-.4-2.4 1.4-3.8l4.2-3.0c.8-.6 1.5-.1 1.3 1.0l-.4 2.0c-.2.9.6 1.3 1.5.5l1.6-1.5c.6-.5 1.3-.1 1.2.8l-.2 1.1c-.1.7.7 1.0 1.7.4", width: 1.2 },
+    adjustColor: { stroke: "M4 7h16M4 12h16M4 17h16", fill: circle(9, 7, 1.6) + circle(15, 12, 1.6) + circle(10.5, 17, 1.6), width: 1.35 },
+    adjustSize: { stroke: rect(3.2, 5.2, 17.6, 13.6, 2.2) + "M3.2 9.8h10.6v9.0", width: 1.35 },
+    noteQuote: { stroke: "M5.2 4.8h13.6a2.2 2.2 0 0 1 2.2 2.2v8.2a2.2 2.2 0 0 1-2.2 2.2h-7.4L7.2 20.6v-3.2H5.2A2.2 2.2 0 0 1 3.0 15.2V7.0a2.2 2.2 0 0 1 2.2-2.2z", fill: circle(9.4, 10.0, 1.35) + "M10.7 10.2L10.3 12.4L8.8 13.3L8.4 12.6L9.6 11.7Z" + circle(14.6, 10.0, 1.35) + "M15.9 10.2L15.5 12.4L14.0 13.3L13.6 12.6L14.8 11.7Z", width: 1.35 },
+    crop: { stroke: "M7.5 3.5v13h13M3.5 7.5h13v13", width: 1.4 },
+    shapes: { stroke: "M8.6 13.4A4.9 4.9 0 1 1 13.4 8.6" + rect(8.8, 8.8, 11.4, 11.4, 2.2), width: 1.35 },
+    textBox: { stroke: rect(3.2, 5.2, 17.6, 13.6, 2.8) + "M9.0 15.2L12.0 8.8L15.0 15.2M10.1 13.1h3.8", width: 1.35 },
     lineWeight: { fill: "M4 5.4h16v1.1H4zM4 10.1h16v2.2H4zM4 15.6h16v3.6H4z" },
     lock: { stroke: "M6.82 11V7.2a5.18 5.18 0 0 1 10.36 0V11" + rect(4.5, 11, 15, 10.5, 2.6) },
     // Slideshow HUD glyphs.

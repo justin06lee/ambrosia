@@ -243,7 +243,7 @@ Item {
                                 x: Look.sidebarGlyphX + row.indent - size / 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: row.modelData.glyph
-                                size: 19
+                                size: row.modelData.glyph === "volumeGroup" ? 19.5 : 21.5
                                 color: row.activeChosen ? "#ffffff" : row.modelData.dim ? Qt.alpha(Look.sidebarGlyph, 0.35) : sidebar.window.looksActive ? Look.sidebarGlyph : Look.sidebarGlyphInactive
                             }
                             Label {
@@ -265,7 +265,7 @@ Item {
                                 Glyph {
                                     anchors.centerIn: parent
                                     name: "eject"
-                                    size: 12
+                                    size: 14.5
                                     color: ejectArea.pressed ? Look.sidebarText : sidebar.window.looksActive ? Look.sidebarEject : Look.sidebarHeadingInactive
                                 }
                                 MouseArea {

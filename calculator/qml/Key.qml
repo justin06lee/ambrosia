@@ -134,22 +134,22 @@ Item {
         height: 26
         preferredRendererType: Shape.CurveRenderer
 
-        // Delete (backspace): tag pointing left with a cross inside (measured 21.5 × 18.5 pt).
+        // Delete (backspace): tag pointing left with a cross inside (measured 22 × 18.5 pt).
         ShapePath {
             strokeColor: key.glyph === "back" ? "#f8f8f8" : "transparent"
-            strokeWidth: 1.75
+            strokeWidth: 1.9
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: "M9.0 5.0h10.4a2.4 2.4 0 0 1 2.4 2.4v11.2a2.4 2.4 0 0 1-2.4 2.4H9.0a2.2 2.2 0 0 1-1.7-.8L2.2 13l5.1-7.2a2.2 2.2 0 0 1 1.7-.8ZM11.8 9.8l5.8 6.4M17.6 9.8l-5.8 6.4" }
+            PathSvg { path: "M9.0 4.2h10.8a2.5 2.5 0 0 1 2.5 2.5v12.6a2.5 2.5 0 0 1-2.5 2.5H9.0a2.2 2.2 0 0 1-1.7-.8L1.8 13l5.5-8.0a2.2 2.2 0 0 1 1.7-.8ZM11.4 9.2l6.6 7.6M18.0 9.2l-6.6 7.6" }
         }
-        // Sign (+/−): measured 20 × 20 pt.
+        // Sign (+/−): tilted slash with compact + top-left and − bottom-right (macOS 27.3).
         ShapePath {
             strokeColor: key.glyph === "sign" ? "#f6f6f6" : "transparent"
-            strokeWidth: 1.85
+            strokeWidth: 1.55
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
-            PathSvg { path: "M3.6 7.8h6.8M7.0 4.4v6.8M17.2 4.0L8.8 22.0M14.6 18.2h6.8" }
+            PathSvg { path: "M4.5 7.8h5.4M7.2 5.1v5.4M19.0 5.6L7.4 19.6M15.2 17.4h5.6" }
         }
         // Operator strokes: ÷ × − + = (measured on macOS 26.6.2: 2.0 pt crisp white stroke).
         ShapePath {

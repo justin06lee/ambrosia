@@ -138,7 +138,7 @@ QtObject {
     // What a page says.
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color note: dark ? "#a5a4a4" : "#8b8b8b"
-    readonly property color faint: dark ? "#717171" : "#7e7e7e"
+    readonly property color faint: "#717171"
     readonly property color boxRim: dark ? "#a6a5a4" : "#8b8b8b"
     readonly property color tableFill: dark ? "#312e2d" : "#ffffff"
     readonly property color tableRim: Theme.increaseContrast ? (dark ? "#b4b4b4" : "#858585") : (dark ? "#808080" : "#d1d1d1")

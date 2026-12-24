@@ -86,7 +86,7 @@ Item {
             x: tool.menu ? 1 : (parent.width - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             name: tool.glyph
-            size: 20
+            size: 18
             color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
         Item { id: inner; x: 0; width: tool.menu ? parent.width - 13 : parent.width; height: parent.height }
