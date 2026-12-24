@@ -257,7 +257,7 @@ const IMPLICIT_TARGET = nullMap({
 
 export function convertUnits(raw, rates = null, prefs = null) {
     const s = String(raw ?? "").trim();
-    if (!s) return null;
+    if (!s || s.length > 256) return null;
 
     // Prefix-symbol currency query: "$100 to eur", "€45 in £", "¥10000 to usd", "₩50000 in usd"
     const symCur = s.match(/^([$€£¥₩])\s*([-+]?\d[\d,]*(?:\.\d+)?)\s+(?:to|in|as|->)\s+([$€£¥₩]|[a-zA-Z]{3,10})$/i);
@@ -431,7 +431,7 @@ const MATH_FUNCS = nullMap({
 
 export function evaluateMath(raw) {
     const trimmed = String(raw ?? "").trim();
-    if (!trimmed) return undefined;
+    if (!trimmed || trimmed.length > 1024) return undefined;
 
     // Natural percentage phrases: "20% of 85", "15% off 200", "20% tip on 64"
     const pctOf = trimmed.match(/^([-+]?\d+(?:\.\d+)?)\s*%\s+(?:of|tip\s+on)\s+([-+]?\d[\d,]*(?:\.\d+)?)$/i);
@@ -766,7 +766,7 @@ function parseNaturalDateUtc(expr, mode, todayDate) {
 
 export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const s = String(raw ?? "").trim();
-    if (!s) return null;
+    if (!s || s.length > 8192) return null;
     const low = s.toLowerCase();
     const lowAscii = stripLatinAccents(low);
     const clock24 = !!(prefs && prefs.clock24 === true);
@@ -2848,45 +2848,80 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     }
 
     // Greatest Common Divisor & Least Common Multiple: "gcd 48 18", "lcm 12 18"
-    const gcdM = low.match(/^(gcd|lcm)\s+(\d{1,10})(?:[\s,]+(\d{1,10}))+$/);
+    const gcdM = low.length <= 160 ? low.match(/^(gcd|lcm)\s+(\d{1,10}(?:[\s,]+\d{1,10}){1,11})$/) : null;
     if (gcdM) {
         const op = gcdM[1];
-        const nums = low.slice(op.length).trim().split(/[\s,]+/).map(x => parseInt(x, 10)).filter(x => x > 0);
+        const nums = gcdM[2].trim().split(/[\s,]+/).map(x => parseInt(x, 10)).filter(x => Number.isSafeInteger(x) && x > 0);
         if (nums.length >= 2) {
             const gcd2 = (a, b) => { while (b !== 0) { const t = b; b = a % b; a = t; } return a; };
+            const mulDec = (decStr, mult) => {
+                let carry = 0;
+                const digits = [];
+                for (let i = decStr.length - 1; i >= 0; --i) {
+                    const prod = (decStr.charCodeAt(i) - 48) * mult + carry;
+                    digits.push(String(prod % 10));
+                    carry = Math.floor(prod / 10);
+                }
+                while (carry > 0) {
+                    digits.push(String(carry % 10));
+                    carry = Math.floor(carry / 10);
+                }
+                return digits.reverse().join("");
+            };
+            const modDec = (decStr, mod) => {
+                let rem = 0;
+                for (let i = 0; i < decStr.length; ++i)
+                    rem = (rem * 10 + (decStr.charCodeAt(i) - 48)) % mod;
+                return rem;
+            };
             const g = nums.reduce((a, b) => gcd2(a, b));
-            const l = nums.reduce((a, b) => (a / gcd2(a, b)) * b);
-            const ans = String(op === "gcd" ? g : l);
+            let lStr = String(nums[0]);
+            for (let i = 1; i < nums.length; ++i) {
+                const b = nums[i];
+                const d = gcd2(b, modDec(lStr, b));
+                lStr = mulDec(lStr, Math.floor(b / d));
+            }
+            const ans = op === "gcd" ? String(g) : lStr;
             return {
                 answer: `${op.toUpperCase()} = ${ans}`,
                 copyValue: ans,
-                detail: `For (${nums.join(", ")}) · GCD = ${g} · LCM = ${l}`,
+                detail: `For (${nums.join(", ")}) · GCD = ${g} · LCM = ${lStr}`,
                 category: "Calculator",
                 icon: "org.ambrosia.calculator",
             };
         }
     }
 
-    // Time duration arithmetic: "2h 45m + 1h 35m", "3h 10m - 45m", "1h 20m 30s + 40m 45s"
-    const durOpM = low.match(/^((?:\d+(?:\.\d+)?\s*(?:h|hr|hrs|m|min|mins|s|sec|secs)\s*)+)\s*([+\-])\s*((?:\d+(?:\.\d+)?\s*(?:h|hr|hrs|m|min|mins|s|sec|secs)\s*)+)$/);
-    if (durOpM) {
-        const parseDur = (part) => {
+    // Time duration arithmetic (linear-time parser, ReDoS-free): "2h 45m + 1h 35m", "2d 4h - 12h", "1h 20m 30s + 40m 45s"
+    const durOpM = (low.length <= 128 && /[+\-]/.test(low) && /[dhms]/.test(low)) ? low.search(/[+\-]/) : -1;
+    if (durOpM > 0 && low.indexOf("+", durOpM + 1) < 0 && low.indexOf("-", durOpM + 1) < 0) {
+        const opChar = low[durOpM];
+        const parseDurLinear = (part) => {
+            const segs = part.trim().split(/\s+/).filter(Boolean);
+            if (segs.length === 0 || segs.length > 8) return NaN;
             let total = 0;
-            let matched = false;
-            const re = /(\d+(?:\.\d+)?)\s*(hrs?|h|mins?|m|secs?|s)\b/g;
-            let m;
-            while ((m = re.exec(part)) !== null) {
-                matched = true;
+            for (let i = 0; i < segs.length; ++i) {
+                const tok = segs[i];
+                let m = tok.match(/^(\d+(?:\.\d+)?)(days?|d|hrs?|h|mins?|m|secs?|s)$/);
+                if (!m && i + 1 < segs.length && /^\d+(?:\.\d+)?$/.test(tok)) {
+                    const next = segs[i + 1];
+                    if (/^(?:days?|d|hrs?|h|mins?|m|secs?|s)$/.test(next)) {
+                        m = [tok + next, tok, next];
+                        i++;
+                    }
+                }
+                if (!m) return NaN;
                 const v = parseFloat(m[1]);
+                if (!Number.isFinite(v)) return NaN;
                 const u = m[2];
-                total += u.startsWith("h") ? v * 3600 : u.startsWith("m") ? v * 60 : v;
+                total += u.startsWith("d") ? v * 86400 : u.startsWith("h") ? v * 3600 : u.startsWith("m") ? v * 60 : v;
             }
-            return matched ? total : NaN;
+            return total;
         };
-        const a = parseDur(durOpM[1]);
-        const b = parseDur(durOpM[3]);
-        if (Number.isFinite(a) && Number.isFinite(b)) {
-            const rawSec = Math.round(durOpM[2] === "+" ? a + b : a - b);
+        const a = parseDurLinear(low.slice(0, durOpM));
+        const b = parseDurLinear(low.slice(durOpM + 1));
+        if (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a) < 1e12 && Math.abs(b) < 1e12) {
+            const rawSec = Math.round(opChar === "+" ? a + b : a - b);
             const neg = rawSec < 0;
             const absSec = Math.abs(rawSec);
             const h = Math.floor(absSec / 3600);
