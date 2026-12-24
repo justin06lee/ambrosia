@@ -7,7 +7,7 @@ import ActivityMonitor
 Item {
     id: button
 
-    required property Window window
+    required property var window
     property string glyph
     property string label: ""
     property real glyphSize: 19

@@ -15,7 +15,7 @@ import "monitor.mjs" as Monitor
 Item {
     id: table
 
-    required property Window window
+    required property var window
     readonly property var tab: window.tab
     readonly property var rows: window.rows
     readonly property var columns: window.columns
@@ -94,17 +94,19 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: Look.textSize
             font.weight: heading.sorting ? 700 : 500
+            font.letterSpacing: Theme.trackingFor(Look.textSize)
+            font.variableAxes: ({ "opsz": Look.textSize })
             color: Look.headText
             renderType: Text.NativeRendering
         }
         Glyph {
             visible: heading.sorting
-            x: heading.width - 8 - 7.5
+            x: heading.width - 8 - 9.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
-            size: 8
-            weight: 2.6
+            size: 11
+            weight: 2.1
             color: Look.sortArrow
             rotation: table.window.sort.descending ? 0 : 180
         }
