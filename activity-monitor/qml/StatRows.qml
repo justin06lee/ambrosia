@@ -33,6 +33,9 @@ Item {
                 text: row.modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
+                font.weight: Look.dark ? 500 : 400
+                font.letterSpacing: Theme.trackingFor(Look.textSize)
+                font.variableAxes: ({ "opsz": Look.textSize })
                 color: Look.statText
                 renderType: Text.NativeRendering
             }
@@ -43,6 +46,9 @@ Item {
                 text: row.modelData.value
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
+                font.weight: Look.dark ? 500 : 400
+                font.letterSpacing: Theme.trackingFor(Look.textSize)
+                font.variableAxes: ({ "opsz": Look.textSize })
                 font.features: { "tnum": 1 }
                 color: row.modelData.color ?? Look.statText
                 renderType: Text.NativeRendering

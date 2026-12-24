@@ -8,7 +8,7 @@ import "monitor.mjs" as Monitor
 Capsule {
     id: tabs
 
-    required property Window window
+    required property var window
 
     width: Monitor.tabs.length * Look.tabWidth
     height: Look.control

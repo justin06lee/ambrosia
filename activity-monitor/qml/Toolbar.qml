@@ -10,7 +10,7 @@ import "monitor.mjs" as Monitor
 Item {
     id: toolbar
 
-    required property Window window
+    required property var window
     property alias search: field
     readonly property bool roomy: width - Look.titleX - tools.fixed - Look.searchWidth - Look.edge >= 110
 
@@ -113,10 +113,10 @@ Item {
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Glyph {
-                    x: 30
+                    x: 29.5
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
-                    size: 11
+                    size: 12.5
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 MouseArea {

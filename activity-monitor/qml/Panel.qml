@@ -12,7 +12,7 @@ import "monitor.mjs" as Monitor
 Item {
     id: panel
 
-    required property Window window
+    required property var window
     readonly property var stats: window.stats
     readonly property string tabKey: window.tabKey
     // Where the box's two inner rules stand, measured on each tab.

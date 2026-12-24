@@ -94,12 +94,34 @@ Canvas {
             }
         } else {
             const floor = h - 0.5;
-            const level = (i) => Math.min(floor, h - share(typeof at(i) === "number" ? at(i) : at(i).up) * (h - 1));
-            fill(level, () => floor, soft(up));
-            line(level, up);
-            if (n > 0) {
+            const rawAt = (i) => {
+                const v = at(i);
+                return typeof v === "number" ? v : (v ? v.up : 0);
+            };
+            let first = 0;
+            while (first < n && !(rawAt(first) > 0))
+                ++first;
+            if (first < n) {
+                const level = (i) => Math.min(floor, h - share(rawAt(i)) * (h - 1));
                 ctx.beginPath();
-                ctx.moveTo(n === 1 ? x(0) - step : x(0), floor);
+                ctx.moveTo(x(first), floor);
+                for (let i = first; i < n; ++i)
+                    ctx.lineTo(x(i), level(i));
+                ctx.lineTo(x(n - 1), floor);
+                ctx.closePath();
+                ctx.fillStyle = soft(up);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(first === n - 1 ? x(first) - step : x(first), level(first));
+                for (let i = first; i < n; ++i)
+                    ctx.lineTo(x(i), level(i));
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = up;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(first === n - 1 ? x(first) - step : x(first), floor);
                 ctx.lineTo(w, floor);
                 ctx.lineWidth = 1;
                 ctx.strokeStyle = up;
