@@ -250,14 +250,20 @@ export function sectionTitle(key, languages, smartCollections) {
 // The typefaces a place holds, those whose names (or a style's) hold every
 // word searched for, and any active Filter Bar facet chips.
 export function listed(families, options) {
-    const section = options.section || "all";
-    const words = (options.search || "").toLowerCase().split(/\s+/).filter(word => word !== "");
-    const members = section.startsWith("collection:") ? ((options.collections || {})[section.slice(11)] || []) : null;
+    if (!Array.isArray(families))
+        return [];
+    const opts = options || {};
+    const section = typeof opts.section === "string" ? opts.section : "all";
+    const words = (typeof opts.search === "string" ? opts.search : "").toLowerCase().split(/\s+/).filter(word => word !== "");
+    const colName = section.startsWith("collection:") ? section.slice(11) : "";
+    const members = section.startsWith("collection:")
+        ? (hasKey(opts.collections, colName) && Array.isArray(opts.collections[colName]) ? opts.collections[colName] : [])
+        : null;
     const smartTarget = section.startsWith("smart:")
-        ? ((options.smartCollections || []).find(sc => sc.id === section.slice(6)) || null)
+        ? ((opts.smartCollections || []).find(sc => sc.id === section.slice(6)) || null)
         : null;
     const lang = section.startsWith("lang:") ? section.slice(5) : "";
-    const filter = options.filter || null;
+    const filter = opts.filter || null;
     return families.filter(family => {
         if (section === "mine" && !family.user)
             return false;
@@ -407,6 +413,8 @@ export function parseCollections(text) {
             return {};
         const out = {};
         for (const name of Object.keys(read)) {
+            if (name === "__proto__" || name === "prototype")
+                continue;
             if (Array.isArray(read[name]))
                 out[name] = read[name].filter(member => typeof member === "string");
         }
@@ -420,12 +428,16 @@ export function collectionNames(collections) {
 }
 function copied(collections) {
     const out = {};
-    for (const name of Object.keys(collections))
-        out[name] = collections[name].slice();
+    for (const name of Object.keys(collections || {})) {
+        if (name === "__proto__" || name === "prototype")
+            continue;
+        if (Array.isArray(collections[name]))
+            out[name] = collections[name].slice();
+    }
     return out;
 }
 function hasKey(obj, key) {
-    return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+    return !!obj && key !== "__proto__" && key !== "prototype" && Object.prototype.hasOwnProperty.call(obj, key);
 }
 // A name no collection has yet: "Untitled", "Untitled 2", …
 export function freshName(collections, base) {
@@ -437,23 +449,28 @@ export function freshName(collections, base) {
 }
 export function withCollection(collections, name) {
     const out = copied(collections);
-    if (!hasKey(out, name))
+    if (name && name !== "__proto__" && name !== "prototype" && !hasKey(out, name))
         out[name] = [];
     return out;
 }
 export function withoutCollection(collections, name) {
     const out = copied(collections);
-    delete out[name];
+    if (hasKey(out, name))
+        delete out[name];
     return out;
 }
 // Renamed; a blank name, or one another collection has, changes nothing.
 export function renamed(collections, from, to) {
     const name = (to || "").trim();
-    if (name === "" || name === from || !hasKey(collections, from) || hasKey(collections, name))
+    if (name === "" || name === from || name === "__proto__" || name === "prototype" || !hasKey(collections, from) || hasKey(collections, name))
         return collections;
     const out = {};
-    for (const key of Object.keys(collections))
-        out[key === from ? name : key] = collections[key].slice();
+    for (const key of Object.keys(collections)) {
+        if (key === "__proto__" || key === "prototype")
+            continue;
+        if (Array.isArray(collections[key]))
+            out[key === from ? name : key] = collections[key].slice();
+    }
     return out;
 }
 export function withMember(collections, name, family) {

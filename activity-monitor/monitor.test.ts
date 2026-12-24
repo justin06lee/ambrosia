@@ -287,3 +287,16 @@ test("formatProcessTable exports CSV and TSV tables with headers and proper esca
         'Process Name\t% CPU\tPID\tUser\nWorker, "Main"\t12.5\t42\tjustin\nambrosia-shell\t3.1\t99\tjustin\n'
     );
 });
+
+test("found supports quoted phrases, ppid/kind tokens, and negated filters", () => {
+    const procs = [
+        { pid: 1, ppid: 0, name: "systemd", user: "root", kind: "64-bit" },
+        { pid: 100, ppid: 1, name: "Web Content", user: "justin", kind: "64-bit" },
+        { pid: 101, ppid: 100, name: "RDD Helper", user: "justin", kind: "32-bit" },
+    ];
+    expect(Monitor.found(procs, '"web content"').map((p: any) => p.pid)).toEqual([100]);
+    expect(Monitor.found(procs, "-user:root").map((p: any) => p.pid)).toEqual([100, 101]);
+    expect(Monitor.found(procs, "ppid:100").map((p: any) => p.pid)).toEqual([101]);
+    expect(Monitor.found(procs, "kind:32").map((p: any) => p.pid)).toEqual([101]);
+    expect(Monitor.found(procs, "-user:root -kind:32").map((p: any) => p.pid)).toEqual([100]);
+});

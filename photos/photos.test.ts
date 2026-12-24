@@ -186,6 +186,8 @@ test("slideshow export filename, music label, and total duration formatting", ()
   expect(Logic.slideshowTargetName("Summer / 2026?")).toBe("Summer   2026.mp4");
   expect(Logic.slideshowTargetName("")).toBe("Slideshow.mp4");
   expect(Logic.slideshowTargetName("..")).toBe("Slideshow.mp4");
+  expect(Logic.slideshowTargetName(".hidden")).toBe("hidden.mp4");
+  expect(Logic.slideshowTargetName("...")).toBe("Slideshow.mp4");
   expect(Logic.clock(NaN)).toBe("0:00");
   expect(Logic.dayTitle(NaN)).toBe("");
   expect(Logic.banded(0, 0, 100, 100, 0, 0, 50, 10)).toEqual([]);
@@ -193,6 +195,7 @@ test("slideshow export filename, music label, and total duration formatting", ()
   expect(Logic.slideshowMusicLabel("/home/u/Music/Chill Vibes.m4a")).toBe("Chill Vibes");
   expect(Logic.formatSlideshowDuration(10, 4500)).toBe("0:45");
   expect(Logic.formatSlideshowDuration(20, 4500)).toBe("1:30");
+  expect(Logic.formatSlideshowDuration(1000, 4500)).toBe("1:15:00");
   expect(Logic.formatSlideshowDuration(Infinity, 4500)).toBe("0:00");
   expect(Logic.formatSpeed(Infinity)).toBe("1×");
   expect(Logic.megapixels(Infinity, NaN)).toBe("");

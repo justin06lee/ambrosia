@@ -200,29 +200,69 @@ export function kept(processes, category, me, chosen) {
     }
 }
 
-// Those matching the search field: supports multi-word process names, numeric
-// PID lookup ("42" or "pid:42"), and explicit user filter ("user:root").
+// Those matching the search field: supports multi-word/quoted process names,
+// numeric PID lookup ("42" or "pid:42"), parent PID ("ppid:1"), user filter
+// ("user:root"), kind filter ("kind:64"), and "-" negation ("-user:root").
 export function found(processes, text) {
-    const want = (text || "").trim().toLowerCase();
+    if (!Array.isArray(processes))
+        return [];
+    const want = (typeof text === "string" ? text : "").trim().toLowerCase();
     if (want === "")
         return processes;
-    const tokens = want.split(/\s+/).filter(w => w !== "");
+    const tokens = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < want.length; ++i) {
+        const ch = want[i];
+        if (ch === '"') {
+            inQuotes = !inQuotes;
+            continue;
+        }
+        if (!inQuotes && /\s/.test(ch)) {
+            if (cur !== "") {
+                tokens.push(cur);
+                cur = "";
+            }
+            continue;
+        }
+        cur += ch;
+    }
+    if (cur !== "")
+        tokens.push(cur);
+    if (tokens.length === 0)
+        return processes;
     return processes.filter(p => {
         const name = String(p.name ?? "").toLowerCase();
         const pidStr = String(p.pid ?? "");
+        const ppidStr = String(p.ppid ?? "");
         const userStr = String(p.user ?? "").toLowerCase();
-        return tokens.every(tok => {
+        const kindStr = String(p.kind ?? "").toLowerCase();
+        return tokens.every(rawTok => {
+            let negate = false;
+            let tok = rawTok;
+            if (tok.startsWith("-") && tok.length > 1) {
+                negate = true;
+                tok = tok.slice(1);
+            }
+            let hit = false;
             if (tok.startsWith("pid:")) {
                 const q = tok.slice(4);
-                return q === "" || pidStr === q || pidStr.indexOf(q) >= 0;
-            }
-            if (tok.startsWith("user:")) {
+                hit = q === "" || pidStr === q || pidStr.indexOf(q) >= 0;
+            } else if (tok.startsWith("ppid:")) {
                 const q = tok.slice(5);
-                return q === "" || userStr.indexOf(q) >= 0;
+                hit = q === "" || ppidStr === q;
+            } else if (tok.startsWith("user:")) {
+                const q = tok.slice(5);
+                hit = q === "" || userStr.indexOf(q) >= 0;
+            } else if (tok.startsWith("kind:")) {
+                const q = tok.slice(5);
+                hit = q === "" || kindStr.indexOf(q) >= 0;
+            } else if (/^\d+$/.test(tok)) {
+                hit = pidStr.indexOf(tok) >= 0 || name.indexOf(tok) >= 0;
+            } else {
+                hit = name.indexOf(tok) >= 0;
             }
-            if (/^\d+$/.test(tok))
-                return pidStr.indexOf(tok) >= 0 || name.indexOf(tok) >= 0;
-            return name.indexOf(tok) >= 0;
+            return negate ? !hit : hit;
         });
     });
 }
