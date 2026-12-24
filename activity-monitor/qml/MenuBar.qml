@@ -32,6 +32,7 @@ Platform.MenuBar {
     Menu {
         title: "File"
         Platform.MenuItem { text: "Export Process List…"; shortcut: "Ctrl+S"; enabled: bar.monitor.rows.length > 0; onTriggered: bar.monitor.act("exportList", bar.monitor.exportProcessList) }
+        Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.monitor.rows.length > 0; onTriggered: bar.monitor.act("print", bar.monitor.printProcessList) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.monitor.act("close", bar.monitor.close) }
     }

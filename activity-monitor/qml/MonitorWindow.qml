@@ -333,6 +333,22 @@ Window {
         exportDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/Activity Monitor " + tabKey.toUpperCase() + ".csv";
         exportDialog.open();
     }
+    function printProcessList() {
+        if (rows.length === 0)
+            return;
+        const snapRows = rows.slice();
+        const snapCols = columns.slice();
+        const tabLabel = tab ? tab.title : tabKey.toUpperCase();
+        const headers = [(tab && tab.name) ? tab.name : "Process Name"].concat(snapCols.map(c => c.title));
+        const body = snapRows.map(proc => [proc.name || ""].concat(snapCols.map(c => String(Monitor.cell(proc, c) ?? ""))));
+        const subtitle = tabLabel + " · " + snapRows.length + (snapRows.length === 1 ? " process" : " processes")
+            + (toolbar.search.text.trim() !== "" ? (" · Filter: " + toolbar.search.text.trim()) : "");
+        const title = "Activity Monitor — " + tabLabel;
+        Printing.show({
+            title: title,
+            make: (file, size) => App.makePrintPdf(title, subtitle, headers, body, file, size)
+        }, win);
+    }
     function filter() {
         toolbar.search.focusField();
     }
@@ -536,6 +552,7 @@ Window {
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; enabled: win.rows.length > 0; onActivated: win.act("exportList", win.exportProcessList); onActivatedAmbiguously: win.act("exportList", win.exportProcessList) }
+    Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: win.rows.length > 0; onActivated: win.act("print", win.printProcessList); onActivatedAmbiguously: win.act("print", win.printProcessList) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+Q", "Meta+Q"]; onActivated: win.act("quit", win.close); onActivatedAmbiguously: win.act("quit", win.close) }
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !toolbar.search.editing; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
