@@ -214,6 +214,7 @@ Item {
     // Clicks between rows land on the menu, not on the Overlay behind it.
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
     }
 
     // The field of a menu that searches.

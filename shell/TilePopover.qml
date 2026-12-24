@@ -33,7 +33,7 @@ Item {
     }
 
     readonly property int caretH: 10
-    readonly property real caretTipX: 27.0
+    readonly property real caretTipX: request ? Math.max(27.0, Math.min(bodyW - 28.5, request.x - x + 3.0)) : 27.0
     readonly property real bodyW: 240
     readonly property real bodyH: 192
     readonly property real rad: 15
@@ -185,6 +185,7 @@ Item {
                 x: 0.5 + bubble.r; y: bubble.topY
                 radiusX: bubble.r; radiusY: bubble.r
             }
+            PathLine { x: Math.max(0.5 + bubble.r, bubble.cx - 11.5); y: bubble.topY }
             // Left caret base -> smooth macOS 27 bell-curve up to rounded tip at (cx, 1).
             PathCubic {
                 control1X: bubble.cx - 6.8; control1Y: bubble.topY
@@ -224,6 +225,7 @@ Item {
         y: popover.caretH
         width: popover.bodyW
         height: popover.bodyH
+        acceptedButtons: Qt.AllButtons
     }
 
     // One crisp 25x20 pt macOS 26 mini-screen layout glyph on an open glass cell.

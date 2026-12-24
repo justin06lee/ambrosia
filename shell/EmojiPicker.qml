@@ -422,6 +422,7 @@ Item {
 
     MouseArea {
         anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
         onPressed: {
             panel.tonePopup = null;
             field.forceActiveFocus();

@@ -35,7 +35,10 @@ Item {
     }
 
     // Absorb clicks inside the HUD so Overlay's background MouseArea doesn't dismiss it.
-    MouseArea { anchors.fill: parent }
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+    }
 
     component OptionPill: Rectangle {
         id: pill
