@@ -45,6 +45,22 @@ Page {
                     required property int index
                     width: Math.min(304, page.width / Math.max(1, Displays.list.length))
                     height: Look.displayBand
+                    activeFocusOnTab: Displays.list.length > 1
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: slot.modelData.name
+                    Accessible.checked: slot.index === page.chosen
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            page.chosen = slot.index;
+                            event.accepted = true;
+                        }
+                    }
+                    Rectangle {
+                        visible: slot.activeFocus && slot.focusReason === Qt.TabFocusReason
+                        x: preview.x - 4; y: preview.y - 4
+                        width: preview.width + 8; height: preview.height + 8
+                        radius: 6; color: "transparent"; border.width: 2; border.color: Look.focusRing
+                    }
 
                     // Sleek vector monitor / laptop preview silhouette (120×76 pt),
                     // matching macOS 26 Displays band without external asset paths.
@@ -112,6 +128,7 @@ Page {
                         x: (parent.width - width) / 2
                         y: 124.5
                         text: slot.modelData.name
+                        textFormat: Text.PlainText
                         font.weight: slot.index === page.chosen ? 600 : 400
                     }
                     MouseArea {

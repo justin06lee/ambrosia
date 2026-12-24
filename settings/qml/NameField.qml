@@ -55,6 +55,8 @@ TextInput {
     }
     Platform.Menu {
         id: fieldMenu
+        onAboutToShow: { const w = field.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+        onAboutToHide: { const w = field.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
         Platform.MenuItem { text: "Cut"; enabled: !field.readOnly && field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.cut() }
         Platform.MenuItem { text: "Copy"; enabled: field.echoMode === TextInput.Normal && field.selectedText.length > 0; onTriggered: field.copy() }
         Platform.MenuItem { text: "Paste"; enabled: !field.readOnly && field.canPaste; onTriggered: field.paste() }

@@ -39,6 +39,7 @@ Page {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 144
             text: About.model
+            textFormat: Text.PlainText
             style: Theme.text.largeTitle
         }
         Label {
@@ -46,6 +47,7 @@ Page {
             y: 177
             visible: About.maker !== ""
             text: About.maker
+            textFormat: Text.PlainText
             style: Theme.text.caption
             color: Theme.color.label.secondary
         }
@@ -145,6 +147,7 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: display.modelData.name
+                    textFormat: Text.PlainText
                 }
                 Label {
                     id: detail
@@ -181,6 +184,7 @@ Page {
                 x: Look.boxPadding + 42
                 anchors.verticalCenter: parent.verticalCenter
                 text: About.volumeName
+                textFormat: Text.PlainText
             }
             Label {
                 x: parent.width - Look.boxPadding - width
