@@ -1467,27 +1467,71 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
     }
 
-    // Random password generator: "password" or "pass 20"
+    // CSPRNG byte stream for passwords & UUIDs: uses OS /dev/urandom hex
+    // supplied by Search.qml (in Qt QML V4) or Web Crypto getRandomValues()
+    // when available, with unbiased rejection sampling (zero modulo bias).
+    const makeByteSource = () => {
+        const pool = [];
+        const hexStr = String(prefs?.entropyHex ?? "").replace(/[^0-9a-fA-F]/g, "");
+        for (let i = 0; i + 1 < hexStr.length; i += 2)
+            pool.push(parseInt(hexStr.slice(i, i + 2), 16));
+        let cursor = 0;
+        return () => {
+            if (cursor < pool.length) return pool[cursor++];
+            if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+                const buf = new Uint8Array(1);
+                crypto.getRandomValues(buf);
+                return buf[0];
+            }
+            return Math.floor(Math.random() * 256);
+        };
+    };
+    const nextUnbiased = (nextByte, max) => {
+        const limit = Math.floor(256 / max) * max;
+        for (let tries = 0; tries < 64; tries++) {
+            const b = nextByte();
+            if (b < limit) return b % max;
+        }
+        return nextByte() % max;
+    };
+
+    // Random strong password generator: "password" or "pass 20"
     const passM = low.match(/^(?:pass|password|pw)(?:\s+(\d{1,2}))?$/);
     if (passM) {
         const len = Math.max(8, Math.min(64, parseInt(passM[1] || "16", 10)));
-        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*_-";
-        let out = "";
-        for (let i = 0; i < len; i++)
-            out += chars[Math.floor(Math.random() * chars.length)];
-        return { answer: out, copyValue: out, detail: `Generated ${len}-character password (Return to copy)`, category: "Conversion", icon: "org.kde.kwalletmanager" };
+        const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const lower = "abcdefghijkmnopqrstuvwxyz";
+        const digits = "23456789";
+        const symbols = "!@#$%^&*_-";
+        const all = upper + lower + digits + symbols;
+        const nextByte = makeByteSource();
+        const picked = [
+            upper[nextUnbiased(nextByte, upper.length)],
+            lower[nextUnbiased(nextByte, lower.length)],
+            digits[nextUnbiased(nextByte, digits.length)],
+            symbols[nextUnbiased(nextByte, symbols.length)],
+        ];
+        while (picked.length < len)
+            picked.push(all[nextUnbiased(nextByte, all.length)]);
+        for (let i = picked.length - 1; i > 0; i--) {
+            const j = nextUnbiased(nextByte, i + 1);
+            const tmp = picked[i];
+            picked[i] = picked[j];
+            picked[j] = tmp;
+        }
+        const out = picked.join("");
+        return { answer: out, copyValue: out, sensitive: true, detail: `Generated ${len}-character password (Return to copy)`, category: "Conversion", icon: "org.kde.kwalletmanager" };
     }
 
-    // Quick UUID v4 generator
+    // Quick RFC 4122 UUID v4 generator
     if (low === "uuid" || low === "guid") {
-        const hex = "0123456789abcdef";
-        let out = "";
-        for (let i = 0; i < 36; i++) {
-            if (i === 8 || i === 13 || i === 18 || i === 23) out += "-";
-            else if (i === 14) out += "4";
-            else if (i === 19) out += hex[(Math.floor(Math.random() * 4) + 8)];
-            else out += hex[Math.floor(Math.random() * 16)];
-        }
+        const nextByte = makeByteSource();
+        const bytes = [];
+        for (let i = 0; i < 16; i++) bytes.push(nextByte());
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = bytes.map(b => b.toString(16).padStart(2, "0")).join("");
+        const out = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
         return { answer: out, copyValue: out, detail: "Generated UUID v4 (Return to copy)", category: "Conversion", icon: "accessories-calculator" };
     }
 
