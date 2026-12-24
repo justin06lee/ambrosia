@@ -14,7 +14,7 @@ Item {
     property alias cardItem: card
 
     implicitWidth: 476
-    implicitHeight: 174
+    implicitHeight: 171
     width: implicitWidth
     height: implicitHeight
 
@@ -22,20 +22,21 @@ Item {
     property var onConfirm: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: "#0078fb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
     readonly property color checkOnFill: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(cb) {
         dontShowAgain = false;
@@ -83,7 +84,7 @@ Item {
     Rectangle {
         id: card
         width: 476
-        height: 174
+        height: 171
         anchors.horizontalCenter: parent.horizontalCenter
         y: sheet.matchNib ? 0 : Math.max(24, Math.round((parent.height - height) / 2))
         radius: sheet.matchNib ? 0 : 12
@@ -92,10 +93,10 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // 64×64 icon slot (20, 20)
+        // 64×64 icon slot (20, 17)
         Canvas {
             x: 20
-            y: 20
+            y: 17
             width: 64
             height: 64
             onPaint: {
@@ -119,39 +120,43 @@ Item {
             }
         }
 
-        // Bold 13pt heading (100, 20, 356×32)
+        // Bold 13pt heading (100, 18, 360×32)
         Text {
             x: 100
-            y: 20
-            width: 356
+            y: 18
+            width: 360
             text: "Would you like to make Calendar your default calendar application?"
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             wrapMode: Text.WordWrap
+            renderType: Text.NativeRendering
         }
 
-        // 11pt body (100, 60, 356×28)
+        // 11pt body (100, 58, 360×28)
         Text {
             x: 100
-            y: 60
-            width: 356
+            y: 58
+            width: 360
             text: "Calendar will be used to open calendars, event invitations, and calendar subscriptions."
             color: sheet.bodyInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             lineHeight: 14
             lineHeightMode: Text.FixedHeight
             wrapMode: Text.WordWrap
+            renderType: Text.NativeRendering
         }
 
-        // Small checkbox (100, 96, 14×14, r=4) + 11pt label
+        // Small checkbox (100, 93, 14×14, r=4) + 11pt label
         Item {
             x: 100
-            y: 96
+            y: 93
             width: 190
             height: 14
 
@@ -164,7 +169,7 @@ Item {
                 Canvas {
                     anchors.fill: parent
                     visible: sheet.dontShowAgain
-                    property bool dark: Theme.dark
+                    property bool dark: sheet.dark
                     property bool act: sheet.activeControls
                     onDarkChanged: requestPaint()
                     onActChanged: requestPaint()
@@ -191,10 +196,12 @@ Item {
                 y: 0
                 height: 14
                 text: "Don’t show this dialog again"
-                color: sheet.btnInk
+                color: sheet.checkLabelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -203,13 +210,13 @@ Item {
             }
         }
 
-        // Cancel button (268, 130, 72×24, r=7)
+        // Cancel button (268, 127, 72×24, r=6)
         Rectangle {
             x: 268
-            y: 130
+            y: 127
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -218,6 +225,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -227,13 +236,13 @@ Item {
             }
         }
 
-        // Make Default button (352, 130, 104×24, r=7)
+        // Make Default button (352, 127, 104×24, r=6)
         Rectangle {
             x: 352
-            y: 130
+            y: 127
             width: 104
             height: 24
-            radius: 7
+            radius: 6
             color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
@@ -242,6 +251,9 @@ Item {
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

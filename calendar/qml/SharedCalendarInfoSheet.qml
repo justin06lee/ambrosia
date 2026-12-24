@@ -24,16 +24,18 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkLabelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color defaultBg: activeControls ? "#017aff" : btnBg
     readonly property color defaultPressed: activeControls ? "#0066d6" : btnPressed
-    readonly property color defaultInk: activeControls ? "#ffffff" : ink
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#424141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
+    readonly property color chkOn: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     component CheckBoxRow: Item {
@@ -58,8 +60,8 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0; text: cb.label; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+            x: 22; y: 0; text: cb.label; color: root.checkLabelInk
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: cb.toggled() }
     }
@@ -84,13 +86,13 @@ Item {
 
         Text {
             x: 92; y: 20; text: root.headingText; color: root.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 14; font.weight: 700; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 14; font.weight: 700; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering
         }
 
         Text {
             x: 90; y: 49; width: 102; horizontalAlignment: Text.AlignRight
             text: "Name:"; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -106,10 +108,10 @@ Item {
         }
 
         Rectangle {
-            x: 464; y: 45; width: 41; height: 24; radius: 7; color: root.btnBg
+            x: 464; y: 45; width: 41; height: 24; radius: 6; color: root.btnBg
             Canvas {
                 x: 24; y: 6; width: 9; height: 12
-                property color s: root.ink; onSChanged: requestPaint()
+                property color s: root.btnInk; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
@@ -124,18 +126,18 @@ Item {
         Text {
             x: 90; y: 77; width: 102; horizontalAlignment: Text.AlignRight
             text: "Shared by:"; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Text {
             x: 200; y: 77; width: 305; elide: Text.ElideRight
             text: root.sharedByText; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
 
         Text {
             x: 90; y: 101; width: 102; horizontalAlignment: Text.AlignRight
             text: "Description:"; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -162,21 +164,21 @@ Item {
         }
 
         Rectangle {
-            x: 20; y: 208; width: 120; height: 24; radius: 7
+            x: 20; y: 208; width: 120; height: 24; radius: 6
             color: acctMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Account Info…"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Account Info…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: acctMa; anchors.fill: parent; onClicked: root.accountInfoRequested() }
         }
         Rectangle {
-            x: 349; y: 208; width: 72; height: 24; radius: 7
+            x: 349; y: 208; width: 72; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
         Rectangle {
-            x: 433; y: 208; width: 72; height: 24; radius: 7
+            x: 433; y: 208; width: 72; height: 24; radius: 6
             color: okMa.pressed ? root.defaultPressed : root.defaultBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? 500 : 400; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.calendarName, root.calendarDescription, root.ignoreAlerts, root.affectsAvailability) }
         }
     }

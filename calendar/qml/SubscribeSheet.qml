@@ -23,11 +23,12 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : btnFace
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
     readonly property color placeholderInk: dark ? "#adadad" : "#898989"
 
     function abortPending() {
@@ -194,6 +195,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: 700
+            font.variableAxes: ({ opsz: 14 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -205,6 +207,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.bodyInk
             renderType: Text.NativeRendering
         }
@@ -218,12 +221,13 @@ Item {
 
             Text {
                 visible: urlInput.text === ""
-                x: 6
+                x: 8
                 anchors.verticalCenter: parent.verticalCenter
                 text: "https://example.com/calendar.ics"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.placeholderInk
                 renderType: Text.NativeRendering
             }
@@ -270,17 +274,18 @@ Item {
             visible: sheet.checking || sheet.errorText !== ""
             x: 100; y: 89; width: 230
             elide: Text.ElideRight
-            text: sheet.checking ? "Checking URL…" : sheet.errorText
+            text: sheet.checking ? (sheet.matchNib ? "Checking URL..." : "Checking URL…") : sheet.errorText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: sheet.errorText !== "" ? "#ff453a" : sheet.bodyInk
+            font.variableAxes: ({ opsz: 13 })
+            color: sheet.errorText !== "" ? "#ff453a" : sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Cancel button: x=337, y=89, w=85, h=24, radius=7
+        // Cancel button: x=337, y=89, w=85, h=24, radius=6
         Rectangle {
-            x: 337; y: 89; width: 85; height: 24; radius: 7
+            x: 337; y: 89; width: 85; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -288,6 +293,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -298,18 +304,19 @@ Item {
             }
         }
 
-        // Subscribe button: x=434, y=89, w=85, h=24, radius=7
+        // Subscribe button: x=434, y=89, w=85, h=24, radius=6
         Rectangle {
-            x: 434; y: 89; width: 85; height: 24; radius: 7
+            x: 434; y: 89; width: 85; height: 24; radius: 6
             color: subMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.btnPressed)
-                : (sheet.activeControls ? "#017aff" : sheet.btnFace)
+                : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
                 text: "Subscribe"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }
