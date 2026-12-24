@@ -29,17 +29,17 @@ Item {
     property var onAccept: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color comboBtnFill: dark ? "#2b2b2b" : "#e8e8e8"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboBtnFill: dark ? "#343333" : "#ececec"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color spinnerInk: dark ? "#5e5e5e" : "#9c9c9c"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color spinnerInk: dark ? "#a0a0a0" : "#a6a6a6"
 
     function open(initial, cb) {
         cityText = initial || "";
@@ -120,6 +120,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -136,15 +138,17 @@ Item {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = sheet.spinnerInk;
-                c.lineWidth = 1.5;
+                c.lineWidth = 1.6;
                 c.lineCap = "round";
                 for (let i = 0; i < 8; i++) {
-                    const a = (i * Math.PI) / 4;
+                    const a = (i * Math.PI) / 4 - Math.PI / 2;
+                    c.globalAlpha = 0.3 + 0.7 * (i / 7.0);
                     c.beginPath();
                     c.moveTo(8 + Math.cos(a) * 3.5, 8 + Math.sin(a) * 3.5);
                     c.lineTo(8 + Math.cos(a) * 6.8, 8 + Math.sin(a) * 6.8);
                     c.stroke();
                 }
+                c.globalAlpha = 1.0;
             }
         }
 
@@ -176,6 +180,8 @@ Item {
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
@@ -254,6 +260,8 @@ Item {
             color: sheet.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -273,6 +281,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -297,6 +307,9 @@ Item {
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

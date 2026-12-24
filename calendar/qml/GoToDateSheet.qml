@@ -8,7 +8,8 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
+    property bool matchNib: false
     property string dateText: "1/  1/2001"
 
     signal showDate(string value)
@@ -20,9 +21,9 @@ Rectangle {
     height: 126
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color accentBlue: "#0078fb"
 
     // Hand-drawn 64x64 folder/calendar badge (24, 15)
@@ -54,6 +55,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -64,6 +66,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -73,9 +76,9 @@ Rectangle {
         width: 91.5
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (root.dark ? "#858383" : "#8c8c8c") : (root.dark ? "#2e2c2c" : "#ebebeb")
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (root.dark ? "#858383" : "#8c8c8c") : (root.dark ? "#3f3e3e" : "#e0e0e0")
 
         TextInput {
             id: dateInput
@@ -90,6 +93,7 @@ Rectangle {
             selectedTextColor: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
             Keys.onReturnPressed: root.showDate(text)
@@ -119,6 +123,7 @@ Rectangle {
     }
 
     Rectangle {
+        visible: !root.matchNib
         x: 236
         y: 39
         width: 20
@@ -185,6 +190,7 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -208,6 +214,8 @@ Rectangle {
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
