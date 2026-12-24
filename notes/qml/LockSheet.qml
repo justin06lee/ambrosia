@@ -68,6 +68,7 @@ Item {
         hintInput.text = "";
         errorText = "";
     }
+    onVisibleChanged: if (!visible) { pwInput.text = ""; verifyInput.text = ""; }
 
     function submit() {
         if (!canSubmit) {
@@ -182,6 +183,7 @@ Item {
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
+                renderType: Text.NativeRendering
                 selectByMouse: true
                 clip: true
                 onTextEdited: sheet.errorText = ""
@@ -189,11 +191,18 @@ Item {
                 Keys.onEnterPressed: sheet.isSet ? verifyInput.forceActiveFocus() : sheet.submit()
                 Keys.onTabPressed: if (sheet.isSet) verifyInput.forceActiveFocus()
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        sheet.dismiss();
+                        event.accepted = true;
+                    }
+                }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
                     onPressed: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
+                            mouse.accepted = true;
                             pwInput.forceActiveFocus();
                             pwCtxMenu.open();
                         }
@@ -201,7 +210,9 @@ Item {
                 }
                 Platform.Menu {
                     id: pwCtxMenu
-                    Platform.MenuItem { text: "Paste"; onTriggered: { pwInput.paste(); sheet.errorText = ""; } }
+                    onAboutToShow: { const w = pwInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                    onAboutToHide: { const w = pwInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
+                    Platform.MenuItem { text: "Paste"; enabled: pwInput.canPaste; onTriggered: { pwInput.paste(); sheet.errorText = ""; } }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: pwInput.text.length > 0; onTriggered: pwInput.selectAll() }
                 }
@@ -240,6 +251,7 @@ Item {
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
+                renderType: Text.NativeRendering
                 selectByMouse: true
                 clip: true
                 onTextEdited: sheet.errorText = ""
@@ -247,11 +259,18 @@ Item {
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onTabPressed: hintInput.forceActiveFocus()
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        sheet.dismiss();
+                        event.accepted = true;
+                    }
+                }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
                     onPressed: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
+                            mouse.accepted = true;
                             verifyInput.forceActiveFocus();
                             verifyCtxMenu.open();
                         }
@@ -259,7 +278,9 @@ Item {
                 }
                 Platform.Menu {
                     id: verifyCtxMenu
-                    Platform.MenuItem { text: "Paste"; onTriggered: { verifyInput.paste(); sheet.errorText = ""; } }
+                    onAboutToShow: { const w = verifyInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                    onAboutToHide: { const w = verifyInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
+                    Platform.MenuItem { text: "Paste"; enabled: verifyInput.canPaste; onTriggered: { verifyInput.paste(); sheet.errorText = ""; } }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: verifyInput.text.length > 0; onTriggered: verifyInput.selectAll() }
                 }
@@ -299,11 +320,18 @@ Item {
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
                 Keys.onEscapePressed: sheet.dismiss()
+                Keys.onPressed: (event) => {
+                    if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                        sheet.dismiss();
+                        event.accepted = true;
+                    }
+                }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.RightButton
                     onPressed: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
+                            mouse.accepted = true;
                             hintInput.forceActiveFocus();
                             hintCtxMenu.open();
                         }
@@ -311,9 +339,11 @@ Item {
                 }
                 Platform.Menu {
                     id: hintCtxMenu
+                    onAboutToShow: { const w = hintInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                    onAboutToHide: { const w = hintInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
                     Platform.MenuItem { text: "Cut"; enabled: hintInput.selectedText.length > 0; onTriggered: hintInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: hintInput.selectedText.length > 0; onTriggered: hintInput.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: hintInput.paste() }
+                    Platform.MenuItem { text: "Paste"; enabled: hintInput.canPaste; onTriggered: hintInput.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: hintInput.text.length > 0; onTriggered: hintInput.selectAll() }
                 }

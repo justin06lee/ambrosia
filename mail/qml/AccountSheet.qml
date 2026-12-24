@@ -17,6 +17,7 @@ Rectangle {
         sheet.visible = false;
         sheet.closed();
     }
+    onVisibleChanged: if (!visible) passIn.text = ""
 
     function submitSignIn() {
         if (emailIn.text.trim() === "") {
@@ -114,8 +115,14 @@ Rectangle {
                     Accessible.role: Accessible.EditableText
                     Accessible.name: il.placeholder || (il.secret ? "Password" : "Text Field")
                     Accessible.passwordEdit: il.secret
-                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
+                    font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; renderType: Text.NativeRendering; selectByMouse: true; clip: true
                     Keys.onEscapePressed: sheet.dismiss()
+                    Keys.onPressed: (event) => {
+                        if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
+                            sheet.dismiss();
+                            event.accepted = true;
+                        }
+                    }
                     Keys.onReturnPressed: il.submitted()
                     Keys.onEnterPressed: il.submitted()
                     MouseArea {
@@ -123,6 +130,7 @@ Rectangle {
                         acceptedButtons: Qt.RightButton
                         onPressed: (mouse) => {
                             if (mouse.button === Qt.RightButton) {
+                                mouse.accepted = true;
                                 inp.forceActiveFocus();
                                 ilCtxMenu.open();
                             }
@@ -130,9 +138,11 @@ Rectangle {
                     }
                     Platform.Menu {
                         id: ilCtxMenu
+                        onAboutToShow: { const w = inp.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                        onAboutToHide: { const w = inp.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
                         Platform.MenuItem { text: "Cut"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.cut() }
                         Platform.MenuItem { text: "Copy"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.copy() }
-                        Platform.MenuItem { text: "Paste"; onTriggered: inp.paste() }
+                        Platform.MenuItem { text: "Paste"; enabled: inp.canPaste; onTriggered: inp.paste() }
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Select All"; enabled: inp.text.length > 0; onTriggered: inp.selectAll() }
                     }
