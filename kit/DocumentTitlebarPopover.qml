@@ -198,6 +198,8 @@ Rectangle {
             renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: "Tags"
             KeyNavigation.backtab: nameInput
             KeyNavigation.tab: whereBtn.enabled ? whereBtn : lockBtn
             onAccepted: root.committed()
@@ -239,10 +241,11 @@ Rectangle {
         KeyNavigation.tab: lockBtn
         Accessible.role: Accessible.ComboBox
         Accessible.name: "Where: " + root.locationLabel
-        Keys.onSpacePressed: if (root.canMove) root.locationClicked()
-        Keys.onReturnPressed: if (root.canMove) root.locationClicked()
-        Keys.onDownPressed: if (root.canMove) root.locationClicked()
-        Keys.onEscapePressed: root.cancelled()
+        Keys.onSpacePressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
+        Keys.onReturnPressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
+        Keys.onEnterPressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
+        Keys.onDownPressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
+        Keys.onEscapePressed: event => { root.cancelled(); event.accepted = true; }
         Keys.onPressed: event => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 root.cancelled();
@@ -346,9 +349,10 @@ Rectangle {
         Accessible.role: Accessible.CheckBox
         Accessible.name: "Locked"
         Accessible.checked: root.locked
-        Keys.onSpacePressed: { root.locked = !root.locked; root.lockToggled(root.locked); }
-        Keys.onReturnPressed: { root.locked = !root.locked; root.lockToggled(root.locked); }
-        Keys.onEscapePressed: root.cancelled()
+        Keys.onSpacePressed: event => { root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
+        Keys.onReturnPressed: event => { root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
+        Keys.onEnterPressed: event => { root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
+        Keys.onEscapePressed: event => { root.cancelled(); event.accepted = true; }
         Keys.onPressed: event => {
             if ((event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) && event.key === Qt.Key_Period) {
                 root.cancelled();
