@@ -4,6 +4,7 @@
 #include "../../kit/titlebar.h"
 
 #include <KWindowShadow>
+#include <KWindowSystem>
 
 #include <QClipboard>
 #include <QDateTime>
@@ -137,6 +138,8 @@ App *App::create(QQmlEngine *, QJSEngine *)
 
 void App::decorate(QQuickWindow *window, int radius)
 {
+    if (window)
+        m_window = window;
     if (!window || QGuiApplication::platformName() == QLatin1String("offscreen"))
         return;
     auto *shadow = makeShadow(window, radius, window->devicePixelRatio());
@@ -146,6 +149,8 @@ void App::decorate(QQuickWindow *window, int radius)
 
 void App::shown(QQuickWindow *window)
 {
+    if (window)
+        m_window = window;
     if (m_options.grab.isEmpty() || m_grabbed)
         return;
     m_grabbed = true;
@@ -154,6 +159,26 @@ void App::shown(QQuickWindow *window)
         window->grabWindow().save(m_options.grab);
         QGuiApplication::quit();
     });
+}
+
+void App::Show(const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    QWindow *win = m_window.data();
+    if (!win) {
+        const auto tops = QGuiApplication::topLevelWindows();
+        if (!tops.isEmpty())
+            win = tops.constFirst();
+    }
+    if (!win)
+        return;
+    if (win->visibility() == QWindow::Minimized)
+        win->showNormal();
+    win->show();
+    win->raise();
+    win->requestActivate();
+    KWindowSystem::activateWindow(win);
 }
 
 void App::copy(const QString &text)

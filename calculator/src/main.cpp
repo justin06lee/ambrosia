@@ -5,6 +5,8 @@
 
 #include <QApplication>
 #include <QCommandLineParser>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QIcon>
 #include <QQmlApplicationEngine>
 
@@ -39,7 +41,22 @@ int main(int argc, char *argv[])
     options.keys = parser.value(keys);
     options.active = parser.isSet(active);
 
+    // One Calculator, as on a Mac: a second launch raises and activates the
+    // existing window (with its activation token) and leaves.
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    const bool usual = options.grab.isEmpty() && options.keys.isEmpty();
+    if (usual && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.calculator"))) {
+        QDBusMessage call = QDBusMessage::createMethodCall(
+            QStringLiteral("org.ambrosia.calculator"), QStringLiteral("/org/ambrosia/calculator"),
+            QStringLiteral("org.ambrosia.Calculator"), QStringLiteral("Show"));
+        call << qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
+        bus.call(call);
+        return 0;
+    }
+
     App calculator(options);
+    if (usual)
+        bus.registerObject(QStringLiteral("/org/ambrosia/calculator"), &calculator, QDBusConnection::ExportScriptableSlots);
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule(QStringLiteral("Calculator"), QStringLiteral("CalculatorWindow"));

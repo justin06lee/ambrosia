@@ -80,6 +80,8 @@ int main(int argc, char *argv[])
     QString root = parser.value(libraryOpt);
     if (root.isEmpty())
         root = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
+    if (root.isEmpty())
+        root = QDir::homePath() + QStringLiteral("/Music");
     QDir().mkpath(root);
 
     App musicApp(options);
