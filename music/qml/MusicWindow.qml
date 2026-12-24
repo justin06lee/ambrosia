@@ -318,10 +318,41 @@ Window {
         }
         return arr;
     }
+    function loadJsonMap(raw) {
+        const out = Object.create(null);
+        try {
+            const parsed = JSON.parse(raw || "{}");
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                for (const k of Object.keys(parsed)) {
+                    if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+                    out[k] = parsed[k];
+                }
+            }
+        } catch (e) {}
+        return out;
+    }
+    function playlistDescription(plId) {
+        if (!plId) return "";
+        const map = loadJsonMap(Prefs.playlistDescriptionsJson);
+        return typeof map[plId] === "string" ? map[plId] : "";
+    }
+    function savePlaylistDescription(plId, desc) {
+        if (!plId) return;
+        const map = loadJsonMap(Prefs.playlistDescriptionsJson);
+        const clean = String(desc ?? "").trim();
+        if (clean === "")
+            delete map[plId];
+        else
+            map[plId] = clean;
+        const plain = {};
+        for (const k of Object.keys(map))
+            plain[k] = map[k];
+        Prefs.playlistDescriptionsJson = JSON.stringify(plain);
+    }
     function openOrganizeLibrary() { organizeLibrarySheet.open(); }
     function openPlaylistDescription() {
         const pl = Library.playlists.find(p => p.id === selectedPlaylist);
-        playlistDescSheet.open(pl ? pl.name : "Playlist Description", "");
+        playlistDescSheet.open(pl ? pl.name : "Playlist Description", playlistDescription(selectedPlaylist));
     }
     function renamePlaylistPrompt(plId, currentName) {
         if (!plId) return;
@@ -331,9 +362,32 @@ Window {
                 Library.renamePlaylist(plId, trimmed);
         });
     }
-    function openConvertID3() { convertID3Sheet.open(); }
-    function openBurnSettings() { burnSettingsSheet.open(); }
-    function openHomeSharing() { homeSharingSheet.open("My Library"); }
+    function openConvertID3() {
+        const saved = loadJsonMap(Prefs.id3SettingsJson);
+        if (typeof saved.convertVersion === "boolean") convertID3Sheet.convertVersion = saved.convertVersion;
+        if (typeof saved.version === "string" && saved.version !== "") convertID3Sheet.selectedVersion = saved.version;
+        if (typeof saved.translateChars === "boolean") convertID3Sheet.translateChars = saved.translateChars;
+        if (typeof saved.translateMode === "number") convertID3Sheet.translateMode = saved.translateMode;
+        convertID3Sheet.open();
+    }
+    function openBurnSettings() {
+        const saved = loadJsonMap(Prefs.burnSettingsJson);
+        if (typeof saved.speed === "string" && saved.speed !== "") burnSettingsSheet.selectedSpeed = saved.speed;
+        if (typeof saved.format === "number") burnSettingsSheet.discFormat = saved.format;
+        if (typeof saved.gap === "string" && saved.gap !== "") burnSettingsSheet.gapBetweenSongs = saved.gap;
+        if (typeof saved.soundCheck === "boolean") burnSettingsSheet.useSoundCheck = saved.soundCheck;
+        if (typeof saved.cdText === "boolean") burnSettingsSheet.includeCDText = saved.cdText;
+        burnSettingsSheet.open();
+    }
+    function openHomeSharing() {
+        const saved = loadJsonMap(Prefs.homeSharingJson);
+        if (typeof saved.copyMusic === "boolean") homeSharingSheet.copyMusic = saved.copyMusic;
+        if (typeof saved.copyMovies === "boolean") homeSharingSheet.copyMovies = saved.copyMovies;
+        if (typeof saved.copyTvShows === "boolean") homeSharingSheet.copyTvShows = saved.copyTvShows;
+        if (typeof saved.copyAudiobooks === "boolean") homeSharingSheet.copyAudiobooks = saved.copyAudiobooks;
+        if (typeof saved.copyApps === "boolean") homeSharingSheet.copyApps = saved.copyApps;
+        homeSharingSheet.open("My Library");
+    }
     function openStoreAuth() { storeAuthSheet.open(); }
     function openPrint() { printSheet.open(); }
     function openSongInfo(track) {
@@ -2649,18 +2703,40 @@ Window {
         PlaylistDescriptionSheet {
             id: playlistDescSheet
             visible: false
+            onSaved: (description) => win.savePlaylistDescription(win.selectedPlaylist, description)
         }
         ConvertID3Sheet {
             id: convertID3Sheet
             visible: false
+            onConfirmed: (convertVersion, version, translateChars, translateMode) => {
+                Prefs.id3SettingsJson = JSON.stringify({
+                    convertVersion: Boolean(convertVersion),
+                    version: String(version || ""),
+                    translateChars: Boolean(translateChars),
+                    translateMode: Number(translateMode || 0),
+                });
+            }
         }
         BurnSettingsSheet {
             id: burnSettingsSheet
             visible: false
+            onConfirmed: (speed, format, gap, soundCheck, cdText) => {
+                Prefs.burnSettingsJson = JSON.stringify({
+                    speed: String(speed || ""),
+                    format: Number(format || 0),
+                    gap: String(gap || ""),
+                    soundCheck: Boolean(soundCheck),
+                    cdText: Boolean(cdText),
+                });
+            }
         }
         HomeSharingSheet {
             id: homeSharingSheet
             visible: false
+            onConfirmed: (prefs) => {
+                if (prefs && typeof prefs === "object")
+                    Prefs.homeSharingJson = JSON.stringify(prefs);
+            }
         }
         StoreAuthSheet {
             id: storeAuthSheet

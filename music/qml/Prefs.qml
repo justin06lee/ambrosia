@@ -45,6 +45,10 @@ QtObject {
     property bool keepVideoOnTop: false
     property bool animatedArt: false
     property string smartPlaylistsJson: "[]"
+    property string playlistDescriptionsJson: "{}"
+    property string homeSharingJson: "{}"
+    property string burnSettingsJson: "{}"
+    property string id3SettingsJson: "{}"
 
     property Settings store: Settings {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/music.conf"
@@ -81,5 +85,9 @@ QtObject {
         property alias keepVideoOnTop: prefs.keepVideoOnTop
         property alias animatedArt: prefs.animatedArt
         property alias smartPlaylistsJson: prefs.smartPlaylistsJson
+        property alias playlistDescriptionsJson: prefs.playlistDescriptionsJson
+        property alias homeSharingJson: prefs.homeSharingJson
+        property alias burnSettingsJson: prefs.burnSettingsJson
+        property alias id3SettingsJson: prefs.id3SettingsJson
     }
 }
