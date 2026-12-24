@@ -178,6 +178,13 @@ int main(int argc, char *argv[])
     options.bench = parser.isSet(bench);
     options.expand = parser.value(expand).split(QLatin1Char(','), Qt::SkipEmptyParts);
     options.select = parser.value(select);
+    if (urls.isEmpty() && !options.select.isEmpty() && options.select.contains(QLatin1Char('/'))) {
+        const QFileInfo sfi(options.select);
+        if (sfi.exists()) {
+            urls << QUrl::fromLocalFile(sfi.absolutePath()).toString();
+            options.select = sfi.fileName();
+        }
+    }
     options.active = parser.isSet(active);
     options.panel = parser.value(panel);
     options.settings = parser.value(settingsOpt);
@@ -205,6 +212,21 @@ int main(int argc, char *argv[])
     if (!oneShot && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.files"))) {
         if (quiet && !expanding)
             return 0; // already running
+        if (!expanding && !options.select.isEmpty() && !urls.isEmpty()) {
+            const QUrl dirUrl(urls.first());
+            const QString dirPath = dirUrl.isLocalFile() ? dirUrl.toLocalFile() : QString();
+            if (!dirPath.isEmpty()) {
+                const QString itemPath = QDir(dirPath).filePath(options.select);
+                QDBusMessage show = QDBusMessage::createMethodCall(
+                    QStringLiteral("org.ambrosia.files"),
+                    QStringLiteral("/org/freedesktop/FileManager1"),
+                    QStringLiteral("org.freedesktop.FileManager1"),
+                    QStringLiteral("ShowItems"));
+                show << QStringList{QUrl::fromLocalFile(itemPath).toString()} << QString();
+                bus.call(show);
+                return 0;
+            }
+        }
         QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.files"), QStringLiteral("/org/ambrosia/files"),
                                                            QStringLiteral("org.ambrosia.Files"),
                                                            expanding ? QStringLiteral("Expand") : QStringLiteral("Open"));

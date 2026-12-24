@@ -462,11 +462,11 @@ PanelWindow {
                                 items.push({
                                     text: "Go to Folder",
                                     submenu: () => [
-                                        { text: "Desktop", action: () => Session.run(["ambrosia-files", home + "/Desktop"]) },
-                                        { text: "Documents", action: () => Session.run(["ambrosia-files", home + "/Documents"]) },
-                                        { text: "Downloads", action: () => Session.run(["ambrosia-files", home + "/Downloads"]) },
-                                        { text: "Pictures", action: () => Session.run(["ambrosia-files", home + "/Pictures"]) },
-                                        { text: "Home", action: () => Session.run(["ambrosia-files", home]) },
+                                        { text: "Desktop", action: () => Session.run(["ambrosia-files", "--", home + "/Desktop"]) },
+                                        { text: "Documents", action: () => Session.run(["ambrosia-files", "--", home + "/Documents"]) },
+                                        { text: "Downloads", action: () => Session.run(["ambrosia-files", "--", home + "/Downloads"]) },
+                                        { text: "Pictures", action: () => Session.run(["ambrosia-files", "--", home + "/Pictures"]) },
+                                        { text: "Home", action: () => Session.run(["ambrosia-files", "--", home]) },
                                     ]
                                 });
                             } else if (id === "org.ambrosia.music") {

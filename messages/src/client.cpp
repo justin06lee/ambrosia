@@ -3,6 +3,7 @@
 
 #include <QDateTime>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDesktopServices>
 #include <QDir>
@@ -923,8 +924,19 @@ void MessagesClient::revealAttachment(const QString &guid, const QString &name, 
         const QFileInfo fi(path);
         if (!fi.isFile())
             return;
+        QDBusConnection bus = QDBusConnection::sessionBus();
+        if (bus.isConnected() && bus.interface() && bus.interface()->isServiceRegistered(QStringLiteral("org.ambrosia.files"))) {
+            QDBusMessage call = QDBusMessage::createMethodCall(
+                QStringLiteral("org.ambrosia.files"),
+                QStringLiteral("/org/freedesktop/FileManager1"),
+                QStringLiteral("org.freedesktop.FileManager1"),
+                QStringLiteral("ShowItems"));
+            call << QStringList{QUrl::fromLocalFile(fi.absoluteFilePath()).toString()} << QString();
+            bus.asyncCall(call);
+            return;
+        }
         if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-files")).isEmpty())
-            QProcess::startDetached(QStringLiteral("ambrosia-files"), {QStringLiteral("--select"), QStringLiteral("--"), fi.absoluteFilePath()});
+            QProcess::startDetached(QStringLiteral("ambrosia-files"), {QStringLiteral("--select"), fi.fileName(), QStringLiteral("--"), fi.absolutePath()});
         else
             QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absolutePath()));
     });
