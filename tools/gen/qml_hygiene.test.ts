@@ -6444,4 +6444,91 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("98. R2711–R2719 sidebar/pane/inspector menusOpen parity, Dock/QuickLook/MenuBar/StatusPopover polish, Settings & App password clearing, zero hardcoded personal names/hosts & Files PathBar/QuickActions/PreviewDetails/TagField polish", () => {
+        const missing: string[] = [];
+
+        // 1. R2711 & R2719: Sidebar, pane, toolbar & auxiliary Inspector/Monitor windows menusOpen tracking
+        for (const rel of [
+            "calendar/qml/Sidebar.qml",
+            "disk-utility/qml/Sidebar.qml",
+            "disk-utility/qml/DiskPage.qml",
+            "disk-utility/qml/Toolbar.qml",
+            "notes/qml/Sidebar.qml",
+            "notes/qml/NoteList.qml",
+            "notes/qml/NoteGallery.qml",
+            "notes/qml/Toolbar.qml",
+            "photos/qml/Sidebar.qml",
+            "reminders/qml/Sidebar.qml",
+            "reminders/qml/ColumnsPane.qml",
+            "fontbook/qml/Sidebar.qml",
+            "fontbook/qml/FontBookWindow.qml",
+            "files/qml/QuickLook.qml",
+            "files/qml/InfoWindow.qml",
+            "files/qml/PreviewDetails.qml",
+            "photos/qml/InfoWindow.qml",
+            "preview-app/qml/InspectorWindow.qml",
+            "disk-utility/qml/InfoWindow.qml",
+            "activity-monitor/qml/InspectorWindow.qml",
+            "activity-monitor/qml/CpuHistoryWindow.qml",
+            "activity-monitor/qml/CpuUsageWindow.qml",
+            "activity-monitor/qml/GpuHistoryWindow.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("menusOpen += 1"))
+                missing.push(`${rel} missing menusOpen += 1 Wayland active-chrome tracking`);
+        }
+
+        // 2. R2712–R2714: Dock Relaunch race fix, Music MPRIS priority, QuickLook Set Desktop Picture, volumeFeedback routing & null-safe Shell services
+        const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
+        if (!dockQml.includes("cur.length < 32") || !dockQml.includes("sleep 0.35 && exec ambrosia-files") || !dockQml.includes('["ambrosia-mail", "--", "mailto:"]'))
+            missing.push("shell/Dock.qml missing 32-folder cap, Relaunch delay, or -- mailto guard");
+        if (!readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8").includes('text: "Set Desktop Picture"'))
+            missing.push("files/qml/QuickLook.qml missing Set Desktop Picture context item");
+        const mbQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        if (mbQml.includes('if (Settings.uiSoundEffects) Session.sound("audio-volume-change")') || !mbQml.includes('ambrosia-mail -- "mailto:?body=$enc"'))
+            missing.push("shell/MenuBar.qml regressed uiSoundEffects volume gate or missing -- mailto guard");
+        const spQml = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        if (spQml.includes("Settings.uiSoundEffects") || !spQml.includes("Pipewire.nodes?.values ?? []"))
+            missing.push("shell/StatusPopover.qml regressed uiSoundEffects volume gate or missing Pipewire null guard");
+        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes('["ambrosia-mail", "--", "mailto:"]'))
+            missing.push("shell/Search.qml missing -- mailto guard");
+        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes('["ambrosia-mail", "--", "mailto:"]'))
+            missing.push("shell/NotificationCenter.qml missing -- mailto guard");
+
+        // 3. R2715–R2716: Settings & mounted App password clearing on hide + zero hardcoded personal names/hostnames in shipped UI
+        const aaQml = readFileSync(join(ROOT, "settings/qml/AppleAccountPage.qml"), "utf8");
+        if (!aaQml.includes('appPasswordField.text = ""') || !aaQml.includes('webPasswordField.text = ""') || aaQml.includes("Justin Lee"))
+            missing.push("settings/qml/AppleAccountPage.qml missing password wipe on close or regressed hardcoded name");
+        if (!readFileSync(join(ROOT, "settings/qml/PasswordPage.qml"), "utf8").includes("if (!open) {\n                oldField.text = \"\";"))
+            missing.push("settings/qml/PasswordPage.qml missing password wipe on sheet close");
+        if (!readFileSync(join(ROOT, "settings/qml/UsersPage.qml"), "utf8").includes("if (!open) {\n                passwordField.text = \"\";"))
+            missing.push("settings/qml/UsersPage.qml missing password wipe on sheet close");
+        if (!readFileSync(join(ROOT, "settings/qml/NameField.qml"), "utf8").includes("PasswordEchoOnEdit"))
+            missing.push("settings/qml/NameField.qml missing PasswordEchoOnEdit accessibility check");
+        if (!readFileSync(join(ROOT, "notes/qml/LockedNoteView.qml"), "utf8").includes("if (!visible) {\n            pw.text = \"\";"))
+            missing.push("notes/qml/LockedNoteView.qml missing password wipe on hide");
+        if (!readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8").includes("if (!visible) {\n                        password.text = \"\";"))
+            missing.push("preview-app/qml/PreviewWindow.qml missing PDF password wipe on hide");
+        for (const rel of ["files/qml/ArchiveEncryptSheet.qml", "files/qml/ArchivePasswordSheet.qml"]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes('onVisibleChanged: if (!visible) { password = ""; pwdInput.text = ""; }'))
+                missing.push(`${rel} missing password wipe on hide`);
+        }
+        const msgConnect = readFileSync(join(ROOT, "messages/qml/ConnectSheet.qml"), "utf8");
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        if (/\bcharizard\b/i.test(msgConnect) || /\bcharizard\b/i.test(msgClient))
+            missing.push("Messages shipped UI regressed hardcoded personal hostname");
+
+        // 4. R2717–R2718: Files PathBar file-crumb drop guard, QuickActions FKA, PreviewDetails Copy menu & TagField comma/token menu
+        if (!readFileSync(join(ROOT, "files/qml/PathBar.qml"), "utf8").includes("crumb.modelData.item !== true"))
+            missing.push("files/qml/PathBar.qml missing item !== true drop guard on search file crumbs");
+        if (!readFileSync(join(ROOT, "files/qml/QuickActions.qml"), "utf8").includes("activeFocusOnTab: works"))
+            missing.push("files/qml/QuickActions.qml missing Full Keyboard Access focus support");
+        if (!readFileSync(join(ROOT, "files/qml/PreviewDetails.qml"), "utf8").includes("id: metaMenu"))
+            missing.push("files/qml/PreviewDetails.qml missing right-click metadata Copy context menu");
+        const tagQml = readFileSync(join(ROOT, "files/qml/TagField.qml"), "utf8");
+        if (!tagQml.includes("id: tokenMenu") || !tagQml.includes("function commitTyped("))
+            missing.push("files/qml/TagField.qml missing token Remove/Copy menu or comma-delimited tag commit");
+
+        expect(missing).toEqual([]);
+    });
 });
