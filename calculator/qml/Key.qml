@@ -97,20 +97,31 @@ Item {
     }
 
     Text {
-        visible: key.glyph === "" && !key.isOpGlyph
+        visible: key.glyph === "" && !key.isOpGlyph && key.label !== "."
         anchors.centerIn: parent
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
         color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
         font.family: Theme.uiFont
-        font.pixelSize: key.textSize > 0 ? key.textSize
+        font.pixelSize: key.textSize > 0 ? Math.round(key.textSize)
             : key.kind === "science" ? 16
-            : key.label === "%" ? 24.5
-            : key.label.length > 1 ? 20.5
+            : key.label === "%" ? 24
+            : key.label.length > 1 ? 20
             : 22
         font.weight: key.kind === "science" ? 500 : key.label === "%" || key.label.length > 1 ? 500 : 450
         font.letterSpacing: key.label.length > 1 ? -0.3 : 0
         renderType: Text.NativeRendering
+    }
+
+    // Crisp round decimal dot matching macOS 27.3 Calculator independent of UI font metrics.
+    Rectangle {
+        visible: key.glyph === "" && !key.isOpGlyph && key.label === "."
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: 5
+        width: 3.5
+        height: 3.5
+        radius: 1.75
+        color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
     }
 
     // Crisp macOS geometric vector symbols for ÷ × − + =, backspace, and +/−.

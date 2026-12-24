@@ -967,7 +967,7 @@ Window {
                 text: win.shown.top
                 color: "#9e9e9e"
                 font.family: Theme.uiFont
-                font.pixelSize: win.programmer ? 20 : 21.5
+                font.pixelSize: win.programmer ? 20 : 22
                 font.weight: 500
                 font.letterSpacing: -0.75
                 fontSizeMode: Text.HorizontalFit
