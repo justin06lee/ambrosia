@@ -110,6 +110,38 @@ QVariantMap none()
     return {};
 }
 
+QString localPathOf(const QString &raw)
+{
+    const QString trimmed = raw.trimmed();
+    if (trimmed.isEmpty())
+        return {};
+    const QUrl url(trimmed);
+    const QString path = url.isLocalFile() ? url.toLocalFile() : trimmed;
+    return QFileInfo(path).absoluteFilePath();
+}
+
+QString truncateUtf8Bytes(const QString &input, int maxBytes)
+{
+    QString out;
+    int used = 0;
+    for (int i = 0; i < input.size(); ++i) {
+        const QChar ch = input.at(i);
+        QString piece;
+        if (ch.isHighSurrogate() && i + 1 < input.size() && input.at(i + 1).isLowSurrogate()) {
+            piece = input.mid(i, 2);
+            ++i;
+        } else {
+            piece = QString(ch);
+        }
+        const int bytes = piece.toUtf8().size();
+        if (used + bytes > maxBytes)
+            break;
+        out += piece;
+        used += bytes;
+    }
+    return out;
+}
+
 }
 
 Q_DECLARE_METATYPE(Interfaces)
@@ -137,6 +169,12 @@ Disks::Disks(QObject *parent)
     bus.connect(Service, QString(), QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("PropertiesChanged"), &m_later, SLOT(start()));
     load();
     readTools();
+}
+
+Disks::~Disks()
+{
+    if (m_alive)
+        m_alive->store(false, std::memory_order_release);
 }
 
 Disks *Disks::create(QQmlEngine *, QJSEngine *)
@@ -717,10 +755,14 @@ double Disks::roomIn(const QString &folder) const
 
 void Disks::newImage(const QString &path, double bytes, const QString &format, const QString &name, const QString &scheme, const QString &passphrase)
 {
-    const QUrl pu(path);
-    const QString localPath = pu.isLocalFile() ? pu.toLocalFile() : path;
+    const QString localPath = localPathOf(path);
     if (localPath.isEmpty()) {
         Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QStringLiteral("No destination path specified."));
+        return;
+    }
+    const QFileInfo dstInfo(localPath);
+    if (dstInfo.exists() && (!dstInfo.isFile() || dstInfo.isSymLink())) {
+        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QStringLiteral("Destination must be a regular file path."));
         return;
     }
     if (!std::isfinite(bytes) || bytes < 1048576.0 || bytes > double(1LL << 50)) {
@@ -774,10 +816,8 @@ void Disks::newImage(const QString &path, double bytes, const QString &format, c
 
 void Disks::imageFromFolder(const QString &folder, const QString &targetPath, const QString &format)
 {
-    const QUrl fu(folder);
-    const QString localFolder = QFileInfo(fu.isLocalFile() ? fu.toLocalFile() : folder).absoluteFilePath();
-    const QUrl tu(targetPath);
-    const QString localTarget = targetPath.isEmpty() ? QString() : QFileInfo(tu.isLocalFile() ? tu.toLocalFile() : targetPath).absoluteFilePath();
+    const QString localFolder = localPathOf(folder);
+    const QString localTarget = localPathOf(targetPath);
     const QFileInfo srcInfo(localFolder);
     if (localFolder.isEmpty() || !srcInfo.exists() || !srcInfo.isDir()) {
         Q_EMIT imageOpDone(false, QStringLiteral("Source folder does not exist."));
@@ -785,6 +825,13 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     }
     if (localTarget.isEmpty()) {
         Q_EMIT imageOpDone(false, QStringLiteral("No destination path specified."));
+        return;
+    }
+    const QString canonSrc = srcInfo.canonicalFilePath();
+    const QString canonDstDir = QFileInfo(localTarget).dir().canonicalPath();
+    if (!canonSrc.isEmpty() && !canonDstDir.isEmpty()
+        && (canonDstDir == canonSrc || canonDstDir.startsWith(canonSrc + QLatin1Char('/')))) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Destination image cannot be saved inside the source folder."));
         return;
     }
 
@@ -852,9 +899,14 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     // Read/write (or fallback when mkisofs/mksquashfs is unavailable): populate
     // a rootless ext4 image via `mke2fs -d <folder>`.
     qint64 totalBytes = 0;
+    int fileCount = 0;
     QDirIterator it(localFolder, QDir::Files | QDir::Hidden | QDir::NoSymLinks, QDirIterator::Subdirectories);
     while (it.hasNext()) {
         it.next();
+        if (++fileCount > 500000) {
+            Q_EMIT imageOpDone(false, QStringLiteral("Source folder has too many files for a single ext4 disk image."));
+            return;
+        }
         totalBytes += qMax<qint64>(0, it.fileInfo().size());
         if (totalBytes > (1LL << 50)) {
             Q_EMIT imageOpDone(false, QStringLiteral("Source folder exceeds maximum disk image size."));
@@ -878,7 +930,7 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         return;
     }
     runTool(mke2fs, {QStringLiteral("-t"), QStringLiteral("ext4"), QStringLiteral("-q"), QStringLiteral("-F"),
-                     QStringLiteral("-L"), volName.left(16), QStringLiteral("-d"), localFolder, localTarget},
+                     QStringLiteral("-L"), truncateUtf8Bytes(volName, 16), QStringLiteral("-d"), localFolder, localTarget},
             QStringLiteral("Populating ext4 disk image (%1 bytes) at %2…").arg(aligned).arg(localTarget),
             [localTarget, fmt](bool ok) {
                 if (!ok) {
@@ -891,8 +943,9 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
 
 void Disks::resizeImage(const QString &backingPath, double newBytes)
 {
-    const QFileInfo info(backingPath);
-    if (backingPath.isEmpty() || !info.exists() || !info.isFile()) {
+    const QString absPath = localPathOf(backingPath);
+    const QFileInfo info(absPath);
+    if (absPath.isEmpty() || !info.exists() || !info.isFile()) {
         Q_EMIT imageOpDone(false, QStringLiteral("Selected item is not backed by a writable disk image file."));
         return;
     }
@@ -903,9 +956,9 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
     const qint64 target = qint64(newBytes);
     const qint64 aligned = ((target + 511) / 512) * 512;
     const qint64 oldSize = info.size();
-    Q_EMIT imageOpLine(QStringLiteral("Resizing %1 from %2 to %3 bytes…").arg(backingPath).arg(oldSize).arg(aligned));
+    Q_EMIT imageOpLine(QStringLiteral("Resizing %1 from %2 to %3 bytes…").arg(absPath).arg(oldSize).arg(aligned));
 
-    QFile file(backingPath);
+    QFile file(absPath);
     if (!file.open(QIODevice::ReadWrite) || !file.resize(aligned)) {
         Q_EMIT imageOpDone(false, file.errorString());
         return;
@@ -934,7 +987,7 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
             m_later.start();
             Q_EMIT imageOpDone(true, {});
         });
-        proc->start(resize2fs, {QStringLiteral("-f"), backingPath});
+        proc->start(resize2fs, {QStringLiteral("-f"), absPath});
         return;
     }
     m_later.start();
@@ -943,42 +996,59 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
 
 void Disks::convertImage(const QString &sourcePath, const QString &targetPath, const QString &targetFormat)
 {
-    const QFileInfo srcInfo(sourcePath);
-    if (sourcePath.isEmpty() || !srcInfo.exists() || !srcInfo.isFile()) {
+    const QString absSrc = localPathOf(sourcePath);
+    const QString absTarget = localPathOf(targetPath);
+    const QFileInfo srcInfo(absSrc);
+    if (absSrc.isEmpty() || !srcInfo.exists() || !srcInfo.isFile()) {
         Q_EMIT imageOpDone(false, QStringLiteral("Source disk image file does not exist."));
         return;
     }
-    if (targetPath.isEmpty() || QFileInfo(targetPath).absoluteFilePath() == srcInfo.absoluteFilePath()) {
+    const QFileInfo dstInfo(absTarget);
+    const QString canonSrc = srcInfo.canonicalFilePath();
+    const QString canonDst = dstInfo.canonicalFilePath();
+    if (absTarget.isEmpty() || absTarget == srcInfo.absoluteFilePath()
+        || (!canonSrc.isEmpty() && !canonDst.isEmpty() && canonSrc == canonDst)) {
         Q_EMIT imageOpDone(false, QStringLiteral("Destination must be a different file."));
         return;
     }
     const QString fmt = targetFormat.trimmed().toLower();
-    const bool srcZst = sourcePath.endsWith(QLatin1String(".zst"), Qt::CaseInsensitive);
-    const bool srcGz = sourcePath.endsWith(QLatin1String(".gz"), Qt::CaseInsensitive);
+    const bool srcZst = absSrc.endsWith(QLatin1String(".zst"), Qt::CaseInsensitive);
+    const bool srcGz = absSrc.endsWith(QLatin1String(".gz"), Qt::CaseInsensitive);
+    const QString tmpPath = absTarget + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
 
-    auto startProc = [this, targetPath, fmt](const QString &prog, const QStringList &args, const QString &msg) {
+    auto startProc = [this, absTarget, tmpPath, fmt](const QString &prog, const QStringList &args, const QString &msg) {
         Q_EMIT imageOpLine(msg);
         auto *proc = new QProcess(this);
         proc->setProcessChannelMode(QProcess::MergedChannels);
-        connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+        connect(proc, &QProcess::errorOccurred, this, [this, proc, tmpPath](QProcess::ProcessError err) {
             if (err != QProcess::FailedToStart)
                 return;
-            const QString msg = proc->errorString();
+            const QString errMsg = proc->errorString();
+            QFile::remove(tmpPath);
             proc->deleteLater();
-            Q_EMIT imageOpDone(false, msg);
+            Q_EMIT imageOpDone(false, errMsg);
         });
-        connect(proc, &QProcess::finished, this, [this, proc, targetPath, fmt](int code, QProcess::ExitStatus status) {
-            const bool ok = (status == QProcess::NormalExit && code == 0);
+        connect(proc, &QProcess::finished, this, [this, proc, absTarget, tmpPath, fmt](int code, QProcess::ExitStatus status) {
+            bool ok = (status == QProcess::NormalExit && code == 0);
             proc->setReadChannel(QProcess::StandardOutput);
             const QString out = QString::fromUtf8(proc->read(64 * 1024)).trimmed();
             if (!out.isEmpty())
                 Q_EMIT imageOpLine(out);
-            if (!ok)
-                QFile::remove(targetPath);
-            else if (fmt == QLatin1String("read-only"))
-                QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+            QString errMsg;
+            if (ok) {
+                if (fmt == QLatin1String("read-only"))
+                    QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+                if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(absTarget).constData()) != 0) {
+                    ok = false;
+                    errMsg = QStringLiteral("Could not finalize converted disk image at %1.").arg(absTarget);
+                    QFile::remove(tmpPath);
+                }
+            } else {
+                QFile::remove(tmpPath);
+                errMsg = QStringLiteral("Conversion failed (exit code %1).").arg(code);
+            }
             proc->deleteLater();
-            Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("Conversion failed (exit code %1).").arg(code));
+            Q_EMIT imageOpDone(ok, ok ? QString() : errMsg);
         });
         proc->start(prog, args);
     };
@@ -986,60 +1056,69 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
     if (fmt == QLatin1String("compressed")) {
         const QString zstd = QStandardPaths::findExecutable(QStringLiteral("zstd"));
         if (!zstd.isEmpty()) {
-            startProc(zstd, {QStringLiteral("-T0"), QStringLiteral("-f"), sourcePath, QStringLiteral("-o"), targetPath},
-                      QStringLiteral("Compressing %1 → %2 with zstd…").arg(sourcePath, targetPath));
+            startProc(zstd, {QStringLiteral("-T0"), QStringLiteral("-f"), QStringLiteral("-o"), tmpPath, QStringLiteral("--"), absSrc},
+                      QStringLiteral("Compressing %1 → %2 with zstd…").arg(absSrc, absTarget));
             return;
         }
     }
     if (srcZst) {
         const QString zstd = QStandardPaths::findExecutable(QStringLiteral("zstd"));
         if (!zstd.isEmpty()) {
-            startProc(zstd, {QStringLiteral("-d"), QStringLiteral("-f"), sourcePath, QStringLiteral("-o"), targetPath},
-                      QStringLiteral("Decompressing %1 → %2…").arg(sourcePath, targetPath));
+            startProc(zstd, {QStringLiteral("-d"), QStringLiteral("-f"), QStringLiteral("-o"), tmpPath, QStringLiteral("--"), absSrc},
+                      QStringLiteral("Decompressing %1 → %2…").arg(absSrc, absTarget));
             return;
         }
     }
     if (srcGz) {
         const QString gzip = QStandardPaths::findExecutable(QStringLiteral("gzip"));
         if (!gzip.isEmpty()) {
-            Q_EMIT imageOpLine(QStringLiteral("Decompressing %1 → %2…").arg(sourcePath, targetPath));
+            Q_EMIT imageOpLine(QStringLiteral("Decompressing %1 → %2…").arg(absSrc, absTarget));
             auto *proc = new QProcess(this);
-            proc->setStandardOutputFile(targetPath);
-            connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError err) {
+            proc->setStandardOutputFile(tmpPath);
+            connect(proc, &QProcess::errorOccurred, this, [this, proc, tmpPath](QProcess::ProcessError err) {
                 if (err != QProcess::FailedToStart)
                     return;
-                const QString msg = proc->errorString();
+                const QString errMsg = proc->errorString();
+                QFile::remove(tmpPath);
                 proc->deleteLater();
-                Q_EMIT imageOpDone(false, msg);
+                Q_EMIT imageOpDone(false, errMsg);
             });
-            connect(proc, &QProcess::finished, this, [this, proc, targetPath, fmt](int code, QProcess::ExitStatus status) {
-                const bool ok = (status == QProcess::NormalExit && code == 0);
-                if (!ok)
-                    QFile::remove(targetPath);
-                else if (fmt == QLatin1String("read-only"))
-                    QFile::setPermissions(targetPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+            connect(proc, &QProcess::finished, this, [this, proc, absTarget, tmpPath, fmt](int code, QProcess::ExitStatus status) {
+                bool ok = (status == QProcess::NormalExit && code == 0);
+                QString errMsg;
+                if (ok) {
+                    if (fmt == QLatin1String("read-only"))
+                        QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
+                    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(absTarget).constData()) != 0) {
+                        ok = false;
+                        errMsg = QStringLiteral("Could not finalize converted disk image at %1.").arg(absTarget);
+                        QFile::remove(tmpPath);
+                    }
+                } else {
+                    QFile::remove(tmpPath);
+                    errMsg = QStringLiteral("gzip decompression failed.");
+                }
                 proc->deleteLater();
-                Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("gzip decompression failed."));
+                Q_EMIT imageOpDone(ok, ok ? QString() : errMsg);
             });
-            proc->start(gzip, {QStringLiteral("-dc"), sourcePath});
+            proc->start(gzip, {QStringLiteral("-dc"), QStringLiteral("--"), absSrc});
             return;
         }
     }
 
-    Q_EMIT imageOpLine(QStringLiteral("Converting %1 → %2 (%3)…").arg(sourcePath, targetPath, targetFormat));
-    const QString tmpPath = targetPath + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
-    if (!QFile::copy(sourcePath, tmpPath)) {
+    Q_EMIT imageOpLine(QStringLiteral("Converting %1 → %2 (%3)…").arg(absSrc, absTarget, targetFormat));
+    if (!QFile::copy(absSrc, tmpPath)) {
         QFile::remove(tmpPath);
-        Q_EMIT imageOpDone(false, QStringLiteral("Could not write converted disk image to %1.").arg(targetPath));
+        Q_EMIT imageOpDone(false, QStringLiteral("Could not write converted disk image to %1.").arg(absTarget));
         return;
     }
     if (fmt == QLatin1String("read-only"))
         QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
     else
         QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
-    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(targetPath).constData()) != 0) {
+    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(absTarget).constData()) != 0) {
         QFile::remove(tmpPath);
-        Q_EMIT imageOpDone(false, QStringLiteral("Could not finalize converted disk image at %1.").arg(targetPath));
+        Q_EMIT imageOpDone(false, QStringLiteral("Could not finalize converted disk image at %1.").arg(absTarget));
         return;
     }
     Q_EMIT imageOpDone(true, {});
@@ -1077,7 +1156,10 @@ void Disks::partition(const QString &block, const QStringList &filesystems, cons
             const QString format = spec.value(QStringLiteral("format"), QStringLiteral("ext4")).toString();
             const double rawOffset = spec.value(QStringLiteral("offset")).toDouble();
             const double rawSize = spec.value(QStringLiteral("size")).toDouble();
-            if (!std::isfinite(rawOffset) || rawOffset < 0.0 || !std::isfinite(rawSize) || rawSize <= 0.0) {
+            const bool isLast = (*idx + 1 == specs.size());
+            // UDisks2 CreatePartitionAndFormat uses size == 0 to mean "fill remaining space"
+            // (used for the last partition by disks.mjs partitionSpecs).
+            if (!std::isfinite(rawOffset) || rawOffset < 0.0 || !std::isfinite(rawSize) || rawSize < 0.0 || (rawSize == 0.0 && !isLast)) {
                 *nextPart = nullptr;
                 m_later.start();
                 Q_EMIT imageOpDone(false, QStringLiteral("Invalid partition offset or size."));
@@ -1132,7 +1214,7 @@ void Disks::partition(const QString &block, const QStringList &filesystems, cons
     });
 }
 
-void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cleanupPathOnFail)
+void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cleanupPathOnFail, const QString &renameToOnSuccess)
 {
     const int srcDup = ::fcntl(srcFd, F_DUPFD_CLOEXEC, 0);
     const int dstDup = ::fcntl(dstFd, F_DUPFD_CLOEXEC, 0);
@@ -1146,7 +1228,8 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
     }
 
     QPointer<Disks> self(this);
-    auto *thread = QThread::create([self, srcDup, dstDup, totalBytes, cleanupPathOnFail] {
+    const auto alive = m_alive;
+    auto *thread = QThread::create([self, alive, srcDup, dstDup, totalBytes, cleanupPathOnFail, renameToOnSuccess] {
         constexpr size_t kChunk = 1024 * 1024;
         std::vector<char> buf(kChunk);
         qint64 copied = 0;
@@ -1154,7 +1237,7 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
         bool ok = true;
         QString errMsg;
 
-        while (true) {
+        while (alive->load(std::memory_order_acquire)) {
             ssize_t r = 0;
             do {
                 r = ::read(srcDup, buf.data(), buf.size());
@@ -1187,21 +1270,30 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
                 const QString msg = totalBytes > 0
                     ? QStringLiteral("Copied %1 MB of %2 MB…").arg(copied / (1024 * 1024)).arg(qMax<qint64>(1, totalBytes / (1024 * 1024)))
                     : QStringLiteral("Copied %1 MB…").arg(copied / (1024 * 1024));
-                if (self)
-                    QMetaObject::invokeMethod(self, [self, msg] { if (self) Q_EMIT self->imageOpLine(msg); }, Qt::QueuedConnection);
+                if (alive->load(std::memory_order_acquire))
+                    QMetaObject::invokeMethod(self.data(), [self, msg] { if (self) Q_EMIT self->imageOpLine(msg); }, Qt::QueuedConnection);
             }
         }
+        if (ok && !alive->load(std::memory_order_acquire))
+            ok = false;
         if (ok && ::fsync(dstDup) != 0 && errno != EINVAL) {
             ok = false;
             errMsg = QStringLiteral("Sync error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
         }
-        if (!ok && !cleanupPathOnFail.isEmpty())
-            QFile::remove(cleanupPathOnFail);
         ::close(srcDup);
         ::close(dstDup);
+        if (ok && !renameToOnSuccess.isEmpty() && !cleanupPathOnFail.isEmpty()) {
+            if (std::rename(QFile::encodeName(cleanupPathOnFail).constData(), QFile::encodeName(renameToOnSuccess).constData()) != 0) {
+                ok = false;
+                errMsg = QStringLiteral("Could not finalize image at %1: %2").arg(renameToOnSuccess, QString::fromLocal8Bit(std::strerror(errno)));
+                QFile::remove(cleanupPathOnFail);
+            }
+        } else if (!ok && !cleanupPathOnFail.isEmpty()) {
+            QFile::remove(cleanupPathOnFail);
+        }
 
-        if (self) {
-            QMetaObject::invokeMethod(self, [self, ok, copied, errMsg] {
+        if (alive->load(std::memory_order_acquire)) {
+            QMetaObject::invokeMethod(self.data(), [self, ok, copied, errMsg] {
                 if (!self)
                     return;
                 if (ok)
@@ -1219,6 +1311,10 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
 {
     if (targetBlock.isEmpty() || sourcePath.isEmpty()) {
         Q_EMIT imageOpDone(false, QStringLiteral("Both source and target must be specified."));
+        return;
+    }
+    if (sourcePath == targetBlock) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Source and target volumes cannot be the same."));
         return;
     }
     Q_EMIT imageOpLine(QStringLiteral("Preparing target volume for restore…"));
@@ -1264,17 +1360,18 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
                 });
                 return;
             }
-            const QFileInfo srcInfo(sourcePath);
-            if (!srcInfo.exists() || !srcInfo.isFile()) {
+            const QString absSrc = localPathOf(sourcePath);
+            const QFileInfo srcInfo(absSrc);
+            if (absSrc.isEmpty() || !srcInfo.exists() || !srcInfo.isFile()) {
                 Q_EMIT imageOpDone(false, QStringLiteral("Restore image must be a regular file."));
                 return;
             }
-            QFile srcFile(sourcePath);
+            QFile srcFile(absSrc);
             if (!srcFile.open(QIODevice::ReadOnly)) {
                 Q_EMIT imageOpDone(false, srcFile.errorString());
                 return;
             }
-            Q_EMIT imageOpLine(QStringLiteral("Restoring image %1 (%2 bytes)…").arg(sourcePath).arg(srcFile.size()));
+            Q_EMIT imageOpLine(QStringLiteral("Restoring image %1 (%2 bytes)…").arg(absSrc).arg(srcFile.size()));
             streamFds(srcFile.handle(), dstFd.fileDescriptor(), srcFile.size(), {});
         });
     });
@@ -1282,8 +1379,14 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
 
 void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPath)
 {
-    if (sourceBlock.isEmpty() || targetPath.isEmpty()) {
+    const QString absTarget = localPathOf(targetPath);
+    if (sourceBlock.isEmpty() || absTarget.isEmpty()) {
         Q_EMIT imageOpDone(false, QStringLiteral("Source device and destination path must be specified."));
+        return;
+    }
+    const QFileInfo dstInfo(absTarget);
+    if (dstInfo.exists() && (!dstInfo.isFile() || dstInfo.isSymLink())) {
+        Q_EMIT imageOpDone(false, QStringLiteral("Destination must be a regular file path."));
         return;
     }
     qint64 srcSize = 0;
@@ -1297,7 +1400,7 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
         }
     }
     Q_EMIT imageOpLine(QStringLiteral("Opening %1 for backup…").arg(sourceBlock));
-    call({sourceBlock, BlockI, QStringLiteral("OpenForBackup"), {none()}}, [this, targetPath, srcSize](const QDBusMessage &reply) {
+    call({sourceBlock, BlockI, QStringLiteral("OpenForBackup"), {none()}}, [this, absTarget, srcSize](const QDBusMessage &reply) {
         if (reply.type() == QDBusMessage::ErrorMessage || reply.arguments().isEmpty()) {
             Q_EMIT imageOpDone(false, detailOf(reply));
             return;
@@ -1307,34 +1410,37 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
             Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a readable source descriptor."));
             return;
         }
-        QFile dstFile(targetPath);
+        const QString tmpPath = absTarget + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        QFile dstFile(tmpPath);
         if (!dstFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
             Q_EMIT imageOpDone(false, dstFile.errorString());
             return;
         }
-        Q_EMIT imageOpLine(QStringLiteral("Writing device image to %1…").arg(targetPath));
-        streamFds(srcFd.fileDescriptor(), dstFile.handle(), srcSize, targetPath);
+        Q_EMIT imageOpLine(QStringLiteral("Writing device image to %1…").arg(absTarget));
+        streamFds(srcFd.fileDescriptor(), dstFile.handle(), srcSize, tmpPath, absTarget);
     });
 }
 
 void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
 {
-    if (sourcePath.isEmpty()) {
+    const QString absSrc = localPathOf(sourcePath);
+    if (absSrc.isEmpty()) {
         Q_EMIT imageOpDone(false, QStringLiteral("No disk image was selected."));
         return;
     }
-    const QFileInfo fi(sourcePath);
+    const QFileInfo fi(absSrc);
     if (!fi.exists() || !fi.isFile()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Disk image not found: %1").arg(sourcePath));
+        Q_EMIT imageOpDone(false, QStringLiteral("Disk image not found: %1").arg(absSrc));
         return;
     }
     QPointer<Disks> self(this);
-    auto *thread = QThread::create([self, sourcePath, scanForRestore, totalBytes = fi.size()] {
-        QFile file(sourcePath);
+    const auto alive = m_alive;
+    auto *thread = QThread::create([self, alive, absSrc, scanForRestore, totalBytes = fi.size()] {
+        QFile file(absSrc);
         if (!file.open(QIODevice::ReadOnly)) {
             const QString err = file.errorString();
-            if (self)
-                QMetaObject::invokeMethod(self, [self, err] { if (self) Q_EMIT self->imageOpDone(false, err); }, Qt::QueuedConnection);
+            if (alive->load(std::memory_order_acquire))
+                QMetaObject::invokeMethod(self.data(), [self, err] { if (self) Q_EMIT self->imageOpDone(false, err); }, Qt::QueuedConnection);
             return;
         }
         // Inspect image header/trailer signatures (ISO9660, GPT, MBR, SquashFS, DMG, QCOW2, Btrfs, XFS, ext, NTFS/exFAT, zstd, xz, gzip).
@@ -1383,8 +1489,8 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
         else if (head.size() >= 512 && static_cast<unsigned char>(head[510]) == 0x55 && static_cast<unsigned char>(head[511]) == 0xAA)
             detected = QStringLiteral("Master Boot Record (MBR)");
 
-        if (self) {
-            QMetaObject::invokeMethod(self, [self, detected, totalBytes] {
+        if (alive->load(std::memory_order_acquire)) {
+            QMetaObject::invokeMethod(self.data(), [self, detected, totalBytes] {
                 if (!self) return;
                 Q_EMIT self->imageOpLine(QStringLiteral("Format: %1 (%2 bytes)").arg(detected).arg(totalBytes));
                 Q_EMIT self->imageOpLine(QStringLiteral("Verifying readability and computing SHA-256 checksum…"));
@@ -1397,13 +1503,13 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
         qint64 readTotal = 0;
         qint64 lastReported = 0;
         while (!file.atEnd()) {
-            if (!self)
+            if (!alive->load(std::memory_order_acquire))
                 return;
             const qint64 n = file.read(buf.data(), buf.size());
             if (n < 0) {
                 const QString err = file.errorString();
-                if (self)
-                    QMetaObject::invokeMethod(self, [self, err] { if (self) Q_EMIT self->imageOpDone(false, err); }, Qt::QueuedConnection);
+                if (alive->load(std::memory_order_acquire))
+                    QMetaObject::invokeMethod(self.data(), [self, err] { if (self) Q_EMIT self->imageOpDone(false, err); }, Qt::QueuedConnection);
                 return;
             }
             if (n == 0)
@@ -1415,13 +1521,13 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
                 const QString msg = QStringLiteral("Verified %1 MB of %2 MB…")
                     .arg(readTotal / (1024 * 1024))
                     .arg(qMax<qint64>(1, totalBytes / (1024 * 1024)));
-                if (self)
-                    QMetaObject::invokeMethod(self, [self, msg] { if (self) Q_EMIT self->imageOpLine(msg); }, Qt::QueuedConnection);
+                if (alive->load(std::memory_order_acquire))
+                    QMetaObject::invokeMethod(self.data(), [self, msg] { if (self) Q_EMIT self->imageOpLine(msg); }, Qt::QueuedConnection);
             }
         }
         const QString hex = QString::fromLatin1(sha.result().toHex());
-        if (self) {
-            QMetaObject::invokeMethod(self, [self, hex, readTotal, scanForRestore, detected] {
+        if (alive->load(std::memory_order_acquire)) {
+            QMetaObject::invokeMethod(self.data(), [self, hex, readTotal, scanForRestore, detected] {
                 if (!self) return;
                 Q_EMIT self->imageOpLine(QStringLiteral("SHA-256: %1").arg(hex));
                 if (scanForRestore)
