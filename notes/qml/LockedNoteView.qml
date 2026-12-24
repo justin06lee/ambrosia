@@ -145,6 +145,8 @@ Item {
                 }
                 Platform.Menu {
                     id: pwMenu
+                    onAboutToShow: { const w = pw.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
+                    onAboutToHide: { const w = pw.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
                     Platform.MenuItem { text: "Paste"; enabled: pw.canPaste; onTriggered: pw.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: pw.text.length > 0; onTriggered: pw.selectAll() }
