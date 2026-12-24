@@ -123,6 +123,7 @@ Item {
         Text {
             x: 98; y: 20; width: 370
             text: sheet.headingText
+            textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
             lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap

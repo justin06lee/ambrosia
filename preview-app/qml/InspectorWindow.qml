@@ -324,6 +324,7 @@ Item {
                             id: grpName
                             anchors.centerIn: parent
                             text: parent.modelData.title
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.weight: 500
@@ -381,6 +382,7 @@ Item {
                                 width: parent.width * 0.46
                                 elide: Text.ElideRight
                                 text: mRow.modelData[0]
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: 500
@@ -394,6 +396,7 @@ Item {
                                 horizontalAlignment: Text.AlignRight
                                 elide: Text.ElideRight
                                 text: panel.copiedRow === mRow.modelData[0] ? "Copied" : mRow.modelData[1]
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 color: panel.copiedRow === mRow.modelData[0] ? panel.segActive : panel.valueInk

@@ -266,6 +266,7 @@ Item {
             x: 100; y: 89; width: 230
             elide: Text.ElideRight
             text: sheet.checking ? "Checking URL…" : sheet.errorText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: sheet.errorText !== "" ? "#ff453a" : sheet.bodyInk

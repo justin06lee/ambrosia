@@ -370,6 +370,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: slot.process?.name ?? ""
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: Look.textSize
                     color: slot.ink
@@ -387,6 +388,7 @@ Item {
                         horizontalAlignment: side === "left" ? Text.AlignLeft : side === "center" ? Text.AlignHCenter : Text.AlignRight
                         elide: Text.ElideRight
                         text: slot.process !== null ? Monitor.cell(slot.process, modelData) : ""
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: Look.textSize
                         font.features: { "tnum": 1 }

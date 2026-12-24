@@ -202,6 +202,7 @@ Item {
                         anchors.right: parent.right; anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         text: srvRow.modelData.status
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 11
                         color: srvRow.sel ? "#ffffff" : (Theme.dark ? "#9a9a9a" : "#707070")
                         renderType: Text.NativeRendering

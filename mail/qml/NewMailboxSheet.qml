@@ -192,6 +192,7 @@ Item {
                 width: parent.width - 30
                 elide: Text.ElideRight
                 text: sheet.location
+                textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
