@@ -49,6 +49,7 @@ QtObject {
     property string homeSharingJson: "{}"
     property string burnSettingsJson: "{}"
     property string id3SettingsJson: "{}"
+    property string encoderSettingsJson: "{}"
 
     property Settings store: Settings {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/music.conf"
@@ -89,5 +90,6 @@ QtObject {
         property alias homeSharingJson: prefs.homeSharingJson
         property alias burnSettingsJson: prefs.burnSettingsJson
         property alias id3SettingsJson: prefs.id3SettingsJson
+        property alias encoderSettingsJson: prefs.encoderSettingsJson
     }
 }

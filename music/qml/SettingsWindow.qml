@@ -496,6 +496,20 @@ PreferencesWindow {
         }
     }
 
+    function loadEncoderPrefs() {
+        try {
+            const p = JSON.parse(Prefs.encoderSettingsJson || "{}");
+            return (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+        } catch (e) {
+            return {};
+        }
+    }
+    function saveEncoderPrefs(kind, cfg) {
+        const all = loadEncoderPrefs();
+        all[kind] = cfg;
+        Prefs.encoderSettingsJson = JSON.stringify(all);
+    }
+
     ImportSettingsSheet {
         id: importSheet
         visible: false
@@ -504,5 +518,47 @@ PreferencesWindow {
             Prefs.importQuality = qual;
             Prefs.importErrorCorrection = err;
         }
+        onCustomRequested: (kind) => {
+            const all = settings.loadEncoderPrefs();
+            if (kind === "mp3") {
+                const cur = all.mp3 || {};
+                if (cur.bitRate) settingsMp3Sheet.bitRate = cur.bitRate;
+                if (typeof cur.useVbr === "boolean") settingsMp3Sheet.useVbr = cur.useVbr;
+                if (cur.sampleRate) settingsMp3Sheet.sampleRate = cur.sampleRate;
+                if (cur.channels) settingsMp3Sheet.channels = cur.channels;
+                if (cur.stereoMode) settingsMp3Sheet.stereoMode = cur.stereoMode;
+                if (typeof cur.smartEncoding === "boolean") settingsMp3Sheet.smartEncoding = cur.smartEncoding;
+                if (typeof cur.filterLow === "boolean") settingsMp3Sheet.filterLow = cur.filterLow;
+                settingsMp3Sheet.open((cfg) => {
+                    settings.saveEncoderPrefs("mp3", cfg);
+                    importSheet.quality = "Custom (" + cfg.bitRate + (cfg.useVbr ? ", VBR" : "") + ")";
+                });
+            } else if (kind === "pcm") {
+                const cur = all.pcm || {};
+                if (cur.sampleRate) settingsPcmSheet.sampleRate = cur.sampleRate;
+                if (cur.sampleSize) settingsPcmSheet.sampleSize = cur.sampleSize;
+                if (cur.channels) settingsPcmSheet.channels = cur.channels;
+                settingsPcmSheet.open((cfg) => {
+                    settings.saveEncoderPrefs("pcm", cfg);
+                    importSheet.quality = "Custom (" + cfg.sampleRate + ", " + cfg.sampleSize + ", " + cfg.channels + ")";
+                });
+            } else {
+                const cur = all.aac || {};
+                if (cur.bitRate) settingsAacSheet.bitRate = cur.bitRate;
+                if (cur.sampleRate) settingsAacSheet.sampleRate = cur.sampleRate;
+                if (cur.channels) settingsAacSheet.channels = cur.channels;
+                if (typeof cur.useVbr === "boolean") settingsAacSheet.useVbr = cur.useVbr;
+                if (typeof cur.useHe === "boolean") settingsAacSheet.useHe = cur.useHe;
+                if (typeof cur.optimizeVoice === "boolean") settingsAacSheet.optimizeVoice = cur.optimizeVoice;
+                settingsAacSheet.open((cfg) => {
+                    settings.saveEncoderPrefs("aac", cfg);
+                    importSheet.quality = "Custom (" + cfg.bitRate + (cfg.useVbr ? ", VBR" : "") + ")";
+                });
+            }
+        }
     }
+
+    AacEncoderSheet { id: settingsAacSheet; visible: false }
+    Mp3EncoderSheet { id: settingsMp3Sheet; visible: false }
+    PcmEncoderSheet { id: settingsPcmSheet; visible: false }
 }
