@@ -8,5 +8,11 @@ Icon=org.ambrosia.messages
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 MimeType=x-scheme-handler/sms;x-scheme-handler/imessage;
+StartupNotify=true
 StartupWMClass=org.ambrosia.messages
 Keywords=imessage;sms;chat;text;bluebubbles;apple;
+Actions=new-message;
+
+[Desktop Action new-message]
+Name=New Message
+Exec=ambrosia-messages --new

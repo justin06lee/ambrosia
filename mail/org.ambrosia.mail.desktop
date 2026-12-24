@@ -1,11 +1,18 @@
 [Desktop Entry]
 Type=Application
 Name=Mail
+GenericName=Email
 Comment=Read, organize, and send email
 Icon=org.ambrosia.mail
 Exec=ambrosia-mail %U
 Categories=Network;Email;
 MimeType=x-scheme-handler/mailto;message/rfc822;application/mbox;
+Keywords=mail;email;inbox;compose;imap;smtp;messages;newsletter;
 StartupNotify=true
 StartupWMClass=org.ambrosia.mail
 SingleMainWindow=true
+Actions=new-message;
+
+[Desktop Action new-message]
+Name=New Message
+Exec=ambrosia-mail mailto:

@@ -10,3 +10,8 @@ Categories=Qt;Office;Utility;
 Keywords=reminder;reminders;todo;to-do;task;tasks;list;due;
 StartupNotify=true
 StartupWMClass=org.ambrosia.reminders
+Actions=new-reminder;
+
+[Desktop Action new-reminder]
+Name=New Reminder
+Exec=ambrosia-reminders --new
