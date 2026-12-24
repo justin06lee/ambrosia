@@ -26,6 +26,10 @@ Item {
     property string checkboxLabel: "Remember this password"
     property var onSignIn: null
     property var onCreateAccount: null
+    property var onHelp: null
+    property var onOther: null
+    signal helpRequested()
+    signal otherRequested()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
@@ -142,6 +146,7 @@ Item {
         Text {
             x: 104; y: 20; width: 398; height: 16
             text: sheet.headingText
+            textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
             verticalAlignment: Text.AlignVCenter
@@ -152,6 +157,7 @@ Item {
         Text {
             x: 104; y: 47; width: 398; height: 14
             text: sheet.explanationText
+            textFormat: Text.PlainText
             color: sheet.mutedInk
             font.family: Theme.uiFont; font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
@@ -162,6 +168,7 @@ Item {
         Text {
             x: 104; y: 72; width: 398; height: 14
             text: sheet.errorText
+            textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : "#ff453a"
             font.family: Theme.uiFont; font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
@@ -259,7 +266,11 @@ Item {
             x: 20; y: 186; width: 24; height: 24; radius: 12
             color: helpA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "?"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 14 }
-            MouseArea { id: helpA; anchors.fill: parent; onClicked: {} }
+            MouseArea {
+                id: helpA; anchors.fill: parent
+                Accessible.role: Accessible.Button; Accessible.name: "Help"
+                onClicked: { if (sheet.onHelp) sheet.onHelp(); else sheet.helpRequested(); }
+            }
         }
 
         // Other button (104, 186, 58.5×24)
@@ -267,7 +278,11 @@ Item {
             x: 104; y: 186; width: 58.5; height: 24; radius: 6
             color: otherA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; text: "Other"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
-            MouseArea { id: otherA; anchors.fill: parent; onClicked: {} }
+            MouseArea {
+                id: otherA; anchors.fill: parent
+                Accessible.role: Accessible.Button; Accessible.name: "Other"
+                onClicked: { if (sheet.onOther) sheet.onOther(); else sheet.otherRequested(); }
+            }
         }
 
         // Create Apple Account button (162.5, 186, 156.5×24)

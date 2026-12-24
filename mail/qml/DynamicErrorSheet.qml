@@ -21,6 +21,8 @@ Item {
     property string primaryLabel: "Try Again"
     property var onSecondary: null
     property var onPrimary: null
+    property var onHelp: null
+    signal helpRequested()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
@@ -187,7 +189,18 @@ Item {
                 font.pixelSize: 14
             }
 
-            MouseArea { id: helpArea; anchors.fill: parent; onClicked: {} }
+            MouseArea {
+                id: helpArea
+                anchors.fill: parent
+                Accessible.role: Accessible.Button
+                Accessible.name: "Help"
+                onClicked: {
+                    if (sheet.onHelp)
+                        sheet.onHelp();
+                    else
+                        sheet.helpRequested();
+                }
+            }
         }
 
         // Secondary button (x=183, y=102, w=136, h=24, radius=7)
