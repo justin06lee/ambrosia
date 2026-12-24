@@ -50,7 +50,7 @@ QtObject {
     readonly property real headPad: 12.5
     readonly property int trailing: 25
     readonly property int minName: 120
-    readonly property int textSize: 12
+    readonly property int textSize: 11
 
     // Under the table: a rule, then a box 90 tall and 580 wide (590 on
     // Network) in three panes, 12 under the rule and 14 off the bottom.

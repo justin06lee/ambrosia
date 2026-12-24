@@ -87,8 +87,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: heading.side === "left" ? heading.lead
                 : heading.side === "center" ? (heading.width - width) / 2
-                : heading.width - width - (heading.sorting ? 21 : Look.headPad)
-            width: Math.min(implicitWidth, heading.width - (heading.side === "left" ? heading.lead + (heading.sorting ? 21 : 6) : 6 + (heading.sorting ? 21 : Look.headPad)))
+                : heading.width - width - (heading.sorting ? 26 : Look.headPad)
+            width: Math.min(implicitWidth, heading.width - (heading.side === "left" ? heading.lead + (heading.sorting ? 26 : 6) : 13 + (heading.sorting ? 26 : Look.headPad)))
             elide: Text.ElideRight
             text: heading.title
             font.family: Theme.uiFont
@@ -101,12 +101,12 @@ Item {
         }
         Glyph {
             visible: heading.sorting
-            x: heading.width - 8 - 9.5
+            x: heading.width - 16
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
-            size: 11
-            weight: 2.1
+            size: 10.5
+            weight: 2.2
             color: Look.sortArrow
             rotation: table.window.sort.descending ? 0 : 180
         }

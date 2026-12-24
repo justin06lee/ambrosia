@@ -103,26 +103,16 @@ Canvas {
                 ++first;
             if (first < n) {
                 const level = (i) => Math.min(floor, h - share(rawAt(i)) * (h - 1));
+                const leadX = Math.max(0.5, x(first) - step);
+                const rightX = Math.min(w - 0.5, x(n - 1));
                 ctx.beginPath();
-                ctx.moveTo(x(first), floor);
+                ctx.moveTo(leadX, floor);
                 for (let i = first; i < n; ++i)
-                    ctx.lineTo(x(i), level(i));
-                ctx.lineTo(x(n - 1), floor);
+                    ctx.lineTo(Math.min(rightX, x(i)), level(i));
+                ctx.lineTo(rightX, floor);
                 ctx.closePath();
-                ctx.fillStyle = soft(up);
+                ctx.fillStyle = Qt.rgba(up.r, up.g, up.b, Look.dark ? 0.36 : 0.34);
                 ctx.fill();
-
-                ctx.beginPath();
-                ctx.moveTo(first === n - 1 ? x(first) - step : x(first), level(first));
-                for (let i = first; i < n; ++i)
-                    ctx.lineTo(x(i), level(i));
-                ctx.lineWidth = 1;
-                ctx.strokeStyle = up;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(first === n - 1 ? x(first) - step : x(first), floor);
-                ctx.lineTo(w, floor);
                 ctx.lineWidth = 1;
                 ctx.strokeStyle = up;
                 ctx.stroke();

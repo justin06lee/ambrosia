@@ -74,9 +74,10 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: pane.title
                 font.family: Theme.uiFont
-                font.pixelSize: 10
+                font.pixelSize: 9
                 font.weight: 700
-                font.letterSpacing: 0.4
+                font.letterSpacing: 0.1
+                font.variableAxes: ({ "opsz": 9 })
                 color: pane.choices.length > 0 ? Look.statText : Look.graphTitle
                 renderType: Text.NativeRendering
             }
@@ -113,7 +114,7 @@ Item {
             id: drawing
             x: 3
             y: 26
-            width: parent.width - 6
+            width: parent.width - 7.5
             height: parent.height - y - 3
         }
     }
@@ -216,23 +217,36 @@ Item {
             }
         }
         // The three are what Memory Used is made of: the rule between the
-        // panes points at that row.
-        Item {
+        // panes points at that row (macOS 27.3: 14 pt tall, 7.5 pt left tip).
+        Canvas {
+            id: memoryCaret
             visible: panel.tabKey === "memory"
-            x: panel.cuts[1] - 5
-            y: 34.75 - 7
-            width: 6
-            height: 14
-            clip: true
-            Rectangle {
-                x: 2
-                y: 2.5
-                width: 9
-                height: 9
-                rotation: 45
-                color: Look.boxFill
-                border.width: 1
-                border.color: Look.boxRule
+            x: panel.cuts[1] - 8
+            y: 27
+            width: 10
+            height: 16
+            property color fillCol: Look.boxFill
+            property color ruleCol: Look.boxRule
+            onFillColChanged: requestPaint()
+            onRuleColChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                if (!ctx) return;
+                ctx.reset();
+                ctx.beginPath();
+                ctx.moveTo(9.5, 0.5);
+                ctx.lineTo(0.5, 8);
+                ctx.lineTo(9.5, 15.5);
+                ctx.closePath();
+                ctx.fillStyle = fillCol;
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(8.5, 1);
+                ctx.lineTo(0.5, 8);
+                ctx.lineTo(8.5, 15);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = ruleCol;
+                ctx.stroke();
             }
         }
 
