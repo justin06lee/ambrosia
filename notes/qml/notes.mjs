@@ -59,7 +59,7 @@ export function textOf(para) {
 // The file.
 
 const flags = ["bold", "italic", "underline", "strike"];
-const marks = { bold: ["**", "**"], italic: ["*", "*"], underline: ["<u>", "</u>"], strike: ["~~", "~~"] };
+const marks = Object.assign(Object.create(null), { bold: ["**", "**"], italic: ["*", "*"], underline: ["<u>", "</u>"], strike: ["~~", "~~"] });
 export const highlightColors = ["purple", "pink", "orange", "mint", "blue"];
 
 function isSpace(c) {
@@ -75,6 +75,14 @@ function escaped(text, inLink) {
     let out = "";
     for (let at = 0; at < text.length; ++at) {
         const c = text[at], before = text[at - 1], after = text[at + 1];
+        if (c === "`") {
+            const close = text.indexOf("`", at + 1);
+            if (close > at + 1) {
+                out += text.slice(at, close + 1);
+                at = close;
+                continue;
+            }
+        }
         if (c === "\\" || c === "*")
             out += "\\" + c;
         else if (c === "~" && (before === "~" || after === "~"))
@@ -394,6 +402,14 @@ function inlineIn(source, depth) {
             at += 2;
             continue;
         }
+        if (c === "`") {
+            const close = source.indexOf("`", at + 1);
+            if (close > at + 1) {
+                buffer += source.slice(at, close + 1);
+                at = close + 1;
+                continue;
+            }
+        }
         if (c === "!" && source[at + 1] === "[") {
             const picture = /^!\[(?:\\.|[^\]\\])*\]\(\.\.\/\.attachments\/([^()\s\/<>]+)\)/.exec(source.slice(at));
             if (picture) {
@@ -415,11 +431,12 @@ function inlineIn(source, depth) {
             const link = /^\[((?:\\.|[^\]\\])*)\]\((?:<([^<>]*)>|([^()\s<>]*(?:\([^()\s<>]*\)[^()\s<>]*)*))\)/.exec(source.slice(at));
             const where = link ? (link[2] !== undefined ? link[2] : link[3]) : "";
             if (link && where !== "" && link[1] !== "") {
+                const safeLink = /^\s*(?:javascript|vbscript|data):/i.test(where) ? "" : where;
                 if (level < 16) {
                     for (const run of inlineIn(link[1], level + 1))
-                        special(run.text, { bold: run.bold, italic: run.italic, underline: run.underline, strike: run.strike, highlight: run.highlight, link: where });
+                        special(run.text, { bold: run.bold, italic: run.italic, underline: run.underline, strike: run.strike, highlight: run.highlight, link: safeLink });
                 } else {
-                    special(link[1], { link: where });
+                    special(link[1], { link: safeLink });
                 }
                 at += link[0].length;
                 continue;
@@ -1167,20 +1184,28 @@ export function sections(rows, now, by, grouped, pinnedApart) {
 // smart search tokens: is:pinned, is:locked, has:checklist, has:unchecked,
 // has:attachments, tag:<name>, and folder:<name>.
 export function found(rows, query) {
-    const words = String(query).toLowerCase().split(/\s+/).filter(word => word !== "");
+    if (!Array.isArray(rows))
+        return [];
+    const words = String(query ?? "").toLowerCase().split(/\s+/).filter(word => word !== "");
     if (words.length === 0)
         return rows;
     return rows.filter(row => words.every(word => {
         if (word === "is:pinned")
             return !!row.pinned;
+        if (word === "is:unpinned")
+            return !row.pinned;
         if (word === "is:locked")
             return !!row.locked;
+        if (word === "is:unlocked")
+            return !row.locked;
         if (word === "has:checklist" || word === "has:checklists")
             return !!row.hasChecklist;
         if (word === "has:unchecked")
             return !!row.hasUnchecked;
         if (word === "has:attachment" || word === "has:attachments")
             return (row.pictures || []).length > 0;
+        if (word === "has:link" || word === "has:links")
+            return (row.links || []).length > 0;
         if (word.startsWith("tag:")) {
             const want = word.slice(4).replace(/^#/, "");
             return want === ""
