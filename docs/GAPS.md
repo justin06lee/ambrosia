@@ -68,7 +68,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     1. Live Freedesktop notification bodies render raw HTML tags verbatim (`<html>The background service <tt>ollama.service</tt> has been terminated...`).
     2. Light-mode notification cards look muddy/purple-grey instead of macOS 27.3's crisp milky frosted cards; giant white `"Notification Center"` heading + bare `x` button and zero default widgets.
 
-- [ ] **A7. Spotlight — macOS 27.3 floating scope buttons & Light pill frost (opened constantly; Light & Dark)**
+- [ ] **A7. Spotlight — macOS 27.3 floating scope buttons & Light pill frost (opened constantly; Light & Dark)** *(coded in `feat-spotlight-27-3-a7`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/live/audit-light-spotlight-c.png`, `out/live/audit-dark-spotlight-c.png`):
     1. Missing macOS 27.3's 4 floating circular mode buttons (`Applications`, `Files`, `Actions`, `Clipboard`) alongside the Spotlight search bar.
     2. Light-mode pill frost too transparent over warm wallpaper.

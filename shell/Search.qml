@@ -1044,7 +1044,16 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "ambrosia-search"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    BackgroundEffect.blurRegion: Region { item: panel; radius: panel.corner }
+    BackgroundEffect.blurRegion: Region {
+        regions: [
+            panelBlur,
+            scopeApps.blurArea,
+            scopeFiles.blurArea,
+            scopeActions.blurArea,
+            scopeClipboard.blurArea,
+        ]
+    }
+    Region { id: panelBlur; item: panel; radius: panel.corner }
 
     onOpenChanged: {
         query = "";
@@ -1071,20 +1080,23 @@ PanelWindow {
     Item {
         id: panel
         readonly property bool expanded: search.results.length > 0
-        // macOS 26 Spotlight: full Liquid Glass capsule (radius = height/2) when
+        // macOS 27 Spotlight: full Liquid Glass capsule (radius = height/2) when
         // compact, 26 pt corners when expanded with results.
         readonly property real corner: expanded ? 26 : fieldRow.height / 2
-        x: (parent.width - width) / 2
+        // Keep centered on wide screens; shift slightly left on narrow displays so the
+        // 4 floating scope circles stay inside the viewport with >= 16 pt margin.
+        readonly property real scopeGroupWidth: 14 + 4 * 48 + 3 * 10
+        x: Math.max(16, Math.min((parent.width - width) / 2, parent.width - width - scopeGroupWidth - 16))
         y: parent.height * 0.22
         width: 640
         height: fieldRow.height + (expanded ? list.height + 1 + 2 * Theme.space.s2 : 0)
 
         Glass {
             anchors.fill: parent
-            material: "clear"
-            tint: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(1, 1, 1, 0.34)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.36 : 0.82)
-            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.68) : Qt.rgba(0, 0, 0, 0.24)
+            material: "regular"
+            tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.56) : Qt.rgba(0.98, 0.98, 0.99, 0.68)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.36 : 0.88)
+            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.54) : Qt.rgba(0, 0, 0, 0.12)
             radius: panel.corner
             shadow: Theme.color.shadow.popover
             ring: true
@@ -1627,5 +1639,97 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // macOS 27 Spotlight floating circular Liquid Glass scope buttons
+    // (Applications ⌘1, Files ⌘2, Actions ⌘3, Clipboard ⌘4) alongside the search bar.
+    component ScopeCircle: Item {
+        id: sc
+        required property string mode
+        required property string title
+        required property string shortcut
+        required property string glyph
+        readonly property bool active: search.scopeMode === mode
+        readonly property Region blurArea: Region { item: sc; radius: width / 2 }
+        width: 48
+        height: 48
+        Accessible.role: Accessible.Button
+        Accessible.name: sc.title + " (" + sc.shortcut + ")"
+
+        Glass {
+            anchors.fill: parent
+            material: "regular"
+            tint: sc.active
+                ? Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.86 : 0.90)
+                : (Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.56) : Qt.rgba(0.98, 0.98, 0.99, 0.68))
+            rimColor: Qt.rgba(1, 1, 1, sc.active ? 0.48 : (Theme.dark ? 0.36 : 0.88))
+            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.50) : Qt.rgba(0, 0, 0, 0.12)
+            radius: width / 2
+            shadow: Theme.color.shadow.popover
+            ring: true
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+            color: scArea.pressed
+                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10))
+                : scArea.containsMouse && !sc.active
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05))
+                    : "transparent"
+        }
+
+        Icon {
+            anchors.centerIn: parent
+            name: sc.glyph
+            size: 21
+            weight: 1.65
+            color: sc.active ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(0, 0, 0, 0.72))
+        }
+
+        // Hover tooltip badge directly underneath the circle.
+        Rectangle {
+            visible: scArea.containsMouse
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: parent.height + 8
+            width: tipLabel.implicitWidth + 16
+            height: 22
+            radius: 11
+            color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.88) : Qt.rgba(0.98, 0.98, 0.99, 0.92)
+            border.width: 0.5
+            border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.12)
+
+            Label {
+                id: tipLabel
+                anchors.centerIn: parent
+                text: sc.title + " " + sc.shortcut
+                font.pixelSize: 11
+                font.weight: Font.Medium
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.78)
+            }
+        }
+
+        MouseArea {
+            id: scArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                search.toggleScope(sc.mode);
+                field.forceActiveFocus();
+            }
+        }
+    }
+
+    Row {
+        id: scopeButtons
+        x: panel.x + panel.width + 14
+        y: panel.y + Math.round((fieldRow.height - 48) / 2)
+        spacing: 10
+
+        ScopeCircle { id: scopeApps;      mode: "apps";      title: "Applications"; shortcut: "⌘1"; glyph: "appsGrid" }
+        ScopeCircle { id: scopeFiles;     mode: "files";     title: "Files";        shortcut: "⌘2"; glyph: "folder" }
+        ScopeCircle { id: scopeActions;   mode: "actions";   title: "Actions";      shortcut: "⌘3"; glyph: "actionsSpark" }
+        ScopeCircle { id: scopeClipboard; mode: "clipboard"; title: "Clipboard";    shortcut: "⌘4"; glyph: "clipboard" }
     }
 }
