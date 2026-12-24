@@ -86,6 +86,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 lineHeight: 18
                 lineHeightMode: Text.FixedHeight
                 wrapMode: Text.WordWrap
@@ -117,6 +119,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

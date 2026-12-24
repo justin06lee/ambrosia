@@ -16,11 +16,13 @@ Rectangle {
     property string statusText: "Verifying Server Settings"
 
     Text {
-        x: 0; y: 20; width: root.width; height: 16
+        x: 0; y: 20.5; width: root.width; height: 16
         text: root.statusText
-        color: root.dark ? "#ffffff" : "#000000"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

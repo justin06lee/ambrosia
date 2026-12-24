@@ -22,20 +22,21 @@ Rectangle {
     signal removeFromServerRequested(int row)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color disabledBtnFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color disabledBtnInk: dark ? "#6f6e6e" : "#9a9a9a"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
+    readonly property color disabledBtnFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disabledBtnInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headerBottom: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color headerBottomSub: dark ? "#323232" : "#e8e8e8"
     readonly property color headerTick: dark ? "#444444" : "#e5e5e5"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color rowOdd: dark ? "#2d2d2d" : "#f5f5f5"
+    readonly property color accentBlue: "#017aff"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color headerInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     implicitWidth: 511
     implicitHeight: 356
@@ -53,6 +54,8 @@ Rectangle {
         color: pane.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
@@ -74,6 +77,8 @@ Rectangle {
             color: pane.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -150,9 +155,9 @@ Rectangle {
                 color: pane.headerBottomSub
             }
 
-            // Column ticks at global x = 49, 174, 304, 399 (relative to x=18: 31, 156, 286, 381)
+            // Column ticks at global x = 49, 169.5, 295, 385.5, 475.5 (relative to x=18: 31, 151.5, 277, 367.5, 457.5)
             Repeater {
-                model: [31, 156, 286, 381]
+                model: [31, 151.5, 277, 367.5, 457.5]
                 Rectangle {
                     required property real modelData
                     x: modelData
@@ -170,13 +175,13 @@ Rectangle {
                 width: 3
                 height: 3
                 radius: 1.5
-                color: pane.labelInk
+                color: pane.headerInk
             }
 
-            Text { x: 37; y: 0; width: 116; height: 27; text: "From"; color: pane.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 162; y: 0; width: 120; height: 27; text: "Subject"; color: pane.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 292; y: 0; width: 86; height: 27; text: "Date Received"; color: pane.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
-            Text { x: 386; y: 0; width: 78; height: 27; text: "Size"; color: pane.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+            Text { x: 37.5; y: 0; width: 110; height: 27; text: "From"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 158; y: 0; width: 115; height: 27; text: "Subject"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 284; y: 0; width: 80; height: 27; text: "Date Received"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 372; y: 0; width: 75; height: 27; text: "Size"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         }
 
         // 16pt alternating zebra rows (y=29 .. 269)
@@ -193,7 +198,7 @@ Rectangle {
                     required property int index
                     x: 0
                     y: index * 16
-                    width: parent.width
+                    width: pane.dark ? parent.width : (parent.width - 16)
                     height: 16
                     color: index === pane.selectedRow
                         ? pane.accentBlue
@@ -209,9 +214,9 @@ Rectangle {
         }
     }
 
-    // Bottom progress caption (39, 323, 320×14, 11pt)
+    // Bottom progress caption (41.5, 323, 320×14, 11pt)
     Text {
-        x: 39
+        x: 41.5
         y: 323
         width: 320
         height: 14
@@ -219,6 +224,8 @@ Rectangle {
         color: pane.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -240,6 +247,8 @@ Rectangle {
             color: pane.canRemove ? pane.btnInk : pane.disabledBtnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

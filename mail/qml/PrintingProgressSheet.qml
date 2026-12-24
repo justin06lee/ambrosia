@@ -20,11 +20,11 @@ Item {
     property var onCancel: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
+    readonly property color accentBlue: "#017aff"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(text, cb) {
         statusText = text || "Generating content to print…";
@@ -77,16 +77,18 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Status label (20, 20, 270×16)
+        // Status label (20, 20.5, 270×16)
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 270
             height: 16
-            text: sheet.statusText
+            text: sheet.matchNib ? "Generating content to print..." : sheet.statusText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -98,13 +100,14 @@ Item {
             width: 196
             height: 8
             radius: 4
-            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+            color: sheet.dark ? "#454444" : "#e5e5e5"
+            clip: true
 
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 0.5
                 radius: 3.5
-                color: sheet.dark ? "#353333" : "#f0f0f0"
+                color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             }
 
             Rectangle {
@@ -113,17 +116,17 @@ Item {
                 width: Math.max(4, Math.round(196 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
                 radius: 4
-                color: sheet.activeControls ? sheet.accentBlue : "#aaaaaa"
+                color: (!sheet.matchNib && sheet.activeControls && sheet.progress > 0) ? sheet.accentBlue : "#aaaaaa"
             }
         }
 
-        // Cancel button (224, 44, 66×24, r=7)
+        // Cancel button (224, 44, 66×24, r=6)
         Rectangle {
             x: 224
             y: 44
             width: 66
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -132,6 +135,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
