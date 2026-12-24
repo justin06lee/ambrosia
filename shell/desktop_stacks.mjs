@@ -183,6 +183,7 @@ export function parseFilesConf(iniText) {
         optical: true,
         servers: false,
         foldersFirstDesktop: false,
+        warnEmptyTrash: true,
     };
     if (!iniText || typeof iniText !== "string")
         return out;
@@ -205,6 +206,7 @@ export function parseFilesConf(iniText) {
         else if (key === "desktopOptical") out.optical = parseBool(val, out.optical);
         else if (key === "desktopServers") out.servers = parseBool(val, out.servers);
         else if (key === "foldersFirstDesktop") out.foldersFirstDesktop = parseBool(val, out.foldersFirstDesktop);
+        else if (key === "warnEmptyTrash") out.warnEmptyTrash = parseBool(val, out.warnEmptyTrash);
     }
     return out;
 }

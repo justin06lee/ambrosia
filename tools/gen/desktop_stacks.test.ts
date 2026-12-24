@@ -110,13 +110,15 @@ describe("Desktop Stacks & Mounted External Drives", () => {
             optical: true,
             servers: false,
             foldersFirstDesktop: false,
+            warnEmptyTrash: true,
         });
-        expect(Stacks.parseFilesConf("[General]\ndesktopHardDisks=true\ndesktopExternalDisks=false\ndesktopOptical=false\ndesktopServers=true\nfoldersFirstDesktop=true\n")).toEqual({
+        expect(Stacks.parseFilesConf("[General]\ndesktopHardDisks=true\ndesktopExternalDisks=false\ndesktopOptical=false\ndesktopServers=true\nfoldersFirstDesktop=true\nwarnEmptyTrash=false\n")).toEqual({
             hardDisks: true,
             externalDisks: false,
             optical: false,
             servers: true,
             foldersFirstDesktop: true,
+            warnEmptyTrash: false,
         });
     });
 
