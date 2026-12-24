@@ -5999,4 +5999,105 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("94. R2671–R2679 Mail/Messages incoming attachments & Save/Reveal, 100% file-drop apps, final C++ FIFO sweep, iCloud parity, Fire/Night BG sounds & 15/15 field-aware Edit menus", () => {
+        const missing: string[] = [];
+
+        // 1. R2671 & R2678: Mail incoming MIME extraction + Save / Save All / Reveal
+        const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        if (!mailStore.includes("saveAttachmentPart") || !mailStore.includes("extractMimeBody("))
+            missing.push("mail/src/store.cpp missing incoming MIME attachment extraction");
+        const mailApp = readFileSync(join(ROOT, "mail/src/app.cpp"), "utf8");
+        if (!mailApp.includes("App::saveAttachment(") || !mailApp.includes("App::saveAllAttachments(") || !mailApp.includes("App::revealAttachment("))
+            missing.push("mail/src/app.cpp missing saveAttachment/saveAllAttachments/revealAttachment");
+        if (!readFileSync(join(ROOT, "mail/qml/MenuBar.qml"), "utf8").includes("App.saveAllAttachments("))
+            missing.push("mail/qml/MenuBar.qml missing File > Save Attachments…");
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("Save All…"))
+            missing.push("mail/qml/MailWindow.qml missing Save All… button");
+
+        // 2. R2672 & R2678: Messages incoming attachments + Open/Save/Reveal context menu
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        if (!msgClient.includes('"with"), QStringLiteral("attachment")') || !msgClient.includes("MessagesClient::resolveAttachment(") || !msgClient.includes("MessagesClient::saveAttachment(") || !msgClient.includes("MessagesClient::revealAttachment("))
+            missing.push("messages/src/client.cpp missing incoming attachment download/save/reveal");
+        if (!readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8").includes("id: msgAttMenu"))
+            missing.push("messages/qml/MessagesWindow.qml missing msgAttMenu attachment context menu");
+
+        // 3. R2673 & R2674: 100% file-accepting native apps support DropArea
+        for (const rel of [
+            "mail/qml/ComposeSheet.qml",
+            "mail/qml/MailWindow.qml",
+            "calendar/qml/CalendarWindow.qml",
+            "reminders/qml/RemindersWindow.qml",
+            "preview-app/qml/PreviewWindow.qml",
+            "disk-utility/qml/DiskUtilityWindow.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("DropArea"))
+                missing.push(`${rel} missing DropArea`);
+        }
+
+        // 4. R2675: Final 10-file C++ regular-file FIFO sweep
+        for (const rel of [
+            "settings/src/preferences.cpp",
+            "files/src/app.cpp",
+            "files/src/index.cpp",
+            "files/src/places.cpp",
+            "files/src/tags.cpp",
+            "music/src/app.cpp",
+            "music/src/library.cpp",
+            "mail/src/app.cpp",
+            "mail/src/store.cpp",
+            "fontbook/src/library.cpp",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes(".isFile()"))
+                missing.push(`${rel} missing regular-file isFile() guard`);
+        }
+
+        // 5. R2676: iCloud bounded regular reads, Base64 photo filenameEnc, stale .vcf pruning & RFC 5545 escaping
+        const icloudPy = readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8");
+        for (const sym of ["def _read_regular_text(", "def _decode_cloudkit_filename(", "def _escape_ics_text(", "def _format_reminder_due(", "stale.unlink(missing_ok=True)"]) {
+            if (!icloudPy.includes(sym))
+                missing.push(`icloud/ambrosia-icloud missing ${sym}`);
+        }
+
+        // 6. R2677: Fire & Night Background Sounds + FIFO/symlink-safe NC ICS readers & case-insensitive nc_calendar.mjs
+        const bgPy = readFileSync(join(ROOT, "shell/bg_sounds.py"), "utf8");
+        if (!bgPy.includes('elif name == "fire":') || !bgPy.includes('elif name == "night":'))
+            missing.push("shell/bg_sounds.py missing Fire/Night sound profiles");
+        for (const rel of ["settings/qml/AccessibilityOptionsPage.qml", "shell/StatusPopover.qml", "shell/MenuBar.qml"]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes('"Fire"') || !txt.includes('"Night"'))
+                missing.push(`${rel} missing Fire/Night Background Sounds choices`);
+        }
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!ncQml.includes('head -c 4194304 -- "$f"') || !ncQml.includes('os.path.dirname(realp) != rdir'))
+            missing.push("shell/NotificationCenter.qml missing bounded FIFO-safe ICS readers or reminders dir guard");
+        if (!readFileSync(join(ROOT, "shell/nc_calendar.mjs"), "utf8").includes('if (!hasPercent) updated.push("PERCENT-COMPLETE:100")'))
+            missing.push("shell/nc_calendar.mjs missing PERCENT-COMPLETE:100 insertion");
+        if (!readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8").includes("noto-fonts-emoji python)"))
+            missing.push("packaging/PKGBUILD missing explicit python dep in ambrosia-shell");
+
+        // 7. R2679: Universal field-aware Edit menus across Font Book, Activity Monitor, Disk Utility & Calculator (15/15 apps)
+        for (const rel of [
+            "fontbook/qml/FontBookWindow.qml",
+            "activity-monitor/qml/MonitorWindow.qml",
+            "disk-utility/qml/DiskUtilityWindow.qml",
+            "calculator/qml/CalculatorWindow.qml",
+        ]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("function activeTextField()") || !txt.includes("function isSecretField("))
+                missing.push(`${rel} missing activeTextField/isSecretField helpers`);
+        }
+        for (const rel of [
+            "fontbook/qml/MenuBar.qml",
+            "activity-monitor/qml/MenuBar.qml",
+            "disk-utility/qml/MenuBar.qml",
+            "calculator/qml/MenuBar.qml",
+        ]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("id: editMenu") || !txt.includes('text: "Undo"') || !txt.includes('text: "Cut"'))
+                missing.push(`${rel} missing field-aware Edit menu`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
