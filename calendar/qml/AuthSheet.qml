@@ -15,8 +15,8 @@ Item {
     property bool matchNib: false
     property bool useAppIcon: true
     property alias cardItem: card
-    property string heading: "Authentication required"
-    property string subtitle: "Enter your login and password to access this calendar."
+    property string heading: matchNib ? "Publish failed for calendar \"%@\" <DNL>" : "Authentication required"
+    property string subtitle: matchNib ? "\"%@\" rejected your login or password. <DNL>" : "Enter your login and password to access this calendar."
     property var onAccepted: null
 
     implicitWidth: 448
@@ -26,14 +26,14 @@ Item {
 
     readonly property bool canConfirm: loginInput.text.trim().length > 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function ask(titleText, msgText, then) {
         heading = titleText || "Authentication required";
@@ -109,15 +109,15 @@ Item {
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.increaseContrast
-            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (Theme.dark ? "#3a3a3a" : "#e0e0e0")
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -130,33 +130,52 @@ Item {
 
         // 64×64 Calendar icon (x=20, y=20)
         Image {
-            visible: sheet.useAppIcon
+            id: appIconImg
+            visible: sheet.useAppIcon && !sheet.matchNib && status === Image.Ready
             x: 20; y: 20; width: 64; height: 64
             sourceSize: Qt.size(128, 128)
             source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
         }
+        Canvas {
+            visible: sheet.useAppIcon && (sheet.matchNib || appIconImg.status !== Image.Ready)
+            x: 20; y: 20; width: 64; height: 64
+            onPaint: {
+                const c = getContext("2d");
+                if (!c) return;
+                c.clearRect(0, 0, width, height);
+                c.fillStyle = "#48b6ee";
+                c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
+                c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
+                const g = c.createLinearGradient(0, 16, 0, 56);
+                g.addColorStop(0, "#68caf8"); g.addColorStop(1, "#3baae6");
+                c.fillStyle = g;
+                c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+            }
+        }
 
-        // Bold heading (x=104, y=16, 13 pt Bold)
+        // Bold heading (x=104.5, y=16.5, 13 pt Bold)
         Text {
-            x: 104; y: 16; width: 326
+            x: 104.5; y: 16.5; width: 326
             elide: Text.ElideRight
             text: sheet.heading
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 700
+            font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Subtitle message (x=104, y=40, 11 pt Regular)
+        // Subtitle message (x=104.5, y=40.5, 11 pt Regular)
         Text {
-            x: 104; y: 40; width: 326
+            x: 104.5; y: 40.5; width: 326
             elide: Text.ElideRight
             text: sheet.subtitle
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -168,14 +187,15 @@ Item {
             text: "Login:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 400
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Login field (x=173, y=65, w=177, h=26, r=7.5)
+        // Login field (x=173, y=65, w=177, h=26, r=6)
         Rectangle {
-            x: 173; y: 65; width: 177; height: 26; radius: 7.5
+            x: 173; y: 65; width: 177; height: 26; radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: loginInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -186,8 +206,10 @@ Item {
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -212,14 +234,15 @@ Item {
             text: "Password:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 400
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Password field (x=173, y=97, w=177, h=26, r=7.5)
+        // Password field (x=173, y=97, w=177, h=26, r=6)
         Rectangle {
-            x: 173; y: 97; width: 177; height: 26; radius: 7.5
+            x: 173; y: 97; width: 177; height: 26; radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: passInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -232,8 +255,10 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -251,25 +276,26 @@ Item {
             }
         }
 
-        // Cancel button (x=272, y=132, w=72, h=24, r=7)
+        // Cancel button (x=272, y=132, w=72, h=24, r=6)
         Rectangle {
-            x: 272; y: 132; width: 72; height: 24; radius: 7
+            x: 272; y: 132; width: 72; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=356, y=132, w=72, h=24, r=7)
+        // OK button (x=356, y=132, w=72, h=24, r=6)
         Rectangle {
-            x: 356; y: 132; width: 72; height: 24; radius: 7
+            x: 356; y: 132; width: 72; height: 24; radius: 6
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.matchNib && !sheet.canConfirm) ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
@@ -278,7 +304,8 @@ Item {
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && (sheet.matchNib || sheet.canConfirm)) ? 500 : 400
+                font.weight: (sheet.activeControls && (sheet.matchNib || sheet.canConfirm)) ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : (sheet.matchNib || sheet.canConfirm) ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering

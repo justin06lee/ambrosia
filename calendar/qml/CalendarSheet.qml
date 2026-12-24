@@ -98,6 +98,8 @@ Rectangle {
         Keys.onEnterPressed: sheet.finish(true)
 
         Image {
+            id: calSheetIcon
+            visible: !sheet.matchNib && status === Image.Ready
             x: 20
             y: 20
             width: 64
@@ -105,24 +107,45 @@ Rectangle {
             sourceSize: Qt.size(128, 128)
             source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
         }
+        Canvas {
+            visible: sheet.matchNib || calSheetIcon.status !== Image.Ready
+            x: 20
+            y: 20
+            width: 64
+            height: 64
+            onPaint: {
+                const c = getContext("2d");
+                if (!c) return;
+                c.clearRect(0, 0, width, height);
+                c.fillStyle = "#48b6ee";
+                c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
+                c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
+                const g = c.createLinearGradient(0, 16, 0, 56);
+                g.addColorStop(0, "#68caf8"); g.addColorStop(1, "#3baae6");
+                c.fillStyle = g;
+                c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+            }
+        }
 
         Label {
             x: 99
             y: 20
             width: 407
             elide: Text.ElideRight
-            text: sheet.headingOverride !== "" ? sheet.headingOverride : ("“" + ((sheet.window ? sheet.window.calendarOf(sheet.about)?.name : null) ?? name.text) + "” Info")
+            text: sheet.headingOverride !== "" ? sheet.headingOverride : (sheet.matchNib ? "<<do not localize>>" : ("“" + ((sheet.window ? sheet.window.calendarOf(sheet.about)?.name : null) ?? name.text) + "” Info"))
             font.pixelSize: 14
-            font.weight: 700
-            color: sheet.matchNib ? (sheet.dark ? "#fafafa" : "#060606") : Look.text
+            font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 14 })
+            color: sheet.matchNib ? (sheet.dark ? "#fbfbfb" : "#050505") : Look.text
         }
 
         Label {
             x: 172 - width
-            y: 51
+            y: 51.5
             text: "Name:"
             font.pixelSize: 13
-            color: sheet.matchNib ? (sheet.dark ? "#e0e0e0" : "#242424") : Look.text
+            font.variableAxes: ({ "opsz": 13 })
+            color: sheet.matchNib ? (sheet.dark ? "#fbfbfb" : "#050505") : Look.text
         }
 
         Rectangle {
@@ -131,10 +154,10 @@ Rectangle {
             y: 46
             width: 277.5
             height: 26
-            radius: 7
-            color: sheet.matchNib ? (sheet.dark ? "#181818" : "#ffffff") : Look.field
+            radius: 6
+            color: sheet.matchNib ? (sheet.dark ? "#171717" : "#ffffff") : Look.field
             border.width: 1
-            border.color: name.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#383636" : "#d9d9d9") : Look.fieldRim)
+            border.color: name.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#3f3e3e" : "#e0e0e0") : Look.fieldRim)
             Rectangle {
                 visible: name.activeFocus
                 anchors.fill: parent
@@ -152,6 +175,7 @@ Rectangle {
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: Look.text
                 selectionColor: Look.selection
                 selectedTextColor: Look.text
@@ -186,15 +210,15 @@ Rectangle {
             }
         }
 
-        // Color swatch pop-up button (x=465, y=46, 41×24, r=7)
+        // Color swatch pop-up button (x=465, y=46, 41×24, r=6)
         Rectangle {
             id: colorPop
             x: 465
             y: 46
             width: 41
             height: 24
-            radius: 7
-            color: colorMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
+            radius: 6
+            color: colorMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
             Accessible.role: Accessible.ComboBox
             Accessible.name: "Color"
 
@@ -212,7 +236,7 @@ Rectangle {
                 y: 0
                 width: 12
                 height: 24
-                property color ink: sheet.dark ? "#e0e0e0" : "#242424"
+                property color ink: sheet.dark ? "#e5e5e5" : "#262626"
                 onInkChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
@@ -237,10 +261,11 @@ Rectangle {
 
         Label {
             x: 172 - width
-            y: 84
+            y: 84.5
             text: "Description:"
             font.pixelSize: 13
-            color: sheet.matchNib ? (sheet.dark ? "#e0e0e0" : "#242424") : Look.text
+            font.variableAxes: ({ "opsz": 13 })
+            color: sheet.matchNib ? (sheet.dark ? "#fbfbfb" : "#050505") : Look.text
         }
 
         Rectangle {
@@ -249,10 +274,10 @@ Rectangle {
             y: 80
             width: 328.5
             height: 58
-            radius: 7
-            color: sheet.matchNib ? (sheet.dark ? "#181818" : "#ffffff") : Look.field
+            radius: 6
+            color: sheet.matchNib ? (sheet.dark ? "#171717" : "#ffffff") : Look.field
             border.width: 1
-            border.color: descEdit.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#383636" : "#d9d9d9") : Look.fieldRim)
+            border.color: descEdit.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#3f3e3e" : "#e0e0e0") : Look.fieldRim)
             Rectangle {
                 visible: descEdit.activeFocus
                 anchors.fill: parent
@@ -268,6 +293,7 @@ Rectangle {
                 wrapMode: TextEdit.Wrap
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 color: Look.text
                 selectionColor: Look.selection
                 selectedTextColor: Look.text
@@ -317,13 +343,13 @@ Rectangle {
             Rectangle {
                 id: chkBox
                 x: 0
-                y: 0.5
+                y: 0
                 width: 16
                 height: 16
                 radius: 4.5
                 color: sheet.ignoreAlerts
-                    ? (sheet.activeControls ? (sheet.dark ? "#0d7eff" : "#0078fb") : (sheet.dark ? "#434141" : "#dbdbdb"))
-                    : (sheet.dark ? "#393838" : "#e6e6e6")
+                    ? (sheet.activeControls ? "#017aff" : (sheet.dark ? "#4c4b4b" : "#e2e2e2"))
+                    : (sheet.dark ? "#403f3f" : "#ebebeb")
                 Canvas {
                     visible: sheet.ignoreAlerts
                     anchors.fill: parent
@@ -350,7 +376,8 @@ Rectangle {
                 y: 0.5
                 text: "Ignore alerts"
                 font.pixelSize: 13
-                color: sheet.matchNib ? (sheet.dark ? "#e0e0e0" : "#242424") : Look.text
+                font.variableAxes: ({ "opsz": 13 })
+                color: sheet.matchNib ? (sheet.dark ? "#e3e3e3" : "#343434") : Look.text
             }
             MouseArea {
                 anchors.fill: parent
@@ -363,16 +390,18 @@ Rectangle {
             y: 180
             width: 79
             height: 24
-            radius: 7
-            color: pubMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
+            radius: 6
+            color: pubMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: Look.fieldRim
             Text {
                 anchors.centerIn: parent
-                text: "Publish…"
-                color: sheet.dark ? "#e0e0e0" : "#242424"
+                text: sheet.matchNib ? "Publish..." : "Publish…"
+                color: sheet.dark ? "#e5e5e5" : "#262626"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -387,19 +416,19 @@ Rectangle {
             y: 180
             spacing: 12
             Rectangle {
-                width: 72; height: 24; radius: 7
-                color: cancelMouse.pressed ? (sheet.dark ? "#444343" : "#dcdcdc") : (sheet.dark ? "#353333" : "#ebebeb")
+                width: 72; height: 24; radius: 6
+                color: cancelMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Look.fieldRim
-                Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.dark ? "#e0e0e0" : "#242424"; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.dark ? "#e5e5e5" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
                 MouseArea { id: cancelMouse; anchors.fill: parent; onClicked: sheet.finish(false) }
             }
             Rectangle {
-                width: 72; height: 24; radius: 7
-                color: !sheet.activeControls ? (sheet.dark ? "#353333" : "#ebebeb") : (okMouse.pressed ? "#0066d6" : "#0078fb")
+                width: 72; height: 24; radius: 6
+                color: !sheet.activeControls ? (sheet.dark ? "#3b3a3a" : "#efefef") : (okMouse.pressed ? "#0066d6" : "#017aff")
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Look.fieldRim
-                Text { anchors.centerIn: parent; text: "OK"; color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e0e0e0" : "#242424"); font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; text: "OK"; color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e5e5e5" : "#262626"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
                 MouseArea { id: okMouse; anchors.fill: parent; onClicked: sheet.finish(true) }
             }
         }

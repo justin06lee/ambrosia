@@ -10,26 +10,26 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 431
     implicitHeight: 247
 
-    property string descriptionText: "Enter the password for your calendar account."
-    property string reasonText: "Calendar needs your password to keep events synchronized."
+    property string descriptionText: matchNib ? "<Panel Description>\n<Do Not Localize>\n<Do Not Localize>" : "Enter the password for your calendar account."
+    property string reasonText: matchNib ? "<Panel Reason>\n<Do Not Localize>\n<Do Not Localize>\n<Do Not Localize>" : "Calendar needs your password to keep events synchronized."
     property bool rememberKeychain: false
     property var onDone: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
@@ -37,8 +37,8 @@ Item {
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color reasonInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function ask(desc, reason, cb) {
         descriptionText = desc || "Enter the password for your calendar account.";
@@ -116,32 +116,34 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Description heading (x=20, y=20)
+        // Description heading (x=20, y=20.5)
         Text {
-            x: 20; y: 20; width: 391
+            x: 20; y: 20.5; width: 391
             wrapMode: Text.WordWrap
             text: sheet.descriptionText
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
-            lineHeight: 1.03
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 13 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 16
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
 
-        // Reason body (x=20, y=77)
+        // Reason body (x=20, y=76)
         Text {
-            x: 20; y: 77; width: 391
+            x: 20; y: 76; width: 391
             wrapMode: Text.WordWrap
             text: sheet.reasonText
             textFormat: Text.PlainText
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
-            lineHeight: 1.02
-            color: sheet.reasonInk
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            color: sheet.matchNib ? "#000000" : sheet.reasonInk
             renderType: Text.NativeRendering
         }
 
-        // Secure password field (x=19, y=139, w=393, h=26, r=7.5)
+        // Secure password field (x=19, y=139, w=393, h=26, r=6)
         Rectangle {
-            x: 19; y: 139; width: 393; height: 26; radius: 7.5
+            x: 19; y: 139; width: 393; height: 26; radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -151,7 +153,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13
+                renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
@@ -206,7 +209,7 @@ Item {
                 x: 22; y: 0; height: 16
                 verticalAlignment: Text.AlignVCenter
                 text: "Remember this password in my keychain"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.labelInk
                 renderType: Text.NativeRendering
             }
@@ -215,12 +218,12 @@ Item {
 
         // Bottom buttons: Cancel & OK
         Rectangle {
-            x: 255; y: 203; width: 72; height: 24; radius: 7
+            x: 255; y: 203; width: 72; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -228,14 +231,14 @@ Item {
         }
 
         Rectangle {
-            x: 339; y: 203; width: 72; height: 24; radius: 7
+            x: 339; y: 203; width: 72; height: 24; radius: 6
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
                 text: "OK"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

@@ -7,6 +7,7 @@ Item {
     id: root
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string headingText: "<<do not localize>>"
     property string calendarName: ""
     property string calendarDescription: ""
@@ -19,22 +20,23 @@ Item {
     signal cancelled()
 
     implicitWidth: 526
-    implicitHeight: 314
+    implicitHeight: 312
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color divider: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: "#0078fb"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color chkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color divider: dark ? "#474646" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOn: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color chkDisOn: dark ? "#343232" : "#ececec"
     readonly property color chkDisGlyph: dark ? "#6d6d6d" : "#b8b8b8"
@@ -44,7 +46,7 @@ Item {
         color: root.ground
 
         Canvas {
-            x: 20; y: 20; width: 64; height: 64
+            x: 20; y: 18; width: 64; height: 64
             onPaint: {
                 var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
@@ -58,33 +60,33 @@ Item {
         }
 
         Text {
-            x: 92; y: 20; text: root.headingText; color: root.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 14; font.weight: 700; renderType: Text.NativeRendering
+            x: 92; y: 18; text: root.headingText; color: root.headingInk
+            font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 14 }); renderType: Text.NativeRendering
         }
 
         Text {
-            x: 90; y: 49; width: 102; horizontalAlignment: Text.AlignRight
+            x: 90; y: 47.5; width: 102; horizontalAlignment: Text.AlignRight
             text: "Name:"; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         }
 
         Rectangle {
-            x: 199; y: 44; width: 253; height: 26; radius: 7
+            x: 199; y: 42; width: 253; height: 26; radius: 6
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.calendarName; onTextEdited: root.calendarName = text
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering; clip: true
             }
         }
 
         Rectangle {
-            x: 465; y: 45; width: 41; height: 24; radius: 7; color: root.btnBg
+            x: 465; y: 43; width: 41; height: 24; radius: 6; color: root.btnBg
             Canvas {
                 x: 24; y: 6; width: 9; height: 12
-                property color s: root.ink; onSChanged: requestPaint()
+                property color s: root.btnInk; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
@@ -97,28 +99,28 @@ Item {
         }
 
         Text {
-            x: 90; y: 79; width: 102; horizontalAlignment: Text.AlignRight
+            x: 90; y: 77.5; width: 102; horizontalAlignment: Text.AlignRight
             text: "Description:"; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         }
 
         Rectangle {
-            x: 199; y: 78; width: 308; height: 63; radius: 7
+            x: 199; y: 76; width: 308; height: 63; radius: 6
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextEdit {
                 anchors.fill: parent; anchors.margins: 6
                 text: root.calendarDescription
                 onTextChanged: if (text !== root.calendarDescription) root.calendarDescription = text
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 })
                 wrapMode: TextEdit.Wrap; renderType: Text.NativeRendering; clip: true
             }
         }
 
         // Ignore alerts (enabled checkbox)
         Item {
-            x: 200; y: 147; width: 180; height: 16
+            x: 200; y: 145; width: 180; height: 16
             Rectangle {
-                width: 16; height: 16; radius: 4
+                width: 16; height: 16; radius: 4.5
                 color: root.ignoreAlerts ? root.chkOn : root.chkOff
                 Canvas {
                     visible: root.ignoreAlerts; anchors.fill: parent
@@ -130,15 +132,15 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0; text: "Ignore alerts"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 22; y: 0.5; text: "Ignore alerts"; color: root.chkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { anchors.fill: parent; onClicked: root.ignoreAlerts = !root.ignoreAlerts }
         }
 
         // Events affect availability (disabled checkbox)
         Item {
-            x: 200; y: 167; width: 220; height: 16
+            x: 200; y: 165; width: 220; height: 16
             Rectangle {
-                width: 16; height: 16; radius: 4
+                width: 16; height: 16; radius: 4.5
                 color: root.chkDisOn
                 Canvas {
                     visible: root.affectsAvailability; anchors.fill: parent
@@ -150,42 +152,46 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0; text: "Events affect availability"; color: root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 22; y: 0.5; text: "Events affect availability"; color: root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         }
 
-        // Separator (100, 199.5, 398x1)
+        // Separator (100, 197.5, 398x1)
         Rectangle {
-            x: 100; y: 199.5; width: 398; height: 1
+            x: 100; y: 197.5; width: 398; height: 1
             color: root.divider
         }
 
         // Exchange availability note
         Text {
-            x: 100; y: 204; width: 378
+            x: 100; y: 201; width: 396
             wrapMode: Text.WordWrap
             text: "The events in this calendar won't affect availability and won't reflect updated invitations and invitee responses. You can only use these features in your main Exchange calendar."
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 16
             renderType: Text.NativeRendering
         }
 
         Rectangle {
-            x: 20; y: 270; width: 120; height: 24; radius: 7
+            x: 20; y: 268; width: 120; height: 24; radius: 6
             color: acctMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Account Info…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: root.matchNib ? "Account Info..." : "Account Info…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: acctMa; anchors.fill: parent; onClicked: root.accountInfoRequested() }
         }
         Rectangle {
-            x: 350; y: 270; width: 72; height: 24; radius: 7
+            x: 350; y: 268; width: 72; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
         Rectangle {
-            x: 434; y: 270; width: 72; height: 24; radius: 7
+            x: 434; y: 268; width: 72; height: 24; radius: 6
             color: okMa.pressed ? root.accentPressed : (root.activeControls ? root.accentBlue : root.btnBg)
-            Text { anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.calendarName, root.calendarDescription, root.ignoreAlerts) }
         }
     }
