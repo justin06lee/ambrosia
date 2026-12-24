@@ -30,7 +30,10 @@ inline bool kitSetDesktopPicture(const QString &filePath)
     QDir().mkpath(QFileInfo(settingsPath).path());
 
     QJsonObject obj;
-    if (QFileInfo::exists(settingsPath)) {
+    const QFileInfo settingsInfo(settingsPath);
+    if (settingsInfo.exists()) {
+        if (!settingsInfo.isFile())
+            return false;
         QFile in(settingsPath);
         if (!in.open(QIODevice::ReadOnly) || in.size() > (8 << 20))
             return false;
