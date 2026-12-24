@@ -31,17 +31,17 @@ Window {
     onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPageLayout over neutral backdrop (Dark & Light).
-    readonly property color ground: dark ? "#292626" : "#ffffff"
+    readonly property color ground: dark ? "#2a2727" : "#ffffff"
     readonly property color well: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellDivider: Theme.increaseContrast ? (dark ? "#7a7876" : "#8c8c8c") : (dark ? "#474646" : "#e8e8e8")
-    readonly property color box: dark ? "#302d2d" : "#f9f9f9"
-    readonly property color boxRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#82807e" : "#7a7a7a") : (dark ? "#373434" : "#f3f3f3")
-    readonly property color rule: Theme.increaseContrast ? (dark ? "#7e7c7a" : "#8c8c8c") : (dark ? "#4e4b4b" : "#e3e3e3")
-    readonly property color field: dark ? "#1a1919" : "#fefefe"
+    readonly property color wellDivider: Theme.increaseContrast ? (dark ? "#7a7876" : "#8c8c8c") : (dark ? "#484646" : "#e8e8e8")
+    readonly property color box: dark ? "#312e2e" : "#f9f9f9"
+    readonly property color boxRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#82807e" : "#7a7a7a") : (dark ? "#383636" : "#f3f3f3")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#7e7c7a" : "#8c8c8c") : (dark ? "#4e4c4c" : "#e3e3e3")
+    readonly property color field: dark ? "#1a1a1a" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8e8c8a" : "#707070") : (dark ? "#383736" : "#d9d9d9")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
-    readonly property color knob: dark ? "#424040" : "#e8e8e8"
-    readonly property color push: dark ? "#3b3939" : "#efefef"
+    readonly property color knob: dark ? "#434141" : "#e8e8e8"
+    readonly property color push: dark ? "#3d3a3a" : "#efefef"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
 
@@ -127,7 +127,7 @@ Window {
         property int px: 13
         font.family: Theme.uiFont
         font.pixelSize: px
-        font.weight: 500
+        font.weight: 400
         font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
@@ -286,7 +286,7 @@ Window {
         }
         Words {
             anchors.centerIn: parent
-            font.weight: button.primary ? 600 : 500
+            font.weight: button.primary ? 500 : 400
             text: button.text
             color: button.lit ? Theme.accent.fg : panel.ink
         }
@@ -424,7 +424,7 @@ Window {
                 border.width: 1
                 border.color: panel.boxRim
 
-                Words { x: 11; y: 24 - height / 2; text: "Format For" }
+                Words { x: 13; y: 24 - height / 2; text: "Format For" }
                 Chooser {
                     x: parent.width - 13 - width
                     y: 11
@@ -436,7 +436,7 @@ Window {
                 }
                 Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 11; y: 67 - height / 2; text: "Paper Size" }
+                Words { x: 13; y: 67 - height / 2; text: "Paper Size" }
                 Chooser {
                     x: parent.width - 13 - width
                     y: 54
@@ -450,7 +450,7 @@ Window {
                 }
                 Rectangle { x: 13; y: 87.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 11; y: 110 - height / 2; text: "Orientation" }
+                Words { x: 13; y: 110 - height / 2; text: "Orientation" }
                 Row {
                     x: parent.width - 13 - width
                     y: 102
@@ -478,7 +478,7 @@ Window {
                 }
                 Rectangle { x: 13; y: 130.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 11; y: 153 - height / 2; text: "Scaling" }
+                Words { x: 13; y: 153 - height / 2; text: "Scaling" }
                 // The scale in percent, 60 by 24, its figures against the
                 // right; the stepper beside it, one percent a press.
                 Rectangle {
@@ -527,7 +527,7 @@ Window {
                         horizontalAlignment: TextInput.AlignRight
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: 500
+                        font.weight: 400
                         font.variableAxes: ({ "opsz": 13 })
                         color: panel.ink
                         selectionColor: Theme.textHighlight
@@ -597,16 +597,16 @@ Window {
                     }
                     Shape {
                         anchors.centerIn: parent
-                        width: 12
-                        height: 14
+                        width: 14
+                        height: 18
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeColor: panel.ink
-                            strokeWidth: 1.7
+                            strokeWidth: 1.5
                             fillColor: "transparent"
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: "M3.2 5.2L6 2.5l2.8 2.7M3.2 8.8L6 11.5l2.8-2.7" }
+                            PathSvg { path: "M2.4 6.2L7 1.8l4.6 4.4M2.4 11.8L7 16.2l4.6-4.4" }
                         }
                     }
                     MouseArea {
@@ -629,8 +629,8 @@ Window {
                 Words {
                     anchors.centerIn: parent
                     text: "?"
-                    px: 13
-                    font.weight: 600
+                    px: 14
+                    font.weight: 400
                     color: panel.ink
                 }
                 MouseArea {

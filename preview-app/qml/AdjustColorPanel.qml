@@ -57,6 +57,9 @@ Item {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 12 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -95,6 +98,9 @@ Item {
             color: root.primaryInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         // Left indicator icon
@@ -375,6 +381,9 @@ Item {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 12 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
