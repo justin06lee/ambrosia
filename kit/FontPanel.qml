@@ -593,6 +593,9 @@ Window {
                     selectByMouse: true
                     clip: true
                     maximumLength: 5
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Size"
                     function commit() {
                         const typed = parseFloat(text);
                         if (Number.isFinite(typed) && typed !== panel.size)
@@ -609,6 +612,28 @@ Window {
                     Keys.onEnterPressed: { commit(); selectAll(); }
                     Keys.onUpPressed: { commit(); panel.chooseSize(panel.size + 1); text = sizeField.shownSize; selectAll(); }
                     Keys.onDownPressed: { commit(); panel.chooseSize(panel.size - 1); text = sizeField.shownSize; selectAll(); }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                mouse.accepted = true;
+                                sizeInput.forceActiveFocus();
+                                sizeCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: sizeCtxMenu
+                        Platform.MenuItem { text: "Undo"; enabled: sizeInput.canUndo; onTriggered: sizeInput.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: sizeInput.canRedo; onTriggered: sizeInput.redo() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Cut"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: sizeInput.canPaste; onTriggered: sizeInput.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
+                    }
                 }
                 // The usual sizes, under a chevron.
                 Rectangle {
@@ -812,6 +837,8 @@ Window {
                     renderType: Text.NativeRendering
                     selectByMouse: true
                     clip: true
+                    Accessible.role: Accessible.EditableText
+                    Accessible.name: "Search Fonts"
                     onTextChanged: panel.wanted = text
                     Keys.onEscapePressed: {
                         text = "";
@@ -822,6 +849,28 @@ Window {
                     onActiveFocusChanged: {
                         if (!activeFocus && text === "")
                             panel.searching = false;
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                mouse.accepted = true;
+                                asked.forceActiveFocus();
+                                searchCtxMenu.open();
+                            }
+                        }
+                    }
+                    Platform.Menu {
+                        id: searchCtxMenu
+                        Platform.MenuItem { text: "Undo"; enabled: asked.canUndo; onTriggered: asked.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: asked.canRedo; onTriggered: asked.redo() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Cut"; enabled: asked.selectedText.length > 0; onTriggered: asked.cut() }
+                        Platform.MenuItem { text: "Copy"; enabled: asked.selectedText.length > 0; onTriggered: asked.copy() }
+                        Platform.MenuItem { text: "Paste"; enabled: asked.canPaste; onTriggered: asked.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: "Select All"; enabled: asked.text.length > 0; onTriggered: asked.selectAll() }
                     }
                 }
             }

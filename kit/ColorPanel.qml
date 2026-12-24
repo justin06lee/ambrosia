@@ -266,8 +266,30 @@ Window {
         property bool centerTick: false
         signal moved(real value)
         height: verticalThumb ? 20 : 21
+        activeFocusOnTab: true
         Accessible.role: Accessible.Slider
         Accessible.name: name
+        Keys.onLeftPressed: (event) => {
+            const step = (event.modifiers & Qt.ShiftModifier) ? 0.01 : 0.05;
+            bar.moved(Math.max(0, Math.min(1, bar.value - step)));
+            event.accepted = true;
+        }
+        Keys.onRightPressed: (event) => {
+            const step = (event.modifiers & Qt.ShiftModifier) ? 0.01 : 0.05;
+            bar.moved(Math.max(0, Math.min(1, bar.value + step)));
+            event.accepted = true;
+        }
+        Keys.onHomePressed: (event) => { bar.moved(0); event.accepted = true; }
+        Keys.onEndPressed: (event) => { bar.moved(1); event.accepted = true; }
+        Rectangle {
+            visible: bar.activeFocus && bar.focusReason === Qt.TabFocusReason
+            anchors.fill: paint
+            anchors.margins: -3
+            radius: (bar.verticalThumb ? 4 : paint.height / 2) + 3
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.accent.bg
+        }
         Canvas {
             id: paint
             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
@@ -336,10 +358,10 @@ Window {
             preventStealing: true
             function at(mouse) {
                 const thumbW = bar.verticalThumb ? 10 : bar.height;
-                bar.moved(Math.max(0, Math.min(1, (mouse.x - thumbW / 2) / (bar.width - thumbW))));
+                bar.moved(Math.max(0, Math.min(1, (mouse.x - thumbW / 2) / Math.max(1, bar.width - thumbW))));
             }
             onPressed: (mouse) => at(mouse)
-            onPositionChanged: (mouse) => at(mouse)
+            onPositionChanged: (mouse) => { if (pressed) at(mouse); }
         }
     }
 
@@ -388,6 +410,9 @@ Window {
             selectByMouse: true
             clip: true
             maximumLength: figure.letters ? 7 : 4
+            activeFocusOnTab: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: figure.name
             onActiveFocusChanged: {
                 if (activeFocus)
                     selectAll();
@@ -408,6 +433,28 @@ Window {
                 selectAll();
             }
             Keys.onReturnPressed: { commit(); selectAll(); }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        mouse.accepted = true;
+                        input.forceActiveFocus();
+                        figCtxMenu.open();
+                    }
+                }
+            }
+            Platform.Menu {
+                id: figCtxMenu
+                Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
+                Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+            }
             Keys.onEnterPressed: { commit(); selectAll(); }
             Keys.onEscapePressed: { text = figure.value; keys.forceActiveFocus(); }
             Keys.onUpPressed: step(1)
