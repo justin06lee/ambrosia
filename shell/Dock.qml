@@ -23,22 +23,21 @@ PanelWindow {
     readonly property int icon: Math.max(16, Math.min(128, Settings.dockSize || 52))
     // Padding, gaps and corners keep their proportion to the icons.
     readonly property real proportion: icon / Theme.size.dock.icon
-    readonly property int pad: Math.round(Theme.size.dock.padding * proportion)
-    // macOS 27.3 Golden Gate measured Dock padding at 52pt tile: 18pt left/right end pad, 16pt top/bottom.
+    readonly property int pad: Math.round((Theme.size.dock.padding + 1) * proportion)
+    // macOS 27.3 Golden Gate measured Dock padding at 52pt tile: 18pt left/right end pad, 17pt top/bottom.
     readonly property int endPad: Math.round(18 * proportion)
     readonly property int gap: Math.round(Theme.size.dock.gap * proportion)
-    // macOS 27.3 Golden Gate measured Dock corner radius (26pt at 84pt thickness -> continuous turn-in 39.5pt).
-    readonly property real corner: 26 * proportion
+    // macOS 27.3 Golden Gate measured Dock corner radius (27pt at 86pt thickness -> continuous turn-in).
+    readonly property real corner: 27 * proportion
     // macOS 27.3 Golden Gate measured bottom screen margin: 5.5pt (11px @ 2x; rounded 5pt integer).
     readonly property int margin: 5
     readonly property int thickness: icon + 2 * pad
-    // macOS 26 measured Dock separator: 72/100 of Dock thickness (60pt at 84pt),
-    // translucent white 0.29 Dark / black 0.26 Light.
+    // macOS 27.3 Dock separator: 72/100 of Dock thickness, soft translucent cut-glass divider.
     readonly property int dividerLength: thickness - Math.round(24 * proportion)
     readonly property int dividerSlot: 9
     readonly property color dividerColor: Theme.increaseContrast
         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(0, 0, 0, 0.48))
-        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.29) : Qt.rgba(0, 0, 0, 0.26))
+        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.14))
 
     readonly property string side: Settings.dockPosition
     readonly property bool vertical: side !== "bottom"
@@ -305,9 +304,11 @@ PanelWindow {
         Glass {
             anchors.fill: parent
             material: "clear"
-            // Over colorful wallpapers, real macOS 26 Dock glass is crystal-clear
-            // in both Dark and Light (near-zero milky wash) with bright top/bottom meniscus.
+            // Over colorful wallpapers, real macOS 27.3 Dock glass is crystal-clear
+            // in both Dark and Light with luminous specular cut-glass meniscus and no dark Light hairline.
             tint: Theme.dark ? Qt.rgba(0.10, 0.10, 0.11, 0.16) : Qt.rgba(1, 1, 1, 0.12)
+            rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.72)
+            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(0, 0, 0, 0.06)
             radius: dock.corner
             shadow: null
             ring: true
@@ -383,9 +384,11 @@ PanelWindow {
                     plain: !dock.tileIcons.includes(iconName)
                     badge: Badges.count(appId)
                     progress: Badges.progress(appId)
-                    liveGraph: (appId === "org.ambrosia.activitymonitor" && running && Badges.activityDock && Badges.activityDock.mode && Badges.activityDock.mode !== "icon") ? Badges.activityDock : null
-                    running: model.IsWindow === true || (model.ChildCount ?? 0) > 0
-                    dimmed: running && model.IsMinimized === true
+                    liveGraph: (appId === "org.ambrosia.activitymonitor" && hasWindows && Badges.activityDock && Badges.activityDock.mode && Badges.activityDock.mode !== "icon") ? Badges.activityDock : null
+                    readonly property bool hasWindows: model.IsWindow === true || (model.ChildCount ?? 0) > 0
+                    // Finder (Files) always carries its running indicator dot on macOS.
+                    running: anchored || hasWindows
+                    dimmed: hasWindows && model.IsMinimized === true
                     attention: model.IsDemandingAttention === true
                     starting: model.IsStartup === true
                     highlighted: appDrop.containsDrag
@@ -410,7 +413,7 @@ PanelWindow {
                         }
                     }
                     onMiddleClicked: {
-                        if (appItem.running) Apps.newWindow(index);
+                        if (appItem.hasWindows) Apps.newWindow(index);
                         else Apps.activate(index);
                     }
 
@@ -442,7 +445,7 @@ PanelWindow {
                     onMenuRequested: (x, y, alt) => {
                         const row = index;
                         const id = (entry?.id ?? model.AppId ?? "").replace(/\.desktop$/, "");
-                        const running = appItem.running;
+                        const running = appItem.hasWindows;
                         const anchored = appItem.anchored;
                         const dimmed = appItem.dimmed;
                         const appName = appItem.name;
@@ -610,11 +613,20 @@ PanelWindow {
                 width: dock.vertical ? dock.dividerLength : dock.dividerSlot
                 height: dock.vertical ? dock.dividerSlot : dock.dividerLength
                 Rectangle {
+                    id: dividerLine
                     anchors.centerIn: parent
                     width: dock.vertical ? dock.dividerLength : (dividerDrop.containsDrag ? 3 : 1)
                     height: dock.vertical ? (dividerDrop.containsDrag ? 3 : 1) : dock.dividerLength
                     radius: dividerDrop.containsDrag ? 1.5 : 0
                     color: dividerDrop.containsDrag ? Theme.accent.bg : dock.dividerColor
+                }
+                Rectangle {
+                    visible: !Theme.dark && !dividerDrop.containsDrag
+                    x: dock.vertical ? dividerLine.x : dividerLine.x + 1
+                    y: dock.vertical ? dividerLine.y + 1 : dividerLine.y
+                    width: dock.vertical ? dock.dividerLength : 0.5
+                    height: dock.vertical ? 0.5 : dock.dividerLength
+                    color: Qt.rgba(1, 1, 1, 0.28)
                 }
                 DropArea {
                     id: dividerDrop
@@ -757,7 +769,7 @@ PanelWindow {
                     stackBack2: showStack && folderFiles.count > 2
                         ? dock.stackIconFor(folderFiles.get(2, "fileName"), folderFiles.get(2, "filePath"), folderFiles.get(2, "fileIsDir"))
                         : ""
-                    art: dock.tileArt
+                    art: showStack ? dock.tileArt : 1.06
                     highlighted: folderDrop.containsDrag
                     FolderListModel {
                         id: folderFiles
@@ -843,7 +855,7 @@ PanelWindow {
                 stackBack2: showStack && downloadsFiles.count > 2
                     ? dock.stackIconFor(downloadsFiles.get(2, "fileName"), downloadsFiles.get(2, "filePath"), downloadsFiles.get(2, "fileIsDir"))
                     : ""
-                art: dock.tileArt
+                art: showStack ? dock.tileArt : 1.06
                 highlighted: dlDrop.containsDrag
                 onClicked: modifiers => {
                     if ((modifiers & (Qt.ControlModifier | Qt.MetaModifier)) !== 0)
@@ -1057,13 +1069,13 @@ PanelWindow {
                 preferredRendererType: Shape.CurveRenderer
 
                 ShapePath {
-                    strokeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.22) : Qt.rgba(0, 0, 0, 0.14)
-                    strokeWidth: 0.5
+                    strokeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.72)
+                    strokeWidth: 0.75
                     joinStyle: ShapePath.RoundJoin
                     fillGradient: LinearGradient {
                         y1: 0; y2: tip.height + 6.0
-                        GradientStop { position: 0; color: Theme.dark ? Qt.rgba(0.24, 0.24, 0.24, 0.38) : Qt.rgba(0.99, 0.99, 0.99, 0.96) }
-                        GradientStop { position: 1; color: Theme.dark ? Qt.rgba(0.20, 0.20, 0.20, 0.40) : Qt.rgba(0.98, 0.98, 0.98, 0.96) }
+                        GradientStop { position: 0; color: Theme.reduceTransparency ? (Theme.dark ? "#2c2b2a" : "#f5f5f5") : (Theme.dark ? Qt.rgba(0.20, 0.20, 0.22, 0.56) : Qt.rgba(1.0, 1.0, 1.0, 0.74)) }
+                        GradientStop { position: 1; color: Theme.reduceTransparency ? (Theme.dark ? "#282726" : "#efefef") : (Theme.dark ? Qt.rgba(0.16, 0.16, 0.18, 0.58) : Qt.rgba(0.97, 0.97, 0.99, 0.68)) }
                     }
                     PathSvg { path: tip.bubblePath }
                 }
