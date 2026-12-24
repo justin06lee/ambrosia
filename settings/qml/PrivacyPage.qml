@@ -60,7 +60,6 @@ Page {
                 spacing: 2
                 Label {
                     text: qsTr("Privacy")
-                    font.weight: 600
                 }
                 Label {
                     width: parent.width

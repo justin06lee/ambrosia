@@ -49,7 +49,6 @@ Page {
                 spacing: 2
                 Label {
                     text: qsTr("Accessibility")
-                    font.weight: 600
                 }
                 Label {
                     width: parent.width
