@@ -321,8 +321,10 @@ PreferencesWindow {
                 Accessible.name: "Text Size"
                 Keys.onLeftPressed: Prefs.textSize = Math.max(0, Prefs.textSize - 1)
                 Keys.onRightPressed: Prefs.textSize = Math.min(6, Prefs.textSize + 1)
-                Keys.onHomePressed: Prefs.textSize = 0
-                Keys.onEndPressed: Prefs.textSize = 6
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Home) { Prefs.textSize = 0; event.accepted = true; }
+                    else if (event.key === Qt.Key_End) { Prefs.textSize = 6; event.accepted = true; }
+                }
                 Rectangle {
                     visible: sizeSlider.activeFocus && sizeSlider.focusReason === Qt.TabFocusReason
                     x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10

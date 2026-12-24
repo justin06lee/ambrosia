@@ -279,8 +279,10 @@ Window {
             bar.moved(Math.max(0, Math.min(1, bar.value + step)));
             event.accepted = true;
         }
-        Keys.onHomePressed: (event) => { bar.moved(0); event.accepted = true; }
-        Keys.onEndPressed: (event) => { bar.moved(1); event.accepted = true; }
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_Home) { bar.moved(0); event.accepted = true; }
+            else if (event.key === Qt.Key_End) { bar.moved(1); event.accepted = true; }
+        }
         Rectangle {
             visible: bar.activeFocus && bar.focusReason === Qt.TabFocusReason
             anchors.fill: paint
