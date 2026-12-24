@@ -61,7 +61,7 @@ Item {
         helpOpen = false;
         statusNote = "";
         const removed = removedSet();
-        const seen = {};
+        const seen = Object.create(null);
         const list = [];
         const addEntry = (rawName, rawEmail, dateLbl) => {
             const email = String(rawEmail || "").trim();
@@ -328,6 +328,7 @@ Item {
                     x: 33; width: 115; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: rRow.modelData.name
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: rRow.sel ? "#ffffff" : sheet.bodyInk
                     renderType: Text.NativeRendering
@@ -336,6 +337,7 @@ Item {
                     x: 158; width: 86; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: rRow.modelData.email
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: rRow.sel ? "#ffffff" : sheet.bodyInk
                     renderType: Text.NativeRendering
@@ -344,6 +346,7 @@ Item {
                     x: 253; width: 140; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: rRow.modelData.lastUsed
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont; font.pixelSize: 11
                     color: rRow.sel ? "#e6ffffff" : sheet.placeholderInk
                     renderType: Text.NativeRendering

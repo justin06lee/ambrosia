@@ -49,14 +49,20 @@ Item {
     property date endDate: new Date(Date.now() + 7 * 86400000)
 
     function formatOofDate(d) {
-        return (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ",   9:00 AM";
+        const timePart = (typeof App !== "undefined" && App && App.hour24) ? "09:00" : "9:00 AM";
+        return (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ",   " + timePart;
     }
     function stepOofDate(which, deltaDays) {
         if (which === "start") {
             startDate = new Date(startDate.getTime() + deltaDays * 86400000);
             startText = formatOofDate(startDate);
+            if (endDate.getTime() < startDate.getTime()) {
+                endDate = new Date(startDate.getTime());
+                endText = formatOofDate(endDate);
+            }
         } else {
-            endDate = new Date(endDate.getTime() + deltaDays * 86400000);
+            const candidate = new Date(endDate.getTime() + deltaDays * 86400000);
+            endDate = candidate.getTime() < startDate.getTime() ? new Date(startDate.getTime()) : candidate;
             endText = formatOofDate(endDate);
         }
     }
