@@ -4315,7 +4315,8 @@ describe("QML runtime hygiene", () => {
             missing.push("shell/EmojiPicker.qml missing null-proto lookup map");
 
         // R2464: StatusPopover, Dock, Installer, BackgroundSounds
-        if (!readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8").includes("if (screens.length > 1 && screens[0]?.name && screens[1]?.name)"))
+        const spQml = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        if (!spQml.includes("safeOut(screens[0]?.name) && safeOut(screens[1]?.name)") && !spQml.includes("if (screens.length > 1 && screens[0]?.name && screens[1]?.name)"))
             missing.push("shell/StatusPopover.qml missing screen name guard for kscreen-doctor");
         if (!readFileSync(join(ROOT, "shell/Dock.qml"), "utf8").includes('["mkdir", "-p", "--", dock.trashDir]'))
             missing.push("shell/Dock.qml missing mkdir -- guard");
