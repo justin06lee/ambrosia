@@ -406,6 +406,8 @@ Window {
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: windowMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
         }
         TapHandler { acceptedButtons: Qt.BackButton; onTapped: if (MessagesClient.chats.length > 1) win.stepChat(-1) }
         TapHandler { acceptedButtons: Qt.ForwardButton; onTapped: if (MessagesClient.chats.length > 1) win.stepChat(1) }
