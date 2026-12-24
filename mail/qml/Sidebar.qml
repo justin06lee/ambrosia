@@ -122,6 +122,7 @@ Item {
                 }
                 Text {
                     text: br.label
+                    textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: br.selected ? Font.DemiBold : Font.Medium
