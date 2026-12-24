@@ -13,16 +13,16 @@ Rectangle {
     property bool matchNib: false
     property var encodingsList: defaultEncodings()
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: dark ? "#232222" : "#ffffff"
+    readonly property color listFill: dark ? "#232222" : "#ffffff"
     readonly property color boxRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
+    readonly property color btnFace: dark ? "#373737" : "#efefef"
     readonly property color btnPressed: dark ? "#444242" : "#dadada"
     readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
     readonly property color cbOnBg: activeControls ? (Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (dark ? "#3e3e3e" : "#dbdbdb")
     readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
     readonly property color scrollTrack: dark ? "#303030" : "#f5f5f5"
     readonly property color scrollThumb: dark ? "#a9a9a9" : "#858585"
 
@@ -120,12 +120,13 @@ Rectangle {
         height: 187
 
         Text {
-            x: 9; y: 8; width: 320
+            x: 9.5; y: 9.5; width: 320
             text: "Select the encodings you want to appear in text encoding menus."
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: 400
-            font.letterSpacing: -0.25
+            font.letterSpacing: -0.2
+            font.variableAxes: ({ "opsz": 10 })
             color: view.ink
             renderType: Text.NativeRendering
         }
@@ -182,6 +183,8 @@ Rectangle {
                         text: modelData.name
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.weight: 400
+                        font.variableAxes: ({ "opsz": 11 })
                         color: view.bodyInk
                         renderType: Text.NativeRendering
                     }
@@ -222,6 +225,8 @@ Rectangle {
                 text: "Select all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -237,6 +242,8 @@ Rectangle {
                 text: "Clear all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -252,6 +259,8 @@ Rectangle {
                 text: "Revert to default"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering
             }
