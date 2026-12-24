@@ -124,8 +124,11 @@ Window {
     }
 
     component Words: Text {
+        property int px: 13
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: px
+        font.weight: 500
+        font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -189,7 +192,8 @@ Window {
             x: chooser.iconLead + said.implicitWidth + 7
             anchors.baseline: said.baseline
             text: chooser.note
-            font.pixelSize: 11
+            px: 11
+            font.weight: 400
             color: panel.quiet
         }
         Rectangle {
@@ -282,6 +286,7 @@ Window {
         }
         Words {
             anchors.centerIn: parent
+            font.weight: button.primary ? 600 : 500
             text: button.text
             color: button.lit ? Theme.accent.fg : panel.ink
         }
@@ -522,6 +527,8 @@ Window {
                         horizontalAlignment: TextInput.AlignRight
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.weight: 500
+                        font.variableAxes: ({ "opsz": 13 })
                         color: panel.ink
                         selectionColor: Theme.textHighlight
                         selectedTextColor: panel.ink
@@ -584,6 +591,10 @@ Window {
                     border.color: panel.fieldRim
                     Accessible.role: Accessible.SpinBox
                     Accessible.name: "Scaling"
+                    Rectangle {
+                        x: 2; y: 12; width: parent.width - 4; height: 0.5
+                        color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+                    }
                     Shape {
                         anchors.centerIn: parent
                         width: 12
@@ -591,7 +602,7 @@ Window {
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeColor: panel.ink
-                            strokeWidth: 1.5
+                            strokeWidth: 1.7
                             fillColor: "transparent"
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
@@ -618,8 +629,8 @@ Window {
                 Words {
                     anchors.centerIn: parent
                     text: "?"
-                    font.pixelSize: 13
-                    font.weight: 500
+                    px: 13
+                    font.weight: 600
                     color: panel.ink
                 }
                 MouseArea {
