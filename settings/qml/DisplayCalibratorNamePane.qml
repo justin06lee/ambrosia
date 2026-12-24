@@ -10,22 +10,22 @@ Rectangle {
     implicitHeight: 333
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property alias profileName: nameInput.text
     property string noteText: ""
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
 
     Text {
         x: 20; y: 20; width: 380; height: 14
         text: "Give your profile a name."
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -38,9 +38,10 @@ Rectangle {
             anchors.fill: parent
             anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
             clip: true
+            renderType: Text.NativeRendering
         }
     }
 
@@ -48,19 +49,19 @@ Rectangle {
         x: 32; y: 86; width: 368; height: 14
         visible: root.noteText.length > 0
         text: root.noteText
-        font.family: Theme.uiFont; font.pixelSize: 11
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
         x: 18; y: 299; width: 382; height: 14
         text: "After you have done this step, click the Continue button."
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
