@@ -110,7 +110,7 @@ QString unique(const QString &folder, const QString &name)
 {
     const QFileInfo wanted(name);
     QString path = folder + QLatin1Char('/') + name;
-    for (int n = 2; QFileInfo::exists(path) && n < 10000; ++n) {
+    for (int n = 2; (QFileInfo::exists(path) || QFileInfo(path).isSymLink()) && n < 10000; ++n) {
         path = folder + QLatin1Char('/') + wanted.completeBaseName() + QLatin1Char(' ') + QString::number(n)
             + (wanted.suffix().isEmpty() ? QString() : QLatin1Char('.') + wanted.suffix());
     }
@@ -440,6 +440,7 @@ void Library::save() const
     kept.insert(QLatin1String("edits"), editsObj);
     QSaveFile file(m_kept);
     if (file.open(QIODevice::WriteOnly)) {
+        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         const QByteArray payload = QJsonDocument(kept).toJson();
         if (file.write(payload) == payload.size())
             file.commit();
@@ -450,8 +451,10 @@ void Library::save() const
 
 void Library::loadIndex()
 {
-    QFile file(m_cache + QStringLiteral("/index.json"));
-    if (!file.open(QIODevice::ReadOnly) || file.size() > (64 << 20))
+    const QString indexPath = m_cache + QStringLiteral("/index.json");
+    const QFileInfo fi(indexPath);
+    QFile file(indexPath);
+    if (!fi.isFile() || fi.size() > (64 << 20) || !file.open(QIODevice::ReadOnly))
         return;
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(file.read(64 << 20), &err);
@@ -494,6 +497,7 @@ void Library::saveIndex() const
     }
     QSaveFile file(m_cache + QStringLiteral("/index.json"));
     if (file.open(QIODevice::WriteOnly)) {
+        file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         const QByteArray payload = QJsonDocument(QJsonObject{{QLatin1String("version"), 1}, {QLatin1String("root"), m_root}, {QLatin1String("photos"), photos}})
                                        .toJson(QJsonDocument::Compact);
         if (file.write(payload) == payload.size())
