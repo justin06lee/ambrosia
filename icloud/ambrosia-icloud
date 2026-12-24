@@ -196,11 +196,42 @@ def _is_http_url(url: Any) -> bool:
     parsed = urllib.parse.urlparse(url.strip())
     return parsed.scheme in ("http", "https") and bool(parsed.netloc)
 
+_SENSITIVE_REDIRECT_HEADERS = frozenset({
+    "authorization",
+    "proxy-authorization",
+    "cookie",
+    "x-apple-id-session-id",
+    "x-apple-oauth-client-id",
+    "scnt",
+})
+
+def _is_trusted_apple_host(hostname: str | None) -> bool:
+    host = (hostname or "").strip().lower().rstrip(".")
+    return host in ("icloud.com", "apple.com", "me.com", "icloud-content.com") or host.endswith(
+        (".icloud.com", ".apple.com", ".me.com", ".icloud-content.com")
+    )
+
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    max_redirections = 5
+
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not _is_http_url(newurl):
             raise urllib.error.HTTPError(newurl, 403, "Refused non-HTTP redirect", headers, fp)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        old_parsed = urllib.parse.urlparse(req.full_url)
+        new_parsed = urllib.parse.urlparse(newurl.strip())
+        if old_parsed.scheme.lower() == "https" and new_parsed.scheme.lower() != "https":
+            raise urllib.error.HTTPError(newurl, 403, "Refused HTTPS downgrade redirect", headers, fp)
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is not None and old_parsed.netloc.lower() != new_parsed.netloc.lower():
+            trusted_apple_https = (
+                new_parsed.scheme.lower() == "https" and _is_trusted_apple_host(new_parsed.hostname)
+            )
+            if not trusted_apple_https:
+                for store in (new_req.headers, new_req.unredirected_hdrs):
+                    for key in list(store.keys()):
+                        if key.lower() in _SENSITIVE_REDIRECT_HEADERS:
+                            del store[key]
+        return new_req
 
 def load_state() -> dict[str, Any]:
     state = json.loads(json.dumps(DEFAULT_STATE))
