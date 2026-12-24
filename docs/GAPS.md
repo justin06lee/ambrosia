@@ -50,7 +50,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     3. Green traffic-light diagonal-arrow glyph looks nearly merged into a dark square at 1×.
     4. Toolbar capsules: `< | >` pill casts a heavy blurry grey shadow halo in Light mode, and Dark toolbar pills are flat matte grey without macOS 27.3 Liquid Glass specular rims.
 
-- [ ] **A4. Control Center — vertical pitch/heights, Liquid Glass rims, `Edit Controls` pill, Now Playing & Sound AirPlay icon (opened constantly; Light & Dark)**
+- [ ] **A4. Control Center — vertical pitch/heights, Liquid Glass rims, `Edit Controls` pill, Now Playing & Sound AirPlay icon (opened constantly; Light & Dark)** *(coded in `feat-control-center-27-3-a4`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/ref/audit-2026-12-24/sbs-cc-light.png`, `out/ref/audit-2026-12-24/sbs-cc-dark.png`):
     1. Non-macOS `Accent` color-dot bar at the bottom instead of macOS 27.3's centered `Edit Controls` Liquid Glass pill.
     2. Wrong vertical spacing and taller capsule heights across the grid (entire layout drifts downward vs macOS 27.3).
