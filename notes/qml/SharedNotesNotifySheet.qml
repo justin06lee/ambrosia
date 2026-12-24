@@ -15,14 +15,14 @@ Item {
     property var onContinue: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color sepColor: dark ? "#474646" : "#eaeaea"
     readonly property color ctrlFill: (activeControls && !matchNib)
         ? "#017aff"
-        : (dark ? "#353333" : "#ebebeb")
-    readonly property color ctrlPressed: (activeControls && !matchNib) ? "#0066d6" : (dark ? "#444242" : "#dadada")
+        : (dark ? "#3b3a3a" : "#efefef")
+    readonly property color ctrlPressed: (activeControls && !matchNib) ? "#0066d6" : (dark ? "#4a4949" : "#dadada")
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: (activeControls && !matchNib) ? "#ffffff" : (dark ? "#e0e0e0" : "#242424")
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: (activeControls && !matchNib) ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     function open(cb) {
         onContinue = cb || null;
@@ -48,7 +48,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -64,11 +64,12 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Top hero notification-preview banner (x=0, y=0, w=480, h=265)
+        // Top hero notification-preview banner (x=0, y=0, w=480, h=265, live only)
         Item {
+            visible: !sheet.matchNib
             x: 0
             y: 0
             width: 480
@@ -258,8 +259,11 @@ Item {
             height: 31
             text: "Keep Up with Your Shared Notes"
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 26
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 26 })
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -272,8 +276,11 @@ Item {
             height: 16
             text: "Get notified when others make changes in your shared notes."
             color: sheet.bodyInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }
@@ -300,8 +307,11 @@ Item {
                 anchors.centerIn: parent
                 text: "Continue"
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: (sheet.activeControls && !sheet.matchNib) ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
