@@ -20,14 +20,14 @@ Rectangle {
     signal accepted()
 
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
     readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
-    readonly property color headerInk: dark ? "#ffffff" : "#343434"
+    readonly property color headerInk: dark ? "#e3e3e3" : "#343434"
     readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     // Header table (x=20, y=20, w=306, h=157)
     Rectangle {
@@ -45,7 +45,8 @@ Rectangle {
                 color: root.headerInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
 
@@ -70,18 +71,20 @@ Rectangle {
                     color: root.bodyInk
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
             }
         }
     }
 
-    // Plus button (x=20, y=187, w=37.5, h=24, r=7)
+    // Plus button (x=20, y=187, w=37.5, h=24, r=6)
     Rectangle {
-        x: 20; y: 187; width: 37.5; height: 24; radius: 7
+        x: 20; y: 187; width: 37.5; height: 24; radius: 6
         color: root.btnFill
 
-        Rectangle { anchors.centerIn: parent; width: 10; height: 1.3; radius: 0.65; color: root.btnInk }
-        Rectangle { anchors.centerIn: parent; width: 1.3; height: 10; radius: 0.65; color: root.btnInk }
+        Rectangle { anchors.centerIn: parent; width: 10; height: 1.15; radius: 0.55; color: root.btnInk }
+        Rectangle { anchors.centerIn: parent; width: 1.15; height: 10; radius: 0.55; color: root.btnInk }
 
         MouseArea {
             anchors.fill: parent
@@ -90,9 +93,9 @@ Rectangle {
         }
     }
 
-    // Cancel button (x=174, y=187, w=70, h=24, r=7)
+    // Cancel button (x=174, y=187, w=70, h=24, r=6)
     Rectangle {
-        x: 174; y: 187; width: 70; height: 24; radius: 7
+        x: 174; y: 187; width: 70; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -101,7 +104,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -111,9 +115,9 @@ Rectangle {
         }
     }
 
-    // OK button (x=256, y=187, w=70, h=24, r=7)
+    // OK button (x=256, y=187, w=70, h=24, r=6)
     Rectangle {
-        x: 256; y: 187; width: 70; height: 24; radius: 7
+        x: 256; y: 187; width: 70; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -122,7 +126,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -19,10 +19,10 @@ Rectangle {
 
     signal accepted(string query)
 
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#404040" : "#d0d0d0"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#424242" : "#d2d2d2"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color phInk: dark ? "#9e9e9e" : "#757575"
+    readonly property color phInk: dark ? "#9e9e9e" : "#848484"
 
     Rectangle {
         x: 6; y: 6; width: root.width - 12; height: 30; radius: 15
@@ -54,11 +54,13 @@ Rectangle {
 
         TextInput {
             id: queryInput
-            x: 30; y: 0; width: parent.width - 44; height: parent.height
+            x: 29.5; y: -1; width: parent.width - 44; height: parent.height
             text: root.queryText
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 18
+            font.variableAxes: ({ opsz: 18 })
+            renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             onTextChanged: root.queryText = text
@@ -67,11 +69,13 @@ Rectangle {
 
         Text {
             visible: root.queryText.length === 0
-            x: 30; y: 0; width: parent.width - 44; height: parent.height
+            x: 29.5; y: -1; width: parent.width - 44; height: parent.height
             text: root.placeholderText
             color: root.phInk
             font.family: Theme.uiFont
             font.pixelSize: 18
+            font.variableAxes: ({ opsz: 18 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
     }

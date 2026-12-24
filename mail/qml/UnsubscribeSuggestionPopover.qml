@@ -20,16 +20,18 @@ Rectangle {
     signal ignored()
     signal unsubscribed()
 
-    readonly property color labelInk: root.dark ? "#ffffff" : "#000000"
-    readonly property color btnFill: root.dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: root.dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: root.dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: root.dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: root.dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 12; y: 12; width: 284; height: 17
+        x: 12; y: 12.5; width: 284; height: 17
         text: root.messageText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -44,7 +46,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -65,7 +68,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
