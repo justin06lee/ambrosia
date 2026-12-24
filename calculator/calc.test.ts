@@ -302,4 +302,9 @@ test("prototype keys, non-finite factorials, and deep nesting do not corrupt sta
   expect(Number.isNaN(Calc.factorial(NaN))).toBe(true);
   const deep = Array.from({ length: 200 }, () => ({ open: "" })).concat([{ digits: "5", neg: false, pct: false }]);
   expect(Number.isNaN(Calc.evaluate(deep))).toBe(true);
+  // Clamped decimal places & oversized clipboard paste safety (round 2726)
+  expect(Calc.format(1e20, -3)).toBe("1e20");
+  expect(Calc.format(1 / 3, -5)).toBe("3e−1");
+  expect(Calc.format(1 / 3, 99)).toBe("0.333333333333333");
+  expect(Calc.pasted(s0, "1".repeat(500))).toBeNull();
 });

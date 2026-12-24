@@ -252,7 +252,9 @@ Item {
         items.push({ text: "Remove “" + name + "”", action: () => nc.toggleWidget(widgetId) });
         const screen = Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
         if (!screen) return;
-        Popups.openMenu(screen, "nc-widget-" + widgetId, items, Math.max(8, screen.width - 240), Math.max(8, globalY));
+        Popups.openMenu(screen, "nc-widget-" + widgetId, items,
+            Math.max(8, screen.width - 240),
+            Math.max(8, Math.min(globalY, Math.max(8, screen.height - 260))));
     }
 
     function jumpFocus(first) {
@@ -307,7 +309,8 @@ Item {
     function dismissFocused() {
         const g = NotificationStore.groups[focusGroup];
         if (!g || g.records.length === 0) return;
-        if (g.records.length > 1 && !spread[g.app])
+        const isSpread = g.app && Object.prototype.hasOwnProperty.call(spread, g.app) && spread[g.app];
+        if (g.records.length > 1 && !isSpread)
             NotificationStore.clearApp(g.app);
         else
             NotificationStore.dismissOne(g.records[0]);
