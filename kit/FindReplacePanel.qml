@@ -43,21 +43,22 @@ Rectangle {
     signal previousClicked()
     signal nextClicked()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color mutedInk: dark ? "#7d7d7d" : "#7b7b7b"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a8a" : "#8c8c8c") : (dark ? "#383636" : "#d9d9d9")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color mutedInk: dark ? "#858585" : "#7b7b7b"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a8a" : "#8c8c8c") : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
-    readonly property color comboBtnFill: dark ? "#323232" : "#ececec"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color comboBtnFill: dark ? "#343434" : "#ededed"
+    readonly property color checkOffFill: dark ? "#3f3e3e" : "#ebebeb"
     readonly property color checkOnFill: activeControls
         ? Theme.accent.bg
-        : (dark ? "#434141" : "#dbdbdb")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkOnTick: activeControls
         ? "#ffffff"
-        : (dark ? "#e3e2e2" : "#212121")
+        : (dark ? "#e5e5e5" : "#262626")
 
     component ComboBoxField: Rectangle {
         id: cb
@@ -99,6 +100,8 @@ Rectangle {
             clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             Keys.onReturnPressed: event => { cb.submitted((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true; }
             Keys.onEnterPressed: event => { cb.submitted((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true; }
@@ -231,9 +234,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: chk.label
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
@@ -269,12 +274,13 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { id: btnMouse; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.triggered() }
     }
 
-    Text { x: 18; y: 16; width: 72.5; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 16; width: 72.5; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField {
         id: findField
         x: 97.5; y: 9
@@ -292,7 +298,7 @@ Rectangle {
         inputItem.KeyNavigation.tab: replaceField.inputItem
     }
 
-    Text { x: 18; y: 48; width: 72.5; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 48; width: 72.5; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField {
         id: replaceField
         x: 97.5; y: 41
@@ -318,6 +324,8 @@ Rectangle {
         color: root.mutedInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 11 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -354,6 +362,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
