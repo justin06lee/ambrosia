@@ -8,6 +8,7 @@ import QtCore
 // launch), and whether a grid's pictures are cut square or shown whole.
 QtObject {
     property alias library: saved.library
+    property alias recentLibraries: saved.recentLibraries
     property alias whole: saved.whole
     property alias showThumbnails: saved.showThumbnails
     property alias loopVideo: saved.loopVideo
@@ -34,6 +35,7 @@ QtObject {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/ambrosia/photos.conf"
         category: "photos"
         property string library: ""
+        property string recentLibraries: "[]"
         property bool whole: false
         property bool showThumbnails: true
         property bool loopVideo: false

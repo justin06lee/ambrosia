@@ -637,7 +637,42 @@ Window {
             go("library");
         Library.deleteSmartAlbum(id);
     }
+    function recentLibraryList() {
+        let list = [];
+        try {
+            const parsed = JSON.parse(Prefs.recentLibraries || "[]");
+            if (Array.isArray(parsed))
+                list = parsed.filter(p => typeof p === "string" && p.length > 0);
+        } catch (e) {}
+        const cur = Library.root || "";
+        if (cur !== "" && list.indexOf(cur) < 0)
+            list.unshift(cur);
+        return list;
+    }
+    function switchLibrary(rawPath) {
+        let clean = String(rawPath ?? "").trim();
+        if (clean.startsWith("file://")) {
+            try { clean = decodeURIComponent(clean.slice(7)); } catch (e) { clean = clean.slice(7); }
+        }
+        if (clean === "")
+            return;
+        Prefs.library = clean;
+        Library.setRoot(clean);
+        const next = [clean].concat(recentLibraryList().filter(p => p !== clean)).slice(0, 10);
+        Prefs.recentLibraries = JSON.stringify(next);
+        win.go("library");
+    }
     function openLibraryChooser() {
+        const cur = Library.root || "";
+        const paths = recentLibraryList();
+        libraryChooserSheet.libraries = paths.map((p) => {
+            const base = p.replace(/\/+$/, "").split("/").pop() || "Pictures";
+            return {
+                name: p === cur ? (base + " (Current)") : base,
+                path: p,
+                modified: p === cur ? "Active" : "Saved"
+            };
+        });
         libraryChooserSheet.open();
     }
     function askDuplicate(impName, impSrc, exName, exSrc, cb) {
@@ -862,6 +897,12 @@ Window {
         fileMode: Platform.FileDialog.OpenFiles
         nameFilters: ["Pictures and videos (*.jpg *.jpeg *.png *.heic *.heif *.webp *.gif *.tif *.tiff *.bmp *.avif *.mp4 *.m4v *.mov *.mkv *.webm *.avi)", "All files (*)"]
         onAccepted: win.bringIn(files)
+    }
+    Platform.FolderDialog {
+        id: libraryFolderDialog
+        title: "Choose Photo Library"
+        acceptLabel: "Choose"
+        onAccepted: win.switchLibrary(folder)
     }
     Platform.FolderDialog {
         id: exporter
@@ -1279,6 +1320,18 @@ Window {
             id: libraryChooserSheet
             anchors.fill: parent
             window: win
+            activeControls: true
+            onChosen: (path) => win.switchLibrary(path)
+            onRequestOtherLibrary: () => {
+                libraryFolderDialog.title = "Choose Photo Library";
+                libraryFolderDialog.acceptLabel = "Choose";
+                libraryFolderDialog.open();
+            }
+            onRequestCreateNew: () => {
+                libraryFolderDialog.title = "Create New Photo Library Folder";
+                libraryFolderDialog.acceptLabel = "Choose";
+                libraryFolderDialog.open();
+            }
         }
         DuplicatePhotoSheet {
             id: duplicatePhotoSheet
