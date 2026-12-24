@@ -135,13 +135,20 @@ QtObject {
                         return pane;
         return null;
     }
-    // Whether a pane, or a page inside it, answers the search.
+    // Whether a pane, or a page inside it, answers every word of the search.
     function matches(pane, text) {
-        const words = text.trim().toLowerCase();
-        if (words === "")
+        const words = String(text ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+        if (words.length === 0)
             return true;
-        const own = [pane.name].concat(pane.keywords ?? []).some(k => k.toLowerCase().includes(words));
-        return own || (children[pane.id] ?? []).some(group => group.some(page => available(page) && matches(page, text)));
+        const ownHay = [pane.name].concat(pane.keywords ?? []).join(" ").toLowerCase();
+        if (words.every(w => ownHay.includes(w)))
+            return true;
+        return (children[pane.id] ?? []).some(group => group.some(page => {
+            if (!available(page))
+                return false;
+            const subHay = ownHay + " " + [page.name].concat(page.keywords ?? []).join(" ").toLowerCase();
+            return words.every(w => subHay.includes(w)) || matches(page, text);
+        }));
     }
     // The sidebar's groups, each the panes shown that answer the search.
     function listed(text) {
