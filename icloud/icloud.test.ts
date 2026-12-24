@@ -204,6 +204,22 @@ beforeAll(() => {
                 resOriginalRes: { value: { downloadURL: `${baseUrl}/files/sunset.jpg` } },
               },
             },
+            {
+              recordName: "IMG_0002",
+              fields: {
+                // Real iCloud CloudKit Photos encodes filenameEnc as Base64 UTF-8 ("IMG_1234.jpg")
+                filenameEnc: { value: "SU1HXzEyMzQuanBn" },
+                resOriginalRes: { value: { downloadURL: `${baseUrl}/files/sunset.jpg` } },
+              },
+            },
+            {
+              recordName: "IMG_0003",
+              fields: {
+                // Colliding filename with IMG_0001 must deduplicate rather than overwrite
+                filenameEnc: { value: "sunset.jpg" },
+                resOriginalRes: { value: { downloadURL: `${baseUrl}/files/sunset.jpg` } },
+              },
+            },
           ],
         });
       }
@@ -226,7 +242,15 @@ beforeAll(() => {
       }
       if (path === "/reminders/rd/startup") {
         return Response.json({
-          Reminders: [{ guid: "rem-1", title: "Buy espresso beans", completedDate: null }],
+          Reminders: [
+            {
+              guid: "rem-1",
+              title: "Buy espresso, beans; roast\\dark",
+              description: "Line 1\nLine 2, extra",
+              dueDate: [20261225, 2026, 12, 25, 9, 30, 0],
+              completedDate: null,
+            },
+          ],
         });
       }
 
@@ -254,11 +278,17 @@ test("Tier 1: App-Specific Password sign-in configures Mail and syncs CalDAV + C
   expect(mailAccs[0].email).toBe("justin@icloud.com");
   expect(mailAccs[0].imapHost).toContain("imap.mail.me.com");
 
-  // Initial sync pulls CalDAV event & CardDAV contact
+  // Initial sync pulls CalDAV event & CardDAV contact (and prunes stale deleted .vcf files)
+  const staleVcf = join(tmpRoot, ".local", "share", "ambrosia", "contacts", "deleted-old.vcf");
+  const contactsDirPath = join(tmpRoot, ".local", "share", "ambrosia", "contacts");
+  await Bun.$`mkdir -p ${contactsDirPath}`.quiet();
+  writeFileSync(staleVcf, "BEGIN:VCARD\r\nUID:deleted-old\r\nFN:Old Contact\r\nEND:VCARD\r\n", "utf8");
   const sync1 = await runIcloud(["sync"]);
   expect(sync1.code).toBe(0);
   expect(sync1.json.results.calendar.events).toBe(1);
   expect(sync1.json.results.contacts.contacts).toBe(1);
+  expect(existsSync(staleVcf)).toBe(false);
+  expect(existsSync(join(contactsDirPath, "c-1.vcf"))).toBe(true);
 
   const calFile = join(tmpRoot, ".local", "share", "ambrosia", "calendars", "icloud-work.ics");
   expect(readFileSync(calFile, "utf8")).toContain("SUMMARY:Design Review");
@@ -310,10 +340,17 @@ test("Tier 2: iCloud Web 2FA flow unlocks Drive, Photos, Notes, and Reminders sy
   expect(existsSync(join(tmpRoot, "iCloud Drive", "BlockedLocal.txt"))).toBe(false);
   expect(existsSync(join(tmpRoot, "iCloud Drive", "BlockedRedirect.txt"))).toBe(false);
   expect(existsSync(join(tmpRoot, "Pictures", "iCloud Photos", "sunset.jpg"))).toBe(true);
+  // Base64 CloudKit filenameEnc ("SU1HXzEyMzQuanBn") decodes to IMG_1234.jpg, and colliding names deduplicate
+  expect(existsSync(join(tmpRoot, "Pictures", "iCloud Photos", "IMG_1234.jpg"))).toBe(true);
+  expect(syncAll.json.results.photos.downloaded).toBe(3);
+  expect(syncAll.json.results.photos.photos).toBe(3);
   // Colliding note titles deduplicate instead of overwriting each other
   expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list.md"), "utf8")).toContain("- Charger");
   expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list-note-2.md"), "utf8")).toContain("- Passport");
-  expect(readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "reminders", "icloud-reminders.ics"), "utf8")).toContain("Buy espresso beans");
+  const remIcs = readFileSync(join(tmpRoot, ".local", "share", "ambrosia", "reminders", "icloud-reminders.ics"), "utf8");
+  expect(remIcs).toContain("SUMMARY:Buy espresso\\, beans\\; roast\\\\dark");
+  expect(remIcs).toContain("DESCRIPTION:Line 1\\nLine 2\\, extra");
+  expect(remIcs).toContain("DUE:20261225T093000");
 
   // Logout wipes credentials and resets state
   const out = await runIcloud(["logout"]);
@@ -421,4 +458,55 @@ print("VCARD_PARSE_OK")
   expect(stderr).toBe("");
   expect(code).toBe(0);
   expect(stdout.trim()).toBe("VCARD_PARSE_OK");
+});
+
+test("CloudKit filenameEnc decoding, ICS escaping, and case-insensitive/parameterized VEVENT UID extraction", async () => {
+  const py = `
+import importlib.util, importlib.machinery, tempfile
+from pathlib import Path
+loader = importlib.machinery.SourceFileLoader("ambrosia_icloud_r2676", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader(loader.name, loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+assert mod._decode_cloudkit_filename("SU1HXzEyMzQuanBn", "fallback.jpg") == "IMG_1234.jpg"
+assert mod._decode_cloudkit_filename("plain-photo.heic", "fallback.jpg") == "plain-photo.heic"
+assert mod._decode_cloudkit_filename(None, "fallback.jpg") == "fallback.jpg"
+assert mod._ck_field({"Title": None, "Body": {"value": "hi"}}, "Title") is None
+assert mod._ck_field({"Title": None, "Body": {"value": "hi"}}, "Body") == "hi"
+assert mod._escape_ics_text("a,b;c\\\\d\\ne") == "a\\\\,b\\\\;c\\\\\\\\d\\\\ne"
+assert mod._format_reminder_due([20261231, 2026, 12, 31, 14, 5, 0]) == "20261231T140500"
+
+ics = "\\r\\n".join([
+    "BEGIN:VCALENDAR",
+    "begin:vevent",
+    "UID;VALUE=TEXT:param-uid-42",
+    "SUMMARY:Param UID Event",
+    "BEGIN:VALARM",
+    "UID:nested-alarm-uid",
+    "END:VALARM",
+    "end:vevent",
+    "END:VCALENDAR",
+])
+evts = mod._extract_vevents(ics)
+assert list(evts.keys()) == ["param-uid-42"], evts
+
+with tempfile.TemporaryDirectory() as d:
+    assert mod._read_regular_text(Path(d)) is None
+    p = Path(d) / "small.txt"
+    p.write_text("hello", encoding="utf-8")
+    assert mod._read_regular_text(p, 10) == "hello"
+    assert mod._read_regular_text(p, 2) is None
+
+print("ICLOUD_R2676_HELPERS_OK")
+`;
+  const proc = Bun.spawn(["python3", "-c", py], { stdout: "pipe", stderr: "pipe" });
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  expect(stderr).toBe("");
+  expect(code).toBe(0);
+  expect(stdout.trim()).toBe("ICLOUD_R2676_HELPERS_OK");
 });
