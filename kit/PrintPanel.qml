@@ -569,6 +569,8 @@ Window {
             maximumLength: 4
             validator: IntValidator { bottom: 1; top: 9999 }
             activeFocusOnTab: true
+            Accessible.role: Accessible.EditableText
+            Accessible.name: number.name
             onActiveFocusChanged: {
                 if (activeFocus)
                     selectAll();
@@ -583,6 +585,30 @@ Window {
             }
             Keys.onUpPressed: { number.take(); if (number.value < number.most) number.entered(number.value + 1); }
             Keys.onDownPressed: { number.take(); if (number.value > number.least) number.entered(number.value - 1); }
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: (mouse) => {
+                    if (mouse.button === Qt.RightButton) {
+                        mouse.accepted = true;
+                        input.forceActiveFocus();
+                        numCtxMenu.open();
+                    }
+                }
+            }
+            Platform.Menu {
+                id: numCtxMenu
+                onAboutToShow: panel.menusOpen += 1
+                onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
+                Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
+                Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                Platform.MenuSeparator {}
+                Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+            }
         }
     }
 

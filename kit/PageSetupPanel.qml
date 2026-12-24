@@ -532,6 +532,8 @@ Window {
                         text: "100"
                         validator: IntValidator { bottom: 1; top: 9999 }
                         activeFocusOnTab: true
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: "Scale"
                         onActiveFocusChanged: {
                             if (activeFocus)
                                 selectAll();
