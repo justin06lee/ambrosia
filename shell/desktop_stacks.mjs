@@ -181,6 +181,7 @@ export function parseFilesConf(iniText) {
         hardDisks: false,
         externalDisks: true,
         optical: true,
+        servers: false,
         foldersFirstDesktop: false,
     };
     if (!iniText || typeof iniText !== "string")
@@ -202,6 +203,7 @@ export function parseFilesConf(iniText) {
         if (key === "desktopHardDisks") out.hardDisks = parseBool(val, out.hardDisks);
         else if (key === "desktopExternalDisks") out.externalDisks = parseBool(val, out.externalDisks);
         else if (key === "desktopOptical") out.optical = parseBool(val, out.optical);
+        else if (key === "desktopServers") out.servers = parseBool(val, out.servers);
         else if (key === "foldersFirstDesktop") out.foldersFirstDesktop = parseBool(val, out.foldersFirstDesktop);
     }
     return out;
@@ -299,4 +301,48 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
     }
     walk(parsed.blockdevices, false, "", 0);
     return drives;
+}
+
+// Parse /proc/mounts into connected network server volumes when Finder Settings
+// "Connected servers" (desktopServers) is enabled.
+export function parseNetworkMounts(mountsText, opts = {}) {
+    if (!opts.servers || !mountsText || typeof mountsText !== "string")
+        return [];
+    const netFs = new Set([
+        "cifs", "smb3", "nfs", "nfs4",
+        "fuse.sshfs", "fuse.rclone", "fuse.davfs", "fuse.afpfs",
+        "afpfs", "9p",
+    ]);
+    const unescapeMount = (raw) => String(raw || "").replace(/\\([0-7]{3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)));
+    const seen = new Set();
+    const out = [];
+    for (const line of mountsText.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        const cols = trimmed.split(/\s+/);
+        if (cols.length < 3) continue;
+        const src = unescapeMount(cols[0]);
+        const mp = unescapeMount(cols[1]);
+        const fstype = cols[2].toLowerCase();
+        if (!netFs.has(fstype)) continue;
+        if (!mp.startsWith("/") || mp === "/" || seen.has(mp)) continue;
+        seen.add(mp);
+        const parts = mp.split("/").filter(Boolean);
+        const srcParts = src.replace(/^\/+/, "").split(/[/:]/).filter(Boolean);
+        const label = parts[parts.length - 1] || srcParts[srcParts.length - 1] || "Network Volume";
+        out.push({
+            name: label,
+            path: mp,
+            device: "",
+            size: fstype.replace(/^fuse\./, "").toUpperCase(),
+            kind: "inode/directory",
+            modified: 0,
+            icon: "image://icon/network-server",
+            spare: "image://icon/folder-remote",
+            isDrive: true,
+            isServer: true,
+            ejectable: true,
+        });
+    }
+    return out;
 }

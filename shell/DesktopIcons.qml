@@ -29,8 +29,10 @@ Item {
     // external drives, and the paths of the chosen ones.
     property var things: []
     property string rawLsblk: ""
-    property var finderPrefs: ({ hardDisks: false, externalDisks: true, optical: true, foldersFirstDesktop: false })
+    property string rawMounts: ""
+    property var finderPrefs: ({ hardDisks: false, externalDisks: true, optical: true, servers: false, foldersFirstDesktop: false })
     readonly property var drives: Stacks.parseExternalDrives(rawLsblk, finderPrefs)
+        .concat(Stacks.parseNetworkMounts(rawMounts, finderPrefs))
     property var openStacks: ({})
     property var chosen: []
     // Something about to appear (a folder just made or renamed): chosen once it has.
@@ -259,10 +261,21 @@ Item {
         }
     }
     function ejectDrive(device, mountPath) {
-        if (!device || !String(device).startsWith("/dev/") || /[\r\n\0]/.test(String(device))) return;
+        const dev = String(device || "");
+        const mp = String(mountPath || "");
+        if (/[\r\n\0]/.test(dev) || /[\r\n\0]/.test(mp)) return;
+        if (dev === "") {
+            if (!mp.startsWith("/") || mp === "/") return;
+            Quickshell.execDetached(["sh", "-c",
+                'fusermount3 -u -- "$1" 2>/dev/null || umount -- "$1" 2>/dev/null || gio mount -u -- "$1" 2>/dev/null || true',
+                "sh", mp]);
+            drivesTimer.restart();
+            return;
+        }
+        if (!dev.startsWith("/dev/")) return;
         Quickshell.execDetached(["sh", "-c",
             'udisksctl unmount -b "$1" 2>/dev/null || { [ -n "$2" ] && umount -- "$2" 2>/dev/null; }; udisksctl power-off -b "$1" 2>/dev/null || true',
-            "sh", device, mountPath || ""]);
+            "sh", dev, mp]);
         drivesTimer.restart();
     }
     function urls() {
@@ -940,8 +953,20 @@ Item {
         onLoaded: {
             const raw = text();
             desk.finderPrefs = (raw && raw.length <= (1 << 20)) ? Stacks.parseFilesConf(raw) : desk.finderPrefs;
+            if (desk.finderPrefs.servers && !mountsProc.running)
+                mountsProc.running = true;
         }
         onFileChanged: reload()
+    }
+
+    // Mounted network servers (/proc/mounts) when Finder "Connected servers" is enabled.
+    Process {
+        id: mountsProc
+        running: false
+        command: ["cat", "/proc/mounts"]
+        stdout: StdioCollector {
+            onStreamFinished: desk.rawMounts = text
+        }
     }
 
     // Mounted external/removable/optical/root drives (shown at the top of the right column).
@@ -958,7 +983,10 @@ Item {
         interval: 8000
         repeat: true
         running: true
-        onTriggered: if (!drivesProc.running) drivesProc.running = true
+        onTriggered: {
+            if (!drivesProc.running) drivesProc.running = true;
+            if (desk.finderPrefs.servers && !mountsProc.running) mountsProc.running = true;
+        }
     }
 
     // The picture itself: a press lets go of what was chosen, a drag chooses
