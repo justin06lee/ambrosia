@@ -92,6 +92,7 @@ Rectangle {
             color: root.ctrlInk
             selectionColor: Theme.textHighlight
             selectedTextColor: root.ctrlInk
+            renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
             font.family: Theme.uiFont
@@ -106,6 +107,9 @@ Rectangle {
             }
             Platform.Menu {
                 id: cbEditMenu
+                Platform.MenuItem { text: "Undo"; enabled: Boolean(cbInput.canUndo); onTriggered: cbInput.undo() }
+                Platform.MenuItem { text: "Redo"; enabled: Boolean(cbInput.canRedo); onTriggered: cbInput.redo() }
+                Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Cut"; enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.cut() }
                 Platform.MenuItem { text: "Copy"; enabled: cbInput.selectedText.length > 0; onTriggered: cbInput.copy() }
                 Platform.MenuItem { text: "Paste"; enabled: cbInput.canPaste; onTriggered: cbInput.paste() }

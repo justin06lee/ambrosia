@@ -98,6 +98,15 @@ Rectangle {
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
+        Rectangle {
+            visible: wordInput.activeFocus
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: 10
+            color: "transparent"
+            border.width: 2.5
+            border.color: root.focusRing
+        }
 
         TextInput {
             id: wordInput
@@ -118,6 +127,7 @@ Rectangle {
             color: root.ctrlInk
             selectionColor: Theme.textHighlight
             selectedTextColor: root.ctrlInk
+            renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
             font.family: Theme.uiFont
@@ -128,6 +138,7 @@ Rectangle {
                 acceptedButtons: Qt.RightButton
                 onPressed: (mouse) => {
                     if (mouse.button === Qt.RightButton) {
+                        mouse.accepted = true;
                         wordInput.forceActiveFocus();
                         spellWordCtxMenu.open();
                     }
