@@ -333,7 +333,8 @@ PreferencesWindow {
                     dark: settings.dark
                     color: settings.cardPopup
                     items: [{ text: "Automatically", value: "auto" }, { text: "Every 15 minutes", value: "15" }, { text: "Manually", value: "manual" }]
-                    current: "auto"
+                    current: Prefs.refreshInterval
+                    onChosen: (value) => Prefs.refreshInterval = value
                 }
                 Text {
                     x: 20; y: 110; width: parent.width - 40

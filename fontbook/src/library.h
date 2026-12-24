@@ -48,9 +48,9 @@ public:
     // family, postscript }], installed, loaded } — `loaded` is the family
     // Qt draws it by from now on (the file is loaded into this app).
     Q_INVOKABLE QVariantMap inspect(const QUrl &file);
-    // Copies font files into the user's folder: { installed: [family],
-    // failed: [file name] }.
-    Q_INVOKABLE QVariantMap install(const QList<QUrl> &files);
+    // Copies font files into the target folder ("user" or "system"): { installed: [family],
+    // failed: [file name], scope: "user" | "system" }.
+    Q_INVOKABLE QVariantMap install(const QList<QUrl> &files, const QString &location = QStringLiteral("user"));
     // Moves a typeface's files to the Trash, those the user owns: how many
     // went.
     Q_INVOKABLE int remove(const QString &family);
@@ -100,6 +100,7 @@ public:
 
     QString file() const { return m_file; }
     void setFile(const QString &file);
+    using QAbstractListModel::index;
     int index() const { return m_index; }
     void setIndex(int index);
     int count() const { return m_codes.size(); }

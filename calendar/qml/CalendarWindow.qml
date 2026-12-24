@@ -911,6 +911,14 @@ Window {
             goTo(first);
     }
 
+    Timer {
+        id: subscriptionRefreshTimer
+        interval: Prefs.refreshInterval === "15" ? 15 * 60 * 1000 : 30 * 60 * 1000
+        repeat: true
+        running: Prefs.refreshInterval !== "manual"
+        onTriggered: win.refreshSubscriptions()
+    }
+
     // View ▸ Refresh Calendars (⌘R): re-fetch every subscribed calendar URL live.
     function refreshSubscriptions() {
         const subs = calendars.filter(c => (c.subscriptionUrl ?? "") !== "");

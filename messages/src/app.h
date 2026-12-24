@@ -66,6 +66,7 @@ public:
     Q_INVOKABLE void finishGrab(QQuickWindow *window, const QString &path);
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE void openUrl(const QString &url);
+    Q_INVOKABLE void openSettings(const QString &pane) const;
     Q_INVOKABLE bool makePrintPdf(const QString &chatTitle, const QVariantList &messages, const QUrl &target, const QSizeF &paper) const;
     Q_INVOKABLE bool saveTextFile(const QUrl &url, const QString &text) const;
     Q_INVOKABLE void chooseAttachment(QQuickWindow *parent);

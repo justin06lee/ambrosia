@@ -851,10 +851,20 @@ QVariantMap Library::inspect(const QUrl &url)
     return result;
 }
 
-QVariantMap Library::install(const QList<QUrl> &files)
+QVariantMap Library::install(const QList<QUrl> &files, const QString &location)
 {
     QStringList installed, failed;
-    const QString folder = userFolder();
+    QString folder = userFolder();
+    QString scope = QStringLiteral("user");
+    if (location == QLatin1String("system")) {
+        const QString sysFolder = QStringLiteral("/usr/local/share/fonts/ambrosia");
+        QDir().mkpath(sysFolder);
+        const QFileInfo sysInfo(sysFolder);
+        if (sysInfo.isDir() && sysInfo.isWritable()) {
+            folder = sysFolder;
+            scope = QStringLiteral("system");
+        }
+    }
     QDir().mkpath(folder);
     if (!m_watcher->directories().contains(folder))
         m_watcher->addPath(folder);
@@ -917,7 +927,7 @@ QVariantMap Library::install(const QList<QUrl> &files)
     }
     m_settle->stop();
     refresh();
-    return {{QStringLiteral("installed"), installed}, {QStringLiteral("failed"), failed}};
+    return {{QStringLiteral("installed"), installed}, {QStringLiteral("failed"), failed}, {QStringLiteral("scope"), scope}};
 }
 
 int Library::remove(const QString &family)
