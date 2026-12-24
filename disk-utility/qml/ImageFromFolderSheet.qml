@@ -270,4 +270,10 @@ Item {
 
     Keys.onEscapePressed: dismiss()
     Keys.onReturnPressed: submit()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
+
 }
