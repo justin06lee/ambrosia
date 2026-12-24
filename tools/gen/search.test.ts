@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { convertUnits, evaluateMath, evaluateQuickInfo, formatCountdown, matchSystemStatusQuery, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseSystemStatus, parseTimerQuery, parseWeatherQuery, parseWebTarget, parseWordNetText } from "../../shell/search_convert.mjs";
+import { convertUnits, evaluateMath, evaluateQuickInfo, formatCountdown, matchSystemStatusQuery, parseDefineQuery, parseDictionaryJson, parseFilePath, parseLocalItems, parseSystemStatus, parseTimerQuery, parseWeatherQuery, parseWebTarget, parseWordNetText, scoreQuery } from "../../shell/search_convert.mjs";
 
 describe("Spotlight unit conversions and natural math", () => {
     test("converts length, compound height, mass, temperature, volume, data, speed, area, time, and angles", () => {
@@ -660,5 +660,17 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("0o755 to hex")?.answer).toBe("0x1ED");
         expect(evaluateQuickInfo("color #007aff")?.answer).toBe("rgb(0, 122, 255)");
         expect(evaluateQuickInfo("colour rgb(0, 122, 255)")?.answer).toBe("#007aff");
+    });
+
+    test("scoreQuery supports macOS Spotlight initials/acronyms and multi-word AND queries", () => {
+        expect(scoreQuery("act", "activity monitor", ["activity monitor"])).toBe(3);
+        expect(scoreQuery("mon", "activity monitor", ["activity monitor"])).toBe(2);
+        expect(scoreQuery("am", "activity monitor", ["activity monitor"])).toBe(2.2);
+        expect(scoreQuery("du", "disk utility", ["disk utility"])).toBe(2.2);
+        expect(scoreQuery("fb", "font book", ["font book"])).toBe(2.2);
+        expect(scoreQuery("vs", "visual studio code", ["visual studio code"])).toBe(1.8);
+        expect(scoreQuery("dock auto", "desktop & dock", ["desktop & dock", "size", "autohide", "position"])).toBe(1.6);
+        expect(scoreQuery("dock hide", "desktop & dock", ["desktop & dock", "size", "autohide", "position"])).toBe(1.1);
+        expect(scoreQuery("dock bluetooth", "desktop & dock", ["desktop & dock", "size", "autohide"])).toBe(0);
     });
 });

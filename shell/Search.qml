@@ -67,12 +67,10 @@ PanelWindow {
         ["printers", "Printers & Scanners", "print paper"],
     ]
 
-    // How well a query matches: 3 the name starts with it, 2 a word does, 1
-    // it's somewhere in the name or keywords, 0 not at all.
+    // How well a query matches: prefix (3), acronym (2.2/1.8), word start (2),
+    // multi-word AND (1.6/1.1), substring (1), or 0.
     function score(q, name, words) {
-        if (name.startsWith(q)) return 3;
-        if (words.some(w => w.split(/[\s&_.()\[\]-]+/).some(part => part.startsWith(q)))) return 2;
-        return words.some(w => w.includes(q)) ? 1 : 0;
+        return Convert.scoreQuery(q, name, words);
     }
 
     // Files and folders by name, from Files' index (Files runs from login
@@ -881,10 +879,11 @@ PanelWindow {
                 category: cat, rank: Math.max(1, score(wanted, folded, [folded])) - 0.25 - shown++ / 1000, open: () => Session.open(file.path) });
         }
         // Local Ambrosia Notes, Calendar events, Reminders, Mail, Contacts, and Music.
+        // Score across all kinds first, then pick the highest-ranked matches so
+        // an exact Calendar/Mail hit is never crowded out by earlier Notes rows.
         if (wanted.length >= 2) {
-            let localHits = 0;
+            const scoredLocal = [];
             for (const item of localItems) {
-                if (localHits >= 6) break;
                 if (item.kind === "note" && off.includes("notes")) continue;
                 if (item.kind === "event" && off.includes("calendar")) continue;
                 if (item.kind === "reminder" && off.includes("reminders")) continue;
@@ -894,9 +893,14 @@ PanelWindow {
                 const lowTitle = fold(item.title);
                 const rank = score(wanted, lowTitle, [lowTitle, fold(item.detail)]);
                 if (rank <= 0) continue;
-                localHits++;
+                scoredLocal.push({ item, rank });
+            }
+            scoredLocal.sort((a, b) => b.rank - a.rank);
+            for (let li = 0; li < Math.min(6, scoredLocal.length); ++li) {
+                const item = scoredLocal[li].item;
+                const rank = scoredLocal[li].rank;
                 if (item.kind === "note") {
-                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => item.extra ? Session.run(["ambrosia-notes", item.extra]) : Session.launch("org.ambrosia.notes") });
+                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => item.extra ? Session.run(["ambrosia-notes", "--", item.extra]) : Session.launch("org.ambrosia.notes") });
                 } else if (item.kind === "event") {
                     found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.calendar", category: "Events", rank: rank - 0.1, open: () => Session.launch("org.ambrosia.calendar") });
                 } else if (item.kind === "reminder") {
@@ -907,7 +911,7 @@ PanelWindow {
                     const safeAddr = String(item.extra || "").trim().replace(/[?#&\s]/g, encodeURIComponent);
                     found.push({ name: item.title, detail: item.detail, copyValue: item.extra, icon: "org.ambrosia.mail", category: "Contacts", rank: rank - 0.08, open: () => Session.run(["ambrosia-mail", "mailto:" + safeAddr]) });
                 } else if (item.kind === "music") {
-                    found.push({ name: item.title, detail: "Music · " + item.detail, path: item.extra, icon: "org.ambrosia.music", category: "Music", rank: rank - 0.12, open: () => Session.run(["ambrosia-music", item.extra]) });
+                    found.push({ name: item.title, detail: "Music · " + item.detail, path: item.extra, icon: "org.ambrosia.music", category: "Music", rank: rank - 0.12, open: () => Session.run(["ambrosia-music", "--", item.extra]) });
                 }
             }
         }
