@@ -132,4 +132,10 @@ Item {
     }
 
     Keys.onEscapePressed: sheet.cancelled()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.cancelled()
+    }
+
 }

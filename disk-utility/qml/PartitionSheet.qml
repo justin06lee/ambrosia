@@ -668,4 +668,10 @@ Item {
         else if (sheet.helpOpen) sheet.helpOpen = false;
         else sheet.dismiss();
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: { if (sheet.openPopup !== "") sheet.openPopup = ""; else if (sheet.helpOpen) sheet.helpOpen = false; else sheet.dismiss(); }
+    }
+
 }

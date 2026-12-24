@@ -360,4 +360,10 @@ Item {
         if (sheet.unitMenuOpen) sheet.unitMenuOpen = false;
         else sheet.dismiss();
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: { if (sheet.unitMenuOpen) sheet.unitMenuOpen = false; else sheet.dismiss(); }
+    }
+
 }

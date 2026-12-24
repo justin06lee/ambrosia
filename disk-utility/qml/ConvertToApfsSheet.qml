@@ -273,4 +273,10 @@ Item {
     }
 
     Keys.onEscapePressed: sheet.closeSheet()
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible
+        onActivated: sheet.closeSheet()
+    }
+
 }

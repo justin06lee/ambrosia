@@ -435,4 +435,10 @@ Item {
         else if (sheet.helpOpen) sheet.helpOpen = false;
         else sheet.dismiss();
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: { if (sheet.locOpen) sheet.locOpen = false; else if (sheet.helpOpen) sheet.helpOpen = false; else sheet.dismiss(); }
+    }
+
 }

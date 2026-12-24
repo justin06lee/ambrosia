@@ -444,4 +444,10 @@ Rectangle {
             }
         }
     }
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: { if (sheet.colorMenuOpen) sheet.colorMenuOpen = false; else sheet.finish(false); }
+    }
+
 }
