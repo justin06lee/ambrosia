@@ -27,6 +27,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -159,7 +160,8 @@ def atomic_write_bytes(path: Path, data: bytes, mode: int | None = None) -> None
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.parent / f".{path.name}.{os.getpid()}.{time.time_ns()}.tmp"
     file_mode = mode if mode is not None else 0o644
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, file_mode)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(tmp, flags, file_mode)
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
@@ -176,15 +178,26 @@ def atomic_write_text(path: Path, text: str, mode: int | None = None) -> None:
     atomic_write_bytes(path, text.encode("utf-8"), mode=mode)
 
 def _read_regular_text(path: Path, max_bytes: int = 16 << 20) -> str | None:
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
-        if not path.is_file():
+        fd = os.open(path, flags)
+    except OSError:
+        return None
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > max_bytes:
+            os.close(fd)
             return None
-        with path.open("rb") as fh:
+        with os.fdopen(fd, "rb") as fh:
             data = fh.read(max_bytes + 1)
         if len(data) > max_bytes:
             return None
         return data.decode("utf-8", errors="replace")
     except Exception:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
         return None
 
 def safe_child_path(root: Path, raw_name: str, fallback: str = "file") -> Path:
@@ -473,6 +486,15 @@ def resolve_href(base_url: str, href: str) -> str:
             raise RuntimeError(f"Refused untrusted cross-host DAV href: {resolved}")
     return resolved
 
+_XML_FORBIDDEN_RE = re.compile(rb"<!\s*(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
+
+def _safe_xml_fromstring(data: bytes, max_bytes: int = 32 << 20) -> ET.Element:
+    if not isinstance(data, (bytes, bytearray)) or len(data) > max_bytes:
+        raise ValueError("XML payload exceeds size limit")
+    if _XML_FORBIDDEN_RE.search(data):
+        raise ValueError("Refused XML containing DOCTYPE/ENTITY declarations")
+    return ET.fromstring(data)
+
 def _xml_find_text(elem: ET.Element, local_names: list[str]) -> str:
     for node in elem.iter():
         tag = node.tag.split("}", 1)[-1]
@@ -627,7 +649,7 @@ def _discover_caldav_calendars(user: str, password: str) -> list[dict[str, str]]
     if code not in (200, 207):
         raise RuntimeError(f"CalDAV auth failed (HTTP {code})")
 
-    root = ET.fromstring(raw)
+    root = _safe_xml_fromstring(raw)
     principal_href = _xml_find_href(root, "current-user-principal")
     if not principal_href:
         raise RuntimeError("CalDAV principal not found")
@@ -644,7 +666,7 @@ def _discover_caldav_calendars(user: str, password: str) -> list[dict[str, str]]
     )
     if code not in (200, 207):
         raise RuntimeError(f"CalDAV home discovery failed (HTTP {code})")
-    home_href = _xml_find_href(ET.fromstring(raw), "calendar-home-set")
+    home_href = _xml_find_href(_safe_xml_fromstring(raw), "calendar-home-set")
     if not home_href:
         raise RuntimeError("CalDAV calendar-home-set not found")
     home_url = resolve_href(principal_url, home_href)
@@ -664,7 +686,7 @@ def _discover_caldav_calendars(user: str, password: str) -> list[dict[str, str]]
         raise RuntimeError(f"CalDAV calendar list failed (HTTP {code})")
 
     calendars: list[dict[str, str]] = []
-    tree = ET.fromstring(raw)
+    tree = _safe_xml_fromstring(raw)
     for resp in tree.iter():
         if resp.tag.split("}", 1)[-1] != "response":
             continue
@@ -735,7 +757,7 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
         remote_events: dict[str, str] = {}
         remote_meta: dict[str, dict[str, str]] = {}
         if code in (200, 207):
-            tree = ET.fromstring(raw)
+            tree = _safe_xml_fromstring(raw)
             for resp in tree.iter():
                 if resp.tag.split("}", 1)[-1] != "response":
                     continue
@@ -872,7 +894,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     )
     if code not in (200, 207):
         raise RuntimeError(f"CardDAV auth failed (HTTP {code})")
-    principal_href = _xml_find_href(ET.fromstring(raw), "current-user-principal")
+    principal_href = _xml_find_href(_safe_xml_fromstring(raw), "current-user-principal")
     if not principal_href:
         raise RuntimeError("CardDAV principal not found")
     principal_url = resolve_href(CARDDAV_ROOT, principal_href)
@@ -888,7 +910,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
     )
     if code not in (200, 207):
         raise RuntimeError(f"CardDAV home discovery failed (HTTP {code})")
-    home_href = _xml_find_href(ET.fromstring(raw), "addressbook-home-set")
+    home_href = _xml_find_href(_safe_xml_fromstring(raw), "addressbook-home-set")
     if not home_href:
         raise RuntimeError("CardDAV addressbook-home-set not found")
     home_url = resolve_href(principal_url, home_href)
@@ -906,7 +928,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
         raise RuntimeError(f"CardDAV list failed (HTTP {code})")
 
     books: list[str] = []
-    for resp in ET.fromstring(raw).iter():
+    for resp in _safe_xml_fromstring(raw).iter():
         if resp.tag.split("}", 1)[-1] != "response":
             continue
         if any(n.tag.split("}", 1)[-1] == "addressbook" for n in resp.iter()):
@@ -931,7 +953,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
         if code not in (200, 207):
             continue
         synced_books += 1
-        for resp in ET.fromstring(raw).iter():
+        for resp in _safe_xml_fromstring(raw).iter():
             if resp.tag.split("}", 1)[-1] != "response":
                 continue
             vcard = _xml_find_text(resp, ["address-data"])
