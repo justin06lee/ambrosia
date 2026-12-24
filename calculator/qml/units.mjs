@@ -282,6 +282,8 @@ export function opening(currency) {
 // kind: the one named or signed just so first, then those that begin with them,
 // then name matches, then category matches (e.g. "temperature", "pressure").
 export function found(text) {
+    if (typeof text !== "string")
+        return [];
     const wanted = text.trim().toLowerCase();
     if (wanted === "")
         return [];

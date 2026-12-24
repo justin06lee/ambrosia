@@ -47,6 +47,28 @@ const FUNCS = Object.assign(Object.create(null), {
     sum: (...xs) => xs.reduce((acc, v) => acc + v, 0),
     avg: (...xs) => (xs.length ? xs.reduce((acc, v) => acc + v, 0) / xs.length : NaN),
     mean: (...xs) => (xs.length ? xs.reduce((acc, v) => acc + v, 0) / xs.length : NaN),
+    median: (...xs) => {
+        if (!xs.length || xs.some(v => !Number.isFinite(v))) return NaN;
+        const sorted = xs.slice().sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    },
+    mod: (a, b) => (b === 0 ? NaN : ((a % b) + b) % b),
+    gcd: (a, b) => {
+        let x = Math.abs(Math.trunc(a)), y = Math.abs(Math.trunc(b));
+        if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y)) return NaN;
+        while (y !== 0) { const t = x % y; x = y; y = t; }
+        return x;
+    },
+    lcm: (a, b) => {
+        const x = Math.abs(Math.trunc(a)), y = Math.abs(Math.trunc(b));
+        if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y)) return NaN;
+        if (x === 0 || y === 0) return 0;
+        let p = x, q = y;
+        while (q !== 0) { const t = p % q; p = q; q = t; }
+        return (x / p) * y;
+    },
+    clamp: (x, lo, hi) => Math.min(Math.max(x, lo), hi),
     pow: (a, b) => Math.pow(a, b),
 });
 
@@ -77,6 +99,21 @@ function tokenize(expr) {
         if ("$€£¥₩".includes(ch) && /[0-9.]/.test(s[i + 1] ?? "")) {
             i++;
             continue;
+        }
+        // Hex (0x...), binary (0b...), and octal (0o...) integer literals
+        if (ch === "0" && i + 2 < s.length && (s[i + 1] === "x" || s[i + 1] === "X" || s[i + 1] === "b" || s[i + 1] === "B" || s[i + 1] === "o" || s[i + 1] === "O")) {
+            const prefix = s[i + 1].toLowerCase();
+            const radix = prefix === "x" ? 16 : prefix === "b" ? 2 : 8;
+            const re = prefix === "x" ? /[0-9a-fA-F]/ : prefix === "b" ? /[01]/ : /[0-7]/;
+            let j = i + 2;
+            while (j < s.length && re.test(s[j])) j++;
+            if (j > i + 2) {
+                const val = parseInt(s.slice(i + 2, j), radix);
+                if (!Number.isSafeInteger(val)) return null;
+                tokens.push({ type: "num", value: val });
+                i = j;
+                continue;
+            }
         }
         if (/[0-9.]/.test(ch)) {
             let start = i;
@@ -153,8 +190,14 @@ export function evaluateExpr(expr, vars = {}) {
         let left = parseMul();
         while (peek() && peek().type === "op" && (peek().value === "+" || peek().value === "-")) {
             const op = take().value;
+            const rhsStart = pos;
             const right = parseMul();
-            left = op === "+" ? left + right : left - right;
+            const isPctTerm = pos > rhsStart && tokens[pos - 1].type === "op" && tokens[pos - 1].value === "%"
+                && !tokens.slice(rhsStart, pos - 1).some(t => t.type === "op" && (t.value === "*" || t.value === "/" || t.value === "^"));
+            if (isPctTerm)
+                left = op === "+" ? left * (1 + right) : left * (1 - right);
+            else
+                left = op === "+" ? left + right : left - right;
         }
         --depth;
         return left;
