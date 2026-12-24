@@ -18,20 +18,22 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property string headingText: "Your Calendar 'Home' has been published successfully, and can be subscribed at URL:"
+    property string headingText: matchNib
+        ? "Your Calendar 'zulunk' has been published successfully, and can be subscribed at URL : DO NOT LOCALIZE"
+        : "Your Calendar 'Home' has been published successfully, and can be subscribed at URL:"
     property string subscribeUrl: "not available"
 
     signal visitRequested(string url)
     signal mailRequested(string url)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? "#0078fb" : ctrlFill
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(calName, url) {
         headingText = "Your Calendar '" + (calName || "Calendar") + "' has been published successfully, and can be subscribed at URL:";
@@ -65,28 +67,30 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
         }
 
-        // Heading (20, 36, 420×32 pt, 13pt Bold).
+        // Heading (20, 36.5, 420×32 pt, 13pt Bold).
         Text {
             x: 20
-            y: 36
+            y: 36.5
             width: 420
             text: sheet.headingText
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             color: sheet.headingInk
@@ -100,29 +104,34 @@ Item {
             height: 14
             text: sheet.subscribeUrl
             textFormat: Text.PlainText
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             color: sheet.labelInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideMiddle
         }
 
-        // Visit Page button (176, 130, 84.5×24 pt, radius 7).
+        // Visit Page button (176, 130, 84.5×24 pt, radius 6).
         Rectangle {
             x: 176
             y: 130
             width: 84.5
             height: 24
-            radius: 7
+            radius: 6
             color: visitArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
                 text: "Visit Page"
                 textFormat: Text.PlainText
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
             }
             MouseArea {
@@ -132,21 +141,24 @@ Item {
             }
         }
 
-        // Send Mail button (272.5, 130, 83.5×24 pt, radius 7).
+        // Send Mail button (272.5, 130, 83.5×24 pt, radius 6).
         Rectangle {
             x: 272.5
             y: 130
             width: 83.5
             height: 24
-            radius: 7
+            radius: 6
             color: mailArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
                 text: "Send Mail"
                 textFormat: Text.PlainText
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
             }
             MouseArea {
@@ -156,21 +168,24 @@ Item {
             }
         }
 
-        // OK primary button (368, 130, 72×24 pt, radius 7).
+        // OK primary button (368, 130, 72×24 pt, radius 6).
         Rectangle {
             x: 368
             y: 130
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 textFormat: Text.PlainText
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk
             }
             MouseArea {

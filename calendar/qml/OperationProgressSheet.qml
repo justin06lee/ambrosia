@@ -9,7 +9,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 535
@@ -21,12 +21,12 @@ Item {
     property var onCancel: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: Theme.accent.bg
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color accentBlue: "#007aff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(opName, status, cb) {
         operationName = opName || "Updating Calendars…";
@@ -80,18 +80,20 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Bold 13pt operation name (20, 20, 495×16)
+        // Bold 13pt operation name (20, 20.5, 495×16)
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 495
             height: 16
             text: sheet.operationName
             textFormat: Text.PlainText
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -104,8 +106,11 @@ Item {
             height: 14
             text: sheet.statusText
             color: sheet.labelInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -117,13 +122,13 @@ Item {
             width: 495
             height: 8
             radius: 4
-            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+            color: sheet.dark ? "#454444" : "#e5e5e5"
 
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 0.5
                 radius: 3.5
-                color: sheet.dark ? "#353333" : "#f0f0f0"
+                color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             }
 
             Rectangle {
@@ -136,21 +141,24 @@ Item {
             }
         }
 
-        // Cancel button (443, 114, 72×24, r=7)
+        // Cancel button (443, 114, 72×24, r=6)
         Rectangle {
             x: 443
             y: 114
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {

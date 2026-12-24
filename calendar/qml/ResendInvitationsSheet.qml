@@ -9,7 +9,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 480
@@ -22,15 +22,14 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerLineSub: dark ? "#2e2e2e" : "#e5e5e5"
     readonly property color headerTick: dark ? "#424242" : "#e5e5e5"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color defaultFill: activeControls ? "#017aff" : ctrlFill
     readonly property color defaultPressed: activeControls ? "#0066d6" : ctrlPressed
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
 
     function open(people, cb, onShare) {
@@ -97,21 +96,26 @@ Item {
             height: 21
             text: "Resend Invitations"
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 18
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 18 })
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Subtitle (NSTextField x=17 + 2pt = 19, y=42, h=15)
+        // Subtitle (NSTextField x=17 + 1.5pt = 18.5, y=42, h=15)
         Text {
-            x: 19
+            x: 18.5
             y: 42
             height: 15
             text: "Send new calendar invitations to:"
             color: sheet.labelInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -124,9 +128,16 @@ Item {
             color: sheet.tableFill
             clip: true
 
-            // Header column divider tick (57 - 20 = 37, y=6, w=1, h=16)
+            // Header column divider ticks (57 - 20 = 37 and 449 - 20 = 429, y=6, w=1, h=16)
             Rectangle {
                 x: 37
+                y: 6
+                width: 1
+                height: 16
+                color: sheet.headerTick
+            }
+            Rectangle {
+                x: 429
                 y: 6
                 width: 1
                 height: 16
@@ -140,13 +151,6 @@ Item {
                 width: parent.width
                 height: 1
                 color: sheet.headerLine
-            }
-            Rectangle {
-                x: 0
-                y: 28
-                width: parent.width
-                height: 0.5
-                color: sheet.headerLineSub
             }
 
             ListView {
@@ -178,8 +182,10 @@ Item {
                         text: modelData.name
                         textFormat: Text.PlainText
                         color: sheet.labelInk
+                        renderType: Text.NativeRendering
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.variableAxes: ({ "opsz": 13 })
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                     }
@@ -196,21 +202,24 @@ Item {
             }
         }
 
-        // Sharing Settings… button (x=20, y=183, w=134.5, h=24)
+        // Sharing Settings… button (x=20, y=183, w=134.5, h=24, r=6)
         Rectangle {
             x: 20
             y: 183
             width: 134.5
             height: 24
-            radius: 7
+            radius: 6
             color: shareArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
-                text: "Sharing Settings…"
+                text: sheet.matchNib ? "Sharing Settings..." : "Sharing Settings…"
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
@@ -225,21 +234,24 @@ Item {
             }
         }
 
-        // Cancel button (x=280, y=183, w=84, h=24)
+        // Cancel button (x=280, y=183, w=84, h=24, r=6)
         Rectangle {
             x: 280
             y: 183
             width: 84
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
@@ -249,22 +261,24 @@ Item {
             }
         }
 
-        // OK button (x=376, y=183, w=84, h=24)
+        // OK button (x=376, y=183, w=84, h=24, r=6)
         Rectangle {
             x: 376
             y: 183
             width: 84
             height: 24
-            radius: 7
+            radius: 6
             color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 color: sheet.defaultInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.activeControls ? 500 : 400
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {

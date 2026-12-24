@@ -19,7 +19,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property string groupTitle: "Group"
+    property string groupTitle: matchNib ? "<<do not localize>>" : "Group"
     property string groupName: ""
     onGroupNameChanged: if (nameInput.text !== groupName) nameInput.text = groupName
     property string groupDescription: ""
@@ -27,15 +27,15 @@ Item {
     property var onSave: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: "#0078fb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name, desc, cb) {
         groupTitle = name || "Group";
@@ -157,23 +157,28 @@ Item {
             text: sheet.groupTitle
             textFormat: Text.PlainText
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 14 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
 
-        // Name: label (x=98, y=49, w=75.5, AlignRight)
+        // Name: label (x=98, y=49.5, w=74.5, AlignRight)
         Text {
             x: 98
-            y: 49
-            width: 75.5
+            y: 49.5
+            width: 74.5
             height: 16
             text: "Name:"
             color: sheet.labelInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -184,7 +189,7 @@ Item {
             y: 44
             width: 296.5
             height: 26
-            radius: 7
+            radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: sheet.fieldRim
@@ -200,8 +205,10 @@ Item {
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
                 selectByMouse: true
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 KeyNavigation.tab: descEdit
@@ -216,16 +223,19 @@ Item {
             }
         }
 
-        // Description: label (x=98, y=79, w=75.5, AlignRight)
+        // Description: label (x=98, y=79.5, w=74.5, AlignRight)
         Text {
             x: 98
-            y: 79
-            width: 75.5
+            y: 79.5
+            width: 74.5
             height: 16
             text: "Description:"
             color: sheet.labelInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -236,7 +246,7 @@ Item {
             y: 78
             width: 296.5
             height: 60
-            radius: 7
+            radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: sheet.fieldRim
@@ -251,8 +261,10 @@ Item {
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
                 selectByMouse: true
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 wrapMode: TextEdit.Wrap
                 clip: true
                 Keys.onEscapePressed: sheet.dismiss()
@@ -264,21 +276,24 @@ Item {
             }
         }
 
-        // Cancel button (x=320, y=145, w=72, h=24)
+        // Cancel button (x=320, y=145, w=72, h=24, r=6)
         Rectangle {
             x: 320
             y: 145
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
@@ -288,21 +303,24 @@ Item {
             }
         }
 
-        // OK button (x=404, y=145, w=72, h=24)
+        // OK button (x=404, y=145, w=72, h=24, r=6)
         Rectangle {
             x: 404
             y: 145
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {

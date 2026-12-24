@@ -9,7 +9,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 525
@@ -19,13 +19,13 @@ Item {
     signal openRemindersRequested()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color defaultFill: activeControls ? "#017aff" : ctrlFill
     readonly property color defaultPressed: activeControls ? "#0066d6" : ctrlPressed
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
 
     function open(title) {
@@ -100,17 +100,19 @@ Item {
             }
         }
 
-        // Bold 14pt heading (91, 20, 414×17)
+        // Bold 14pt heading (91, 20.5, 414×17)
         Text {
             x: 91
-            y: 20
+            y: 20.5
             width: 414
             height: 17
             text: sheet.headingText
             color: sheet.headingInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 14 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -123,26 +125,32 @@ Item {
             height: 14
             text: "This calendar automatically displays scheduled reminders."
             color: sheet.bodyInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Open Reminders… button (20, 101, 135×24, r=7)
+        // Open Reminders… button (20, 101, 135×24, r=6)
         Rectangle {
             x: 20
             y: 101
             width: 135
             height: 24
-            radius: 7
+            radius: 6
             color: openArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
-                text: "Open Reminders…"
+                text: sheet.matchNib ? "Open Reminders..." : "Open Reminders…"
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
@@ -155,22 +163,24 @@ Item {
             }
         }
 
-        // OK button (433, 101, 72×24, r=7)
+        // OK button (433, 101, 72×24, r=6)
         Rectangle {
             x: 433
             y: 101
             width: 72
             height: 24
-            radius: 7
+            radius: 6
             color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 color: sheet.defaultInk
+                renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.activeControls ? 500 : 400
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
