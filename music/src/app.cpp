@@ -282,8 +282,11 @@ QString App::formatTime(qint64 ms) const
     if (ms < 0)
         ms = 0;
     const qint64 secs = ms / 1000;
-    const qint64 mins = secs / 60;
+    const qint64 hours = secs / 3600;
+    const qint64 mins = (secs % 3600) / 60;
     const qint64 rem = secs % 60;
+    if (hours > 0)
+        return QStringLiteral("%1:%2:%3").arg(hours).arg(mins, 2, 10, QLatin1Char('0')).arg(rem, 2, 10, QLatin1Char('0'));
     return QStringLiteral("%1:%2").arg(mins).arg(rem, 2, 10, QLatin1Char('0'));
 }
 

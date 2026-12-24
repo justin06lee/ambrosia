@@ -185,7 +185,8 @@ static QVariantList parseLyricsText(const QString &rawContent)
     QList<Line> synced;
     qint64 offsetMs = 0;
     const QRegularExpression offsetRe(QStringLiteral("^\\[offset:\\s*([+-]?\\d+)\\s*\\]$"), QRegularExpression::CaseInsensitiveOption);
-    const QRegularExpression tagRe(QStringLiteral("\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?\\]"));
+    const QRegularExpression tagRe(QStringLiteral("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?\\]"));
+    const QRegularExpression wordTagRe(QStringLiteral("<\\d{1,3}:\\d{2}(?:[.:]\\d{1,3})?>"));
     const QStringList lines = content.split(QRegularExpression(QStringLiteral("\\r?\\n")));
 
     for (const QString &raw : lines) {
@@ -194,7 +195,10 @@ static QVariantList parseLyricsText(const QString &rawContent)
             continue;
         const auto om = offsetRe.match(line);
         if (om.hasMatch()) {
-            offsetMs = om.captured(1).toLongLong();
+            bool ok = false;
+            const qint64 v = om.captured(1).toLongLong(&ok);
+            if (ok)
+                offsetMs = std::clamp<qint64>(v, -3600000, 3600000);
             continue;
         }
         QList<qint64> times;
@@ -214,6 +218,7 @@ static QVariantList parseLyricsText(const QString &rawContent)
             continue;
         QString body = line;
         body.remove(tagRe);
+        body.remove(wordTagRe);
         body = body.trimmed();
         if (body.isEmpty())
             continue;
@@ -1064,19 +1069,27 @@ QVariantList Library::lyricsForTrack(const QString &trackPath) const
     const QString base = fi.absolutePath() + QLatin1Char('/') + fi.completeBaseName();
 
     // 1. External sidecar .lrc file (supports [mm:ss.xx] timestamps and [offset:±ms]).
-    QFile lrc(base + QStringLiteral(".lrc"));
-    if (lrc.open(QIODevice::ReadOnly | QIODevice::Text) && lrc.size() <= (512 << 10)) {
-        const QVariantList parsed = parseLyricsText(QString::fromUtf8(lrc.read(512 << 10)));
-        if (!parsed.isEmpty())
-            return parsed;
+    const QString lrcPath = base + QStringLiteral(".lrc");
+    const QFileInfo lrcInfo(lrcPath);
+    if (lrcInfo.isFile() && lrcInfo.size() <= (512 << 10)) {
+        QFile lrc(lrcPath);
+        if (lrc.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            const QVariantList parsed = parseLyricsText(QString::fromUtf8(lrc.read(512 << 10)));
+            if (!parsed.isEmpty())
+                return parsed;
+        }
     }
 
     // 2. External sidecar .txt lyrics file.
-    QFile txt(base + QStringLiteral(".txt"));
-    if (txt.open(QIODevice::ReadOnly | QIODevice::Text) && txt.size() <= (512 << 10)) {
-        const QVariantList parsed = parseLyricsText(QString::fromUtf8(txt.read(512 << 10)));
-        if (!parsed.isEmpty())
-            return parsed;
+    const QString txtPath = base + QStringLiteral(".txt");
+    const QFileInfo txtInfo(txtPath);
+    if (txtInfo.isFile() && txtInfo.size() <= (512 << 10)) {
+        QFile txt(txtPath);
+        if (txt.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            const QVariantList parsed = parseLyricsText(QString::fromUtf8(txt.read(512 << 10)));
+            if (!parsed.isEmpty())
+                return parsed;
+        }
     }
 
     // 3. Embedded audio tag lyrics (ID3v2 USLT, MP4 ©lyr, Xiph LYRICS / UNSYNCEDLYRICS).

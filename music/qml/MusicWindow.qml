@@ -1144,7 +1144,7 @@ Window {
                                 }
                             }
                             Text {
-                                width: 42
+                                width: 48
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignRight
                                 text: App.formatTime(tRow.modelData.duration)
@@ -1332,7 +1332,7 @@ Window {
                                 spacing: 10
                                 Text { text: modelData.title; textFormat: Text.PlainText; width: parent.width - 140; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; renderType: Text.NativeRendering }
                                 Text { text: modelData.album; textFormat: Text.PlainText; width: 80; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.secondary; renderType: Text.NativeRendering }
-                                Text { text: App.formatTime(modelData.duration); width: 40; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
+                                Text { text: App.formatTime(modelData.duration); width: 48; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 12; color: Look.tertiary; renderType: Text.NativeRendering }
                             }
                             MouseArea {
                                 anchors.fill: parent
@@ -1544,7 +1544,7 @@ Window {
                                 Text { text: modelData.title; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: cur ? Font.DemiBold : Font.Normal; color: cur ? Look.accent : Look.ink; renderType: Text.NativeRendering }
                                 Text { text: modelData.artist; textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.secondary; renderType: Text.NativeRendering }
                             }
-                            Text { text: App.formatTime(modelData.duration); width: 34; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
+                            Text { text: App.formatTime(modelData.duration); width: 44; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 11; color: Look.tertiary; renderType: Text.NativeRendering }
                             Text {
                                 text: "×"
                                 width: 16
