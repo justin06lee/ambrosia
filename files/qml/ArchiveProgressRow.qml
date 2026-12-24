@@ -20,11 +20,11 @@ Rectangle {
     signal cancelClicked()
     signal skipClicked()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
 
     Text {
         x: 20; y: 20; width: 252; height: 14
@@ -33,6 +33,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -49,8 +51,8 @@ Rectangle {
         Rectangle {
             x: 0; y: 0
             width: root.progress > 0
-                ? Math.max(6, Math.min(parent.width, parent.width * root.progress))
-                : 6
+                ? Math.max(4, Math.min(parent.width, parent.width * root.progress))
+                : 3
             height: 6; radius: 3
             color: root.progress > 0 ? Theme.accent.bg : "#aaaaaa"
         }
@@ -62,6 +64,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -75,6 +80,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
@@ -88,6 +96,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.skipClicked() }
     }

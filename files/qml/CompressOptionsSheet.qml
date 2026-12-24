@@ -91,12 +91,15 @@ Item {
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
-    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dk ? "#424141" : "#dbdbdb"
-    readonly property color chevronColor: dk ? "#d6d6d6" : "#2b2b2b"
+    readonly property color textControl: dk ? "#e5e5e5" : "#262626"
+    readonly property color textDisabled: dk ? "#6d6d6d" : "#c3c3c3"
+    readonly property color ctrlFill: dk ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dk ? "#484747" : "#dadada"
+    readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
+    readonly property color cbDis: dk ? "#343232" : "#f5f5f5"
+    readonly property color cbOn: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chevronColor: dk ? "#e5e5e5" : "#262626"
+    readonly property bool optionEnabled: !matchNib && selectedFormat === "Zip archive"
 
     Rectangle {
         visible: !root.matchNib
@@ -145,9 +148,11 @@ Item {
         text: "Compression format:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Format popup (155, 20, 279x24)
@@ -168,9 +173,11 @@ Item {
             text: root.selectedFormat
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -218,11 +225,11 @@ Item {
             y: 0
             width: 16
             height: 16
-            radius: 4
-            color: root.optionChecked ? root.cbOn : root.cbOff
+            radius: 4.5
+            color: !root.optionEnabled ? root.cbDis : (root.optionChecked ? root.cbOn : root.cbOff)
 
             Canvas {
-                visible: root.optionChecked
+                visible: root.optionEnabled && root.optionChecked
                 property color ink: root.textControl
                 onInkChanged: requestPaint()
                 anchors.fill: parent
@@ -248,14 +255,17 @@ Item {
             text: root.optionText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.textPrimary
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.optionEnabled ? root.textControl : root.textDisabled
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            enabled: root.optionEnabled
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: root.optionChecked = !root.optionChecked
         }
     }
@@ -274,8 +284,10 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -300,8 +312,10 @@ Item {
             text: "Compress"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
