@@ -65,8 +65,10 @@ Item {
         if (parts.length > 0) Session.copyText(parts.join("\n"));
     }
 
+    readonly property bool needsSecret: Boolean(confirmation?.password && !confirmation?.shown)
     function accept() {
         if (waiting) return;
+        if (needsSecret && password.text === "") return;
         const action = confirmation?.action;
         const answer = password.text;
         if (confirmation?.hold) {
@@ -500,8 +502,8 @@ Item {
                 width: dialog.confirmation?.alone ? 228 : 110
                 text: dialog.confirmation?.accept ?? "OK"
                 primary: true
-                enabled: !dialog.waiting
-                opacity: dialog.waiting ? 0.5 : 1
+                enabled: !dialog.waiting && (!dialog.needsSecret || password.text.length > 0)
+                opacity: enabled ? 1 : 0.5
                 onClicked: dialog.accept()
             }
         }
