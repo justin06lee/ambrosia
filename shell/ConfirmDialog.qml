@@ -158,23 +158,36 @@ Item {
                 width: 64
                 height: 64
                 preferredRendererType: Shape.CurveRenderer
+                // macOS 27.3 enclosed power.circle outer ring (55pt OD, center 30.25, 31.25)
                 ShapePath {
-                    strokeColor: Theme.dark ? "#aeadad" : "#7d7d7d"
+                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
                     strokeWidth: 4.5
                     fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    startX: 29.75; startY: 5.25
-                    PathLine { x: 29.75; y: 28.75 }
+                    PathAngleArc {
+                        centerX: 30.25; centerY: 31.25
+                        radiusX: 25.0; radiusY: 25.0
+                        startAngle: 0; sweepAngle: 360
+                    }
                 }
+                // Inner power stem
                 ShapePath {
-                    strokeColor: Theme.dark ? "#aeadad" : "#7d7d7d"
-                    strokeWidth: 4.5
+                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
+                    strokeWidth: 3.6
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    startX: 30.25; startY: 16.8
+                    PathLine { x: 30.25; y: 30.8 }
+                }
+                // Inner power open-top arc
+                ShapePath {
+                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
+                    strokeWidth: 3.7
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
                     PathAngleArc {
-                        centerX: 29.75; centerY: 31.5
-                        radiusX: 25.0; radiusY: 25.0
-                        startAngle: -49; sweepAngle: 278
+                        centerX: 30.25; centerY: 31.25
+                        radiusX: 12.1; radiusY: 12.1
+                        startAngle: -54; sweepAngle: 288
                     }
                 }
             }
@@ -231,7 +244,7 @@ Item {
 
         Label {
             id: bodyText
-            width: 212
+            width: parent.width
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
