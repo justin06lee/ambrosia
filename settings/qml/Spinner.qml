@@ -32,7 +32,7 @@ Item {
     Timer {
         interval: 90
         repeat: true
-        running: spinner.running && spinner.visible
+        running: spinner.running && spinner.visible && !Theme.reduceMotion
         onTriggered: spinner.step = (spinner.step + 1) % 8
     }
 }

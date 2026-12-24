@@ -940,6 +940,9 @@ Item {
 
     // Live watch on ~/.config/ambrosia/files.conf for Finder Desktop settings
     // (Show Hard disks / External disks / Optical, Keep folders on top on Desktop).
+    readonly property bool wantBlockDrives: Boolean(finderPrefs.hardDisks || finderPrefs.externalDisks || finderPrefs.optical)
+    readonly property bool wantServerMounts: Boolean(finderPrefs.servers)
+
     FileView {
         id: filesConf
         path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/files.conf"
@@ -948,7 +951,9 @@ Item {
         onLoaded: {
             const raw = text();
             desk.finderPrefs = (raw && raw.length <= (1 << 20)) ? Stacks.parseFilesConf(raw) : desk.finderPrefs;
-            if (desk.finderPrefs.servers && !mountsProc.running)
+            if (desk.visible && desk.wantBlockDrives && !drivesProc.running)
+                drivesProc.running = true;
+            if (desk.visible && desk.wantServerMounts && !mountsProc.running)
                 mountsProc.running = true;
         }
         onFileChanged: reload()
@@ -967,7 +972,7 @@ Item {
     // Mounted external/removable/optical/root drives (shown at the top of the right column).
     Process {
         id: drivesProc
-        running: true
+        running: desk.visible && desk.wantBlockDrives
         command: ["lsblk", "-J", "-o", "NAME,LABEL,MOUNTPOINT,MOUNTPOINTS,RM,HOTPLUG,TRAN,SIZE,TYPE"]
         stdout: StdioCollector {
             onStreamFinished: desk.rawLsblk = text
@@ -977,10 +982,10 @@ Item {
         id: drivesTimer
         interval: 8000
         repeat: true
-        running: true
+        running: desk.visible && (desk.wantBlockDrives || desk.wantServerMounts)
         onTriggered: {
-            if (!drivesProc.running) drivesProc.running = true;
-            if (desk.finderPrefs.servers && !mountsProc.running) mountsProc.running = true;
+            if (desk.wantBlockDrives && !drivesProc.running) drivesProc.running = true;
+            if (desk.wantServerMounts && !mountsProc.running) mountsProc.running = true;
         }
     }
 
