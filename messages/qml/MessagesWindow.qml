@@ -1434,6 +1434,7 @@ Window {
                     readonly property bool fromMe: modelData.isFromMe === true
                     readonly property bool blue: (modelData.service || "iMessage") === "iMessage"
                     readonly property var reactions: modelData.reactions || []
+                    readonly property var attachments: Array.isArray(modelData.attachments) ? modelData.attachments : []
                     readonly property bool isLast: index === msgList.count - 1
                     readonly property bool isGroupHead: index === 0
                         || ((MessagesClient.activeMessages[index - 1]?.isFromMe === true) !== fromMe)
@@ -1445,7 +1446,10 @@ Window {
                     readonly property real topPad: isGroupHead ? (index === 0 ? 0 : 10) : 3
 
                     width: msgList.width
-                    height: topPad + bubble.height + (isLast && fromMe && modelData.delivered ? 18 : 0) + (reactions.length > 0 ? 22 : 0)
+                    height: topPad + bubble.height
+                        + (msgRow.attachments.length > 0 ? attCol.height + 6 : 0)
+                        + (isLast && fromMe && modelData.delivered ? 18 : 0)
+                        + (reactions.length > 0 ? 22 : 0)
 
                     // Iconic macOS 26 iMessage curved corner tail on the last bubble of a sender run
                     Shape {
@@ -1491,6 +1495,50 @@ Window {
                             anchors.fill: parent
                             acceptedButtons: Qt.RightButton
                             onClicked: win.tapbackTargetGuid = (win.tapbackTargetGuid === modelData.guid ? "" : modelData.guid)
+                        }
+                    }
+
+                    // Clickable attachment chips (0 px when message has no attachments)
+                    Column {
+                        id: attCol
+                        visible: msgRow.attachments.length > 0
+                        x: msgRow.fromMe ? (parent.width - width - 22) : 22
+                        y: bubble.y + bubble.height + 4
+                        spacing: 4
+                        Repeater {
+                            model: msgRow.attachments
+                            Rectangle {
+                                required property var modelData
+                                readonly property string aGuid: String(modelData?.guid ?? "")
+                                readonly property string aName: String(modelData?.name ?? "Attachment")
+                                readonly property string aPath: String(modelData?.path ?? "")
+                                height: 26
+                                width: Math.min(msgRow.width * 0.66, aLbl.implicitWidth + 24)
+                                radius: 13
+                                color: aMa.containsMouse ? Look.pillFill : Look.fieldFill
+                                border.width: 0.75
+                                border.color: Look.pillRim
+                                Accessible.role: Accessible.Button
+                                Accessible.name: aName
+                                Text {
+                                    id: aLbl
+                                    anchors { verticalCenter: parent.verticalCenter; left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
+                                    text: "📎 " + aName
+                                    textFormat: Text.PlainText
+                                    elide: Text.ElideMiddle
+                                    maximumLineCount: 1
+                                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+                                    color: Look.ink
+                                    renderType: Text.NativeRendering
+                                }
+                                MouseArea {
+                                    id: aMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: MessagesClient.openAttachment(aGuid, aName, aPath)
+                                }
+                            }
                         }
                     }
 
