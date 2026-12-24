@@ -48,7 +48,7 @@ Rectangle {
         horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: button.text
-        font.pixelSize: 12
+        font.pixelSize: 11
         font.weight: 400
         color: button.alignLeft ? Theme.color.label.primary : Look.controlText
     }

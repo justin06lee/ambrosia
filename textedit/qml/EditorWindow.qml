@@ -1611,7 +1611,8 @@ Window {
                     }
                 }
                 // (On light paper in a dark window the thumb is dark.)
-                Controls.ScrollBar.vertical: ScrollThumb { ink: Look.paperDark === Look.dark ? Theme.color.label.tertiary : "#59000000" }
+                Controls.ScrollBar.vertical: ScrollThumb { ink: Look.paperDark === Look.dark ? Theme.color.label.tertiary : "#59000000"; paperDark: Look.paperDark }
+                Controls.ScrollBar.horizontal: ScrollThumb { ink: Look.paperDark === Look.dark ? Theme.color.label.tertiary : "#59000000"; paperDark: Look.paperDark }
 
                 // All that scrolls, on one sheet: View ▸ Zoom In and Zoom
                 // Out make it larger and smaller from its top left, and

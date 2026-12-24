@@ -66,14 +66,14 @@ Rectangle {
                 color: Look.segmentRule
             }
             Glyph {
-                visible: !!segment.modelData.glyph
+                visible: !!segment.modelData.glyph || (!!segment.modelData.italic && segment.modelData.letter === "I")
                 anchors.centerIn: parent
-                name: segment.modelData.glyph ?? ""
+                name: segment.modelData.glyph ?? "italicI"
                 size: 15
                 color: segment.modelData.on ? "#ffffff" : Look.glyph
             }
             Text {
-                visible: !!segment.modelData.letter
+                visible: !!segment.modelData.letter && !(!!segment.modelData.italic && segment.modelData.letter === "I")
                 anchors.centerIn: parent
                 text: segment.modelData.letter ?? ""
                 font.family: Theme.uiFont

@@ -76,7 +76,7 @@ QtObject {
     readonly property color rulerMark: dark ? "#636261" : "#c5c5c5"
     readonly property color rulerEdgeTop: Theme.increaseContrast ? (dark ? "#7d7c7a" : "#9c9c9c") : (dark ? "#3f3e3c" : "#e9e9e9")
     readonly property color rulerEdge: Theme.increaseContrast ? (dark ? "#767676" : "#9c9c9c") : (dark ? "#323232" : "#e9e9e9")
-    readonly property color rulerNumber: dark ? "#d8d8d6" : "#444444"
+    readonly property color rulerNumber: dark ? "#e2e1e1" : "#2c2c2c"
     readonly property color marker: dark ? "#a5a5a4" : "#8a8a8a"
     readonly property color page: paperDark ? "#1e1e1e" : "#ffffff"
     // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
