@@ -718,9 +718,9 @@ Item {
                 Icon {
                     anchors.centerIn: parent
                     name: "close"
-                    size: 10
-                    weight: 2.0
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.86) : Qt.rgba(0, 0, 0, 0.58)
+                    size: 11
+                    weight: 2.2
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.88) : Qt.rgba(0, 0, 0, 0.65)
                 }
             }
         }
@@ -1559,7 +1559,7 @@ Item {
         property bool expanded: false
         readonly property int dailyCount: (info?.daily ?? []).length
         width: nc.width
-        height: expanded && info !== null ? (176 + Math.max(1, dailyCount) * 24 + 26) : 158
+        height: expanded && info !== null ? (184 + Math.max(1, dailyCount) * 24 + 26) : 164
         onHeightChanged: nc.moved()
         Behavior on height { NumberAnimation { duration: Settings.reduceMotion ? 0 : 180; easing.type: Easing.OutCubic } }
         layer.enabled: nc.widgetStyle === "clear" || nc.widgetStyle === "tinted"
@@ -1655,20 +1655,20 @@ Item {
 
             Rectangle {
                 id: hourlySep
-                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 72 }
+                anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 64 }
                 height: 0.5
                 color: Theme.increaseContrast ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(1, 1, 1, 0.24)
             }
 
             Row {
                 id: hourlyRow
-                anchors { left: parent.left; right: parent.right; top: hourlySep.bottom; topMargin: 8 }
+                anchors { left: parent.left; right: parent.right; top: hourlySep.bottom; topMargin: 6 }
                 Repeater {
                     model: wWidget.info?.hourly ?? []
                     Column {
                         required property var modelData
                         width: hourlyRow.width / Math.max(1, (wWidget.info?.hourly ?? []).length)
-                        spacing: 3
+                        spacing: 2
                         Label {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.label

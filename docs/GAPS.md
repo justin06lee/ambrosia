@@ -63,10 +63,11 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     2. Disabled submenu chevrons (`Group Stacks By >`) and shortcuts properly dimmed (`out/live/a5-light-desktop-menu.png`).
     3. Eliminated outer corner shadow sliver (`shell/Glass.qml` hole cutout expanded by 0.5pt) and matched macOS 27.3's circular gear glyph for `System Settings…`.
 
-- [ ] **A6. Notification Center — raw HTML tag bug, Light card glass, header & default widgets (opened frequently; Light & Dark)** *(coded in `feat-notification-center-27-3-a6`, not checked live on tenet yet — waiting for `seat0`)*
-  - Seen live (`out/ref/audit-2026-12-24/nc-raw-html-light.png`):
-    1. Live Freedesktop notification bodies render raw HTML tags verbatim (`<html>The background service <tt>ollama.service</tt> has been terminated...`).
-    2. Light-mode notification cards look muddy/purple-grey instead of macOS 27.3's crisp milky frosted cards; giant white `"Notification Center"` heading + bare `x` button and zero default widgets.
+- [x] **A6. Notification Center — raw HTML tag bug, Light card glass, header & default widgets (opened frequently; Light & Dark)** *(live-verified on `tenet` in Light & Dark against macOS 27.3; `out/ref/a6-notification-center/sbs-{light,dark}-nc.png`, `out/ref/a6-notification-center/live-{light,dark}-nc-full.png`)*
+  - Fixed & verified live:
+    1. Stripped Freedesktop HTML markup cleanly via `shell/nc_text.mjs` (`tools/gen/nc_text.test.ts`).
+    2. Fixed Qt Quick `Loader` ancestor-visibility deadlock so default widgets (Calendar, Weather, World Clock, Mail) render live; fixed Weather hourly bottom clipping; added pure-JS DST-aware `pureZonedParts()` fallback in `shell/nc_worldclock.mjs` (50/50 presets verified against `Intl`) fixing Qt QML V4 `+0HRS` dials (`CUP`/`NYC`/`LON`/`TYO` now show real hands, day/night faces & offsets).
+    3. Added missing `close` vector glyph in `shell/icons.js` for the crisp header `×` button and upgraded Light cards/widgets/capsules to `regular` Liquid Glass frost.
 
 - [x] **A7. Spotlight — macOS 27.3 floating scope buttons & Light pill frost (opened constantly; Light & Dark)** *(live-verified on `tenet` in Light & Dark against macOS 27.3; `out/ref/a7-spotlight/live-{light,dark}-spotlight.png`)*
   - Fixed & verified live:

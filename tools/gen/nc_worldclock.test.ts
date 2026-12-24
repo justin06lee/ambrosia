@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore — QML ES module without TypeScript declarations
-import { worldClocksFor, formatHourDelta, formatDigitalTime, resolveCities, CITY_PRESETS } from "../../shell/nc_worldclock.mjs";
+import { worldClocksFor, formatHourDelta, formatDigitalTime, resolveCities, pureZonedParts, CITY_PRESETS } from "../../shell/nc_worldclock.mjs";
 
 describe("Notification Center World Clock widget", () => {
     test("computes DST-aware hours, angles, day/night state, and relative offsets", () => {
@@ -68,5 +68,35 @@ describe("Notification Center World Clock widget", () => {
         expect(clocks.length).toBe(4);
         expect(clocks[0].label).toBe("UTC");
         expect(Number.isFinite(clocks[0].hour)).toBe(true);
+    });
+
+    test("pureZonedParts (Qt QML V4 fallback without Intl) matches Intl.DateTimeFormat for all 50 presets in winter and summer", () => {
+        for (const iso of ["2026-12-24T08:30:00Z", "2026-07-15T15:30:00Z"]) {
+            const d = new Date(iso);
+            for (const city of CITY_PRESETS) {
+                const pure = pureZonedParts(d, city.tz);
+                const fmt = new Intl.DateTimeFormat("en-US", {
+                    timeZone: city.tz,
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                });
+                const parts: Record<string, number> = {};
+                for (const p of fmt.formatToParts(d)) {
+                    if (p.type !== "literal") parts[p.type] = Number(p.value);
+                }
+                const expectedHour = parts.hour === 24 ? 0 : parts.hour;
+                expect(pure).toEqual({
+                    year: parts.year,
+                    month: parts.month,
+                    day: parts.day,
+                    hour: expectedHour,
+                    minute: parts.minute,
+                });
+            }
+        }
     });
 });
