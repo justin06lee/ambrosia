@@ -1011,8 +1011,16 @@ Window {
     }
     function compressWithOptions() {
         if (hasSelection && local) {
-            compressOptionsSheet.open(selectedUrls(), (urls, fmt, password) => {
-                run(FileOps.compress(urls), { select: true });
+            compressOptionsSheet.open(selectedUrls(), (urls, fmt, encrypt) => {
+                if (encrypt && fmt === "Zip archive") {
+                    const label = urls.length === 1 ? model.nameAt(shownRow) : "Archive";
+                    askEncryptDisk(label, (pw) => {
+                        if (pw && pw.length > 0)
+                            run(FileOps.compressWithOptions(urls, fmt, pw), { select: true });
+                    });
+                } else {
+                    run(FileOps.compressWithOptions(urls, fmt, ""), { select: true });
+                }
             });
         }
     }
