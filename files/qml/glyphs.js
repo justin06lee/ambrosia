@@ -86,6 +86,7 @@ var glyphs = {
     },
     trash: { stroke: "M4.5 6.5h15M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7M6.3 6.5l.9 12.6a1.6 1.6 0 0 0 1.6 1.4h6.4a1.6 1.6 0 0 0 1.6-1.4l.9-12.6M10 10v7M14 10v7" },
     disclosure: { stroke: "M8.5 6.0L14.5 12l-6.0 6.0", width: 2.2 },
+    columnDisclosure: { stroke: "M8.5 5.5L15.0 12l-6.5 6.5", width: 1.7 },
     sortUp: { stroke: "M5.0 15.0L12 8.0l7.0 7.0", width: 2.0 },
     sortDown: { stroke: "M5.0 9.0L12 16.0l7.0-7.0", width: 2.0 },
     pathSeparator: { stroke: "M9 6l6 6-6 6", width: 2.4 },

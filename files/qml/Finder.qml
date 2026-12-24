@@ -74,17 +74,17 @@ QtObject {
     readonly property int iconTop: 55
     readonly property int iconLeft: 10
 
-    // The column view (measured live at 2x Retina on macOS 26 Finder, Round 200)
+    // The column view (measured live at 2x Retina on macOS 27.3 Finder)
     readonly property int columnWidth: 245
     readonly property int columnMin: 120
     readonly property int columnTop: 52      // the dividers' top, under the toolbar
     readonly property int columnRowsTop: 58
     readonly property int columnRow: 22
-    readonly property real columnInset: 13.5 // a selection's, either side
-    readonly property int columnIcon: 18
+    readonly property real columnInset: 13   // a selection's left/right inset (pill w=207.5pt)
+    readonly property int columnIcon: 16
     readonly property int columnIconX: 19
-    readonly property int columnText: 43
-    readonly property int columnChevron: 22  // the chevron's right, from the column's right (clear of 11pt gutter)
+    readonly property real columnText: 40.5
+    readonly property int columnChevron: 29  // chevron right from column right (inside pill)
     readonly property int previewIcon: 128
 
     // The gallery view: the item selected, large, over the filmstrip
