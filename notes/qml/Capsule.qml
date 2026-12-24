@@ -28,8 +28,8 @@ Item {
     // Feathered 4-layer floating Liquid Glass drop shadow (works identically on GPU & offscreen).
     Repeater {
         model: Look.dark
-            ? [{ pad: 4.5, dy: 2.0, col: "#0c000000" }, { pad: 3.0, dy: 1.5, col: "#12000000" }, { pad: 1.5, dy: 1.0, col: "#1c000000" }]
-            : [{ pad: 5.5, dy: 2.5, col: "#03000000" }, { pad: 3.5, dy: 1.8, col: "#04000000" }, { pad: 2.0, dy: 1.2, col: "#05000000" }, { pad: 0.8, dy: 0.5, col: "#06000000" }]
+            ? [{ pad: 3.5, dy: 1.8, col: "#0a000000" }, { pad: 2.0, dy: 1.2, col: "#10000000" }, { pad: 1.0, dy: 0.6, col: "#16000000" }]
+            : [{ pad: 3.5, dy: 1.4, col: "#02000000" }, { pad: 2.0, dy: 0.8, col: "#03000000" }, { pad: 0.8, dy: 0.3, col: "#04000000" }]
         Rectangle {
             required property var modelData
             x: -modelData.pad

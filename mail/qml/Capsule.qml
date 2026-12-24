@@ -22,9 +22,9 @@ Item {
 
     Repeater {
         model: [
-            { dy: 5, pad: 4, a: Look.dark ? 0.28 : 0.04 },
-            { dy: 2, pad: 2, a: Look.dark ? 0.22 : 0.05 },
-            { dy: 1, pad: 0, a: Look.dark ? 0.16 : 0.04 },
+            { dy: 2.2, pad: 3.5, a: Look.dark ? 0.12 : 0.015 },
+            { dy: 1.2, pad: 2.0, a: Look.dark ? 0.14 : 0.020 },
+            { dy: 0.5, pad: 0.8, a: Look.dark ? 0.16 : 0.025 },
         ]
         Rectangle {
             required property var modelData
