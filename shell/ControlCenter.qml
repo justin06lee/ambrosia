@@ -366,7 +366,7 @@ Item {
             icon: "bluetooth"
             title: "Bluetooth"
             readonly property var adapter: Bluetooth.defaultAdapter
-            readonly property var device: Bluetooth.devices.values.find(d => d.connected) ?? null
+            readonly property var device: (Bluetooth.devices?.values ?? []).find(d => d && d.connected) ?? null
             on: adapter?.enabled ?? false
             enabled: adapter !== null
             detail: !adapter ? "Unavailable" : !adapter.enabled ? "Off" : device ? device.name : "On"
@@ -381,7 +381,7 @@ Item {
             id: nowPlaying
             focused: cc.focusIndex === 2
             readonly property point position: cc.cell(2, 0)
-            readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+            readonly property var player: (Mpris.players?.values ?? []).find(p => p && p.isPlaying) ?? (Mpris.players?.values ?? [])[0] ?? null
             x: position.x
             y: position.y
             width: cc.span(2)

@@ -179,7 +179,7 @@ Item {
             items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
         }
         else if (widgetId === "mail") {
-            items.push({ text: "New Message", action: () => { Popups.close(); Session.run(["ambrosia-mail", "mailto:"]); } });
+            items.push({ text: "New Message", action: () => { Popups.close(); Session.run(["ambrosia-mail", "--", "mailto:"]); } });
             if (nc.mailSummary.unreadCount > 0)
                 items.push({ text: "Mark All Inbox Read", action: () => nc.markMailRead("") });
             items.push({ text: "Open Mail", action: () => { Popups.close(); Session.launch("org.ambrosia.mail"); } });
@@ -2390,7 +2390,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             Popups.close();
-                            Session.run(["ambrosia-mail", "mailto:"]);
+                            Session.run(["ambrosia-mail", "--", "mailto:"]);
                         }
                     }
                 }
