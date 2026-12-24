@@ -11,6 +11,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     default property alias content: promptSlot.data
     signal cancelClicked()
     signal unlockClicked()
@@ -32,16 +33,17 @@ Rectangle {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dark ? "#484747" : "#dfdfdf")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#464545" : "#dfdfdf")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
+            color: root.dark ? "#e5e5e5" : "#262626"
         }
 
         MouseArea {
@@ -60,17 +62,19 @@ Rectangle {
         width: 66.5
         height: 24
         radius: 6
-        color: unlockMa.pressed
-            ? (root.dark ? "#484747" : "#dfdfdf")
-            : (root.dark ? "#353333" : "#ebebeb")
+        color: root.activeControls
+            ? (unlockMa.pressed ? "#0066dc" : "#017aff")
+            : (unlockMa.pressed ? (root.dark ? "#464545" : "#dfdfdf") : (root.dark ? "#3b3a3a" : "#efefef"))
 
         Text {
             anchors.centerIn: parent
             text: "Unlock"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
+            color: root.activeControls ? "#ffffff" : (root.dark ? "#e5e5e5" : "#262626")
         }
 
         MouseArea {

@@ -13,19 +13,21 @@ Rectangle {
 
     signal signInRequested()
 
-    readonly property color primaryInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color buttonFill: dark ? "#353333" : "#ebebeb"
-    readonly property color buttonInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color buttonFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color buttonInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 97
-        y: 36
+        y: 36.5
         width: 192.5
         height: 16
         text: "Sign in to your Apple Account"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.primaryInk
         verticalAlignment: Text.AlignVCenter
     }
@@ -38,6 +40,8 @@ Rectangle {
         text: "Set up iCloud, the App Store, and more."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         color: root.primaryInk
         verticalAlignment: Text.AlignVCenter
     }
@@ -47,7 +51,7 @@ Rectangle {
         y: 43.5
         width: 65.5
         height: 24
-        radius: 7
+        radius: 6
         color: root.buttonFill
 
         Text {
@@ -55,6 +59,8 @@ Rectangle {
             text: "Sign In"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.buttonInk
         }
 

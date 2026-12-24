@@ -19,13 +19,14 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color buttonInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderColor: dark ? "#adadad" : "#898989"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     onDarkChanged: {
         searchGlyph.requestPaint()
@@ -39,12 +40,14 @@ Item {
 
     Text {
         x: 20
-        y: 25
+        y: 24.5
         text: "Select a preferred language to add"
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Search field (x:334 y:19 w:162 h:26 r:13)
@@ -89,6 +92,8 @@ Item {
             color: root.placeholderColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -101,6 +106,8 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             clip: true
         }
     }
@@ -158,7 +165,9 @@ Item {
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Circular Help button (x:20 y:364 w:24 h:24)
@@ -168,14 +177,16 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: helpArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        color: helpArea.pressed ? (root.dark ? "#464545" : "#dfdfdf") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "?"
-            color: root.textColor
+            color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 14
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -191,15 +202,17 @@ Item {
         y: 364
         width: 70
         height: 24
-        radius: 7
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        radius: 6
+        color: cancelArea.pressed ? (root.dark ? "#464545" : "#dfdfdf") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.textColor
+            color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -215,15 +228,17 @@ Item {
         y: 364
         width: 70
         height: 24
-        radius: 7
-        color: addArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        radius: 6
+        color: addArea.pressed ? (root.dark ? "#464545" : "#dfdfdf") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Add"
-            color: root.textColor
+            color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

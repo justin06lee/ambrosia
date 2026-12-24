@@ -17,15 +17,16 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color buttonInk: dark ? "#e5e5e5" : "#262626"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color grooveEdge: dark ? "#3b3b3b" : "#e7e7e7"
     readonly property color grooveMid: dark ? "#2e2e2e" : "#f2f2f2"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color placeholderColor: dark ? "#9e9e9e" : "#767676"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color placeholderColor: dark ? "#adadad" : "#898989"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     onDarkChanged: searchGlyph.requestPaint()
 
@@ -41,7 +42,9 @@ Item {
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Left language list well (x:20 y:40 w:183 h:296)
@@ -102,6 +105,8 @@ Item {
             color: root.placeholderColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -114,6 +119,8 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             clip: true
         }
     }
@@ -124,15 +131,17 @@ Item {
         y: 348
         width: 70
         height: 24
-        radius: 7
-        color: cancelArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        radius: 6
+        color: cancelArea.pressed ? (root.dark ? "#464545" : "#dfdfdf") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.textColor
+            color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -148,15 +157,17 @@ Item {
         y: 348
         width: 70
         height: 24
-        radius: 7
-        color: addArea.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : root.btnFill
+        radius: 6
+        color: addArea.pressed ? (root.dark ? "#464545" : "#dfdfdf") : root.btnFill
 
         Text {
             anchors.centerIn: parent
             text: "Add"
-            color: root.textColor
+            color: root.buttonInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

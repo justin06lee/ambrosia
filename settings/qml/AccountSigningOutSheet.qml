@@ -40,8 +40,8 @@ Rectangle {
             if (!ctx) return
             ctx.clearRect(0, 0, width, height)
             var cols = isDark
-                ? ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
-                : ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
+                ? ["#6d6c6c", "#2d2c2c", "#373636", "#414040", "#4b4949", "#545454", "#5c5c5c", "#656464"]
+                : ["#c5c5c5", "#f9f9f9", "#f1f1f1", "#eaeaea", "#e3e3e3", "#dbdbdb", "#d4d4d4", "#cdcdcd"]
             ctx.lineCap = "round"
             ctx.lineWidth = 3.4
             for (var i = 0; i < 8; i++) {
@@ -62,6 +62,8 @@ Rectangle {
         text: root.message
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
+        color: root.dark ? "#fbfbfb" : "#050505"
     }
 }

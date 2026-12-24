@@ -27,13 +27,13 @@ Rectangle {
         "HP Jetdirect - Socket"
     ]
 
-    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
-    readonly property color popupFill: dark ? "#3b3939" : "#e4e4e4"
-    readonly property color disPopupFill: dark ? "#333232" : "#ededed"
-    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#474646" : "#dbdbdb"
+    readonly property color popupFill: dark ? "#424141" : "#e9e9e9"
+    readonly property color disPopupFill: dark ? "#393737" : "#f1f1f1"
+    readonly property color popupText: dark ? "#e5e5e5" : "#262626"
     readonly property color disPopupText: dark ? "#7d7c7c" : "#a8a8a8"
 
     // Rounded NSBox card (24, 24, 438x174, radius 10)
@@ -46,13 +46,15 @@ Rectangle {
         color: root.cardFill
 
         Text {
-            x: 14
-            y: 16
+            x: 11
+            y: 16.5
             width: 58.5
             horizontalAlignment: Text.AlignRight
             text: "Address:"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
 
@@ -76,29 +78,35 @@ Rectangle {
                 onTextEdited: root.address = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: root.labelText
                 clip: true
             }
         }
 
         Text {
-            x: 76.5
-            y: 42
-            width: 347.5
+            x: 78.5
+            y: 42.5
+            width: 345
             text: "Enter host name or IP address."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
 
         Text {
-            x: 14
-            y: 67
+            x: 11
+            y: 67.5
             width: 58.5
             horizontalAlignment: Text.AlignRight
             text: "Protocol:"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
 
@@ -107,15 +115,17 @@ Rectangle {
             y: 63
             width: 343.5
             height: 24
-            radius: 7
+            radius: 6
             color: root.popupFill
 
             Text {
-                x: 10
+                x: 12
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.protocols[root.protocolIndex]
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: root.popupText
             }
 
@@ -147,13 +157,15 @@ Rectangle {
         }
 
         Text {
-            x: 14
-            y: 99
+            x: 11
+            y: 100
             width: 58.5
             horizontalAlignment: Text.AlignRight
             text: "Queue:"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
 
@@ -176,18 +188,22 @@ Rectangle {
                 onTextEdited: root.queue = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: root.labelText
                 clip: true
             }
         }
 
         Text {
-            x: 76.5
-            y: 125
-            width: 347.5
+            x: 78.5
+            y: 125.5
+            width: 345
             text: "Leave blank for default queue."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
     }
@@ -202,10 +218,12 @@ Rectangle {
         color: root.cardFill
 
         Text {
-            x: 16; y: 17; width: 60
+            x: 13.5; y: 17.5; width: 60
             horizontalAlignment: Text.AlignRight
             text: "Name:"
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
         Rectangle {
@@ -219,15 +237,19 @@ Rectangle {
                 text: root.printerName
                 onTextEdited: root.printerName = text
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: root.labelText; clip: true
             }
         }
 
         Text {
-            x: 16; y: 49; width: 60
+            x: 13.5; y: 49; width: 60
             horizontalAlignment: Text.AlignRight
             text: "Location:"
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
         Rectangle {
@@ -241,25 +263,31 @@ Rectangle {
                 text: root.printerLocation
                 onTextEdited: root.printerLocation = text
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: root.labelText; clip: true
             }
         }
 
         Text {
-            x: 16; y: 79; width: 60
+            x: 13.5; y: 79.5; width: 60
             horizontalAlignment: Text.AlignRight
             text: "Use:"
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
         }
         Rectangle {
-            x: 83; y: 76; width: 338; height: 24; radius: 7
+            x: 83; y: 76; width: 338; height: 24; radius: 6
             color: root.inspectorEnabled ? root.popupFill : root.disPopupFill
 
             Text {
-                x: 10; anchors.verticalCenter: parent.verticalCenter
+                x: 12; anchors.verticalCenter: parent.verticalCenter
                 text: root.driverName
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: root.inspectorEnabled ? root.popupText : root.disPopupText
             }
             Canvas {
