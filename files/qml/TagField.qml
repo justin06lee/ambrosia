@@ -132,6 +132,7 @@ Rectangle {
                 x: -1
                 anchors.verticalCenter: parent.verticalCenter
                 font.pixelSize: field.placeholderSize
+                    font.weight: Theme.dark ? 500 : 400
                 text: "Add Tags…"
                 color: field.placeholderColor
             }

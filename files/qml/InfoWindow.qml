@@ -205,7 +205,7 @@ Window {
             width: 14
             height: 14
             radius: 4
-            color: chk.checked ? Theme.accent.bg : (Theme.dark ? "#41403d" : "#e9e9e9")
+            color: chk.checked ? Theme.accent.bg : (Theme.dark ? "#3f3d3b" : "#ebebeb")
             Canvas {
                 visible: chk.checked
                 anchors.fill: parent
@@ -231,6 +231,7 @@ Window {
             height: 14
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: 11
+            font.weight: 500
             text: chk.text
         }
         TapHandler { onTapped: chk.toggled() }
@@ -285,7 +286,7 @@ Window {
             }
             Row {
                 id: titleRow
-                x: 80
+                x: 83
                 width: parent.width - x - 5
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
@@ -298,7 +299,7 @@ Window {
                 Label {
                     id: titleText
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, parent.width - 15 - 4 - (titleChevron.visible ? 12 : 0))
+                    width: Math.min(implicitWidth, parent.width - 15 - 4 - (titleChevron.visible ? 14 : 0))
                     elide: Text.ElideMiddle
                     font.pixelSize: 13
                     font.weight: 700
@@ -310,8 +311,8 @@ Window {
                     visible: info.url.toString().startsWith("file://")
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
-                    size: 8
-                    color: win.looksActive ? (Theme.dark ? "#a7a5a3" : "#787878") : Theme.color.label.tertiary
+                    size: 11
+                    color: win.looksActive ? (Theme.dark ? "#8b8988" : "#9c9c9c") : Theme.color.label.tertiary
                 }
             }
             MouseArea {
@@ -398,6 +399,7 @@ Window {
                         width: sizeLabel.x - x - 8
                         font.pixelSize: 13
                         font.weight: 700
+                        color: Theme.dark ? "#ffffff" : "#000000"
                         text: info.name
                         elide: Text.ElideMiddle
                     }
@@ -406,7 +408,8 @@ Window {
                         x: parent.width - 9 - width
                         y: 54 - win.titleBar - baselineOffset
                         font.pixelSize: 13
-                        font.weight: 400
+                        font.weight: 500
+                        color: Theme.dark ? "#ffffff" : "#000000"
                         text: info.size
                     }
                     Label {
@@ -414,6 +417,7 @@ Window {
                         y: 70 - win.titleBar - baselineOffset
                         width: parent.width - x - 9
                         font.pixelSize: 11
+                        font.weight: 500
                         text: "Modified: " + (info.modifiedShort !== undefined && info.modifiedShort !== "" ? info.modifiedShort : info.modified)
                         color: Theme.dark ? "#a6a5a5" : "#8b8b8b"
                         elide: Text.ElideRight
@@ -740,17 +744,24 @@ Window {
                             clip: true
                             Text {
                                 x: 8
-                                width: parent.width - 16
-                                topPadding: 8
+                                width: parent.width - 24
+                                topPadding: 3
                                 text: visible ? info.text.slice(0, 8000) : ""
                                 textFormat: Text.PlainText
                                 wrapMode: Text.Wrap
-                                font.family: "monospace"
+                                font.family: Theme.monoFont
                                 font.pixelSize: 11
+                                font.weight: 500
                                 lineHeightMode: Text.FixedHeight
                                 lineHeight: 14
-                                color: Theme.color.label.primary
+                                color: Theme.dark ? "#ffffff" : "#000000"
                                 renderType: Text.NativeRendering
+                            }
+                            Rectangle {
+                                anchors { right: parent.right; rightMargin: 3; top: parent.top; topMargin: 4; bottom: parent.bottom; bottomMargin: 4 }
+                                width: 9
+                                radius: 4.5
+                                color: Theme.dark ? "#2c2a29" : "#f5f5f5"
                             }
                         }
                         FileIcon {
