@@ -163,7 +163,7 @@ Rectangle {
                 model: qPop.options
                 delegate: Platform.MenuItem {
                     required property string modelData
-                    text: modelData
+                    text: String(modelData ?? "").replace(/&/g, "&&")
                     checkable: true
                     checked: qPop.label === modelData
                     onTriggered: qPop.picked(modelData)

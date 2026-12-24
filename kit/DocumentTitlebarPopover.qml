@@ -33,9 +33,12 @@ Rectangle {
     Platform.Menu {
         id: editMenu
         property var field: null
-        Platform.MenuItem { text: "Cut"; enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: editMenu.field.cut() }
+        Platform.MenuItem { text: "Undo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: editMenu.field.undo() }
+        Platform.MenuItem { text: "Redo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: editMenu.field.redo() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.selectedText.length > 0; onTriggered: editMenu.field.cut() }
         Platform.MenuItem { text: "Copy"; enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: editMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: editMenu.field !== null && editMenu.field.canPaste; onTriggered: editMenu.field.paste() }
+        Platform.MenuItem { text: "Paste"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.canPaste; onTriggered: editMenu.field.paste() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Select All"; enabled: editMenu.field !== null && editMenu.field.text.length > 0; onTriggered: editMenu.field.selectAll() }
     }

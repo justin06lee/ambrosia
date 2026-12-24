@@ -48,7 +48,7 @@ Window {
     Platform.Menu {
         id: saveEditMenu
         property var field: null
-        readonly property bool isSecret: saveEditMenu.field !== null && saveEditMenu.field.echoMode === TextInput.Password
+        readonly property bool isSecret: saveEditMenu.field !== null && (saveEditMenu.field.echoMode === TextInput.Password || saveEditMenu.field.echoMode === TextInput.PasswordEchoOnEdit)
         Platform.MenuItem { text: "Cut"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.cut() }
         Platform.MenuItem { text: "Copy"; visible: !saveEditMenu.isSecret; enabled: !saveEditMenu.isSecret && saveEditMenu.field !== null && saveEditMenu.field.selectedText.length > 0; onTriggered: saveEditMenu.field.copy() }
         Platform.MenuItem { text: "Paste"; enabled: saveEditMenu.field !== null && saveEditMenu.field.canPaste; onTriggered: saveEditMenu.field.paste() }
@@ -72,10 +72,10 @@ Window {
     property var places: []
     property var availableTags: []
     function tagDotColor(name) {
-        const map = {
+        const map = Object.assign(Object.create(null), {
             red: "#ff3b30", orange: "#ff9500", yellow: "#ffcc00",
             green: "#34c759", blue: "#007aff", purple: "#af52de", gray: "#8e8e93",
-        };
+        });
         return map[name] ?? "transparent";
     }
     function appendTagSuggestion(tagName) {
@@ -91,7 +91,12 @@ Window {
     // The rows that show for the choices made: a row may ask (`shown`).
     readonly property var rows: (job?.rows ?? []).filter(row => !row.shown || row.shown(values))
     function rowHeight(row) {
-        return ({ slider: 31, check: 18, words: 16 }[row.kind]) ?? 26;
+        switch (row?.kind) {
+        case "slider": return 31;
+        case "check": return 18;
+        case "words": return 16;
+        default: return 26;
+        }
     }
     // Where each row starts under the first rule, and where they end.
     readonly property var rowTops: {
@@ -139,6 +144,9 @@ Window {
         if (job.changed)
             job.changed(values, panel.set);
         input.text = job.name ?? "Untitled";
+        tagsInput.text = "";
+        taken = "";
+        takenFolder = false;
         input.forceActiveFocus();
         input.selectAll();
     }

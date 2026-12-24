@@ -268,7 +268,7 @@ Rectangle {
                 model: root.languages
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     checkable: true
                     checked: root.languageCode === modelData.code
                     onTriggered: {
