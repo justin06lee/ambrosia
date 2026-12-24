@@ -665,22 +665,40 @@ QUrl FileOps::aliasTarget(const QUrl &url) const
 
 int FileOps::compress(const QList<QUrl> &urls)
 {
+    return compressWithOptions(urls, QStringLiteral("Zip archive"), {});
+}
+
+int FileOps::compressWithOptions(const QList<QUrl> &urls, const QString &format, const QString &password)
+{
     QStringList paths;
     for (const QUrl &url : urls)
         if (url.isLocalFile())
             paths << url.adjusted(QUrl::StripTrailingSlash).toLocalFile();
     if (paths.isEmpty() || paths.size() != urls.size())
         return -1;
+    QString kind = QStringLiteral("zip");
+    QString ext = QStringLiteral(".zip");
+    const QString lower = format.trimmed().toLower();
+    if (lower.contains(QLatin1String("cpgz"))) {
+        kind = QStringLiteral("cpgz");
+        ext = QStringLiteral(".cpgz");
+    } else if (lower.contains(QLatin1String("cpio"))) {
+        kind = QStringLiteral("cpio");
+        ext = QStringLiteral(".cpio");
+    } else if (lower.contains(QLatin1String("apple")) || lower.contains(QLatin1String("zst"))) {
+        kind = QStringLiteral("tar.zst");
+        ext = QStringLiteral(".tar.zst");
+    }
     const QDir dir(QFileInfo(paths.first()).absolutePath());
     const QString stem = paths.size() == 1 ? QFileInfo(paths.first()).fileName() : QStringLiteral("Archive");
-    QString name = stem + QStringLiteral(".zip");
+    QString name = stem + ext;
     for (int n = 2; dir.exists(name) && n < 10000; ++n)
-        name = QStringLiteral("%1 %2.zip").arg(stem).arg(n);
+        name = QStringLiteral("%1 %2%3").arg(stem).arg(n).arg(ext);
     if (dir.exists(name))
         return -1;
     const QString to = dir.filePath(name);
     const int id = ++m_next;
-    auto *job = new CompressJob(paths, to, this);
+    auto *job = new CompressJob(paths, to, this, kind, kind == QLatin1String("zip") ? password : QString());
     m_jobs->add(job, QStringLiteral("Archive Utility"),
                 paths.size() == 1 ? QStringLiteral("Compressing “%1”").arg(stem) : QStringLiteral("Compressing %1 items").arg(paths.size()));
     connect(job, &KJob::result, this, [this, id, to, urls](KJob *done) {

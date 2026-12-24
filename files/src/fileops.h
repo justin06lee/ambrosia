@@ -119,6 +119,9 @@ public:
     // item, "Archive.zip" for several, then "Archive 2.zip" (Finder's
     // Compress). Local items only; not one of Undo's.
     Q_INVOKABLE int compress(const QList<QUrl> &urls);
+    // Compress with format ("Zip archive", "CPIO archive", "CPGZ archive", "Apple Archive")
+    // and optional AES-256 ZIP password (File ▸ Compress with Options…).
+    Q_INVOKABLE int compressWithOptions(const QList<QUrl> &urls, const QString &format, const QString &password = {});
     // Finder's Quick Actions for pictures. Whether every item is a picture
     // these can write back (a JPEG, PNG, TIFF, BMP or WebP file here).
     // Rotate Left turns each a quarter turn where it lies: a JPEG without

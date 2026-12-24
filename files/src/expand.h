@@ -68,7 +68,8 @@ class CompressJob : public KJob
     Q_OBJECT
 
 public:
-    CompressJob(const QStringList &paths, const QString &to, QObject *parent = nullptr);
+    CompressJob(const QStringList &paths, const QString &to, QObject *parent = nullptr,
+                const QString &format = QStringLiteral("zip"), const QString &password = {});
 
     void start() override;
 
@@ -77,7 +78,8 @@ public:
         std::atomic<qint64> done{0};
     };
     // The work itself, off the main thread (and for tests).
-    static bool compress(const QStringList &paths, const QString &to, const std::shared_ptr<State> &state);
+    static bool compress(const QStringList &paths, const QString &to, const std::shared_ptr<State> &state,
+                         const QString &format = QStringLiteral("zip"), const QString &password = {});
     // The bytes of every file among them.
     static qint64 sizeOf(const QStringList &paths, const std::shared_ptr<State> &state = nullptr);
 
@@ -87,6 +89,8 @@ protected:
 private:
     QStringList m_paths;
     QString m_to;
+    QString m_format;
+    QString m_password;
     std::shared_ptr<State> m_state;
     QTimer m_tick;
 };

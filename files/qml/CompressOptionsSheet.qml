@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 
 // Finder Compress With Options Sheet (Finder.app/CompressWithOptions.nib, 454x100).
@@ -47,11 +48,43 @@ Item {
         const cb = onCompress;
         const urls = targetUrls;
         const fmt = selectedFormat;
+        const encrypt = optionChecked;
         visible = false;
         onCompress = null;
         compressClicked();
         if (cb)
-            cb(urls, fmt, "");
+            cb(urls, fmt, encrypt);
+    }
+
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: root.visible && !root.matchNib
+        onActivated: root.dismiss()
+    }
+    Shortcut {
+        sequences: ["Return", "Enter"]
+        enabled: root.visible && !root.matchNib
+        onActivated: root.submit()
+    }
+    Platform.Menu {
+        id: formatMenu
+        Instantiator {
+            model: root.formatOptions
+            delegate: Platform.MenuItem {
+                required property string modelData
+                text: modelData
+                checkable: true
+                checked: root.selectedFormat === modelData
+                onTriggered: {
+                    root.selectedFormat = modelData;
+                    if (modelData !== "Zip archive")
+                        root.optionChecked = false;
+                    root.formatPopupClicked();
+                }
+            }
+            onObjectAdded: (index, object) => formatMenu.insertItem(index, object)
+            onObjectRemoved: (index, object) => formatMenu.removeItem(object)
+        }
     }
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
@@ -167,11 +200,7 @@ Item {
             id: popMa
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                const idx = root.formatOptions.indexOf(root.selectedFormat);
-                root.selectedFormat = root.formatOptions[(idx + 1) % root.formatOptions.length];
-                root.formatPopupClicked();
-            }
+            onClicked: formatMenu.open(parent)
         }
     }
 

@@ -19,7 +19,10 @@
 #include <archive.h>
 #include <archive_entry.h>
 
+#include <cstring>
+#include <strings.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 namespace {
 
@@ -423,6 +426,118 @@ bool zipOne(KZip &zip, const QString &path, const QString &name, CompressJob::St
     return zip.finishWriting(put);
 }
 
+// One item into a libarchive writer (used for CPIO, CPGZ, tar.zst, and AES-256 encrypted ZIP).
+bool archiveOne(archive *out, const QString &path, const QString &name, CompressJob::State &state, int depth = 0)
+{
+    if (state.stop.load() || depth > 64)
+        return depth > 64;
+    struct stat st;
+    const QByteArray nativePath = QFile::encodeName(path);
+    if (::lstat(nativePath.constData(), &st) != 0)
+        return false;
+    if (!S_ISREG(st.st_mode) && !S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode))
+        return true;
+
+    archive_entry *entry = archive_entry_new();
+    if (!entry)
+        return false;
+    const QByteArray entryName = name.toUtf8();
+    archive_entry_set_pathname(entry, entryName.constData());
+    archive_entry_copy_stat(entry, &st);
+
+    if (S_ISLNK(st.st_mode)) {
+        QByteArray linkBuf(4096, '\0');
+        const ssize_t len = ::readlink(nativePath.constData(), linkBuf.data(), size_t(linkBuf.size() - 1));
+        if (len < 0) {
+            archive_entry_free(entry);
+            return false;
+        }
+        linkBuf.truncate(int(len));
+        archive_entry_set_size(entry, 0);
+        archive_entry_set_symlink(entry, linkBuf.constData());
+        const bool ok = archive_write_header(out, entry) == ARCHIVE_OK;
+        archive_entry_free(entry);
+        return ok;
+    }
+
+    if (S_ISDIR(st.st_mode)) {
+        archive_entry_set_size(entry, 0);
+        const bool ok = archive_write_header(out, entry) == ARCHIVE_OK;
+        archive_entry_free(entry);
+        if (!ok)
+            return false;
+        const QStringList inside = QDir(path).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot, QDir::Name);
+        for (const QString &one : inside) {
+            if (!archiveOne(out, path + QLatin1Char('/') + one, name + QLatin1Char('/') + one, state, depth + 1))
+                return false;
+        }
+        return true;
+    }
+
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        archive_entry_free(entry);
+        return false;
+    }
+    archive_entry_set_size(entry, file.size());
+    if (archive_write_header(out, entry) != ARCHIVE_OK) {
+        archive_entry_free(entry);
+        return false;
+    }
+    archive_entry_free(entry);
+
+    QByteArray block(1024 * 1024, Qt::Uninitialized);
+    while (true) {
+        if (state.stop.load())
+            return false;
+        const qint64 n = file.read(block.data(), block.size());
+        if (n < 0)
+            return false;
+        if (n == 0)
+            break;
+        if (archive_write_data(out, block.constData(), size_t(n)) != n)
+            return false;
+        state.done.fetch_add(n);
+    }
+    return true;
+}
+
+bool writeLibarchive(const QStringList &paths, const QString &part, const QString &format, const QString &password, CompressJob::State &state)
+{
+    archive *out = archive_write_new();
+    if (!out)
+        return false;
+    bool configured = false;
+    if (format == QLatin1String("cpio")) {
+        configured = archive_write_set_format_cpio(out) == ARCHIVE_OK;
+    } else if (format == QLatin1String("cpgz")) {
+        configured = archive_write_set_format_cpio(out) == ARCHIVE_OK
+            && archive_write_add_filter_gzip(out) == ARCHIVE_OK;
+    } else if (format == QLatin1String("tar.zst")) {
+        configured = archive_write_set_format_pax_restricted(out) == ARCHIVE_OK
+            && archive_write_add_filter_zstd(out) == ARCHIVE_OK;
+    } else {
+        configured = archive_write_set_format_zip(out) == ARCHIVE_OK;
+        if (configured && !password.isEmpty()) {
+            QByteArray passUtf8 = password.toUtf8();
+            configured = archive_write_set_options(out, "zip:encryption=aes256") == ARCHIVE_OK
+                && archive_write_set_passphrase(out, passUtf8.constData()) == ARCHIVE_OK;
+            if (!passUtf8.isEmpty())
+                ::explicit_bzero(passUtf8.data(), size_t(passUtf8.size()));
+        }
+    }
+    bool ok = configured && archive_write_open_filename(out, QFile::encodeName(part).constData()) == ARCHIVE_OK;
+    for (const QString &path : paths) {
+        if (!ok)
+            break;
+        ok = archiveOne(out, path, QFileInfo(path).fileName(), state);
+    }
+    if (archive_write_close(out) != ARCHIVE_OK)
+        ok = false;
+    archive_write_free(out);
+    return ok;
+}
+
 } // namespace
 
 qint64 CompressJob::sizeOf(const QStringList &paths, const std::shared_ptr<State> &state)
@@ -449,7 +564,8 @@ qint64 CompressJob::sizeOf(const QStringList &paths, const std::shared_ptr<State
     return size;
 }
 
-bool CompressJob::compress(const QStringList &paths, const QString &to, const std::shared_ptr<State> &state)
+bool CompressJob::compress(const QStringList &paths, const QString &to, const std::shared_ptr<State> &state,
+                           const QString &format, const QString &password)
 {
     static std::atomic<quint64> seq{0};
     const QFileInfo target(to);
@@ -458,7 +574,7 @@ bool CompressJob::compress(const QStringList &paths, const QString &to, const st
                                                    .arg(QCoreApplication::applicationPid())
                                                    .arg(seq.fetch_add(1)));
     bool ok = false;
-    {
+    if (format == QLatin1String("zip") && password.isEmpty()) {
         KZip zip(part);
         if (zip.open(QIODevice::WriteOnly)) {
             ok = true;
@@ -466,6 +582,8 @@ bool CompressJob::compress(const QStringList &paths, const QString &to, const st
                 ok = ok && zipOne(zip, path, QFileInfo(path).fileName(), *state);
             ok = zip.close() && ok;
         }
+    } else {
+        ok = writeLibarchive(paths, part, format, password, *state);
     }
     ok = ok && !state->stop.load() && QFile::rename(part, to);
     if (!ok)
@@ -473,10 +591,13 @@ bool CompressJob::compress(const QStringList &paths, const QString &to, const st
     return ok;
 }
 
-CompressJob::CompressJob(const QStringList &paths, const QString &to, QObject *parent)
+CompressJob::CompressJob(const QStringList &paths, const QString &to, QObject *parent,
+                         const QString &format, const QString &password)
     : KJob(parent)
     , m_paths(paths)
     , m_to(to)
+    , m_format(format.isEmpty() ? QStringLiteral("zip") : format)
+    , m_password(password)
     , m_state(std::make_shared<State>())
 {
     setCapabilities(Killable);
@@ -504,7 +625,15 @@ void CompressJob::start()
         }
         emitResult();
     });
-    watcher->setFuture(QtConcurrent::run([paths = m_paths, to = m_to, state = m_state] { return compress(paths, to, state); }));
+    QString pw = m_password;
+    m_password.fill(QChar(0));
+    m_password.clear();
+    watcher->setFuture(QtConcurrent::run([paths = m_paths, to = m_to, state = m_state, fmt = m_format, pw = std::move(pw)]() mutable {
+        const bool ok = compress(paths, to, state, fmt, pw);
+        pw.fill(QChar(0));
+        pw.clear();
+        return ok;
+    }));
 }
 
 bool CompressJob::doKill()
