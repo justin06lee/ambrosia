@@ -6,25 +6,31 @@ import Ambrosia
 Rectangle {
     id: banner
 
+    property bool dark: Theme.dark
     property bool matchNib: false
     property string message: "This note is not supported on some of your devices. Learn more..."
     signal learnMoreClicked()
 
-    readonly property color ground: Theme.dark ? "#242222" : "#ffffff"
-    readonly property color textInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color textInk: dark ? "#fbfbfb" : "#050505"
 
-    width: 639
-    height: 15
+    implicitWidth: 639
+    implicitHeight: 15
+    width: implicitWidth
+    height: implicitHeight
     color: ground
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 0
+        y: 1.5
         height: 15
         text: banner.message
         color: banner.textInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
 
         MouseArea {

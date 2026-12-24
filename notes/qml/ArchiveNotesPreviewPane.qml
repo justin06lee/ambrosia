@@ -23,8 +23,8 @@ Rectangle {
     signal nextClicked()
 
     readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color secondaryInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnPillFill: "transparent"
+    readonly property color secondaryInk: dark ? "#b5b4b4" : "#4e4e4e"
+    readonly property color btnPillFill: dark ? "#323131" : "#f5f5f5"
     readonly property color arrowInk: dark ? "#8e8d8d" : "#8d8d8d"
     readonly property color spinnerInk: dark ? "#767575" : "#a7a7a7"
 
@@ -59,21 +59,26 @@ Rectangle {
 
     // Header title + subtitle
     Text {
-        x: 37; y: 4; width: root.width - 74; height: 16
+        x: 37; y: 4.5; width: root.width - 74; height: 16
         text: root.headerTitle
         color: root.primaryInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
     Text {
-        x: 37; y: 20; width: root.width - 74; height: 16
+        x: 37; y: 20.5; width: root.width - 74; height: 16
         text: root.headerSubtitle
         color: root.secondaryInk
+        renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
@@ -139,22 +144,25 @@ Rectangle {
     // Centered status title + flush-left subtitle
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 208
-        spacing: 4
+        y: 207
+        spacing: 6
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
             text: root.statusTitle
             color: root.primaryInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 17
-            font.weight: Font.DemiBold
+            font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 17 })
         }
         Text {
-            anchors.horizontalCenter: parent.horizontalCenter
             text: root.statusSubtitle
             color: root.secondaryInk
+            renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 }

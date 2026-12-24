@@ -80,15 +80,15 @@ Item {
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.increaseContrast
-            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (Theme.dark ? "#3a3a3a" : "#e0e0e0")
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3a3a3a" : "#e0e0e0")
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -111,13 +111,13 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Name field (frame 32, 44, 366×24 -> outer rim 31, 43, 368×26, r=7).
+        // Name field (frame 32, 44, 366×24 -> outer rim 31, 43, 368×26, r=6).
         Rectangle {
             x: 31
             y: 43
             width: 368
             height: 26
-            radius: 7
+            radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim

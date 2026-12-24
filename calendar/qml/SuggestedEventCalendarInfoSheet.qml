@@ -11,23 +11,25 @@ Item {
     property string headingText: "“Siri Suggestions” Info"
     property string subtitleText: "This calendar automatically displays Siri suggestions."
     property bool ignoreAlerts: true
-    property bool activeControls: false
+    property bool activeControls: true
 
     signal accepted(bool ignoreAlerts)
 
     implicitWidth: 525
-    implicitHeight: 147
+    implicitHeight: 145
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color chkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color defaultBg: activeControls ? "#017aff" : btnBg
     readonly property color defaultPressed: activeControls ? "#0066d6" : btnPressed
-    readonly property color defaultInk: activeControls ? "#ffffff" : ink
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#424141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
+    readonly property color chkOn: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
@@ -35,7 +37,7 @@ Item {
         color: root.ground
 
         Canvas {
-            x: 20; y: 20; width: 64; height: 64
+            x: 20; y: 18; width: 64; height: 64
             onPaint: {
                 var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.fillStyle = "#48b6ee";
@@ -49,20 +51,20 @@ Item {
         }
 
         Text {
-            x: 91; y: 20; text: root.headingText; color: root.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; renderType: Text.NativeRendering
+            x: 91; y: 18; text: root.headingText; color: root.headingInk
+            font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 14 }); renderType: Text.NativeRendering
         }
 
         Text {
-            x: 104; y: 44; width: 405
+            x: 104; y: 42; width: 405
             text: root.subtitleText; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         }
 
         Item {
-            x: 104; y: 64; width: 180; height: 16
+            x: 104; y: 62; width: 180; height: 16
             Rectangle {
-                width: 16; height: 16; radius: 4
+                width: 16; height: 16; radius: 4.5
                 color: root.ignoreAlerts ? root.chkOn : root.chkOff
                 Canvas {
                     visible: root.ignoreAlerts; anchors.fill: parent
@@ -74,14 +76,14 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0; text: "Ignore alerts"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 22; y: 0.5; text: "Ignore alerts"; color: root.chkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { anchors.fill: parent; onClicked: root.ignoreAlerts = !root.ignoreAlerts }
         }
 
         Rectangle {
-            x: 433; y: 103; width: 72; height: 24; radius: 7
+            x: 433; y: 101; width: 72; height: 24; radius: 6
             color: okMa.pressed ? root.defaultPressed : root.defaultBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? 500 : 400; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.ignoreAlerts) }
         }
     }
