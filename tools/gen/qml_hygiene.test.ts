@@ -3619,10 +3619,10 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "files/src/places.cpp"), "utf8").includes("f.read(1024 * 1024)"))
             missing.push("files/src/places.cpp missing 1MiB icloud.json cap");
 
-        // R2395: Messages password scrub & timeout, Mail scheme allowlist & bare rcpt & timeout reap
+        // R2395/R2606: Messages password scrub, transfer timeout & ManualRedirectPolicy, Mail scheme allowlist & bare rcpt & timeout reap
         const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
-        if (!msgClient.includes("setTransferTimeout(10000)") || !msgClient.includes("password=***"))
-            missing.push("messages/src/client.cpp missing password error scrub or transfer timeout");
+        if (!msgClient.includes("setTransferTimeout(timeoutMs)") || !msgClient.includes("ManualRedirectPolicy") || !msgClient.includes("password=***"))
+            missing.push("messages/src/client.cpp missing password error scrub, redirect policy, or transfer timeout");
         const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
         if (!mailStore.includes("normalizeVipKey(") || !mailStore.includes("proc.kill()"))
             missing.push("mail/src/store.cpp missing bare rcpt normalization or timeout kill/reap");
