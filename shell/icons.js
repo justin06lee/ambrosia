@@ -130,6 +130,11 @@ var glyphs = {
     headphones: { stroke: "M4 14v-2a8 8 0 0 1 16 0v2" + rect(3.5, 13.5, 4, 7, 1.5) + rect(16.5, 13.5, 4, 7, 1.5) },
     mic: { stroke: rect(9, 3.5, 6, 10, 3) + "M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6" },
     speakerbox: { stroke: rect(6.5, 3.5, 11, 17, 2.5) + circle(12, 14.5, 2.5), fill: circle(12, 7.5, 1) },
+    airplayAudio: {
+        stroke: "M6.5 16.5a7.5 7.5 0 1 1 11 0M9 14a4 4 0 1 1 6 0",
+        fill: "M12 14.5l4.4 5.5H7.6z" + circle(12, 11.2, 1.3),
+        width: 1.65,
+    },
     gear: {
         stroke: circle(12, 12, 3) + circle(12, 12, 6.5) +
             "M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",

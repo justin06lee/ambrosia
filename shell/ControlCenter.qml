@@ -28,21 +28,25 @@ Item {
         wifiMod.blurArea, btMod.blurArea, nowPlaying.blurArea,
         airdropMod.blurArea, stageMod.blurArea, mirrorMod.blurArea,
         darkMod.blurArea, nightMod.blurArea, focusMod.blurArea,
-        displayMod.blurArea, sound.blurArea, accentMod.blurArea
+        displayMod.blurArea, sound.blurArea, editControlsMod.blurArea
     ]
 
-    // macOS 26 Control Center uses crystal-clear Liquid Glass capsules with
-    // luminous white typography & glyphs in both Dark and Light appearances.
+    // macOS 27.3 Control Center uses crystal-clear Liquid Glass capsules with
+    // luminous specular meniscus rims and pure white typography in Dark and Light.
     readonly property color ccInk: Qt.rgba(1, 1, 1, 0.96)
     readonly property color ccSubInk: Qt.rgba(1, 1, 1, 0.80)
-    readonly property color ccGlassTint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0.06, 0.08, 0.14, 0.15)
-    readonly property color ccRimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.34 : 0.62)
-    readonly property color ccEdgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.22 : 0.12)
+    readonly property color ccGlassTint: Theme.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0.05, 0.07, 0.12, 0.14)
+    readonly property color ccRimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.54 : 0.86)
+    readonly property color ccEdgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.18 : 0.08)
 
-    readonly property int unit: Theme.size.controlCenter.unit
-    readonly property int gap: Theme.size.controlCenter.gap
+    // Measured directly on live macOS 27.3 Golden Gate (mac27-cc-dark-srgb.png):
+    // 63pt cells, 13pt gap (76pt pitch), 14pt pad, 24pt Edit Controls pill 17pt below Sound.
+    readonly property int unit: 63
+    readonly property int gap: 13
     readonly property int pad: Theme.size.controlCenter.padding
-    readonly property int rowCount: 7
+    readonly property int rowCount: 6
+    readonly property int editControlsGap: 17
+    readonly property int editControlsHeight: 24
     // Lit on-states; off while closing and until a beat after opening.
     property bool lit: false
     // Keyboard focus index (-1 at rest so zero visual change until keyboard navigation).
@@ -87,7 +91,7 @@ Item {
     readonly property int privacyOffset: privacyActive ? 36 : 0
 
     width: 4 * unit + 3 * gap + 2 * pad
-    height: privacyOffset + rowCount * unit + (rowCount - 1) * gap + 2 * pad
+    height: privacyOffset + rowCount * unit + (rowCount - 1) * gap + editControlsGap + editControlsHeight + 2 * pad
     visible: shown
     Accessible.role: Accessible.Dialog
     Accessible.name: "Control Center"
@@ -196,13 +200,10 @@ Item {
                 Session.sound("audio-volume-change");
             }
             break;
-        case 11: {
-            const accents = ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"];
-            const idx = Math.max(0, accents.indexOf(Settings.accent));
-            const next = accents[(idx + (delta > 0 ? 1 : -1) + accents.length) % accents.length];
-            Appearance.setAccent(next);
+        case 11:
+            Popups.close();
+            Session.settings("menubar");
             break;
-        }
         default:
             moveFocus(delta > 0 ? 1 : -1);
             break;
@@ -256,7 +257,8 @@ Item {
             else sound.lowIconClicked();
             break;
         case 11:
-            stepHorizontal(1);
+            Popups.close();
+            Session.settings("menubar");
             break;
         }
     }
@@ -405,18 +407,20 @@ Item {
                 }
             }
 
-            // Translucent rounded album-art placeholder when idle, real art when playing (macOS 26).
+            // Translucent rounded album-art placeholder when idle, real art when playing (macOS 27.3).
             Item {
                 id: art
-                x: 14
-                y: 13
-                width: 44
-                height: 44
+                x: 15
+                y: 14
+                width: 42
+                height: 42
 
                 Rectangle {
                     anchors.fill: parent
                     radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.14)
+                    color: Qt.rgba(1, 1, 1, 0.12)
+                    border.width: 0.75
+                    border.color: Qt.rgba(1, 1, 1, 0.18)
                     visible: nowPlaying.player === null
                 }
 
@@ -481,7 +485,7 @@ Item {
 
             Column {
                 x: 15
-                y: nowPlaying.player !== null ? 65 : 70
+                y: nowPlaying.player !== null ? 66 : 74
                 width: parent.width - 30
 
                 Label {
@@ -503,7 +507,7 @@ Item {
 
             Row {
                 id: transport
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 16; rightMargin: 16; bottomMargin: 14 }
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 15; rightMargin: 15; bottomMargin: 13 }
                 spacing: (width - 28 - 34 - 28) / 2
                 enabled: nowPlaying.player !== null
 
@@ -647,7 +651,7 @@ Item {
             value: sink?.audio?.muted ? 0 : (sink?.audio?.volume ?? 0)
             lowIcon: sink?.audio?.muted ? "speakerOff" : "speakerLow"
             highIcon: "speakerHigh"
-            endButton: "speakerbox"
+            endButton: "airplayAudio"
             onMoved: value => {
                 if (!sink?.audio) return;
                 sink.audio.muted = value <= 0.001;
@@ -671,86 +675,39 @@ Item {
             PwObjectTracker { objects: [sound.sink] }
         }
 
-        // Accent
+        // Centered macOS 27.3 "Edit Controls" Liquid Glass pill (24 pt tall, 17 pt below Sound).
         Module {
-            id: accentMod
+            id: editControlsMod
             focused: cc.focusIndex === 11
-            readonly property point position: cc.cell(0, 6)
-            x: position.x
-            y: position.y
-            width: cc.span(4)
-            height: cc.unit
-            radius: 24
+            width: Math.max(102, editControlsLabel.implicitWidth + 28)
+            height: cc.editControlsHeight
+            x: Math.round((cc.width - width) / 2)
+            y: cc.cell(0, 5).y + cc.unit + cc.editControlsGap
+            radius: height / 2
+            Accessible.role: Accessible.Button
+            Accessible.name: "Edit Controls"
 
+            Label {
+                id: editControlsLabel
+                anchors.centerIn: parent
+                text: "Edit Controls"
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                color: cc.ccInk
+            }
             MouseArea {
                 anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton) {
-                        const pt = accentMod.mapToItem(null, mouse.x, mouse.y);
-                        cc.openModuleMenu("", "appearance", "Appearance Settings…", pt.x, pt.y);
+                        const pt = editControlsMod.mapToItem(null, mouse.x, mouse.y);
+                        cc.openModuleMenu("", "menubar", "Menu Bar & Control Center Settings…", pt.x, pt.y);
                         return;
                     }
-                    if (mouse.modifiers & Qt.AltModifier) {
-                        Popups.close();
-                        Session.settings("appearance");
-                    }
-                }
-            }
-
-            Column {
-                anchors { left: parent.left; right: parent.right; leftMargin: 18; rightMargin: 18; verticalCenter: parent.verticalCenter }
-                spacing: Theme.space.s2
-
-                Label {
-                    text: "Accent"
-                    style: Theme.text.headline
-                    color: cc.ccInk
-                }
-
-                Row {
-                    x: Theme.space.s1
-                    width: parent.width - 2 * Theme.space.s1
-                    spacing: (width - 8 * 20) / 7
-
-                    Repeater {
-                        model: ["blue", "purple", "pink", "red", "orange", "honey", "green", "graphite"]
-
-                        Item {
-                            id: swatch
-                            required property string modelData
-                            readonly property bool chosen: Settings.accent === modelData
-                            width: 20
-                            height: 20
-
-                            // Chosen: ringed in white on glass, a little apart.
-                            Rectangle {
-                                anchors.centerIn: parent
-                                visible: swatch.chosen
-                                width: 26
-                                height: 26
-                                radius: 13
-                                color: "transparent"
-                                border.width: 2
-                                border.color: "#ffffff"
-                            }
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: 10
-                                color: Theme.color.accents[swatch.modelData].bg
-                                border.width: 0.5
-                                border.color: Qt.rgba(1, 1, 1, 0.30)
-                                scale: (!Settings.reduceMotion && swatchArea.containsMouse) ? 1.1 : 1
-                                Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 6; damping: 0.4 } }
-                            }
-                            MouseArea {
-                                id: swatchArea
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: Appearance.setAccent(swatch.modelData)
-                            }
-                        }
-                    }
+                    Popups.close();
+                    Session.settings("menubar");
                 }
             }
         }
@@ -781,13 +738,21 @@ Item {
             shadow: cc.moduleShadow
             ring: true
         }
-        // macOS 27.3 Golden Gate Control Center tints Light clear capsules slightly
-        // darker (-37,-17,-15 vs backdrop) so white labels keep crisp contrast.
+        // Subtle Light contrast scrim inset inside the specular rim so it never dulls the bright glass meniscus.
         Rectangle {
             anchors.fill: parent
+            anchors.margins: 1.5
             visible: !Theme.dark
+            radius: Math.max(0, mod.radius - 1.5)
+            color: Qt.rgba(0.05, 0.06, 0.10, 0.13)
+        }
+        // Crisp luminous specular top/bottom glass catch-light matching macOS 27.3 Control Center capsules.
+        Rectangle {
+            anchors.fill: parent
             radius: mod.radius
-            color: Qt.rgba(0.05, 0.06, 0.09, 0.17)
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, Theme.dark ? 0.28 : 0.46)
         }
         Rectangle {
             anchors.fill: parent
@@ -949,9 +914,18 @@ Item {
         }
         Rectangle {
             anchors.fill: parent
+            anchors.margins: 1.5
             visible: !circ.showOn && !Theme.dark
+            radius: Math.max(0, circ.width / 2 - 1.5)
+            color: Qt.rgba(0.05, 0.06, 0.10, 0.13)
+        }
+        Rectangle {
+            anchors.fill: parent
+            visible: !circ.showOn
             radius: circ.width / 2
-            color: Qt.rgba(0.05, 0.06, 0.09, 0.17)
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(1, 1, 1, Theme.dark ? 0.28 : 0.46)
         }
 
         RectangularShadow {
@@ -1173,7 +1147,7 @@ Item {
                     Icon {
                         anchors.centerIn: parent
                         name: barModule.endButton
-                        size: barModule.endButton === "display" ? 18 : 15
+                        size: barModule.endButton === "display" ? 18 : 16
                         color: cc.ccInk
                     }
                     MouseArea {
