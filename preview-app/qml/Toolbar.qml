@@ -10,7 +10,7 @@ import Preview
 Item {
     id: toolbar
 
-    required property Window window
+    required property var window
     readonly property var view: window.view
     readonly property real side: window.sidebarShown ? Look.sidebarWidth : 0
     readonly property bool ready: view !== null && window.showsDocument
@@ -177,7 +177,7 @@ Item {
         id: title
         x: toolbar.titleLeft + (titleProxyIcon.visible ? 20 : 0)
         y: subtitle.visible ? 13 : Math.round((Look.toolbar - height) / 2)
-        width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 46 : 14))
+        width: Math.max(0, mainTools.x - x - 14)
         elide: Text.ElideRight
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         font.pixelSize: 15

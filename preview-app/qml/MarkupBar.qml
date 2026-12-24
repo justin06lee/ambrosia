@@ -342,8 +342,16 @@ Item {
                     anchors.fill: parent
                     radius: 4
                     color: "transparent"
+                    border.width: 1
+                    border.color: Look.dark ? "#b4b3b1" : "#5e5e5e"
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 3
+                    radius: 1.5
+                    color: "transparent"
                     border.width: 0.75
-                    border.color: Look.dark ? "#4b4a49" : "#9a9a9a"
+                    border.color: Look.dark ? "#b4b3b1" : "#5e5e5e"
                 }
             }
         }

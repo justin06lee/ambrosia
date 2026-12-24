@@ -11,7 +11,7 @@ import Preview
 Capsule {
     id: field
 
-    required property Window window
+    required property var window
     property alias text: input.text
     property string note: ""
     // No room for the field: a round button that opens it.
