@@ -6246,4 +6246,101 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("96. R2691–R2699 100% field-aware Notes/TextEdit Edit menus, Shell -- CLI guards, Calendar/Settings --pane handoff, 16/16 single-instance Calculator D-Bus, .desktop Actions, LockScreen/SDDM/Apps PlainText & CSPRNG Spotlight passwords", () => {
+        const missing: string[] = [];
+
+        // 1. R2691: Field-aware & readOnly/PasswordEchoOnEdit-safe Edit menus across Notes, TextEdit, Calendar, Photos & Reminders
+        for (const rel of ["notes/qml/MenuBar.qml", "textedit/qml/MenuBar.qml"]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("id: editMenu") || !txt.includes("PasswordEchoOnEdit") || !txt.includes("f !== bar.edit"))
+                missing.push(`${rel} missing non-body field-aware / PasswordEchoOnEdit Edit menu`);
+        }
+        for (const rel of ["calendar/qml/MenuBar.qml", "photos/qml/MenuBar.qml", "reminders/qml/MenuBar.qml"]) {
+            const txt = readFileSync(join(ROOT, rel), "utf8");
+            if (!txt.includes("!bar.field.readOnly && Boolean(bar.field.canPaste)"))
+                missing.push(`${rel} missing readOnly/canPaste guard on Edit Paste`);
+        }
+
+        // 2. R2692: Shell -- CLI option-injection guards, regular-file guards & 32-folder Dock cap
+        if (!readFileSync(join(ROOT, "shell/FileKinds.qml"), "utf8").includes('Session.run(["ambrosia-preview", "--", path])'))
+            missing.push("shell/FileKinds.qml missing -- CLI guard");
+        if (!readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8").includes('Session.run(["ambrosia-preview", "--markup", "--", screenshot.file])'))
+            missing.push("shell/Screenshot.qml missing -- CLI guard");
+        if (!readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8").includes('Session.run(["ambrosia-notes", "--", nRow.modelData.path])'))
+            missing.push("shell/NotificationCenter.qml missing -- CLI guard on ambrosia-notes");
+        if (!readFileSync(join(ROOT, "shell/Stack.qml"), "utf8").includes('Session.run(["ambrosia-preview", "--markup", "--", p])'))
+            missing.push("shell/Stack.qml missing -- CLI guard on ambrosia-preview");
+        const deskQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        if (!deskQml.includes('Session.run(["ambrosia-preview", "--markup", "--", one])') || !deskQml.includes("cur.length < 32"))
+            missing.push("shell/DesktopIcons.qml missing -- CLI guard or 32-folder Dock cap");
+
+        // 3. R2693: Calendar -> System Settings --pane handoff, valid appleaccount pane ID, positional fallback & kit/share.h --
+        if (!readFileSync(join(ROOT, "calendar/src/app.cpp"), "utf8").includes('QStringList{QStringLiteral("--pane"), clean}'))
+            missing.push("calendar/src/app.cpp missing --pane handoff in openSettings()");
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        if (calWin.includes('openSettings("internetaccounts")') || !calWin.includes('openSettings("appleaccount")'))
+            missing.push("calendar/qml/CalendarWindow.qml still references invalid internetaccounts pane ID");
+        if (!readFileSync(join(ROOT, "settings/src/main.cpp"), "utf8").includes('parser.addPositionalArgument(QStringLiteral("pane")'))
+            missing.push("settings/src/main.cpp missing positional pane argument fallback");
+        if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes('args << QStringLiteral("--") << mailto.toString()'))
+            missing.push("kit/share.h missing -- guard before mailto argument");
+
+        // 4. R2694: 16/16 single-instance D-Bus apps (Calculator org.ambrosia.calculator) + Mail/Music writableLocation fallbacks
+        const calcMain = readFileSync(join(ROOT, "calculator/src/main.cpp"), "utf8");
+        if (!calcMain.includes('registerService(QStringLiteral("org.ambrosia.calculator"))') || !calcMain.includes('QStringLiteral("org.ambrosia.Calculator")'))
+            missing.push("calculator/src/main.cpp missing single-instance org.ambrosia.calculator D-Bus handoff");
+        if (!readFileSync(join(ROOT, "calculator/src/app.cpp"), "utf8").includes("void App::Show(const QString &token)"))
+            missing.push("calculator/src/app.cpp missing App::Show(token) activation");
+        if (!readFileSync(join(ROOT, "mail/src/main.cpp"), "utf8").includes('QDir::homePath() + QStringLiteral("/.local/share/ambrosia-mail")'))
+            missing.push("mail/src/main.cpp missing writableLocation fallback");
+        if (!readFileSync(join(ROOT, "music/src/main.cpp"), "utf8").includes('QDir::homePath() + QStringLiteral("/Music")'))
+            missing.push("music/src/main.cpp missing writableLocation fallback");
+
+        // 5. R2695: Enriched .desktop entries with Actions / Keywords / StartupNotify / Photos MimeType
+        for (const [rel, marker] of [
+            ["calculator/org.ambrosia.calculator.desktop", "math notes;"],
+            ["calendar/org.ambrosia.calendar.desktop", "[Desktop Action new-event]"],
+            ["mail/org.ambrosia.mail.desktop", "[Desktop Action new-message]"],
+            ["messages/org.ambrosia.messages.desktop", "StartupNotify=true"],
+            ["music/org.ambrosia.music.desktop", "Keywords=music;audio;"],
+            ["notes/org.ambrosia.notes.desktop", "[Desktop Action quick-note]"],
+            ["photos/org.ambrosia.photos.desktop", "MimeType=image/png;"],
+            ["preview-app/org.ambrosia.preview.desktop", "[Desktop Action shot-region]"],
+            ["reminders/org.ambrosia.reminders.desktop", "[Desktop Action new-reminder]"],
+            ["textedit/org.ambrosia.textedit.desktop", "[Desktop Action new-document]"],
+        ] as const) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes(marker))
+                missing.push(`${rel} missing ${marker}`);
+        }
+
+        // 6. R2696–R2698: LockScreen, SDDM Login, Settings AppleAccount & mounted Apps Text.PlainText hardening
+        for (const rel of [
+            "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/LockScreen.qml",
+            "packaging/sddm-theme/Main.qml",
+            "settings/qml/AppleAccountPage.qml",
+            "settings/qml/Sidebar.qml",
+            "files/qml/TabOverview.qml",
+            "disk-utility/qml/PartitionSheet.qml",
+            "disk-utility/qml/RestoreSheet.qml",
+            "preview-app/qml/MarkupLayer.qml",
+            "textedit/qml/StylesSheet.qml",
+            "mail/qml/NewMailboxSheet.qml",
+        ]) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes("textFormat: Text.PlainText"))
+                missing.push(`${rel} missing textFormat: Text.PlainText hardening`);
+        }
+
+        // 7. R2699: CSPRNG /dev/urandom unbiased Spotlight passwords & UUID v4 + ClipboardHistory.ignoreOnce
+        const scMjs = readFileSync(join(ROOT, "shell/search_convert.mjs"), "utf8");
+        if (!scMjs.includes("sensitive: true") || !scMjs.includes("prefs?.entropyHex") || !scMjs.includes("nextUnbiased"))
+            missing.push("shell/search_convert.mjs missing CSPRNG unbiased password/UUID generator");
+        if (!readFileSync(join(ROOT, "shell/ClipboardHistory.qml"), "utf8").includes("function ignoreOnce("))
+            missing.push("shell/ClipboardHistory.qml missing ignoreOnce() secret suppression");
+        const srchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        if (!srchQml.includes("/dev/urandom") || !srchQml.includes("ClipboardHistory.ignoreOnce("))
+            missing.push("shell/Search.qml missing /dev/urandom entropy reader or ClipboardHistory.ignoreOnce()");
+
+        expect(missing).toEqual([]);
+    });
 });
