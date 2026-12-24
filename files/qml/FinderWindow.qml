@@ -1165,10 +1165,38 @@ Window {
         reselect = name;
         go(parent);
     }
+    function isInICloud(u) {
+        const home = safeDecode(Places.place("home").toString()).replace(/\/+$/, "");
+        const s = safeDecode(String(u || "")).replace(/\/+$/, "");
+        return home !== "" && (s === home + "/iCloud Drive" || s.startsWith(home + "/iCloud Drive/"));
+    }
+    function confirmICloudRemoval(urls, actionLabel, thenRun) {
+        const list = Array.from(urls ?? []);
+        if (!Prefs.warnRemoveICloud || list.length === 0 || !list.some(u => isInICloud(u))) {
+            thenRun();
+            return;
+        }
+        const icloudItems = list.filter(u => isInICloud(u));
+        const one = icloudItems.length === 1
+            ? safeDecode(String(icloudItems[0]).replace(/\/+$/, "").split("/").pop())
+            : "";
+        const title = icloudItems.length === 1
+            ? ("Are you sure you want to remove “" + one + "” from iCloud Drive?")
+            : ("Are you sure you want to remove " + icloudItems.length + " items from iCloud Drive?");
+        const detail = icloudItems.length === 1
+            ? "This item will be removed from iCloud Drive on all your devices."
+            : "These items will be removed from iCloud Drive on all your devices.";
+        panelAlert.question(title, detail, actionLabel, thenRun, "Cancel", null);
+    }
     function trashSelection() {
         if (!hasSelection || inApplications)
             return;
-        run(inTrash ? FileOps.putBack(selectedUrls()) : FileOps.trash(selectedUrls()));
+        const urls = selectedUrls();
+        if (inTrash) {
+            run(FileOps.putBack(urls));
+            return;
+        }
+        confirmICloudRemoval(urls, "Move to Trash", () => run(FileOps.trash(urls)));
     }
     function deleteImmediatelySelection() {
         if (!hasSelection || inApplications)
@@ -1281,7 +1309,7 @@ Window {
         if (dir.toString().startsWith("trash:")) {
             if (!mayMove)
                 return Qt.IgnoreAction;
-            run(FileOps.trash(urls));
+            confirmICloudRemoval(urls, "Move to Trash", () => run(FileOps.trash(urls)));
             return Qt.MoveAction;
         }
         const copy = !mayMove || (App.modifiers() & Qt.AltModifier) || !FileOps.dropMoves(urls, dir);
@@ -1293,6 +1321,10 @@ Window {
                 return Qt.IgnoreAction;
         }
         const here = dir.toString() === url.toString();
+        if (!copy && !isInICloud(dir) && urls.some(u => isInICloud(u))) {
+            confirmICloudRemoval(urls, "Move", () => run(FileOps.move(urls, dir), { select: here && !springOrigin }));
+            return Qt.MoveAction;
+        }
         run(copy ? FileOps.copy(urls, dir) : FileOps.move(urls, dir), { select: here && !springOrigin });
         return copy ? Qt.CopyAction : Qt.MoveAction;
     }
