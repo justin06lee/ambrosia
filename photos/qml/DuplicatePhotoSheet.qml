@@ -25,20 +25,20 @@ Item {
     property var onDecide: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color checkUnchecked: dark ? "#393838" : "#e6e6e6"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color checkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkChecked: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#424141" : "#dbdbdb")
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function ask(impName, impSrc, exName, exSrc, cb) {
         headingText = "Duplicate Photo";
@@ -72,7 +72,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -90,12 +90,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -113,6 +113,7 @@ Item {
             text: sheet.headingText
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -123,14 +124,15 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: "Importing"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
         Rectangle {
             visible: sheet.showThumbs
             x: 31; y: 82; width: 145; height: 108; radius: 6
-            color: Theme.dark ? "#141414" : "#f0f0f0"
-            border.width: 1; border.color: Theme.dark ? "#303030" : "#dcdcdc"
+            color: sheet.dark ? "#141414" : "#f0f0f0"
+            border.width: 1; border.color: sheet.dark ? "#303030" : "#dcdcdc"
             clip: true
             Image {
                 anchors.fill: parent
@@ -145,6 +147,7 @@ Item {
             text: sheet.importingName
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -155,14 +158,15 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: "Existing"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
         Rectangle {
             visible: sheet.showThumbs
             x: 201; y: 82; width: 145; height: 108; radius: 6
-            color: Theme.dark ? "#141414" : "#f0f0f0"
-            border.width: 1; border.color: Theme.dark ? "#303030" : "#dcdcdc"
+            color: sheet.dark ? "#141414" : "#f0f0f0"
+            border.width: 1; border.color: sheet.dark ? "#303030" : "#dcdcdc"
             clip: true
             Image {
                 anchors.fill: parent
@@ -177,6 +181,7 @@ Item {
             text: sheet.existingName
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -213,20 +218,22 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 text: "Apply to all duplicates"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
                 renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.applyToAll = !sheet.applyToAll }
         }
 
-        // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=7)
+        // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=6)
         Rectangle {
-            x: 20; y: 268; width: 66; height: 24; radius: 7
+            x: 20; y: 268; width: 66; height: 24; radius: 6
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -234,12 +241,13 @@ Item {
         }
 
         Rectangle {
-            x: 185.5; y: 268; width: 100.5; height: 24; radius: 7
+            x: 185.5; y: 268; width: 100.5; height: 24; radius: 6
             color: skipMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
                 text: "Don’t Import"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -247,14 +255,15 @@ Item {
         }
 
         Rectangle {
-            x: 298; y: 268; width: 64; height: 24; radius: 7
+            x: 298; y: 268; width: 64; height: 24; radius: 6
             color: impMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
                 text: "Import"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

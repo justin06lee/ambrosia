@@ -17,15 +17,17 @@ Rectangle {
     signal accepted(int index, string name)
     signal cancelled()
 
-    width: 418
-    height: 169
+    implicitWidth: 418
+    implicitHeight: 169
+    width: implicitWidth
+    height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 25
@@ -36,6 +38,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -46,6 +49,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -55,16 +59,17 @@ Rectangle {
         y: 52
         width: 220.5
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.items[root.currentIndex] || ""
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -109,6 +114,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -132,6 +138,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -142,15 +149,16 @@ Rectangle {
         y: 125
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -165,15 +173,16 @@ Rectangle {
         y: 125
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
             text: "OK"
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 

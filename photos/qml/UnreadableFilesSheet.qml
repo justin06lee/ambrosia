@@ -20,18 +20,18 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color bezelColor: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color bezelColor: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerDivColor: dark ? "#444444" : "#e5e5e5"
     readonly property color headerLineTop: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color headerLineBot: dark ? "#323232" : "#e8e8e8"
-    readonly property color rowAlt: dark ? "#292929" : "#f4f5f5"
+    readonly property color rowAlt: dark ? "#2d2d2d" : "#f5f5f5"
 
     function open(unreadableList) {
         items = unreadableList || [];
@@ -66,12 +66,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -125,25 +125,28 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
         }
 
         // Subtitle (107, 44, 512×28 pt, 11pt Regular).
         Text {
             x: 107
             y: 44
-            width: 512
+            width: 516
             text: "Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: -0.15
+            font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             color: sheet.labelInk
+            renderType: Text.NativeRendering
         }
 
         // Table (107, 93, 512×328 pt).
@@ -171,9 +174,11 @@ Item {
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: Font.Medium
-                    color: sheet.labelInk
+                    font.weight: Font.Normal
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.btnInk
                     verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
                 }
 
                 Rectangle {
@@ -193,9 +198,11 @@ Item {
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: Font.Medium
-                    color: sheet.labelInk
+                    font.weight: Font.Normal
+                    font.variableAxes: ({ opsz: 11 })
+                    color: sheet.btnInk
                     verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
                 }
             }
 
@@ -258,13 +265,13 @@ Item {
             }
         }
 
-        // OK primary button (539, 441, 80×24 pt, radius 7).
+        // OK primary button (539, 441, 80×24 pt, radius 6).
         Rectangle {
             x: 539
             y: 441
             width: 80
             height: 24
-            radius: 7
+            radius: 6
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
@@ -273,8 +280,10 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

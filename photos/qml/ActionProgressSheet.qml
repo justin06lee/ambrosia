@@ -88,7 +88,7 @@ Item {
             visible: !sheet.matchNib
         }
 
-        // Bold 13pt action heading (74+2=76, y=0, w=333, h=17)
+        // Bold 13pt action heading (76, y=0, w=333, h=17)
         Text {
             x: 76
             y: 0
@@ -99,8 +99,10 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
         }
 
         // Progress bar (76, 30, 329×8, r=4, nested 0.5pt rim)
@@ -110,22 +112,23 @@ Item {
             width: 329
             height: 8
             radius: 4
-            color: sheet.dark ? "#3d3b3b" : "#dfdfdf"
+            color: sheet.dark ? "#454444" : "#e5e5e5"
+            clip: true
 
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: 0.5
                 radius: 3.5
-                color: sheet.dark ? "#353333" : "#f0f0f0"
+                color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             }
 
             Rectangle {
                 x: 0
                 y: 0
-                width: Math.max(4, Math.round(329 * Math.max(0, Math.min(1, sheet.progress))))
+                width: sheet.progress > 0 ? Math.max(4, Math.round(329 * Math.max(0, Math.min(1, sheet.progress)))) : 3.5
                 height: 8
                 radius: 4
-                color: sheet.progress > 0 && sheet.activeControls ? sheet.accentBlue : "#ababab"
+                color: sheet.progress > 0 && sheet.activeControls ? sheet.accentBlue : (sheet.dark ? "#7a7979" : "#a3a3a3")
             }
         }
 
