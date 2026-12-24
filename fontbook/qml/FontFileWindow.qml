@@ -38,7 +38,7 @@ Window {
         visibility = visibility === Window.Maximized ? Window.Windowed : Window.Maximized;
     }
     function install() {
-        const done = Library.install([win.file]);
+        const done = Library.install([win.file], Prefs.installLocation);
         if (done.installed.length > 0) {
             win.installed(done.installed[0]);
             win.close();

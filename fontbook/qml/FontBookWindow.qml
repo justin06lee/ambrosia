@@ -214,11 +214,11 @@ Window {
         App.chooseFonts();
     }
     function install(files) {
-        const done = Library.install(files);
+        const done = Library.install(files, Prefs.installLocation);
         if (done.installed.length > 0) {
             toolbar.search.text = "";
             opened = "";
-            section = "mine";
+            section = done.scope === "system" ? "all" : "mine";
             selected = done.installed[0];
             const at = listedFamilies.findIndex(entry => entry.family === selected);
             if (at >= 0 && pane)

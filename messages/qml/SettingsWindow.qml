@@ -212,10 +212,7 @@ PreferencesWindow {
                 width: 111.5
                 property string notice: ""
                 text: "Notifications…"
-                onClicked: {
-                    msgNotifBtn.notice = "Manage Messages alerts, banners, and badges in System Settings ▸ Notifications.";
-                    msgNoticeTimer.restart();
-                }
+                onClicked: App.openSettings("notifications")
             }
             Check {
                 x: 204.5; y: 280

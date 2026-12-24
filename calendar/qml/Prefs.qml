@@ -53,6 +53,7 @@ QtObject {
     property alias askBeforeSending: saved.askBeforeSending
     property alias localOnlyAlerts: saved.localOnlyAlerts
     property alias recognizeEventDetails: saved.recognizeEventDetails
+    property alias refreshInterval: saved.refreshInterval
     // Recent locations and attendees recorded when editing events; cleared from Settings ▸ Advanced.
     readonly property var recentLocations: {
         try {
@@ -138,6 +139,7 @@ QtObject {
         property bool askBeforeSending: true
         property bool localOnlyAlerts: true
         property bool recognizeEventDetails: true
+        property string refreshInterval: "auto"
         property string recentLocations: "[]"
         property string recentAttendees: "[]"
     }

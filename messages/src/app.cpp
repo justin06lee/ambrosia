@@ -181,6 +181,16 @@ void App::openUrl(const QString &url)
     }
 }
 
+void App::openSettings(const QString &pane) const
+{
+    const QString clean = pane.trimmed();
+    const QStringList args = (!clean.isEmpty() && !clean.startsWith(QLatin1Char('-')))
+        ? QStringList{QStringLiteral("--pane"), clean}
+        : QStringList{};
+    if (!QProcess::startDetached(QStringLiteral("ambrosia-settings"), args))
+        qWarning("Messages: couldn't open System Settings");
+}
+
 void App::playSendSound() const
 {
     QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"),

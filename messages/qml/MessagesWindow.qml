@@ -1450,7 +1450,7 @@ Window {
                             const body = String(newest.text || "");
                             const mentioned = Prefs.notifyMentions && me !== ""
                                 && body.toLowerCase().indexOf(me.toLowerCase()) >= 0;
-                            if (known || Prefs.notifyUnknown || mentioned)
+                            if (known || !Prefs.screenUnknown || Prefs.notifyUnknown || mentioned)
                                 App.playReceivedSound(Prefs.receivedSound);
                         }
                     }
