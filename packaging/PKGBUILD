@@ -310,7 +310,7 @@ package_ambrosia-calculator() {
   pkgdesc="Calculator, Ambrosia's"
   # ambrosia-theme: the Ambrosia QML Theme module and the calculator's icon
   # (accessories-calculator in the icon theme). The QML is in the binary.
-  depends=(ambrosia-theme qt6-base qt6-declarative kwindowsystem inter-font)
+  depends=(ambrosia-theme qt6-base qt6-declarative qt6-webengine kwindowsystem libcups inter-font)
   DESTDIR="$pkgdir" cmake --install "$srcdir/build-calculator"
 }
 

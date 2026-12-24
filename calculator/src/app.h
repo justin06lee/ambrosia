@@ -74,6 +74,7 @@ public:
     Q_INVOKABLE void copy(const QString &text);
     Q_INVOKABLE QString clipboard() const;
     Q_INVOKABLE void saveText(const QString &suggestedName, const QString &content);
+    Q_INVOKABLE bool makePrintPdf(const QString &title, const QString &content, const QUrl &target, const QSizeF &paper) const;
     Q_INVOKABLE void speak(const QString &text);
     Q_INVOKABLE void stopSpeaking();
 
