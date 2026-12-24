@@ -322,6 +322,8 @@ Item {
 
     Platform.Menu {
         id: folderMenu
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         // The folder it is about, or none (a click on nothing, or on one
         // that can't be changed).
         property string about: ""
@@ -364,6 +366,8 @@ Item {
     Platform.Menu {
         id: tagMenu
         property string about: ""
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
             text: "Create Smart Folder…"
             enabled: tagMenu.about !== ""

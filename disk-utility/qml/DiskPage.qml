@@ -275,6 +275,8 @@ Item {
         id: rowMenu
         property string fieldName: ""
         property string fieldValue: ""
+        onAboutToShow: page.window.menusOpen += 1
+        onAboutToHide: page.window.menusOpen = Math.max(0, page.window.menusOpen - 1)
         Platform.MenuItem {
             text: rowMenu.fieldValue !== "" ? ("Copy “" + (rowMenu.fieldValue.length > 36 ? rowMenu.fieldValue.slice(0, 35) + "…" : rowMenu.fieldValue).replace(/&/g, "&&") + "”") : "Copy Value"
             enabled: rowMenu.fieldValue !== ""

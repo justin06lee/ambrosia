@@ -424,6 +424,8 @@ Rectangle {
 
     Platform.Menu {
         id: menu
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         // The calendar it is about, or none (a click on nothing).
         property string about: ""
         readonly property var aboutCal: about !== "" ? sidebar.window.calendarOf(about) : null
@@ -467,6 +469,8 @@ Rectangle {
     Platform.Menu {
         id: specialMenu
         property string kind: ""
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
             text: "Get Info"
             onTriggered: {

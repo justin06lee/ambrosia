@@ -260,6 +260,8 @@ Item {
     Platform.Menu {
         id: cardMenu
         property string about: ""
+        onAboutToShow: gallery.window.menusOpen += 1
+        onAboutToHide: gallery.window.menusOpen = Math.max(0, gallery.window.menusOpen - 1)
         readonly property var row: about !== "" ? gallery.window.rowOf(about) : null
         readonly property bool gone: row?.folder === Logic.deleted
         readonly property bool locked: !!row?.locked

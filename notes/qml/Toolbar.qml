@@ -365,6 +365,8 @@ Item {
     }
     Platform.Menu {
         id: optionsMenu
+        onAboutToShow: toolbar.window.menusOpen += 1
+        onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
         Tick { text: "Sort by Date Edited"; checked: Prefs.sortBy === "edited"; onTriggered: Prefs.sortBy = "edited" }
         Tick { text: "Sort by Date Created"; checked: Prefs.sortBy === "created"; onTriggered: Prefs.sortBy = "created" }
         Tick { text: "Sort by Title"; checked: Prefs.sortBy === "title"; onTriggered: Prefs.sortBy = "title" }
@@ -373,6 +375,8 @@ Item {
     }
     Platform.Menu {
         id: shareMenu
+        onAboutToShow: toolbar.window.menusOpen += 1
+        onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
         Platform.MenuItem { text: "Export as PDF…"; onTriggered: toolbar.window.exportPdf() }
         Platform.MenuItem {
             text: toolbar.window.open?.pinned ? "Unpin Note" : "Pin Note"
@@ -382,6 +386,8 @@ Item {
     }
     Platform.Menu {
         id: moreMenu
+        onAboutToShow: toolbar.window.menusOpen += 1
+        onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
         Platform.MenuItem {
             visible: !toolbar.window.inDeleted
             text: toolbar.window.open?.pinned ? "Unpin Note" : "Pin Note"

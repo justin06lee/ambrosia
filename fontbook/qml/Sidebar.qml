@@ -222,6 +222,8 @@ Item {
     Platform.Menu {
         id: menu
         property string collection
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         readonly property bool hasFonts: collection !== "" && sidebar.window.familiesInSection("collection:" + collection).length > 0
         readonly property bool allDisabled: collection !== "" && sidebar.window.collectionAllDisabled(collection)
 
@@ -248,6 +250,8 @@ Item {
         id: smartMenu
         property string smartId
         property string smartName
+        onAboutToShow: sidebar.window.menusOpen += 1
+        onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         readonly property bool hasFonts: smartId !== "" && sidebar.window.familiesInSection("smart:" + smartId).length > 0
 
         Platform.MenuItem {

@@ -1057,6 +1057,8 @@ Window {
     Platform.Menu {
         id: familyMenu
         property string family
+        onAboutToShow: win.menusOpen += 1
+        onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         readonly property var item: win.families.find(entry => entry.family === family) ?? null
         readonly property string inCollection: win.section.startsWith("collection:") ? win.section.slice(11) : ""
 

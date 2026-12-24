@@ -352,6 +352,8 @@ Item {
 
     Platform.Menu {
         id: viewMenu
+        onAboutToShow: toolbar.window.menusOpen += 1
+        onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
         Platform.MenuItem { text: toolbar.window.sidebarShown ? "Hide Sidebar" : "Show Sidebar"; onTriggered: toolbar.window.sidebarShown = !toolbar.window.sidebarShown }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Show Only Volumes"; checkable: true; checked: !toolbar.window.everything; onTriggered: toolbar.window.everything = false }
