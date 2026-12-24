@@ -653,14 +653,15 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
         cleanupBackup();
         return {};
     }
-    // Fallback across filesystems for regular files.
+    // Atomic fallback across filesystems for regular files.
     if (srcInfo.isFile()) {
-        if (QFile::copy(src, dst)) {
+        const QString tmp = dst + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+        if (QFile::copy(src, tmp) && (QFileInfo(tmp).size() > 0 || srcInfo.size() == 0) && QFile::rename(tmp, dst)) {
             QFile::remove(src);
             cleanupBackup();
             return {};
         }
-        QFile::remove(dst);
+        QFile::remove(tmp);
     }
     restoreBackup();
     return QStringLiteral("The document could not be moved or renamed.");

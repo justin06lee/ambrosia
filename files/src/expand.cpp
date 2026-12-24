@@ -302,7 +302,12 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
     const QMutexLocker locker(&placing);
     QDir made(root);
     // What a Mac's own zips carry for itself is not the user's.
-    QDir(made.filePath(QStringLiteral("__MACOSX"))).removeRecursively();
+    const QString macMeta = made.filePath(QStringLiteral("__MACOSX"));
+    const QFileInfo macMetaInfo(macMeta);
+    if (macMetaInfo.isSymLink())
+        QFile::remove(macMeta);
+    else if (macMetaInfo.isDir())
+        QDir(macMeta).removeRecursively();
     QFile::remove(made.filePath(QStringLiteral(".DS_Store")));
     const QStringList items = made.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
     if (items.isEmpty()) {

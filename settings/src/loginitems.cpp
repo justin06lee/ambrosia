@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QSet>
 #include <QStandardPaths>
 #include <QVariantMap>
@@ -95,8 +96,20 @@ void LoginItems::add(const QString &file)
     QDir().mkpath(autostartFolder());
     const QString target = autostartFolder() + u'/' + file;
     const QString source = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, file);
-    if (source.isEmpty() || !QFileInfo(source).isFile() || (!QFile::exists(target) && !QFile::copy(source, target)))
+    if (source.isEmpty() || !QFileInfo(source).isFile()) {
         qWarning("Settings: couldn't add %s to login items", qPrintable(file));
+        Q_EMIT changed();
+        return;
+    }
+    if (!QFile::exists(target)) {
+        QFile in(source);
+        QSaveFile out(target);
+        const QByteArray bytes = in.open(QIODevice::ReadOnly) ? in.read(256 * 1024) : QByteArray{};
+        if (bytes.isEmpty() || !out.open(QIODevice::WriteOnly) || out.write(bytes) != bytes.size() || !out.commit()) {
+            out.cancelWriting();
+            qWarning("Settings: couldn't add %s to login items", qPrintable(file));
+        }
+    }
     Q_EMIT changed();
 }
 

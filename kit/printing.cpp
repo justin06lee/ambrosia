@@ -618,9 +618,12 @@ void Cups::preview(const QUrl &file, const QString &title, const QVariantMap &op
     const QString copy = within + u'/' + name + u".pdf"_s;
     const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
     const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
+    const QString srcPath = file.toLocalFile();
+    if (!QFileInfo(srcPath).isFile())
+        return;
     const bool ok = (scalePercent != 100 || headerFooter)
-        ? composePrintPdf(file.toLocalFile(), copy, title, scalePercent, headerFooter)
-        : QFile::copy(file.toLocalFile(), copy);
+        ? composePrintPdf(srcPath, copy, title, scalePercent, headerFooter)
+        : QFile::copy(srcPath, copy);
     if (ok)
         QProcess::startDetached(u"ambrosia-preview"_s, {u"--"_s, copy});
 }
@@ -744,9 +747,12 @@ void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &op
     const QString copy = within + u'/' + name + u".pdf"_s;
     const int scalePercent = std::clamp(options.value(u"scale"_s, 100).toInt(), 25, 400);
     const bool headerFooter = options.value(u"headerFooter"_s, false).toBool();
+    const QString srcPath = file.toLocalFile();
+    if (!QFileInfo(srcPath).isFile())
+        return;
     const bool ok = (scalePercent != 100 || headerFooter)
-        ? composePrintPdf(file.toLocalFile(), copy, title, scalePercent, headerFooter)
-        : QFile::copy(file.toLocalFile(), copy);
+        ? composePrintPdf(srcPath, copy, title, scalePercent, headerFooter)
+        : QFile::copy(srcPath, copy);
     if (!ok)
         return;
     QUrl mailto(u"mailto:"_s);
@@ -754,7 +760,7 @@ void Cups::mailPdf(const QUrl &file, const QString &title, const QVariantMap &op
     mq.addQueryItem(u"subject"_s, name);
     mailto.setQuery(mq);
     if (!QStandardPaths::findExecutable(u"ambrosia-mail"_s).isEmpty()) {
-        QProcess::startDetached(u"ambrosia-mail"_s, {u"--attach"_s, copy, mailto.toString()});
+        QProcess::startDetached(u"ambrosia-mail"_s, {u"--attach"_s, copy, u"--"_s, mailto.toString()});
     } else {
         QProcess::startDetached(u"xdg-email"_s, {u"--subject"_s, name, u"--attach"_s, copy});
     }
