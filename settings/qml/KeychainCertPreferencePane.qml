@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -32,8 +32,9 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -42,9 +43,9 @@ Item {
         width: 360.5
         height: 24
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -54,10 +55,11 @@ Item {
             text: root.itemName
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            font.variableAxes: ({ opsz: 12 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.itemName = text
                 root.dirty = true
@@ -73,8 +75,9 @@ Item {
         text: "Where:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -83,9 +86,9 @@ Item {
         width: 360.5
         height: 24
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d9d9d9"
 
         TextInput {
             anchors.fill: parent
@@ -95,10 +98,11 @@ Item {
             text: root.itemWhere
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.isDark ? "#fbfbfb" : "#000000"
+            font.variableAxes: ({ opsz: 12 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.itemWhere = text
                 root.dirty = true
@@ -114,8 +118,9 @@ Item {
         text: "Preferred Certificate:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.isDark ? "#fbfbfb" : "#000000"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -124,7 +129,7 @@ Item {
         width: 190
         height: 20
         radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             x: 9
@@ -134,8 +139,9 @@ Item {
             text: root.certificates[root.certificateIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.isDark ? "#e6e6e6" : "#1f1f1f"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -191,8 +197,9 @@ Item {
             text: root.certificateDetails
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -203,18 +210,19 @@ Item {
         height: 20
         radius: 5
         color: root.dirty
-               ? (root.dark ? "#353333" : "#ebebeb")
-               : (root.dark ? "#2d2b2b" : "#f5f5f5")
+               ? (root.dark ? "#363636" : "#efefef")
+               : (root.dark ? "#2a2a2a" : "#f5f5f5")
 
         Text {
             anchors.centerIn: parent
             text: "Save Changes"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dirty
                    ? (root.dark ? "#e0e0e0" : "#242424")
                    : (root.dark ? "#616060" : "#b8b8b8")
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
