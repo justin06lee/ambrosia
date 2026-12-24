@@ -77,6 +77,7 @@ public:
     Q_INVOKABLE void chooseAttachments(QQuickWindow *parent);
     Q_INVOKABLE bool openAttachment(const QString &path) const;
     Q_INVOKABLE void saveAttachment(QQuickWindow *parent, const QString &sourcePath, const QString &suggestedName);
+    Q_INVOKABLE void saveAllAttachments(QQuickWindow *parent, const QVariantList &attachments);
     Q_INVOKABLE void revealAttachment(const QString &path) const;
     Q_INVOKABLE void chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName, const QString &mboxContent);
     Q_INVOKABLE bool isMailFileArg(const QString &arg) const;

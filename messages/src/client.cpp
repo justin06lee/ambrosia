@@ -7,6 +7,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
+#include <QFileDialog>
 #include <QFileInfo>
 #include <QHttpMultiPart>
 #include <QHttpPart>
@@ -17,12 +18,14 @@
 #include <QMimeDatabase>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrlQuery>
 #include <QUuid>
+#include <QWindow>
 
 #include <algorithm>
 
@@ -832,15 +835,18 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
     return true;
 }
 
-void MessagesClient::openAttachment(const QString &guid, const QString &name, const QString &localPath)
+void MessagesClient::resolveAttachment(const QString &guid, const QString &name, const QString &localPath,
+                                       std::function<void(const QString &)> onReady)
 {
+    if (!onReady)
+        return;
     const QString trimmedLocal = localPath.trimmed();
     if (!trimmedLocal.isEmpty()) {
         const QUrl u(trimmedLocal);
         const QString local = u.isLocalFile() ? u.toLocalFile() : (u.scheme().isEmpty() ? trimmedLocal : QString());
         const QFileInfo fi(local);
         if (!local.isEmpty() && fi.isFile()) {
-            QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absoluteFilePath()));
+            onReady(fi.absoluteFilePath());
             return;
         }
     }
@@ -872,7 +878,7 @@ void MessagesClient::openAttachment(const QString &guid, const QString &name, co
     const QString attDir = cacheBase + QStringLiteral("/ambrosia/messages/attachments/") + safeGuid;
     const QString destPath = attDir + QLatin1Char('/') + safeName;
     if (QFileInfo(destPath).isFile()) {
-        QDesktopServices::openUrl(QUrl::fromLocalFile(destPath));
+        onReady(destPath);
         return;
     }
 
@@ -881,7 +887,7 @@ void MessagesClient::openAttachment(const QString &guid, const QString &name, co
     if (!endpoint.isValid())
         return;
     QNetworkReply *reply = m_net.get(makeApiRequest(endpoint, false, 30000));
-    connect(reply, &QNetworkReply::finished, this, [reply, attDir, destPath] {
+    connect(reply, &QNetworkReply::finished, this, [reply, attDir, destPath, cb = std::move(onReady)] {
         reply->deleteLater();
         if (reply->error() != QNetworkReply::NoError)
             return;
@@ -900,7 +906,79 @@ void MessagesClient::openAttachment(const QString &guid, const QString &name, co
             return;
         }
         if (sf.commit())
-            QDesktopServices::openUrl(QUrl::fromLocalFile(destPath));
+            cb(destPath);
+    });
+}
+
+void MessagesClient::openAttachment(const QString &guid, const QString &name, const QString &localPath)
+{
+    resolveAttachment(guid, name, localPath, [](const QString &path) {
+        QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+    });
+}
+
+void MessagesClient::revealAttachment(const QString &guid, const QString &name, const QString &localPath)
+{
+    resolveAttachment(guid, name, localPath, [](const QString &path) {
+        const QFileInfo fi(path);
+        if (!fi.isFile())
+            return;
+        if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-files")).isEmpty())
+            QProcess::startDetached(QStringLiteral("ambrosia-files"), {QStringLiteral("--select"), QStringLiteral("--"), fi.absoluteFilePath()});
+        else
+            QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absolutePath()));
+    });
+}
+
+void MessagesClient::saveAttachment(QQuickWindow *parent, const QString &guid, const QString &name, const QString &localPath)
+{
+    QPointer<QQuickWindow> safeParent(parent);
+    resolveAttachment(guid, name, localPath, [this, safeParent, name](const QString &srcPath) {
+        const QFileInfo fi(srcPath);
+        if (!fi.isFile() || fi.size() > 50 * 1024 * 1024)
+            return;
+        QString base = name.trimmed().isEmpty() ? fi.fileName() : name.trimmed();
+        base.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        base = QFileInfo(base).fileName();
+        base.remove(QChar(0)).remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+        while (base.startsWith(QLatin1Char('.')))
+            base.remove(0, 1);
+        if (base.isEmpty() || base == QLatin1String(".") || base == QLatin1String(".."))
+            base = QStringLiteral("attachment");
+
+        auto *dialog = new QFileDialog();
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setWindowTitle(QStringLiteral("Save Attachment"));
+        dialog->setAcceptMode(QFileDialog::AcceptSave);
+        const QString dl = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+        const QString dir = dl.isEmpty() ? QDir::homePath() : dl;
+        dialog->selectFile(dir + QLatin1Char('/') + base.left(160));
+        dialog->winId();
+        if (safeParent && dialog->windowHandle())
+            dialog->windowHandle()->setTransientParent(safeParent);
+        connect(dialog, &QFileDialog::fileSelected, this, [absSrc = fi.absoluteFilePath()](const QString &destPath) {
+            if (destPath.isEmpty())
+                return;
+            const QFileInfo si(absSrc);
+            if (!si.isFile() || si.size() > 50 * 1024 * 1024)
+                return;
+            QFile in(absSrc);
+            if (!in.open(QIODevice::ReadOnly))
+                return;
+            const QByteArray data = in.read(50 * 1024 * 1024 + 1);
+            if (data.size() > 50 * 1024 * 1024)
+                return;
+            QSaveFile out(destPath);
+            if (!out.open(QIODevice::WriteOnly))
+                return;
+            if (out.write(data) != data.size()) {
+                out.cancelWriting();
+                return;
+            }
+            if (out.commit())
+                QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+        });
+        dialog->open();
     });
 }
 

@@ -438,6 +438,93 @@ void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const 
     dialog->open();
 }
 
+void App::saveAllAttachments(QQuickWindow *parent, const QVariantList &attachments)
+{
+    struct Entry {
+        QString srcPath;
+        QString name;
+    };
+    QList<Entry> valid;
+    for (const QVariant &v : attachments) {
+        if (valid.size() >= 64)
+            break;
+        QString rawPath;
+        QString rawName;
+        if (v.typeId() == QMetaType::QVariantMap) {
+            const QVariantMap m = v.toMap();
+            rawPath = m.value(QStringLiteral("path")).toString();
+            rawName = m.value(QStringLiteral("name")).toString();
+        } else {
+            rawPath = v.toString();
+        }
+        const QString local = mailFilePath(rawPath);
+        const QFileInfo fi(local);
+        if (local.isEmpty() || !fi.isFile() || fi.size() > 25 * 1024 * 1024)
+            continue;
+        QString base = rawName.trimmed().isEmpty() ? fi.fileName() : rawName.trimmed();
+        base.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        base = QFileInfo(base).fileName();
+        base.remove(QChar(0)).remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+        while (base.startsWith(QLatin1Char('.')))
+            base.remove(0, 1);
+        if (base.isEmpty() || base == QLatin1String(".") || base == QLatin1String(".."))
+            base = QStringLiteral("Attachment");
+        valid.append({fi.absoluteFilePath(), base.left(160)});
+    }
+    if (valid.isEmpty())
+        return;
+
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Save Attachments"));
+    dialog->setFileMode(QFileDialog::Directory);
+    dialog->setOption(QFileDialog::ShowDirsOnly, true);
+    const QString dl = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    dialog->setDirectory(dl.isEmpty() ? QDir::homePath() : dl);
+    dialog->winId();
+    if (parent && dialog->windowHandle())
+        dialog->windowHandle()->setTransientParent(parent);
+    connect(dialog, &QFileDialog::fileSelected, this, [valid](const QString &dirPath) {
+        const QFileInfo di(dirPath);
+        if (dirPath.isEmpty() || !di.isDir())
+            return;
+        int savedCount = 0;
+        for (const Entry &entry : valid) {
+            const QFileInfo si(entry.srcPath);
+            if (!si.isFile() || si.size() > 25 * 1024 * 1024)
+                continue;
+            QFile in(entry.srcPath);
+            if (!in.open(QIODevice::ReadOnly))
+                continue;
+            const QByteArray data = in.read(25 * 1024 * 1024 + 1);
+            if (data.size() > 25 * 1024 * 1024)
+                continue;
+            QString dest = dirPath + QLatin1Char('/') + entry.name;
+            if (QFileInfo::exists(dest)) {
+                const QFileInfo ni(entry.name);
+                const QString stem = ni.completeBaseName().isEmpty() ? QStringLiteral("Attachment") : ni.completeBaseName();
+                const QString ext = ni.suffix().isEmpty() ? QString() : (QLatin1Char('.') + ni.suffix());
+                for (int n = 1; n < 1000 && QFileInfo::exists(dest); ++n)
+                    dest = QStringLiteral("%1/%2 (%3)%4").arg(dirPath, stem, QString::number(n), ext);
+                if (QFileInfo::exists(dest))
+                    continue;
+            }
+            QSaveFile out(dest);
+            if (!out.open(QIODevice::WriteOnly))
+                continue;
+            if (out.write(data) != data.size()) {
+                out.cancelWriting();
+                continue;
+            }
+            if (out.commit())
+                ++savedCount;
+        }
+        if (savedCount > 0)
+            QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+    });
+    dialog->open();
+}
+
 void App::revealAttachment(const QString &path) const
 {
     const QString local = mailFilePath(path);
