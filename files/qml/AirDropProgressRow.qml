@@ -19,10 +19,10 @@ Rectangle {
 
     signal cancelClicked()
 
-    readonly property color titleInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
     readonly property color detailInk: dark ? "#c6c5c5" : "#404040"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
     readonly property color stopBg: dark ? "#5e5d5d" : "#c3c3c3"
     readonly property color stopCross: dark ? "#242222" : "#ffffff"
 
@@ -32,6 +32,8 @@ Rectangle {
         color: root.titleInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -46,11 +48,15 @@ Rectangle {
             radius: 3.5; color: root.trackFill
         }
 
-        Rectangle {
+        Item {
             x: 0; y: 0
-            width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
-            height: 8; radius: 4
-            color: root.progress > 0 ? Theme.accent.bg : "#aaaaaa"
+            width: Math.max(4, Math.min(parent.width, Math.round(parent.width * root.progress)))
+            height: 8; clip: true
+            Rectangle {
+                width: Math.max(8, parent.width)
+                height: 8; radius: 4
+                color: root.progress > 0 ? Theme.accent.bg : "#aaaaaa"
+            }
         }
     }
 
@@ -83,6 +89,8 @@ Rectangle {
         color: root.detailInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
