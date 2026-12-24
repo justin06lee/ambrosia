@@ -100,15 +100,20 @@ export function matchesQuery(entry, query) {
     const needle = normalizeQuery(query);
     if (!needle)
         return true;
-    const fields = [
+    const rawHay = [
         entry.asked,
         entry.shown,
         String(entry.value),
         entry.unit ?? "",
         entry.otherUnit ?? "",
         entry.other !== undefined ? String(entry.other) : "",
-    ];
-    return fields.some(field => normalizeQuery(field).includes(needle));
+    ].map(normalizeQuery).join(" ");
+    const plainHay = rawHay.replace(/,/g, "");
+    const tokens = needle.split(/\s+/).filter(Boolean);
+    return tokens.every(tok => {
+        const plainTok = tok.replace(/,/g, "");
+        return rawHay.includes(tok) || (plainTok !== "" && plainHay.includes(plainTok));
+    });
 }
 
 // The sidebar's rows from top to bottom: a heading ({ heading }), then
@@ -148,7 +153,8 @@ export function read(text) {
         if (!Array.isArray(list))
             return [];
         return list.filter(entry => entry && typeof entry.asked === "string" && typeof entry.shown === "string"
-                           && typeof entry.value === "number" && typeof entry.at === "number");
+                           && typeof entry.value === "number" && Number.isFinite(entry.value)
+                           && typeof entry.at === "number" && Number.isFinite(entry.at)).slice(0, 1000);
     } catch (error) {
         return [];
     }
