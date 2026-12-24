@@ -1645,6 +1645,34 @@ Window {
             border.color: Look.rim
         }
 
+        DropArea {
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onEntered: function(drag) {
+                const urls = drag.urls || [];
+                drag.accepted = urls.some(u => {
+                    const s = String(u).toLowerCase();
+                    return s.startsWith("file://") && s.endsWith(".ics");
+                });
+            }
+            onDropped: function(drop) {
+                if (!drop.hasUrls) return;
+                const batch = [];
+                for (let i = 0; i < drop.urls.length; ++i) {
+                    const u = drop.urls[i];
+                    const s = String(u || "").toLowerCase();
+                    if (!s.startsWith("file://") || !s.endsWith(".ics")) continue;
+                    const one = App.readIcsFile(u);
+                    if (one && one.text)
+                        batch.push(one);
+                }
+                if (batch.length > 0) {
+                    win.importIcsFiles(batch);
+                    drop.acceptProposedAction();
+                }
+            }
+        }
+
         // Resizing by the edges and corners.
         Repeater {
             model: win.maximized ? [] : [
