@@ -454,28 +454,28 @@ Window {
 
                     Row {
                         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        spacing: 6
+                        spacing: 7
 
                         Rectangle {
                             id: cfgBtn
-                            width: 30; height: 30; radius: 15
-                            color: cfgMouse.containsMouse ? Look.pillFill : "transparent"
+                            width: 32; height: 32; radius: 16
+                            color: cfgMouse.pressed ? (Look.dark ? "#4a4948" : "#e8e8e8") : (cfgMouse.containsMouse ? (Look.dark ? "#444342" : "#f5f5f5") : Look.pillFill)
                             border.width: cfgBtn.activeFocus ? 2 : 0.5
-                            border.color: cfgBtn.activeFocus ? Theme.accent.bg : (cfgMouse.containsMouse ? Look.pillRim : "transparent")
+                            border.color: cfgBtn.activeFocus ? Theme.accent.bg : Look.pillRim
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
                             Accessible.name: "Connection Settings"
                             Keys.onSpacePressed: (event) => { win.openConnect(); event.accepted = true; }
                             Keys.onReturnPressed: (event) => { win.openConnect(); event.accepted = true; }
-                            Glyph { anchors.centerIn: parent; name: "settings"; width: 15; height: 15; color: MessagesClient.connected ? Look.imessageBlue : Look.secondary }
+                            Glyph { anchors.centerIn: parent; name: "settings"; width: 15; height: 15; color: MessagesClient.connected ? Look.imessageBlue : Look.ink }
                             MouseArea { id: cfgMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openConnect() }
                         }
                         Rectangle {
                             id: newChatBtn
-                            width: 30; height: 30; radius: 15
-                            color: newMouse.containsMouse ? Look.pillFill : "transparent"
+                            width: 32; height: 32; radius: 16
+                            color: newMouse.pressed ? (Look.dark ? "#4a4948" : "#e8e8e8") : (newMouse.containsMouse ? (Look.dark ? "#444342" : "#f5f5f5") : Look.pillFill)
                             border.width: newChatBtn.activeFocus ? 2 : 0.5
-                            border.color: newChatBtn.activeFocus ? Theme.accent.bg : (newMouse.containsMouse ? Look.pillRim : "transparent")
+                            border.color: newChatBtn.activeFocus ? Theme.accent.bg : Look.pillRim
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
                             Accessible.name: "New Message"
@@ -1641,11 +1641,11 @@ Window {
                         }
                     }
 
-                    // macOS 26 Tapback speech-bubble pins floating cleanly above the bubble corner
+                    // macOS 27.3 Tapback speech-bubble pins floating cleanly above the bubble corner without overlapping text
                     Row {
                         visible: msgRow.reactions.length > 0
-                        x: msgRow.fromMe ? bubble.x - 10 : bubble.x + bubble.width - width + 10
-                        y: bubble.y - 20
+                        x: msgRow.fromMe ? bubble.x - 14 : bubble.x + bubble.width - width + 14
+                        y: bubble.y - 22
                         spacing: 4
                         Repeater {
                             model: msgRow.reactions
@@ -1653,18 +1653,18 @@ Window {
                                 required property string modelData
                                 width: 28; height: 28
                                 readonly property color pinBg: Look.dark ? "#3a3a3c" : "#ffffff"
-                                // Tiny trailing speech-bubble pin dots toward the message corner
+                                // Tiny trailing speech-bubble pin dots tucked cleanly at the bubble corner
                                 Rectangle {
-                                    x: msgRow.fromMe ? 19 : 2
-                                    y: 21
-                                    width: 7; height: 7; radius: 3.5
+                                    x: msgRow.fromMe ? 17 : 4
+                                    y: 20
+                                    width: 6; height: 6; radius: 3
                                     color: parent.pinBg
                                     border.width: 0.5; border.color: Look.pillRim
                                 }
                                 Rectangle {
-                                    x: msgRow.fromMe ? 24 : 0
-                                    y: 26
-                                    width: 4; height: 4; radius: 2
+                                    x: msgRow.fromMe ? 21 : 1
+                                    y: 24
+                                    width: 3.5; height: 3.5; radius: 1.75
                                     color: parent.pinBg
                                 }
                                 // Soft drop shadow

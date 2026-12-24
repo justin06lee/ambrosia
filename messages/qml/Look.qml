@@ -8,10 +8,10 @@ QtObject {
 
     readonly property int windowWidth: 960
     readonly property int windowHeight: 640
-    readonly property int windowRadius: 22
+    readonly property int windowRadius: 26
     readonly property int sidebarInset: 0
     readonly property int sidebarWidth: 292
-    readonly property int sidebarRadius: 16
+    readonly property int sidebarRadius: 26
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
 
