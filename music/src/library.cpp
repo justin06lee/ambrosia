@@ -88,6 +88,16 @@ Library::Library(const QString &root, QObject *parent)
     rescan();
 }
 
+static constexpr unsigned int kMaxArtBytes = 16u << 20;
+
+static QByteArray boundedBytes(const TagLib::ByteVector &vec)
+{
+    const unsigned int sz = vec.size();
+    if (sz == 0 || sz > kMaxArtBytes)
+        return {};
+    return QByteArray(vec.data(), int(sz));
+}
+
 static QByteArray id3v2Picture(TagLib::ID3v2::Tag *tag)
 {
     if (!tag)
@@ -95,7 +105,7 @@ static QByteArray id3v2Picture(TagLib::ID3v2::Tag *tag)
     const auto frames = tag->frameListMap()["APIC"];
     if (!frames.isEmpty()) {
         if (auto *pic = dynamic_cast<TagLib::ID3v2::AttachedPictureFrame *>(frames.front()))
-            return QByteArray(pic->picture().data(), int(pic->picture().size()));
+            return boundedBytes(pic->picture());
     }
     return {};
 }
@@ -106,7 +116,7 @@ static QByteArray xiphPicture(TagLib::Ogg::XiphComment *tag)
         return {};
     const auto pics = tag->pictureList();
     if (!pics.isEmpty() && pics.front())
-        return QByteArray(pics.front()->data().data(), int(pics.front()->data().size()));
+        return boundedBytes(pics.front()->data());
     return {};
 }
 
@@ -184,10 +194,11 @@ static QVariantList parseLyricsText(const QString &rawContent)
     struct Line { qint64 ms; QString text; };
     QList<Line> synced;
     qint64 offsetMs = 0;
-    const QRegularExpression offsetRe(QStringLiteral("^\\[offset:\\s*([+-]?\\d+)\\s*\\]$"), QRegularExpression::CaseInsensitiveOption);
-    const QRegularExpression tagRe(QStringLiteral("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?\\]"));
-    const QRegularExpression wordTagRe(QStringLiteral("<\\d{1,3}:\\d{2}(?:[.:]\\d{1,3})?>"));
-    const QStringList lines = content.split(QRegularExpression(QStringLiteral("\\r?\\n")));
+    static const QRegularExpression offsetRe(QStringLiteral("^\\[offset:\\s*([+-]?\\d+)\\s*\\]$"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression tagRe(QStringLiteral("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?\\]"));
+    static const QRegularExpression wordTagRe(QStringLiteral("<\\d{1,3}:\\d{2}(?:[.:]\\d{1,3})?>"));
+    static const QRegularExpression nlRe(QStringLiteral("\\r?\\n"));
+    const QStringList lines = content.split(nlRe);
 
     for (const QString &raw : lines) {
         const QString line = raw.trimmed();
@@ -245,7 +256,8 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
         return {};
     const QByteArray hash = QCryptographicHash::hash(albumKey.toUtf8(), QCryptographicHash::Sha1).toHex();
     const QString cached = m_cacheDir + QLatin1Char('/') + QString::fromLatin1(hash) + QStringLiteral(".img");
-    if (QFileInfo::exists(cached))
+    const QFileInfo cachedFi(cached);
+    if (cachedFi.isFile() && cachedFi.size() > 0)
         return QUrl::fromLocalFile(cached).toString();
 
     const QByteArray native = QFile::encodeName(filePath);
@@ -259,9 +271,8 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
     } else if (ext == QLatin1String("flac")) {
         TagLib::FLAC::File f(native.constData());
         if (f.isValid()) {
-            if (!f.pictureList().isEmpty()) {
-                const auto *pic = f.pictureList().front();
-                imgBytes = QByteArray(pic->data().data(), int(pic->data().size()));
+            if (!f.pictureList().isEmpty() && f.pictureList().front()) {
+                imgBytes = boundedBytes(f.pictureList().front()->data());
             } else if (f.hasID3v2Tag()) {
                 imgBytes = id3v2Picture(f.ID3v2Tag(false));
             }
@@ -271,7 +282,7 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
         if (f.isValid() && f.tag() && f.tag()->contains("covr")) {
             const auto covers = f.tag()->item("covr").toCoverArtList();
             if (!covers.isEmpty())
-                imgBytes = QByteArray(covers.front().data().data(), int(covers.front().data().size()));
+                imgBytes = boundedBytes(covers.front().data());
         }
     } else if (ext == QLatin1String("ogg") || ext == QLatin1String("oga")) {
         TagLib::Vorbis::File f(native.constData());
@@ -305,8 +316,9 @@ QString Library::extractArtwork(const QString &filePath, const QString &albumKey
                                 QStringLiteral("folder.jpg"), QStringLiteral("folder.png"), QStringLiteral("folder.webp"),
                                 QStringLiteral("front.jpg"), QStringLiteral("front.png"),
                                 QStringLiteral("artwork.jpg"), QStringLiteral("artwork.png")}) {
-        if (dir.exists(cand))
-            return QUrl::fromLocalFile(dir.filePath(cand)).toString();
+        const QString full = dir.filePath(cand);
+        if (QFileInfo(full).isFile())
+            return QUrl::fromLocalFile(full).toString();
     }
     return {};
 }

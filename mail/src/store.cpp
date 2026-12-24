@@ -151,7 +151,7 @@ void MailStore::publishDockBadge(const QString &mode) const
 QString MailStore::normalizeVipKey(const QString &sender)
 {
     const QString trimmed = sender.trimmed().toLower();
-    const QRegularExpression angle(QStringLiteral("<([^>]+)>"));
+    static const QRegularExpression angle(QStringLiteral("<([^>]+)>"));
     const auto m = angle.match(trimmed);
     return m.hasMatch() ? m.captured(1).trimmed() : trimmed;
 }
@@ -181,6 +181,7 @@ void MailStore::saveVips() const
         arr.append(k);
     QSaveFile f(m_vipsFile);
     if (f.open(QIODevice::WriteOnly)) {
+        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
         if (f.write(payload) == payload.size())
             f.commit();
@@ -237,6 +238,7 @@ void MailStore::save() const
     m_lastMsgBytes = raw;
     QSaveFile f(m_msgFile);
     if (f.open(QIODevice::WriteOnly)) {
+        f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         if (f.write(raw) == raw.size())
             f.commit();
         else
@@ -1216,8 +1218,13 @@ QString extractMimeBody(const QString &rawBody, const QString &contentType, cons
                 if (!outAttachments || attDir.isEmpty() || outAttachments->size() >= 16)
                     return;
                 QString fname = extractFilenameParam(pDisp, pct);
+                fname.remove(QChar(0));
+                fname.replace(QLatin1Char('\\'), QLatin1Char('/'));
+                fname = QFileInfo(fname).fileName().trimmed();
+                while (fname.startsWith(QLatin1Char('.')))
+                    fname.remove(0, 1);
                 const QString mime = pct.section(QLatin1Char(';'), 0, 0).trimmed().toLower();
-                if (fname.isEmpty()) {
+                if (fname.isEmpty() || fname == QLatin1String(".") || fname == QLatin1String("..")) {
                     const QString ext = QMimeDatabase().mimeTypeForName(mime).preferredSuffix();
                     fname = QStringLiteral("attachment-%1%2").arg(outAttachments->size() + 1).arg(ext.isEmpty() ? QString() : (QLatin1Char('.') + ext));
                 }
@@ -1338,7 +1345,7 @@ QVariantMap parseRfc5322Message(const QString &raw, const QString &mailbox, cons
     const QString fromRaw = decodeRfc2047(headers.value(QStringLiteral("from")));
     QString sender = fromRaw;
     QString fromAddr = fromRaw;
-    const QRegularExpression angleRe(QStringLiteral("^(.*)<([^>]+)>"));
+    static const QRegularExpression angleRe(QStringLiteral("^(.*)<([^>]+)>"));
     const auto m = angleRe.match(fromRaw);
     if (m.hasMatch()) {
         sender = m.captured(1).trimmed().remove(QLatin1Char('"'));
@@ -1429,10 +1436,13 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
 
     QStringList chunks;
     QString cur;
+    constexpr int kMaxMboxMessages = 10000;
     for (const QString &line : raw.split(QLatin1Char('\n'))) {
         if (line.startsWith(QLatin1String("From ")) && !cur.trimmed().isEmpty()) {
             chunks.append(cur);
             cur.clear();
+            if (chunks.size() >= kMaxMboxMessages)
+                break;
             continue;
         }
         if (line.startsWith(QLatin1String("From ")) && cur.isEmpty())
@@ -1442,7 +1452,7 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
         else
             cur += line + QLatin1Char('\n');
     }
-    if (!cur.trimmed().isEmpty())
+    if (!cur.trimmed().isEmpty() && chunks.size() < kMaxMboxMessages)
         chunks.append(cur);
 
     int added = 0;
