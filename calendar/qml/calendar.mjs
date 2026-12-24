@@ -1903,6 +1903,21 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
 
     // 3. Single time ("at 7pm", "at 12:30 pm", "14:00", "7pm", "at noon", "at midnight")
     if (time === "") {
+        const inTimeRe = /\bin\s+(\d+|an?)\s+(hours?|hrs?|minutes?|mins?)\b/i;
+        const inTimeM = text.match(inTimeRe);
+        if (inTimeM) {
+            const amt = /^an?$/i.test(inTimeM[1]) ? 1 : Number(inTimeM[1]);
+            if (Number.isFinite(amt) && amt > 0 && amt <= 1000) {
+                const baseMs = now instanceof Date ? now.getTime() : Number(now);
+                const isHr = inTimeM[2].toLowerCase().startsWith("h");
+                const target = new Date((Number.isFinite(baseMs) ? baseMs : Date.now()) + amt * (isHr ? 3600000 : 60000));
+                day = dayOf(target);
+                time = two(target.getHours()) + ":" + two(target.getMinutes());
+                text = text.replace(inTimeRe, " ");
+            }
+        }
+    }
+    if (time === "") {
         const singleRe = /\b(?:at\s+)?(?:(\d{1,2})(?::(\d{2}))\s*(am|pm)?|(\d{1,2})\s*(am|pm))\b/i;
         const singleM = text.match(singleRe);
         if (singleM) {
@@ -1912,11 +1927,12 @@ export function parseQuickEvent(input, now, defaultDuration = 60) {
                 text = text.replace(singleRe, " ");
             }
         } else {
-            const noonRe = /\b(?:at\s+)?(noon|midnight)\b/i;
-            const noonM = text.match(noonRe);
+            const atNoonRe = /\bat\s+(noon|midnight)\b/i;
+            const bareNoonRe = /\b(noon|midnight)\b/i;
+            const noonM = text.match(atNoonRe) || text.match(bareNoonRe);
             if (noonM) {
                 time = noonM[1].toLowerCase() === "noon" ? "12:00" : "00:00";
-                text = text.replace(noonRe, " ");
+                text = text.replace(atNoonRe.test(text) ? atNoonRe : bareNoonRe, " ");
             }
         }
     }

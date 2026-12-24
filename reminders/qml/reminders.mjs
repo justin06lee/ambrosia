@@ -778,11 +778,12 @@ export function takeDate(raw, now) {
                 text = text.replace(timeRe, " ");
             }
         } else {
-            const noonRe = /\b(?:at\s+)?(noon|midnight)\b/i;
-            const nm = text.match(noonRe);
+            const atNoonRe = /\bat\s+(noon|midnight)\b/i;
+            const bareNoonRe = /\b(noon|midnight)\b/i;
+            const nm = text.match(atNoonRe) || text.match(bareNoonRe);
             if (nm) {
                 time = nm[1].toLowerCase() === "noon" ? "12:00" : "00:00";
-                text = text.replace(noonRe, " ");
+                text = text.replace(atNoonRe.test(text) ? atNoonRe : bareNoonRe, " ");
             }
         }
     }
