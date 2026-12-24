@@ -244,7 +244,7 @@ Item {
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
         border.color: (Theme.increaseContrast || Theme.showBorders)
             ? (Theme.dark ? "#9a9a9a" : "#767676")
-            : (Theme.dark ? "#545454" : "#e9e9e9")
+            : (Theme.dark ? "#565656" : "#dddddd")
 
         Icon {
             id: magnifier
@@ -261,6 +261,9 @@ Item {
             Accessible.name: "Search Help"
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
+            font.weight: 400
+            font.variableAxes: ({ "opsz": Theme.text.body.size })
+            renderType: Text.NativeRendering
             color: Theme.dark ? "#ffffff" : "#1c1c1e"
             selectionColor: Theme.textHighlight
             selectedTextColor: Theme.dark ? "#ffffff" : "#1c1c1e"

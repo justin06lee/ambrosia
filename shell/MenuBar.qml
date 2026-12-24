@@ -549,7 +549,7 @@ PanelWindow {
         }
         return hits.slice(0, 6).map(topic => ({
             text: topic.title,
-            icon: "help",
+            icon: "lightbulb",
             action: () => bar.showHelpTopic(topic),
         }));
     }
@@ -564,8 +564,8 @@ PanelWindow {
             if (hasOwnHelp) return base;
             const appName = Apps.activeName || "Files";
             const extra = [
-                { text: appName + " Help", action: () => bar.showAppHelp(appName) },
-                { text: "Ambrosia Keyboard Shortcuts", action: () => bar.showHelpTopic(bar.helpTopics[0]) },
+                { text: appName + " Help", icon: "lightbulb", action: () => bar.showAppHelp(appName) },
+                { text: "Ambrosia Keyboard Shortcuts", icon: "lightbulb", action: () => bar.showHelpTopic(bar.helpTopics[0]) },
             ];
             return base.length > 0 ? base.concat([{ separator: true }], extra) : extra;
         }
