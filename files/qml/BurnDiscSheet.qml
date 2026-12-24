@@ -78,11 +78,16 @@ Item {
     Platform.Menu {
         id: burnMenu
         property var targetField: null
-        Platform.MenuItem { text: "Cut"; enabled: burnMenu.targetField && burnMenu.targetField.selectedText.length > 0; onTriggered: burnMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: burnMenu.targetField && burnMenu.targetField.selectedText.length > 0; onTriggered: burnMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: burnMenu.targetField && burnMenu.targetField.canPaste; onTriggered: burnMenu.targetField.paste() }
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+        Platform.MenuItem { text: "Undo"; enabled: Boolean(burnMenu.targetField && burnMenu.targetField.canUndo); onTriggered: burnMenu.targetField.undo() }
+        Platform.MenuItem { text: "Redo"; enabled: Boolean(burnMenu.targetField && burnMenu.targetField.canRedo); onTriggered: burnMenu.targetField.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: burnMenu.targetField && burnMenu.targetField.text.length > 0; onTriggered: burnMenu.targetField.selectAll() }
+        Platform.MenuItem { text: "Cut"; enabled: Boolean(burnMenu.targetField && burnMenu.targetField.selectedText.length > 0); onTriggered: burnMenu.targetField.cut() }
+        Platform.MenuItem { text: "Copy"; enabled: Boolean(burnMenu.targetField && burnMenu.targetField.selectedText.length > 0); onTriggered: burnMenu.targetField.copy() }
+        Platform.MenuItem { text: "Paste"; enabled: Boolean(burnMenu.targetField && burnMenu.targetField.canPaste); onTriggered: burnMenu.targetField.paste() }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Select All"; enabled: Boolean(burnMenu.targetField && burnMenu.targetField.text.length > 0); onTriggered: burnMenu.targetField.selectAll() }
     }
 
     Rectangle {

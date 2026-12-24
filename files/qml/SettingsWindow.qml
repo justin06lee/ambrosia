@@ -430,6 +430,11 @@ PreferencesWindow {
                                         }
                                         Platform.Menu {
                                             id: tagEditMenu
+                                            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                                            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                                            Platform.MenuItem { text: "Undo"; enabled: typed.canUndo; onTriggered: typed.undo() }
+                                            Platform.MenuItem { text: "Redo"; enabled: typed.canRedo; onTriggered: typed.redo() }
+                                            Platform.MenuSeparator {}
                                             Platform.MenuItem { text: "Cut"; enabled: typed.selectedText.length > 0; onTriggered: typed.cut() }
                                             Platform.MenuItem { text: "Copy"; enabled: typed.selectedText.length > 0; onTriggered: typed.copy() }
                                             Platform.MenuItem { text: "Paste"; enabled: typed.canPaste; onTriggered: typed.paste() }

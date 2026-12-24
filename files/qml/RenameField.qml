@@ -82,6 +82,11 @@ Rectangle {
         }
         Platform.Menu {
             id: renameCtxMenu
+            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+            Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
+            Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+            Platform.MenuSeparator {}
             Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
             Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
             Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }

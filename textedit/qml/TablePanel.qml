@@ -416,6 +416,8 @@ Window {
         }
         Platform.Menu {
             id: fillMenu
+            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
             Platform.MenuItem { text: "None"; checkable: true; checked: !fillChoice.filled; onTriggered: panel.editor.setCellFill("") }
             Platform.MenuItem { text: "Color Fill"; checkable: true; checked: fillChoice.filled; onTriggered: panel.editor.setCellFill(String(fillWell.shown).slice(0, 7)) }
         }

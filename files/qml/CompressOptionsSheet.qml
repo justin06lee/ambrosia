@@ -68,6 +68,8 @@ Item {
     }
     Platform.Menu {
         id: formatMenu
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
         Instantiator {
             model: root.formatOptions
             delegate: Platform.MenuItem {
