@@ -666,6 +666,8 @@ Window {
             id: qlContextMenu
             readonly property bool isRaster: look.picture && !/\.pdf$/i.test(info.name)
             readonly property bool isPdf: /\.pdf$/i.test(info.name)
+            onAboutToShow: look.finder.menusOpen += 1
+            onAboutToHide: look.finder.menusOpen = Math.max(0, look.finder.menusOpen - 1)
             Platform.MenuItem {
                 visible: !info.isDir
                 text: info.appName !== "" ? ("Open with " + String(info.appName).replace(/&/g, "&&")) : "Open"
@@ -724,6 +726,11 @@ Window {
                 visible: qlContextMenu.isRaster
                 text: "Remove Background"
                 onTriggered: FileOps.removeBackground([info.url])
+            }
+            Platform.MenuItem {
+                visible: qlContextMenu.isRaster
+                text: "Set Desktop Picture"
+                onTriggered: App.setDesktopPicture(info.url)
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
