@@ -24,24 +24,28 @@ Item {
 
     Text {
         x: 20
-        y: 22
+        y: 22.5
         text: "App:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        color: root.dk ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Text {
         x: 87.5
-        y: 22
+        y: 22.5
         width: root.width - 100
         text: root.appName
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#ffffff" : "#000000"
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        color: root.dk ? "#fbfbfb" : "#050505"
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -50,18 +54,20 @@ Item {
         y: 59
         width: 80.5
         height: 24
-        radius: 7
+        radius: 6
         color: chooseMa.pressed
-            ? (root.dk ? "#454444" : "#dcdcdc")
-            : (root.dk ? "#353333" : "#ebebeb")
+            ? (root.dk ? "#4a4949" : "#dcdcdc")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Choose..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            color: root.dk ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
