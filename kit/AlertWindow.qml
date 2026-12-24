@@ -91,7 +91,7 @@ Window {
         answer(shown.find(each => each.cancel)?.role ?? "");
     }
 
-    title: "​"
+    title: "\u200b"
     flags: Qt.Dialog | Qt.FramelessWindowHint
     modality: transientParent ? Qt.WindowModal : Qt.NonModal
     readonly property int wide: 260 + 2 * aside
@@ -234,6 +234,7 @@ Window {
                         }
                         Platform.Menu {
                             id: alertPwCtxMenu
+                            Platform.MenuItem { text: "Cut"; visible: alert.showSecret; enabled: alert.showSecret && input.selectedText.length > 0; onTriggered: input.cut() }
                             Platform.MenuItem { text: "Copy"; visible: alert.showSecret; enabled: alert.showSecret && input.selectedText.length > 0; onTriggered: input.copy() }
                             Platform.MenuItem { text: "Paste"; onTriggered: input.paste() }
                             Platform.MenuSeparator {}

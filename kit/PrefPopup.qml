@@ -125,7 +125,7 @@ Rectangle {
             delegate: Platform.MenuItem {
                 required property var modelData
                 separator: modelData.value === undefined
-                text: modelData.text ?? ""
+                text: String(modelData.text ?? "").replace(/&/g, "&&")
                 checkable: !separator
                 checked: !separator && modelData.value === button.current
                 onTriggered: button.chosen(modelData.value)

@@ -497,7 +497,7 @@ Window {
                 delegate: Platform.MenuItem {
                     required property var modelData
                     separator: modelData.value === undefined && modelData.act === undefined
-                    text: modelData.text ?? ""
+                    text: String(modelData.text ?? "").replace(/&/g, "&&")
                     checkable: modelData.value !== undefined
                     checked: modelData.value !== undefined && modelData.value === chooser.current
                     onTriggered: modelData.act ? modelData.act() : chooser.chosen(modelData.value)

@@ -463,7 +463,7 @@ Window {
                 model: choice.items
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.text
+                    text: String(modelData.text ?? "").replace(/&/g, "&&")
                     checkable: true
                     checked: modelData.value === choice.current
                     onTriggered: choice.chosen(modelData.value)
