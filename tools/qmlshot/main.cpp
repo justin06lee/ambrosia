@@ -20,6 +20,7 @@
 #include "stubs.h"
 
 #include <QDir>
+#include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QImage>
@@ -77,14 +78,33 @@ int main(int argc, char **argv)
             wallpapersDir = QDir::current().absoluteFilePath(args.at(++i));
         }
     }
+    // Match Linux fontconfig (dist/fontconfig/50-ambrosia.conf): grayscale AA
+    // (no RGB subpixel color fringes when using -platform cocoa:fontengine=freetype).
+    {
+        QFont defFont = app.font();
+        defFont.setStyleStrategy(QFont::StyleStrategy(defFont.styleStrategy() | QFont::NoSubpixelAntialias));
+        app.setFont(defFont);
+    }
     registerStubs(shellDir, iconsDir, wallpapersDir);
     QQuickView view;
     for (qsizetype i = 3; i < args.size(); ++i) {
         if (args.at(i) == QLatin1String("--import") && i + 1 < args.size()) {
             view.engine()->addImportPath(args.at(++i));
         } else if (args.at(i) == QLatin1String("--font") && i + 1 < args.size()) {
-            if (QFontDatabase::addApplicationFont(args.at(++i)) < 0) {
+            const int id = QFontDatabase::addApplicationFont(args.at(++i));
+            if (id < 0) {
                 qWarning("couldn't load the font %s", qPrintable(args.at(i)));
+            }
+        } else if (args.at(i) == QLatin1String("--ui-font") && i + 1 < args.size()) {
+            const QString path = args.at(++i);
+            const int id = QFontDatabase::addApplicationFont(path);
+            if (id < 0) {
+                qWarning("couldn't load the ui font %s", qPrintable(path));
+            } else {
+                const QStringList fams = QFontDatabase::applicationFontFamilies(id);
+                if (!fams.isEmpty()) {
+                    QFont::insertSubstitution(QStringLiteral("Ambrosia UI"), fams.first());
+                }
             }
         } else if (args.at(i) == QLatin1String("--wait") && i + 1 < args.size()) {
             wait = args.at(++i).toInt();

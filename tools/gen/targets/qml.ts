@@ -137,6 +137,12 @@ QtObject {
         ? color.accents[highlightName].highlight : accent.highlight
     readonly property QtObject windowControls: color.windowControls
 
+    // Dynamic tracking in logical px matching design/tokens.ts tracking(size) * size.
+    function trackingFor(size) {
+        const s = Number(size) > 0 ? Number(size) : 13;
+        return (-0.0223 + 0.185 * Math.exp(-0.1745 * s)) * s;
+    }
+
 ${staticProps}
 
     readonly property QtObject lightColors: ${object(modeTree(r.modes.light), 1)}
