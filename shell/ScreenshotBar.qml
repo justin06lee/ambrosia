@@ -130,7 +130,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: 10
+            radius: 8
             color: btn.selected ? bar.pillColor : (btnMouse.containsMouse ? bar.hoverColor : "transparent")
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: btn.selected
@@ -197,7 +197,7 @@ Item {
                 visible: btn.kind === "screen"
                 x: 4.8
                 y: 14.3
-                width: btn.recordBadge ? 11.4 : 18.0
+                width: btn.recordBadge ? 13.6 : 18.0
                 height: 3.4
                 radius: 1.5
                 color: btn.glyphInk
@@ -379,7 +379,7 @@ Item {
             Label {
                 text: "Options"
                 style: Theme.text.body
-                font.weight: Font.Normal
+                font.weight: Font.Medium
                 color: bar.ink
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -390,7 +390,7 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeColor: bar.ink
-                    strokeWidth: 1.45
+                    strokeWidth: 1.65
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
@@ -433,7 +433,7 @@ Item {
             text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
             style: Theme.text.body
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.DemiBold
             color: Theme.accent.fg
         }
 
