@@ -79,7 +79,7 @@ public:
     // and user-defined entries from ~/.config/ambrosia/text-replacements.json.
     Q_INVOKABLE bool typed(QQuickItem *edit, const QString &text, bool quotes, bool dashes, bool textReplace = false)
     {
-        if (!edit || m_typing || text.size() != 1)
+        if (!edit || m_typing || text.size() != 1 || edit->property("readOnly").toBool())
             return false;
         const QChar key = text.at(0);
         const int from = edit->property("selectionStart").toInt();
@@ -176,7 +176,7 @@ public:
             s_mtime = mt;
             s_size = sz;
             s_userMap = {};
-            if (fi.exists() && sz > 0 && sz <= (1 << 20)) {
+            if (fi.exists() && fi.isFile() && sz > 0 && sz <= (1 << 20)) {
                 QFile f(userPath);
                 if (f.open(QIODevice::ReadOnly)) {
                     QJsonParseError err;
@@ -212,7 +212,7 @@ public:
     Q_INVOKABLE void transform(QQuickItem *edit, QQuickTextDocument *document, const QString &how)
     {
         QTextDocument *text = document ? document->textDocument() : nullptr;
-        if (!edit || !text)
+        if (!edit || !text || edit->property("readOnly").toBool())
             return;
         const int docEnd = qMax(0, text->characterCount() - 1);
         const int cursorWas = qBound(0, edit->property("cursorPosition").toInt(), docEnd);
@@ -442,7 +442,7 @@ public:
     Q_INVOKABLE int applySubstitutions(QQuickItem *edit, QQuickTextDocument *document, bool selectionOnly, bool quotes, bool dashes, bool textReplace)
     {
         QTextDocument *text = document ? document->textDocument() : nullptr;
-        if (!edit || !text || !(quotes || dashes || textReplace))
+        if (!edit || !text || edit->property("readOnly").toBool() || !(quotes || dashes || textReplace))
             return 0;
         const int docEnd = qMax(0, text->characterCount() - 1);
         const int from = selectionOnly ? qBound(0, edit->property("selectionStart").toInt(), docEnd) : 0;
@@ -482,7 +482,7 @@ public:
         QTextDocument *text = document ? document->textDocument() : nullptr;
         const QClipboard *cb = QGuiApplication::clipboard();
         QString pasted = cb ? cb->text() : QString();
-        if (!edit || !text || pasted.isEmpty())
+        if (!edit || !text || edit->property("readOnly").toBool() || pasted.isEmpty())
             return;
         const int docEnd = qMax(0, text->characterCount() - 1);
         const int from = qBound(0, edit->property("selectionStart").toInt(), docEnd);
