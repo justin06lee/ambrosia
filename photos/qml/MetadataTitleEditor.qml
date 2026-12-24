@@ -18,7 +18,7 @@ Rectangle {
 
     signal committed(string title)
 
-    readonly property color placeholderInk: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color placeholderInk: dark ? "#dadada" : "#515151"
     readonly property color inputInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
@@ -28,6 +28,8 @@ Rectangle {
         color: root.placeholderInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -37,6 +39,8 @@ Rectangle {
         color: root.inputInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         selectByMouse: true
         clip: true
         onEditingFinished: root.committed(text)

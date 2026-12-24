@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string resolution: ""
     property string frameRate: ""
     property string encodeFor: ""
@@ -22,7 +22,7 @@ Rectangle {
     signal openClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
@@ -36,14 +36,22 @@ Rectangle {
         Item {
             x: 0; y: modelData.y; width: root.width; height: 24
             Text {
-                x: 13; y: 4; width: 77; height: 16
+                x: 10.5; y: 4.5; width: 77; height: 16
                 text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             Rectangle {
-                x: 98; y: 0; width: 177; height: 24; radius: 7; color: root.ctrlFill
-                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.val; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+                x: 98; y: 0; width: 177; height: 24; radius: 6; color: root.ctrlFill
+                Text {
+                    x: 12; anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.val; color: root.btnInk
+                    font.family: Theme.uiFont; font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
+                }
                 Canvas {
                     x: parent.width - 18; y: 6; width: 12; height: 12
                     property bool darkMode: root.dark
@@ -60,13 +68,24 @@ Rectangle {
     }
 
     Rectangle {
-        x: 133; y: 105; width: 66; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 133; y: 105; width: 66; height: 24; radius: 6; color: root.ctrlFill
+        Text {
+            anchors.centerIn: parent; text: "Cancel"; color: root.btnInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 209; y: 105; width: 66; height: 24; radius: 7; color: root.primaryFill
-        Text { anchors.centerIn: parent; text: "Open"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 209; y: 105; width: 66; height: 24; radius: 6; color: root.primaryFill
+        Text {
+            anchors.centerIn: parent; text: "Open"; color: root.primaryInk
+            font.family: Theme.uiFont; font.pixelSize: 13
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
+        }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openClicked() }
     }
 }

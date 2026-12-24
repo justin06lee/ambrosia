@@ -18,25 +18,29 @@ Rectangle {
 
     signal keywordAdded(string keyword)
 
-    readonly property color placeholderInk: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color placeholderInk: dark ? "#dadada" : "#515151"
     readonly property color inputInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
-        x: 11; y: 8; width: root.width - 23; height: 15
+        x: 11; y: 8.5; width: root.width - 23; height: 15
         visible: input.text.length === 0
         text: root.placeholder
         color: root.placeholderInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     TextInput {
         id: input
-        x: 11; y: 8; width: root.width - 23; height: 19
+        x: 11; y: 8.5; width: root.width - 23; height: 19
         color: root.inputInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         selectByMouse: true
         clip: true
         onAccepted: {

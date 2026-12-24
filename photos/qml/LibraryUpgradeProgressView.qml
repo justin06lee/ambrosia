@@ -7,7 +7,7 @@ Rectangle {
     id: view
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property string heading: "Updating Library…"
     property string statusText: ""
@@ -15,7 +15,7 @@ Rectangle {
     property string footerText: "iCloud Photos is not turned on. You can turn on iCloud Photos in Photos Preferences."
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: Theme.accent.bg
+    readonly property color accentBlue: "#007aff"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     implicitWidth: 970
@@ -27,13 +27,15 @@ Rectangle {
     // Centered 24pt heading (x=286, y=309, w=398, h=28)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round((parent.height - 93) / 2)
+        y: Math.round((parent.height - 93) / 2) + 0.5
         width: 398
         height: 28
         text: view.heading
         color: view.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 24
+        font.variableAxes: ({ "opsz": 24 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
@@ -45,13 +47,13 @@ Rectangle {
         width: 260
         height: 8
         radius: 4
-        color: view.dark ? "#3d3b3b" : "#dfdfdf"
+        color: view.dark ? "#454444" : "#e5e5e5"
 
         Rectangle {
             anchors.fill: parent
             anchors.margins: 0.5
             radius: 3.5
-            color: view.dark ? "#353333" : "#f0f0f0"
+            color: view.dark ? "#3b3a3a" : "#f3f3f3"
         }
 
         Rectangle {
@@ -74,6 +76,8 @@ Rectangle {
         color: view.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
@@ -81,13 +85,15 @@ Rectangle {
     // Centered 9pt footer note (20pt above bottom)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height - 31
+        y: parent.height - 30.5
         width: 604
         height: 11
         text: view.footerText
         color: view.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 9
+        font.variableAxes: ({ "opsz": 9 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }
