@@ -15,7 +15,7 @@ Rectangle {
 
     property string message: "Do not localize"
 
-    readonly property color messageInk: dark ? "#d1d1d1" : "#3e3e3e"
+    readonly property color messageInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
         x: 0; y: 7; width: root.width; height: 15
@@ -25,6 +25,8 @@ Rectangle {
         color: root.messageInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
         elide: Text.ElideRight
     }
 }

@@ -6,20 +6,21 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 300
     implicitHeight: 56
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string title: "New Note"
     property string dateText: "Today"
     property string snippet: "No additional text"
     property url thumbnailSource: ""
 
-    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color dateInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color snippetInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color dateInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color snippetInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
         x: 19; y: 12; width: 225; height: 16
@@ -28,26 +29,32 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Text {
-        x: 19; y: 28; width: 84; height: 15
+        x: 19; y: 28; width: 88; height: 15
         text: root.dateText
         color: root.dateInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Text {
-        x: 110; y: 28; width: 132; height: 15
+        x: 111; y: 28; width: 132; height: 15
         text: root.snippet
         color: root.snippetInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }

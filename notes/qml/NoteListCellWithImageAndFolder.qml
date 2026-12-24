@@ -6,11 +6,12 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 300
     implicitHeight: 68
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string title: "New Note"
     property string dateText: "Today"
@@ -18,10 +19,11 @@ Rectangle {
     property string folderName: "Notes"
     property url thumbnailSource: ""
 
-    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color dateInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color snippetInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
-    readonly property color folderInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color dateInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color snippetInk: dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color folderInk: dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color iconInk: dark ? "#a7a7a7" : "#8d8d8d"
 
     Text {
         x: 19; y: 8; width: 218; height: 16
@@ -30,26 +32,32 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Text {
-        x: 19; y: 27; width: 84; height: 15
+        x: 19; y: 27; width: 88; height: 15
         text: root.dateText
         color: root.dateInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Text {
-        x: 110; y: 27; width: 122; height: 15
+        x: 111; y: 27; width: 122; height: 15
         text: root.snippet
         color: root.snippetInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
@@ -57,7 +65,7 @@ Rectangle {
     // Folder outline icon
     Canvas {
         x: 19; y: 45.5; width: 15; height: 13
-        property color ink: root.folderInk
+        property color ink: root.iconInk
         onInkChanged: requestPaint()
         onPaint: {
             var ctx = getContext("2d")
@@ -92,6 +100,8 @@ Rectangle {
         color: root.folderInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
