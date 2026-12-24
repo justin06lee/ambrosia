@@ -2570,7 +2570,10 @@ Item {
             }
             Image {
                 anchors.fill: parent
-                source: mw.player?.trackArtUrl ?? ""
+                source: {
+                    const u = String(mw.player?.trackArtUrl ?? "");
+                    return /^(?:https?|file):\/\//i.test(u) ? u : "";
+                }
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 sourceSize: Qt.size(160, 160)
