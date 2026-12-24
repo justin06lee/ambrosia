@@ -22,6 +22,7 @@ Item {
     property string openMenu: ""
     property bool helpOpen: false
     signal saved(string encoder, string quality, bool errorCorrection)
+    signal customRequested(string kind)
 
     readonly property var encoders: [
         "AAC Encoder",
@@ -33,8 +34,8 @@ Item {
     readonly property var qualities: encoder === "Apple Lossless Encoder"
         ? ["Automatic"]
         : (encoder === "AIFF Encoder" || encoder === "WAV Encoder")
-            ? ["Automatic", "44.100 kHz, 16-bit, Stereo", "48.000 kHz, 24-bit, Stereo"]
-            : ["High Quality (256 kbps)", "iTunes Plus", "Good Quality (128 kbps)", "Spoken Podcast"]
+            ? ["Automatic", "44.100 kHz, 16-bit, Stereo", "48.000 kHz, 24-bit, Stereo", "Custom…"]
+            : ["High Quality (256 kbps)", "iTunes Plus", "Good Quality (128 kbps)", "Spoken Podcast", "Custom…"]
 
     readonly property string detailsText: {
         if (encoder === "Apple Lossless Encoder")
@@ -359,7 +360,18 @@ Item {
         Rectangle {
             readonly property var menuConfig: {
                 if (sheet.openMenu === "encoder") return { x: 167, y: 43, w: 251, cur: sheet.encoder, items: sheet.encoders, pick: (v) => { sheet.encoder = v; sheet.quality = sheet.qualities[0]; } };
-                if (sheet.openMenu === "quality") return { x: 167, y: 78, w: 251, cur: sheet.quality, items: sheet.qualities, pick: (v) => sheet.quality = v };
+                if (sheet.openMenu === "quality") return {
+                    x: 167, y: 78, w: 251, cur: sheet.quality, items: sheet.qualities,
+                    pick: (v) => {
+                        if (v === "Custom…") {
+                            const kind = sheet.encoder === "MP3 Encoder" ? "mp3"
+                                : (sheet.encoder === "AIFF Encoder" || sheet.encoder === "WAV Encoder") ? "pcm" : "aac";
+                            sheet.customRequested(kind);
+                        } else {
+                            sheet.quality = v;
+                        }
+                    }
+                };
                 return null;
             }
             visible: menuConfig !== null
