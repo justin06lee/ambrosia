@@ -54,6 +54,7 @@ Item {
     }
 
     function dismiss() {
+        passwordText = "";
         visible = false;
         onSignIn = null;
     }
