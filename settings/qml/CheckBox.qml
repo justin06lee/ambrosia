@@ -38,11 +38,18 @@ Item {
             : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
     }
 
+    readonly property bool windowActive: {
+        const w = control.Window.window;
+        if (!w) return true;
+        return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
+    }
+    readonly property bool inactiveAccent: !windowActive || (!control.enabled && Boolean(control.Window.window?.underSheet))
+
     Rectangle {
         width: Look.check
         height: Look.check
         radius: Look.checkRadius
-        color: control.checked ? Look.accentBlue : Look.track
+        color: !control.checked ? Look.track : control.inactiveAccent ? Look.switchInactive : Look.accentBlue
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: (Theme.increaseContrast || Theme.showBorders)
             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
