@@ -27,18 +27,19 @@ Item {
     property var onEject: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#484747" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color chkOnFill: activeControls
         ? "#007aff"
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
+    readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name, cb, onEj) {
         folderName = name || "Burn Folder";
@@ -124,13 +125,13 @@ Item {
                 : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         clip: true
 
-        // Bold 13pt heading (x=98, y=20, w=370)
+        // Bold 13pt heading (x=98, y=20, w=345)
         Text {
-            x: 98; y: 20; width: 370
+            x: 98; y: 20; width: 345
             text: sheet.headingText
             textFormat: Text.PlainText
             color: sheet.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
@@ -139,7 +140,7 @@ Item {
             x: 98; y: 60; width: 370
             text: "You can use this disc on any Mac or Windows computer. To eject the disc without burning it, click Eject."
             color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 11
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             lineHeight: 14; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
@@ -147,7 +148,7 @@ Item {
         Text {
             x: 106.5; y: 109; width: 71.5; height: 16
             text: "Disc Name:"; color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
@@ -158,7 +159,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: sheet.discName; onTextChanged: sheet.discName = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
-                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
                 KeyNavigation.tab: burnPathInput
                 Keys.onReturnPressed: sheet.submit()
@@ -176,7 +177,7 @@ Item {
         Text {
             x: 101; y: 143; width: 77; height: 16
             text: "Burn Speed:"; color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
@@ -185,7 +186,7 @@ Item {
             Text {
                 x: 10; width: parent.width - 28; height: parent.height
                 text: sheet.burnSpeed; color: sheet.btnInk
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
             }
             Canvas {
@@ -229,7 +230,7 @@ Item {
             }
             Text {
                 x: 22; y: 0; height: 16; text: "Save Burn Folder To:"
-                color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
+                color: sheet.checkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.saveBurnFolder = !sheet.saveBurnFolder }
@@ -242,7 +243,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: sheet.burnFolderPath; onTextChanged: sheet.burnFolderPath = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
-                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
@@ -259,7 +260,7 @@ Item {
         Rectangle {
             x: 20; y: 217; width: 54.5; height: 24; radius: 7
             color: ejA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Eject"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Eject"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: ejA; anchors.fill: parent
                 onClicked: { const cb = sheet.onEject; sheet.dismiss(); if (cb) cb(); }
@@ -270,7 +271,7 @@ Item {
         Rectangle {
             x: 337.5; y: 217; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -278,7 +279,7 @@ Item {
         Rectangle {
             x: 415.5; y: 217; width: 52.5; height: 24; radius: 7
             color: burnA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Burn"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Burn"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: burnA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }

@@ -20,9 +20,9 @@ Rectangle {
 
     signal accepted(string tagText)
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
         x: 6; y: 5; width: root.width - 12; height: 15
@@ -31,8 +31,10 @@ Rectangle {
         text: root.heading
         color: root.labelInk
         font.family: Theme.uiFont
-        font.pixelSize: 11
-        font.weight: Font.Bold
+        font.pixelSize: 12
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         elide: Text.ElideMiddle
     }
 
@@ -51,6 +53,9 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 12 })
+            renderType: Text.NativeRendering
             readOnly: !root.editable
             selectByMouse: true
             clip: true
