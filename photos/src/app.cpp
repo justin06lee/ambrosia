@@ -453,3 +453,31 @@ QString App::copyLiveText(const QString &path) const
     }
     return text;
 }
+
+void App::authenticateHidden()
+{
+    if (m_authenticating)
+        return;
+    const QString pkexec = QStandardPaths::findExecutable(QStringLiteral("pkexec"));
+    const QString trueBin = QStandardPaths::findExecutable(QStringLiteral("true"));
+    if (pkexec.isEmpty() || trueBin.isEmpty()) {
+        Q_EMIT hiddenAuthResult(true);
+        return;
+    }
+    m_authenticating = true;
+    auto *proc = new QProcess(this);
+    connect(proc, &QProcess::finished, this, [this, proc](int exitCode, QProcess::ExitStatus status) {
+        m_authenticating = false;
+        const bool ok = (status == QProcess::NormalExit && exitCode == 0);
+        proc->deleteLater();
+        Q_EMIT hiddenAuthResult(ok);
+    });
+    connect(proc, &QProcess::errorOccurred, this, [this, proc](QProcess::ProcessError) {
+        if (!m_authenticating)
+            return;
+        m_authenticating = false;
+        proc->deleteLater();
+        Q_EMIT hiddenAuthResult(false);
+    });
+    proc->start(pkexec, {trueBin});
+}

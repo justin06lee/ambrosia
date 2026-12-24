@@ -252,6 +252,8 @@ void App::openSettings(const QString &tab)
 void App::openClipboard()
 {
     if (m_clipboard) {
+        if (m_clipboard->visibility() == QWindow::Minimized)
+            m_clipboard->showNormal();
         m_clipboard->show();
         m_clipboard->raise();
         m_clipboard->requestActivate();
@@ -549,6 +551,8 @@ void App::openInfo(const QUrl &url)
     m_infos.removeAll(nullptr);
     for (const QPointer<QQuickWindow> &window : std::as_const(m_infos)) {
         if (window->property("url").toUrl() == url) {
+            if (window->visibility() == QWindow::Minimized)
+                window->showNormal();
             window->raise();
             window->requestActivate();
             KWindowSystem::activateWindow(window);
