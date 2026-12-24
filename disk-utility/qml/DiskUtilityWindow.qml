@@ -1040,6 +1040,32 @@ Window {
             window: win
         }
 
+        DropArea {
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onEntered: function(drag) {
+                const urls = drag.urls || [];
+                drag.accepted = urls.some(u => {
+                    const s = String(u || "").toLowerCase();
+                    return s.startsWith("file://") && /\.(iso|img|raw|dmg)$/.test(s);
+                });
+            }
+            onDropped: function(drop) {
+                if (!drop.hasUrls) return;
+                let attachedAny = false;
+                for (let i = 0; i < drop.urls.length; ++i) {
+                    const u = drop.urls[i];
+                    const s = String(u || "").toLowerCase();
+                    if (!s.startsWith("file://") || !/\.(iso|img|raw|dmg)$/.test(s))
+                        continue;
+                    Disks.attach(u);
+                    attachedAny = true;
+                }
+                if (attachedAny)
+                    drop.acceptProposedAction();
+            }
+        }
+
         // Resizing by the edges and corners.
         Repeater {
             model: win.maximized ? [] : [

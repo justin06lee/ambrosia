@@ -1550,6 +1550,28 @@ Window {
             }
         }
 
+        DropArea {
+            anchors.fill: parent
+            keys: ["text/uri-list"]
+            onEntered: function(drag) {
+                const urls = drag.urls || [];
+                drag.accepted = urls.some(u => String(u).startsWith("file://"));
+            }
+            onDropped: function(drop) {
+                if (!drop.hasUrls) return;
+                const localUrls = [];
+                for (let i = 0; i < drop.urls.length; ++i) {
+                    const u = drop.urls[i];
+                    if (String(u || "").startsWith("file://"))
+                        localUrls.push(u);
+                }
+                if (localUrls.length > 0 && win.app) {
+                    win.app.open(localUrls);
+                    drop.acceptProposedAction();
+                }
+            }
+        }
+
         // Resizing by the edges and corners.
         Repeater {
             model: win.maximized ? [] : [
