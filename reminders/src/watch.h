@@ -2,6 +2,7 @@
 
 #include "store.h"
 
+#include <QFileSystemWatcher>
 #include <QHash>
 #include <QJSEngine>
 #include <QJSValue>
@@ -48,6 +49,8 @@ private:
     void badgeAgain();
 
     Store m_store;
+    QFileSystemWatcher m_prefsWatch;
+    QString m_prefsFile;
     QJSEngine m_engine;
     QJSValue m_module;
     QTimer m_timer;
