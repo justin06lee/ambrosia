@@ -1590,6 +1590,8 @@ quint64 perceptualDHash(const QImage &image)
 
 quint64 fileDHash(const QString &path)
 {
+    if (!QFileInfo(path).isFile())
+        return 0;
     QImageReader reader(path);
     reader.setAutoTransform(true);
     const QSize sz = reader.size();
@@ -1891,10 +1893,14 @@ QUrl Library::editedUrl(const QString &path) const
 
 bool Library::applyEdits(const QString &path, const QVariantMap &params)
 {
-    if (path.isEmpty() || !QFileInfo::exists(path))
+    if (path.isEmpty() || !QFileInfo(path).isFile())
         return false;
     QImageReader reader(path);
     reader.setAutoTransform(true);
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+        return false;
     const QImage src = reader.read();
     if (src.isNull())
         return false;
