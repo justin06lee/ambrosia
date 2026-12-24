@@ -97,14 +97,14 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Undo"
             shortcut: "Ctrl+Z"
-            enabled: bar.field !== null ? bar.field.canUndo : bar.calendar.undone.length > 0
-            onTriggered: bar.calendar.act("undo", () => bar.field !== null ? bar.field.undo() : bar.calendar.undo())
+            enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.calendar.undone.length > 0
+            onTriggered: bar.calendar.act("undo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.undo() : undefined) : bar.calendar.undo())
         }
         Platform.MenuItem {
             text: "Redo"
             shortcut: "Ctrl+Shift+Z"
-            enabled: bar.field !== null ? bar.field.canRedo : bar.calendar.redone.length > 0
-            onTriggered: bar.calendar.act("redo", () => bar.field !== null ? bar.field.redo() : bar.calendar.redo())
+            enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.calendar.redone.length > 0
+            onTriggered: bar.calendar.act("redo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.redo() : undefined) : bar.calendar.redo())
         }
         Platform.MenuSeparator {}
         // In a field, its words; elsewhere the chosen event, put down on
@@ -125,8 +125,8 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Paste"
             shortcut: "Ctrl+V"
-            enabled: bar.field !== null || bar.calendar.clip !== null
-            onTriggered: bar.field !== null ? bar.field.paste() : bar.calendar.act("paste", bar.calendar.pasteEvent)
+            enabled: bar.field !== null ? (!bar.field.readOnly && Boolean(bar.field.canPaste)) : (bar.calendar.clip !== null)
+            onTriggered: bar.field !== null ? (!bar.field.readOnly ? bar.field.paste() : undefined) : bar.calendar.act("paste", bar.calendar.pasteEvent)
         }
         Platform.MenuItem { text: "Delete"; enabled: (bar.one || bar.calendar.chosenReminder) && bar.field === null; onTriggered: bar.calendar.deleteChosen() }
         Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: bar.field !== null; onTriggered: bar.field.selectAll() }

@@ -146,14 +146,14 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Undo"
             shortcut: "Ctrl+Z"
-            enabled: bar.field !== null ? bar.field.canUndo : bar.reminders.undone.length > 0
-            onTriggered: bar.reminders.act("undo", () => bar.field !== null ? bar.field.undo() : bar.reminders.undo())
+            enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.reminders.undone.length > 0
+            onTriggered: bar.reminders.act("undo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.undo() : undefined) : bar.reminders.undo())
         }
         Platform.MenuItem {
             text: "Redo"
             shortcut: "Ctrl+Shift+Z"
-            enabled: bar.field !== null ? bar.field.canRedo : bar.reminders.redone.length > 0
-            onTriggered: bar.reminders.act("redo", () => bar.field !== null ? bar.field.redo() : bar.reminders.redo())
+            enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.reminders.redone.length > 0
+            onTriggered: bar.reminders.act("redo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.redo() : undefined) : bar.reminders.redo())
         }
         Platform.MenuSeparator {}
         // In a field its words; elsewhere the chosen reminders, as their
@@ -174,8 +174,8 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: "Paste"
             shortcut: "Ctrl+V"
-            enabled: bar.field !== null || bar.reminders.canAdd
-            onTriggered: bar.field !== null ? bar.field.paste() : bar.reminders.act("paste", bar.reminders.pasteRows)
+            enabled: bar.field !== null ? (!bar.field.readOnly && Boolean(bar.field.canPaste)) : bar.reminders.canAdd
+            onTriggered: bar.field !== null ? (!bar.field.readOnly ? bar.field.paste() : undefined) : bar.reminders.act("paste", bar.reminders.pasteRows)
         }
         Platform.MenuItem {
             text: bar.count > 1 ? "Duplicate " + bar.count + " Reminders" : "Duplicate"

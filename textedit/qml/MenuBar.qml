@@ -159,26 +159,63 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; onTriggered: bar.doc.act("print", bar.doc.printOut) }
     }
     Menu {
+        id: editMenu
         title: "Edit"
+        readonly property var field: {
+            const f = bar.doc.activeFocusItem;
+            return (f && f !== bar.edit && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+        }
+        readonly property bool secretField: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
-            text: bar.doc.readOnlyUndo.length > 0 ? (bar.locked ? "Undo Prevent Editing" : "Undo Allow Editing") : "Undo"
+            text: editMenu.field !== null ? "Undo" : (bar.doc.readOnlyUndo.length > 0 ? (bar.locked ? "Undo Prevent Editing" : "Undo Allow Editing") : "Undo")
             shortcut: "Ctrl+Z"
-            enabled: bar.doc.canUndoAction
-            onTriggered: bar.doc.undoAction()
+            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canUndo)) : bar.doc.canUndoAction
+            onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly && editMenu.field.canUndo) editMenu.field.undo(); } else bar.doc.undoAction(); }
         }
         Platform.MenuItem {
-            text: bar.doc.readOnlyRedo.length > 0 ? (bar.locked ? "Redo Allow Editing" : "Redo Prevent Editing") : "Redo"
+            text: editMenu.field !== null ? "Redo" : (bar.doc.readOnlyRedo.length > 0 ? (bar.locked ? "Redo Allow Editing" : "Redo Prevent Editing") : "Redo")
             shortcut: "Ctrl+Shift+Z"
-            enabled: bar.doc.canRedoAction
-            onTriggered: bar.doc.redoAction()
+            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canRedo)) : bar.doc.canRedoAction
+            onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly && editMenu.field.canRedo) editMenu.field.redo(); } else bar.doc.redoAction(); }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: !bar.locked && (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.cut() }
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.doc.copy() }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.doc.canPaste; onTriggered: bar.doc.paste() }
-        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: !bar.locked && (bar.edit?.canPaste ?? false); onTriggered: bar.doc.act("pastePlain", bar.doc.pastePlain) }
-        Platform.MenuItem { text: "Delete"; enabled: !bar.locked && (bar.edit?.selectedText ?? "") !== ""; onTriggered: bar.edit.remove(bar.edit.selectionStart, bar.edit.selectionEnd) }
-        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; onTriggered: bar.edit.selectAll() }
+        Platform.MenuItem {
+            text: "Cut"
+            shortcut: "Ctrl+X"
+            enabled: editMenu.field !== null ? (!editMenu.secretField && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0) : (!bar.locked && (bar.edit?.selectedText ?? "") !== "")
+            onTriggered: { if (editMenu.field !== null) { if (!editMenu.secretField && !editMenu.field.readOnly) editMenu.field.cut(); } else bar.doc.cut(); }
+        }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: editMenu.field !== null ? (!editMenu.secretField && String(editMenu.field.selectedText || "").length > 0) : ((bar.edit?.selectedText ?? "") !== "")
+            onTriggered: { if (editMenu.field !== null) { if (!editMenu.secretField) editMenu.field.copy(); } else bar.doc.copy(); }
+        }
+        Platform.MenuItem {
+            text: "Paste"
+            shortcut: "Ctrl+V"
+            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canPaste)) : bar.doc.canPaste
+            onTriggered: { if (editMenu.field !== null) { if (!editMenu.field.readOnly) editMenu.field.paste(); } else bar.doc.paste(); }
+        }
+        Platform.MenuItem { text: "Paste and Match Style"; shortcut: "Ctrl+Alt+Shift+V"; enabled: editMenu.field === null && !bar.locked && (bar.edit?.canPaste ?? false); onTriggered: bar.doc.act("pastePlain", bar.doc.pastePlain) }
+        Platform.MenuItem {
+            text: "Delete"
+            enabled: editMenu.field !== null ? (!editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0) : (!bar.locked && (bar.edit?.selectedText ?? "") !== "")
+            onTriggered: {
+                if (editMenu.field !== null) {
+                    if (!editMenu.field.readOnly && typeof editMenu.field.remove === "function")
+                        editMenu.field.remove(editMenu.field.selectionStart, editMenu.field.selectionEnd);
+                } else {
+                    bar.edit.remove(bar.edit.selectionStart, bar.edit.selectionEnd);
+                }
+            }
+        }
+        Platform.MenuItem {
+            text: "Select All"
+            shortcut: "Ctrl+A"
+            enabled: editMenu.field !== null ? String(editMenu.field.text || "").length > 0 : true
+            onTriggered: editMenu.field !== null ? editMenu.field.selectAll() : bar.edit.selectAll()
+        }
         Platform.MenuSeparator {}
         Menu {
             title: "Insert"

@@ -88,8 +88,8 @@ Platform.MenuBar {
     Menu {
         title: "Edit"
         // In a field, its words; elsewhere the chosen pictures.
-        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.field !== null && bar.field.canUndo; onTriggered: bar.field.undo() }
-        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.field !== null && bar.field.canRedo; onTriggered: bar.field.redo() }
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: bar.field !== null && !bar.field.readOnly && bar.field.canUndo; onTriggered: { if (!bar.field.readOnly) bar.field.undo(); } }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: bar.field !== null && !bar.field.readOnly && bar.field.canRedo; onTriggered: { if (!bar.field.readOnly) bar.field.redo(); } }
         Platform.MenuSeparator {}
         readonly property bool secretField: !!(bar.field && (bar.field.echoMode === TextInput.Password || bar.field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: bar.field !== null && !secretField && !bar.field.readOnly && bar.field.selectedText !== ""; onTriggered: { if (!secretField && !bar.field.readOnly) bar.field.cut(); } }
@@ -99,7 +99,7 @@ Platform.MenuBar {
             enabled: bar.field !== null ? (!secretField && bar.field.selectedText !== "") : bar.some > 0
             onTriggered: bar.field !== null ? (!secretField ? bar.field.copy() : undefined) : bar.photos.act("copy", bar.photos.copyPicked)
         }
-        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null; onTriggered: bar.field.paste() }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: bar.field !== null && !bar.field.readOnly && Boolean(bar.field.canPaste); onTriggered: { if (!bar.field.readOnly) bar.field.paste(); } }
         Platform.MenuItem {
             text: "Select All"
             shortcut: "Ctrl+A"
