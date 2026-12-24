@@ -552,12 +552,7 @@ Item {
             if (event.key === Qt.Key_K) { Session.open("remote:/"); event.accepted = true; return; }
             if (event.key === Qt.Key_Backspace) {
                 const targetScreen = desk.screen ?? ((Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null);
-                Popups.confirm(targetScreen, {
-                    title: "Are you sure you want to permanently erase the items in the Trash?",
-                    text: "You can't undo this action.",
-                    accept: "Empty Trash",
-                    action: () => Session.emptyTrash(true)
-                });
+                Session.askEmptyTrash(targetScreen, true, false);
                 event.accepted = true;
                 return;
             }

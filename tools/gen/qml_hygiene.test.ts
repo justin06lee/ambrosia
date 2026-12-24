@@ -3287,8 +3287,8 @@ describe("QML runtime hygiene", () => {
                 missing.push(`${sf} missing Settings.uiSoundEffects gating`);
         }
         const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
-        if (!searchQml.includes("Session.pickScreenColor()") || !searchQml.includes("Session.emptyTrash("))
-            missing.push("shell/Search.qml missing Session.pickScreenColor() / Session.emptyTrash() delegation");
+        if (!searchQml.includes("Session.pickScreenColor()") || (!searchQml.includes("Session.emptyTrash(") && !searchQml.includes("Session.askEmptyTrash(")))
+            missing.push("shell/Search.qml missing Session.pickScreenColor() / Session.askEmptyTrash() delegation");
         const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
         if (!ncQml.includes("toISOString()") || !ncQml.includes('f".{os.path.basename(path)}.{os.getpid()}.tmp"'))
             missing.push("shell/NotificationCenter.qml missing UTC COMPLETED timestamp or PID-scoped atomic tmp");

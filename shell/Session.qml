@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "desktop_stacks.mjs" as Stacks
 
 // Things the shell asks the system to do. Apps and commands start through
 // kstart, so each lands in its own systemd scope rather than in the shell's
@@ -11,6 +12,19 @@ Singleton {
 
     // The person logged in, for "Log Out <name>…".
     property string userName: Quickshell.env("USER") ?? ""
+    // Finder Settings › Advanced › "Show warning before emptying the Trash" (live-watched).
+    property bool warnEmptyTrash: true
+    FileView {
+        id: filesConf
+        path: (Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")) + "/ambrosia/files.conf"
+        watchChanges: true
+        printErrors: false
+        onLoaded: {
+            const raw = text();
+            session.warnEmptyTrash = (raw && raw.length <= (1 << 20)) ? Stacks.parseFilesConf(raw).warnEmptyTrash : true;
+        }
+        onFileChanged: reload()
+    }
 
     function launch(desktopId) {
         if (!desktopId || String(desktopId).startsWith("-")) return;
@@ -149,6 +163,19 @@ Singleton {
         Quickshell.execDetached(["sh", "-c",
             'if command -v ktrash6 >/dev/null 2>&1; then exec ktrash6 --empty; '
             + 'elif command -v gio >/dev/null 2>&1; then exec gio trash --empty; fi']);
+    }
+    function askEmptyTrash(screen, playSound, skipConfirm) {
+        const sfx = playSound !== false;
+        if (skipConfirm || !warnEmptyTrash) {
+            emptyTrash(sfx);
+            return;
+        }
+        Popups.confirm(screen, {
+            title: "Are you sure you want to permanently erase the items in the Trash?",
+            text: "You can't undo this action.",
+            accept: "Empty Trash",
+            action: () => emptyTrash(sfx),
+        });
     }
 
     function pickScreenColor() {
