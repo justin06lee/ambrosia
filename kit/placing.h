@@ -98,7 +98,7 @@ public:
         const QByteArray runtime = qgetenv("XDG_RUNTIME_DIR");
         if (runtime.isEmpty())
             return;
-        const int fd = ::open((runtime + '/' + id + ".placing.lock").constData(), O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+        const int fd = ::open((runtime + '/' + id + ".placing.lock").constData(), O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0600);
         if (fd < 0)
             return;
         if (::flock(fd, LOCK_EX | LOCK_NB) != 0) {
@@ -130,7 +130,7 @@ public:
         // The windows that were full screen when the last session ended:
         // taken (read and removed), each to be used once.
         const QString fp = fullPath();
-        if (!fp.isEmpty()) {
+        if (!fp.isEmpty() && QFileInfo(fp).isFile()) {
             QFile file(fp);
             if (file.open(QIODevice::ReadOnly)) {
                 m_full = QString::fromUtf8(file.read(64 << 10)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);

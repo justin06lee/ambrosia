@@ -29,8 +29,10 @@ inline QString kitConfigDir()
 
 inline QJsonObject kitAmbrosiaSettings()
 {
-    const QString cfg = kitConfigDir();
-    QFile f(cfg + QStringLiteral("/ambrosia/settings.json"));
+    const QString path = kitConfigDir() + QStringLiteral("/ambrosia/settings.json");
+    if (!QFileInfo(path).isFile())
+        return {};
+    QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
         return {};
     QJsonParseError err;

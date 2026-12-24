@@ -165,8 +165,10 @@ void Spelling::setDocument(QQuickTextDocument *document)
         return;
     if (m_document) {
         disconnect(m_document, nullptr, this, nullptr);
-        if (m_document->documentLayout())
+        if (m_document->documentLayout()) {
             disconnect(m_document->documentLayout(), nullptr, this, nullptr);
+            disconnect(m_document->documentLayout(), nullptr, &m_place, nullptr);
+        }
     }
     m_given = document;
     m_document = document ? document->textDocument() : nullptr;
@@ -296,11 +298,17 @@ void Spelling::scan()
     m_scan.stop();
     m_wrong.clear();
     if (m_document && m_active && m_speller->isValid()) {
+        constexpr int kMaxScanChars = 65536;
+        constexpr int kMaxWrongRanges = 1500;
+        int scannedChars = 0;
         for (QTextBlock block = m_document->begin(); block.isValid(); block = block.next()) {
+            if (scannedChars >= kMaxScanChars || m_wrong.size() >= kMaxWrongRanges)
+                break;
             const QString text = block.text();
+            scannedChars += text.size() + 1;
             const int at = block.position();
             words(text, [&](int start, int length) {
-                if (!wrong(text.mid(start, length)))
+                if (m_wrong.size() >= kMaxWrongRanges || !wrong(text.mid(start, length)))
                     return;
                 const int from = at + start;
                 // Still being typed: the insertion point is in it or at
