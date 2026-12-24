@@ -23,14 +23,14 @@ Rectangle {
     signal helpClicked()
 
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
     readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
-    readonly property color headerInk: dark ? "#ffffff" : "#343434"
+    readonly property color headerInk: dark ? "#e5e5e5" : "#262626"
     readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     component RuleButton: Rectangle {
         property string label: ""
@@ -44,7 +44,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -70,7 +71,8 @@ Rectangle {
                 color: root.headerInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
 
@@ -85,7 +87,8 @@ Rectangle {
                 color: root.headerInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
         }
@@ -105,6 +108,8 @@ Rectangle {
                     color: root.bodyInk
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                     elide: Text.ElideRight
                 }
             }
@@ -127,7 +132,8 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

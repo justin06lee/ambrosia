@@ -29,20 +29,21 @@ Rectangle {
     signal helpClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color placeholderInk: dark ? "#9f9f9f" : "#767676"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color placeholderInk: dark ? "#adadad" : "#898989"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkOnFill: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkTick: activeControls
         ? "#ffffff"
-        : (dark ? "#e3e2e2" : "#212121")
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+        : (dark ? "#e5e5e5" : "#262626")
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color quoteFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color quoteBorder: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color quoteBorder: dark ? "#3e3e3e" : "#eaeaea"
 
     component FontRow: Item {
         property string rowLabel: ""
@@ -56,6 +57,8 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
         }
@@ -72,6 +75,8 @@ Rectangle {
                 color: root.placeholderInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
         }
 
@@ -85,7 +90,8 @@ Rectangle {
                 color: root.ctrlInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -108,6 +114,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -171,9 +179,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: "Use fixed-width font for plain text messages"
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea {
@@ -210,9 +220,11 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: "Color quoted text"
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea {
@@ -234,9 +246,9 @@ Rectangle {
         border.width: 1
         border.color: root.quoteBorder
 
-        Text { x: 6; y: 0; text: "Level One"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
-        Text { x: 6; y: 27; text: "Level Two"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
-        Text { x: 6; y: 54; text: "Level Three"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 6; y: 0; text: "Level One"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 6; y: 27; text: "Level Two"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 6; y: 54; text: "Level Three"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     }
 
     // Help button (x=513, y=279, 24×24, r=12)
@@ -250,7 +262,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

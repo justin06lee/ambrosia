@@ -34,22 +34,22 @@ Rectangle {
     readonly property color tabBorderOuter: dark ? "#454343" : "#ececec"
     readonly property color tabBorderInner: dark ? "#363434" : "#f4f4f4"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disInk: dark ? "#6f6e6e" : "#b0b0b0"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color disInk: dark ? "#6f6e6e" : "#b8b8b8"
     readonly property color enCheckFill: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#494747" : "#d4d4d4")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color enCheckMark: activeControls
         ? "#ffffff"
-        : (dark ? "#e3e2e2" : "#212121")
-    readonly property color enUncheckFill: dark ? "#3f3e3e" : "#dfdfdf"
+        : (dark ? "#e5e5e5" : "#262626")
+    readonly property color enUncheckFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color disCheckedFill: dark ? "#383636" : "#e6e6e6"
     readonly property color disUncheckFill: dark ? "#333131" : "#ececec"
     readonly property color disRadioDot: dark ? "#787777" : "#b8b8b8"
     readonly property color disCheckMark: dark ? "#787777" : "#b8b8b8"
-    readonly property color disBtnFill: dark ? "#323030" : "#eeeeee"
-    readonly property color enBtnFill: dark ? "#3b3939" : "#e4e4e4"
-    readonly property color enBtnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color disBtnFill: dark ? "#2f2f2f" : "#f3f3f3"
+    readonly property color enBtnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color enBtnInk: dark ? "#e5e5e5" : "#262626"
 
     component JunkCheckbox: Item {
         property bool checked: false
@@ -91,6 +91,7 @@ Rectangle {
             text: parent.label
             color: parent.enabledControl ? root.checkInk : root.disInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -128,6 +129,7 @@ Rectangle {
             text: parent.label
             color: parent.enabledControl ? root.checkInk : root.disInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -209,6 +211,7 @@ Rectangle {
             text: "When junk mail arrives:"
             color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -239,6 +242,7 @@ Rectangle {
             text: "The following types of messages are exempt from junk mail filtering:"
             color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -287,7 +291,8 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "Reset…"
                 color: root.controlsEnabled ? root.enBtnInk : root.disInk
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.resetClicked() }
         }
@@ -300,7 +305,8 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "Advanced…"
                 color: root.controlsEnabled ? root.enBtnInk : root.disInk
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.advancedClicked() }
         }
@@ -313,7 +319,8 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "?"
                 color: root.enBtnInk
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                font.family: Theme.uiFont; font.pixelSize: 14
+                font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
         }

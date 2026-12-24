@@ -22,16 +22,16 @@ Item {
 
     readonly property bool canConfirm: urlInput.text.trim().length > 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+        : (dark ? "#3f3e3e" : "#e0e0e0")
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dfdfdf"
+    readonly property color btnDisabled: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledInk: dark ? "#6f6e6e" : "#9a9a9a"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function open(initialUrl, hasExistingLink) {
         urlInput.text = initialUrl || "";
@@ -105,6 +105,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -174,6 +175,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canRemove ? sheet.bodyInk : sheet.disabledInk
                 renderType: Text.NativeRendering
@@ -201,6 +203,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -225,6 +228,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canConfirm) ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canConfirm ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering
