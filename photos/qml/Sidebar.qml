@@ -62,6 +62,14 @@ Rectangle {
     topLeftRadius: window.corner
     bottomLeftRadius: window.corner
 
+    // Crisp macOS 27.3 0.5 pt vertical hairline separating sidebar from canvas
+    Rectangle {
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 0.5
+        color: Look.sidebarRim
+        z: 10
+    }
+
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton

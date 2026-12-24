@@ -32,17 +32,17 @@ QtObject {
     readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
-    readonly property real listButtonX: 91.5
-    readonly property int circle: 38
-    readonly property int circleY: 7
-    readonly property int listButtonEnd: 4
+    readonly property real listButtonX: 92
+    readonly property int circle: 36
+    readonly property int circleY: 8
+    readonly property int listButtonEnd: 8
     readonly property int barGap: 8
     readonly property int slider: 132
     readonly property int sliderTrack: 64
     readonly property int sliderKnob: 18
     readonly property int sliderKnobHeight: 12
     readonly property int segment: 84
-    readonly property int searchEnd: 7
+    readonly property int searchEnd: 8
     readonly property int searchWidth: 210
 
     // The sidebar: 220 wide; rows 32 from under the bar; a section's name
@@ -81,6 +81,7 @@ QtObject {
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color tile: dark ? "#2b2a29" : "#ededec"
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
+    readonly property color sidebarRim: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8a") : (dark ? "#4e4946" : "#dad9d8")
     readonly property color sidebarChosen: dark ? "#4f4c4a" : "#dddcdb"
     readonly property color sidebarChosenInactive: dark ? "#3a3634" : "#e7e7e7"
     readonly property color sidebarHead: dark ? "#959190" : "#909090"
