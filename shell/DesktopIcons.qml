@@ -384,13 +384,15 @@ Item {
             + 'n = 2\n'
             + 'while os.path.lexists(out) and n < 10000:\n'
             + '    out = os.path.join(desk, f"{base} {n}.zip"); n += 1\n'
-            + 'tmp = f"{out}.{os.getpid()}.tmp"\n'
+            + 'if os.path.lexists(out): raise SystemExit(1)\n'
+            + 'tmp = os.path.join(desk, f".{os.path.basename(out)}.{os.getpid()}.tmp")\n'
             + 'try:\n'
             + '    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:\n'
             + '        for p in items:\n'
             + '            root = os.path.basename(p.rstrip("/"))\n'
             + '            if os.path.isdir(p) and not os.path.islink(p):\n'
-            + '                for dp, _, fns in os.walk(p):\n'
+            + '                for dp, dns, fns in os.walk(p):\n'
+            + '                    dns[:] = [d for d in dns if not os.path.islink(os.path.join(dp, d))]\n'
             + '                    rel = os.path.relpath(dp, os.path.dirname(p))\n'
             + '                    added = False\n'
             + '                    for fn in fns:\n'
@@ -702,7 +704,7 @@ Item {
             + 'tag = sys.argv[1]\n'
             + 'for p in sys.argv[2:]:\n'
             + '  try:\n'
-            + '    raw = os.getxattr(p, "user.xdg.tags").decode("utf-8", "ignore")\n'
+            + '    raw = os.getxattr(p, "user.xdg.tags", follow_symlinks=False).decode("utf-8", "ignore")\n'
             + '  except OSError:\n'
             + '    raw = ""\n'
             + '  cur = [t.strip() for t in raw.split(",") if t.strip()]\n'
@@ -712,8 +714,8 @@ Item {
             + '  else:\n'
             + '    nxt = cur + [tag]\n'
             + '  try:\n'
-            + '    if nxt: os.setxattr(p, "user.xdg.tags", ",".join(nxt).encode("utf-8"))\n'
-            + '    else: os.removexattr(p, "user.xdg.tags")\n'
+            + '    if nxt: os.setxattr(p, "user.xdg.tags", ",".join(nxt).encode("utf-8"), follow_symlinks=False)\n'
+            + '    else: os.removexattr(p, "user.xdg.tags", follow_symlinks=False)\n'
             + '  except OSError: pass\n',
             tagName].concat(paths));
         reread.restart();
@@ -723,7 +725,7 @@ Item {
         Quickshell.execDetached(["python3", "-c",
             'import os, sys\n'
             + 'for p in sys.argv[1:]:\n'
-            + '  try: os.removexattr(p, "user.xdg.tags")\n'
+            + '  try: os.removexattr(p, "user.xdg.tags", follow_symlinks=False)\n'
             + '  except OSError: pass\n'].concat(paths));
         reread.restart();
     }

@@ -384,7 +384,7 @@ Item {
         Quickshell.execDetached(["python3", "-c",
             'import os, sys\n'
             + 'path, uid, stamp = sys.argv[1], sys.argv[2], sys.argv[3]\n'
-            + 'if os.path.getsize(path) > 16 * 1024 * 1024: raise SystemExit(0)\n'
+            + 'if not os.path.isfile(path) or os.path.islink(path) or os.path.getsize(path) > 16 * 1024 * 1024: raise SystemExit(0)\n'
             + 'with open(path, "r", encoding="utf-8") as rf: txt = rf.read()\n'
             + 'eol = "\\r\\n" if "\\r\\n" in txt else "\\n"\n'
             + 'lines = txt.splitlines()\n'
@@ -413,7 +413,7 @@ Item {
             + '  elif in_t:\n'
             + '    if up == "BEGIN:VALARM": in_a = True\n'
             + '    elif up == "END:VALARM": in_a = False\n'
-            + '    elif not in_a and ln.startswith("UID:") and ln[4:].strip() == uid: match = True\n'
+            + '    elif not in_a and (up.startswith("UID:") or up.startswith("UID;")) and ":" in ln and ln.split(":", 1)[1].strip() == uid: match = True\n'
             + '    block.append(ln)\n'
             + '  else: out.append(ln)\n'
             + 'tmp = os.path.join(os.path.dirname(path) or ".", f".{os.path.basename(path)}.{os.getpid()}.tmp")\n'
@@ -422,7 +422,7 @@ Item {
             + '  os.replace(tmp, path)\n'
             + 'except Exception:\n'
             + '  try:\n'
-            + '    if os.path.exists(tmp): os.remove(tmp)\n'
+            + '    if os.path.lexists(tmp): os.remove(tmp)\n'
             + '  except OSError: pass\n'
             + '  raise\n',
             item.file, item.uid, stamp]);
@@ -437,12 +437,13 @@ Item {
             + 'if not os.path.isdir(ndir): raise SystemExit(0)\n'
             + 'rows = []\n'
             + 'for root, dirs, files in os.walk(ndir):\n'
-            + '    dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
+            + '    dirs[:] = [d for d in dirs if not d.startswith(".") and not os.path.islink(os.path.join(root, d))]\n'
             + '    rel = os.path.relpath(root, ndir)\n'
             + '    folder = "Notes" if rel == "." else rel\n'
             + '    for fn in files:\n'
             + '        if not fn.endswith(".md"): continue\n'
             + '        p = os.path.join(root, fn)\n'
+            + '        if "\\t" in p or "\\n" in p or "\\r" in p or os.path.islink(p) or not os.path.isfile(p): continue\n'
             + '        try:\n'
             + '            mt = int(os.path.getmtime(p))\n'
             + '            with open(p, "r", encoding="utf-8", errors="ignore") as f: txt = f.read(4096)\n'
@@ -458,8 +459,10 @@ Item {
             + '        if not title and lines: title = lines[0]\n'
             + '        snippet = lines[1] if len(lines) > 1 else ""\n'
             + '        if title:\n'
-            + '            clean = lambda s: s.replace("\\t", " ").replace("\\n", " ")[:90]\n'
+            + '            clean = lambda s: s.replace("\\r", " ").replace("\\t", " ").replace("\\n", " ")[:90]\n'
             + '            rows.append((mt, f"{mt}\\t{clean(folder)}\\t{clean(title)}\\t{clean(snippet)}\\t{p}"))\n'
+            + '            if len(rows) >= 500: break\n'
+            + '    if len(rows) >= 500: break\n'
             + 'rows.sort(key=lambda r: r[0], reverse=True)\n'
             + 'for _, ln in rows[:6]: print(ln)\n']
         stdout: StdioCollector {
@@ -485,9 +488,11 @@ Item {
             + 'mid = sys.argv[1]\n'
             + 'base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")\n'
             + 'cands = [os.path.join(base, "ambrosia", "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia-mail", "messages.json"), os.path.join(base, "ambrosia", "mail", "messages.json")]\n'
-            + 'path = next((p for p in cands if os.path.isfile(p)), "")\n'
+            + 'path = next((p for p in cands if os.path.isfile(p) and not os.path.islink(p)), "")\n'
             + 'if not path or os.path.getsize(path) > 16 * 1024 * 1024: raise SystemExit(0)\n'
-            + 'with open(path, "r", encoding="utf-8") as rf: data = json.load(rf)\n'
+            + 'try:\n'
+            + '  with open(path, "r", encoding="utf-8") as rf: data = json.load(rf)\n'
+            + 'except Exception: raise SystemExit(0)\n'
             + 'if not isinstance(data, list): raise SystemExit(0)\n'
             + 'changed = False\n'
             + 'for m in data:\n'
@@ -520,12 +525,12 @@ Item {
             + '    rel = os.path.relpath(root, pdir)\n'
             + '    depth = 0 if rel == "." else rel.count(os.sep) + 1\n'
             + '    if depth >= 6: dirs[:] = []\n'
-            + '    else: dirs[:] = [d for d in dirs if not d.startswith(".")]\n'
+            + '    else: dirs[:] = [d for d in dirs if not d.startswith(".") and not os.path.islink(os.path.join(root, d))]\n'
             + '    folder = "Pictures" if rel == "." else rel.split(os.sep)[-1]\n'
             + '    for fn in files:\n'
             + '        if os.path.splitext(fn)[1].lower() not in exts: continue\n'
             + '        p = os.path.join(root, fn)\n'
-            + '        if "\\t" in p or "\\n" in p or "\\r" in p: continue\n'
+            + '        if "\\t" in p or "\\n" in p or "\\r" in p or os.path.islink(p) or not os.path.isfile(p): continue\n'
             + '        try: mt = int(os.path.getmtime(p))\n'
             + '        except Exception: continue\n'
             + '        rows.append((mt, f"{mt}\\t{folder}\\t{fn}\\t{p}"))\n'
@@ -552,7 +557,7 @@ Item {
 
     Process {
         id: weatherReader
-        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat -- "$c"; exit 0; fi; tmp="$(dirname "$c")/.weather.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --proto =https --max-redirs 0 --max-time 4 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; cat -- "$c"; else rm -f -- "$tmp"; [ -s "$c" ] && cat -- "$c"; fi', "sh", nc.weatherUrl]
+        command: ["sh", "-c", 'url="$1"; c="${XDG_CACHE_HOME:-$HOME/.cache}/ambrosia/weather.json"; lc="${c}.url"; mkdir -p "$(dirname "$c")"; if [ -s "$c" ] && [ -f "$lc" ] && [ "$(cat -- "$lc" 2>/dev/null)" = "$url" ] && [ -n "$(find "$c" -mmin -15 2>/dev/null)" ]; then cat -- "$c"; exit 0; fi; tmp="$(dirname "$c")/.weather.$$.tmp"; if command -v curl >/dev/null 2>&1 && curl -fsS --proto =https --max-redirs 0 --max-time 4 --max-filesize 2097152 "$url" -o "$tmp" 2>/dev/null; then mv -f -- "$tmp" "$c"; printf "%s" "$url" > "$lc"; cat -- "$c"; else rm -f -- "$tmp"; if [ -s "$c" ] && [ -f "$lc" ] && [ "$(cat -- "$lc" 2>/dev/null)" = "$url" ]; then cat -- "$c"; fi; fi', "sh", nc.weatherUrl]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() !== "") nc.weatherRaw = text;
