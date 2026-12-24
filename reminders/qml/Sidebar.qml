@@ -126,21 +126,21 @@ Item {
                             id: mark
                             anchors.centerIn: parent
                             name: tile.modelData.glyph
-                            size: 15
+                            size: tile.modelData.key === "today" ? 16 : 15
                             weight: 1.65
                             color: tile.glyphInk
                         }
-                        // Today's calendar leaf holds the day's number.
+                        // Today's calendar leaf holds the day's number centered cleanly inside the lower leaf.
                         Label {
                             visible: tile.modelData.key === "today"
                             anchors.horizontalCenter: parent.horizontalCenter
                             y: mark.y + 6.4
                             width: mark.size
-                            height: 7.5
+                            height: 6.4
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
                             text: new Date(sidebar.window.now).getDate()
-                            font.pixelSize: 7
+                            font.pixelSize: 6
                             font.weight: 800
                             color: tile.glyphInk
                         }
