@@ -711,18 +711,97 @@ QVariantList Library::tracksForPlaylist(const QString &playlistId) const
 
 QVariantList Library::searchTracks(const QString &query) const
 {
-    const QString q = query.trimmed().toLower();
-    if (q.isEmpty())
+    const QString raw = query.trimmed().toLower();
+    if (raw.isEmpty())
         return m_tracks;
+
+    QStringList tokens;
+    qsizetype i = 0;
+    while (i < raw.size()) {
+        while (i < raw.size() && raw.at(i).isSpace())
+            ++i;
+        if (i >= raw.size())
+            break;
+        QString tok;
+        if (raw.at(i) == QLatin1Char('-') && i + 1 < raw.size() && raw.at(i + 1) == QLatin1Char('"')) {
+            tok += QLatin1Char('-');
+            i += 2;
+            while (i < raw.size() && raw.at(i) != QLatin1Char('"'))
+                tok += raw.at(i++);
+            if (i < raw.size() && raw.at(i) == QLatin1Char('"'))
+                ++i;
+        } else if (raw.at(i) == QLatin1Char('"')) {
+            ++i;
+            while (i < raw.size() && raw.at(i) != QLatin1Char('"'))
+                tok += raw.at(i++);
+            if (i < raw.size() && raw.at(i) == QLatin1Char('"'))
+                ++i;
+        } else {
+            while (i < raw.size() && !raw.at(i).isSpace()) {
+                if (raw.at(i) == QLatin1Char('"')) {
+                    ++i;
+                    while (i < raw.size() && raw.at(i) != QLatin1Char('"'))
+                        tok += raw.at(i++);
+                    if (i < raw.size() && raw.at(i) == QLatin1Char('"'))
+                        ++i;
+                } else {
+                    tok += raw.at(i++);
+                }
+            }
+        }
+        if (!tok.isEmpty() && tok != QLatin1String("-"))
+            tokens.append(tok);
+    }
+    if (tokens.isEmpty())
+        return m_tracks;
+
     QVariantList out;
     for (const QVariant &v : m_tracks) {
         const QVariantMap t = v.toMap();
-        if (t.value(QStringLiteral("title")).toString().toLower().contains(q) ||
-            t.value(QStringLiteral("artist")).toString().toLower().contains(q) ||
-            t.value(QStringLiteral("album")).toString().toLower().contains(q) ||
-            t.value(QStringLiteral("genre")).toString().toLower().contains(q)) {
-            out.append(v);
+        const QString title = t.value(QStringLiteral("title")).toString().toLower();
+        const QString artist = t.value(QStringLiteral("artist")).toString().toLower();
+        const QString album = t.value(QStringLiteral("album")).toString().toLower();
+        const QString genre = t.value(QStringLiteral("genre")).toString().toLower();
+        const QString fmt = t.value(QStringLiteral("format")).toString().toLower();
+        const int yearVal = t.value(QStringLiteral("year")).toInt();
+        const QString yearStr = yearVal > 0 ? QString::number(yearVal) : QString();
+        const bool lossless = (fmt == QLatin1String("flac") || fmt == QLatin1String("wav")
+                               || fmt == QLatin1String("aiff") || fmt == QLatin1String("aif")
+                               || fmt == QLatin1String("alac"));
+        bool ok = true;
+        for (const QString &rawTok : std::as_const(tokens)) {
+            bool neg = false;
+            QString tok = rawTok;
+            if (tok.startsWith(QLatin1Char('-')) && tok.size() > 1) {
+                neg = true;
+                tok = tok.mid(1);
+            }
+            bool hit = false;
+            if (tok.startsWith(QLatin1String("title:"))) {
+                hit = title.contains(tok.mid(6));
+            } else if (tok.startsWith(QLatin1String("artist:"))) {
+                hit = artist.contains(tok.mid(7));
+            } else if (tok.startsWith(QLatin1String("album:"))) {
+                hit = album.contains(tok.mid(6));
+            } else if (tok.startsWith(QLatin1String("genre:"))) {
+                hit = genre.contains(tok.mid(6));
+            } else if (tok.startsWith(QLatin1String("format:"))) {
+                hit = fmt.contains(tok.mid(7));
+            } else if (tok.startsWith(QLatin1String("year:"))) {
+                hit = !yearStr.isEmpty() && yearStr == tok.mid(5);
+            } else if (tok == QLatin1String("is:lossless")) {
+                hit = lossless;
+            } else {
+                hit = title.contains(tok) || artist.contains(tok) || album.contains(tok) || genre.contains(tok)
+                    || (!yearStr.isEmpty() && yearStr == tok);
+            }
+            if (neg ? hit : !hit) {
+                ok = false;
+                break;
+            }
         }
+        if (ok)
+            out.append(v);
     }
     return out;
 }
