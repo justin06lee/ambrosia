@@ -761,7 +761,8 @@ Window {
             if (threadKey !== "") {
                 const all = MailStore.messages || [];
                 for (let i = 0; i < all.length; ++i) {
-                    if (!all[i].read && baseSubject(all[i].subject) === threadKey)
+                    if (!all[i].read && baseSubject(all[i].subject) === threadKey
+                            && (Prefs.includeRelated || all[i].mailbox === picked.mailbox))
                         MailStore.markRead(all[i].id, true);
                 }
             }
@@ -1199,6 +1200,7 @@ Window {
                     readonly property bool unread: !modelData.read
                     readonly property bool relatedHighlight: !sel && Prefs.highlightUngrouped
                         && Boolean(win.currentMsg && win.currentMsg.subject)
+                        && (Prefs.includeRelated || modelData.mailbox === win.currentMsg.mailbox)
                         && win.baseSubject(modelData.subject) !== ""
                         && win.baseSubject(modelData.subject) === win.baseSubject(win.currentMsg.subject)
 

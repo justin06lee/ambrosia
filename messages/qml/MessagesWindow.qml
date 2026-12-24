@@ -1444,8 +1444,15 @@ Window {
                     const guid = MessagesClient.activeChatGuid;
                     if (guid !== "" && guid === lastChatGuid && count > lastCount && Prefs.playSoundEffects) {
                         const newest = MessagesClient.activeMessages[count - 1];
-                        if (newest && newest.isFromMe !== true)
-                            App.playReceivedSound(Prefs.receivedSound);
+                        if (newest && newest.isFromMe !== true) {
+                            const known = win.isKnownSender(MessagesClient.activeChat());
+                            const me = String(Prefs.firstName || "").trim();
+                            const body = String(newest.text || "");
+                            const mentioned = Prefs.notifyMentions && me !== ""
+                                && body.toLowerCase().indexOf(me.toLowerCase()) >= 0;
+                            if (known || Prefs.notifyUnknown || mentioned)
+                                App.playReceivedSound(Prefs.receivedSound);
+                        }
                     }
                     lastChatGuid = guid;
                     lastCount = count;
