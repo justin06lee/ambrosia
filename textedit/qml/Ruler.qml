@@ -76,10 +76,10 @@ Item {
             Text {
                 visible: tick.numbered
                 x: 3
-                y: ruler.line + 4
+                y: ruler.line + 3.5
                 text: ruler.metric ? tick.index : tick.index / 2
                 font.family: Theme.uiFont
-                font.pixelSize: 10
+                font.pixelSize: 9
                 color: Look.rulerNumber
                 renderType: Text.NativeRendering
             }

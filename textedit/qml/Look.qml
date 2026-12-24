@@ -69,14 +69,14 @@ QtObject {
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#41403f" : "#e6e6e6")
     readonly property color fieldButton: dark ? "#3a3a39" : "#ececec"
-    readonly property color glyph: dark ? "#efefef" : "#1d1d1d"
+    readonly property color glyph: dark ? "#e0e0de" : "#4a4a4a"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
-    readonly property color controlText: dark ? "#e8e8e7" : "#1d1d1d"
+    readonly property color controlText: dark ? "#e8e8e7" : "#444444"
     readonly property color rulerFill: dark ? "#242322" : "#ffffff"
     readonly property color rulerMark: dark ? "#636261" : "#c5c5c5"
     readonly property color rulerEdgeTop: Theme.increaseContrast ? (dark ? "#7d7c7a" : "#9c9c9c") : (dark ? "#3f3e3c" : "#e9e9e9")
     readonly property color rulerEdge: Theme.increaseContrast ? (dark ? "#767676" : "#9c9c9c") : (dark ? "#323232" : "#e9e9e9")
-    readonly property color rulerNumber: dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color rulerNumber: dark ? "#d8d8d6" : "#444444"
     readonly property color marker: dark ? "#a5a5a4" : "#8a8a8a"
     readonly property color page: paperDark ? "#1e1e1e" : "#ffffff"
     // Wrap to Page, measured from macOS 27's TextEdit in Dark (2026-11-28):
@@ -89,9 +89,9 @@ QtObject {
     readonly property color desk: paperDark ? "#1e1e1e" : "#e7e7e7"
     readonly property color pageLine: paperDark ? "#555555" : "#b3b3b3"
     readonly property color text: paperDark ? "#ffffff" : "#000000"
-    readonly property color title: dark ? "#b8b7b6" : "#404040"
+    readonly property color title: dark ? "#c4c3c2" : "#484848"
     readonly property color titleInactive: dark ? "#6f6d6c" : "#b1b1b1"
-    readonly property color titleNote: dark ? "#a4a4a2" : "#898989"
+    readonly property color titleNote: dark ? "#9c9b99" : "#b0b0b0"
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#33ffffff" : "#26000000")
     readonly property color menu: dark ? "#31302e" : "#f5f5f5"
     readonly property color menuRim: Theme.increaseContrast ? (dark ? "#70ffffff" : "#55000000") : (dark ? "#3affffff" : "#22000000")

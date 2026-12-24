@@ -42,15 +42,14 @@ Rectangle {
     }
     Label {
         visible: button.glyph === ""
-        x: button.alignLeft ? 9 : 3
-        width: parent.width - (button.alignLeft ? 28 : 24)
+        x: 9
+        width: parent.width - 26
         anchors.verticalCenter: parent.verticalCenter
-        horizontalAlignment: button.alignLeft ? Text.AlignLeft : Text.AlignHCenter
+        horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: button.text
-        // Smaller than the menus' type: "Helvetica" is 46 wide in a Mac's.
-        font.pixelSize: 11
-        font.weight: button.alignLeft ? Font.Normal : 500
+        font.pixelSize: 12
+        font.weight: 400
         color: button.alignLeft ? Theme.color.label.primary : Look.controlText
     }
     Glyph {
