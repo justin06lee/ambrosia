@@ -247,6 +247,41 @@ Singleton {
         Quickshell.execDetached(["spectacle", "--region"]);
     }
 
+    // Shared POSIX shell fragment resolving English + current locale tesseract
+    // language pack (mirroring kit/livetext.h) and recognizing text from "$img".
+    readonly property string ocrRunScript:
+        'langs=""; avail=$(tesseract --list-langs 2>/dev/null | awk \'NR>1 && /^[A-Za-z0-9_]+$/ {print}\'); '
+        + 'loc=$(printf "%s" "${LC_ALL:-${LANG:-}}" | cut -d. -f1); extra=""; '
+        + 'case "$loc" in ko*) extra=kor;; ja*) extra=jpn;; zh_TW*|zh_HK*|zh_Hant*) extra=chi_tra;; zh*) extra=chi_sim;; '
+        + 'fr*) extra=fra;; de*) extra=deu;; es*) extra=spa;; it*) extra=ita;; pt*) extra=por;; ru*) extra=rus;; '
+        + 'ar*) extra=ara;; nl*) extra=nld;; pl*) extra=pol;; sv*) extra=swe;; tr*) extra=tur;; vi*) extra=vie;; '
+        + 'th*) extra=tha;; hi*) extra=hin;; uk*) extra=ukr;; esac; '
+        + 'printf "%s\\n" "$avail" | grep -qx eng && langs=eng; '
+        + 'if [ -n "$extra" ] && printf "%s\\n" "$avail" | grep -qx "$extra"; then langs="${langs:+$langs+}$extra"; fi; '
+        + 'if [ -n "$langs" ]; then txt=$(tesseract "$img" stdout -l "$langs" --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//"); '
+        + 'else txt=$(tesseract "$img" stdout --psm 3 2>/dev/null | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//"); fi; '
+
+    function extractTextFromScreen() {
+        Quickshell.execDetached(["sh", "-c",
+            'umask 077; sfx="$1"; dir="${XDG_RUNTIME_DIR:-/tmp}"; img=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png") || exit 1; trap \'rm -f -- "$img"\' EXIT; '
+            + 'spectacle --background --nonotify --region --output "$img" >/dev/null 2>&1; [ -s "$img" ] || exit 0; '
+            + session.ocrRunScript
+            + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; command -v notify-send >/dev/null 2>&1 && notify-send -a "Live Text" -- "Copied Text from Screen" "$(printf "%s" "$txt" | cut -c1-120)"; '
+            + 'else command -v notify-send >/dev/null 2>&1 && notify-send -a "Live Text" -- "No Text Found" "Could not recognize text in the selected region."; fi',
+            "sh", Settings.uiSoundEffects ? "1" : "0"]);
+    }
+
+    function extractTextFromImage(path, appName) {
+        if (!path)
+            return;
+        Quickshell.execDetached(["sh", "-c",
+            'img="$1"; sfx="$2"; app="$3"; [ -f "$img" ] || exit 0; '
+            + session.ocrRunScript
+            + 'if [ -n "$txt" ]; then printf "%s" "$txt" | wl-copy; [ "$sfx" = "1" ] && /usr/lib/ambrosia/sound complete || true; command -v notify-send >/dev/null 2>&1 && notify-send -a "$app" -- "Copied Live Text" "$(printf "%s" "$txt" | cut -c1-120)"; '
+            + 'else command -v notify-send >/dev/null 2>&1 && notify-send -a "$app" -- "Live Text" "No text found in image."; fi',
+            "sh", String(path), Settings.uiSoundEffects ? "1" : "0", String(appName || "Live Text")]);
+    }
+
     // What was last asked for, for the words when it doesn't happen.
     property string leavingBy: "logout"
     // A log out that an app held up (a document it asks about, left

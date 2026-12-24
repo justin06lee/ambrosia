@@ -4626,10 +4626,13 @@ describe("QML runtime hygiene", () => {
             missing.push("shell/Dock.qml missing activeDrops on Downloads DropArea");
         if (!readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8").includes("function dropOn(urls, dir, offered) {\n        Qt.callLater(springEnd);"))
             missing.push("files/qml/FinderWindow.qml missing early springEnd in dropOn");
-        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes('dir="${XDG_RUNTIME_DIR:-/tmp}"; tmp=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png")'))
-            missing.push("shell/Search.qml missing XDG_RUNTIME_DIR OCR temp");
-        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("re.search(") || !readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("cut -c1-120"))
-            missing.push("shell/MenuBar.qml missing regex qdbus6 ColorPicker parser or UTF-8 cut");
+        const sessionQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
+        if (!sessionQml.includes('dir="${XDG_RUNTIME_DIR:-/tmp}"; img=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png")') || !sessionQml.includes("cut -c1-120"))
+            missing.push("shell/Session.qml missing XDG_RUNTIME_DIR OCR temp or UTF-8 cut");
+        if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes("Session.extractTextFromScreen()"))
+            missing.push("shell/Search.qml missing Session.extractTextFromScreen() wiring");
+        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("re.search(") || !readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("Session.extractTextFromScreen()"))
+            missing.push("shell/MenuBar.qml missing regex qdbus6 ColorPicker parser or Session.extractTextFromScreen()");
 
         expect(missing).toEqual([]);
     });
