@@ -203,7 +203,7 @@ package_ambrosia-shell() {
   # one and draws with the other. ambrosia-glass: the shell's QML imports
   # its module, and the session's kwinrc switches its effect on.
   depends=(ambrosia-theme ambrosia-decoration ambrosia-style ambrosia-input ambrosia-glass quickshell-dbusmenu-source kwin plasma-workspace kde-cli-tools kconfig dbus
-           qt6-svg qt6-imageformats upower dconf noto-fonts-emoji)
+           qt6-svg qt6-imageformats upower dconf noto-fonts-emoji python)
   backup=(etc/xdg/ambrosia/kdeglobals etc/xdg/ambrosia/kwinrc etc/xdg/ambrosia/kwinrulesrc
           etc/xdg/ambrosia/breezerc etc/xdg/ambrosia/mimeapps.list etc/xdg/ambrosia/kcminputrc
           etc/xdg/ambrosia/konsolerc)

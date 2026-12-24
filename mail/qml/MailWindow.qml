@@ -1744,6 +1744,33 @@ Window {
                                 }
                             }
                         }
+                        Rectangle {
+                            visible: Array.isArray(win.currentMsg.attachments) && win.currentMsg.attachments.length > 1
+                            height: 28
+                            width: saveAllLbl.implicitWidth + 20
+                            radius: 8
+                            color: saveAllMa.containsMouse ? Look.accentSoft : "transparent"
+                            border.width: 0.75
+                            border.color: Look.hairline
+                            Accessible.role: Accessible.Button
+                            Accessible.name: "Save All Attachments"
+                            Text {
+                                id: saveAllLbl
+                                anchors.centerIn: parent
+                                text: "Save All…"
+                                textFormat: Text.PlainText
+                                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
+                                color: Look.accent
+                                renderType: Text.NativeRendering
+                            }
+                            MouseArea {
+                                id: saveAllMa
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: App.saveAllAttachments(win, win.currentMsg.attachments)
+                            }
+                        }
                     }
 
                     Platform.Menu {

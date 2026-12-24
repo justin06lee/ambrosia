@@ -3,9 +3,12 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QQmlEngine>
+#include <QQuickWindow>
 #include <QTimer>
 #include <QVariantList>
 #include <QVariantMap>
+
+#include <functional>
 
 // Native BlueBubbles iMessage/SMS bridge + local cache & iCloud Contacts lookup.
 class MessagesClient : public QObject {
@@ -51,6 +54,8 @@ public:
     Q_INVOKABLE bool sendAttachment(const QString &filePath);
     Q_INVOKABLE bool sendAttachmentTo(const QString &chatGuid, const QString &filePath);
     Q_INVOKABLE void openAttachment(const QString &guid, const QString &name, const QString &localPath = QString());
+    Q_INVOKABLE void saveAttachment(QQuickWindow *parent, const QString &guid, const QString &name, const QString &localPath = QString());
+    Q_INVOKABLE void revealAttachment(const QString &guid, const QString &name, const QString &localPath = QString());
     Q_INVOKABLE void sendTapback(const QString &messageGuid, const QString &reaction);
     Q_INVOKABLE void startNewChat(const QString &address, const QString &message);
     Q_INVOKABLE bool isPinned(const QString &guid) const;
@@ -80,6 +85,8 @@ private:
     void loadContacts();
     void seedWelcome();
     void fetchMessages(const QString &chatGuid);
+    void resolveAttachment(const QString &guid, const QString &name, const QString &localPath,
+                           std::function<void(const QString &)> onReady);
     QString resolveName(const QString &address, const QString &fallback) const;
     QString initialsOf(const QString &name) const;
     QString formatTimestamp(qint64 ms) const;

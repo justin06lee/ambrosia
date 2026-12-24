@@ -29,6 +29,11 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Import Mailboxes…"; onTriggered: bar.win.importMailboxes() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Save As…"; shortcut: "Ctrl+Shift+S"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.saveSelectedAs() }
+        Platform.MenuItem {
+            text: "Save Attachments…"
+            enabled: Array.isArray(bar.win.currentMsg.attachments) && bar.win.currentMsg.attachments.length > 0
+            onTriggered: App.saveAllAttachments(bar.win, bar.win.currentMsg.attachments)
+        }
         Platform.MenuItem { text: "Print…"; shortcut: "Ctrl+P"; enabled: bar.win.selectedId !== ""; onTriggered: bar.win.printSelected() }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Close Window"; shortcut: "Ctrl+W"; onTriggered: bar.win.close() }

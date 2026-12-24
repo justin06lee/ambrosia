@@ -1535,10 +1535,43 @@ Window {
                                     id: aMa
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: MessagesClient.openAttachment(aGuid, aName, aPath)
+                                    onClicked: function(mouse) {
+                                        if (mouse.button === Qt.RightButton) {
+                                            msgAttMenu.attGuid = aGuid;
+                                            msgAttMenu.attName = aName;
+                                            msgAttMenu.attPath = aPath;
+                                            msgAttMenu.open();
+                                        } else {
+                                            MessagesClient.openAttachment(aGuid, aName, aPath);
+                                        }
+                                    }
                                 }
                             }
+                        }
+                    }
+
+                    Platform.Menu {
+                        id: msgAttMenu
+                        property string attGuid: ""
+                        property string attName: ""
+                        property string attPath: ""
+                        Platform.MenuItem {
+                            text: "Open Attachment"
+                            enabled: msgAttMenu.attGuid !== "" || msgAttMenu.attPath !== ""
+                            onTriggered: MessagesClient.openAttachment(msgAttMenu.attGuid, msgAttMenu.attName, msgAttMenu.attPath)
+                        }
+                        Platform.MenuItem {
+                            text: "Save Attachment…"
+                            enabled: msgAttMenu.attGuid !== "" || msgAttMenu.attPath !== ""
+                            onTriggered: MessagesClient.saveAttachment(win, msgAttMenu.attGuid, msgAttMenu.attName, msgAttMenu.attPath)
+                        }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem {
+                            text: "Reveal in Files"
+                            enabled: msgAttMenu.attGuid !== "" || msgAttMenu.attPath !== ""
+                            onTriggered: MessagesClient.revealAttachment(msgAttMenu.attGuid, msgAttMenu.attName, msgAttMenu.attPath)
                         }
                     }
 
