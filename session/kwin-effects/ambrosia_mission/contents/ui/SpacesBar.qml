@@ -195,6 +195,8 @@ Item {
                         color: Theme.color.material.thick.tint
                         border.width: 1
                         border.color: Theme.color.glass.edge
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Close " + String((space.modelData && space.modelData.name) ?? "Desktop")
 
                         Repeater {
                             model: [45, -45]
@@ -210,7 +212,11 @@ Item {
                             }
                         }
 
-                        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: bar.removed(space.index) }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: bar.removed(space.index)
+                        }
                     }
                 }
 
@@ -253,7 +259,7 @@ Item {
                             bar.dragTarget = hit >= 0 ? hit : bar.dragTarget;
                         }
                     }
-                    onReleased: {
+                    onReleased: (mouse) => {
                         if (dragging) {
                             const from = bar.dragFrom;
                             const to = bar.dragTarget;
@@ -262,7 +268,7 @@ Item {
                             dragging = false;
                             if (from >= 0 && to >= 0 && from !== to)
                                 bar.reordered(from, to);
-                        } else {
+                        } else if (mouse.x >= 0 && mouse.x <= width && mouse.y >= 0 && mouse.y <= height) {
                             bar.picked(space.index);
                         }
                     }
