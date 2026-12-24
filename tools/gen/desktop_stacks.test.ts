@@ -108,14 +108,34 @@ describe("Desktop Stacks & Mounted External Drives", () => {
             hardDisks: false,
             externalDisks: true,
             optical: true,
+            servers: false,
             foldersFirstDesktop: false,
         });
-        expect(Stacks.parseFilesConf("[General]\ndesktopHardDisks=true\ndesktopExternalDisks=false\ndesktopOptical=false\nfoldersFirstDesktop=true\n")).toEqual({
+        expect(Stacks.parseFilesConf("[General]\ndesktopHardDisks=true\ndesktopExternalDisks=false\ndesktopOptical=false\ndesktopServers=true\nfoldersFirstDesktop=true\n")).toEqual({
             hardDisks: true,
             externalDisks: false,
             optical: false,
+            servers: true,
             foldersFirstDesktop: true,
         });
+    });
+
+    test("parseNetworkMounts lists SMB/NFS/SSHFS shares only when desktopServers is enabled", () => {
+        const sample = [
+            "/dev/nvme0n1p2 / ext4 rw,relatime 0 0",
+            "gvfsd-fuse /run/user/1000/gvfs fuse.gvfsd-fuse rw,nosuid 0 0",
+            "//nas.local/Media\\040Share /mnt/Media\\040Share cifs rw,vers=3.0 0 0",
+            "nas.local:/export/backups /mnt/Backups nfs4 rw 0 0",
+            "user@studio:/srv/assets /home/u/Studio fuse.sshfs rw 0 0",
+            "//nas.local/Media\\040Share /mnt/Media\\040Share cifs rw,vers=3.0 0 0",
+        ].join("\n");
+        expect(Stacks.parseNetworkMounts(sample, { servers: false })).toEqual([]);
+        const mounts = Stacks.parseNetworkMounts(sample, { servers: true });
+        expect(mounts.map((m: any) => [m.name, m.path, m.icon, m.isServer, m.device])).toEqual([
+            ["Media Share", "/mnt/Media Share", "image://icon/network-server", true, ""],
+            ["Backups", "/mnt/Backups", "image://icon/network-server", true, ""],
+            ["Studio", "/home/u/Studio", "image://icon/network-server", true, ""],
+        ]);
     });
 
     test("parses Finder tags, resolves tag colors, and stacks Desktop files by Tags", () => {
