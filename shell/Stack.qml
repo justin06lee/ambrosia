@@ -243,7 +243,8 @@ Item {
             + 'try:\n'
             + '    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:\n'
             + '        if os.path.isdir(p) and not os.path.islink(p):\n'
-            + '            for dp, _, fns in os.walk(p):\n'
+            + '            for dp, dns, fns in os.walk(p):\n'
+            + '                dns[:] = [sub for sub in dns if not os.path.islink(os.path.join(dp, sub))]\n'
             + '                rel = os.path.relpath(dp, d)\n'
             + '                added = False\n'
             + '                for fn in fns:\n'
@@ -255,7 +256,7 @@ Item {
             + '    os.replace(tmp, out)\n'
             + 'except Exception:\n'
             + '    try:\n'
-            + '        if os.path.exists(tmp): os.remove(tmp)\n'
+            + '        if os.path.lexists(tmp): os.remove(tmp)\n'
             + '    except OSError: pass\n'
             + '    raise\n',
             path]);

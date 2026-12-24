@@ -3799,7 +3799,7 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8").includes("const seen = Object.create(null);"))
             missing.push("shell/StatusPopover.qml missing null-proto Wi-Fi dedup map");
         const deskQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
-        if (!deskQml.includes('f"{out}.{os.getpid()}.tmp"') || !deskQml.includes("1000000000000"))
+        if (!deskQml.includes('f".{os.path.basename(out)}.{os.getpid()}.tmp"') || !deskQml.includes("1000000000000"))
             missing.push("shell/DesktopIcons.qml missing PID-scoped compress temp or TB formatting");
         if (!readFileSync(join(ROOT, "shell/Apps.qml"), "utf8").includes('cfg="${XDG_CONFIG_HOME:-$HOME/.config}"'))
             missing.push("shell/Apps.qml missing XDG_CONFIG_HOME autostart support");
