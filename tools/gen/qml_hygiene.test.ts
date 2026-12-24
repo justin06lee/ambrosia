@@ -170,7 +170,10 @@ describe("QML runtime hygiene", () => {
 
     test("every Theme.<prop> access in QML resolves to a real Ambrosia.Theme property", () => {
         const themeSrc = readFileSync(join(ROOT, "dist/qml/Ambrosia/Theme.qml"), "utf8");
-        const topProps = new Set(Array.from(themeSrc.matchAll(/^\s*(?:readonly\s+)?property\s+\S+\s+(\w+):/gm), m => m[1] ?? ""));
+        const topProps = new Set([
+            ...Array.from(themeSrc.matchAll(/^\s*(?:readonly\s+)?property\s+\S+\s+(\w+):/gm), m => m[1] ?? ""),
+            ...Array.from(themeSrc.matchAll(/^\s*function\s+(\w+)\s*\(/gm), m => m[1] ?? ""),
+        ]);
         expect(topProps.has("uiFont")).toBe(true);
         const bad: string[] = [];
         for (const file of collectQml(ROOT)) {
