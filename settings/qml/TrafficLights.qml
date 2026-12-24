@@ -79,10 +79,10 @@ Row {
             }
             Timer {
                 id: tileLinger
-                interval: 600
+                interval: 450
                 onTriggered: {
                     if (!lightHover.hovered || tap.pressed || !lights.active) return;
-                    const pt = light.mapToItem(null, 0, light.height + 6);
+                    const pt = light.mapToItem(null, light.width / 2, light.height + 6);
                     App.offerWindowMenu(Math.round(pt.x), Math.round(pt.y));
                 }
             }

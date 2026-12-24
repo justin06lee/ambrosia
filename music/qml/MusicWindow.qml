@@ -682,6 +682,8 @@ Window {
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: windowMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
         }
 
         // Drag-and-drop audio files right onto Music to import & play!
@@ -2346,18 +2348,22 @@ Window {
             Image {
                 id: fsBackdropImg
                 anchors.fill: parent
-                visible: status === Image.Ready
+                visible: false
                 source: (win.fullScreenPlayerOpen && Library.currentTrack && Library.currentTrack.art) ? Library.currentTrack.art : ""
                 sourceSize: Qt.size(640, 640)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
-                layer.enabled: true
-                layer.effect: MultiEffect {
-                    blurEnabled: true
-                    blur: 1.0
-                    blurMax: 64
-                    saturation: 0.35
-                }
+                layer.enabled: status === Image.Ready
+            }
+            MultiEffect {
+                anchors.fill: parent
+                visible: fsBackdropImg.status === Image.Ready
+                source: fsBackdropImg
+                autoPaddingEnabled: false
+                blurEnabled: true
+                blur: 1.0
+                blurMax: 64
+                saturation: 0.35
             }
             Rectangle {
                 anchors.fill: parent

@@ -989,6 +989,8 @@ Window {
         layer.effect: MultiEffect {
             maskEnabled: true
             maskSource: windowMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1.0
         }
 
         // Keyboard navigation & macOS Mail shortcuts when no modal sheet or search input is active.
