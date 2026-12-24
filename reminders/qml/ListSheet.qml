@@ -223,6 +223,7 @@ Rectangle {
                     acceptedButtons: Qt.RightButton
                     onPressed: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
+                            mouse.accepted = true;
                             name.forceActiveFocus();
                             remNameCtxMenu.open();
                         }
@@ -230,9 +231,14 @@ Rectangle {
                 }
                 Platform.Menu {
                     id: remNameCtxMenu
+                    onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                    onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: name.canUndo; onTriggered: name.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: name.canRedo; onTriggered: name.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: name.selectedText.length > 0; onTriggered: name.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: name.selectedText.length > 0; onTriggered: name.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: name.paste() }
+                    Platform.MenuItem { text: "Paste"; enabled: name.canPaste; onTriggered: name.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: name.text.length > 0; onTriggered: name.selectAll() }
                 }
@@ -337,6 +343,7 @@ Rectangle {
                             acceptedButtons: Qt.RightButton
                             onPressed: (mouse) => {
                                 if (mouse.button === Qt.RightButton) {
+                                    mouse.accepted = true;
                                     tagsField.forceActiveFocus();
                                     tagsCtxMenu.open();
                                 }
@@ -344,9 +351,14 @@ Rectangle {
                         }
                         Platform.Menu {
                             id: tagsCtxMenu
+                            onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                            onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                            Platform.MenuItem { text: "Undo"; enabled: tagsField.canUndo; onTriggered: tagsField.undo() }
+                            Platform.MenuItem { text: "Redo"; enabled: tagsField.canRedo; onTriggered: tagsField.redo() }
+                            Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Cut"; enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.copy() }
-                            Platform.MenuItem { text: "Paste"; onTriggered: tagsField.paste() }
+                            Platform.MenuItem { text: "Paste"; enabled: tagsField.canPaste; onTriggered: tagsField.paste() }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Select All"; enabled: tagsField.text.length > 0; onTriggered: tagsField.selectAll() }
                         }
@@ -389,6 +401,7 @@ Rectangle {
                             acceptedButtons: Qt.RightButton
                             onPressed: (mouse) => {
                                 if (mouse.button === Qt.RightButton) {
+                                    mouse.accepted = true;
                                     textField.forceActiveFocus();
                                     kwCtxMenu.open();
                                 }
@@ -396,9 +409,14 @@ Rectangle {
                         }
                         Platform.Menu {
                             id: kwCtxMenu
+                            onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                            onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                            Platform.MenuItem { text: "Undo"; enabled: textField.canUndo; onTriggered: textField.undo() }
+                            Platform.MenuItem { text: "Redo"; enabled: textField.canRedo; onTriggered: textField.redo() }
+                            Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Cut"; enabled: textField.selectedText.length > 0; onTriggered: textField.cut() }
                             Platform.MenuItem { text: "Copy"; enabled: textField.selectedText.length > 0; onTriggered: textField.copy() }
-                            Platform.MenuItem { text: "Paste"; onTriggered: textField.paste() }
+                            Platform.MenuItem { text: "Paste"; enabled: textField.canPaste; onTriggered: textField.paste() }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Select All"; enabled: textField.text.length > 0; onTriggered: textField.selectAll() }
                         }
