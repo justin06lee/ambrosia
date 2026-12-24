@@ -71,8 +71,29 @@ Platform.MenuBar {
         Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: bar.disks.act("close", bar.disks.close) }
     }
     Menu {
+        id: editMenu
         title: "Edit"
-        Platform.MenuItem { text: "Copy"; shortcut: "Ctrl+C"; enabled: bar.disks.item !== null; onTriggered: bar.disks.act("copy", bar.disks.copySelected) }
+        readonly property var field: (bar.disks.activeFocusItem, bar.disks.activeTextField())
+        readonly property bool secret: bar.disks.isSecretField(field)
+        Platform.MenuItem { text: "Undo"; shortcut: "Ctrl+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: { const f = bar.disks.activeTextField(); if (f && f.canUndo) f.undo(); } }
+        Platform.MenuItem { text: "Redo"; shortcut: "Ctrl+Shift+Z"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: { const f = bar.disks.activeTextField(); if (f && f.canRedo) f.redo(); } }
+        Platform.MenuSeparator {}
+        Platform.MenuItem { text: "Cut"; shortcut: "Ctrl+X"; enabled: editMenu.field !== null && !editMenu.secret && !editMenu.field.readOnly && String(editMenu.field.selectedText || "").length > 0; onTriggered: { const f = bar.disks.activeTextField(); if (f && !bar.disks.isSecretField(f) && !f.readOnly) f.cut(); } }
+        Platform.MenuItem {
+            text: "Copy"
+            shortcut: "Ctrl+C"
+            enabled: editMenu.field !== null ? (!editMenu.secret && String(editMenu.field.selectedText || "").length > 0) : (bar.disks.item !== null)
+            onTriggered: {
+                const f = bar.disks.activeTextField();
+                if (f !== null) {
+                    if (!bar.disks.isSecretField(f)) f.copy();
+                } else {
+                    bar.disks.act("copy", bar.disks.copySelected);
+                }
+            }
+        }
+        Platform.MenuItem { text: "Paste"; shortcut: "Ctrl+V"; enabled: editMenu.field !== null && !editMenu.field.readOnly && Boolean(editMenu.field.canPaste); onTriggered: { const f = bar.disks.activeTextField(); if (f && !f.readOnly) f.paste(); } }
+        Platform.MenuItem { text: "Select All"; shortcut: "Ctrl+A"; enabled: editMenu.field !== null; onTriggered: { const f = bar.disks.activeTextField(); if (f) f.selectAll(); } }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Erase…"; shortcut: "Ctrl+Shift+E"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("erase", bar.disks.askErase) }
         Platform.MenuItem { text: "Partition…"; enabled: bar.disks.may.erase; onTriggered: bar.disks.act("partition", bar.disks.askPartition) }

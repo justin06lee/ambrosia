@@ -642,7 +642,15 @@ Window {
     Shortcut { sequences: ["Ctrl++", "Meta++", "Ctrl+=", "Meta+="]; onActivated: win.act("larger", () => win.setSize(win.size + 0.1)); onActivatedAmbiguously: win.act("larger", () => win.setSize(win.size + 0.1)) }
     Shortcut { sequences: ["Ctrl+-", "Meta+-"]; onActivated: win.act("smaller", () => win.setSize(win.size - 0.1)); onActivatedAmbiguously: win.act("smaller", () => win.setSize(win.size - 0.1)) }
     Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.act("info", () => win.infoShown = !win.infoShown); onActivatedAmbiguously: win.act("info", () => win.infoShown = !win.infoShown) }
-    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !toolbar.search.editing && win.infoFamily !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
+    function activeTextField() {
+        const f = win.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
+    function isSecretField(f) {
+        return !!(f && (f.echoMode === TextInput.Password || f.echoMode === TextInput.PasswordEchoOnEdit));
+    }
+
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && !toolbar.search.editing && win.infoFamily !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
     Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !toolbar.search.editing; onActivated: win.act("copySample", win.copySampleText); onActivatedAmbiguously: win.act("copySample", win.copySampleText) }
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
     Shortcut { sequences: ["Ctrl+Alt+Right", "Meta+Alt+Right"]; enabled: win.opened !== ""; onActivated: win.act("nextFace", () => win.step(1)); onActivatedAmbiguously: win.act("nextFace", () => win.step(1)) }

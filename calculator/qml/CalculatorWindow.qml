@@ -701,7 +701,15 @@ Window {
     }
     onSidebarChanged: now = Date.now()
 
-    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !win.mathNotes; onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
+    function activeTextField() {
+        const f = win.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
+    function isSecretField(f) {
+        return !!(f && (f.echoMode === TextInput.Password || f.echoMode === TextInput.PasswordEchoOnEdit));
+    }
+
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: !win.mathNotes && (win.activeFocusItem, win.activeTextField() === null); onActivated: win.act("copy", win.copy); onActivatedAmbiguously: win.act("copy", win.copy) }
     Shortcut { sequences: ["Ctrl+Shift+C", "Meta+Shift+C"]; enabled: !win.mathNotes; onActivated: win.act("copyExpr", win.copyExpression); onActivatedAmbiguously: win.act("copyExpr", win.copyExpression) }
     Shortcut {
         sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]
@@ -715,9 +723,9 @@ Window {
         onActivated: win.act("print", win.printDocument)
         onActivatedAmbiguously: win.act("print", win.printDocument)
     }
-    Shortcut { sequences: ["Ctrl+V", "Meta+V"]; enabled: !win.mathNotes; onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
+    Shortcut { sequences: ["Ctrl+V", "Meta+V"]; enabled: !win.mathNotes && (win.activeFocusItem, win.activeTextField() === null); onActivated: win.act("paste", win.paste); onActivatedAmbiguously: win.act("paste", win.paste) }
     Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: !win.programmer && !win.rpn && !win.mathNotes; onActivated: win.act("find", win.openHistorySearch); onActivatedAmbiguously: win.act("find", win.openHistorySearch) }
-    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !win.mathNotes && win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
+    Shortcut { sequences: ["Ctrl+A", "Meta+A"]; enabled: !win.mathNotes && (win.activeFocusItem, win.activeTextField() === null) && win.sidebar && win.history.length > 0; onActivated: win.act("all", win.chooseAll); onActivatedAmbiguously: win.act("all", win.chooseAll) }
     Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: win.act("close", win.close); onActivatedAmbiguously: win.act("close", win.close) }
     Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.act("minimize", win.showMinimized); onActivatedAmbiguously: win.act("minimize", win.showMinimized) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("basic", () => win.setMode("basic")); onActivatedAmbiguously: win.act("basic", () => win.setMode("basic")) }

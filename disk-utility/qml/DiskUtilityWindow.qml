@@ -834,7 +834,15 @@ Window {
     Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.act("restore", win.askRestore); onActivatedAmbiguously: win.act("restore", win.askRestore) }
     Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.act("volumes", () => win.everything = false); onActivatedAmbiguously: win.act("volumes", () => win.everything = false) }
     Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.act("devices", () => win.everything = true); onActivatedAmbiguously: win.act("devices", () => win.everything = true) }
-    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: win.renaming === "" && win.item !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
+    function activeTextField() {
+        const f = win.activeFocusItem;
+        return (f && typeof f.copy === "function" && typeof f.selectAll === "function") ? f : null;
+    }
+    function isSecretField(f) {
+        return !!(f && (f.echoMode === TextInput.Password || f.echoMode === TextInput.PasswordEchoOnEdit));
+    }
+
+    Shortcut { sequences: ["Ctrl+C", "Meta+C"]; enabled: (win.activeFocusItem, win.activeTextField() === null) && win.renaming === "" && win.item !== null; onActivated: win.act("copy", win.copySelected); onActivatedAmbiguously: win.act("copy", win.copySelected) }
     Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown); onActivatedAmbiguously: win.act("sidebar", () => win.sidebarShown = !win.sidebarShown) }
     Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; onActivated: win.act("snapshots", win.toggleSnapshots); onActivatedAmbiguously: win.act("snapshots", win.toggleSnapshots) }
 
