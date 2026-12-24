@@ -7,6 +7,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
     property bool allowRequests: true
     property var requestModes: [qsTr("Everyone"), qsTr("Contacts Only")]
     property int requestModeIndex: 0
@@ -21,7 +22,7 @@ Rectangle {
     implicitHeight: 370
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     onDarkChanged: {
         allowTickCanvas.requestPaint()
@@ -38,8 +39,8 @@ Rectangle {
         height: 16
         radius: 4.5
         color: root.allowRequests
-            ? (root.dark ? "#434141" : "#dbdbdb")
-            : (root.dark ? "#393838" : "#e6e6e6")
+            ? (root.matchNib ? (root.dark ? "#3e3e3e" : "#d4d4d4") : "#017aff")
+            : (root.dark ? "#343434" : "#dedede")
 
         Canvas {
             id: allowTickCanvas
@@ -49,7 +50,7 @@ Rectangle {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
+                ctx.strokeStyle = root.matchNib ? (root.dark ? "#e3e2e2" : "#212121") : "#ffffff"
                 ctx.lineWidth = 1.8
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -77,7 +78,8 @@ Rectangle {
         color: root.dark ? "#e0e0e0" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -95,7 +97,7 @@ Rectangle {
         width: 124.5
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 12
@@ -104,7 +106,8 @@ Rectangle {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -150,7 +153,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Blocked users zebra table (16, 82, 372×244)
@@ -181,7 +185,7 @@ Rectangle {
                     width: parent.width
                     height: 36
                     color: (index % 2 === 1)
-                        ? (root.dark ? "#2c2c2c" : "#f4f5f5")
+                        ? (root.dark ? "#292929" : "#f4f5f5")
                         : (root.dark ? "#1e1e1e" : "#ffffff")
                 }
             }
@@ -207,7 +211,8 @@ Rectangle {
                         color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#dfdfdf" : "#262626")
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        renderType: Text.QtRendering
+                        font.variableAxes: ({ opsz: 13 })
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {

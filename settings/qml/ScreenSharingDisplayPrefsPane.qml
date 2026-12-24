@@ -9,17 +9,18 @@ Rectangle {
     implicitHeight: 180
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
-    property int displayMode: 0  // 0 = Scale to fit, 1 = Show full size
-    property int scrollMode: 0   // 0 = edge, 1 = continuous, 2 = scrollbars only
+    property bool matchNib: false
+    property int displayMode: 1  // 0 = Scale to fit, 1 = Show full size
+    property int scrollMode: 1   // 0 = edge, 1 = continuous, 2 = scrollbars only
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnText: dark ? "#e3e3e3" : "#343434"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color btnText: dark ? "#e3e3e3" : "#242424"
+    readonly property color checkFill: dark ? "#343434" : "#dedede"
+    readonly property color checkActiveFill: matchNib ? (dark ? "#3e3e3e" : "#d4d4d4") : "#017aff"
+    readonly property color checkGlyph: matchNib ? (dark ? "#e3e2e2" : "#212121") : "#ffffff"
 
     component RadioRow: Item {
         id: row
@@ -37,11 +38,10 @@ Rectangle {
 
             Rectangle {
                 visible: row.checked
-                x: 5
-                y: 5
-                width: 6
-                height: 6
-                radius: 3
+                anchors.centerIn: parent
+                width: 5
+                height: 5
+                radius: 2.5
                 color: root.checkGlyph
             }
         }
@@ -51,8 +51,9 @@ Rectangle {
             text: row.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: row.picked() }
     }
@@ -64,8 +65,9 @@ Rectangle {
         text: "When viewing a computer with a larger screen:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     RadioRow {
@@ -88,8 +90,9 @@ Rectangle {
         text: "Scroll the screen:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     RadioRow {

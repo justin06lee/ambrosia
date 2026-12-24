@@ -8,10 +8,10 @@ Rectangle {
     implicitHeight: 98
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
-    property string statusText: "Contacting “%@”..."
+    property string statusText: ""
     property real progress: 0.0
     signal cancelled()
 
@@ -24,8 +24,9 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Horizontal progress bar: x=76..381.5 (w=305.5), y=51..59 (h=8), r=4 with 0.5pt nested rim
@@ -36,7 +37,7 @@ Rectangle {
         width: 305.5
         height: 8
         radius: 4
-        color: root.dark ? "#3d3b3b" : "#dfdfdf"
+        color: root.dark ? "#3a3a3a" : "#d5d5d5"
 
         Rectangle {
             x: 0.5
@@ -44,7 +45,7 @@ Rectangle {
             width: parent.width - 1
             height: parent.height - 1
             radius: 3.5
-            color: root.dark ? "#353333" : "#f0f0f0"
+            color: root.dark ? "#303030" : "#e8e8e8"
             clip: true
 
             Rectangle {
@@ -77,7 +78,7 @@ Rectangle {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
+                ctx.strokeStyle = root.dark ? "#1e1e1e" : "#f6f6f6"
                 ctx.lineWidth = 1.5
                 ctx.lineCap = "round"
                 ctx.beginPath()
