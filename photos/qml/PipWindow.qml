@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import QtMultimedia
 import Ambrosia
@@ -101,14 +102,25 @@ Window {
     }
 
     Rectangle {
+        id: pipMask
+        anchors.fill: parent
+        radius: 14
+        visible: false
+        layer.enabled: true
+    }
+
+    Rectangle {
         id: surface
         anchors.fill: parent
         radius: 14
         color: "#0e0e0e"
-        border.width: 1
-        border.color: "#38ffffff"
         clip: true
         focus: true
+        layer.enabled: !App.offscreen
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: pipMask
+        }
 
         Keys.onSpacePressed: (event) => { pipWin.togglePlay(); event.accepted = true; }
         Keys.onEscapePressed: (event) => { pipWin.closeAndStop(); event.accepted = true; }
@@ -319,5 +331,14 @@ Window {
                 onPressed: pipWin.startSystemResize(Qt.RightEdge | Qt.BottomEdge)
             }
         }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 14
+        color: "transparent"
+        border.width: 1
+        border.color: "#38ffffff"
+        z: 999
     }
 }
