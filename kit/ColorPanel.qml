@@ -39,8 +39,8 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ground: dark ? "#292623" : "#ffffff"
     readonly property color raised: dark ? "#3b3937" : "#ececec"
-    readonly property color chosenFill: dark ? "#4a4744" : "#fafafa"
-    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#7f7b78" : "#e2e2e2")
+    readonly property color chosenFill: dark ? "#4a4744" : "#fcfcfc"
+    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#625e5c" : "#ebebeb")
     readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#42403d" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858383" : "#8c8c8c") : (dark ? "#323030" : "#eeeeee")
@@ -339,10 +339,11 @@ Window {
             color: panel.dark ? "#d0ffffff" : "#b0000000"
         }
         Rectangle {
-            x: bar.value * (bar.width - width)
+            readonly property real pad: bar.verticalThumb ? 0 : 2
+            x: pad + bar.value * (bar.width - width - 2 * pad)
             anchors.verticalCenter: parent.verticalCenter
-            width: bar.verticalThumb ? 10 : bar.height
-            height: bar.verticalThumb ? 20 : bar.height
+            width: bar.verticalThumb ? 10 : Math.max(12, bar.height - 4)
+            height: bar.verticalThumb ? 20 : Math.max(12, bar.height - 4)
             radius: bar.verticalThumb ? 5 : height / 2
             color: "white"
             border.width: bar.verticalThumb ? 0.5 : 0
@@ -359,8 +360,9 @@ Window {
             anchors.fill: parent
             preventStealing: true
             function at(mouse) {
-                const thumbW = bar.verticalThumb ? 10 : bar.height;
-                bar.moved(Math.max(0, Math.min(1, (mouse.x - thumbW / 2) / Math.max(1, bar.width - thumbW))));
+                const pad = bar.verticalThumb ? 0 : 2;
+                const thumbW = bar.verticalThumb ? 10 : Math.max(12, bar.height - 4);
+                bar.moved(Math.max(0, Math.min(1, (mouse.x - pad - thumbW / 2) / Math.max(1, bar.width - thumbW - 2 * pad))));
             }
             onPressed: (mouse) => at(mouse)
             onPositionChanged: (mouse) => { if (pressed) at(mouse); }
@@ -630,7 +632,7 @@ Window {
                     text: "Colors"
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    color: panel.active ? (panel.dark ? "#a5a4a4" : "#454545") : panel.faint
+                    color: panel.active ? (panel.dark ? "#a6a5a4" : "#646464") : panel.faint
                 }
             }
 
@@ -661,63 +663,72 @@ Window {
                     Accessible.role: Accessible.PageTab
                     Accessible.name: ({ wheel: "Color Wheel", sliders: "Color Sliders", palettes: "Color Palettes", spectrum: "Image Palettes", pencils: "Pencils" })[modelData]
 
-                    // The wheel, small.
+                    // The wheel, small (vivid rainbow matching macOS 27.3 NSColorPanel).
                     Item {
                         visible: way.modelData === "wheel"
                         anchors.centerIn: parent
-                        width: 19
-                        height: 19
+                        width: 20
+                        height: 20
                         Shape {
                             anchors.fill: parent
                             ShapePath {
                                 strokeColor: "transparent"
                                 fillGradient: ConicalGradient {
-                                    centerX: 9.5; centerY: 9.5; angle: 0
-                                    GradientStop { position: 0; color: "#ff3b30" }
-                                    GradientStop { position: 0.167; color: "#ffe14a" }
-                                    GradientStop { position: 0.333; color: "#34d94a" }
-                                    GradientStop { position: 0.5; color: "#3ad7e6" }
-                                    GradientStop { position: 0.667; color: "#2f4bf0" }
-                                    GradientStop { position: 0.833; color: "#e83ae0" }
-                                    GradientStop { position: 1; color: "#ff3b30" }
+                                    centerX: 10; centerY: 10; angle: 0
+                                    GradientStop { position: 0; color: "#ff2018" }
+                                    GradientStop { position: 0.167; color: "#ffe600" }
+                                    GradientStop { position: 0.333; color: "#1ee020" }
+                                    GradientStop { position: 0.5; color: "#00e4f0" }
+                                    GradientStop { position: 0.667; color: "#1a44ff" }
+                                    GradientStop { position: 0.833; color: "#ee1ce8" }
+                                    GradientStop { position: 1; color: "#ff2018" }
                                 }
-                                PathAngleArc { centerX: 9.5; centerY: 9.5; radiusX: 9.5; radiusY: 9.5; startAngle: 0; sweepAngle: 360 }
+                                PathAngleArc { centerX: 10; centerY: 10; radiusX: 10; radiusY: 10; startAngle: 0; sweepAngle: 360 }
                             }
                             ShapePath {
                                 strokeColor: "transparent"
                                 fillGradient: RadialGradient {
-                                    centerX: 9.5; centerY: 9.5; centerRadius: 9.5; focalX: 9.5; focalY: 9.5
+                                    centerX: 10; centerY: 10; centerRadius: 10; focalX: 10; focalY: 10
                                     GradientStop { position: 0; color: "#ffffffff" }
+                                    GradientStop { position: 0.52; color: "#28ffffff" }
                                     GradientStop { position: 1; color: "#00ffffff" }
                                 }
-                                PathAngleArc { centerX: 9.5; centerY: 9.5; radiusX: 9.5; radiusY: 9.5; startAngle: 0; sweepAngle: 360 }
+                                PathAngleArc { centerX: 10; centerY: 10; radiusX: 10; radiusY: 10; startAngle: 0; sweepAngle: 360 }
                             }
                         }
                     }
-                    // Three bars, each with its knob.
+                    // Three slim slider bars with round knobs (matching macOS 27.3 Color Sliders tab).
                     Column {
                         visible: way.modelData === "sliders"
                         anchors.centerIn: parent
-                        spacing: 2
+                        spacing: 3
                         Repeater {
-                            model: [["#ff9d96", "#ff3b30", 0.35], ["#9ee6a6", "#34c759", 0.5], ["#a2a8ff", "#4a4cf4", 0.62]]
-                            Rectangle {
+                            model: [["#ff8c85", "#ff3b30", 0.72], ["#8ae896", "#34c759", 0.34], ["#8eb6ff", "#2f78ff", 0.58]]
+                            Item {
+                                id: sliderRow
                                 required property var modelData
                                 width: 22
-                                height: 5
-                                radius: 2.5
-                                gradient: Gradient {
-                                    orientation: Gradient.Horizontal
-                                    GradientStop { position: 0; color: modelData[1] }
-                                    GradientStop { position: 1; color: modelData[0] }
+                                height: 4
+                                Rectangle {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width
+                                    height: 3
+                                    radius: 1.5
+                                    gradient: Gradient {
+                                        orientation: Gradient.Horizontal
+                                        GradientStop { position: 0; color: sliderRow.modelData[1] }
+                                        GradientStop { position: 1; color: sliderRow.modelData[0] }
+                                    }
                                 }
                                 Rectangle {
-                                    x: parent.modelData[2] * 22 - 2
-                                    y: -1
-                                    width: 4
-                                    height: 7
-                                    radius: 2
-                                    color: "white"
+                                    x: sliderRow.modelData[2] * (sliderRow.width - width)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 6
+                                    height: 6
+                                    radius: 3
+                                    color: "#ffffff"
+                                    border.width: 0.5
+                                    border.color: "#44000000"
                                 }
                             }
                         }
@@ -1475,12 +1486,12 @@ Window {
                 color: panel.faint
             }
 
-            // macOS 26 full-pill 20pt checkerboard + alpha gradient bar with circular white-ring thumb.
+            // macOS 27.3 full-pill 20pt checkerboard + alpha gradient bar with inset 16pt white-ring thumb.
             Item {
                 id: opTrackArea
                 x: 0
                 y: 17
-                width: parent.width - 58
+                width: parent.width - 60
                 height: 20
 
                 Canvas {
@@ -1509,9 +1520,9 @@ Window {
                         ctx.closePath();
                         ctx.save();
                         ctx.clip();
-                        const sq = 6.5;
-                        const c1 = dark ? "#141414" : "#ffffff";
-                        const c2 = dark ? "#d8d8d8" : "#c2c2c2";
+                        const sq = 6.67;
+                        const c1 = dark ? "#333333" : "#ffffff";
+                        const c2 = dark ? "#ffffff" : "#e5e5e5";
                         for (let yy = 0; yy < height; yy += sq) {
                             for (let xx = 0; xx < width; xx += sq) {
                                 ctx.fillStyle = ((Math.floor(xx / sq) + Math.floor(yy / sq)) % 2 === 0) ? c1 : c2;
@@ -1534,18 +1545,18 @@ Window {
                     border.color: panel.dark ? "#26ffffff" : "#24000000"
                 }
                 Rectangle {
-                    x: panel.colorAlpha * (opTrackArea.width - width)
+                    x: 2 + panel.colorAlpha * (opTrackArea.width - width - 4)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 20
-                    height: 20
-                    radius: 10
+                    width: 16
+                    height: 16
+                    radius: 8
                     color: "white"
                     border.width: 0.5
                     border.color: "#38000000"
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 2
-                        radius: 8
+                        radius: 6
                         color: panel.value
                     }
                 }
@@ -1553,7 +1564,7 @@ Window {
                     anchors.fill: parent
                     preventStealing: true
                     function update(mouse) {
-                        panel.setAlpha((mouse.x - 10) / (opTrackArea.width - 20));
+                        panel.setAlpha((mouse.x - 10) / Math.max(1, opTrackArea.width - 20));
                     }
                     onPressed: (mouse) => update(mouse)
                     onPositionChanged: (mouse) => update(mouse)
