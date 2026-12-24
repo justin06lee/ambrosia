@@ -150,6 +150,7 @@ Item {
             width: 376
             height: 17
             text: sheet.groupTitle
+            textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 14

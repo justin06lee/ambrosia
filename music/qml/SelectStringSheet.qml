@@ -129,6 +129,7 @@ Item {
                         width: parent.width - 16
                         height: parent.height
                         text: String(modelData)
+                        textFormat: Text.PlainText
                         color: index === sheet.selectedIndex ? "#ffffff" : sheet.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13

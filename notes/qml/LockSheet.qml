@@ -336,6 +336,7 @@ Item {
             width: 274
             visible: text !== ""
             text: sheet.errorText !== "" ? sheet.errorText : (sheet.mismatch ? "Passwords do not match." : "")
+            textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 12
             color: sheet.errInk

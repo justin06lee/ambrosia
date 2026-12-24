@@ -261,6 +261,7 @@ Item {
             visible: sheet.errorText.length > 0
             x: 118; y: 82; width: 269
             text: sheet.errorText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 600
             color: "#ff3b30"
             renderType: Text.NativeRendering

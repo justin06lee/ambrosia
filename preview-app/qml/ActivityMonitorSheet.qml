@@ -129,6 +129,7 @@ Item {
             width: 305
             height: 22
             text: sheet.detail
+            textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11

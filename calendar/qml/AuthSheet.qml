@@ -150,6 +150,7 @@ Item {
             x: 104; y: 40; width: 326
             elide: Text.ElideRight
             text: sheet.subtitle
+            textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400

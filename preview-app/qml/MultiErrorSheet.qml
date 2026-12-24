@@ -103,6 +103,7 @@ Item {
                         y: 8
                         width: parent.width - 24
                         text: modelData.title || String(modelData)
+                        textFormat: Text.PlainText
                         color: sheet.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13
@@ -114,6 +115,7 @@ Item {
                         y: 28
                         width: parent.width - 24
                         text: modelData.detail || ""
+                        textFormat: Text.PlainText
                         color: sheet.mutedInk
                         font.family: Theme.uiFont
                         font.pixelSize: 11
