@@ -155,6 +155,7 @@ Rectangle {
             anchors.fill: parent
             anchors.margins: 6
             text: root.grammarDetail
+            textFormat: Text.PlainText
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -184,6 +185,7 @@ Rectangle {
                 Text {
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: modelData
+                    textFormat: Text.PlainText
                     color: index === root.selectedGuess ? "#ffffff" : root.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 11

@@ -245,6 +245,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: panel.ink
+        textFormat: Text.PlainText
         renderType: Text.NativeRendering
     }
 

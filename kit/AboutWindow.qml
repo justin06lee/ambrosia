@@ -143,6 +143,7 @@ Window {
             color: about.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            textFormat: Text.PlainText
             renderType: Text.NativeRendering
         }
 

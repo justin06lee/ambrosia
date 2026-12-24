@@ -66,6 +66,7 @@ Rectangle {
         visible: root.message.length > 0
         x: 20; y: 10; width: 280; height: 16
         text: root.message
+        textFormat: Text.PlainText
         color: root.titleInk
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -290,6 +291,7 @@ Rectangle {
         Text {
             x: 31; y: 0; width: parent.width - 49; height: 24
             text: root.locationLabel
+            textFormat: Text.PlainText
             color: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             font.family: Theme.uiFont
             font.pixelSize: 13
