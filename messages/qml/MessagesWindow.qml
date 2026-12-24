@@ -443,46 +443,56 @@ Window {
                 anchors.fill: parent
                 clip: true
 
-                // Top drag zone: Traffic lights (20, 19) + Connect Relay & Compose Liquid Glass circles
+                // Top drag zone: Traffic lights (19, 19) + macOS 27.3 36x36 circular Filter button
                 Item {
                     id: sideHeader
                     width: parent.width; height: 52
                     DragHandler { onActiveChanged: if (active) win.startSystemMove() }
                     TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
-                    TrafficLights { x: 20; y: 19; window: win }
+                    TrafficLights { x: 19; y: 19; window: win }
 
-                    Row {
-                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        spacing: 7
-
-                        Rectangle {
-                            id: cfgBtn
-                            width: 32; height: 32; radius: 16
-                            color: cfgMouse.pressed ? (Look.dark ? "#4a4948" : "#e8e8e8") : (cfgMouse.containsMouse ? (Look.dark ? "#444342" : "#f5f5f5") : Look.pillFill)
-                            border.width: cfgBtn.activeFocus ? 2 : 0.5
-                            border.color: cfgBtn.activeFocus ? Theme.accent.bg : Look.pillRim
-                            activeFocusOnTab: true
-                            Accessible.role: Accessible.Button
-                            Accessible.name: "Connection Settings"
-                            Keys.onSpacePressed: (event) => { win.openConnect(); event.accepted = true; }
-                            Keys.onReturnPressed: (event) => { win.openConnect(); event.accepted = true; }
-                            Glyph { anchors.centerIn: parent; name: "settings"; width: 15; height: 15; color: MessagesClient.connected ? Look.imessageBlue : Look.ink }
-                            MouseArea { id: cfgMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openConnect() }
+                    Rectangle {
+                        id: filterBtn
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        width: 36; height: 36; radius: 18
+                        color: filterMouse.pressed ? (Look.dark ? "#545454" : "#e2e2e2")
+                            : (filterMouse.containsMouse ? (Look.dark ? "#4b4b4b" : "#f2f2f2")
+                                : (win.looksActive ? Look.pillFill : Look.pillFillInactive))
+                        border.width: filterBtn.activeFocus ? 2 : 0.5
+                        border.color: filterBtn.activeFocus ? Theme.accent.bg : Look.pillRim
+                        activeFocusOnTab: true
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Filter Messages"
+                        Keys.onSpacePressed: (event) => { filterMenu.open(); event.accepted = true; }
+                        Keys.onReturnPressed: (event) => { filterMenu.open(); event.accepted = true; }
+                        Glyph {
+                            anchors.centerIn: parent
+                            name: "filter"
+                            width: 19; height: 19
+                            color: win.chatFilter !== "all" ? Look.imessageBlue
+                                : (win.looksActive ? Look.pillGlyph : Look.pillGlyphInactive)
                         }
-                        Rectangle {
-                            id: newChatBtn
-                            width: 32; height: 32; radius: 16
-                            color: newMouse.pressed ? (Look.dark ? "#4a4948" : "#e8e8e8") : (newMouse.containsMouse ? (Look.dark ? "#444342" : "#f5f5f5") : Look.pillFill)
-                            border.width: newChatBtn.activeFocus ? 2 : 0.5
-                            border.color: newChatBtn.activeFocus ? Theme.accent.bg : Look.pillRim
-                            activeFocusOnTab: true
-                            Accessible.role: Accessible.Button
-                            Accessible.name: "New Message"
-                            Keys.onSpacePressed: (event) => { win.openNewChat(); event.accepted = true; }
-                            Keys.onReturnPressed: (event) => { win.openNewChat(); event.accepted = true; }
-                            Glyph { anchors.centerIn: parent; name: "compose"; width: 15; height: 15; color: Look.ink }
-                            MouseArea { id: newMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openNewChat() }
+                        MouseArea {
+                            id: filterMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            onClicked: (mouse) => {
+                                if (mouse.button === Qt.RightButton) win.openConnect();
+                                else filterMenu.open();
+                            }
+                        }
+                        Platform.Menu {
+                            id: filterMenu
+                            onAboutToShow: win.menusOpen += 1
+                            onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
+                            Platform.MenuItem { text: "All Messages"; checkable: true; checked: win.chatFilter === "all"; onTriggered: win.chatFilter = "all" }
+                            Platform.MenuItem { text: "Known Senders"; checkable: true; checked: win.chatFilter === "known"; onTriggered: win.chatFilter = "known" }
+                            Platform.MenuItem { text: "Unknown Senders"; checkable: true; checked: win.chatFilter === "unknown"; onTriggered: win.chatFilter = "unknown" }
+                            Platform.MenuItem { text: "Unread Messages"; checkable: true; checked: win.chatFilter === "unread"; onTriggered: win.chatFilter = "unread" }
+                            Platform.MenuSeparator {}
+                            Platform.MenuItem { text: "Connection Settings…"; onTriggered: win.openConnect() }
                         }
                     }
                 }
@@ -995,7 +1005,7 @@ Window {
                 }
             }
 
-            // Floating macOS 26 contact header capsule
+            // Floating macOS 27.3 compose circle + contact header capsule
             Item {
                 id: chatHeader
                 anchors { left: parent.left; right: parent.right; top: parent.top }
@@ -1003,6 +1013,31 @@ Window {
                 z: 10
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
                 TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
+
+                // macOS 27.3 36x36 circular Compose button at top-left of conversation pane (x=8 after sidebar divider)
+                Rectangle {
+                    id: newChatBtn
+                    x: win.sidebarShown ? 8 : 90
+                    y: 8
+                    width: 36; height: 36; radius: 18
+                    color: newMouse.pressed ? (Look.dark ? "#545454" : "#e2e2e2")
+                        : (newMouse.containsMouse ? (Look.dark ? "#4b4b4b" : "#f2f2f2")
+                            : (win.looksActive ? Look.pillFill : Look.pillFillInactive))
+                    border.width: newChatBtn.activeFocus ? 2 : 0.5
+                    border.color: newChatBtn.activeFocus ? Theme.accent.bg : Look.pillRim
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "New Message"
+                    Keys.onSpacePressed: (event) => { win.openNewChat(); event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { win.openNewChat(); event.accepted = true; }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "compose"
+                        width: 19; height: 19
+                        color: win.looksActive ? Look.pillGlyph : Look.pillGlyphInactive
+                    }
+                    MouseArea { id: newMouse; anchors.fill: parent; hoverEnabled: true; onClicked: win.openNewChat() }
+                }
 
                 // Soft drop shadow beneath floating contact header capsule
                 Rectangle {
