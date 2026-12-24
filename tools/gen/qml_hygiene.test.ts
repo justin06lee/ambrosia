@@ -5324,4 +5324,94 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("86. R2591–R2599 100% zero Math ...spread, zero for..in, 100% passwordEdit & dismiss clearing, GS -dSAFER @argfile, live Photos/Calendar/Music sheets", () => {
+        const missing: string[] = [];
+
+        // 1. 100% repo-wide ZERO Math.min/max/hypot(...spread), ZERO for..in loops, and 100% Accessible.passwordEdit on echoMode: Password
+        const qmlRoots = [
+            "activity-monitor", "calculator", "calendar", "decoration", "disk-utility",
+            "files", "fontbook", "glass", "kit", "mail", "messages", "music",
+            "notes", "photos", "preview-app", "reminders", "session", "settings",
+            "shell", "textedit",
+        ];
+        const walk = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    walk(full);
+                    continue;
+                }
+                if (!entry.name.endsWith(".qml") && !entry.name.endsWith(".mjs") && !entry.name.endsWith(".js")) continue;
+                const rel = full.slice(ROOT.length + 1);
+                const lines = readFileSync(full, "utf8").split("\n");
+                for (let i = 0; i < lines.length; i++) {
+                    const s = (lines[i] ?? "").trim();
+                    if (s.startsWith("//")) continue;
+                    if (/Math\.(min|max|hypot)\(\s*\.\.\./.test(s))
+                        missing.push(`${rel}:${i + 1}: stack-unsafe Math spread`);
+                    if (/\bfor\s*\(\s*(?:const|let|var)\s+\w+\s+in\s+/.test(s))
+                        missing.push(`${rel}:${i + 1}: prototype-unsafe for..in loop`);
+                    if (entry.name.endsWith(".qml") && s.includes("echoMode:") && s.includes("Password")) {
+                        const ctx = lines.slice(Math.max(0, i - 12), Math.min(lines.length, i + 16)).join("\n");
+                        if (!ctx.includes("passwordEdit"))
+                            missing.push(`${rel}:${i + 1}: echoMode Password missing Accessible.passwordEdit`);
+                    }
+                }
+            }
+        };
+        for (const root of qmlRoots) walk(join(ROOT, root));
+
+        // 2. R2591 C++ secret @argfile, Storage reveal fix, and -- / file:// arg guards
+        const prevCpp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
+        if (!prevCpp.includes("privateArgBase") || !prevCpp.includes('QStringLiteral("-dSAFER")') || !prevCpp.includes("ambrosia-gs-XXXXXX.args"))
+            missing.push("preview-app/src/app.cpp missing Ghostscript -dSAFER private RuntimeLocation @argfile");
+        if (!readFileSync(join(ROOT, "settings/src/storage.cpp"), "utf8").includes('{u"--select"_s, fi.fileName(), u"--"_s, fi.absolutePath()}'))
+            missing.push("settings/src/storage.cpp missing --select fileName + parent dir reveal fix");
+        if (!readFileSync(join(ROOT, "files/src/app.cpp"), "utf8").includes('{QStringLiteral("--markup"), QStringLiteral("--"), url.toLocalFile()}'))
+            missing.push("files/src/app.cpp missing -- guard on ambrosia-preview --markup");
+        if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes('QStringList{QStringLiteral("--")} + paths'))
+            missing.push("kit/share.h missing -- guard on ambrosia-photos/ambrosia-notes");
+        if (!readFileSync(join(ROOT, "textedit/src/attachments.cpp"), "utf8").includes("QUrl::fromLocalFile(QFileInfo(outPath).absoluteFilePath()).toString()"))
+            missing.push("textedit/src/attachments.cpp missing file:// URI conversion for xdg-open");
+
+        // 3. R2593 zero-length division guards & finite epoch toISOString
+        if (!readFileSync(join(ROOT, "photos/qml/InfoWindow.qml"), "utf8").includes("Math.max(1, panel.exposure.length)"))
+            missing.push("photos/qml/InfoWindow.qml missing Math.max(1, panel.exposure.length)");
+        if (!readFileSync(join(ROOT, "settings/qml/DisplaysPage.qml"), "utf8").includes("Math.max(1, Displays.list.length)"))
+            missing.push("settings/qml/DisplaysPage.qml missing Math.max(1, Displays.list.length)");
+        if (!readFileSync(join(ROOT, "settings/qml/Segmented.qml"), "utf8").includes("Math.max(1, control.items.length)"))
+            missing.push("settings/qml/Segmented.qml missing Math.max(1, control.items.length)");
+
+        // 4. R2594–R2599 live wired Photos/Calendar/Music sheets & mounted password sheet clearing
+        if (!readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8").includes("int Library::adjustDateTime("))
+            missing.push("photos/src/library.cpp missing Library::adjustDateTime()");
+        const photosWin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        if (!photosWin.includes("onDateTimeAdjusted:") || !photosWin.includes("onRequestOtherLibrary:"))
+            missing.push("photos/qml/PhotosWindow.qml missing live AdjustDateTime or LibraryChooser handlers");
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        if (!calWin.includes("onPublished:") || !calWin.includes("onVisitRequested:") || !calWin.includes("onOpenContactsRequested:"))
+            missing.push("calendar/qml/CalendarWindow.qml missing live Publish/Published/Birthday sheet handlers");
+        const musicWin = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        if (!musicWin.includes("savePlaylistDescription(") || !musicWin.includes("activePlaylistDesc"))
+            missing.push("music/qml/MusicWindow.qml missing live PlaylistDescription persistence/header display");
+        for (const [rel, marker] of [
+            ["calendar/qml/PublishSheet.qml", 'pwInput.text = "";'],
+            ["calendar/qml/AuthSheet.qml", 'passInput.text = "";'],
+            ["calendar/qml/PasswordSheet.qml", 'pwInput.text = "";'],
+            ["disk-utility/qml/ChangePasswordSheet.qml", 'verifyInput.text = "";'],
+            ["disk-utility/qml/PasswordEntrySheet.qml", 'verInput.text = "";'],
+            ["files/qml/EncryptDiskSheet.qml", 'verifyPassword = "";'],
+            ["files/qml/DecryptDiskSheet.qml", 'password = "";'],
+            ["mail/qml/AccountSheet.qml", 'passIn.text = "";'],
+            ["messages/qml/ConnectSheet.qml", 'passIn.text = "";'],
+            ["music/qml/StoreAuthSheet.qml", 'passwordText = "";'],
+        ] as const) {
+            if (!readFileSync(join(ROOT, rel), "utf8").includes(marker))
+                missing.push(`${rel} missing password clear marker ${marker}`);
+        }
+
+        expect(missing).toEqual([]);
+    });
 });
