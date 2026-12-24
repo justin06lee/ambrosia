@@ -648,4 +648,17 @@ describe("Spotlight unit conversions and natural math", () => {
         expect(evaluateQuickInfo("today + 99999999 days", new Date("2026-06-01T12:00:00Z"))).toBeNull();
         expect(evaluateQuickInfo("ascii 🍎", new Date("2026-06-01T12:00:00Z"))?.answer).toBe("127822");
     });
+
+    test("supports inline +/- percentages, octal/cross-base conversions, and color-prefixed lookups", () => {
+        expect(evaluateMath("150 + 20%")).toBe("180");
+        expect(evaluateMath("150 - 20%")).toBe("120");
+        expect(evaluateMath("$200 + 8.5%")).toBe("217");
+        expect(evaluateQuickInfo("0o755")?.answer).toBe("493");
+        expect(evaluateQuickInfo("0xff to dec")?.answer).toBe("255");
+        expect(evaluateQuickInfo("0b101010 to dec")?.answer).toBe("42");
+        expect(evaluateQuickInfo("0b101010 to hex")?.answer).toBe("0x2A");
+        expect(evaluateQuickInfo("0o755 to hex")?.answer).toBe("0x1ED");
+        expect(evaluateQuickInfo("color #007aff")?.answer).toBe("rgb(0, 122, 255)");
+        expect(evaluateQuickInfo("colour rgb(0, 122, 255)")?.answer).toBe("#007aff");
+    });
 });
