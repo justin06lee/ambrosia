@@ -374,26 +374,43 @@ PanelWindow {
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 12
+                    spacing: 10
                     Repeater {
                         model: welcome.accents
-                        Rectangle {
+                        Item {
+                            id: sw
                             required property var modelData
                             readonly property bool chosen: Settings.accent === modelData.key
-                            width: 22; height: 22; radius: 11
-                            color: (Theme.dark ? Theme.darkColors : Theme.lightColors).accents[modelData.key]?.bg ?? Theme.accent.bg
-                            border.width: chosen ? 2 : 1
-                            border.color: chosen ? "#ffffff" : Qt.rgba(0, 0, 0, 0.16)
+                            readonly property color swatchColor: (Theme.dark ? Theme.darkColors : Theme.lightColors).accents[modelData.key]?.bg ?? Theme.accent.bg
+                            width: 26; height: 26
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: modelData.name
+                            Accessible.checked: chosen
                             Rectangle {
-                                visible: parent.chosen
+                                visible: sw.chosen
                                 anchors.centerIn: parent
-                                width: 8; height: 8; radius: 4
-                                color: "#ffffff"
+                                width: 26; height: 26; radius: 13
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Qt.alpha(sw.swatchColor, Theme.dark ? 0.65 : 0.55)
+                            }
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: 20; height: 20; radius: 10
+                                color: sw.swatchColor
+                                border.width: 0.5
+                                border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.16)
+                                Rectangle {
+                                    visible: sw.chosen
+                                    anchors.centerIn: parent
+                                    width: 7; height: 7; radius: 3.5
+                                    color: "#ffffff"
+                                }
                             }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Settings.accent = parent.modelData.key
+                                onClicked: Settings.accent = sw.modelData.key
                             }
                         }
                     }
@@ -502,12 +519,27 @@ PanelWindow {
             }
 
             PushButton {
+                id: backBtn
                 anchors { left: parent.left; bottom: parent.bottom; margins: Theme.space.s6 }
                 text: "Back"
                 visible: welcome.page > 0
                 onClicked: welcome.back()
             }
+            Row {
+                anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: nextBtn.verticalCenter }
+                spacing: 8
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        required property int index
+                        readonly property bool current: welcome.page === index
+                        width: 7; height: 7; radius: 3.5
+                        color: current ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.26) : Qt.rgba(0, 0, 0, 0.18))
+                    }
+                }
+            }
             PushButton {
+                id: nextBtn
                 anchors { right: parent.right; bottom: parent.bottom; margins: Theme.space.s6 }
                 text: welcome.page === 2 ? "Get Started" : "Continue"
                 primary: true
