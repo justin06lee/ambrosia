@@ -13,9 +13,9 @@ Item {
     required property var window
     // { title, subtitle, third, icon, capacity, caption, bar, left, right }
     property var told: null
-    readonly property real inner: width - 2 * Look.pad
+    readonly property real inner: Math.max(1, width - 2 * Look.pad)
     readonly property var parts: told?.bar ?? []
-    readonly property real barWidth: inner - Look.barInsetLeft - Look.barInsetRight
+    readonly property real barWidth: Math.max(1, inner - Look.barInsetLeft - Look.barInsetRight)
     readonly property real total: parts.reduce((sum, part) => sum + part.bytes, 0)
     readonly property int legendRows: Math.max(1, Math.ceil(parts.length / perRow))
     readonly property int perRow: Math.max(1, Math.min(3, Math.floor((inner + 12) / 220)))
@@ -39,6 +39,7 @@ Item {
         width: Math.max(0, box.x - x - 16)
         elide: Text.ElideRight
         text: page.told?.title ?? ""
+        textFormat: Text.PlainText
         font.pixelSize: 24
         font.weight: 700
         font.letterSpacing: -0.2
@@ -238,11 +239,12 @@ Item {
                         }
                         Label {
                             x: name.x + name.implicitWidth + 10
-                            width: parent.width - x - Look.tablePad + 1
+                            width: Math.max(0, parent.width - x - Look.tablePad + 1)
                             anchors.verticalCenter: parent.verticalCenter
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideMiddle
                             text: row.modelData[1]
+                            textFormat: Text.PlainText
                             font.pixelSize: 12
                             color: Look.text
                         }

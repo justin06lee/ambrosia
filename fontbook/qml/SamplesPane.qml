@@ -37,26 +37,28 @@ Item {
         Platform.Menu {
             id: customSampleMenu
             property var edit: null
+            onAboutToShow: pane.window.menusOpen++
+            onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
             Platform.MenuItem {
                 text: "Cut"
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.selectedText.length > 0
-                onTriggered: customSampleMenu.edit.cut()
+                onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.cut()
             }
             Platform.MenuItem {
                 text: "Copy"
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.selectedText.length > 0
-                onTriggered: customSampleMenu.edit.copy()
+                onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.copy()
             }
             Platform.MenuItem {
                 text: "Paste"
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.canPaste
-                onTriggered: customSampleMenu.edit.paste()
+                onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.paste()
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
                 text: "Select All"
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.text.length > 0
-                onTriggered: customSampleMenu.edit.selectAll()
+                onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.selectAll()
             }
             Platform.MenuItem {
                 text: "Clear"

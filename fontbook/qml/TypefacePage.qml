@@ -42,26 +42,28 @@ Item {
     Platform.Menu {
         id: sampleEditMenu
         property var edit: null
+        onAboutToShow: page.window.menusOpen++
+        onAboutToHide: page.window.menusOpen = Math.max(0, page.window.menusOpen - 1)
         Platform.MenuItem {
             text: "Cut"
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.selectedText.length > 0
-            onTriggered: sampleEditMenu.edit.cut()
+            onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.cut()
         }
         Platform.MenuItem {
             text: "Copy"
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.selectedText.length > 0
-            onTriggered: sampleEditMenu.edit.copy()
+            onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.copy()
         }
         Platform.MenuItem {
             text: "Paste"
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.canPaste
-            onTriggered: sampleEditMenu.edit.paste()
+            onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.paste()
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             text: "Select All"
             enabled: sampleEditMenu.edit !== null && sampleEditMenu.edit.text.length > 0
-            onTriggered: sampleEditMenu.edit.selectAll()
+            onTriggered: if (sampleEditMenu.edit) sampleEditMenu.edit.selectAll()
         }
         Platform.MenuItem {
             text: "Reset Sample Text"
@@ -72,6 +74,8 @@ Item {
     Platform.Menu {
         id: glyphMenu
         property string glyph: ""
+        onAboutToShow: page.window.menusOpen++
+        onAboutToHide: page.window.menusOpen = Math.max(0, page.window.menusOpen - 1)
         Platform.MenuItem {
             text: "Copy Character"
             enabled: glyphMenu.glyph !== ""

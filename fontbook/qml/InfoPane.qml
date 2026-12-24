@@ -35,6 +35,8 @@ Item {
     Platform.Menu {
         id: infoMenu
         property string valueText: ""
+        onAboutToShow: pane.window.menusOpen++
+        onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         Platform.MenuItem {
             text: "Copy"
             enabled: infoMenu.valueText !== ""
@@ -43,7 +45,7 @@ Item {
         Platform.MenuItem {
             text: "Copy Family Name"
             enabled: pane.family !== null
-            onTriggered: App.copyText(pane.family.family)
+            onTriggered: if (pane.family) App.copyText(pane.family.family)
         }
         Platform.MenuSeparator { visible: pane.family !== null }
         Platform.MenuItem {

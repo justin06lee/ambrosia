@@ -128,7 +128,7 @@ Item {
         width: parent.width
         height: Look.header
         acceptedButtons: Qt.RightButton
-        onClicked: (mouse) => columnsMenu.openAt(table, Math.min(mouse.x, table.width - columnsMenu.width - 6), mouse.y + 4)
+        onClicked: (mouse) => columnsMenu.openAt(table, Math.max(6, Math.min(mouse.x, table.width - columnsMenu.width - 6)), mouse.y + 4)
     }
 
     Item {
@@ -198,6 +198,14 @@ Item {
                             const widths = Object.assign({}, table.widths);
                             widths[table.tab.key + "/" + table.columns[rule.column].key] = Math.max(44, Math.min(400, was + mapToItem(table, mouse.x, 0).x - from));
                             table.widths = widths;
+                        }
+                        onDoubleClicked: {
+                            const key = table.tab.key + "/" + table.columns[rule.column].key;
+                            if (Object.prototype.hasOwnProperty.call(table.widths, key)) {
+                                const widths = Object.assign({}, table.widths);
+                                delete widths[key];
+                                table.widths = widths;
+                            }
                         }
                     }
                 }
