@@ -307,7 +307,7 @@ Item {
             if (isImg)
                 entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(p) });
             if (isImg || isPdf)
-                entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", p]) });
+                entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", "--", p]) });
             entries.push({ text: "Quick Look", shortcut: "Space", action: () => Session.quickLook(p) });
             entries.push({ separator: true });
             entries.push({ text: "Get Info", shortcut: "⌘I", action: () => Session.info([p]) });

@@ -762,17 +762,22 @@ Item {
             entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(one) });
         if (mime === "inode/directory" && one !== "") {
             entries.push({ text: "New Terminal at Folder", action: () => Session.openTerminal(one) });
-            const pinned = Array.from(Settings.dockFolders ?? []).includes(one);
+            const cleanDir = one.replace(/\/+$/, "");
+            const pinned = Array.from(Settings.dockFolders ?? []).includes(cleanDir);
             entries.push({
                 text: pinned ? "Remove from Dock" : "Add to Dock",
                 action: () => {
+                    if (!cleanDir) return;
                     const cur = Array.from(Settings.dockFolders ?? []);
-                    Settings.dockFolders = cur.includes(one) ? cur.filter(p => p !== one) : cur.concat([one]);
+                    if (cur.includes(cleanDir))
+                        Settings.dockFolders = cur.filter(p => p !== cleanDir);
+                    else if (cur.length < 32)
+                        Settings.dockFolders = cur.concat([cleanDir]);
                 }
             });
         }
         if ((isImg || isPdf) && one !== "")
-            entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", one]) });
+            entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", "--", one]) });
         entries.push(
             { separator: true },
             alt

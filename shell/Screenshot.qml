@@ -104,7 +104,7 @@ Scope {
         const base = path.slice(path.lastIndexOf("/") + 1) || "Screenshot";
         const mailto = "mailto:?subject=" + encodeURIComponent(base);
         Quickshell.execDetached(["sh", "-c",
-            'p="$1"; m="$2"; if command -v ambrosia-mail >/dev/null 2>&1; then ambrosia-mail --attach "$p" "$m" >/dev/null 2>&1 & '
+            'p="$1"; m="$2"; if command -v ambrosia-mail >/dev/null 2>&1; then ambrosia-mail --attach "$p" -- "$m" >/dev/null 2>&1 & '
             + 'elif command -v xdg-email >/dev/null 2>&1; then xdg-email --attach "$p" >/dev/null 2>&1 & fi',
             "sh", path, mailto]);
     }
@@ -113,14 +113,14 @@ Scope {
         if (!path) return;
         screenshot.up = false;
         Quickshell.execDetached(["sh", "-c",
-            'p="$1"; wl-copy --type image/png < "$p" 2>/dev/null || true; ambrosia-messages --new >/dev/null 2>&1 &',
+            'p="$1"; [ -f "$p" ] && wl-copy --type image/png < "$p" 2>/dev/null || true; ambrosia-messages --new >/dev/null 2>&1 &',
             "sh", path]);
     }
 
     function notesShot(path) {
         if (!path) return;
         screenshot.up = false;
-        Session.run(["ambrosia-notes", path]);
+        Session.run(["ambrosia-notes", "--", path]);
     }
 
     function photosShot(path) {
@@ -157,7 +157,7 @@ Scope {
         if (Settings.uiSoundEffects) Session.sound("screen-capture");
         const dest = shoot.dest;
         if (dest === "preview" && path) {
-            Session.run(["ambrosia-preview", path]);
+            Session.run(["ambrosia-preview", "--", path]);
             return;
         }
         if (dest === "mail" && path) {
@@ -248,8 +248,8 @@ Scope {
         if (!p) return [];
         const alt = Popups.optionHeld;
         return [
-            { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", p]); } },
-            { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", p]); } },
+            { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", "--", p]); } },
+            { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--", p]); } },
             { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
             { separator: true },
             { text: "Save to Desktop", action: () => screenshot.moveShot(p, "DESKTOP", "Desktop") },
@@ -596,7 +596,7 @@ Scope {
                         }
                         if (!moved) {
                             screenshot.up = false;
-                            Session.run(["ambrosia-preview", "--markup", screenshot.file]);
+                            Session.run(["ambrosia-preview", "--markup", "--", screenshot.file]);
                         }
                     }
                 }
