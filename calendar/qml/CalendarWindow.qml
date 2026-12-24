@@ -768,13 +768,20 @@ Window {
         change([id], () => calendars = calendars.concat([made]));
         return id;
     }
-    function updateCalendar(id, name, color) {
+    function updateCalendar(id, name, color, description, ignoreAlerts) {
         const calendar = calendarOf(id);
-        if (calendar === null || (calendar.name === name && calendar.color === color))
+        if (calendar === null)
+            return;
+        const nextDesc = description !== undefined ? String(description) : (calendar.description ?? "");
+        const nextIgnore = ignoreAlerts !== undefined ? Boolean(ignoreAlerts) : Boolean(calendar.ignoreAlerts);
+        if (calendar.name === name && calendar.color === color
+            && (calendar.description ?? "") === nextDesc && Boolean(calendar.ignoreAlerts) === nextIgnore)
             return;
         change([id], () => {
             calendar.name = name;
             calendar.color = color;
+            calendar.description = nextDesc;
+            calendar.ignoreAlerts = nextIgnore;
         });
     }
     function renameCalendar(id, name) {

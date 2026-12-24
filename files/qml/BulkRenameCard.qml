@@ -120,7 +120,7 @@ Item {
         for (let i = 0; i < list.length; i++) {
             const it = list[i];
             const next = computeName(it.name, !!it.isDir, i);
-            if (next && next !== it.name)
+            if (next && next !== it.name && next.indexOf("/") < 0 && next.indexOf("\0") < 0 && next !== "." && next !== "..")
                 FileOps.rename(it.url, next);
         }
         finder.panelFocus();
@@ -189,6 +189,7 @@ Item {
                 acceptedButtons: Qt.RightButton
                 onPressed: (mouse) => {
                     if (mouse.button === Qt.RightButton) {
+                        mouse.accepted = true;
                         ti.forceActiveFocus();
                         miniCtxMenu.open();
                     }
@@ -196,9 +197,14 @@ Item {
             }
             Platform.Menu {
                 id: miniCtxMenu
+                onAboutToShow: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen++
+                onAboutToHide: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen = Math.max(0, sheet.finder.menusOpen - 1)
+                Platform.MenuItem { text: "Undo"; enabled: ti.canUndo; onTriggered: ti.undo() }
+                Platform.MenuItem { text: "Redo"; enabled: ti.canRedo; onTriggered: ti.redo() }
+                Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
                 Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
-                Platform.MenuItem { text: "Paste"; onTriggered: ti.paste() }
+                Platform.MenuItem { text: "Paste"; enabled: ti.canPaste; onTriggered: ti.paste() }
                 Platform.MenuSeparator {}
                 Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
             }

@@ -261,6 +261,7 @@ Item {
                         acceptedButtons: Qt.RightButton
                         onPressed: (mouse) => {
                             if (mouse.button === Qt.RightButton) {
+                                mouse.accepted = true;
                                 addressInput.forceActiveFocus();
                                 addrCtxMenu.open();
                             }
@@ -268,9 +269,14 @@ Item {
                     }
                     Platform.Menu {
                         id: addrCtxMenu
+                        onAboutToShow: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen++
+                        onAboutToHide: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen = Math.max(0, sheet.finder.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: addressInput.canUndo; onTriggered: addressInput.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: addressInput.canRedo; onTriggered: addressInput.redo() }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.cut() }
                         Platform.MenuItem { text: "Copy"; enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.copy() }
-                        Platform.MenuItem { text: "Paste"; onTriggered: addressInput.paste() }
+                        Platform.MenuItem { text: "Paste"; enabled: addressInput.canPaste; onTriggered: addressInput.paste() }
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Select All"; enabled: addressInput.text.length > 0; onTriggered: addressInput.selectAll() }
                     }

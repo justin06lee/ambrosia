@@ -715,6 +715,8 @@ function offsetsOf(each) {
 // shown or not (a Mac tells of a calendar it hides).
 function eachAlert(calendars, after, until, visit) {
     for (const calendar of calendars) {
+        if (calendar.ignoreAlerts)
+            continue;
         const taken = Object.create(null);
         for (const each of calendar.events) {
             if (each.recurrence !== null)
@@ -779,7 +781,7 @@ export function colorOf(value) {
 }
 
 export function freshCalendar(id, name, color, order) {
-    return { id: id, name: name, color: color ?? blue, order: order ?? 0, subscriptionUrl: "", events: [], extra: [], others: [] };
+    return { id: id, name: name, color: color ?? blue, order: order ?? 0, description: "", ignoreAlerts: false, subscriptionUrl: "", events: [], extra: [], others: [] };
 }
 
 // A new event: an hour (or `length` minutes) from `time` on `day`; with
@@ -924,7 +926,7 @@ export function setAvailability(each, value) {
     each.availabilityKept = each.availability === "free" ? "TRANSPARENT" : "OPAQUE";
 }
 
-const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SUBSCRIPTION-URL"];
+const calendarKnown = ["VERSION", "PRODID", "X-WR-CALNAME", "X-WR-CALDESC", "X-APPLE-CALENDAR-COLOR", "X-AMBROSIA-ORDER", "X-AMBROSIA-SUBSCRIPTION-URL", "X-AMBROSIA-IGNORE-ALERTS"];
 const eventKnown = ["UID", "DTSTAMP", "CREATED", "LAST-MODIFIED", "SUMMARY", "LOCATION", "DESCRIPTION", "URL", "DTSTART", "DTEND", "DURATION",
                     "RRULE", "TRANSP", "ATTENDEE", "X-APPLE-TRAVEL-DURATION"];
 
@@ -1090,6 +1092,8 @@ export function parseCalendar(text, id, stamp) {
         return found === null ? "" : Cal.unescape(found.value);
     };
     const made = freshCalendar(id, said("X-WR-CALNAME").trim() || id, colorOf(said("X-APPLE-CALENDAR-COLOR")), Number(said("X-AMBROSIA-ORDER")) || 0);
+    made.description = said("X-WR-CALDESC");
+    made.ignoreAlerts = said("X-AMBROSIA-IGNORE-ALERTS").trim().toUpperCase() === "TRUE";
     made.subscriptionUrl = said("X-AMBROSIA-SUBSCRIPTION-URL").trim();
     made.extra = calendar.props.filter(each => !calendarKnown.includes(each.name));
     for (const part of calendar.parts) {
@@ -1292,8 +1296,12 @@ export function synthesizeVtimezone(tzid, year = new Date().getUTCFullYear()) {
 export function writeCalendar(calendar) {
     const props = [Cal.prop("VERSION", "2.0"), Cal.prop("PRODID", "-//Ambrosia//Calendar//EN")].concat(calendar.extra);
     props.push(Cal.prop("X-WR-CALNAME", Cal.escape(calendar.name)));
+    if (calendar.description)
+        props.push(Cal.prop("X-WR-CALDESC", Cal.escape(calendar.description)));
     props.push(Cal.prop("X-APPLE-CALENDAR-COLOR", calendar.color));
     props.push(Cal.prop("X-AMBROSIA-ORDER", String(calendar.order)));
+    if (calendar.ignoreAlerts)
+        props.push(Cal.prop("X-AMBROSIA-IGNORE-ALERTS", "TRUE"));
     if (calendar.subscriptionUrl)
         props.push(Cal.prop("X-AMBROSIA-SUBSCRIPTION-URL", calendar.subscriptionUrl));
     const existingZones = new Set();

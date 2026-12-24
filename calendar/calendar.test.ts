@@ -1102,4 +1102,34 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         expect(C.parseCalendar(bomIcs, "bom", now).events.map((e: any) => e.title)).toEqual(["BOM Event"]);
         expect(Ical.fold("SUMMARY:Line1\nLine2")).toBe("SUMMARY:Line1 Line2");
     });
+
+    test("round-trips X-WR-CALDESC and X-AMBROSIA-IGNORE-ALERTS and suppresses alerts when ignoreAlerts is true", () => {
+        const muted = C.freshCalendar("muted", "Muted", C.blue, 0);
+        muted.description = "Team schedule,\nno pings";
+        muted.ignoreAlerts = true;
+        const ev1 = C.freshEvent(now, "2026-12-10", "14:00", 60);
+        ev1.title = "Quiet Standup";
+        C.setAlert(ev1, -15);
+        C.insert(muted, ev1);
+
+        const active = C.freshCalendar("active", "Active", C.blue, 1);
+        const ev2 = C.freshEvent(now, "2026-12-10", "14:00", 60);
+        ev2.title = "Loud Standup";
+        C.setAlert(ev2, -15);
+        C.insert(active, ev2);
+
+        const ics = C.writeCalendar(muted);
+        expect(ics).toContain("X-WR-CALDESC:Team schedule\\,\\nno pings");
+        expect(ics).toContain("X-AMBROSIA-IGNORE-ALERTS:TRUE");
+
+        const reparsed = C.parseCalendar(ics, "muted", now);
+        expect(reparsed.description).toBe("Team schedule,\nno pings");
+        expect(reparsed.ignoreAlerts).toBe(true);
+
+        const t1340 = new Date(2026, 11, 10, 13, 40).getTime();
+        const t1350 = new Date(2026, 11, 10, 13, 50).getTime();
+        expect(C.alertsDue([reparsed], t1340, t1350)).toEqual([]);
+        expect(C.nextAlert([reparsed], t1340)).toBe(0);
+        expect(C.alertsDue([reparsed, active], t1340, t1350).map((a: any) => a.title)).toEqual(["Loud Standup"]);
+    });
 });

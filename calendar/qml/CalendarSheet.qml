@@ -54,7 +54,7 @@ Rectangle {
         colorMenuOpen = false;
         const wanted = name.text.trim();
         if (keep && wanted !== "" && window)
-            window.updateCalendar(about, wanted, tint);
+            window.updateCalendar(about, wanted, tint, descriptionText, ignoreAlerts);
         if (window && window.takeKeys)
             window.takeKeys();
     }
@@ -164,6 +164,7 @@ Rectangle {
                     acceptedButtons: Qt.RightButton
                     onPressed: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
+                            mouse.accepted = true;
                             name.forceActiveFocus();
                             calNameCtxMenu.open();
                         }
@@ -171,9 +172,14 @@ Rectangle {
                 }
                 Platform.Menu {
                     id: calNameCtxMenu
+                    onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                    onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: name.canUndo; onTriggered: name.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: name.canRedo; onTriggered: name.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: name.selectedText.length > 0; onTriggered: name.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: name.selectedText.length > 0; onTriggered: name.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: name.paste() }
+                    Platform.MenuItem { text: "Paste"; enabled: name.canPaste; onTriggered: name.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: name.text.length > 0; onTriggered: name.selectAll() }
                 }
@@ -273,6 +279,7 @@ Rectangle {
                     acceptedButtons: Qt.RightButton
                     onPressed: (mouse) => {
                         if (mouse.button === Qt.RightButton) {
+                            mouse.accepted = true;
                             descEdit.forceActiveFocus();
                             calDescCtxMenu.open();
                         }
@@ -280,9 +287,14 @@ Rectangle {
                 }
                 Platform.Menu {
                     id: calDescCtxMenu
+                    onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
+                    onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: descEdit.canUndo; onTriggered: descEdit.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: descEdit.canRedo; onTriggered: descEdit.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: descEdit.paste() }
+                    Platform.MenuItem { text: "Paste"; enabled: descEdit.canPaste; onTriggered: descEdit.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: descEdit.text.length > 0; onTriggered: descEdit.selectAll() }
                 }
@@ -296,9 +308,11 @@ Rectangle {
             y: 145.5
             width: 160
             height: 18
+            activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
             Accessible.name: "Ignore alerts"
             Accessible.checked: sheet.ignoreAlerts
+            Keys.onSpacePressed: (e) => { sheet.ignoreAlerts = !sheet.ignoreAlerts; e.accepted = true; }
 
             Rectangle {
                 id: chkBox
