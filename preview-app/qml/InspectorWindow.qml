@@ -262,6 +262,7 @@ Item {
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideMiddle
                                     text: panel.copiedRow === infoRow.modelData.label ? "Copied" : infoRow.modelData.value
+                                    textFormat: Text.PlainText
                                     font.family: Theme.uiFont
                                     font.pixelSize: 12
                                     color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk
@@ -604,6 +605,7 @@ Item {
                             Text {
                                 anchors { left: parent.left; leftMargin: 20; right: hlDelBtn.left; rightMargin: 6; top: parent.top; topMargin: 5 }
                                 text: hlRow.modelData.text || "Highlight"
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: 500
@@ -699,6 +701,7 @@ Item {
                             Text {
                                 anchors { left: parent.left; leftMargin: 6; right: delBtn.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
                                 text: (annRow.modelData.kind ?? "Annotation") + (annRow.modelData.text ? ": " + annRow.modelData.text : " #" + (annRow.index + 1))
+                                textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 color: annRow.chosen ? "#ffffff" : panel.labelInk

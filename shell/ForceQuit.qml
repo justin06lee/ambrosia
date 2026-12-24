@@ -491,6 +491,7 @@ Item {
                                     verticalCenter: parent.verticalCenter
                                 }
                                 text: row.modelData.name
+                                textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
