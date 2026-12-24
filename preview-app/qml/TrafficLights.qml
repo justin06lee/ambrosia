@@ -10,7 +10,7 @@ import Preview
 Row {
     id: lights
 
-    required property Window window
+    required property var window
     readonly property bool active: window.looksActive
 
     spacing: Look.lightPitch - Look.lightSize
@@ -37,9 +37,42 @@ Row {
             height: width
             radius: width / 2
             readonly property bool lit: !modelData.off && (lights.active || hover.hovered)
-            color: lit ? modelData.color : (Look.dark ? "#52504e" : "#d9d9d9")
-            border.width: lit ? 0.75 : 0.5
-            border.color: lit ? modelData.rim : Qt.rgba(0, 0, 0, Look.dark ? 0.28 : 0.14)
+            color: lit ? modelData.color : (Look.dark ? "#565552" : "#ebebee")
+            border.width: lit ? 0.75 : (Look.dark ? 0 : 0.75)
+            border.color: lit ? modelData.rim : (Look.dark ? "transparent" : "#b4b5b9")
+
+            // macOS 27.3 inactive glass orb rim.
+            Rectangle {
+                visible: !light.lit && Look.dark
+                anchors.fill: parent
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#b2b2b1" }
+                    GradientStop { position: 0.28; color: "#555451" }
+                    GradientStop { position: 0.72; color: "#52514e" }
+                    GradientStop { position: 1.0; color: "#aeaead" }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    radius: width / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#5b5a58" }
+                        GradientStop { position: 1.0; color: "#504f4c" }
+                    }
+                }
+            }
+            Rectangle {
+                visible: !light.lit && !Look.dark
+                anchors.fill: parent
+                anchors.margins: 0.75
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#f2f2f4" }
+                    GradientStop { position: 0.55; color: "#ebebee" }
+                    GradientStop { position: 1.0; color: "#e1e1e4" }
+                }
+            }
 
             // macOS 26 Liquid Glass lower caustic dome glow + specular meniscus on lit orbs.
             Rectangle {

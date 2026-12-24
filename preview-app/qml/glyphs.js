@@ -43,7 +43,7 @@ var glyphs = {
     // PDF AutoFill / Form Filling (rounded field with dots + angled pencil).
     formFill: { stroke: "M17.2 12.2v4a2 2 0 0 1-2 2H4.2a2 2 0 0 1-2-2V9.8a2 2 0 0 1 2-2h7.6M13.6 13.6l6.2-6.2a1.4 1.4 0 0 1 2 2l-6.2 6.2-2.6.6z", fill: circle(6.0, 13.0, 1.0) + circle(9.0, 13.0, 1.0) + circle(12.0, 13.0, 1.0), width: 1.55 },
     // Double right chevron for toolbar overflow (>>).
-    overflow: { stroke: "M6.5 6.8L11.7 12l-5.2 5.2M12.5 6.8L17.7 12l-5.2 5.2", width: 1.95 },
+    overflow: { stroke: "M6.5 6.4L12.1 12l-5.6 5.6M12.3 6.4L17.9 12l-5.6 5.6", width: 1.65 },
     // Markup. The toolbar's button: a pen's nib in a ring. The bar's: a
     // part marked off by a broken line (the selection), a line drawn by
     // hand, a square and a circle (shapes), a T in a box (words), and
@@ -62,8 +62,8 @@ var glyphs = {
     adjustSize: { stroke: rect(3.5, 5, 17, 14, 2) + "M3.5 10.5h9v8.5M14.5 8l3-3M17.5 5v3.2M17.5 5h-3.2", width: 1.5 },
     noteQuote: { stroke: "M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-3.5 3v-3H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", fill: circle(9.6, 11.2, 1.2) + circle(14.4, 11.2, 1.2), width: 1.55 },
     crop: { stroke: "M7.5 3.5v13h13M3.5 7.5h13v13", width: 1.6 },
-    shapes: { stroke: rect(3.5, 3.5, 11, 11, 2.2) + circle(15.2, 15.2, 5.3), width: 1.5 },
-    textBox: { stroke: rect(3.5, 4.5, 17, 15, 3.2) + "M8.6 9.3h6.8M12 9.3v6.2", width: 1.6 },
+    shapes: { stroke: circle(9.0, 9.0, 5.2) + rect(9.5, 9.5, 11, 11, 2.2), width: 1.5 },
+    textBox: { stroke: rect(3.2, 5.2, 17.6, 13.6, 2.8) + "M9.0 15.2L12.0 8.8L15.0 15.2M10.1 13.1h3.8", width: 1.55 },
     lineWeight: { fill: "M4 5.4h16v1.1H4zM4 10.1h16v2.2H4zM4 15.6h16v3.6H4z" },
     lock: { stroke: "M6.82 11V7.2a5.18 5.18 0 0 1 10.36 0V11" + rect(4.5, 11, 15, 10.5, 2.6) },
     // Slideshow HUD glyphs.
