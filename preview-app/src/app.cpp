@@ -1767,12 +1767,19 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
 
 bool App::hasAlpha(const QUrl &file) const
 {
-    if (Edits::has(file.toLocalFile()))
-        return Edits::read(file.toLocalFile()).hasAlphaChannel();
-    QImageReader reader(file.toLocalFile());
+    const QString local = file.toLocalFile();
+    if (Edits::has(local))
+        return Edits::read(local).hasAlphaChannel();
+    if (!QFileInfo(local).isFile())
+        return false;
+    QImageReader reader(local);
     const QImage::Format format = reader.imageFormat();
     if (format != QImage::Format_Invalid)
         return QImage(1, 1, format).hasAlphaChannel();
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+        return false;
     // A kind that can't say without being read.
     return reader.read().hasAlphaChannel();
 }
@@ -1834,13 +1841,18 @@ void App::forgetExport()
 
 QSize App::imageSize(const QUrl &file) const
 {
-    if (Edits::has(file.toLocalFile()))
-        return Edits::read(file.toLocalFile()).size();
-    QImageReader reader(file.toLocalFile());
+    const QString local = file.toLocalFile();
+    if (Edits::has(local))
+        return Edits::read(local).size();
+    if (!QFileInfo(local).isFile())
+        return {};
+    QImageReader reader(local);
     reader.setAutoTransform(true);
     QSize size = reader.size();
     if (!size.isValid()) {
-        // A format that can't say without being read.
+        // A format that can't say without being read (guarded against giant payloads).
+        if (QFileInfo(local).size() > 64 * 1024 * 1024)
+            return {};
         size = reader.read().size();
         return size;
     }

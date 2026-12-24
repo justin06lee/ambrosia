@@ -300,10 +300,14 @@ void App::copyText(const QString &text) const
 
 bool App::copySubject(const QString &path) const
 {
-    if (path.isEmpty())
+    if (path.isEmpty() || !QFileInfo(path).isFile())
         return false;
     QImageReader reader(path);
     reader.setAutoTransform(true);
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 64ll * 1024 * 1024))
+        return false;
     const QImage src = reader.read();
     if (src.isNull())
         return false;
@@ -436,10 +440,14 @@ bool App::copySubject(const QString &path) const
 
 QString App::copyLiveText(const QString &path) const
 {
-    if (path.isEmpty())
+    if (path.isEmpty() || !QFileInfo(path).isFile())
         return {};
     QImageReader reader(path);
     reader.setAutoTransform(true);
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                              || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL))
+        return {};
     const QImage src = reader.read();
     if (src.isNull())
         return {};
