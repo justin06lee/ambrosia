@@ -9,6 +9,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
+    property bool matchNib: false
     property string password: ""
     property string verifyPassword: ""
     signal helpClicked()
@@ -18,28 +19,28 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
         x: 0; y: 71; width: 158
         text: "Password:"
         horizontalAlignment: Text.AlignRight
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 165; y: 65; width: 224; height: 26; radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
+        color: root.dark ? "#161616" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
-            text: root.password; font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#fbfbfb" : "#050505"; clip: true
+            text: root.password; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering; clip: true
             onTextEdited: root.password = text
         }
     }
@@ -47,6 +48,7 @@ Item {
     // Password Assistant key icon button (SFPasswordAssistantButton)
     Canvas {
         id: ppNewKey
+        visible: !root.matchNib
         x: 401; y: 69; width: 14; height: 18
         onPaint: {
             var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
@@ -67,78 +69,69 @@ Item {
         x: 0; y: 104; width: 158
         text: "Verify:"
         horizontalAlignment: Text.AlignRight
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 165; y: 99; width: 224; height: 26; radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
-        border.width: 1; border.color: root.dark ? "#383636" : "#d9d9d9"
+        color: root.dark ? "#161616" : "#ffffff"
+        border.width: 1; border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
-            text: root.verifyPassword; font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dark ? "#fbfbfb" : "#050505"; clip: true
+            text: root.verifyPassword; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering; clip: true
             onTextEdited: root.verifyPassword = text
         }
     }
 
     // Password strength entropy bar (SFEntropyBarView, x: 166.5, y: 132.5, 221x15)
     Rectangle {
+        visible: !root.matchNib && root.password.length > 0
         x: 166.5; y: 132.5; width: 221; height: 15; radius: 4.5
-        color: root.dark ? "#1a1919" : "#bbbbbb"
+        color: root.dark ? "#333333" : "#d1d1d1"
         clip: true
         Rectangle {
-            x: 0.5; y: 0.5; width: parent.width - 1; height: 14; radius: 4
-            color: "#4b4b4b"
-            clip: true
-            Rectangle {
-                x: 0.5; y: 0.5; width: parent.width - 1; height: 13; radius: 3.5
-                color: "#666666"
-                clip: true
-                Rectangle { x: 0.5; y: 0.5; width: parent.width - 1; height: 6; radius: 3; color: root.dark ? "#787878" : "#ffffff" }
-                Rectangle { x: 0.5; y: 3.5; width: parent.width - 1; height: 3; color: root.dark ? "#787878" : "#ffffff" }
-                Rectangle { x: 0.5; y: 6.5; width: parent.width - 1; height: 6; color: root.dark ? "#1e1e1e" : "#ffffff" }
-            }
-            Rectangle { x: 0.5; y: 13; width: parent.width - 1; height: 1; color: "#000000" }
+            x: 1; y: 1; width: parent.width - 2; height: parent.height - 2; radius: 3.5
+            color: root.dark ? "#161616" : "#ffffff"
         }
     }
 
     Rectangle {
         x: 20; y: 197; width: 24; height: 24; radius: 12
-        color: hMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
+        color: hMa.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent; text: "?"
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { id: hMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
     Rectangle {
         x: 271; y: 197; width: 68; height: 24; radius: 6
-        color: cMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
+        color: cMa.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent; text: "Cancel"
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { id: cMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 351; y: 197; width: 68; height: 24; radius: 6
-        color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
+        color: okMa.pressed ? (root.dark ? "#3e3e3e" : "#d4d4d4") : (root.dark ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent; text: "OK"
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: okMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor

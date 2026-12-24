@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property int selectedTab: 0
     property bool showSelectedTabLabel: true
@@ -103,13 +104,14 @@ Item {
                 height: 24
 
                 Text {
-                    visible: index !== root.selectedTab || root.showSelectedTabLabel
+                    visible: index !== root.selectedTab || (root.showSelectedTabLabel && !root.matchNib)
                     anchors.centerIn: parent
                     text: modelData.label
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.textControl
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -138,10 +140,11 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -162,7 +165,9 @@ Item {
             text: root.keyName
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: {
                 root.keyName = text
@@ -189,10 +194,11 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.textPrimary
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -203,9 +209,10 @@ Item {
                 text: root[modelData.key]
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.textPrimary
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -219,10 +226,11 @@ Item {
         text: "Comments:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -242,7 +250,9 @@ Item {
             wrapMode: TextEdit.Wrap
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
+            renderType: Text.NativeRendering
             onTextChanged: if (text !== root.commentsText) { root.commentsText = text; root.saveEnabled = true }
         }
     }
@@ -256,9 +266,10 @@ Item {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -274,8 +285,9 @@ Item {
             text: "Save Changes"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.saveEnabled ? root.textControl : root.textDisabled
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

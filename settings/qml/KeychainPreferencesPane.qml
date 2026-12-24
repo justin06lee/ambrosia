@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Item {
@@ -23,8 +23,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.searchDirectoryServices
-                   ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   ? "#017aff"
+                   : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: dirChk
@@ -36,7 +36,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -52,8 +52,9 @@ Item {
             text: "Search directory services for certificates"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -65,15 +66,16 @@ Item {
 
     Rectangle {
         x: 20; y: 56; width: 181; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
-            text: "Reset Default Keychains\u2026"
+            text: "Reset Default Keychains..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -84,12 +86,14 @@ Item {
     }
 
     Text {
-        x: 207; y: 53; width: 298
+        x: 209; y: 54; width: 298
         text: "Create new empty \u201clogin\u201d and \u201cLocal Items\u201d keychains. You\nwill lose all items currently stored in these keychains."
         font.family: Theme.uiFont
         font.pixelSize: 10
-        lineHeight: 1.15
+        font.variableAxes: ({ opsz: 10 })
+        lineHeight: 13.0
+        lineHeightMode: Text.FixedHeight
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
