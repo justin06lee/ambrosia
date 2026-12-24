@@ -246,7 +246,10 @@ PanelWindow {
         const clean = String(path || "").replace(/\/+$/, "");
         if (!clean || clean === dock.downloadsDir) return;
         const cur = Array.from(Settings.dockFolders ?? []);
-        Settings.dockFolders = cur.includes(clean) ? cur.filter(p => p !== clean) : cur.concat([clean]);
+        if (cur.includes(clean))
+            Settings.dockFolders = cur.filter(p => p !== clean);
+        else if (cur.length < 32)
+            Settings.dockFolders = cur.concat([clean]);
     }
     Process {
         id: pinFolderProbe
@@ -470,7 +473,11 @@ PanelWindow {
                                     ]
                                 });
                             } else if (id === "org.ambrosia.music") {
-                                const player = Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null;
+                                const players = Mpris.players.values ?? [];
+                                const player = players.find(p => /music/i.test(String(p.identity || p.dbusName || "")))
+                                    ?? players.find(p => p.isPlaying)
+                                    ?? players[0]
+                                    ?? null;
                                 if (player) {
                                     items.push({ separator: true });
                                     items.push({ text: player.isPlaying ? "Pause" : "Play", action: () => player.togglePlaying() });
@@ -483,7 +490,7 @@ PanelWindow {
                                 items.push({ text: "Quick Note", action: () => Session.run(["ambrosia-notes", "--quicknote"]) });
                                 items.push({ text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) });
                             } else if (id === "org.ambrosia.mail") {
-                                items.push({ text: "New Message", action: () => Session.run(["ambrosia-mail", "mailto:"]) });
+                                items.push({ text: "New Message", action: () => Session.run(["ambrosia-mail", "--", "mailto:"]) });
                             } else if (id === "org.ambrosia.messages") {
                                 items.push({ text: "New Message", action: () => Session.run(["ambrosia-messages", "--new"]) });
                             } else if (id === "org.ambrosia.calendar") {
@@ -558,7 +565,7 @@ PanelWindow {
                                 if (showAlt) {
                                     items.push({ text: "Hide Others", action: () => Apps.hideOthersFor(row) });
                                     if (id === "org.ambrosia.files") {
-                                        items.push({ text: "Relaunch", action: () => { Apps.forceQuit(row); Quickshell.execDetached(["ambrosia-files"]); } });
+                                        items.push({ text: "Relaunch", action: () => { Apps.forceQuit(row); Quickshell.execDetached(["sh", "-c", "sleep 0.35 && exec ambrosia-files"]); } });
                                     } else {
                                         items.push({ text: "Force Quit", action: () => Apps.forceQuit(row) });
                                     }
