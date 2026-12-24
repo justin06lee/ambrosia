@@ -160,6 +160,44 @@ Singleton {
             "sh", Settings.uiSoundEffects ? "1" : "0"]);
     }
 
+    // Spoken Content synthesis obeying System Settings › Accessibility › Read & Speak rate.
+    function speechParams() {
+        const raw = Number(Settings.speechRate);
+        const rate = Number.isFinite(raw) ? Math.max(0, Math.min(1, raw)) : 0.5;
+        return {
+            spdRate: Math.max(-70, Math.min(70, Math.round((rate - 0.5) * 140))),
+            wpm: Math.max(100, Math.min(280, Math.round(100 + rate * 180))),
+        };
+    }
+
+    function speak(text) {
+        const clean = String(text ?? "").trim().slice(0, 16384);
+        if (!clean) return;
+        const p = speechParams();
+        Quickshell.execDetached(["sh", "-c",
+            'if command -v spd-say >/dev/null 2>&1; then exec spd-say -r "$1" -- "$3"; '
+            + 'elif command -v espeak-ng >/dev/null 2>&1; then printf "%s" "$3" | exec espeak-ng -s "$2" --stdin; '
+            + 'elif command -v espeak >/dev/null 2>&1; then printf "%s" "$3" | exec espeak -s "$2" --stdin; fi',
+            "sh", String(p.spdRate), String(p.wpm), clean]);
+    }
+
+    function speakClipboard() {
+        const p = speechParams();
+        Quickshell.execDetached(["sh", "-c",
+            'txt=$(wl-paste --no-newline 2>/dev/null | head -c 16384); [ -n "$txt" ] || exit 0; '
+            + 'if command -v spd-say >/dev/null 2>&1; then exec spd-say -r "$1" -- "$txt"; '
+            + 'elif command -v espeak-ng >/dev/null 2>&1; then printf "%s" "$txt" | exec espeak-ng -s "$2" --stdin; '
+            + 'elif command -v espeak >/dev/null 2>&1; then printf "%s" "$txt" | exec espeak -s "$2" --stdin; fi',
+            "sh", String(p.spdRate), String(p.wpm)]);
+    }
+
+    function stopSpeaking() {
+        Quickshell.execDetached(["sh", "-c",
+            'command -v spd-say >/dev/null 2>&1 && spd-say --cancel >/dev/null 2>&1 || true; '
+            + 'pkill -x espeak-ng >/dev/null 2>&1 || true; '
+            + 'pkill -x espeak >/dev/null 2>&1 || true']);
+    }
+
     function lock() {
         Quickshell.execDetached(["loginctl", "lock-session"]);
     }
