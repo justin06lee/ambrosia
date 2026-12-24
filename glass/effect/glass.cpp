@@ -179,7 +179,9 @@ GlassEffect::GlassEffect()
     }
 #endif
 
-    waylandServer()->backgroundEffectManager()->addBlurCapability();
+    if (waylandServer() && waylandServer()->backgroundEffectManager()) {
+        waylandServer()->backgroundEffectManager()->addBlurCapability();
+    }
 
     connect(GlassProtocol::self(), &GlassProtocol::changed, this, [this](SurfaceInterface *surface) {
         if (EffectWindow *w = effects->findWindow(surface)) {
@@ -206,8 +208,9 @@ GlassEffect::GlassEffect()
     const QString cfgDir = (cfgBase.isEmpty() ? QDir::homePath() + QStringLiteral("/.config") : cfgBase) + QStringLiteral("/ambrosia");
     QDir().mkpath(cfgDir);
     m_settingsPath = cfgDir + QStringLiteral("/settings.json");
-    m_settingsWatcher.addPath(cfgDir);
-    if (QFile::exists(m_settingsPath))
+    if (QFileInfo(cfgDir).isDir())
+        m_settingsWatcher.addPath(cfgDir);
+    if (QFileInfo(m_settingsPath).isFile())
         m_settingsWatcher.addPath(m_settingsPath);
     connect(&m_settingsWatcher, &QFileSystemWatcher::fileChanged, this, &GlassEffect::readGlassTint);
     connect(&m_settingsWatcher, &QFileSystemWatcher::directoryChanged, this, &GlassEffect::readGlassTint);
@@ -223,7 +226,9 @@ GlassEffect::~GlassEffect()
 {
     if (m_valid) {
         GlassProtocol::self()->announce(false);
-        waylandServer()->backgroundEffectManager()->removeBlurCapability();
+        if (waylandServer() && waylandServer()->backgroundEffectManager()) {
+            waylandServer()->backgroundEffectManager()->removeBlurCapability();
+        }
     }
 }
 
@@ -245,7 +250,9 @@ void GlassEffect::retireBlur()
             // KWin keeps "blur can be had" as one flag, which its blur
             // took down as it left: apps that ask only where it is up
             // (KDE's) would stop asking. Up again, before anyone is told.
-            waylandServer()->backgroundEffectManager()->addBlurCapability();
+            if (waylandServer() && waylandServer()->backgroundEffectManager()) {
+                waylandServer()->backgroundEffectManager()->addBlurCapability();
+            }
             effects->addRepaintFull();
         }
     });
@@ -265,14 +272,18 @@ void GlassEffect::readGlassTint()
 
     float next = 0.5f;
     bool nextReduceTransparency = false;
-    if (fi.exists() && fi.isFile()) {
+    if (fi.exists() && fi.isFile() && fi.size() <= 1048576) {
         QFile file(m_settingsPath);
-        if (!file.open(QIODevice::ReadOnly))
+        if (!file.open(QIODevice::ReadOnly)) {
+            m_lastSettingsMtime = -1;
             return;
+        }
         QJsonParseError err{};
         const QJsonDocument doc = QJsonDocument::fromJson(file.read(1024 * 1024), &err);
-        if (err.error != QJsonParseError::NoError || !doc.isObject())
+        if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+            m_lastSettingsMtime = -1;
             return;
+        }
         const QJsonObject obj = doc.object();
         const QJsonValue v = obj.value(QStringLiteral("glassTint"));
         if (v.isDouble() && std::isfinite(v.toDouble()))

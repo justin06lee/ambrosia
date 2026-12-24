@@ -129,7 +129,7 @@ static A11yFlags readA11yFlags()
         return cached;
     const QString file = cfg + QStringLiteral("/kdeglobals");
     const QFileInfo info(file);
-    if (!info.exists() || !info.isFile()) {
+    if (!info.exists() || !info.isFile() || info.size() > 1048576) {
         lastSize = -1;
         lastMtime = {};
         cached = {};
@@ -249,7 +249,8 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     const qreal left = m_lights->geometry().right() + 16.5;
     const QRectF text = bar.adjusted(left, 0, -16.0, 0);
     if (text.width() > 0) {
-        QFont font = settings()->font();
+        auto s = settings();
+        QFont font = s ? s->font() : QFont();
         font.setPixelSize(13);
         font.setWeight(QFont::Bold);
         font.setLetterSpacing(QFont::AbsoluteSpacing, -0.15);
