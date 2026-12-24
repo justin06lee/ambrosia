@@ -316,6 +316,18 @@ PreferencesWindow {
                 id: sizeSlider
                 x: 224; y: 560
                 width: 201; height: 22
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Slider
+                Accessible.name: "Text Size"
+                Keys.onLeftPressed: Prefs.textSize = Math.max(0, Prefs.textSize - 1)
+                Keys.onRightPressed: Prefs.textSize = Math.min(6, Prefs.textSize + 1)
+                Keys.onHomePressed: Prefs.textSize = 0
+                Keys.onEndPressed: Prefs.textSize = 6
+                Rectangle {
+                    visible: sizeSlider.activeFocus && sizeSlider.focusReason === Qt.TabFocusReason
+                    x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10
+                    color: "transparent"; border.width: 2; border.color: settings.accent
+                }
                 Rectangle {
                     y: 5
                     width: parent.width; height: 6; radius: 3
@@ -352,7 +364,7 @@ PreferencesWindow {
                         Prefs.textSize = Math.round(t * 6);
                     }
                     onPressed: (m) => pick(m.x)
-                    onPositionChanged: (m) => pick(m.x)
+                    onPositionChanged: (m) => { if (pressed) pick(m.x); }
                 }
             }
             Text {

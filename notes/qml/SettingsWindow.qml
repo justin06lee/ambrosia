@@ -191,7 +191,19 @@ PreferencesWindow {
             Item {
                 id: sizeSlider
                 x: 157; y: 492.5; width: 371; height: 16
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Slider
+                Accessible.name: "Default text size"
+                Keys.onLeftPressed: Prefs.textSizeStep = Math.max(0, Prefs.textSizeStep - 1)
+                Keys.onRightPressed: Prefs.textSizeStep = Math.min(4, Prefs.textSizeStep + 1)
+                Keys.onHomePressed: Prefs.textSizeStep = 0
+                Keys.onEndPressed: Prefs.textSizeStep = 4
                 readonly property real frac: Math.max(0, Math.min(1, Prefs.textSizeStep / 4))
+                Rectangle {
+                    visible: sizeSlider.activeFocus && sizeSlider.focusReason === Qt.TabFocusReason
+                    x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10
+                    color: "transparent"; border.width: 2; border.color: settings.amber
+                }
                 Rectangle {
                     y: 5; width: parent.width; height: 6; radius: 3
                     color: settings.offFill

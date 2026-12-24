@@ -78,6 +78,7 @@ PreferencesWindow {
                 width: 424
                 elide: Text.ElideMiddle
                 text: Library.root
+                textFormat: Text.PlainText
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 12

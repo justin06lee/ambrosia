@@ -1572,7 +1572,10 @@ QVariantList Disks::listSnapshots(const QString &mountPoint) const
     QVariantList out;
     if (mountPoint.isEmpty())
         return out;
-    const QString btrfs = QStandardPaths::findExecutable(QStringLiteral("btrfs"));
+    const QStorageInfo storage(mountPoint);
+    const QByteArray fs = storage.isValid() ? storage.fileSystemType() : QByteArray();
+    const bool isBtrfs = fs.compare("btrfs", Qt::CaseInsensitive) == 0;
+    const QString btrfs = isBtrfs ? QStandardPaths::findExecutable(QStringLiteral("btrfs")) : QString();
     if (!btrfs.isEmpty()) {
         QProcess proc;
         proc.start(btrfs, {QStringLiteral("subvolume"), QStringLiteral("list"), QStringLiteral("-s"), QStringLiteral("--"), mountPoint});
@@ -1602,17 +1605,15 @@ QVariantList Disks::listSnapshots(const QString &mountPoint) const
                 return out;
         }
     }
-    const QString zfs = QStandardPaths::findExecutable(QStringLiteral("zfs"));
+    const bool isZfs = fs.compare("zfs", Qt::CaseInsensitive) == 0;
+    const QString zfs = isZfs ? QStandardPaths::findExecutable(QStringLiteral("zfs")) : QString();
     if (!zfs.isEmpty()) {
-        const QStorageInfo storage(mountPoint);
-        const bool isZfs = storage.isValid() && storage.fileSystemType().compare("zfs", Qt::CaseInsensitive) == 0;
-        if (isZfs) {
-            const QString dataset = QString::fromLocal8Bit(storage.device());
-            QStringList args = {QStringLiteral("list"), QStringLiteral("-t"), QStringLiteral("snapshot"),
-                                QStringLiteral("-H"), QStringLiteral("-d"), QStringLiteral("1"),
-                                QStringLiteral("-o"), QStringLiteral("name,creation,used")};
-            if (!dataset.isEmpty() && !dataset.startsWith(QLatin1Char('-')))
-                args << QStringLiteral("--") << dataset;
+        const QString dataset = QString::fromLocal8Bit(storage.device()).trimmed();
+        if (!dataset.isEmpty() && !dataset.startsWith(QLatin1Char('-'))) {
+            const QStringList args = {QStringLiteral("list"), QStringLiteral("-t"), QStringLiteral("snapshot"),
+                                      QStringLiteral("-H"), QStringLiteral("-d"), QStringLiteral("1"),
+                                      QStringLiteral("-o"), QStringLiteral("name,creation,used"),
+                                      QStringLiteral("--"), dataset};
             QProcess proc;
             proc.start(zfs, args);
             const bool ok = proc.waitForStarted(1000) && proc.waitForFinished(2000);

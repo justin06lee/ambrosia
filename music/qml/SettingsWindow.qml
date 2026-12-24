@@ -230,6 +230,18 @@ PreferencesWindow {
             Item {
                 id: cfSlider
                 x: 286; y: 48; width: 243; height: 16
+                activeFocusOnTab: true
+                Accessible.role: Accessible.Slider
+                Accessible.name: "Crossfade Duration"
+                Keys.onLeftPressed: Prefs.crossfadeSeconds = Math.max(1, Prefs.crossfadeSeconds - 1)
+                Keys.onRightPressed: Prefs.crossfadeSeconds = Math.min(12, Prefs.crossfadeSeconds + 1)
+                Keys.onHomePressed: Prefs.crossfadeSeconds = 1
+                Keys.onEndPressed: Prefs.crossfadeSeconds = 12
+                Rectangle {
+                    visible: cfSlider.activeFocus && cfSlider.focusReason === Qt.TabFocusReason
+                    x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10
+                    color: "transparent"; border.width: 2; border.color: settings.accent
+                }
                 Rectangle { y: 5; width: parent.width; height: 6; radius: 3; color: settings.sliderTrack }
                 Rectangle {
                     y: 5
@@ -249,7 +261,7 @@ PreferencesWindow {
                         Prefs.crossfadeSeconds = 1 + Math.round(t * 11);
                     }
                     onPressed: (m) => pick(m.x)
-                    onPositionChanged: (m) => pick(m.x)
+                    onPositionChanged: (m) => { if (pressed) pick(m.x); }
                 }
             }
             Caption11 { x: 284; y: 68; text: "1"; color: settings.colors.label.secondary }
