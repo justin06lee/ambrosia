@@ -92,6 +92,10 @@ public:
     Q_INVOKABLE QVariantList moreInfo(int page) const;
     // Document keywords from PDF metadata, split & trimmed.
     Q_INVOKABLE QStringList keywords() const;
+    // Logical page label for a 0-based PDF page (falls back to 1-based physical index).
+    Q_INVOKABLE QString pageLabel(int page) const;
+    // Resolve a logical page label or 1-based physical page number to a 0-based index (-1 if none).
+    Q_INVOKABLE int pageIndexForLabel(const QString &query) const;
 
 Q_SIGNALS:
     void sourceChanged();

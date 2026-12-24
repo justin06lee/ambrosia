@@ -175,13 +175,36 @@ Window {
     }
     property bool closingForSure: false
 
+    function pageLabelFor(page) {
+        const p = Math.max(0, Number(page) || 0);
+        if (pdf && Prefs.logicalPages && document.pageCount > 0) {
+            const lbl = document.pageLabel(p);
+            if (lbl && lbl.length > 0)
+                return lbl;
+        }
+        return String(p + 1);
+    }
+
     readonly property string name: App.name(files[pdf ? 0 : index] ?? "")
-    readonly property string subtitle: pdf
-        ? (document.pageCount > 1 ? ((view?.across ?? 1) > 1 && view.shownPages[1] > view.shownPages[0]
-                                         ? "Pages " + (view.shownPages[0] + 1) + "–" + (view.shownPages[1] + 1)
-                                         : "Page " + ((view?.currentPage ?? 0) + 1)) + " of " + document.pageCount
-           : document.pageCount === 1 ? "1 page" : "")
-        : files.length > 1 ? files.length + " documents, " + files.length + " total pages" : ""
+    readonly property string subtitle: {
+        if (!pdf)
+            return files.length > 1 ? files.length + " documents, " + files.length + " total pages" : "";
+        const n = document.pageCount;
+        if (n === 1)
+            return "1 page";
+        if (n <= 0)
+            return "";
+        if ((view?.across ?? 1) > 1 && view.shownPages[1] > view.shownPages[0]) {
+            const l0 = pageLabelFor(view.shownPages[0]);
+            const l1 = pageLabelFor(view.shownPages[1]);
+            return "Pages " + l0 + "–" + l1 + " of " + n;
+        }
+        const cur = view?.currentPage ?? 0;
+        const lbl = pageLabelFor(cur);
+        if (Prefs.logicalPages && lbl !== String(cur + 1))
+            return "Page " + lbl + " (" + (cur + 1) + " of " + n + ")";
+        return "Page " + (cur + 1) + " of " + n;
+    }
 
     // A window keeps its active look while one of its menus is open, as on
     // a Mac; --active draws it active for grabs.
@@ -456,7 +479,7 @@ Window {
     // Go ▸ Go to Page…
     function goTo() {
         if (showsDocument && view.pageCount > 1)
-            goCard.ask(view.currentPage + 1, view.pageCount, (page) => view.jump(page - 1));
+            goCard.ask(pageLabelFor(view.currentPage), view.pageCount, (page) => view.jump(page - 1));
     }
     // Tools ▸ Adjust Color…
     function adjustColor() {
