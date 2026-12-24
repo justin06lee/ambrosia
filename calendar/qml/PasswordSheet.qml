@@ -131,6 +131,7 @@ Item {
             x: 20; y: 77; width: 391
             wrapMode: Text.WordWrap
             text: sheet.reasonText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             lineHeight: 1.02
             color: sheet.reasonInk

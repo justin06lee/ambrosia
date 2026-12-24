@@ -727,6 +727,7 @@ Item {
                     height: 16
                     visible: sheet.failureReason !== ""
                     text: sheet.failureReason
+                    textFormat: Text.PlainText
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13

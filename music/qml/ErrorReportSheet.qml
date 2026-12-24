@@ -162,7 +162,7 @@ Item {
                 delegate: Text {
                     required property string modelData
                     width: ListView.view.width - 16; x: 8; height: 20
-                    text: modelData; color: sheet.labelInk
+                    text: modelData; textFormat: Text.PlainText; color: sheet.labelInk
                     font.family: Theme.uiFont; font.pixelSize: 11
                     verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                 }

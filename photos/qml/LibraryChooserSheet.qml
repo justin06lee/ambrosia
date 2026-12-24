@@ -210,6 +210,7 @@ Item {
                         x: 231; width: 100; elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: libRow.modelData.modified
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 12
                         color: libRow.sel ? "#ffffff" : (Theme.dark ? "#9a9a9a" : "#707070")
                         renderType: Text.NativeRendering

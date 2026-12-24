@@ -87,6 +87,7 @@ Item {
             width: 495
             height: 16
             text: sheet.operationName
+            textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13

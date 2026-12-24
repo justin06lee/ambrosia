@@ -70,6 +70,7 @@ Item {
         Text {
             x: 250; y: 237.5; width: 394; height: 28
             text: sheet.titleText
+            textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 24
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
@@ -79,6 +80,7 @@ Item {
         Text {
             x: 250; y: 277.5; width: 394; height: 16
             text: sheet.detailText
+            textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
