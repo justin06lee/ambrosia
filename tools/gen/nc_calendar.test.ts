@@ -203,5 +203,7 @@ describe("Notification Center Calendar & Reminders widgets", () => {
         expect(done).toContain("STATUS:COMPLETED");
         expect(done).toContain("PERCENT-COMPLETE:100");
         expect(parseDueReminders([done], "2026-12-24", true)).toEqual([]);
+        expect(parseTodayEvents(null as any, "2026-12-24")).toEqual([]);
+        expect(parseDueReminders(0 as any, "2026-12-24")).toEqual([]);
     });
 });

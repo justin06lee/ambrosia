@@ -21,7 +21,7 @@ function parseStamp(raw) {
 }
 
 export function formatClock12(hhmm) {
-    if (!hhmm) return "All day";
+    if (!hhmm || typeof hhmm !== "string") return "All day";
     const [hStr, mStr] = hhmm.split(":");
     const h = Number(hStr);
     const m = Number(mStr);
@@ -177,7 +177,8 @@ function spansDate(start, end, targetDate) {
 // Parse a list of raw calendar .ics strings and return events occurring on `todayIso` ("YYYY-MM-DD").
 export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
     const out = [];
-    for (const raw of icsTexts ?? []) {
+    if (!Array.isArray(icsTexts)) return out;
+    for (const raw of icsTexts) {
         const lines = unfold(raw).split("\n");
         let calColor = "#007aff";
         let inEvent = false;
@@ -242,7 +243,8 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
 // Parse a list of raw reminders .ics strings and return incomplete reminders due today or overdue.
 export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
     const out = [];
-    for (const raw of icsTexts ?? []) {
+    if (!Array.isArray(icsTexts)) return out;
+    for (const raw of icsTexts) {
         const lines = unfold(raw).split("\n");
         let listColor = "#007aff";
         let filePath = "";
