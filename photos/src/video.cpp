@@ -42,10 +42,13 @@ QByteArray run(const QString &program, const QStringList &arguments, int patienc
 
 QImage still(const QString &path, int side, const QSize &within, bool fromStart)
 {
+    const QString absPath = QFileInfo(path).absoluteFilePath();
+    if (absPath.isEmpty() || !QFileInfo(absPath).isFile())
+        return {};
     QStringList arguments{QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin")};
     if (!fromStart)
         arguments << QStringLiteral("-ss") << QStringLiteral("1");
-    arguments << QStringLiteral("-i") << path << QStringLiteral("-frames:v") << QStringLiteral("1");
+    arguments << QStringLiteral("-i") << absPath << QStringLiteral("-frames:v") << QStringLiteral("1");
     // (After ffmpeg has turned it as it plays: iw and ih are as shown.)
     if (side > 0) {
         const int clampedSide = std::clamp(side, 1, 4096);
@@ -84,13 +87,14 @@ bool Video::is(const QString &path)
 
 bool Video::probe(const QString &path, Facts &facts)
 {
-    if (!QFileInfo(path).isFile())
+    const QString absPath = QFileInfo(path).absoluteFilePath();
+    if (absPath.isEmpty() || !QFileInfo(absPath).isFile())
         return false;
     const QByteArray said = run(QStringLiteral("ffprobe"),
                                 {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-select_streams"), QStringLiteral("v:0"),
                                  QStringLiteral("-show_entries"),
                                  QStringLiteral("stream=width,height,duration:stream_tags=rotate:stream_side_data=rotation:format=duration:format_tags=creation_time"),
-                                 QStringLiteral("-of"), QStringLiteral("json"), path},
+                                 QStringLiteral("-of"), QStringLiteral("json"), absPath},
                                 10000);
     QJsonParseError err;
     const QJsonDocument doc = QJsonDocument::fromJson(said, &err);
@@ -139,12 +143,13 @@ QImage Video::frame(const QString &path, int side, const QSize &within)
 
 bool Video::rotate(const QString &path, bool left)
 {
-    if (!is(path) || !QFileInfo(path).isFile())
+    const QString absPath = QFileInfo(path).absoluteFilePath();
+    if (!is(absPath) || !QFileInfo(absPath).isFile())
         return false;
     const QByteArray said = run(QStringLiteral("ffprobe"),
                                 {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-select_streams"), QStringLiteral("v:0"),
                                  QStringLiteral("-show_entries"), QStringLiteral("stream_tags=rotate:stream_side_data=rotation"),
-                                 QStringLiteral("-of"), QStringLiteral("json"), path},
+                                 QStringLiteral("-of"), QStringLiteral("json"), absPath},
                                 10000);
     int cur = 0;
     QJsonParseError err;
@@ -164,7 +169,7 @@ bool Video::rotate(const QString &path, bool left)
             cur = int(std::lround(std::fmod(rot, 360.0)));
     }
     const int next = ((cur + (left ? 90 : 270)) % 360 + 360) % 360;
-    const QFileInfo info(path);
+    const QFileInfo info(absPath);
     const QString nonce = QUuid::createUuid().toString(QUuid::Id128).left(8);
     const QString tmp = info.dir().filePath(QStringLiteral(".amb-rot-%1-%2.%3").arg(nonce, info.completeBaseName(), info.suffix()));
     QFile::remove(tmp);
@@ -174,7 +179,7 @@ bool Video::rotate(const QString &path, bool left)
     proc.start(QStringLiteral("ffmpeg"),
                {QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
                 QStringLiteral("-display_rotation:v:0"), QString::number(next),
-                QStringLiteral("-i"), path, QStringLiteral("-c"), QStringLiteral("copy"), tmp});
+                QStringLiteral("-i"), absPath, QStringLiteral("-c"), QStringLiteral("copy"), tmp});
     const bool finished = proc.waitForFinished(30000);
     if (!finished) {
         proc.kill();
@@ -185,7 +190,7 @@ bool Video::rotate(const QString &path, bool left)
         return false;
     }
     QFile::setPermissions(tmp, info.permissions());
-    if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(path).constData()) != 0) {
+    if (std::rename(QFile::encodeName(tmp).constData(), QFile::encodeName(absPath).constData()) != 0) {
         QFile::remove(tmp);
         return false;
     }
@@ -194,9 +199,10 @@ bool Video::rotate(const QString &path, bool left)
 
 QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool replaceOriginal)
 {
-    if (!is(path) || !QFileInfo(path).isFile() || startMs < 0 || endMs <= startMs + 100)
+    const QString absPath = QFileInfo(path).absoluteFilePath();
+    if (!is(absPath) || !QFileInfo(absPath).isFile() || startMs < 0 || endMs <= startMs + 100)
         return {};
-    const QFileInfo info(path);
+    const QFileInfo info(absPath);
     const QString ext = info.suffix();
     QString target;
     if (replaceOriginal) {
@@ -218,7 +224,7 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
     proc.start(QStringLiteral("ffmpeg"),
                {QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-nostdin"),
                 QStringLiteral("-ss"), startSec, QStringLiteral("-to"), endSec,
-                QStringLiteral("-i"), path, QStringLiteral("-c"), QStringLiteral("copy"),
+                QStringLiteral("-i"), absPath, QStringLiteral("-c"), QStringLiteral("copy"),
                 QStringLiteral("-avoid_negative_ts"), QStringLiteral("make_zero"), target});
     const bool finished = proc.waitForFinished(60000);
     if (!finished) {
@@ -231,18 +237,22 @@ QString Video::trim(const QString &path, qint64 startMs, qint64 endMs, bool repl
     }
     if (replaceOriginal) {
         QFile::setPermissions(target, info.permissions());
-        if (std::rename(QFile::encodeName(target).constData(), QFile::encodeName(path).constData()) != 0) {
+        if (std::rename(QFile::encodeName(target).constData(), QFile::encodeName(absPath).constData()) != 0) {
             QFile::remove(target);
             return {};
         }
-        return path;
+        return absPath;
     }
     return target;
 }
 
 bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath, double secondsPerSlide, const QString &audioPath, int width, int height)
 {
-    if (!available() || paths.isEmpty() || outputPath.isEmpty())
+    const QString absOut = QFileInfo(outputPath).absoluteFilePath();
+    if (!available() || paths.isEmpty() || absOut.isEmpty())
+        return false;
+    const QFileInfo outInfo(absOut);
+    if (outInfo.exists() && (!outInfo.isFile() || outInfo.isSymLink()))
         return false;
     const double dur = std::isfinite(secondsPerSlide) ? qBound(1.0, secondsPerSlide, 30.0) : 4.0;
     const int w = qBound(320, width - (width % 2), 3840);
@@ -255,17 +265,21 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     QStringList frames;
     int idx = 0;
     for (const QString &p : paths) {
-        if (!QFileInfo(p).isFile() || p.contains(QLatin1Char('\n')) || p.contains(QLatin1Char('\r')) || p.contains(QChar(0)))
+        if (frames.size() >= 1000)
+            break;
+        const QString absSlide = QFileInfo(p).absoluteFilePath();
+        if (absSlide.isEmpty() || !QFileInfo(absSlide).isFile()
+            || absSlide.contains(QLatin1Char('\n')) || absSlide.contains(QLatin1Char('\r')) || absSlide.contains(QChar(0)))
             continue;
-        if (is(p)) {
-            const QImage still = frame(p, 0, QSize(w, h));
+        if (is(absSlide)) {
+            const QImage still = frame(absSlide, 0, QSize(w, h));
             if (still.isNull())
                 continue;
             const QString png = tmp.filePath(QStringLiteral("slide_%1.png").arg(idx++));
             if (still.save(png, "PNG"))
                 frames.append(png);
         } else {
-            frames.append(p);
+            frames.append(absSlide);
         }
     }
     if (frames.isEmpty())
@@ -288,7 +302,6 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
     ts << "file " << quote(frames.last()) << "\n";
     listFile.close();
 
-    const QFileInfo outInfo(outputPath);
     const QString nonce = QUuid::createUuid().toString(QUuid::Id128).left(8);
     const QString stagingPath = outInfo.dir().filePath(QStringLiteral(".amb-slide-%1-%2.%3").arg(nonce, outInfo.completeBaseName(), outInfo.suffix().isEmpty() ? QStringLiteral("mp4") : outInfo.suffix()));
     QFile::remove(stagingPath);
@@ -297,10 +310,11 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
         QStringLiteral("-f"), QStringLiteral("concat"), QStringLiteral("-safe"), QStringLiteral("0"),
         QStringLiteral("-i"), listPath,
     };
-    const bool hasMusic = !audioPath.isEmpty() && QFileInfo(audioPath).isFile();
+    const QString absAudio = audioPath.isEmpty() ? QString() : QFileInfo(audioPath).absoluteFilePath();
+    const bool hasMusic = !absAudio.isEmpty() && QFileInfo(absAudio).isFile();
     if (hasMusic) {
         args << QStringLiteral("-stream_loop") << QStringLiteral("-1")
-             << QStringLiteral("-i") << audioPath;
+             << QStringLiteral("-i") << absAudio;
     }
     const QString vf = QStringLiteral("scale=%1:%2:force_original_aspect_ratio=decrease,pad=%1:%2:(ow-iw)/2:(oh-ih)/2:black,format=yuv420p").arg(w).arg(h);
     args << QStringLiteral("-vf") << vf
@@ -327,9 +341,11 @@ bool Video::exportSlideshow(const QStringList &paths, const QString &outputPath,
         QFile::remove(stagingPath);
         return false;
     }
-    if (std::rename(QFile::encodeName(stagingPath).constData(), QFile::encodeName(outputPath).constData()) != 0) {
+    if (outInfo.exists())
+        QFile::setPermissions(stagingPath, outInfo.permissions());
+    if (std::rename(QFile::encodeName(stagingPath).constData(), QFile::encodeName(absOut).constData()) != 0) {
         QFile::remove(stagingPath);
         return false;
     }
-    return QFileInfo(outputPath).size() > 0;
+    return QFileInfo(absOut).size() > 0;
 }

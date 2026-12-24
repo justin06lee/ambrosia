@@ -43,6 +43,13 @@ QImage Edits::read(const QString &path, QString *why)
     }
     QImageReader reader(path);
     reader.setAutoTransform(true);
+    const QSize dims = reader.size();
+    if (dims.isValid() && (dims.width() > 32768 || dims.height() > 32768
+                           || qint64(dims.width()) * dims.height() > 200000000LL)) {
+        if (why)
+            *why = QStringLiteral("Image dimensions exceed safe memory limits.");
+        return {};
+    }
     const QImage picture = reader.read();
     if (picture.isNull() && why)
         *why = reader.errorString();
@@ -57,6 +64,8 @@ bool Edits::has(const QString &path)
 
 void Edits::set(const QString &path, const QImage &picture)
 {
+    if (picture.isNull())
+        return;
     QMutexLocker locker(&store().lock);
     QList<QImage> &before = store().before[path];
     before.append(store().pictures.value(path));
@@ -70,6 +79,8 @@ void Edits::set(const QString &path, const QImage &picture)
 
 void Edits::previewReplace(const QString &path, const QImage &picture)
 {
+    if (picture.isNull())
+        return;
     QMutexLocker locker(&store().lock);
     store().pictures.insert(path, picture);
     store().revisions[path] += 1;

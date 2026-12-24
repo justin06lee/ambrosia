@@ -13,12 +13,29 @@
 #include <QStringDecoder>
 #include <QTemporaryDir>
 
+#include <memory>
+
 namespace
 {
-// More than this in one document is not read (a zip can say anything of
-// what it holds).
-const qint64 PartLimit = 256ll * 1024 * 1024;
-const qint64 WholeLimit = 1024ll * 1024 * 1024;
+// More than this in one document is not read (a zip can lie about its
+// uncompressed size, so every entry is streamed with a hard byte cap).
+const qint64 XmlPartLimit = 64ll * 1024 * 1024;
+const qint64 MediaPartLimit = 128ll * 1024 * 1024;
+const qint64 WholeLimit = 256ll * 1024 * 1024;
+
+bool readBounded(const KArchiveFile *file, qint64 maxBytes, QByteArray *out)
+{
+    if (!file || !out || maxBytes <= 0)
+        return false;
+    std::unique_ptr<QIODevice> dev(file->createDevice());
+    if (!dev || !dev->isOpen())
+        return false;
+    const QByteArray bytes = dev->read(maxBytes + 1);
+    if (bytes.size() > maxBytes)
+        return false;
+    *out = bytes;
+    return true;
+}
 
 struct Reading {
     QVariantMap *parts;
@@ -67,11 +84,14 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             continue;
         }
         const auto *file = static_cast<const KArchiveFile *>(entry);
-        if (!file->symLinkTarget().isEmpty() || file->size() < 0 || file->size() > PartLimit || reading.taken + file->size() > WholeLimit)
+        if (!file->symLinkTarget().isEmpty() || file->size() < 0)
             continue;
         if (name.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".rels"), Qt::CaseInsensitive)) {
-            const QByteArray bytes = file->data();
-            if (bytes.size() > PartLimit || reading.taken + bytes.size() > WholeLimit)
+            const qint64 allowance = qMin(XmlPartLimit, WholeLimit - reading.taken);
+            if (file->size() > allowance || allowance <= 0)
+                continue;
+            QByteArray bytes;
+            if (!readBounded(file, allowance, &bytes))
                 continue;
             reading.taken += bytes.size();
             reading.parts->insert(under + name, textOf(bytes));
@@ -84,8 +104,11 @@ void walk(const KArchiveDirectory *directory, const QString &under, Reading &rea
             const QString plain = QFileInfo(normalized).fileName();
             if (plain.isEmpty() || plain == QLatin1String(".") || plain == QLatin1String(".."))
                 continue;
-            const QByteArray bytes = file->data();
-            if (bytes.size() > PartLimit || reading.taken + bytes.size() > WholeLimit)
+            const qint64 allowance = qMin(MediaPartLimit, WholeLimit - reading.taken);
+            if (file->size() > allowance || allowance <= 0)
+                continue;
+            QByteArray bytes;
+            if (!readBounded(file, allowance, &bytes))
                 continue;
             reading.taken += bytes.size();
             const QString outPath = reading.folder + QLatin1Char('/') + plain;

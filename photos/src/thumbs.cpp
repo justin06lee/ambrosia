@@ -30,6 +30,9 @@ QImage read(const QString &path, int side, const QSize &within)
     const QSize whole = reader.size();
     double scale = 1;
     if (whole.isValid() && !whole.isEmpty()) {
+        if (whole.width() > 32768 || whole.height() > 32768
+            || qint64(whole.width()) * whole.height() > 200000000LL)
+            return {};
         if (side > 0) {
             scale = double(side) / std::min(whole.width(), whole.height());
         } else if (within.isValid() && !within.isEmpty()) {
@@ -38,9 +41,14 @@ QImage read(const QString &path, int side, const QSize &within)
                 shown.transpose();
             scale = std::min(double(within.width()) / shown.width(), double(within.height()) / shown.height());
         }
+        // Keep decoded thumbnails/previews within safe GPU texture bounds even for extreme panoramas.
+        const int longest = std::max(whole.width(), whole.height());
+        if (longest > 8192)
+            scale = std::min(scale, 8192.0 / double(longest));
         // (At the size wanted: a JPEG is decoded at an eighth of the work.)
         if (std::isfinite(scale) && scale > 0.0 && scale < 1.0)
-            reader.setScaledSize(QSize(std::max(1, qRound(whole.width() * scale)), std::max(1, qRound(whole.height() * scale))));
+            reader.setScaledSize(QSize(std::clamp(qRound(whole.width() * scale), 1, 8192),
+                                       std::clamp(qRound(whole.height() * scale), 1, 8192)));
     }
     QImage picture = reader.read();
     if (!picture.isNull() && side > 0 && std::min(picture.width(), picture.height()) > side * 1.2) {
