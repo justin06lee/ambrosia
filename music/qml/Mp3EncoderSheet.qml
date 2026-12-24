@@ -30,17 +30,18 @@ Item {
     property var onSave: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+        ? "#017aff"
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function resetDefaults() {
         bitRate = "192 kbps";
@@ -98,14 +99,14 @@ Item {
         clip: true
 
         // Stereo Bit Rate:
-        Text { x: 13; y: 20; width: 158; height: 16; text: "Stereo Bit Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 13; y: 20; width: 158; height: 16; text: "Stereo Bit Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { x: 175; y: 16; width: 105; value: sheet.bitRate; onCycle: sheet.bitRate = sheet.bitRateOptions[(sheet.bitRateOptions.indexOf(sheet.bitRate) + 1) % sheet.bitRateOptions.length] }
 
         // VBR checkbox (x=173, y=54)
         ChkRow { x: 173; y: 54; width: 256; checked: sheet.useVbr; label: "Use Variable Bit Rate Encoding (VBR)"; onToggled: sheet.useVbr = !sheet.useVbr }
 
         // Quality:
-        Text { x: 13; y: 85; width: 240; height: 16; text: "Quality:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 13; y: 85; width: 240; height: 16; text: "Quality:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { x: 257; y: 81; width: 92; value: sheet.quality; onCycle: sheet.quality = sheet.qualityOptions[(sheet.qualityOptions.indexOf(sheet.quality) + 1) % sheet.qualityOptions.length] }
 
         // Centered 11pt VBR note (x=17, y=106, w=449)
@@ -113,20 +114,21 @@ Item {
             x: 17; y: 106; width: 449; height: 14
             text: "(With VBR enabled, bit rate settings are used for a guaranteed minimum bit rate.)"
             color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 11
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
         }
 
         // Sample Rate:
-        Text { x: 13; y: 133; width: 158; height: 16; text: "Sample Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 13; y: 133; width: 158; height: 16; text: "Sample Rate:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { x: 175; y: 129; width: 118.5; value: sheet.sampleRate; onCycle: sheet.sampleRate = sheet.sampleRateOptions[(sheet.sampleRateOptions.indexOf(sheet.sampleRate) + 1) % sheet.sampleRateOptions.length] }
 
         // Channels:
-        Text { x: 13; y: 168; width: 158; height: 16; text: "Channels:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 13; y: 168; width: 158; height: 16; text: "Channels:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { x: 175; y: 164; width: 118.5; value: sheet.channels; onCycle: sheet.channels = sheet.channelOptions[(sheet.channelOptions.indexOf(sheet.channels) + 1) % sheet.channelOptions.length] }
 
         // Stereo Mode:
-        Text { x: 13; y: 203; width: 158; height: 16; text: "Stereo Mode:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 13; y: 203; width: 158; height: 16; text: "Stereo Mode:"; color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         PopBtn { x: 175; y: 199; width: 121; value: sheet.stereoMode; onCycle: sheet.stereoMode = sheet.stereoModeOptions[(sheet.stereoModeOptions.indexOf(sheet.stereoMode) + 1) % sheet.stereoModeOptions.length] }
 
         // Checkboxes (x=173, y=233 / 259)
@@ -137,19 +139,19 @@ Item {
         Rectangle {
             x: 20; y: 277; width: 148.5; height: 24; radius: 6
             color: defA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Use Default Settings"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Use Default Settings"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: defA; anchors.fill: parent; onClicked: sheet.resetDefaults() }
         }
         Rectangle {
             x: 324; y: 277; width: 66; height: 24; radius: 6
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
             x: 398; y: 277; width: 66; height: 24; radius: 6
             color: okA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+            Text { anchors.centerIn: parent; text: "OK"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okA; anchors.fill: parent
                 onClicked: {
@@ -168,7 +170,7 @@ Item {
         signal cycle()
         height: 24; radius: 6
         color: pa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-        Text { x: 10; width: parent.width - 28; height: parent.height; text: pop.value; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+        Text { x: 10; width: parent.width - 28; height: parent.height; text: pop.value; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering }
         Canvas {
             x: parent.width - 17.5; y: 7; width: 8; height: 10
             property color ink: sheet.btnInk
@@ -205,7 +207,7 @@ Item {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: cr.label; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0; height: 16; text: cr.label; color: sheet.checkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }
 
