@@ -5861,4 +5861,78 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("92. R2651–R2659 13/13 native app PDF printing, Files audio/video+alpha metadata, Shell scanners/Weather cache, Mail & Messages real attachments, Calendar iCloud Birthdays & structured search", () => {
+        const missing: string[] = [];
+
+        // 1. R2651 & R2652: Calculator, Activity Monitor & Disk Utility real atomic QPdfWriter printing (13/13 printable apps)
+        for (const appDir of ["calculator", "activity-monitor", "disk-utility"]) {
+            if (!readFileSync(join(ROOT, `${appDir}/src/app.cpp`), "utf8").includes("bool App::makePrintPdf("))
+                missing.push(`${appDir}/src/app.cpp missing makePrintPdf`);
+            if (!readFileSync(join(ROOT, `${appDir}/CMakeLists.txt`), "utf8").includes("../kit/PrintPanel.qml"))
+                missing.push(`${appDir}/CMakeLists.txt missing Kit PrintPanel wiring`);
+        }
+        if (!readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8").includes("Printing.show({"))
+            missing.push("calculator/qml/CalculatorWindow.qml missing Printing.show");
+        if (!readFileSync(join(ROOT, "activity-monitor/qml/MonitorWindow.qml"), "utf8").includes("Printing.show({"))
+            missing.push("activity-monitor/qml/MonitorWindow.qml missing Printing.show");
+        if (!readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8").includes("Printing.show({"))
+            missing.push("disk-utility/qml/DiskUtilityWindow.qml missing Printing.show");
+
+        // 2. R2653: Files audio/video container metadata (WAV/FLAC/MP3/OGG/Opus/MP4) & PNG/WebP Alpha channel
+        const metaCpp = readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8");
+        for (const fn of ["readWav(", "readFlac(", "readMp3(", "readOgg(", "readMp4(", '"Alpha channel"']) {
+            if (!metaCpp.includes(fn))
+                missing.push(`files/src/metadata.cpp missing ${fn}`);
+        }
+        if (!readFileSync(join(ROOT, "files/src/iteminfo.cpp"), "utf8").includes("isPdf || isAudio || isVideo"))
+            missing.push("files/src/iteminfo.cpp missing audio/video Metadata::read wiring");
+
+        // 3. R2654: Shell Spotlight/NC scanners, URL-keyed Weather cache, hidden Desktop zip temp & follow_symlinks=False tags
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        if (!searchQml.includes("def ics_unescape(") || !searchQml.includes("BEGIN:VALARM") || !searchQml.includes("def is_reg("))
+            missing.push("shell/Search.qml missing VALARM/unescape/is_reg scanner hardening");
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        if (!ncQml.includes('lc="${c}.url"') || !ncQml.includes('up.startswith("UID;")'))
+            missing.push("shell/NotificationCenter.qml missing URL-keyed weather cache or case-insensitive UID match");
+        const diQml = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        if (!diQml.includes("follow_symlinks=False") || !diQml.includes("if os.path.lexists(out): raise SystemExit(1)"))
+            missing.push("shell/DesktopIcons.qml missing follow_symlinks=False tags or lexists zip guard");
+
+        // 4. R2655 & R2656: Real RFC 2046 multipart/mixed Mail attachments, --attach CLI/D-Bus, Reading Pane chips & Print/Share wiring
+        if (!readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8").includes("multipart/mixed; boundary="))
+            missing.push("mail/src/store.cpp missing RFC 2046 multipart/mixed attachment encoding");
+        if (!readFileSync(join(ROOT, "mail/src/main.cpp"), "utf8").includes("ShowWithAttachments"))
+            missing.push("mail/src/main.cpp missing --attach / ShowWithAttachments wiring");
+        if (!readFileSync(join(ROOT, "mail/src/app.cpp"), "utf8").includes("bool App::openAttachment("))
+            missing.push("mail/src/app.cpp missing openAttachment()");
+        if (!readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8").includes("App.chooseAttachments("))
+            missing.push("mail/qml/ComposeSheet.qml missing Attach Files UI");
+        if (!readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8").includes("App.openAttachment(attPath)"))
+            missing.push("mail/qml/MailWindow.qml missing clickable Reading Pane attachment chips");
+        if (!readFileSync(join(ROOT, "kit/printing.cpp"), "utf8").includes("elidedText(title, Qt::ElideRight"))
+            missing.push("kit/printing.cpp missing elided print header title");
+        if (!readFileSync(join(ROOT, "kit/share.h"), "utf8").includes('QStringLiteral("--attach")'))
+            missing.push("kit/share.h missing --attach Mail sharing");
+
+        // 5. R2657: Real Messages file attachments via BlueBubbles multipart/form-data, + Attach File… & DropArea
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        if (!msgClient.includes("/api/v1/message/attachment") || !msgClient.includes("QHttpMultiPart"))
+            missing.push("messages/src/client.cpp missing BlueBubbles multipart attachment upload");
+        if (!readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8").includes("MessagesClient.sendAttachment("))
+            missing.push("messages/qml/MessagesWindow.qml missing sendAttachment wiring");
+
+        // 6. R2658 & R2659: Calendar iCloud Birthdays dir, X-APPLE-OMIT-YEAR/CJK keys, iCloud vCard unescape & Calendar/Reminders structured search
+        if (!readFileSync(join(ROOT, "calendar/src/app.cpp"), "utf8").includes('"/ambrosia/contacts"'))
+            missing.push("calendar/src/app.cpp missing iCloud /ambrosia/contacts Birthdays dir");
+        const calMjs = readFileSync(join(ROOT, "calendar/qml/calendar.mjs"), "utf8");
+        if (!calMjs.includes("X-APPLE-OMIT-YEAR=") || !calMjs.includes("function splitSearchTokens("))
+            missing.push("calendar/qml/calendar.mjs missing X-APPLE-OMIT-YEAR or splitSearchTokens");
+        if (!readFileSync(join(ROOT, "reminders/qml/reminders.mjs"), "utf8").includes("function tokenizeQuery("))
+            missing.push("reminders/qml/reminders.mjs missing structured tokenizeQuery");
+        if (!readFileSync(join(ROOT, "icloud/ambrosia-icloud"), "utf8").includes("def _unescape_vcard("))
+            missing.push("icloud/ambrosia-icloud missing _unescape_vcard RFC 6350 unescaping");
+
+        expect(missing).toEqual([]);
+    });
 });
