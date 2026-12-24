@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 55
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string statusText: "Progress"
@@ -62,12 +62,13 @@ Rectangle {
 
     Text {
         x: 44
-        y: 20
+        y: 21
         text: root.statusText
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Circular stop button at x=379.5..391.5, y=21.5..33.5 (12x12)
@@ -90,7 +91,7 @@ Rectangle {
             ctx.arc(cx, cy, 6.0, 0, Math.PI * 2)
             ctx.fill()
 
-            ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
+            ctx.strokeStyle = root.dark ? "#1e1e1e" : "#f6f6f6"
             ctx.lineWidth = 1.5
             ctx.lineCap = "round"
             ctx.beginPath()

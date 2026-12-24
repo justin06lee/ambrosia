@@ -9,7 +9,7 @@ Rectangle {
     width: 439
     height: 154
     property bool dark: Theme.dark
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property string password: ""
 
@@ -18,9 +18,9 @@ Rectangle {
     signal accepted(string pwd)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color controlFill: dark ? "#303030" : "#e3e3e3"
     readonly property color controlInk: dark ? "#e0e0e0" : "#242424"
 
     // Password:
@@ -32,10 +32,11 @@ Rectangle {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -58,9 +59,11 @@ Rectangle {
             onTextChanged: root.password = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
             clip: true
+            renderType: Text.NativeRendering
         }
     }
 
@@ -78,8 +81,9 @@ Rectangle {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.controlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -102,8 +106,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.controlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -126,8 +131,9 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.controlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

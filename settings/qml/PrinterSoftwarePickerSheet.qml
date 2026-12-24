@@ -16,15 +16,15 @@ Item {
     signal canceled()
     signal accepted(int index)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
     readonly property color placeholderInk: dark ? "#9e9e9e" : "#969696"
     readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color rowOdd: dark ? "#292929" : "#f4f5f5"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: searchIcon.requestPaint()
@@ -75,8 +75,9 @@ Item {
             visible: root.filterText.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.placeholderInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -87,10 +88,11 @@ Item {
             text: root.filterText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.labelInk
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.filterText = text
         }
     }
@@ -127,10 +129,11 @@ Item {
                         text: index < root.drivers.length ? root.drivers[index] : ""
                         font.family: Theme.uiFont
                         font.pixelSize: 12
+                        font.variableAxes: ({ opsz: 12 })
                         color: root.labelInk
                         elide: Text.ElideRight
                         width: parent.width - 16
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -156,8 +159,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -180,8 +184,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
