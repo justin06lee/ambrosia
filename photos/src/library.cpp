@@ -330,6 +330,12 @@ void Library::load()
         if (!list.isEmpty())
             m_keywords.insert(it.key(), list);
     }
+    const QJsonObject adjDates = kept.value(QLatin1String("adjustedDates")).toObject();
+    for (auto it = adjDates.begin(); it != adjDates.end(); ++it) {
+        const double v = it.value().toDouble(std::numeric_limits<double>::quiet_NaN());
+        if (std::isfinite(v) && v >= -62135596800000.0 && v <= 253402300799000.0)
+            m_adjustedDates.insert(it.key(), qint64(v));
+    }
     for (const QJsonValue each : kept.value(QLatin1String("albums")).toArray()) {
         const QJsonObject said = each.toObject();
         Album album{said.value(QLatin1String("id")).toString(), said.value(QLatin1String("name")).toString(), {},
@@ -391,6 +397,10 @@ void Library::save() const
     for (auto it = m_keywords.begin(); it != m_keywords.end(); ++it)
         keywords.insert(it.key(), QJsonArray::fromStringList(it.value()));
     kept.insert(QLatin1String("keywords"), keywords);
+    QJsonObject adjDates;
+    for (auto it = m_adjustedDates.begin(); it != m_adjustedDates.end(); ++it)
+        adjDates.insert(it.key(), double(it.value()));
+    kept.insert(QLatin1String("adjustedDates"), adjDates);
     QJsonArray albums;
     for (const Album &album : m_albums) {
         QJsonObject obj{{QLatin1String("id"), album.id},
@@ -462,6 +472,8 @@ void Library::loadIndex()
         photo.height = row.at(6).toInt();
         // (Rows written before there were films have no length.)
         photo.duration = row.size() > 7 ? qint64(row.at(7).toDouble()) : 0;
+        if (auto it = m_adjustedDates.constFind(photo.path); it != m_adjustedDates.cend())
+            photo.taken = it.value();
         m_photos.append(photo);
     }
     std::sort(m_photos.begin(), m_photos.end(), earlier);
@@ -557,8 +569,20 @@ void Library::rescan()
 
 void Library::take(const QList<Photo> &found, const QStringList &folders, bool done)
 {
-    if (found != m_photos) {
-        m_photos = found;
+    QList<Photo> adjusted = found;
+    if (!m_adjustedDates.isEmpty()) {
+        bool touched = false;
+        for (Photo &photo : adjusted) {
+            if (auto it = m_adjustedDates.constFind(photo.path); it != m_adjustedDates.cend()) {
+                photo.taken = it.value();
+                touched = true;
+            }
+        }
+        if (touched)
+            std::sort(adjusted.begin(), adjusted.end(), earlier);
+    }
+    if (adjusted != m_photos) {
+        m_photos = adjusted;
         m_rows.clear();
         m_rows.reserve(m_photos.size());
         for (int i = 0; i < m_photos.size(); ++i)
@@ -960,6 +984,43 @@ void Library::setKeywords(const QString &path, const QStringList &keywords)
     tell(true);
 }
 
+int Library::adjustDateTime(const QStringList &paths, qint64 deltaMs)
+{
+    if (paths.isEmpty() || deltaMs == 0)
+        return 0;
+    constexpr qint64 kMinEpochMs = -62135596800000LL; // 0001-01-01T00:00:00Z
+    constexpr qint64 kMaxEpochMs = 253402300799000LL; // 9999-12-31T23:59:59Z
+    int updated = 0;
+    for (const QString &path : paths) {
+        const int at = m_rows.value(path, -1);
+        if (at < 0 || at >= m_photos.size())
+            continue;
+        const qint64 cur = m_photos.at(at).taken;
+        qint64 next = cur;
+        if (deltaMs > 0)
+            next = (cur > kMaxEpochMs - deltaMs) ? kMaxEpochMs : (cur + deltaMs);
+        else
+            next = (cur < kMinEpochMs - deltaMs) ? kMinEpochMs : (cur + deltaMs);
+        if (next == cur)
+            continue;
+        m_photos[at].taken = next;
+        m_adjustedDates.insert(path, next);
+        ++updated;
+    }
+    if (updated > 0) {
+        std::sort(m_photos.begin(), m_photos.end(), earlier);
+        m_rows.clear();
+        m_rows.reserve(m_photos.size());
+        for (int i = 0; i < m_photos.size(); ++i)
+            m_rows.insert(m_photos.at(i).path, i);
+        m_indexStale = true;
+        save();
+        recomputeDuplicates();
+        tell(true);
+    }
+    return updated;
+}
+
 const Library::SmartAlbum *Library::smartAlbum(const QString &id) const
 {
     for (const SmartAlbum &smart : m_smartAlbums) {
@@ -1266,6 +1327,7 @@ int Library::trash(const QStringList &paths)
         m_favorites.remove(path);
         m_hidden.remove(path);
         m_titles.remove(path);
+        m_adjustedDates.remove(path);
         for (Album &album : m_albums)
             album.photos.removeAll(path);
     }

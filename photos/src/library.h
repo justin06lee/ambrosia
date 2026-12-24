@@ -101,6 +101,9 @@ public:
     Q_INVOKABLE void setCaption(const QString &path, const QString &caption);
     Q_INVOKABLE QStringList keywords(const QString &path) const { return m_keywords.value(path); }
     Q_INVOKABLE void setKeywords(const QString &path, const QStringList &keywords);
+    // Non-destructively shifts each selected photo's capture timestamp by `deltaMs`
+    // (matching macOS Photos' Image ▸ Adjust Date and Time…); returns count updated.
+    Q_INVOKABLE int adjustDateTime(const QStringList &paths, qint64 deltaMs);
 
     // A new album holding these: its id.
     Q_INVOKABLE QString newAlbum(const QString &name, const QStringList &paths);
@@ -249,6 +252,7 @@ private:
     QHash<QString, QString> m_titles;
     QHash<QString, QString> m_captions;
     QHash<QString, QStringList> m_keywords;
+    QHash<QString, qint64> m_adjustedDates;
     QHash<QString, QVariantMap> m_edits;
     QHash<QString, QString> m_editFiles;
     QList<Album> m_albums;
