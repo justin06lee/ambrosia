@@ -14,8 +14,8 @@ Rectangle {
     width: 20
     height: 24
     radius: 6
-    color: !enabled ? (dark ? "#2d2b2b" : "#f5f5f5")
-         : (tap.pressed ? (dark ? "#454343" : "#dcdcdc") : (dark ? "#353333" : "#ebebeb"))
+    color: !enabled ? (dark ? "#323030" : "#f5f5f5")
+         : (tap.pressed ? (dark ? "#4a4747" : "#dcdcdc") : (dark ? "#3d3a3a" : "#ebebeb"))
 
     Item {
         visible: stepper.enabled && !stepper.downEnabled
@@ -30,35 +30,35 @@ Rectangle {
             anchors.bottom: parent.bottom
             height: stepper.height
             radius: stepper.radius
-            color: stepper.dark ? "#2d2b2b" : "#f5f5f5"
+            color: stepper.dark ? "#323030" : "#f5f5f5"
         }
     }
 
     Rectangle {
         x: 3
-        y: Math.round(parent.height / 2) - 0.5
+        y: Math.round(parent.height / 2) - 0.25
         width: parent.width - 6
-        height: 1
-        color: stepper.dark ? "#514f4f" : "#cbcbcb"
+        height: 0.5
+        color: stepper.dark ? "#545252" : "#cbcbcb"
         opacity: stepper.enabled ? 1 : 0.7
     }
 
     Glyph {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.5 - 11
+        y: parent.height * 0.5 - 12
         name: "chevronDown"
         rotation: 180
-        size: 11
-        weight: 1.9
+        size: 12.5
+        weight: 2.2
         color: Theme.color.label.primary
         opacity: stepper.enabled ? 1 : 0.35
     }
     Glyph {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.5
+        y: parent.height * 0.5 - 0.5
         name: "chevronDown"
-        size: 11
-        weight: 1.9
+        size: 12.5
+        weight: 2.2
         color: Theme.color.label.primary
         opacity: stepper.enabled && stepper.downEnabled ? 1 : 0.35
     }

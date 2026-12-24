@@ -42,7 +42,7 @@ Rectangle {
 
     visible: matchNib
     radius: matchNib ? 0 : (window ? window.corner : 0)
-    color: matchNib ? (dark ? "#242222" : "#ffffff") : (dark ? "#20000000" : "#2d000000")
+    color: matchNib ? (dark ? "#2a2726" : "#ffffff") : (dark ? "#20000000" : "#2d000000")
     // Nothing under the card takes a click while it asks.
     MouseArea { visible: !sheet.matchNib; anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -52,7 +52,7 @@ Rectangle {
         width: 350
         height: 135
         radius: sheet.matchNib ? 0 : 16
-        color: sheet.dark ? "#242222" : "#ffffff"
+        color: sheet.dark ? "#2a2726" : "#ffffff"
         border.width: sheet.matchNib ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#9a9a9a" : "#444444") : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         layer.enabled: !sheet.matchNib
@@ -77,7 +77,7 @@ Rectangle {
             width: 312
             height: 49
             radius: 6
-            color: sheet.dark ? "#181818" : "#ffffff"
+            color: sheet.dark ? "#191919" : "#ffffff"
             border.width: 1
             border.color: field.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#8a8888" : "#8c8c8c") : (sheet.dark ? "#383636" : "#d9d9d9"))
             // The ring a Mac draws round the field that has the keys.
@@ -151,7 +151,7 @@ Rectangle {
             y: 99
             width: 86.5
             small: true
-            face: sheet.dark ? "#353333" : "#ebebeb"
+            face: sheet.dark ? "#3d3a39" : "#ebebeb"
             text: "Remove Link"
             onClicked: sheet.answer("")
         }
@@ -161,7 +161,7 @@ Rectangle {
             y: 99
             width: 56
             small: true
-            face: sheet.dark ? "#353333" : "#ebebeb"
+            face: sheet.dark ? "#3d3a39" : "#ebebeb"
             text: "Cancel"
             onClicked: sheet.answer(null)
         }
@@ -172,7 +172,7 @@ Rectangle {
             width: 56
             small: true
             primary: !sheet.matchNib
-            face: sheet.dark ? "#353333" : "#ebebeb"
+            face: sheet.dark ? "#3d3a39" : "#ebebeb"
             text: "OK"
             onClicked: sheet.answer(field.text)
         }

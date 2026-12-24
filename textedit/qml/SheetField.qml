@@ -45,7 +45,7 @@ Rectangle {
     width: 36.5
     height: 24
     radius: 6
-    color: dark ? "#181818" : "#ffffff"
+    color: dark ? "#191919" : "#ffffff"
     border.width: 1
     border.color: (input.activeFocus || forceFocus)
         ? (dark ? "#2f72a1" : "#8daef2")
@@ -80,6 +80,8 @@ Rectangle {
         clip: true
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.caption.size
+        font.weight: 400
+        font.variableAxes: ({ "opsz": Math.round(Theme.text.caption.size) })
         color: Theme.color.label.primary
         opacity: field.enabled ? 1 : 0.45
         selectionColor: Theme.textHighlight
