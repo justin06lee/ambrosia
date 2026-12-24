@@ -176,7 +176,7 @@ Item {
                 width: parent.width - x
                 elide: Text.ElideRight
                 text: modelData.name
-                font.pixelSize: 12
+                font.pixelSize: 11
                 font.weight: 600
                 color: Look.text
             }
@@ -186,7 +186,7 @@ Item {
                 width: parent.width - x
                 elide: Text.ElideRight
                 text: modelData.text
-                font.pixelSize: 12
+                font.pixelSize: 11
                 color: Look.faint
             }
         }
@@ -235,18 +235,18 @@ Item {
                             x: column.index === 0 ? Look.tablePad : Look.tablePad + 3
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData[0]
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                             color: Look.text
                         }
                         Label {
-                            x: name.x + name.implicitWidth + 10
+                            x: name.x + name.implicitWidth + 6
                             width: Math.max(0, parent.width - x - Look.tablePad + 1)
                             anchors.verticalCenter: parent.verticalCenter
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideRight
                             text: row.modelData[1]
                             textFormat: Text.PlainText
-                            font.pixelSize: 12
+                            font.pixelSize: 11
                             color: Look.text
                         }
                         // The rule under it, short of the edges and of the
