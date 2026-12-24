@@ -58,9 +58,7 @@ PanelWindow {
         wallpaper: Settings.wallpaper,
         sampledLuminance: bar.sampledTopLuminance,
     })
-    readonly property color inkColor: lightInk
-        ? (Theme.dark ? Theme.color.label.primary : "#ffffff")
-        : Theme.color.label.primary
+    readonly property color inkColor: lightInk ? "#ffffff" : Theme.color.label.primary
 
     Canvas {
         id: wpSampleCanvas
@@ -166,7 +164,9 @@ PanelWindow {
         Settings.menuBarOrder = list;
     }
     function hideStatusItem(key) {
-        const cur = Array.from(Settings.menuBarHidden ?? []);
+        const cur = [];
+        const src = Settings.menuBarHidden ?? [];
+        for (let i = 0; i < src.length; i++) cur.push(src[i]);
         if (!cur.includes(key))
             Settings.menuBarHidden = cur.concat([key]);
     }
