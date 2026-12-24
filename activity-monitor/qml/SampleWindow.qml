@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Qt.labs.platform as Platform
 import Ambrosia
@@ -101,13 +102,24 @@ Window {
     Shortcut { sequences: ["Ctrl+S", "Meta+S"]; onActivated: saveDialog.open() }
 
     Rectangle {
+        id: frameMask
+        anchors.fill: parent
+        radius: win.corner
+        visible: false
+        layer.enabled: true
+    }
+
+    Rectangle {
         id: frame
         anchors.fill: parent
         radius: win.corner
         color: Theme.dark ? "#242222" : "#ffffff"
-        border.width: 1
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#9a9a9a" : "#444444") : (Theme.dark ? "#3e3e3e" : "#d8d8d8")
         clip: true
+        layer.enabled: win.corner > 0 && !App.offscreen
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: frameMask
+        }
 
         // 32pt macOS 27.3 titlebar with TrafficLights and centered window title.
         Rectangle {
@@ -139,7 +151,9 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
-                color: Theme.dark ? "#a6a4a2" : "#565656"
+                color: win.looksActive
+                    ? (Theme.dark ? "#a6a4a2" : "#565656")
+                    : (Theme.dark ? "#666564" : "#b0b0b0")
             }
 
             Rectangle {
@@ -182,5 +196,14 @@ Window {
                 waitSheet.visible = false;
             }
         }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: win.corner
+        color: "transparent"
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#9a9a9a" : "#444444") : (Theme.dark ? "#3e3e3e" : "#d8d8d8")
+        z: 999
     }
 }
