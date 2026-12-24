@@ -413,7 +413,7 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 22
-        tint: Theme.dark ? "#464646" : "#efefef"
+        tint: Theme.dark ? "#464646" : "#f2f2f2"
         rimColor: Theme.dark ? "#797979" : "#ffffff"
         edgeColor: Theme.dark ? "#282828" : "#808080"
         shadow: Theme.color.shadow.popover
@@ -429,11 +429,11 @@ Item {
         }
     }
 
-    // Full-width macOS 27.3 Search capsule directly at top: x=10, y=10, w=300, h=28, radius=14
+    // Full-width macOS 27.3 Search capsule directly at top: x=10, y=9.5, w=300, h=28, radius=14
     Item {
         id: header
         x: 10
-        y: 10
+        y: 9.5
         width: 300
         height: 28
 
@@ -441,7 +441,7 @@ Item {
             id: well
             anchors.fill: parent
             radius: height / 2
-            color: Theme.dark ? "#707071" : "#ebebec"
+            color: Theme.dark ? "#737373" : "#eeeeee"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
             border.color: (field.activeFocus || panel.visible)
                 ? "transparent"
@@ -453,12 +453,12 @@ Item {
             Rectangle {
                 visible: field.activeFocus || panel.visible
                 anchors.fill: parent
-                anchors.margins: -2.5
-                radius: well.radius + 2.5
+                anchors.margins: -3
+                radius: well.radius + 3
                 color: "transparent"
-                border.width: 2.5
+                border.width: 3
                 border.color: Theme.accentName === "blue"
-                    ? (Theme.dark ? "#3578a6" : "#8bacf2")
+                    ? (Theme.dark ? "#3679a7" : "#8daef2")
                     : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
             }
 
@@ -467,8 +467,8 @@ Item {
                 x: 8
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 14
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.52)
+                size: 16
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.65) : Qt.rgba(0, 0, 0, 0.55)
             }
 
             TextInput {
@@ -476,6 +476,8 @@ Item {
                 anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 4; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 font.family: Theme.uiFont
                 font.pixelSize: 14
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 14 })
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.color.label.primary
@@ -647,6 +649,8 @@ Item {
                     visible: field.text === ""
                     text: panel.symbolsMode ? "Search Symbols" : "Search"
                     font.pixelSize: 14
+                    font.weight: Font.Normal
+                    font.variableAxes: ({ "opsz": 14 })
                     color: Theme.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.50)
                 }
             }
@@ -814,7 +818,7 @@ Item {
             radius: 5.5
             height: Math.max(20, parent.height * Math.min(1, list.visibleArea.heightRatio))
             y: Math.max(0, Math.min(parent.height - height, list.visibleArea.yPosition * parent.height))
-            color: Theme.dark ? "#c3c3c3" : "#414141"
+            color: Theme.dark ? "#c4c4c4" : "#555555"
         }
 
         MouseArea {
@@ -920,9 +924,9 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 30
-                    height: 30
-                    radius: 15
+                    width: 26
+                    height: 26
+                    radius: 13
                     color: tab.here
                         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.11))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
@@ -936,7 +940,7 @@ Item {
                 Icon {
                     anchors.centerIn: parent
                     name: tab.modelData.glyph
-                    size: 19
+                    size: 17
                     color: tab.here
                         ? (Theme.dark ? "#ffffff" : "#000000")
                         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86))
@@ -964,11 +968,19 @@ Item {
                 radius: 13
                 color: nextMouse.containsMouse ? Theme.color.fill.secondary : "transparent"
             }
-            Icon {
+            Shape {
                 anchors.centerIn: parent
-                name: "right"
-                size: 16
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86)
+                width: 12
+                height: 14
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Theme.dark ? "#ffffff" : "#000000"
+                    strokeWidth: 2.1
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: "M3.2 2.0L8.8 7.0L3.2 12.0" }
+                }
             }
             MouseArea {
                 id: nextMouse
