@@ -47,9 +47,10 @@ Item {
         text: "Smart List Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -71,10 +72,11 @@ Item {
             onTextEdited: root.listName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -87,9 +89,10 @@ Item {
         text: "Contains cards which match"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -108,9 +111,10 @@ Item {
             text: root.matchModes[root.matchModeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -155,9 +159,10 @@ Item {
         text: "of the following conditions:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Condition list well (20, 75, 608x77: 1pt #aaaaaa outer + 1pt #3a3a3a/#e8e8e8 inner + #1e1e1e/#ffffff fill)
@@ -195,9 +200,9 @@ Item {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -222,8 +227,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -248,8 +254,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

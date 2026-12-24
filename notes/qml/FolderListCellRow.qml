@@ -28,16 +28,17 @@ Item {
 
     Text {
         x: 5
-        y: 64
+        y: 63.5
         width: 154.5
         height: 19
         text: root.folderName
         font.family: Theme.uiFont
         font.pixelSize: 15
+        font.variableAxes: ({ opsz: 15 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -48,10 +49,11 @@ Item {
         text: root.countText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textMuted
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
