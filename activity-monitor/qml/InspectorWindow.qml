@@ -206,6 +206,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: Look.inspectorInk
+        textFormat: Text.PlainText
         renderType: Text.NativeRendering
     }
     // Where what the names name begins: a Mac's place, or past the longest

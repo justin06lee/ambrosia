@@ -319,6 +319,7 @@ Window {
         color: panel.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
+        textFormat: Text.PlainText
         renderType: Text.NativeRendering
     }
 

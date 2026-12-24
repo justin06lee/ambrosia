@@ -153,6 +153,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: Look.second
+        textFormat: Text.PlainText
         renderType: Text.NativeRendering
     }
 

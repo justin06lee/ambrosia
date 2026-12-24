@@ -116,6 +116,7 @@ Window {
         font.letterSpacing: Theme.text.body.tracking
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
+        textFormat: Text.PlainText
         renderType: Text.NativeRendering
     }
 
