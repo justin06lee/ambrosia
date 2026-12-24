@@ -167,6 +167,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: row.modelData
+                        textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         color: row.sel ? "#ffffff" : sheet.ink

@@ -23,6 +23,8 @@ Rectangle {
     required property var window
     // "", erase, alert, unlock, progress or image
     property string mode: ""
+    onModeChanged: if (mode !== "unlock") { passwordBox.input.text = ""; sheets.onUnlock = null; }
+    onVisibleChanged: if (!visible) { passwordBox.input.text = ""; sheets.onUnlock = null; }
     // The field that has the keyboard was reached by Tab.
     property bool tabbed: false
     property string icon: "internal"

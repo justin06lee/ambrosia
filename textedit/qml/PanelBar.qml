@@ -133,6 +133,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: bar.standard ? 0.5 : 0
         text: bar.title
+        textFormat: Text.PlainText
         font.family: Theme.uiFont
         font.pixelSize: bar.standard ? 13 : 11
         font.weight: bar.standard ? 700 : 600

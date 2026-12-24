@@ -227,6 +227,7 @@ Window {
                             id: word
                             anchors.centerIn: parent
                             text: parent.modelData
+                            textFormat: Text.PlainText
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             color: panel.ink

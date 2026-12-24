@@ -161,6 +161,7 @@ Window {
                 fontSizeMode: Text.Fit
                 minimumPixelSize: 12
                 text: win.told.styles.length > 0 ? Book.specimen(win.told) : ""
+                textFormat: Text.PlainText
                 font.family: win.told.loaded
                 font.styleName: win.style?.name ?? ""
                 font.pixelSize: 36
