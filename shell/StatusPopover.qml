@@ -402,7 +402,7 @@ Item {
                 },
                 {
                     label: "Sleep",
-                    icon: "nightlight",
+                    icon: "bed",
                     active: curMode === "sleep",
                     detail: curMode === "sleep" ? untilLabel : "",
                     action: () => toggleMode("sleep")
@@ -491,12 +491,14 @@ Item {
             for (let i = 0; i < screens.length; i++) {
                 const s = screens[i];
                 const dpr = s.devicePixelRatio || 1;
-                const scaleTxt = dpr !== 1 ? (" · " + Math.round(dpr * 100) + "%") : "";
+                const w = Math.round(s.width || 0), h = Math.round(s.height || 0);
+                const resTxt = (w > 0 && h > 0) ? (w + "×" + h) : "";
+                const scaleTxt = dpr !== 1 ? (Math.round(dpr * 100) + "%") : "";
                 out.push({
                     label: s.name || ("Display " + (i + 1)),
                     icon: "display",
                     active: i === 0,
-                    detail: Math.round(s.width) + "×" + Math.round(s.height) + scaleTxt,
+                    detail: resTxt && scaleTxt ? (resTxt + " · " + scaleTxt) : (resTxt || scaleTxt),
                     action: () => { Popups.close(); Session.settings("displays"); }
                 });
             }
@@ -559,12 +561,14 @@ Item {
             for (let i = 0; i < screens.length; i++) {
                 const s = screens[i];
                 const dpr = s.devicePixelRatio || 1;
-                const scaleTxt = dpr !== 1 ? (" · " + Math.round(dpr * 100) + "%") : "";
+                const w = Math.round(s.width || 0), h = Math.round(s.height || 0);
+                const resTxt = (w > 0 && h > 0) ? (w + "×" + h) : "";
+                const scaleTxt = dpr !== 1 ? (Math.round(dpr * 100) + "%") : "";
                 out.push({
                     label: s.name || ("Display " + (i + 1)),
                     icon: "display",
                     active: i === 0,
-                    detail: Math.round(s.width) + "×" + Math.round(s.height) + scaleTxt,
+                    detail: resTxt && scaleTxt ? (resTxt + " · " + scaleTxt) : (resTxt || scaleTxt),
                     action: () => { Popups.close(); Session.settings("displays"); }
                 });
             }

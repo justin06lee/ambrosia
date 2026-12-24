@@ -90,17 +90,18 @@ PanelWindow {
                     anchors.topMargin: -4
                     anchors.bottomMargin: 4
                     radius: 13
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.07)
-                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 1
+                    color: Theme.dark ? Qt.rgba(0.18, 0.18, 0.20, 0.65) : Qt.rgba(0.92, 0.92, 0.94, 0.70)
+                    border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
                     border.color: (Theme.increaseContrast || Theme.showBorders)
                         ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
-                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.12))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.60))
                 }
 
-                // Liquid Glass stage card surface.
+                // Liquid Glass stage card surface (regular frost prevents stacked back-card bleed-through).
                 Glass {
                     anchors.fill: parent
-                    material: "clear"
+                    material: "regular"
+                    tint: Theme.dark ? Qt.rgba(0.16, 0.16, 0.18, 0.86) : Qt.rgba(0.97, 0.97, 0.98, 0.88)
                     radius: 14
                     ring: true
                 }
