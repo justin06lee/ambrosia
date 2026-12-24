@@ -40,7 +40,12 @@ Item {
         else if (kind === "airdrop") Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off";
         else if (kind === "focus") {
             Settings.doNotDisturb = !Settings.doNotDisturb;
-            if (!Settings.doNotDisturb) Settings.dndUntil = 0;
+            if (!Settings.doNotDisturb) {
+                Settings.dndUntil = 0;
+                Settings.focusMode = "";
+            } else if (Settings.focusMode === "") {
+                Settings.focusMode = "dnd";
+            }
         } else if (kind === "sound" && sink?.audio) {
             sink.audio.muted = !sink.audio.muted;
         } else if (kind === "hearing") {
@@ -317,8 +322,8 @@ Item {
         if (kind === "wifi") {
             if (!Networking.wifiEnabled || !wifiDevice) return [];
             const seen = Object.create(null);
-            const nets = wifiDevice.networks.values
-                .filter(n => n.name && !seen[n.name] && (seen[n.name] = true))
+            const nets = (wifiDevice.networks?.values ?? [])
+                .filter(n => n && n.name && !seen[n.name] && (seen[n.name] = true))
                 .sort((a, b) => (b.connected - a.connected) || (b.signalStrength - a.signalStrength))
                 .slice(0, 7);
             const openSec = typeof WifiSecurityType !== "undefined" ? WifiSecurityType.Open : 0;
@@ -348,8 +353,8 @@ Item {
         }
         if (kind === "bluetooth") {
             if (!btAdapter || !btAdapter.enabled) return [];
-            const devs = btAdapter.devices.values
-                .filter(d => d.paired || d.connected)
+            const devs = (btAdapter.devices?.values ?? [])
+                .filter(d => d && (d.paired || d.connected))
                 .sort((a, b) => (b.connected - a.connected) || (a.name || a.address || "").localeCompare(b.name || b.address || ""))
                 .slice(0, 7);
             return devs.map(d => {
@@ -495,7 +500,8 @@ Item {
                     action: () => { Popups.close(); Session.settings("displays"); }
                 });
             }
-            if (screens.length > 1 && screens[0]?.name && screens[1]?.name) {
+            const safeOut = name => typeof name === "string" && /^[A-Za-z0-9._-]+$/.test(name);
+            if (screens.length > 1 && safeOut(screens[0]?.name) && safeOut(screens[1]?.name)) {
                 const primary = screens[0];
                 const second = screens[1];
                 out.push({
@@ -602,8 +608,8 @@ Item {
     // Bluetooth Nearby Devices (named unpaired devices discovered while popover is open).
     readonly property var nearbyRows: {
         if (demoItems !== null || kind !== "bluetooth" || !btAdapter || !btAdapter.enabled) return [];
-        const devs = btAdapter.devices.values
-            .filter(d => !d.paired && !d.connected && d.name && d.name !== d.address)
+        const devs = (btAdapter.devices?.values ?? [])
+            .filter(d => d && !d.paired && !d.connected && d.name && d.name !== d.address)
             .sort((a, b) => a.name.localeCompare(b.name))
             .slice(0, 4);
         return devs.map(d => ({
@@ -685,7 +691,7 @@ Item {
                 enabled: pop.player?.canRaise ?? false
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
-                    pop.player.raise();
+                    if (pop.player) pop.player.raise();
                     Popups.close();
                 }
             }
@@ -720,7 +726,7 @@ Item {
                 enabled: pop.player?.canRaise ?? false
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: {
-                    pop.player.raise();
+                    if (pop.player) pop.player.raise();
                     Popups.close();
                 }
             }
@@ -748,7 +754,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     enabled: pop.player?.canGoPrevious ?? false
-                    onClicked: pop.player.previous()
+                    onClicked: { if (pop.player) pop.player.previous(); }
                 }
             }
             Item {
@@ -766,7 +772,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     enabled: pop.player?.canTogglePlaying ?? false
-                    onClicked: pop.player.togglePlaying()
+                    onClicked: { if (pop.player) pop.player.togglePlaying(); }
                 }
             }
             Item {
@@ -784,7 +790,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     enabled: pop.player?.canGoNext ?? false
-                    onClicked: pop.player.next()
+                    onClicked: { if (pop.player) pop.player.next(); }
                 }
             }
         }
@@ -1057,12 +1063,15 @@ Item {
             Accessible.role: Accessible.Slider
             Accessible.name: "Sound Volume"
 
-            property real value: pop.sink?.audio ? (pop.sink.audio.muted ? 0 : Math.min(1, pop.sink.audio.volume)) : 0.48
+            property real fallbackValue: 0.48
+            readonly property real value: pop.sink?.audio ? (pop.sink.audio.muted ? 0 : Math.min(1, pop.sink.audio.volume)) : fallbackValue
             function setVol(v) {
-                value = Math.max(0, Math.min(1, v));
+                const next = Math.max(0, Math.min(1, v));
                 if (pop.sink?.audio) {
-                    pop.sink.audio.muted = value <= 0.001;
-                    pop.sink.audio.volume = value;
+                    pop.sink.audio.muted = next <= 0.001;
+                    pop.sink.audio.volume = next;
+                } else {
+                    fallbackValue = next;
                 }
             }
 
@@ -1689,7 +1698,7 @@ Item {
                 if (pop.kind === "wifi") {
                     if (pop.wifiIface !== "") out.push({ label: "Interface", value: pop.wifiIface, copy: pop.wifiIface });
                     if (pop.wifiIp !== "") out.push({ label: "IP Address", value: pop.wifiIp, copy: pop.wifiIp });
-                    const activeNet = pop.wifiDevice ? pop.wifiDevice.networks.values.find(n => n.connected) : null;
+                    const activeNet = pop.wifiDevice ? (pop.wifiDevice.networks?.values ?? []).find(n => n && n.connected) : null;
                     if (activeNet && typeof activeNet.signalStrength === "number")
                         out.push({ label: "Signal", value: Math.round(activeNet.signalStrength * 100) + "%", copy: "" });
                 } else if (pop.kind === "battery" && pop.battery) {

@@ -189,8 +189,10 @@ Item {
             break;
         case 10:
             if (sound.sink?.audio) {
-                sound.sink.audio.muted = false;
-                sound.sink.audio.volume = Math.max(0, Math.min(1, sound.sink.audio.volume + (delta > 0 ? 0.05 : -0.05)));
+                const cur = sound.sink.audio.muted ? 0 : sound.sink.audio.volume;
+                const next = Math.max(0, Math.min(1, cur + (delta > 0 ? 0.05 : -0.05)));
+                sound.sink.audio.muted = next <= 0.005;
+                sound.sink.audio.volume = next;
                 Session.sound("audio-volume-change");
             }
             break;
@@ -350,8 +352,8 @@ Item {
             icon: "wifi"
             title: "Wi-Fi"
             on: Networking.wifiEnabled
-            readonly property var device: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-            readonly property var network: device?.networks.values.find(n => n.connected) ?? null
+            readonly property var device: (Networking.devices?.values ?? []).find(d => d && d.type === DeviceType.Wifi) ?? null
+            readonly property var network: (device?.networks?.values ?? []).find(n => n && n.connected) ?? null
             detail: !Networking.wifiEnabled ? "Off" : network ? network.name : "Not Connected"
             onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "wifi", (QsWindow.window?.width ?? 1440) - 160)
@@ -370,8 +372,8 @@ Item {
             readonly property var device: (Bluetooth.devices?.values ?? []).find(d => d && d.connected) ?? null
             on: adapter?.enabled ?? false
             enabled: adapter !== null
-            detail: !adapter ? "Unavailable" : !adapter.enabled ? "Off" : device ? device.name : "On"
-            onToggled: adapter.enabled = !adapter.enabled
+            detail: !adapter ? "Unavailable" : !adapter.enabled ? "Off" : device ? (device.name || device.address || "Connected") : "On"
+            onToggled: { if (adapter) adapter.enabled = !adapter.enabled; }
             onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "bluetooth", (QsWindow.window?.width ?? 1440) - 160)
             onAltOpened: { Popups.close(); Session.settings("bluetooth"); }
             onRightOpened: (gx, gy) => cc.openModuleMenu("bluetooth", "bluetooth", "Bluetooth Settings…", gx, gy)
@@ -471,7 +473,7 @@ Item {
                     enabled: nowPlaying.player?.canRaise ?? false
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: {
-                        nowPlaying.player.raise();
+                        if (nowPlaying.player) nowPlaying.player.raise();
                         Popups.close();
                     }
                 }
@@ -505,14 +507,14 @@ Item {
                 spacing: (width - 28 - 34 - 28) / 2
                 enabled: nowPlaying.player !== null
 
-                Transport { icon: "back"; size: 28; enabled: nowPlaying.player?.canGoPrevious ?? false; onClicked: nowPlaying.player.previous() }
+                Transport { icon: "back"; size: 28; enabled: nowPlaying.player?.canGoPrevious ?? false; onClicked: { if (nowPlaying.player) nowPlaying.player.previous(); } }
                 Transport {
                     icon: nowPlaying.player?.isPlaying ? "pause" : "play"
                     size: 34
                     enabled: nowPlaying.player?.canTogglePlaying ?? false
-                    onClicked: nowPlaying.player.togglePlaying()
+                    onClicked: { if (nowPlaying.player) nowPlaying.player.togglePlaying(); }
                 }
-                Transport { icon: "forward"; size: 28; enabled: nowPlaying.player?.canGoNext ?? false; onClicked: nowPlaying.player.next() }
+                Transport { icon: "forward"; size: 28; enabled: nowPlaying.player?.canGoNext ?? false; onClicked: { if (nowPlaying.player) nowPlaying.player.next(); } }
             }
         }
 
@@ -538,6 +540,7 @@ Item {
             focused: cc.focusIndex === 4
             position: cc.cell(2, 2)
             icon: "stageManager"
+            accessibleTitle: "Stage Manager"
             iconSize: 38
             on: Settings.stageManager
             monochromeOn: true
@@ -552,6 +555,7 @@ Item {
             focused: cc.focusIndex === 5
             position: cc.cell(3, 2)
             icon: "screenMirroring"
+            accessibleTitle: "Screen Mirroring"
             iconSize: 36
             on: Quickshell.screens.length > 1
             onToggled: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "displays", (QsWindow.window?.width ?? 1440) - 160)
@@ -565,6 +569,7 @@ Item {
             focused: cc.focusIndex === 6
             position: cc.cell(0, 3)
             icon: "contrast"
+            accessibleTitle: "Dark Mode"
             iconSize: 28
             on: Settings.dark
             monochromeOn: true
@@ -579,6 +584,7 @@ Item {
             focused: cc.focusIndex === 7
             position: cc.cell(1, 3)
             icon: "nightlight"
+            accessibleTitle: "Night Shift"
             on: Appearance.nightLight
             onToggled: Appearance.setNightLight(!Appearance.nightLight)
             onAltOpened: { Popups.close(); Session.settings("displays"); }
@@ -644,7 +650,7 @@ Item {
             endButton: "speakerbox"
             onMoved: value => {
                 if (!sink?.audio) return;
-                sink.audio.muted = false;
+                sink.audio.muted = value <= 0.001;
                 sink.audio.volume = value;
             }
             onReleased: {
@@ -899,6 +905,7 @@ Item {
         id: circ
         property point position
         property string icon
+        property string accessibleTitle: ""
         property real iconSize: 22
         property bool on
         property bool monochromeOn: false
@@ -914,7 +921,7 @@ Item {
         width: cc.unit
         height: cc.unit
         Accessible.role: Accessible.Button
-        Accessible.name: circ.icon
+        Accessible.name: circ.accessibleTitle || circ.icon
         Accessible.checked: circ.on
         scale: (!Settings.reduceMotion && circArea.pressed) ? 0.92 : 1
         Behavior on scale { enabled: !Settings.reduceMotion; SpringAnimation { spring: 8; damping: 0.5 } }
@@ -1119,10 +1126,10 @@ Item {
                         enabled: barModule.sliderEnabled
                         preventStealing: true
                         function set(mouseX) {
-                            barModule.moved(Math.max(0, Math.min(1, mouseX / track.width)));
+                            barModule.moved(Math.max(0, Math.min(1, mouseX / Math.max(1, track.width))));
                         }
                         onPressed: mouse => set(mouse.x)
-                        onPositionChanged: mouse => set(mouse.x)
+                        onPositionChanged: mouse => { if (pressed) set(mouse.x); }
                         onReleased: barModule.released()
                         onWheel: wheel => {
                             const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
