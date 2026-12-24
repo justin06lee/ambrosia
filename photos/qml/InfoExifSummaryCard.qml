@@ -34,21 +34,21 @@ Rectangle {
         x: 0; y: 10; width: root.width; height: 87; radius: 10
         color: root.cardFill
 
-        Text { x: 5; y: 7; width: 217; height: 15; text: root.cameraModel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-        Text { x: 5; y: 25; width: 250; height: 16; text: root.lensModel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-        Text { x: 5; y: 42; width: 250; height: 16; text: root.secondaryLens; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+        Text { x: 5; y: 7; width: 217; height: 15; text: root.cameraModel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering }
+        Text { x: 5; y: 25; width: 250; height: 16; text: root.lensModel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering }
+        Text { x: 5; y: 42; width: 250; height: 16; text: root.secondaryLens; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering }
 
         // Row 4: MP / Dimensions / FileSize / Codec (y=57 inside card = 67 root)
-        Text { x: 5; y: 57; width: 38.5; height: 15; text: root.megapixels; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
-        Text { x: 60; y: 57; width: 76.5; height: 15; text: root.dimensions; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
-        Text { x: 152.5; y: 57; width: 44; height: 15; text: root.fileSize; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
-        Text { x: 213; y: 57; width: 40; height: 15; text: root.codec; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter }
+        Text { x: 5; y: 57; width: 42; height: 15; text: root.megapixels; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 60; y: 57; width: 80; height: 15; text: root.dimensions; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 152.5; y: 57; width: 48; height: 15; text: root.fileSize; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 213; y: 57; width: 42; height: 15; text: root.codec; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
 
         // Row 5: ISO / Focal / EV / Aperture / Shutter (y=70 inside card = 80 root, 10pt)
-        Text { x: 5; y: 70; width: 61; height: 14; text: root.iso; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; verticalAlignment: Text.AlignVCenter }
-        Text { x: 69.5; y: 70; width: 51.5; height: 14; text: root.focalLength; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Text { x: 125.5; y: 70; width: 33.5; height: 14; text: root.evBias; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Text { x: 163.5; y: 70; width: 40; height: 14; text: root.aperture; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Text { x: 208; y: 70; width: 47; height: 14; text: root.shutter; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 5; y: 70; width: 61; height: 14; text: root.iso; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 69.5; y: 70; width: 51.5; height: 14; text: root.focalLength; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 125.5; y: 70; width: 33.5; height: 14; text: root.evBias; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 163.5; y: 70; width: 40; height: 14; text: root.aperture; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { x: 208; y: 70; width: 47; height: 14; text: root.shutter; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     }
 }

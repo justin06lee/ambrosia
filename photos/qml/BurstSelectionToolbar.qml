@@ -24,8 +24,8 @@ Rectangle {
     signal doneClicked()
 
     readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color primaryFill: activeControls ? "#017aff" : btnFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
 
@@ -35,7 +35,9 @@ Rectangle {
         color: root.titleInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -44,13 +46,15 @@ Rectangle {
         color: root.titleInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
     }
 
-    // Cancel button (x=769, y=4, w=66, h=24, r=7)
+    // Cancel button (x=769, y=4, w=66, h=24, r=6)
     Rectangle {
-        x: root.width - 138; y: 4; width: 66; height: 24; radius: 7
+        x: root.width - 138; y: 4; width: 66; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -59,7 +63,9 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -69,9 +75,9 @@ Rectangle {
         }
     }
 
-    // Done button (x=843, y=4, w=56, h=24, r=7)
+    // Done button (x=843, y=4, w=56, h=24, r=6)
     Rectangle {
-        x: root.width - 64; y: 4; width: 56; height: 24; radius: 7
+        x: root.width - 64; y: 4; width: 56; height: 24; radius: 6
         color: root.primaryFill
 
         Text {
@@ -80,7 +86,9 @@ Rectangle {
             color: root.primaryInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

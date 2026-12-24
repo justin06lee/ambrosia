@@ -24,14 +24,14 @@ Rectangle {
     signal accepted()
 
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
-    readonly property color headerShadow: dark ? "#2e2e2e" : "#e5e5e5"
-    readonly property color colDivider: dark ? "#424242" : "#e5e5e5"
-    readonly property color headerInk: dark ? "#fbfbfb" : "#343434"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color headerLine: dark ? "#3d3d3d" : "#e5e5e5"
+    readonly property color headerShadow: dark ? "#323232" : "#e8e8e8"
+    readonly property color colDivider: dark ? "#444444" : "#e5e5e5"
+    readonly property color headerInk: dark ? "#e5e5e5" : "#262626"
     readonly property color bodyInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
         visible: root.heading.length > 0
@@ -40,8 +40,10 @@ Rectangle {
         color: root.bodyInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         wrapMode: Text.WordWrap
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -51,7 +53,9 @@ Rectangle {
         color: root.bodyInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         wrapMode: Text.WordWrap
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -61,7 +65,9 @@ Rectangle {
         color: root.bodyInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         wrapMode: Text.WordWrap
+        renderType: Text.NativeRendering
     }
 
     // Bordered table (x=20, y=146, w=640, h=312)
@@ -81,8 +87,10 @@ Rectangle {
                 color: root.headerInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -96,8 +104,10 @@ Rectangle {
                 color: root.headerInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
             }
         }
 
@@ -139,9 +149,9 @@ Rectangle {
         }
     }
 
-    // "Reveal in Finder" button (x=443, y=491, w=120, h=24, r=7)
+    // "Reveal in Finder" button (x=443, y=491, w=120, h=24, r=6)
     Rectangle {
-        x: 443; y: 491; width: 120; height: 24; radius: 7
+        x: 443; y: 491; width: 120; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -150,7 +160,9 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -160,9 +172,9 @@ Rectangle {
         }
     }
 
-    // "OK" button (x=575, y=491, w=85, h=24, r=7)
+    // "OK" button (x=575, y=491, w=85, h=24, r=6)
     Rectangle {
-        x: 575; y: 491; width: 85; height: 24; radius: 7
+        x: 575; y: 491; width: 85; height: 24; radius: 6
         color: root.btnFill
 
         Text {
@@ -171,7 +183,9 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
