@@ -306,7 +306,7 @@ Rectangle {
                 model: Library.albumFolders
                 delegate: Platform.MenuItem {
                     required property var modelData
-                    text: modelData.name
+                    text: String(modelData.name ?? "").replace(/&/g, "&&")
                     onTriggered: if (menu.album && menu.about) Library.moveAlbumToFolder(menu.about.album, modelData.id)
                 }
                 onObjectAdded: (idx, obj) => moveFolderMenu.insertItem(idx + 2, obj)

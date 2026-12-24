@@ -416,7 +416,7 @@ Window {
                             Platform.MenuSeparator { visible: panel.family !== "" }
                             Platform.MenuItem {
                                 visible: panel.family !== ""
-                                text: panel.favoriteFamilies.includes(panel.family) ? "Remove “" + panel.family + "” from Favorites" : "Add “" + panel.family + "” to Favorites"
+                                text: panel.favoriteFamilies.includes(panel.family) ? "Remove “" + String(panel.family).replace(/&/g, "&&") + "” from Favorites" : "Add “" + String(panel.family).replace(/&/g, "&&") + "” to Favorites"
                                 onTriggered: panel.toggleFavoriteFamily(panel.family)
                             }
                         }
@@ -518,8 +518,8 @@ Window {
                     property string targetFamily: ""
                     Platform.MenuItem {
                         text: panel.favoriteFamilies.includes(familyContextMenu.targetFamily)
-                            ? "Remove “" + familyContextMenu.targetFamily + "” from Favorites"
-                            : "Add “" + familyContextMenu.targetFamily + "” to Favorites"
+                            ? "Remove “" + String(familyContextMenu.targetFamily).replace(/&/g, "&&") + "” from Favorites"
+                            : "Add “" + String(familyContextMenu.targetFamily).replace(/&/g, "&&") + "” to Favorites"
                         enabled: familyContextMenu.targetFamily !== ""
                         onTriggered: panel.toggleFavoriteFamily(familyContextMenu.targetFamily)
                     }
@@ -739,8 +739,8 @@ Window {
                     Platform.MenuSeparator {}
                     Platform.MenuItem {
                         text: panel.favoriteFamilies.includes(panel.family)
-                            ? "Remove “" + panel.family + "” from Favorites"
-                            : "Add “" + panel.family + "” to Favorites"
+                            ? "Remove “" + String(panel.family).replace(/&/g, "&&") + "” from Favorites"
+                            : "Add “" + String(panel.family).replace(/&/g, "&&") + "” to Favorites"
                         enabled: panel.family !== ""
                         onTriggered: panel.toggleFavoriteFamily(panel.family)
                     }
