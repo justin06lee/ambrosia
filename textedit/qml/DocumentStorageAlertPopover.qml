@@ -27,14 +27,16 @@ Item {
     Text {
         x: 10
         y: 9
-        width: 180
-        height: 70
+        width: 186
+        height: 76
         text: root.alertMessage
         font.family: Theme.uiFont
         font.pixelSize: 11
-        lineHeight: 1.05
+        font.variableAxes: ({ "opsz": 11 })
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

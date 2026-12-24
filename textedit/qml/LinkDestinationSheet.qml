@@ -42,9 +42,10 @@ Item {
         text: "Link destination:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Multi-line URL field (20, 42, 310x47)
@@ -70,10 +71,11 @@ Item {
                 onTextChanged: root.linkUrl = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 wrapMode: TextEdit.WrapAnywhere
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -91,8 +93,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

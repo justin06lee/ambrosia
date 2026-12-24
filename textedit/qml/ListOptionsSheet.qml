@@ -44,9 +44,9 @@ Item {
     }
 
     // Column headings
-    Text { x: 20; y: 16; height: 14; text: "Prefix"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-    Text { x: 76.5; y: 16; height: 14; text: "Bullet/Number"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
-    Text { x: 177.5; y: 16; height: 14; text: "Suffix"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+    Text { x: 20; y: 16; height: 14; text: "Prefix"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 76.5; y: 16; height: 14; text: "Bullet/Number"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 177.5; y: 16; height: 14; text: "Suffix"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
 
     // Prefix field (20, 34, 40.5x22)
     Rectangle {
@@ -71,11 +71,12 @@ Item {
                 onTextEdited: root.prefixText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 horizontalAlignment: TextInput.AlignRight
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -98,9 +99,10 @@ Item {
             text: root.markerStyle
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -163,16 +165,17 @@ Item {
                 onTextEdited: root.suffixText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
 
     // Start at row
-    Text { x: 20; y: 70; height: 14; text: "Start at:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+    Text { x: 20; y: 70; height: 14; text: "Start at:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
 
     Text {
         x: 171.5
@@ -182,10 +185,11 @@ Item {
         text: root.startAtText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Two-tone small stepper (191, 67, 17x20)
@@ -263,9 +267,10 @@ Item {
             text: "Prepend enclosing list marker"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.dk ? "#e3e3e3" : "#343434"
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -319,8 +324,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -345,8 +351,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
