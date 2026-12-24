@@ -18,8 +18,8 @@ Rectangle {
 
     signal toggled()
 
-    readonly property color titleInk: dark ? "#d1d1d1" : "#3e3e3e"
-    readonly property color chevInk: dark ? "#7d7d7d" : "#808080"
+    readonly property color titleInk: dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color chevInk: dark ? "#686868" : "#b8b8b8"
 
     Text {
         x: 0; y: 4; width: root.width - 25; height: 14
@@ -27,13 +27,14 @@ Rectangle {
         color: root.titleInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
     }
 
     Canvas {
-        x: root.width - 21; y: 4.5; width: 13; height: 13
+        x: root.width - 20; y: 5.5; width: 11; height: 11
         property color ink: root.chevInk
         onInkChanged: requestPaint()
         onPaint: {
@@ -41,14 +42,14 @@ Rectangle {
             if (!ctx) return;
             ctx.reset();
             ctx.strokeStyle = ink;
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.4;
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
             ctx.beginPath();
             if (root.expanded) {
-                ctx.moveTo(2.5, 4.5); ctx.lineTo(6.5, 8.5); ctx.lineTo(10.5, 4.5);
+                ctx.moveTo(2.0, 3.8); ctx.lineTo(5.5, 7.3); ctx.lineTo(9.0, 3.8);
             } else {
-                ctx.moveTo(4.5, 2.5); ctx.lineTo(8.5, 6.5); ctx.lineTo(4.5, 10.5);
+                ctx.moveTo(3.8, 2.0); ctx.lineTo(7.3, 5.5); ctx.lineTo(3.8, 9.0);
             }
             ctx.stroke();
         }

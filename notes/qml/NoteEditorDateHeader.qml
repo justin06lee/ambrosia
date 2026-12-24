@@ -6,15 +6,16 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 90
     implicitHeight: 16
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string dateText: "Do not localize"
 
-    readonly property color dateInk: Theme.dark ? "#fbfbfb" : "#050505"
+    readonly property color dateInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
         x: 0; y: 0; width: root.width; height: 16
@@ -22,7 +23,9 @@ Rectangle {
         color: root.dateInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
+        clip: true
     }
 }
