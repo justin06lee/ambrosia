@@ -27,14 +27,14 @@ Rectangle {
     signal blackPointClicked()
     signal resetClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color wellRing: dark ? "#393838" : "#e6e6e6"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color divColor: dark ? "#474646" : "#eaeaea"
+    readonly property color wellRing: dark ? "#403f3f" : "#ebebeb"
     readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
     readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
     readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     component CorrSliderRow: Item {
         property string label: ""
@@ -46,7 +46,7 @@ Rectangle {
         Text {
             x: 18; y: 0; width: 96; height: 14
             text: parent.label; color: root.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 11
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
 
@@ -71,7 +71,7 @@ Rectangle {
             Rectangle {
                 x: sld.thumbX; y: 0; width: 10; height: 18; radius: 5
                 color: "#ffffff"
-                border.width: root.dark ? 0 : 0.5; border.color: "#d4d4d4"
+                border.width: root.dark ? 0 : 0.5; border.color: "#ebebeb"
             }
             MouseArea {
                 anchors.fill: parent
@@ -85,15 +85,15 @@ Rectangle {
     Rectangle { x: 12; y: 45.5; width: 286; height: 1; color: root.divColor }
 
     // White-Point color well
-    Text { x: 18; y: 60; width: 96; height: 14; text: "White-Point:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 60; width: 96; height: 14; text: "White-Point:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 122; y: 55; width: 40; height: 24; radius: 12; color: root.wellRing
-        Rectangle { x: 3; y: 3; width: 34; height: 18; radius: 9; color: root.whitePoint }
+        Rectangle { x: 3; y: 3; width: 34; height: 18; radius: 9; color: root.whitePoint; border.width: 0.5; border.color: "#c8c8c8" }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.whitePointClicked() }
     }
 
     // Black-Point color well
-    Text { x: 18; y: 92; width: 96; height: 14; text: "Black-Point:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 92; width: 96; height: 14; text: "Black-Point:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 122; y: 87; width: 40; height: 24; radius: 12; color: root.wellRing
         Rectangle { x: 3; y: 3; width: 34; height: 18; radius: 9; color: root.blackPoint }
@@ -116,7 +116,7 @@ Rectangle {
 
     Rectangle {
         x: 110.5; y: 311; width: 89; height: 20; radius: 5; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Reset Sliders"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Reset Sliders"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
             onClicked: {

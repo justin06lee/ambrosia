@@ -18,6 +18,7 @@ Rectangle {
     property string scaleText: ""
     property bool fillEntirePaper: true
     property int colorModeIndex: 1
+    property bool colorTextDimmed: false
     property int intentIndex: 3
     property bool intentEnabled: true
     property bool blackPointCompensation: true
@@ -28,20 +29,20 @@ Rectangle {
 
     signal helpClicked()
 
-    readonly property color labelText: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkGlyph: dark ? "#e5e5e5" : "#262626"
     readonly property color disRadioFill: dark ? "#2e2d2d" : "#f5f5f5"
     readonly property color disCheckFill: dark ? "#302f2f" : "#f5f5f5"
     readonly property color disText: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color disPopupFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color disPopupFill: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color disPopupText: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color colorPopupText: dark ? "#e0e0e0" : "#242424"
+    readonly property color colorPopupText: colorTextDimmed ? disText : btnText
 
     // Auto Rotate checkbox (15, 7, 16x16)
     Item {
@@ -71,6 +72,8 @@ Rectangle {
             text: "Auto Rotate"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
@@ -108,6 +111,8 @@ Rectangle {
             text: "Scale:"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
@@ -170,6 +175,8 @@ Rectangle {
             text: "Scale to Fit:"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
@@ -207,6 +214,8 @@ Rectangle {
             text: "Print Entire Image"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.subRadiosEnabled ? root.btnText : root.disText
         }
         MouseArea {
@@ -245,6 +254,8 @@ Rectangle {
             text: "Fill Entire Paper"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.subRadiosEnabled ? root.btnText : root.disText
         }
         MouseArea {
@@ -261,6 +272,8 @@ Rectangle {
         text: "Color:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
     Rectangle {
@@ -277,6 +290,8 @@ Rectangle {
             text: root.colorModes[root.colorModeIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.colorPopupText
         }
 
@@ -318,6 +333,8 @@ Rectangle {
         text: "Intent:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
     Rectangle {
@@ -334,6 +351,8 @@ Rectangle {
             text: root.intents[root.intentIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.intentEnabled ? root.btnText : root.disPopupText
         }
 
@@ -397,6 +416,8 @@ Rectangle {
             text: "Use Black Point Compensation"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.blackPointEnabled ? root.btnText : root.disText
         }
         MouseArea {
@@ -420,7 +441,8 @@ Rectangle {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
