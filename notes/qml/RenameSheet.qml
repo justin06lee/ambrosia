@@ -139,9 +139,14 @@ Item {
                 }
                 Platform.Menu {
                     id: renCtxMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: nameInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: nameInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                    Platform.MenuItem { text: "Paste"; onTriggered: nameInput.paste() }
+                    Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
                     Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                 }

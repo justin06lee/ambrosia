@@ -161,6 +161,11 @@ Item {
                 }
                 Platform.Menu {
                     id: pvSearchMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: "Undo"; enabled: queryInput.canUndo; onTriggered: queryInput.undo() }
+                    Platform.MenuItem { text: "Redo"; enabled: queryInput.canRedo; onTriggered: queryInput.redo() }
+                    Platform.MenuSeparator {}
                     Platform.MenuItem { text: "Cut"; enabled: queryInput.selectedText.length > 0; onTriggered: queryInput.cut() }
                     Platform.MenuItem { text: "Copy"; enabled: queryInput.selectedText.length > 0; onTriggered: queryInput.copy() }
                     Platform.MenuItem { text: "Paste"; enabled: queryInput.canPaste; onTriggered: queryInput.paste() }
