@@ -61,12 +61,37 @@ Item {
             DragHandler { onActiveChanged: if (active) sidebar.window.startSystemMove() }
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(sidebar.window) }
             TrafficLights { x: 20; y: 19; window: sidebar.window }
-            Glyph {
-                anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                name: "sidebar"
-                width: 17
-                height: 17
-                color: Look.secondary
+            Capsule {
+                id: sidebarToggleBtn
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                width: 32
+                height: 32
+                Item {
+                    anchors.fill: parent
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.Button
+                    Accessible.name: "Hide Sidebar"
+                    Keys.onSpacePressed: (event) => { sidebar.window.sidebarShown = false; event.accepted = true; }
+                    Keys.onReturnPressed: (event) => { sidebar.window.sidebarShown = false; event.accepted = true; }
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 2; radius: 14
+                        color: stMouse.pressed ? (Look.dark ? "#28ffffff" : "#16000000")
+                             : stMouse.containsMouse ? (Look.dark ? "#18ffffff" : "#0b000000") : "transparent"
+                    }
+                    Glyph {
+                        anchors.centerIn: parent
+                        name: "sidebar"
+                        width: 16
+                        height: 16
+                        color: Look.ink
+                    }
+                    MouseArea {
+                        id: stMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: sidebar.window.sidebarShown = false
+                    }
+                }
             }
         }
 

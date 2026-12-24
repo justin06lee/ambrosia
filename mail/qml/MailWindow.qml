@@ -1051,8 +1051,26 @@ Window {
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
                 TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
+                TrafficLights {
+                    visible: !win.sidebarShown
+                    x: 20; y: 19
+                    window: win
+                }
+                Capsule {
+                    visible: !win.sidebarShown
+                    x: 92; y: 10
+                    width: 36; height: 36
+                    Item {
+                        anchors.fill: parent
+                        Accessible.role: Accessible.Button
+                        Accessible.name: "Show Sidebar"
+                        Glyph { anchors.centerIn: parent; name: "sidebar"; width: 16; height: 16; color: Look.ink }
+                        MouseArea { anchors.fill: parent; onClicked: win.sidebarShown = true }
+                    }
+                }
+
                 Column {
-                    x: 12; y: 12
+                    x: win.sidebarShown ? 12 : 138; y: 12
                     spacing: 1
                     Text {
                         text: win.mailboxTitle()
