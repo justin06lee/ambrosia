@@ -136,8 +136,9 @@ Rectangle {
         textFormat: Text.PlainText
         font.family: Theme.uiFont
         font.pixelSize: bar.standard ? 13 : 11
-        font.weight: bar.standard ? 700 : 600
-        font.letterSpacing: bar.standard ? 0.09 : -0.2
+        font.weight: bar.standard ? 700 : 400
+        font.variableAxes: ({ "opsz": bar.standard ? 13 : 11 })
+        font.letterSpacing: 0
         color: bar.standard ? (bar.key ? (bar.dark ? "#a4a2a2" : "#646464") : Look.titleInactive)
             : bar.key ? (bar.dark ? "#999999" : "#4c4c4c") : (bar.dark ? "#636261" : "#b5b5b5")
         renderType: Text.NativeRendering

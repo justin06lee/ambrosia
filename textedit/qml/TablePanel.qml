@@ -98,7 +98,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 700
-        font.letterSpacing: 0.25
+        font.variableAxes: ({ "opsz": 11 })
         topPadding: 0.5
         color: panel.ink
         renderType: Text.NativeRendering
@@ -140,6 +140,7 @@ Window {
             text: String(number.value)
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: panel.on ? panel.ink : panel.digitsOff
             selectionColor: Theme.textHighlight
             selectedTextColor: panel.on ? panel.ink : panel.digitsOff
@@ -166,13 +167,13 @@ Window {
         color: panel.on ? panel.face : panel.faceOff
         // AppKit's: a chevron to each half, 10.5 across, and a line
         // between them 14 long.
-        Rectangle { x: 3; y: 11.5; width: 14; height: 1; color: panel.stepLine }
+        Rectangle { x: 3; y: 11.75; width: 14; height: 0.5; color: panel.stepLine }
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeWidth: 1.6
-                strokeColor: panel.on ? panel.ink : panel.arrowOff
+                strokeWidth: 1.5
+                strokeColor: panel.on ? (panel.dark ? "#a6a6a6" : "#7a7a7a") : panel.arrowOff
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.MiterJoin
@@ -199,6 +200,7 @@ Window {
             text: push.text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: push.able ? panel.ink : panel.faint
             renderType: Text.NativeRendering
         }
@@ -364,6 +366,7 @@ Window {
         text: "px"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
         color: panel.ink
         renderType: Text.NativeRendering
     }
@@ -393,6 +396,7 @@ Window {
             text: fillChoice.filled ? "Color Fill" : "None"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             color: panel.on ? panel.ink : panel.faint
             renderType: Text.NativeRendering
         }
@@ -400,7 +404,7 @@ Window {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeWidth: 1.2
+                strokeWidth: 1.5
                 strokeColor: panel.on ? panel.ink : panel.faint
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
