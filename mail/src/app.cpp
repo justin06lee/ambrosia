@@ -392,7 +392,49 @@ bool App::openAttachment(const QString &path) const
     return QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absoluteFilePath()));
 }
 
-void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const QString &suggestedName)
+static QString resolveDownloadsDir(const QString &pref)
+{
+    QString raw = pref.trimmed();
+    if (raw == QLatin1String("~")) {
+        raw = QDir::homePath();
+    } else if (raw.startsWith(QLatin1String("~/"))) {
+        raw = QDir::homePath() + raw.mid(1);
+    }
+    if (!raw.isEmpty() && QFileInfo(raw).isDir())
+        return QFileInfo(raw).absoluteFilePath();
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (dir.isEmpty() || !QDir(dir).exists())
+        dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    if (dir.isEmpty() || !QDir(dir).exists())
+        dir = QDir::homePath();
+    return dir;
+}
+
+void App::playNewMailSound(const QString &soundName) const
+{
+    const QString key = soundName.trimmed().toLower();
+    if (key == QLatin1String("none") || key == QLatin1String("off"))
+        return;
+    bool safeKey = !key.isEmpty() && key.size() <= 48;
+    for (const QChar c : key) {
+        if (!(c.isLower() || c.isDigit() || c == QLatin1Char('-') || c == QLatin1Char('_'))) {
+            safeKey = false;
+            break;
+        }
+    }
+    if (safeKey && key != QLatin1String("new-mail") && key != QLatin1String("default")) {
+        const QString theme = QStringLiteral("ambrosia-") + key;
+        if (QFile::exists(QStringLiteral("/usr/share/sounds/%1/stereo/bell.wav").arg(theme))) {
+            QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"),
+                                    {QStringLiteral("bell"), theme});
+            return;
+        }
+    }
+    QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"),
+                            {QStringLiteral("message-new-instant")});
+}
+
+void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const QString &suggestedName, const QString &defaultDir)
 {
     const QString local = mailFilePath(sourcePath);
     const QFileInfo srcInfo(local);
@@ -408,11 +450,7 @@ void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const 
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle(QStringLiteral("Save Attachment"));
     dialog->setAcceptMode(QFileDialog::AcceptSave);
-    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    if (dir.isEmpty() || !QDir(dir).exists())
-        dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-    if (dir.isEmpty() || !QDir(dir).exists())
-        dir = QDir::homePath();
+    const QString dir = resolveDownloadsDir(defaultDir);
     dialog->selectFile(dir + QLatin1Char('/') + cleanName);
     dialog->winId();
     if (parent && dialog->windowHandle())
@@ -442,7 +480,7 @@ void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const 
     dialog->open();
 }
 
-void App::saveAllAttachments(QQuickWindow *parent, const QVariantList &attachments)
+void App::saveAllAttachments(QQuickWindow *parent, const QVariantList &attachments, const QString &defaultDir)
 {
     struct Entry {
         QString srcPath;
@@ -483,8 +521,7 @@ void App::saveAllAttachments(QQuickWindow *parent, const QVariantList &attachmen
     dialog->setWindowTitle(QStringLiteral("Save Attachments"));
     dialog->setFileMode(QFileDialog::Directory);
     dialog->setOption(QFileDialog::ShowDirsOnly, true);
-    const QString dl = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
-    dialog->setDirectory(dl.isEmpty() ? QDir::homePath() : dl);
+    dialog->setDirectory(resolveDownloadsDir(defaultDir));
     dialog->winId();
     if (parent && dialog->windowHandle())
         dialog->windowHandle()->setTransientParent(parent);
