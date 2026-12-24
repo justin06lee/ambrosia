@@ -144,6 +144,8 @@ Item {
         opacity: fan.progress
         width: moreLabel.implicitWidth + 28
         height: 28
+        Accessible.role: Accessible.MenuItem
+        Accessible.name: moreLabel.text
 
         Rectangle {
             anchors.fill: parent
@@ -210,6 +212,8 @@ Item {
 
             width: fan.width
             height: fan.iconSize + 8
+            Accessible.role: Accessible.MenuItem
+            Accessible.name: String(row.modelData.name ?? "")
             y: restY + (targetY - restY) * fan.progress
             opacity: Math.min(1, fan.progress * 1.4)
             z: hot ? 50 : (20 - index)

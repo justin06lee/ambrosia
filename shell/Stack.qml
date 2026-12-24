@@ -226,6 +226,7 @@ Item {
             + ' if [ ! -d "$src" ]; then case "$base" in ?*.*) stem="${base%.*}"; ext=".${base##*.}";; *) stem="$base"; ext="";; esac; else stem="$base"; ext=""; fi;'
             + ' dst="$dir/${stem} copy${ext}"; n=2;'
             + ' while { [ -e "$dst" ] || [ -L "$dst" ]; } && [ "$n" -lt 10000 ]; do dst="$dir/${stem} copy $n${ext}"; n=$((n + 1)); done;'
+            + ' if [ -e "$dst" ] || [ -L "$dst" ]; then exit 1; fi;'
             + ' cp -a -- "$src" "$dst"',
             "sh", path]);
         rereadTimer.restart();
