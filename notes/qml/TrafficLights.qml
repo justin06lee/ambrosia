@@ -10,7 +10,7 @@ import Notes
 Row {
     id: lights
 
-    required property Window window
+    required property var window
     readonly property bool active: window.looksActive
     // A window of one size has no zoom.
     property bool zoomable: true
