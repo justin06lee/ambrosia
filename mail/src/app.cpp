@@ -388,6 +388,69 @@ bool App::openAttachment(const QString &path) const
     return QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absoluteFilePath()));
 }
 
+void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const QString &suggestedName)
+{
+    const QString local = mailFilePath(sourcePath);
+    const QFileInfo srcInfo(local);
+    if (local.isEmpty() || !srcInfo.isFile() || srcInfo.size() > 25 * 1024 * 1024)
+        return;
+    const QString absSrc = srcInfo.absoluteFilePath();
+    QString cleanName = suggestedName.trimmed().isEmpty() ? srcInfo.fileName() : suggestedName.trimmed();
+    cleanName.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-')).remove(QChar(0));
+    if (cleanName.isEmpty() || cleanName == QLatin1String(".") || cleanName == QLatin1String(".."))
+        cleanName = QStringLiteral("attachment");
+
+    auto *dialog = new QFileDialog();
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QStringLiteral("Save Attachment"));
+    dialog->setAcceptMode(QFileDialog::AcceptSave);
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    if (dir.isEmpty() || !QDir(dir).exists())
+        dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    if (dir.isEmpty() || !QDir(dir).exists())
+        dir = QDir::homePath();
+    dialog->selectFile(dir + QLatin1Char('/') + cleanName);
+    dialog->winId();
+    if (parent && dialog->windowHandle())
+        dialog->windowHandle()->setTransientParent(parent);
+    connect(dialog, &QFileDialog::fileSelected, this, [absSrc](const QString &destPath) {
+        if (destPath.isEmpty())
+            return;
+        const QFileInfo si(absSrc);
+        if (!si.isFile() || si.size() > 25 * 1024 * 1024)
+            return;
+        QFile in(absSrc);
+        if (!in.open(QIODevice::ReadOnly))
+            return;
+        const QByteArray data = in.read(25 * 1024 * 1024 + 1);
+        if (data.size() > 25 * 1024 * 1024)
+            return;
+        QSaveFile out(destPath);
+        if (!out.open(QIODevice::WriteOnly))
+            return;
+        if (out.write(data) != data.size()) {
+            out.cancelWriting();
+            return;
+        }
+        if (out.commit())
+            QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
+    });
+    dialog->open();
+}
+
+void App::revealAttachment(const QString &path) const
+{
+    const QString local = mailFilePath(path);
+    const QFileInfo fi(local);
+    if (local.isEmpty() || !fi.isFile())
+        return;
+    const QString abs = fi.absoluteFilePath();
+    if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-files")).isEmpty())
+        QProcess::startDetached(QStringLiteral("ambrosia-files"), {QStringLiteral("--select"), QStringLiteral("--"), abs});
+    else
+        QDesktopServices::openUrl(QUrl::fromLocalFile(fi.absolutePath()));
+}
+
 void App::chooseImportMail(QQuickWindow *parent)
 {
     auto *dialog = new QFileDialog();

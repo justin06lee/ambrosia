@@ -1728,10 +1728,43 @@ Window {
                                     id: attMa
                                     anchors.fill: parent
                                     hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: attPath !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
-                                    onClicked: if (attPath !== "") App.openAttachment(attPath)
+                                    onClicked: function(mouse) {
+                                        if (attPath === "")
+                                            return;
+                                        if (mouse.button === Qt.RightButton) {
+                                            attChipMenu.attPath = attPath;
+                                            attChipMenu.attName = attName;
+                                            attChipMenu.open();
+                                        } else {
+                                            App.openAttachment(attPath);
+                                        }
+                                    }
                                 }
                             }
+                        }
+                    }
+
+                    Platform.Menu {
+                        id: attChipMenu
+                        property string attPath: ""
+                        property string attName: ""
+                        Platform.MenuItem {
+                            text: "Open Attachment"
+                            enabled: attChipMenu.attPath !== ""
+                            onTriggered: App.openAttachment(attChipMenu.attPath)
+                        }
+                        Platform.MenuItem {
+                            text: "Save Attachment…"
+                            enabled: attChipMenu.attPath !== ""
+                            onTriggered: App.saveAttachment(win, attChipMenu.attPath, attChipMenu.attName)
+                        }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem {
+                            text: "Reveal in Files"
+                            enabled: attChipMenu.attPath !== ""
+                            onTriggered: App.revealAttachment(attChipMenu.attPath)
                         }
                     }
 
