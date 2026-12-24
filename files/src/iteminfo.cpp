@@ -326,21 +326,27 @@ void ItemInfo::read(bool recount)
                 m_entryIcon = entry.readIcon();
             }
         }
-        if (readable && (m_pictureSize.isValid() || mime.name() == u"application/pdf")) {
+        const bool isPdf = mime.name() == u"application/pdf";
+        const bool isAudio = mime.name().startsWith(u"audio/");
+        const bool isVideo = mime.name().startsWith(u"video/");
+        if (readable && (m_pictureSize.isValid() || isPdf || isAudio || isVideo)) {
             for (const Metadata::Row &row : Metadata::read(file, m_name, m_pictureSize))
                 m_details.append(QVariantMap{{QStringLiteral("label"), row.label}, {QStringLiteral("value"), row.value},
                                              {QStringLiteral("more"), row.more}});
-        } else if (readable && Thumbnailer::isDocument(m_name)) {
-            // (Before text: rich text is text of a kind, shown as its page.)
-            m_preview = QStringLiteral("page");
-        } else if (readable && mime.name().startsWith(u"video/")) {
-            m_preview = QStringLiteral("video");
-        } else if (readable && mime.name().startsWith(u"audio/")) {
-            m_preview = QStringLiteral("audio");
-        } else if (readable && m_entryName.isEmpty() && mime.inherits(QStringLiteral("text/plain"))) {
-            m_preview = QStringLiteral("text");
-            file.seek(0);
-            m_text = QString::fromUtf8(file.read(128 * 1024));
+        }
+        if (readable && !m_pictureSize.isValid() && !isPdf) {
+            if (Thumbnailer::isDocument(m_name)) {
+                // (Before text: rich text is text of a kind, shown as its page.)
+                m_preview = QStringLiteral("page");
+            } else if (isVideo) {
+                m_preview = QStringLiteral("video");
+            } else if (isAudio) {
+                m_preview = QStringLiteral("audio");
+            } else if (m_entryName.isEmpty() && mime.inherits(QStringLiteral("text/plain"))) {
+                m_preview = QStringLiteral("text");
+                file.seek(0);
+                m_text = QString::fromUtf8(file.read(128 * 1024));
+            }
         }
         m_mimeType = mime.name();
         if (const KService::Ptr app = KApplicationTrader::preferredService(mime.name())) {
