@@ -691,4 +691,19 @@ describe("Spotlight unit conversions and natural math", () => {
         const u = evaluateQuickInfo("uuid", new Date("2026-06-01T12:00:00Z"), { entropyHex });
         expect(u?.answer).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     });
+
+    test("uses exact BigInt LCM, ReDoS-free duration arithmetic (including days), and huge-paste guards", () => {
+        expect(evaluateQuickInfo("lcm 999999937 999999929")?.copyValue).toBe("999999866000004473");
+        expect(evaluateQuickInfo("gcd 48 18 30")?.copyValue).toBe("6");
+        expect(evaluateQuickInfo("2d 4h - 12h")?.answer).toBe("40h");
+        expect(evaluateQuickInfo("1h 20m 30s + 40m 45s")?.answer).toBe("2h 1m 15s");
+        // Adversarial ReDoS input returns null instantly
+        const t0 = performance.now();
+        expect(evaluateQuickInfo("1h ".repeat(35) + "+ 1h x")).toBeNull();
+        expect(performance.now() - t0).toBeLessThan(100);
+        // Huge clipboard pastes short-circuit safely
+        expect(evaluateQuickInfo("a".repeat(9000))).toBeNull();
+        expect(evaluateMath("1+".repeat(600) + "1")).toBeUndefined();
+        expect(convertUnits("100 km to mi " + "a".repeat(260))).toBeNull();
+    });
 });
