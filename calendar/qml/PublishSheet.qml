@@ -56,6 +56,7 @@ Item {
     }
 
     function dismiss() {
+        pwInput.text = "";
         visible = false;
     }
 
