@@ -3,7 +3,7 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import Messages
 
-// macOS 26 sheet to connect Ambrosia Messages to BlueBubbles Server on your Mac (e.g. charizard over Tailscale).
+// macOS 26 sheet to connect Ambrosia Messages to BlueBubbles Server on your Mac.
 Rectangle {
     id: sheet
     property string errorText: ""
