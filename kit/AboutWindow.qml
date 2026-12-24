@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Ambrosia
 
@@ -18,6 +19,7 @@ Window {
     property string name
     property string version
     property string icon
+    property string iconDir: "/usr/share/icons/Ambrosia/apps/scalable/"
 
     // The system's appearance, read here: not every app of ours tells the
     // theme which is on (Calculator is dark whatever it is).
@@ -155,15 +157,24 @@ Window {
             width: 69
             height: 69
             sourceSize: Qt.size(138, 138)
-            source: /^[a-z0-9._-]+$/i.test(about.icon) ? ("file:///usr/share/icons/Ambrosia/apps/scalable/" + encodeURIComponent(about.icon) + ".svg") : ""
+            source: /^[a-z0-9._-]+$/i.test(about.icon) ? ("file://" + about.iconDir + encodeURIComponent(about.icon) + ".svg") : ""
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "#000000"
+                shadowOpacity: about.dark ? 0.35 : 0.16
+                shadowBlur: 0.35
+                shadowVerticalOffset: 2
+                blurMax: 16
+            }
         }
         Line { line: 126.0; text: about.name; font.pixelSize: 15; font.weight: Font.Bold }
         Line {
             line: 148.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); font.pixelSize: 11
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
-        Line { line: 169.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
-        Line { line: 182.5; text: "Released under the MIT License."; font.pixelSize: 11; font.weight: Font.Medium; color: about.dark ? "#ffffff" : "#000000" }
+        Line { line: 169.5; text: "Part of Ambrosia."; font.pixelSize: 11; font.weight: Font.Normal; color: about.ink }
+        Line { line: 182.5; text: "Released under the MIT License."; font.pixelSize: 11; font.weight: Font.Normal; color: about.ink }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
