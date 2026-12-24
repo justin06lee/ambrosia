@@ -19,15 +19,15 @@ Rectangle {
     signal cancelled()
     signal accepted(int index)
 
-    readonly property color labelText: dark ? "#e5e5e5" : "#262626"
-    readonly property color placeholderText: dark ? "#989898" : "#808080"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color tableBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color labelText: dark ? "#fbfbfb" : "#050505"
+    readonly property color placeholderText: dark ? "#adadad" : "#898989"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color tableBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color rowBase: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowAlt: dark ? "#2c2c2c" : "#f4f5f5"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color rowAlt: dark ? "#2d2d2d" : "#f4f5f5"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     // Small search capsule (210, 19, 201x22, radius 11)
     Rectangle {
@@ -72,6 +72,8 @@ Rectangle {
             text: "Filter"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             color: root.placeholderText
         }
 
@@ -85,6 +87,8 @@ Rectangle {
             onTextEdited: root.filterQuery = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -131,6 +135,8 @@ Rectangle {
                         text: modelData
                         font.family: Theme.uiFont
                         font.pixelSize: 12
+                        font.variableAxes: ({ opsz: 12 })
+                        renderType: Text.NativeRendering
                         color: index === root.selectedIndex ? "#ffffff" : root.labelText
                     }
                     MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
@@ -144,7 +150,7 @@ Rectangle {
         y: 293
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -152,6 +158,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -162,7 +170,7 @@ Rectangle {
         y: 293
         width: 72
         height: 24
-        radius: 7
+        radius: 6
         color: root.btnFill
 
         Text {
@@ -170,6 +178,8 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.accepted(root.selectedIndex) }

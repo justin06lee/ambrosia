@@ -21,21 +21,23 @@ Rectangle {
     signal cancelled()
     signal changePassword(string account, string currentPwd, string newPwd, string hint)
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color dividerInk: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color controlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color dividerInk: dark ? "#474646" : "#eaeaea"
 
     // Header 2-line prompt
     Text {
         x: 20
-        y: 20
+        y: 20.5
         width: 400
         text: "Please enter your Apple ID and password in order to change your account password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelInk
         wrapMode: Text.WordWrap
         lineHeight: 16
@@ -45,12 +47,14 @@ Rectangle {
     // Apple ID: [PopUpButton]
     Text {
         x: 18
-        y: 78
-        width: 102.5
+        y: 78.5
+        width: 101.5
         height: 16
         text: "Apple ID:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -61,7 +65,7 @@ Rectangle {
         y: 72
         width: 338.5
         height: 24
-        radius: 7
+        radius: 6
         color: root.controlFill
 
         Text {
@@ -70,6 +74,8 @@ Rectangle {
             text: root.accounts.length > 0 ? root.accounts[root.accountIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.controlInk
         }
 
@@ -108,12 +114,14 @@ Rectangle {
     // Password:
     Text {
         x: 18
-        y: 108
-        width: 102.5
+        y: 108.5
+        width: 101.5
         height: 16
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -139,6 +147,8 @@ Rectangle {
             onTextChanged: root.currentPassword = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -157,12 +167,14 @@ Rectangle {
     // New Password:
     Text {
         x: 18
-        y: 149
-        width: 102.5
+        y: 149.5
+        width: 101.5
         height: 16
         text: "New Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -188,6 +200,8 @@ Rectangle {
             onTextChanged: root.newPassword = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -197,12 +211,14 @@ Rectangle {
     // Verify Password:
     Text {
         x: 18
-        y: 189
-        width: 102.5
+        y: 189.5
+        width: 101.5
         height: 16
         text: "Verify Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -228,6 +244,8 @@ Rectangle {
             onTextChanged: root.verifyPassword = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -237,12 +255,14 @@ Rectangle {
     // Hint:
     Text {
         x: 18
-        y: 223
-        width: 102.5
+        y: 223.5
+        width: 101.5
         height: 16
         text: "Hint:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -266,6 +286,8 @@ Rectangle {
             onTextChanged: root.passwordHint = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -278,7 +300,7 @@ Rectangle {
         y: 263
         width: 84
         height: 24
-        radius: 7
+        radius: 6
         color: root.controlFill
 
         Text {
@@ -286,6 +308,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.controlInk
         }
 
@@ -301,7 +325,7 @@ Rectangle {
         y: 263
         width: 139
         height: 24
-        radius: 7
+        radius: 6
         color: root.controlFill
 
         Text {
@@ -309,6 +333,8 @@ Rectangle {
             text: "Change Password"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.controlInk
         }
 
