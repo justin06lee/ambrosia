@@ -761,7 +761,7 @@ QVariantList App::reminderFiles() const
     const QFileInfoList files = QDir(m_reminders).entryInfoList({QStringLiteral("*.ics")}, QDir::Files | QDir::Readable, QDir::Name);
     for (const QFileInfo &info : files) {
         // (Sixteen megabytes: as Reminders' own largest.)
-        if (info.size() > 16 * 1024 * 1024 || info.fileName().startsWith(QLatin1Char('.')))
+        if (!info.isFile() || info.size() > 16 * 1024 * 1024 || info.fileName().startsWith(QLatin1Char('.')))
             continue;
         QFile source(info.absoluteFilePath());
         if (!source.open(QIODevice::ReadOnly))
@@ -852,8 +852,9 @@ QStringList App::contactVcards() const
         dataRoot + QStringLiteral("/ambrosia/contacts.vcf"),
     };
     auto slurpVcf = [&](const QString &path) {
+        const QFileInfo fi(path);
         QFile f(path);
-        if (f.size() <= 4 * 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
+        if (fi.isFile() && fi.size() <= 4 * 1024 * 1024 && f.open(QIODevice::ReadOnly)) {
             const QByteArray raw = f.read(4 * 1024 * 1024 + 1);
             if (raw.size() <= 4 * 1024 * 1024)
                 out.append(QString::fromUtf8(raw));

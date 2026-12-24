@@ -1172,6 +1172,8 @@ void resetExifOrientation(QByteArray &payload)
 QByteArray extractJpegMetadata(const QString &srcPath, bool includeIcc)
 {
     constexpr qint64 maxJpegBytes = 128ll << 20;
+    if (!QFileInfo(srcPath).isFile())
+        return {};
     QFile sf(srcPath);
     if (!sf.open(QIODevice::ReadOnly) || sf.size() <= 0 || sf.size() > maxJpegBytes)
         return {};
