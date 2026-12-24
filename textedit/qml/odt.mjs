@@ -598,7 +598,8 @@ export function parse(parts) {
                 case "text:span": walk(c, spanned(format, c.a["text:style-name"]), link); break;
                 case "text:a": {
                     const href = c.a["xlink:href"] ?? "";
-                    walk(c, format, leadsOut(href) ? href : link);
+                    const safeHref = leadsOut(href) && !/^(?:javascript|vbscript|data):/i.test(href.replace(/[\x00-\x20]+/g, ""));
+                    walk(c, format, safeHref ? href : link);
                     break;
                 }
                 case "text:s": {

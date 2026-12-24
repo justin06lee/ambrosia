@@ -1048,5 +1048,9 @@ describe("RFC 5545 VTIMEZONE synthesis and in-place Calendar Reminder mutations"
         expect(C.parseQuickEvent("Check oven in 30 mins", new Date(2026, 11, 24, 23, 45))).toEqual({
             title: "Check oven", day: "2026-12-25", time: "00:15", duration: 60, allDay: false, location: "",
         });
+        // UTF-8 BOM-prefixed .ics imports cleanly and fold() strips stray newlines
+        const bomIcs = "\uFEFFBEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:bom-1\r\nSUMMARY:BOM Event\r\nDTSTART:20261224T100000\r\nDTEND:20261224T110000\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        expect(C.parseCalendar(bomIcs, "bom", now).events.map((e: any) => e.title)).toEqual(["BOM Event"]);
+        expect(Ical.fold("SUMMARY:Line1\nLine2")).toBe("SUMMARY:Line1 Line2");
     });
 });

@@ -271,4 +271,10 @@ test("prototype-key HTML entities and CSS declarations never leak Object.prototy
     expect(model.paragraphs[0].align).toBe("left");
     expect(model.paragraphs[0].runs[0].size).toBe(12);
     expect(Html.declarations(null as any)).toEqual(Object.create(null));
+
+    const xssLinks = Html.parse(
+        '<p><a href="vbscript:msgbox(1)">v</a> <a href="data:text/html,<script>1</script>">d</a> <a href="java\tscript:alert(1)">j</a> <a href="https://example.com">ok</a></p>',
+        ""
+    );
+    expect(xssLinks.paragraphs[0].runs.filter((r: any) => r.link).map((r: any) => r.link)).toEqual(["https://example.com"]);
 });

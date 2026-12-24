@@ -496,4 +496,8 @@ test("prototype-key RTF control words and highlight schemes never leak Object.pr
     expect(parsed.info).toBeUndefined();
     const hl = Rtf.highlightColors("constructor", false, "#007aff");
     expect(hl).toEqual({ ink: "#007aff", fill: "#e2ecff" });
+    expect(Rtf.linkOf('HYPERLINK "javascript:alert(1)"')).toBe("");
+    expect(Rtf.linkOf('HYPERLINK "vbscript:x"')).toBe("");
+    expect(Rtf.linkOf('HYPERLINK "data:text/html,hi"')).toBe("");
+    expect(Rtf.linkOf('HYPERLINK "https://example.com"')).toBe("https://example.com");
 });

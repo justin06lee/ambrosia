@@ -951,7 +951,8 @@ export function properties(info) {
  *  document (\l "name" alone) is none. */
 export function linkOf(instruction) {
     const found = /^\s*HYPERLINK\s+(?:"([^"]*)"|([^\s"\\]\S*))/i.exec(instruction);
-    return (found?.[1] ?? found?.[2] ?? "").trim();
+    const target = (found?.[1] ?? found?.[2] ?? "").trim();
+    return /^(?:javascript|vbscript|data):/i.test(target.replace(/[\x00-\x20]+/g, "")) ? "" : target;
 }
 
 /** An address as a field's instruction can hold it: what isn't plain

@@ -24,12 +24,18 @@ export function timeOf(ms) {
 }
 
 export function parts(day) {
+    if (typeof day !== "string")
+        return [NaN, NaN, NaN];
     return day.split("-").map(Number);
 }
 
 export function noon(day) {
     const [year, month, date] = parts(day);
-    return new Date(year, month - 1, date, 12, 0, 0);
+    if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(date))
+        return new Date(NaN);
+    const d = new Date(2000, 0, 1, 12, 0, 0, 0);
+    d.setFullYear(year, month - 1, date);
+    return d;
 }
 
 export function addDays(day, by) {
@@ -85,8 +91,9 @@ export function fileId(name, taken, fallback) {
     if (plain === "")
         plain = fallback;
     plain = plain.slice(0, 40);
+    const used = Array.isArray(taken) ? taken : [];
     let free = plain;
-    for (let n = 2; taken.includes(free); ++n)
+    for (let n = 2; used.includes(free) && n < 100000; ++n)
         free = plain + "-" + n;
     return free;
 }

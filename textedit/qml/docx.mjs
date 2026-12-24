@@ -208,9 +208,14 @@ const numberFormats = Object.assign(Object.create(null), { decimal: "decimal", d
 
 /** A field's instruction as the address it links to (HYPERLINK "…"), or
  *  nothing: any other field, or a link to a place in the document itself. */
+function isUnsafeLink(url) {
+    return /^(?:javascript|vbscript|data):/i.test(String(url ?? "").replace(/[\x00-\x20]+/g, ""));
+}
+
 export function linkOf(instruction) {
     const found = /^\s*HYPERLINK\s+(?:"([^"]*)"|([^\s\\"][^\s]*))/i.exec(instruction);
-    return found ? (found[1] ?? found[2]) : "";
+    const target = found ? (found[1] ?? found[2]) : "";
+    return isUnsafeLink(target) ? "" : target;
 }
 
 // What a run's properties say, and only that.
@@ -772,7 +777,8 @@ export function parse(parts) {
                 case "w:r": readRun(c, link); break;
                 case "w:hyperlink": {
                     const rel = rels[c.a["r:id"] ?? ""];
-                    walk(c, rel && rel.external ? rel.target + (c.a["w:anchor"] ? "#" + c.a["w:anchor"] : "") : link);
+                    const target = rel && rel.external ? rel.target + (c.a["w:anchor"] ? "#" + c.a["w:anchor"] : "") : "";
+                    walk(c, target && !isUnsafeLink(target) ? target : link);
                     break;
                 }
                 case "w:fldSimple": walk(c, linkOf(c.a["w:instr"] ?? "") || link); break;
