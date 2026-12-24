@@ -50,6 +50,8 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 15
                 font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
+                renderType: Text.NativeRendering
                 color: root.dark ? "#ffffff" : "#000000"
                 selectByMouse: true
                 validator: RegularExpressionValidator { regularExpression: /[0-9]?/ }

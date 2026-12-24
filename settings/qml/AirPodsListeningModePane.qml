@@ -14,7 +14,9 @@ Item {
 
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color mutedTextColor: dark ? "#e3e3e3" : "#343434"
+    readonly property color activeBlue: "#0078ff"
 
     Rectangle {
         anchors.fill: parent
@@ -29,6 +31,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     component ModeButton: Item {
@@ -46,11 +50,16 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                var cx = 27, cy = 27, r = 26.2
+                var cx = 27, cy = 27, r = 26.5
                 ctx.fillStyle = btnItem.active ? "#0078ff" : "#ffffff"
                 ctx.beginPath()
                 ctx.arc(cx, cy, r, 0, Math.PI * 2)
                 ctx.fill()
+                if (!btnItem.active && !root.dark) {
+                    ctx.strokeStyle = "#e2e2e2"
+                    ctx.lineWidth = 1.0
+                    ctx.stroke()
+                }
 
                 var ink = btnItem.active ? "#ffffff" : "#868686"
                 ctx.strokeStyle = ink
@@ -105,6 +114,10 @@ Item {
                 target: btnItem
                 function onActiveChanged() { modeCanvas.requestPaint() }
             }
+            Connections {
+                target: root
+                function onDarkChanged() { modeCanvas.requestPaint() }
+            }
         }
 
         MouseArea {
@@ -131,29 +144,35 @@ Item {
 
     Text {
         x: 64.5
-        y: 90
+        y: 90.5
         text: "Normal"
-        color: root.textColor
+        color: root.listeningMode === 0 ? root.activeBlue : root.mutedTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
         x: 149.5
-        y: 90
+        y: 90.5
         text: "Noise Cancellation"
-        color: root.textColor
+        color: root.listeningMode === 1 ? root.activeBlue : root.mutedTextColor
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
+        visible: root.listeningMode === 1
         anchors.horizontalCenter: parent.horizontalCenter
         y: 114.5
         text: "Noise Cancellation reduces outside noise."
-        color: root.textColor
+        color: root.mutedTextColor
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 10 })
+        renderType: Text.NativeRendering
     }
 }

@@ -17,10 +17,10 @@ Item {
     readonly property string currentText: modes[currentIndex] || "Automatically Switch"
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#262626"
-    readonly property color popupFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popupText: dark ? "#e5e5e5" : "#303030"
-    readonly property color chevColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color textColor: dark ? "#fbfbfb" : "#050505"
+    readonly property color popupFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popupText: dark ? "#e5e5e5" : "#262626"
+    readonly property color chevColor: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -28,13 +28,15 @@ Item {
     }
 
     Text {
-        x: 58
-        y: 4
+        x: 58.5
+        y: 4.5
         width: 78
         height: 16
         text: "Microphone:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
     }
@@ -44,17 +46,19 @@ Item {
         y: 0
         width: 174
         height: 24
-        radius: 7
+        radius: 6
         color: root.popupFill
 
         Text {
             x: 12
-            y: 4
+            y: 4.5
             width: parent.width - 28
             height: 16
             text: root.currentText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.popupText
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
