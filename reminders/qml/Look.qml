@@ -35,9 +35,9 @@ QtObject {
     readonly property int sideCellEnd: 3
     readonly property int addCell: 40
     readonly property int searchWidth: 226
-    readonly property int searchHeight: 38
-    readonly property int searchY: 7
-    readonly property int searchEnd: 7
+    readonly property int searchHeight: 36
+    readonly property int searchY: 8
+    readonly property int searchEnd: 8
 
     // The sidebar: its width is the user's (the splitter drags). The
     // tiles 14 in, 3 under the bar, 60 tall and 6 apart in two columns:
