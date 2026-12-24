@@ -3282,10 +3282,13 @@ describe("QML runtime hygiene", () => {
         const dockQml = readFileSync(join(ROOT, "shell/Dock.qml"), "utf8");
         if (!dockQml.includes("FileKinds.url(dock.trashDir)") || !dockQml.includes("!Settings.reduceMotion && opacity > 0"))
             missing.push("shell/Dock.qml missing FileKinds.url() or reduceMotion tooltip preservation");
-        for (const sf of ["shell/StatusPopover.qml", "shell/Screenshot.qml", "shell/MenuBar.qml", "shell/Search.qml"]) {
+        for (const sf of ["shell/StatusPopover.qml", "shell/Screenshot.qml", "shell/MenuBar.qml", "shell/Session.qml"]) {
             if (!readFileSync(join(ROOT, sf), "utf8").includes("Settings.uiSoundEffects"))
                 missing.push(`${sf} missing Settings.uiSoundEffects gating`);
         }
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        if (!searchQml.includes("Session.pickScreenColor()") || !searchQml.includes("Session.emptyTrash("))
+            missing.push("shell/Search.qml missing Session.pickScreenColor() / Session.emptyTrash() delegation");
         const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
         if (!ncQml.includes("toISOString()") || !ncQml.includes('f".{os.path.basename(path)}.{os.getpid()}.tmp"'))
             missing.push("shell/NotificationCenter.qml missing UTC COMPLETED timestamp or PID-scoped atomic tmp");
@@ -4627,12 +4630,12 @@ describe("QML runtime hygiene", () => {
         if (!readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8").includes("function dropOn(urls, dir, offered) {\n        Qt.callLater(springEnd);"))
             missing.push("files/qml/FinderWindow.qml missing early springEnd in dropOn");
         const sessionQml = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
-        if (!sessionQml.includes('dir="${XDG_RUNTIME_DIR:-/tmp}"; img=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png")') || !sessionQml.includes("cut -c1-120"))
-            missing.push("shell/Session.qml missing XDG_RUNTIME_DIR OCR temp or UTF-8 cut");
+        if (!sessionQml.includes('dir="${XDG_RUNTIME_DIR:-/tmp}"; img=$(mktemp "$dir/ambrosia-ocr-XXXXXX.png")') || !sessionQml.includes("cut -c1-120") || !sessionQml.includes("re.search("))
+            missing.push("shell/Session.qml missing XDG_RUNTIME_DIR OCR temp, UTF-8 cut, or regex ColorPicker parser");
         if (!readFileSync(join(ROOT, "shell/Search.qml"), "utf8").includes("Session.extractTextFromScreen()"))
             missing.push("shell/Search.qml missing Session.extractTextFromScreen() wiring");
-        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("re.search(") || !readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("Session.extractTextFromScreen()"))
-            missing.push("shell/MenuBar.qml missing regex qdbus6 ColorPicker parser or Session.extractTextFromScreen()");
+        if (!readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("Session.pickScreenColor()") || !readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8").includes("Session.extractTextFromScreen()"))
+            missing.push("shell/MenuBar.qml missing Session.pickScreenColor() or Session.extractTextFromScreen()");
 
         expect(missing).toEqual([]);
     });

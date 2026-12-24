@@ -907,20 +907,12 @@ PanelWindow {
                     { text: "Open", action: () => Session.open("trash:/") },
                     { separator: true },
                     (alt || Popups.optionHeld)
-                        ? { text: "Empty Trash", enabled: dock.trashFull, action: () => {
-                            if (dock.trashFull && Settings.uiSoundEffects)
-                                Session.sound("trash-empty");
-                            Quickshell.execDetached(["ktrash6", "--empty"]);
-                        } }
+                        ? { text: "Empty Trash", enabled: dock.trashFull, action: () => Session.emptyTrash(dock.trashFull) }
                         : { text: "Empty Trash…", enabled: dock.trashFull, action: () => Popups.confirm(dock.screen, {
                             title: "Are you sure you want to permanently erase the items in the Trash?",
                             text: "You can't undo this action.", accept: "Empty Trash",
                             // Paper crumpled, when there was anything to crumple.
-                            action: () => {
-                                if (dock.trashFull && Settings.uiSoundEffects)
-                                    Session.sound("trash-empty");
-                                Quickshell.execDetached(["ktrash6", "--empty"]);
-                            } }) },
+                            action: () => Session.emptyTrash(dock.trashFull) }) },
                 ])
 
                 // Files dragged onto it go to the trash; it darkens and shows
