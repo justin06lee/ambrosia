@@ -97,19 +97,21 @@ Item {
     }
 
     Text {
+        readonly property int _px: key.textSize > 0 ? Math.round(key.textSize)
+            : key.kind === "science" ? 16
+            : key.label === "%" ? 27
+            : key.label.length > 1 ? 22
+            : 22
         visible: key.glyph === "" && !key.isOpGlyph && key.label !== "."
         anchors.centerIn: parent
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
         color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
         font.family: Theme.uiFont
-        font.pixelSize: key.textSize > 0 ? Math.round(key.textSize)
-            : key.kind === "science" ? 16
-            : key.label === "%" ? 24
-            : key.label.length > 1 ? 20
-            : 22
-        font.weight: key.kind === "science" ? 500 : key.label === "%" || key.label.length > 1 ? 500 : 450
-        font.letterSpacing: key.label.length > 1 ? -0.3 : 0
+        font.pixelSize: _px
+        font.weight: key.kind === "science" ? 500 : key.label === "%" ? 500 : key.label.length > 1 ? 540 : 540
+        font.letterSpacing: key.label.length > 1 ? -0.8 : 0
+        font.variableAxes: ({ "opsz": _px })
         renderType: Text.NativeRendering
     }
 
