@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Window
 import QtMultimedia
+import Ambrosia
 import Photos
 import "photos.mjs" as Logic
 
@@ -88,6 +89,16 @@ Window {
         else
             player.pause();
     }
+    onClosing: (close) => {
+        close.accepted = false;
+        closeAndStop();
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+W", "Meta+W"]
+        enabled: pipWin.visible
+        onActivated: pipWin.closeAndStop()
+    }
 
     Rectangle {
         id: surface
@@ -103,6 +114,14 @@ Window {
         Keys.onEscapePressed: (event) => { pipWin.closeAndStop(); event.accepted = true; }
         Keys.onLeftPressed: (event) => { player.position = Math.max(0, player.position - 5000); event.accepted = true; }
         Keys.onRightPressed: (event) => { player.position = Math.min(player.duration, player.position + 5000); event.accepted = true; }
+        Keys.onUpPressed: (event) => { pipWin.muted = false; pipWin.volume = Math.min(1.0, pipWin.volume + 0.1); event.accepted = true; }
+        Keys.onDownPressed: (event) => { pipWin.volume = Math.max(0.0, pipWin.volume - 0.1); event.accepted = true; }
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_M && !(event.modifiers & (Qt.ControlModifier | Qt.MetaModifier | Qt.AltModifier))) {
+                pipWin.muted = !pipWin.muted;
+                event.accepted = true;
+            }
+        }
 
         DragHandler {
             target: null

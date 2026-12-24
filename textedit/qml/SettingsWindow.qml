@@ -531,5 +531,5 @@ Window {
         }
     }
 
-    Shortcut { sequences: ["Ctrl+W"]; onActivated: settings.close() }
+    Shortcut { sequences: ["Ctrl+W", "Meta+W"]; onActivated: settings.close() }
 }
