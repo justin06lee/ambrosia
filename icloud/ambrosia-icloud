@@ -307,7 +307,7 @@ def load_state() -> dict[str, Any]:
 
 def save_state(state: dict[str, Any]) -> None:
     state["updatedAt"] = int(time.time())
-    atomic_write_text(config_file(), json.dumps(state, indent=2) + "\n")
+    atomic_write_text(config_file(), json.dumps(state, indent=2) + "\n", mode=0o600)
 
 def public_status(state: dict[str, Any]) -> dict[str, Any]:
     out = dict(state)
@@ -461,7 +461,17 @@ def slugify(text: str) -> str:
     return s or "calendar"
 
 def resolve_href(base_url: str, href: str) -> str:
-    return urllib.parse.urljoin(base_url, href)
+    resolved = urllib.parse.urljoin(base_url, href)
+    if not _is_http_url(resolved):
+        raise RuntimeError(f"Refused non-HTTP DAV href: {resolved}")
+    old_p = urllib.parse.urlparse(base_url.strip())
+    new_p = urllib.parse.urlparse(resolved.strip())
+    if old_p.scheme.lower() == "https" and new_p.scheme.lower() != "https":
+        raise RuntimeError(f"Refused HTTPS downgrade in DAV href: {resolved}")
+    if old_p.netloc.lower() != new_p.netloc.lower():
+        if not (new_p.scheme.lower() == "https" and _is_trusted_apple_host(new_p.hostname)):
+            raise RuntimeError(f"Refused untrusted cross-host DAV href: {resolved}")
+    return resolved
 
 def _xml_find_text(elem: ET.Element, local_names: list[str]) -> str:
     for node in elem.iter():
@@ -800,7 +810,7 @@ def sync_calendar(state: dict[str, Any], app_password: str) -> dict[str, Any]:
         cal_state[cal["url"]] = new_meta
         total_events += len(merged)
 
-    atomic_write_text(cal_state_path, json.dumps(cal_state, indent=2) + "\n")
+    atomic_write_text(cal_state_path, json.dumps(cal_state, indent=2) + "\n", mode=0o600)
     state["counts"]["calendars"] = len(calendars)
     state["counts"]["events"] = total_events
     state["lastSync"]["calendar"] = int(time.time())
@@ -934,7 +944,7 @@ def sync_contacts(state: dict[str, Any], app_password: str) -> dict[str, Any]:
             if fname in used_vcf:
                 fname = f"{vbase}-{hashlib.sha1(parsed['uid'].encode('utf-8')).hexdigest()[:8]}.vcf"
             used_vcf.add(fname)
-            atomic_write_text(cdir / fname, vcard.strip() + "\n")
+            atomic_write_text(safe_child_path(cdir, fname, fallback="contact.vcf"), vcard.strip() + "\n")
 
     if books and synced_books == len(books):
         for stale in cdir.glob("*.vcf"):
@@ -1102,6 +1112,11 @@ def web_verify_2fa(state: dict[str, Any], code_digits: str) -> dict[str, Any]:
     apple_id = state["appleId"]
     if not apple_id:
         raise RuntimeError("No Apple ID sign-in in progress")
+    clean_code = re.sub(r"\s+", "", code_digits or "")
+    if not re.fullmatch(r"\d{4,8}", clean_code):
+        state["lastError"] = "Enter a valid 6-digit verification code"
+        save_state(state)
+        raise RuntimeError(state["lastError"])
     jar = _cookie_jar()
     scnt = secret_get(apple_id, "web_scnt")
     sid = secret_get(apple_id, "web_session_id")
@@ -1112,7 +1127,7 @@ def web_verify_2fa(state: dict[str, Any], code_digits: str) -> dict[str, Any]:
     }
     url = f"{IDMSA_ROOT.rstrip('/')}/appleauth/auth/verify/trusteddevice/securitycode"
     code, rheaders, _ = _web_request(
-        jar, url, "POST", {"securityCode": {"code": code_digits.strip()}}, extra_headers=hdrs,
+        jar, url, "POST", {"securityCode": {"code": clean_code}}, extra_headers=hdrs,
     )
     if code not in (200, 204):
         state["lastError"] = f"Invalid verification code (HTTP {code})"
@@ -1249,7 +1264,7 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
             fname = f"{base}-{rec_id}.md"
         used_names.add(fname)
         md = f"# {title}\n\n{body}\n" if body else f"# {title}\n"
-        atomic_write_text(ndir / fname, md)
+        atomic_write_text(safe_child_path(ndir, fname, fallback="note.md"), md)
         synced += 1
     count = sum(1 for p in ndir.glob("*.md"))
     state["counts"]["notes"] = count
@@ -1313,29 +1328,30 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def cmd_login_app(args: argparse.Namespace) -> int:
+    apple_id = (args.apple_id or "").strip()
     password = sys.stdin.read().strip() if not args.password else args.password.strip()
-    if not args.apple_id or not password:
+    if not apple_id or not password:
         print(json.dumps({"ok": False, "error": "Apple ID and App-Specific Password are required"}))
         return 1
     state = load_state()
     if not args.skip_verify:
         # Verify against CalDAV first (fast & authoritative for App-Specific Passwords)
         try:
-            _discover_caldav_calendars(args.apple_id, password)
+            _discover_caldav_calendars(apple_id, password)
         except Exception as exc:
             # Fallback check against IMAP
             try:
                 with imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=15) as imap:
-                    imap.login(args.apple_id, password)
+                    imap.login(apple_id, password)
             except Exception:
                 state["lastError"] = str(exc)
                 save_state(state)
                 print(json.dumps({"ok": False, "error": str(exc)}))
                 return 1
 
-    secret_set(args.apple_id, "app_password", password)
+    secret_set(apple_id, "app_password", password)
     state["signedIn"] = True
-    state["appleId"] = args.apple_id.strip()
+    state["appleId"] = apple_id
     if args.name:
         state["displayName"] = args.name.strip()
     elif not state.get("displayName"):
