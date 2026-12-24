@@ -174,19 +174,48 @@ function spansDate(start, end, targetDate) {
     return targetDate <= end.date;
 }
 
+// Parse hidden calendar IDs from ~/.config/ambrosia/calendar.conf (`hidden=a/b`).
+export function parseHiddenCalendars(confText) {
+    if (!confText || typeof confText !== "string") return [];
+    let inCal = false;
+    for (const rawLine of confText.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line || line.startsWith("#") || line.startsWith(";")) continue;
+        if (line.startsWith("[")) {
+            inCal = line.toLowerCase() === "[calendar]";
+            continue;
+        }
+        if (!inCal) continue;
+        const eq = line.indexOf("=");
+        if (eq <= 0) continue;
+        if (line.slice(0, eq).trim().toLowerCase() === "hidden") {
+            return line.slice(eq + 1).trim().split("/").map(s => s.trim()).filter(Boolean);
+        }
+    }
+    return [];
+}
+
 // Parse a list of raw calendar .ics strings and return events occurring on `todayIso` ("YYYY-MM-DD").
-export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
+export function parseTodayEvents(icsTexts, todayIso, clock24 = false, hiddenIds = null) {
     const out = [];
     if (!Array.isArray(icsTexts)) return out;
+    const hiddenSet = Array.isArray(hiddenIds) && hiddenIds.length > 0 ? new Set(hiddenIds) : null;
     for (const raw of icsTexts) {
         const lines = unfold(raw).split("\n");
         let calColor = "#007aff";
         let inEvent = false;
         let alarmDepth = 0;
         let cur = null;
+        let skipCal = false;
         for (const line of lines) {
             const up = line.trim().toUpperCase();
-            if (up.startsWith("X-APPLE-CALENDAR-COLOR:")) {
+            if (up.startsWith("X-AMBROSIA-CALID:")) {
+                const cid = line.slice(line.indexOf(":") + 1).trim();
+                if (hiddenSet && cid && (hiddenSet.has(cid) || hiddenSet.has(cid + ".ics"))) {
+                    skipCal = true;
+                    break;
+                }
+            } else if (up.startsWith("X-APPLE-CALENDAR-COLOR:")) {
                 const c = line.slice(line.indexOf(":") + 1).trim();
                 if (/^#[0-9a-fA-F]{6}/.test(c)) calColor = c.slice(0, 7);
             } else if (up === "BEGIN:VEVENT") {
@@ -233,6 +262,7 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false) {
                 }
             }
         }
+        if (skipCal) continue;
     }
     out.sort((a, b) => {
         if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 // @ts-ignore pure ES module shared with QML shell
-import { parseTodayEvents, parseDueReminders, formatClock12, completeTodoInIcs } from "../../shell/nc_calendar.mjs";
+import { parseTodayEvents, parseDueReminders, formatClock12, completeTodoInIcs, parseHiddenCalendars } from "../../shell/nc_calendar.mjs";
 
 describe("Notification Center Calendar & Reminders widgets", () => {
     test("extracts today's one-off and repeating events in chronological order", () => {
@@ -237,5 +237,17 @@ describe("Notification Center Calendar & Reminders widgets", () => {
         expect(done).toContain("COMPLETED:20261224T030000Z");
         expect(done).toContain("PERCENT-COMPLETE:100");
         expect(parseDueReminders([done], "2026-12-24", true)).toEqual([]);
+    });
+
+    test("parses calendar.conf hidden calendars and excludes them from Notification Center events", () => {
+        const conf = "[calendar]\nweekNumbers=true\nhidden=work/team-noisy\n[other]\nhidden=home\n";
+        const hidden = parseHiddenCalendars(conf);
+        expect(hidden).toEqual(["work", "team-noisy"]);
+        expect(parseHiddenCalendars("")).toEqual([]);
+
+        const homeIcs = "X-AMBROSIA-CALID:home\nBEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:Dinner\nDTSTART:20261224T190000\nEND:VEVENT\nEND:VCALENDAR";
+        const workIcs = "X-AMBROSIA-CALID:work\nBEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:Hidden Standup\nDTSTART:20261224T090000\nEND:VEVENT\nEND:VCALENDAR";
+        const shown = parseTodayEvents([homeIcs, workIcs], "2026-12-24", true, hidden);
+        expect(shown.map((e: any) => e.title)).toEqual(["Dinner"]);
     });
 });
