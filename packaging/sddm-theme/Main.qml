@@ -385,6 +385,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 visible: person.faceless || photo.status !== Image.Ready
+                                textFormat: Text.PlainText
                                 text: person.shown.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join("")
                                 color: root.ink
                                 font.family: Theme.uiFont
@@ -421,6 +422,7 @@ Item {
                             id: label
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.bottom: parent.bottom
+                            textFormat: Text.PlainText
                             text: person.shown
                             color: root.ink
                             font.family: Theme.uiFont
@@ -613,6 +615,7 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 readonly property bool revealHint: root.showHints && root.passwordHint.trim() !== "" && (root.hintRevealed || root.failedAttempts >= 3)
                 visible: (root.lockScreen && !root.busy) || revealHint
+                textFormat: Text.PlainText
                 text: revealHint ? ("Hint: " + root.passwordHint.trim()) : "Your password is required to unlock"
                 color: revealHint ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(1, 1, 1, 0.72)
                 font.family: Theme.uiFont
@@ -638,6 +641,7 @@ Item {
                 wrapMode: Text.WordWrap
                 maximumLineCount: 3
                 elide: Text.ElideRight
+                textFormat: Text.PlainText
                 text: root.lockMessage.trim()
                 color: Qt.rgba(1, 1, 1, 0.88)
                 font.family: Theme.uiFont
@@ -737,6 +741,7 @@ Item {
                 Text {
                     id: layoutText
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: parent.parent.layoutShort
                     color: root.ink
                     font.family: Theme.uiFont
@@ -759,6 +764,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: sessions.count > 1
+                textFormat: Text.PlainText
                 text: root.sessionName
                 color: root.faint
                 font.family: Theme.uiFont
