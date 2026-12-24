@@ -15,6 +15,7 @@ Rectangle {
     property bool dark: Theme.dark
     property string password: ""
     onPasswordChanged: if (pwdInput.text !== password) pwdInput.text = password
+    onVisibleChanged: if (!visible) { password = ""; pwdInput.text = ""; }
     property bool storeInKeychain: true
     property string actionLabel: "Encrypt"
 

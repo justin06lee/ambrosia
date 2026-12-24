@@ -16,6 +16,7 @@ Rectangle {
     property string promptText: "Prompt"
     property string password: ""
     onPasswordChanged: if (pwdInput.text !== password) pwdInput.text = password
+    onVisibleChanged: if (!visible) { password = ""; pwdInput.text = ""; }
     property bool storeInKeychain: true
 
     signal cancelClicked()
@@ -33,6 +34,7 @@ Rectangle {
     Text {
         x: 20; y: 20; width: 327; height: 16
         text: root.promptText
+        textFormat: Text.PlainText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
