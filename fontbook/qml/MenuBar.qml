@@ -35,7 +35,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "New Collection"; shortcut: "Ctrl+N"; onTriggered: bar.book.act("newCollection", bar.book.newCollection) }
         Platform.MenuItem { text: "New Smart Collection…"; shortcut: "Ctrl+Alt+N"; onTriggered: bar.book.act("newSmartCollection", bar.book.newSmartCollection) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Add Fonts to Current User…"; shortcut: "Ctrl+O"; onTriggered: bar.book.act("add", bar.book.addFonts) }
+        Platform.MenuItem { text: Prefs.installLocation === "system" ? "Add Fonts to Computer…" : "Add Fonts to Current User…"; shortcut: "Ctrl+O"; onTriggered: bar.book.act("add", bar.book.addFonts) }
         Platform.MenuItem { text: "Export Fonts…"; shortcut: "Ctrl+Shift+E"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.act("exportFonts", bar.book.exportSelected) }
         Platform.MenuItem { text: "Validate Selection"; enabled: bar.book.infoFamily !== null || bar.book.listedFamilies.length > 0; onTriggered: bar.book.validateSelected() }
         Platform.MenuItem { text: "Resolve Duplicates…"; onTriggered: bar.book.showDuplicates() }

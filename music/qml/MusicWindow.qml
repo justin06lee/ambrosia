@@ -511,6 +511,39 @@ Window {
     Shortcut { sequences: ["Ctrl+R", "Meta+R"]; onActivated: Library.rescan(); onActivatedAmbiguously: Library.rescan() }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; onActivated: win.openPrint(); onActivatedAmbiguously: win.openPrint() }
     Shortcut { sequences: ["Ctrl+T", "Meta+T"]; onActivated: win.toggleVisualizer(); onActivatedAmbiguously: win.toggleVisualizer() }
+    // Global macOS Music shortcuts (work even when Search or another control holds focus).
+    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; onActivated: win.go("search", ""); onActivatedAmbiguously: win.go("search", "") }
+    Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; onActivated: win.go("home", ""); onActivatedAmbiguously: win.go("home", "") }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; onActivated: win.go("recent", ""); onActivatedAmbiguously: win.go("recent", "") }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; onActivated: win.go("albums", ""); onActivatedAmbiguously: win.go("albums", "") }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; onActivated: win.go("songs", ""); onActivatedAmbiguously: win.go("songs", "") }
+    Shortcut { sequences: ["Ctrl+5", "Meta+5"]; onActivated: win.go("search", ""); onActivatedAmbiguously: win.go("search", "") }
+    Shortcut { sequences: ["Ctrl+[", "Meta+["]; onActivated: win.goBack(); onActivatedAmbiguously: win.goBack() }
+    Shortcut { sequences: ["Ctrl+]", "Meta+]"]; onActivated: win.goForward(); onActivatedAmbiguously: win.goForward() }
+    Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; onActivated: win.sidebarShown = !win.sidebarShown; onActivatedAmbiguously: win.sidebarShown = !win.sidebarShown }
+    Shortcut {
+        sequences: ["Ctrl+Alt+U", "Meta+Alt+U"]
+        onActivated: { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; }
+        onActivatedAmbiguously: { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; }
+    }
+    Shortcut {
+        sequences: ["Ctrl+Alt+L", "Meta+Alt+L"]
+        onActivated: { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; }
+        onActivatedAmbiguously: { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; }
+    }
+    Shortcut { sequences: ["Ctrl+Alt+E", "Meta+Alt+E"]; onActivated: win.openEQPresets(); onActivatedAmbiguously: win.openEQPresets() }
+    Shortcut { sequences: ["Ctrl+I", "Meta+I"]; onActivated: win.openSongInfo(null); onActivatedAmbiguously: win.openSongInfo(null) }
+    Shortcut { sequences: ["Ctrl+L", "Meta+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: win.goToCurrentSong(); onActivatedAmbiguously: win.goToCurrentSong() }
+    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: Boolean(Library.currentTrack.path); onActivated: Library.toggleFavorite(Library.currentTrack.path); onActivatedAmbiguously: Library.toggleFavorite(Library.currentTrack.path) }
+    Shortcut { sequences: ["Ctrl+Shift+M", "Meta+Shift+M"]; onActivated: win.toggleMiniPlayer(); onActivatedAmbiguously: win.toggleMiniPlayer() }
+    Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; onActivated: win.toggleFullScreenPlayer(); onActivatedAmbiguously: win.toggleFullScreenPlayer() }
+    Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; onActivated: win.revealCurrentTrack(); onActivatedAmbiguously: win.revealCurrentTrack() }
+    Shortcut { sequences: ["Ctrl+Alt+Down", "Meta+Alt+Down"]; onActivated: Library.muted = !Library.muted; onActivatedAmbiguously: Library.muted = !Library.muted }
+    Shortcut { sequences: ["Ctrl+Right", "Meta+Right"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.next(); onActivatedAmbiguously: Library.next() }
+    Shortcut { sequences: ["Ctrl+Left", "Meta+Left"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.previous(); onActivatedAmbiguously: Library.previous() }
+    Shortcut { sequences: ["Ctrl+Up", "Meta+Up"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.volume = Math.min(1, Library.volume + 0.1); onActivatedAmbiguously: Library.volume = Math.min(1, Library.volume + 0.1) }
+    Shortcut { sequences: ["Ctrl+Down", "Meta+Down"]; enabled: (win.activeFocusItem, !win.activeTextField()); onActivated: Library.volume = Math.max(0, Library.volume - 0.1); onActivatedAmbiguously: Library.volume = Math.max(0, Library.volume - 0.1) }
 
     Connections {
         target: App
@@ -671,31 +704,10 @@ Window {
                 const shift = event.modifiers & Qt.ShiftModifier;
                 const alt = event.modifiers & Qt.AltModifier;
                 if (event.key === Qt.Key_Space && !win.activeTextField()) { Library.togglePlay(); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_F) { win.go("search", ""); event.accepted = true; }
-                else if ((cmd && !shift && !alt && event.key === Qt.Key_BracketLeft) || (!cmd && !shift && alt && event.key === Qt.Key_Left)) { win.goBack(); event.accepted = true; }
-                else if ((cmd && !shift && !alt && event.key === Qt.Key_BracketRight) || (!cmd && !shift && alt && event.key === Qt.Key_Right)) { win.goForward(); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_1) { win.go("home", ""); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_2) { win.go("recent", ""); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_3) { win.go("albums", ""); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_4) { win.go("songs", ""); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_5) { win.go("search", ""); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_Right) { Library.next(); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_Left) { Library.previous(); event.accepted = true; }
-                else if (cmd && !shift && alt && event.key === Qt.Key_Down) { Library.muted = !Library.muted; event.accepted = true; }
-                else if (cmd && !shift && !alt && (event.key === Qt.Key_Up || event.key === Qt.Key_Home)) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
-                else if (cmd && !shift && !alt && (event.key === Qt.Key_Down || event.key === Qt.Key_End)) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_L && Library.currentTrack.path) { win.goToCurrentSong(); event.accepted = true; }
-                else if (cmd && alt && !shift && event.key === Qt.Key_S) { win.sidebarShown = !win.sidebarShown; event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_M) { win.showMinimized(); event.accepted = true; }
-                else if (cmd && shift && !alt && event.key === Qt.Key_L && Library.currentTrack.path) { Library.toggleFavorite(Library.currentTrack.path); event.accepted = true; }
-                else if (cmd && shift && !alt && event.key === Qt.Key_M) { win.toggleMiniPlayer(); event.accepted = true; }
-                else if (cmd && shift && !alt && event.key === Qt.Key_F) { win.toggleFullScreenPlayer(); event.accepted = true; }
-                else if (cmd && alt && !shift && event.key === Qt.Key_U) { win.queueOpen = !win.queueOpen; if (win.queueOpen) win.lyricsOpen = false; event.accepted = true; }
-                else if (cmd && alt && !shift && event.key === Qt.Key_L) { win.lyricsOpen = !win.lyricsOpen; if (win.lyricsOpen) win.queueOpen = false; event.accepted = true; }
-                else if (cmd && alt && !shift && event.key === Qt.Key_E) { win.openEQPresets(); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_I) { win.openSongInfo(null); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_W) { win.close(); event.accepted = true; }
-                else if (cmd && shift && !alt && event.key === Qt.Key_R) { win.revealCurrentTrack(); event.accepted = true; }
+                else if (!cmd && !shift && alt && event.key === Qt.Key_Left) { win.goBack(); event.accepted = true; }
+                else if (!cmd && !shift && alt && event.key === Qt.Key_Right) { win.goForward(); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_Home) { Library.volume = Math.min(1, Library.volume + 0.1); event.accepted = true; }
+                else if (cmd && !shift && !alt && event.key === Qt.Key_End) { Library.volume = Math.max(0, Library.volume - 0.1); event.accepted = true; }
                 else if (event.key === Qt.Key_Escape || (cmd && event.key === Qt.Key_Period)) {
                     if (win.infoOpen) { win.infoOpen = false; event.accepted = true; }
                     else if (win.fullScreenPlayerOpen) { win.exitFullScreenPlayer(); event.accepted = true; }

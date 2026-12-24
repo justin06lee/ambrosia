@@ -914,6 +914,32 @@ Window {
     Shortcut { sequences: ["Ctrl+K", "Meta+K"]; enabled: win.composing; onActivated: win.openAddLink(); onActivatedAmbiguously: win.openAddLink() }
     Shortcut { sequences: ["Ctrl+P", "Meta+P"]; enabled: win.selectedId !== ""; onActivated: win.printSelected(); onActivatedAmbiguously: win.printSelected() }
     Shortcut { sequences: ["Ctrl+Shift+S", "Meta+Shift+S"]; enabled: win.selectedId !== ""; onActivated: win.saveSelectedAs(); onActivatedAmbiguously: win.saveSelectedAs() }
+    // Global macOS Mail shortcuts so they work even when the reading pane or search field has focus.
+    readonly property bool mainShortcutsReady: !win.composing && !accountSheet.visible
+    Shortcut { sequences: ["Ctrl+N", "Meta+N"]; enabled: win.mainShortcutsReady; onActivated: win.openCompose("", "", "", "", ""); onActivatedAmbiguously: win.openCompose("", "", "", "", "") }
+    Shortcut { sequences: ["Ctrl+F", "Meta+F"]; enabled: win.mainShortcutsReady; onActivated: win.focusSearch(); onActivatedAmbiguously: win.focusSearch() }
+    Shortcut { sequences: ["Ctrl+Alt+S", "Meta+Alt+S"]; enabled: win.mainShortcutsReady; onActivated: win.sidebarShown = !win.sidebarShown; onActivatedAmbiguously: win.sidebarShown = !win.sidebarShown }
+    Shortcut { sequences: ["Ctrl+M", "Meta+M"]; onActivated: win.showMinimized(); onActivatedAmbiguously: win.showMinimized() }
+    Shortcut { sequences: ["Ctrl+R", "Meta+R"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.replySelected(false); onActivatedAmbiguously: win.replySelected(false) }
+    Shortcut { sequences: ["Ctrl+Shift+R", "Meta+Shift+R"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.replySelected(true); onActivatedAmbiguously: win.replySelected(true) }
+    Shortcut { sequences: ["Ctrl+Shift+F", "Meta+Shift+F"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.forwardSelected(); onActivatedAmbiguously: win.forwardSelected() }
+    Shortcut { sequences: ["Ctrl+Shift+E", "Meta+Shift+E"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.redirectSelected(); onActivatedAmbiguously: win.redirectSelected() }
+    Shortcut { sequences: ["Ctrl+Shift+D", "Meta+Shift+D"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.sendAgainSelected(); onActivatedAmbiguously: win.sendAgainSelected() }
+    Shortcut { sequences: ["Ctrl+Shift+U", "Meta+Shift+U"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.toggleReadSelected(); onActivatedAmbiguously: win.toggleReadSelected() }
+    Shortcut { sequences: ["Ctrl+Shift+L", "Meta+Shift+L"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: MailStore.toggleFlag(win.selectedId); onActivatedAmbiguously: MailStore.toggleFlag(win.selectedId) }
+    Shortcut { sequences: ["Ctrl+Shift+J", "Meta+Shift+J"]; enabled: win.mainShortcutsReady && win.selectedId !== ""; onActivated: win.junkSelected(); onActivatedAmbiguously: win.junkSelected() }
+    Shortcut { sequences: ["Ctrl+L", "Meta+L"]; enabled: win.mainShortcutsReady; onActivated: win.toggleFilterBar(); onActivatedAmbiguously: win.toggleFilterBar() }
+    Shortcut { sequences: ["Ctrl+Shift+H", "Meta+Shift+H"]; enabled: win.mainShortcutsReady; onActivated: win.showAllHeaders = !win.showAllHeaders; onActivatedAmbiguously: win.showAllHeaders = !win.showAllHeaders }
+    Shortcut { sequences: ["Ctrl+Alt+U", "Meta+Alt+U"]; enabled: win.mainShortcutsReady; onActivated: win.showRawSource = !win.showRawSource; onActivatedAmbiguously: win.showRawSource = !win.showRawSource }
+    Shortcut { sequences: ["Ctrl++", "Meta++", "Ctrl+=", "Meta+="]; enabled: win.mainShortcutsReady; onActivated: win.zoomBody(2); onActivatedAmbiguously: win.zoomBody(2) }
+    Shortcut { sequences: ["Ctrl+-", "Meta+-"]; enabled: win.mainShortcutsReady; onActivated: win.zoomBody(-2); onActivatedAmbiguously: win.zoomBody(-2) }
+    Shortcut { sequences: ["Ctrl+0", "Meta+0"]; enabled: win.mainShortcutsReady; onActivated: win.zoomBody(0); onActivatedAmbiguously: win.zoomBody(0) }
+    Shortcut { sequences: ["Ctrl+1", "Meta+1"]; enabled: win.mainShortcutsReady; onActivated: win.selectMailbox("inbox"); onActivatedAmbiguously: win.selectMailbox("inbox") }
+    Shortcut { sequences: ["Ctrl+2", "Meta+2"]; enabled: win.mainShortcutsReady; onActivated: win.selectMailbox("sent"); onActivatedAmbiguously: win.selectMailbox("sent") }
+    Shortcut { sequences: ["Ctrl+3", "Meta+3"]; enabled: win.mainShortcutsReady; onActivated: win.selectMailbox("drafts"); onActivatedAmbiguously: win.selectMailbox("drafts") }
+    Shortcut { sequences: ["Ctrl+4", "Meta+4"]; enabled: win.mainShortcutsReady; onActivated: win.selectMailbox("junk"); onActivatedAmbiguously: win.selectMailbox("junk") }
+    Shortcut { sequences: ["Ctrl+5", "Meta+5"]; enabled: win.mainShortcutsReady; onActivated: win.selectMailbox("trash"); onActivatedAmbiguously: win.selectMailbox("trash") }
+    Shortcut { sequences: ["Ctrl+6", "Meta+6"]; enabled: win.mainShortcutsReady; onActivated: win.selectMailbox("archive"); onActivatedAmbiguously: win.selectMailbox("archive") }
     Platform.FileDialog {
         id: saveDialog
         title: "Save Message"
@@ -969,31 +995,6 @@ Window {
                     if (win.showRawSource) { win.showRawSource = false; event.accepted = true; }
                     else if (win.searchOpen) { win.searchOpen = false; event.accepted = true; }
                 }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_W) { win.close(); event.accepted = true; }
-                else if (cmd && alt && !shift && event.key === Qt.Key_S) { win.sidebarShown = !win.sidebarShown; event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_M) { win.showMinimized(); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_F) { win.focusSearch(); event.accepted = true; }
-                else if (cmd && shift && !alt && event.key === Qt.Key_H) { win.showAllHeaders = !win.showAllHeaders; event.accepted = true; }
-                else if (cmd && alt && !shift && event.key === Qt.Key_U) { win.showRawSource = !win.showRawSource; event.accepted = true; }
-                else if (cmd && (event.key === Qt.Key_Plus || event.key === Qt.Key_Equal)) { win.zoomBody(2); event.accepted = true; }
-                else if (cmd && event.key === Qt.Key_Minus) { win.zoomBody(-2); event.accepted = true; }
-                else if (cmd && event.key === Qt.Key_0) { win.zoomBody(0); event.accepted = true; }
-                else if (cmd && !shift && event.key === Qt.Key_N) { win.openCompose("", "", "", "", ""); event.accepted = true; }
-                else if (cmd && !shift && event.key === Qt.Key_R) { win.replySelected(false); event.accepted = true; }
-                else if (cmd && shift && event.key === Qt.Key_R) { win.replySelected(true); event.accepted = true; }
-                else if (cmd && shift && event.key === Qt.Key_F) { win.forwardSelected(); event.accepted = true; }
-                else if (cmd && shift && event.key === Qt.Key_E) { win.redirectSelected(); event.accepted = true; }
-                else if (cmd && shift && event.key === Qt.Key_D) { win.sendAgainSelected(); event.accepted = true; }
-                else if (cmd && shift && event.key === Qt.Key_U) { win.toggleReadSelected(); event.accepted = true; }
-                else if (cmd && shift && event.key === Qt.Key_L && win.selectedId !== "") { MailStore.toggleFlag(win.selectedId); event.accepted = true; }
-                else if (cmd && !shift && event.key === Qt.Key_L) { win.toggleFilterBar(); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_1) { win.selectMailbox("inbox"); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_2) { win.selectMailbox("sent"); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_3) { win.selectMailbox("drafts"); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_4) { win.selectMailbox("junk"); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_5) { win.selectMailbox("trash"); event.accepted = true; }
-                else if (cmd && !shift && !alt && event.key === Qt.Key_6) { win.selectMailbox("archive"); event.accepted = true; }
-                else if (cmd && shift && event.key === Qt.Key_J) { win.junkSelected(); event.accepted = true; }
             }
         }
 
