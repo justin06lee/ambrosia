@@ -32,6 +32,8 @@
 #include <QTextList>
 #include <QTextTable>
 
+#include <cmath>
+
 namespace
 {
 // No file larger than this is taken in.
@@ -97,9 +99,13 @@ QImage pdfPage(const QByteArray &bytes)
     if (document.status() != QPdfDocument::Status::Ready || document.pageCount() < 1)
         return {};
     const QSizeF points = document.pagePointSize(0);
-    if (points.width() < 1 || points.height() < 1 || points.width() > 4000 || points.height() > 4000)
+    if (!std::isfinite(points.width()) || !std::isfinite(points.height())
+        || points.width() < 1 || points.height() < 1 || points.width() > 4000 || points.height() > 4000)
         return {};
-    const QImage page = document.render(0, (points * 2).toSize());
+    QSize targetPx = (points * 2).toSize();
+    if (targetPx.width() > 2400 || targetPx.height() > 2400)
+        targetPx = targetPx.scaled(2400, 2400, Qt::KeepAspectRatio);
+    const QImage page = document.render(0, targetPx);
     if (page.isNull())
         return {};
     QImage image(page.size(), QImage::Format_RGB32);
@@ -126,6 +132,10 @@ QImage decoded(const QByteArray &bytes)
     const QByteArray format = reader.format().toLower();
     // (A drawing is a file here, not a picture.)
     if (!reader.canRead() || format.isEmpty() || format == "pdf" || format.startsWith("svg"))
+        return {};
+    const QSize imgSize = reader.size();
+    if (imgSize.isValid() && (imgSize.width() > 16384 || imgSize.height() > 16384
+                              || qint64(imgSize.width()) * imgSize.height() > 100'000'000LL))
         return {};
     return reader.read();
 }
@@ -489,22 +499,25 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
         if (const Attachments::Kept *kept = Attachments::kept(it.key()))
             failure = put(it.value(), kept->bytes);
     if (failure.isEmpty()) {
-        // What was there steps aside until the new one is in its place.
+        // What was there steps aside until the new one is in its place (rollback-safe for dirs, files & symlinks).
         QString old;
-        if (info.isDir() && !info.isSymLink()) {
+        const bool existedDir = info.isDir() && !info.isSymLink();
+        if (existedDir || info.exists() || info.isSymLink()) {
             old = making + QStringLiteral(".old");
             if (!QDir().rename(target, old))
                 failure = QStringLiteral("“%1” couldn’t be replaced.").arg(info.fileName());
-        } else if ((info.exists() || info.isSymLink()) && !QFile::remove(target)) {
-            failure = QStringLiteral("“%1” couldn’t be replaced.").arg(info.fileName());
         }
         if (failure.isEmpty() && !QDir().rename(making, target)) {
             failure = QStringLiteral("“%1” couldn’t be put in the folder “%2”.").arg(info.fileName(), parent.dirName());
             if (!old.isEmpty())
                 QDir().rename(old, target);
         }
-        if (failure.isEmpty() && !old.isEmpty())
-            QDir(old).removeRecursively();
+        if (failure.isEmpty() && !old.isEmpty()) {
+            if (existedDir)
+                QDir(old).removeRecursively();
+            else
+                QFile::remove(old);
+        }
     }
     if (!failure.isEmpty())
         QDir(making).removeRecursively();

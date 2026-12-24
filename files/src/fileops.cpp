@@ -988,8 +988,18 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
         const QString ext = (format == QLatin1String("heif")) ? QStringLiteral("heic") : format;
         for (const QUrl &url : urls) {
             const QFileInfo from(url.toLocalFile());
+            if (!from.isFile()) {
+                why = QStringLiteral("“%1” is not a regular file.").arg(from.fileName());
+                break;
+            }
             QImageReader reader(from.filePath());
             reader.setAutoTransform(true);
+            const QSize imgSize = reader.size();
+            if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                                      || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
+                why = QStringLiteral("“%1” is too large to convert.").arg(from.fileName());
+                break;
+            }
             QImage picture = reader.read();
             if (picture.isNull()) {
                 why = QStringLiteral("“%1”: %2").arg(from.fileName(), reader.errorString());
@@ -1298,8 +1308,18 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
         QString why;
         for (const QUrl &url : urls) {
             const QFileInfo from(url.toLocalFile());
+            if (!from.isFile()) {
+                why = QStringLiteral("“%1” is not a regular file.").arg(from.fileName());
+                break;
+            }
             QImageReader reader(from.filePath());
             reader.setAutoTransform(true);
+            const QSize imgSize = reader.size();
+            if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                                      || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
+                why = QStringLiteral("“%1” is too large to process.").arg(from.fileName());
+                break;
+            }
             const QImage picture = reader.read();
             if (picture.isNull()) {
                 why = QStringLiteral("“%1”: %2").arg(from.fileName(), reader.errorString());
@@ -1367,8 +1387,19 @@ int FileOps::createPdf(const QList<QUrl> &urls)
             QPainter painter;
             bool begun = false;
             for (const QUrl &url : urls) {
-                QImageReader reader(url.toLocalFile());
+                const QFileInfo imgInfo(url.toLocalFile());
+                if (!imgInfo.isFile()) {
+                    why = QStringLiteral("“%1” is not a regular file.").arg(imgInfo.fileName());
+                    break;
+                }
+                QImageReader reader(imgInfo.filePath());
                 reader.setAutoTransform(true);
+                const QSize imgSize = reader.size();
+                if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
+                                          || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
+                    why = QStringLiteral("“%1” is too large to include.").arg(imgInfo.fileName());
+                    break;
+                }
                 const QImage picture = reader.read();
                 if (picture.isNull()) {
                     why = QStringLiteral("“%1”: %2").arg(QFileInfo(url.toLocalFile()).fileName(), reader.errorString());

@@ -2312,7 +2312,10 @@ FileBadge attachmentBadgeFor(const QString &name)
 
 bool isRasterImageFile(const QString &path)
 {
-    const QString ext = QFileInfo(path).suffix().toLower();
+    const QFileInfo fi(path);
+    if (!fi.isFile())
+        return false;
+    const QString ext = fi.suffix().toLower();
     if (ext == QLatin1String("pdf"))
         return false;
     QImageReader reader(path);
@@ -2475,7 +2478,13 @@ QSize Editor::naturalOf(const QString &name)
     const auto known = m_natural.constFind(name);
     if (known != m_natural.constEnd())
         return *known;
-    QImageReader reader(fileOf(name));
+    const QString path = fileOf(name);
+    if (!QFileInfo(path).isFile()) {
+        const QSize missing(160, 100);
+        m_natural.insert(name, missing);
+        return missing;
+    }
+    QImageReader reader(path);
     reader.setDecideFormatFromContent(true);
     QSize size = reader.size();
     if (reader.transformation() & QImageIOHandler::TransformationRotate90)
@@ -2492,10 +2501,19 @@ QImage Editor::master(const QString &name)
     const auto known = m_masters.constFind(name);
     if (known != m_masters.constEnd())
         return *known;
-    QImageReader reader(fileOf(name));
+    const QString path = fileOf(name);
+    if (!QFileInfo(path).isFile()) {
+        m_masters.insert(name, QImage());
+        return {};
+    }
+    QImageReader reader(path);
     reader.setDecideFormatFromContent(true);
     reader.setAutoTransform(true);
     const QSize size = reader.size();
+    if (size.isValid() && (size.width() > 32768 || size.height() > 32768)) {
+        m_masters.insert(name, QImage());
+        return {};
+    }
     if (size.isValid() && (size.width() > largestSide || size.height() > largestSide))
         reader.setScaledSize(size.scaled(largestSide, largestSide, Qt::KeepAspectRatio));
     QImage image = reader.read();
