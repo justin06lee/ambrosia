@@ -62,4 +62,17 @@ describe("Calculator Math Notes", () => {
         expect(({} as any).polluted).toBeUndefined();
         expect(solved.lines[1].formatted).toBe("10");
     });
+
+    test("supports inline +/- percentages, hex/bin/oct literals, and median/mod/gcd/lcm/clamp", () => {
+        expect(evaluateExpr("150 + 20%")).toBeCloseTo(180, 8);
+        expect(evaluateExpr("200 - 15%")).toBeCloseTo(170, 8);
+        expect(evaluateExpr("0xff + 1")).toBe(256);
+        expect(evaluateExpr("0b1010 + 0o10")).toBe(18);
+        expect(evaluateExpr("median(10, 2, 8, 4)")).toBe(6);
+        expect(evaluateExpr("median(9, 1, 5)")).toBe(5);
+        expect(evaluateExpr("mod(-1, 5)")).toBe(4);
+        expect(evaluateExpr("gcd(48, 18)")).toBe(6);
+        expect(evaluateExpr("lcm(12, 18)")).toBe(36);
+        expect(evaluateExpr("clamp(150, 0, 100)")).toBe(100);
+    });
 });
