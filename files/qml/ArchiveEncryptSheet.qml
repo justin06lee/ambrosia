@@ -22,14 +22,15 @@ Rectangle {
     signal cancelClicked()
     signal actionClicked(string password, bool storeInKeychain)
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 50; y: 24; width: 64; height: 16
@@ -37,6 +38,9 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -57,6 +61,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
         }
     }
@@ -88,9 +95,12 @@ Rectangle {
         Text {
             x: 22; y: 0; height: 16
             text: "Store Password in Keychain"
-            color: root.labelInk
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.storeInKeychain = !root.storeInKeychain }
@@ -99,14 +109,14 @@ Rectangle {
     Rectangle {
         x: 356; y: 88; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 434; y: 88; width: 71; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: root.actionLabel; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: root.actionLabel; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.actionClicked(root.password, root.storeInKeychain) }
     }
 }
