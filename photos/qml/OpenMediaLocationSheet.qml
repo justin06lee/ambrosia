@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string locationUrl: ""
     property string placeholder: "https://"
     property bool canOpen: locationUrl.length > 0
@@ -21,20 +22,22 @@ Rectangle {
     signal openClicked(string url)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color placeholderInk: dark ? "#9a9a9a" : "#8a8a8a"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color pillBg: dark ? "#323232" : "#ececec"
-    readonly property color pillGlyph: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disFill: dark ? "#2c2a2a" : "#f5f5f5"
-    readonly property color disInk: dark ? "#6d6c6c" : "#aeaeae"
+    readonly property color placeholderInk: dark ? "#adadad" : "#898989"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color pillBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color pillGlyph: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     Text {
         x: 18; y: 24; width: 99.5; height: 16
         text: "Movie Location:"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
 
@@ -46,15 +49,19 @@ Rectangle {
             Text {
                 x: 6; y: 0; width: parent.width - 36; height: parent.height
                 verticalAlignment: Text.AlignVCenter
-                visible: root.locationUrl.length === 0
+                visible: !root.matchNib && root.locationUrl.length === 0
                 text: root.placeholder; color: root.placeholderInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
             TextInput {
                 x: 6; y: 0; width: parent.width - 36; height: parent.height
                 verticalAlignment: Text.AlignVCenter
                 text: root.locationUrl; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 onTextEdited: root.locationUrl = text
             }
             Rectangle {
@@ -74,14 +81,14 @@ Rectangle {
     }
 
     Rectangle {
-        x: 336; y: 57; width: 66; height: 24; radius: 7; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 336; y: 57; width: 66; height: 24; radius: 6; color: root.btnFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 414; y: 57; width: 66; height: 24; radius: 7
+        x: 414; y: 57; width: 66; height: 24; radius: 6
         color: root.canOpen ? root.btnFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Open"; color: root.canOpen ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Open"; color: root.canOpen ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canOpen; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openClicked(root.locationUrl) }
     }
 }

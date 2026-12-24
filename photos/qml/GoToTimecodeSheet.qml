@@ -20,14 +20,16 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 18; y: 20; width: 130; height: 16
+        x: 20; y: 20.5; width: 130; height: 16
         text: "Go To Timecode:"; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -40,6 +42,8 @@ Rectangle {
                 verticalAlignment: Text.AlignVCenter
                 text: root.timecode; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 onTextEdited: root.timecode = text
                 onAccepted: root.goClicked(root.timecode)
             }
@@ -47,13 +51,13 @@ Rectangle {
     }
 
     Rectangle {
-        x: 85; y: 76; width: 66; height: 24; radius: 7; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 85; y: 76; width: 66; height: 24; radius: 6; color: root.btnFill
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 163; y: 76; width: 63; height: 24; radius: 7; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Go"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        x: 163; y: 76; width: 63; height: 24; radius: 6; color: root.btnFill
+        Text { anchors.centerIn: parent; text: "Go"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.goClicked(root.timecode) }
     }
 }

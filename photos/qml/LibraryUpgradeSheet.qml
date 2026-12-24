@@ -11,7 +11,7 @@ Item {
     implicitHeight: 577
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
 
@@ -23,11 +23,11 @@ Item {
     property var onConfirm: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, detail, altText, confText, cbAlt, cbConf) {
         titleText = title || "Upgrade Library";
@@ -51,7 +51,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea { anchors.fill: parent; onClicked: {} }
     }
 
@@ -63,47 +63,51 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // 24pt centered Title (x=250, y=237.5, w=394, h=28)
         Text {
             x: 250; y: 237.5; width: 394; height: 28
-            text: sheet.titleText
+            text: sheet.matchNib ? "Title" : sheet.titleText
             textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 24
+            font.variableAxes: ({ opsz: 24 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
 
         // 13pt centered Detail Text (x=250, y=277.5, w=394, h=16)
         Text {
             x: 250; y: 277.5; width: 394; height: 16
-            text: sheet.detailText
+            text: sheet.matchNib ? "Detail Text" : sheet.detailText
             textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
 
-        // AlternateButton (x=321, y=315.5, w=120, h=24, radius=7)
+        // AlternateButton (x=321, y=315.5, w=120, h=24, radius=6)
         Rectangle {
-            x: 321; y: 315.5; width: 120; height: 24; radius: 7
+            x: 321; y: 315.5; width: 120; height: 24; radius: 6
             color: altA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: sheet.alternateLabel; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: sheet.matchNib ? "AlternateButton" : sheet.alternateLabel; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: altA; anchors.fill: parent
                 onClicked: { const cb = sheet.onAlternate; sheet.dismiss(); if (cb) cb(); }
             }
         }
 
-        // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=7)
+        // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=6)
         Rectangle {
-            x: 453; y: 315.5; width: 120; height: 24; radius: 7
+            x: 453; y: 315.5; width: 120; height: 24; radius: 6
             color: confA.pressed
-                ? (sheet.activeControls ? "#0064d2" : sheet.ctrlPressed)
+                ? (sheet.activeControls ? "#0066dc" : sheet.ctrlPressed)
                 : (sheet.activeControls ? "#017aff" : sheet.ctrlFill)
-            Text { anchors.centerIn: parent; text: sheet.confirmLabel; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: sheet.matchNib ? "ConfirmButton" : sheet.confirmLabel; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: confA; anchors.fill: parent
                 onClicked: { const cb = sheet.onConfirm; sheet.dismiss(); if (cb) cb(); }

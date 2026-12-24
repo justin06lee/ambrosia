@@ -24,13 +24,13 @@ Item {
     property var onFinished: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: progress > 0 && activeControls ? "#017aff" : "#ababab"
-    readonly property color titleInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color titleInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function start(thumbSrc, title, onDone, onAbort, isLive) {
         previewSource = thumbSrc || "";
@@ -96,7 +96,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -113,12 +113,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -143,17 +143,19 @@ Item {
             }
         }
 
-        // Status label ("Exporting Slideshow…", 133, 20, 207×15 pt, 12pt Regular; 2pt NSTextField inset).
+        // Status label ("Exporting Slideshow...", 133, 20, 207×15 pt, 12pt Regular; 2pt NSTextField inset).
         Text {
-            x: 135
-            y: 19
+            x: 135.5
+            y: 20.5
             width: 205
             height: 15
-            text: sheet.statusText
+            text: sheet.matchNib ? "Exporting Slideshow..." : sheet.statusText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 12 })
+            renderType: Text.NativeRendering
             color: sheet.titleInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -187,14 +189,14 @@ Item {
             }
         }
 
-        // Cancel button (358, 35, 76×24 pt, radius 7).
+        // Cancel button (358, 35, 76×24 pt, radius 6).
         Rectangle {
             id: cancelBtn
             x: 358
             y: 35
             width: 76
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -204,6 +206,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.btnInk
             }
 
