@@ -18,12 +18,12 @@ Rectangle {
     signal cancelClicked()
     signal doneClicked()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color listBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2c2c2c" : "#f4f5f5"
+    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
@@ -38,11 +38,15 @@ Rectangle {
     }
 
     Text {
-        x: 20; y: 20; width: 314; height: 48
+        x: 20; y: 20.5; width: 314; height: 50
         text: "Drag the languages into the order you prefer, and select those that should be used when spelling is being checked automatically by language."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 16
         renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
@@ -83,6 +87,9 @@ Rectangle {
                         color: root.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.weight: Font.Normal
+                        font.variableAxes: ({ "opsz": 13 })
+                        renderType: Text.NativeRendering
                     }
                 }
             }
@@ -90,11 +97,15 @@ Rectangle {
     }
 
     Text {
-        x: 20; y: 308; width: 314; height: 48
+        x: 20; y: 308.5; width: 306; height: 50
         text: "To add an additional spelling dictionary, copy the dictionary files (.aff and .dic) to the Spelling folder in your Library folder."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 16
         renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
@@ -127,6 +138,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
@@ -160,6 +172,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneClicked() }
