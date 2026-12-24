@@ -20,6 +20,7 @@
 #include <KJobUiDelegate>
 #include <KService>
 #include <KWindowShadow>
+#include <KWindowSystem>
 #include <Purpose/AlternativesModel>
 #include <Purpose/Menu>
 
@@ -254,6 +255,7 @@ void App::openClipboard()
         m_clipboard->show();
         m_clipboard->raise();
         m_clipboard->requestActivate();
+        KWindowSystem::activateWindow(m_clipboard);
         return;
     }
     QQmlComponent component(m_engine, QStringLiteral("Files"), QStringLiteral("ClipboardWindow"));
@@ -312,6 +314,7 @@ QQuickWindow *App::makeWindow(const QUrl &url, const QString &select, const QVar
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     window->setProperty("first", m_first);
     m_first = false;
+    KWindowSystem::activateWindow(window);
     remember();
     Q_EMIT windowsChanged();
     return window;
@@ -548,6 +551,7 @@ void App::openInfo(const QUrl &url)
         if (window->property("url").toUrl() == url) {
             window->raise();
             window->requestActivate();
+            KWindowSystem::activateWindow(window);
             return;
         }
     }
@@ -564,6 +568,7 @@ void App::openInfo(const QUrl &url)
     }
     connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
     m_infos << window;
+    KWindowSystem::activateWindow(window);
     if (!m_options.info.isEmpty() && !m_options.grab.isEmpty()) {
         QTimer::singleShot(1000, window, [this, window] {
             window->grabWindow().save(m_options.grab);
@@ -1016,19 +1021,25 @@ FileManager1::FileManager1(App *app)
 {
 }
 
-void FileManager1::ShowFolders(const QStringList &uris, const QString &)
+void FileManager1::ShowFolders(const QStringList &uris, const QString &startupId)
 {
+    if (!startupId.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(startupId);
     if (!uris.isEmpty())
         m_app->Open(uris);
 }
 
-void FileManager1::ShowItems(const QStringList &uris, const QString &)
+void FileManager1::ShowItems(const QStringList &uris, const QString &startupId)
 {
+    if (!startupId.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(startupId);
     m_app->showItems(uris);
 }
 
-void FileManager1::ShowItemProperties(const QStringList &uris, const QString &)
+void FileManager1::ShowItemProperties(const QStringList &uris, const QString &startupId)
 {
+    if (!startupId.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(startupId);
     for (const QString &uri : uris)
         m_app->openInfo(QUrl(uri));
 }
@@ -1036,6 +1047,13 @@ void FileManager1::ShowItemProperties(const QStringList &uris, const QString &)
 int App::modifiers() const
 {
     return int(QGuiApplication::queryKeyboardModifiers());
+}
+
+void App::OpenWithToken(const QStringList &urls, const QString &token)
+{
+    if (!token.isEmpty())
+        KWindowSystem::setCurrentXdgActivationToken(token);
+    Open(urls);
 }
 
 void App::Open(const QStringList &urls)
