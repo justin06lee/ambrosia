@@ -6,13 +6,14 @@ import Ambrosia
 Rectangle {
     id: root
 
-    implicitWidth: 359.5
+    implicitWidth: 360
     implicitHeight: 300
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string userName: ""
     property string password: ""
     property bool autoManage: true
@@ -24,14 +25,14 @@ Rectangle {
     signal saveClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
     readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
-    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
 
     component EwsField: Rectangle {
         property string value: ""
@@ -50,14 +51,16 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
         }
     }
 
-    Text { x: 18; y: 24; width: 75; height: 14; text: "User Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 16.5; y: 24.5; width: 74.5; height: 14; text: "User Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     EwsField { y: 19; value: root.userName; onValueChanged: root.userName = value }
 
-    Text { x: 18; y: 54; width: 75; height: 14; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 16.5; y: 54.5; width: 74.5; height: 14; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     EwsField { y: 49; secret: true; value: root.password; onValueChanged: root.password = value }
 
     Item {
@@ -87,21 +90,23 @@ Rectangle {
         }
 
         Text {
-            x: 20; y: 0; height: 14
+            x: 18; y: 0; height: 14
             text: "Automatically manage connection settings"
-            color: root.labelInk
+            color: root.dark ? "#e3e3e3" : "#343434"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.autoManage = !root.autoManage }
     }
 
-    Text { x: 18; y: 106; width: 75; height: 14; text: "Internal URL:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 16.5; y: 106.5; width: 74.5; height: 14; text: "Internal URL:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     EwsField { y: 101; value: root.internalUrl; onValueChanged: root.internalUrl = value }
 
-    Text { x: 18; y: 136; width: 75; height: 14; text: "External URL:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 16.5; y: 136.5; width: 74.5; height: 14; text: "External URL:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     EwsField { y: 131; value: root.externalUrl; onValueChanged: root.externalUrl = value }
 
     Rectangle {
@@ -113,14 +118,15 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.advancedClicked() }
     }
 
     Rectangle { x: 12; y: 189.5; width: 335.5; height: 1; color: root.dividerColor }
 
-    Text { x: 18; y: 202; width: 127; height: 14; text: "Outgoing Mail Account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 202; width: 127; height: 14; text: "Outgoing Mail Account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
         x: 151; y: 199; width: 188.5; height: 20; radius: 5
@@ -132,6 +138,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
@@ -157,15 +165,17 @@ Rectangle {
     }
 
     Rectangle {
+        visible: !root.matchNib
         x: 294; y: 260; width: 45.5; height: 20; radius: 5
-        color: saveMa.pressed ? (root.dark ? "#444343" : "#dcdcdc") : root.ctrlFill
+        color: saveMa.pressed ? (root.dark ? "#464545" : "#dfdfdf") : root.ctrlFill
         Text {
             anchors.centerIn: parent
             text: "Save"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea { id: saveMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveClicked() }
     }

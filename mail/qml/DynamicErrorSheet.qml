@@ -25,16 +25,16 @@ Item {
     signal helpRequested()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
-    readonly property color barFill: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
-        : "#aaaaaa"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
+    readonly property color barFill: (!matchNib && activeControls)
+        ? "#017aff"
+        : (dark ? "#8e8e93" : "#aaaaaa")
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, detail, secText, priText, onSec, onPri) {
         titleText = title || "Unable to connect to mail server";
@@ -68,7 +68,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -84,7 +84,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         // 64×64 Ambrosia icon slot at (20, 20)
@@ -93,23 +93,29 @@ Item {
             y: 20
             width: 64
             height: 64
+            function rr(c, x, y, w, h, r) {
+                c.beginPath();
+                c.moveTo(x + r, y);
+                c.arcTo(x + w, y, x + w, y + h, r);
+                c.arcTo(x + w, y + h, x, y + h, r);
+                c.arcTo(x, y + h, x, y, r);
+                c.arcTo(x, y, x + w, y, r);
+                c.closePath();
+            }
             onPaint: {
                 const c = getContext("2d");
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.fillStyle = "#3ba9ea";
-                c.beginPath();
-                c.roundedRect(3, 8, 58, 44, 6);
+                rr(c, 1, 7.5, 24, 14, 4.5);
                 c.fill();
-                c.beginPath();
-                c.roundedRect(3, 4, 24, 14, 5);
+                rr(c, 1, 11.5, 62, 46.5, 6);
                 c.fill();
-                const g = c.createLinearGradient(0, 14, 0, 56);
-                g.addColorStop(0, "#75cffb");
-                g.addColorStop(1, "#4cb7f1");
+                const g = c.createLinearGradient(0, 15, 0, 58);
+                g.addColorStop(0, "#6dcbf9");
+                g.addColorStop(1, "#3ba9ea");
                 c.fillStyle = g;
-                c.beginPath();
-                c.roundedRect(3, 14, 58, 42, 6);
+                rr(c, 1, 15.5, 62, 42.5, 6);
                 c.fill();
             }
         }
@@ -120,12 +126,14 @@ Item {
             y: 20
             width: 367
             height: 16
-            text: sheet.titleText
+            text: sheet.matchNib ? "<Do Not Localize>" : sheet.titleText
             textFormat: Text.PlainText
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -136,11 +144,13 @@ Item {
             y: 44
             width: 367
             height: 14
-            text: sheet.detailText
+            text: sheet.matchNib ? "<Do Not Localize>" : sheet.detailText
             textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -187,6 +197,8 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 14
+                font.variableAxes: ({ opsz: 14 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -203,21 +215,23 @@ Item {
             }
         }
 
-        // Secondary button (x=183, y=102, w=136, h=24, radius=7)
+        // Secondary button (x=183, y=102, w=136, h=24, radius=6)
         Rectangle {
             x: 183
             y: 102
             width: 136
             height: 24
-            radius: 7
+            radius: 6
             color: secArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
-                text: sheet.secondaryLabel
+                text: sheet.matchNib ? "<Do Not Localize>" : sheet.secondaryLabel
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -231,21 +245,23 @@ Item {
             }
         }
 
-        // Primary button (x=331, y=102, w=136, h=24, radius=7)
+        // Primary button (x=331, y=102, w=136, h=24, radius=6)
         Rectangle {
             x: 331
             y: 102
             width: 136
             height: 24
-            radius: 7
+            radius: 6
             color: priArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
-                text: sheet.primaryLabel
+                text: sheet.matchNib ? "<Do Not Localize>" : sheet.primaryLabel
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

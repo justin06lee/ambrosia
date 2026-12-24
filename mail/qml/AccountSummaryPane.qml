@@ -48,8 +48,8 @@ Rectangle {
             height: 16
 
             Text {
-                x: 26
-                y: 0
+                x: 25.5
+                y: 0.5
                 width: 230
                 height: 16
                 text: modelData.label
@@ -57,19 +57,23 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
             }
 
             Text {
                 x: 264
-                y: 0
+                y: 0.5
                 width: 230
                 height: 16
                 text: modelData.value
                 color: pane.valueInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }

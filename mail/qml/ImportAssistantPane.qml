@@ -24,10 +24,12 @@ Rectangle {
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
-        x: 19; y: 15; width: root.width - 38; height: 16
+        x: 20; y: 15.5; width: root.width - 40; height: 16
         text: root.heading
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -42,8 +44,8 @@ Rectangle {
                 Rectangle {
                     width: 16; height: 16; radius: 8
                     color: root.selectedSource === index
-                        ? (root.dark ? "#0d7eff" : "#0078fb")
-                        : (root.dark ? "#393838" : "#e6e6e6")
+                        ? "#017aff"
+                        : (root.dark ? "#403f3f" : "#ebebeb")
                     Rectangle {
                         anchors.centerIn: parent; width: 6; height: 6; radius: 3
                         visible: root.selectedSource === index; color: "#ffffff"
@@ -52,6 +54,8 @@ Rectangle {
                 Text {
                     text: modelData; color: root.labelInk
                     font.family: Theme.uiFont; font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea { anchors.fill: parent; onClicked: { root.selectedSource = index; root.sourceSelected(index); } }
             }
@@ -64,6 +68,8 @@ Rectangle {
         text: root.detailText
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -72,5 +78,7 @@ Rectangle {
         text: root.statusText
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 }
