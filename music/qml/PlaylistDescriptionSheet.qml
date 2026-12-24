@@ -148,6 +148,11 @@ Item {
                     }
                     Platform.Menu {
                         id: descEditMenu
+                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: descEdit.canUndo; onTriggered: descEdit.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: descEdit.canRedo; onTriggered: descEdit.redo() }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.cut() }
                         Platform.MenuItem { text: "Copy"; enabled: descEdit.selectedText.length > 0; onTriggered: descEdit.copy() }
                         Platform.MenuItem { text: "Paste"; enabled: descEdit.canPaste; onTriggered: descEdit.paste() }

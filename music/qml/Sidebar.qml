@@ -278,6 +278,8 @@ Item {
         id: playlistMenu
         property string targetId: ""
         property string targetName: ""
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
         Platform.MenuItem {
             text: "Play"
             enabled: playlistMenu.targetId !== ""
@@ -344,6 +346,8 @@ Item {
         id: smartPlaylistMenu
         property string targetId: ""
         property string targetName: ""
+        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
         function smartList() {
             const spl = (sidebar.smartPlaylists || []).find(s => s.id === targetId);
             return (spl && sidebar.smartTracksFn) ? sidebar.smartTracksFn(spl) : [];

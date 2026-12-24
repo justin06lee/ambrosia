@@ -135,6 +135,11 @@ PreferencesWindow {
                     }
                     Platform.Menu {
                         id: maxMenu
+                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: maxInput.canUndo; onTriggered: maxInput.undo() }
+                        Platform.MenuItem { text: "Redo"; enabled: maxInput.canRedo; onTriggered: maxInput.redo() }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.cut() }
                         Platform.MenuItem { text: "Copy"; enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.copy() }
                         Platform.MenuItem { text: "Paste"; enabled: maxInput.canPaste; onTriggered: maxInput.paste() }

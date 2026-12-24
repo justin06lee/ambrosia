@@ -178,9 +178,14 @@ Item {
                         }
                         Platform.Menu {
                             id: nameCtxMenu
+                            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                            Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); sheet.collectionName = nameInput.text; } }
+                            Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); sheet.collectionName = nameInput.text; } }
+                            Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.collectionName = nameInput.text; } }
                             Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                            Platform.MenuItem { text: "Paste"; onTriggered: { nameInput.paste(); sheet.collectionName = nameInput.text; } }
+                            Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); sheet.collectionName = nameInput.text; } }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                         }
@@ -282,9 +287,14 @@ Item {
                                 }
                                 Platform.Menu {
                                     id: valCtxMenu
+                                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                                    Platform.MenuItem { text: "Undo"; enabled: valInput.canUndo; onTriggered: { valInput.undo(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                    Platform.MenuItem { text: "Redo"; enabled: valInput.canRedo; onTriggered: { valInput.redo(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                    Platform.MenuSeparator {}
                                     Platform.MenuItem { text: "Cut"; enabled: valInput.selectedText.length > 0; onTriggered: { valInput.cut(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
                                     Platform.MenuItem { text: "Copy"; enabled: valInput.selectedText.length > 0; onTriggered: valInput.copy() }
-                                    Platform.MenuItem { text: "Paste"; onTriggered: { valInput.paste(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
+                                    Platform.MenuItem { text: "Paste"; enabled: valInput.canPaste; onTriggered: { valInput.paste(); sheet.updateRule(ruleRow.index, { value: valInput.text }); } }
                                     Platform.MenuSeparator {}
                                     Platform.MenuItem { text: "Select All"; enabled: valInput.text.length > 0; onTriggered: valInput.selectAll() }
                                 }

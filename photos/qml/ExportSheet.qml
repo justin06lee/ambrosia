@@ -375,9 +375,14 @@ Item {
                         }
                         Platform.Menu {
                             id: pxCtxMenu
+                            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                            Platform.MenuItem { text: "Undo"; enabled: pxInput.canUndo; onTriggered: { pxInput.undo(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuItem { text: "Redo"; enabled: pxInput.canRedo; onTriggered: { pxInput.redo(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Cut"; enabled: pxInput.selectedText.length > 0; onTriggered: { pxInput.cut(); sheet.customPixels = pxInput.text; } }
                             Platform.MenuItem { text: "Copy"; enabled: pxInput.selectedText.length > 0; onTriggered: pxInput.copy() }
-                            Platform.MenuItem { text: "Paste"; onTriggered: { pxInput.paste(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuItem { text: "Paste"; enabled: pxInput.canPaste; onTriggered: { pxInput.paste(); sheet.customPixels = pxInput.text; } }
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: "Select All"; enabled: pxInput.text.length > 0; onTriggered: pxInput.selectAll() }
                         }
@@ -524,9 +529,14 @@ Item {
                     }
                     Platform.Menu {
                         id: seqCtxMenu
+                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                        Platform.MenuItem { text: "Undo"; enabled: seqInput.canUndo; onTriggered: { seqInput.undo(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuItem { text: "Redo"; enabled: seqInput.canRedo; onTriggered: { seqInput.redo(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Cut"; enabled: seqInput.selectedText.length > 0; onTriggered: { seqInput.cut(); sheet.sequentialPrefix = seqInput.text; } }
                         Platform.MenuItem { text: "Copy"; enabled: seqInput.selectedText.length > 0; onTriggered: seqInput.copy() }
-                        Platform.MenuItem { text: "Paste"; onTriggered: { seqInput.paste(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuItem { text: "Paste"; enabled: seqInput.canPaste; onTriggered: { seqInput.paste(); sheet.sequentialPrefix = seqInput.text; } }
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: "Select All"; enabled: seqInput.text.length > 0; onTriggered: seqInput.selectAll() }
                     }
