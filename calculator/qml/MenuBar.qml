@@ -87,7 +87,20 @@ Platform.MenuBar {
             }
         }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Clear"; onTriggered: bar.calculator.press("ac") }
+        Platform.MenuItem {
+            text: "Clear"
+            onTriggered: {
+                const f = bar.calculator.activeTextField();
+                if (f !== null && !f.readOnly) {
+                    if (f.selectionStart !== f.selectionEnd && typeof f.remove === "function")
+                        f.remove(Math.min(f.selectionStart, f.selectionEnd), Math.max(f.selectionStart, f.selectionEnd));
+                    else
+                        f.text = "";
+                } else {
+                    bar.calculator.press("ac");
+                }
+            }
+        }
         // The sum chosen in the history (asked first).
         Platform.MenuItem { text: "Delete"; enabled: bar.calculator.sidebar && bar.calculator.chosenEntry >= 0; onTriggered: bar.calculator.askDelete() }
         Platform.MenuItem { text: "Clear History…"; enabled: !bar.calculator.programmer && !bar.calculator.rpn && bar.calculator.history.length > 0; onTriggered: bar.calculator.askClearHistory() }

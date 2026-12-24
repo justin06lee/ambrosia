@@ -2194,7 +2194,7 @@ describe("QML runtime hygiene", () => {
 
         // R2239: Mail, Music & Reminders keyboard navigation & Escape/⌘. dismiss
         const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
-        if (!mailWin.includes("Qt.Key_Home") || !mailWin.includes("Qt.Key_W"))
+        if (!mailWin.includes("Qt.Key_Home") || (!mailWin.includes("Qt.Key_W") && !mailWin.includes('"Ctrl+W", "Meta+W"')))
             missing.push("mail/qml/MailWindow.qml missing Home/End or ⌘W");
         const musicWin = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
         if (!musicWin.includes("win.exitFullScreenPlayer()") || !musicWin.includes("win.queueOpen = false"))
