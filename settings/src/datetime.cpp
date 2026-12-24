@@ -135,7 +135,9 @@ void DateTime::detectZone()
         if (proc->state() != QProcess::NotRunning)
             proc->kill();
     });
-    proc->start(u"curl"_s, {u"-fsS"_s, u"--max-time"_s, u"4"_s, u"--max-filesize"_s, u"256"_s, u"https://ipapi.co/timezone/"_s});
+    proc->start(u"curl"_s, {u"-fsS"_s, u"--proto"_s, u"=https"_s, u"--proto-redir"_s, u"=https"_s,
+                            u"--max-redirs"_s, u"3"_s, u"--max-time"_s, u"4"_s, u"--max-filesize"_s, u"256"_s,
+                            u"https://ipapi.co/timezone/"_s});
 }
 
 void DateTime::setSource(const QString &server)
