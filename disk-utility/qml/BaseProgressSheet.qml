@@ -20,10 +20,11 @@ Rectangle {
 
     width: 475
     height: 182
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#272727" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3e3e3e" : "#efefef"
 
     Text {
         x: 92
@@ -34,6 +35,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -45,6 +47,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
     }
 
@@ -54,7 +57,7 @@ Rectangle {
         width: 363
         height: 8
         radius: 4
-        color: root.dark ? "#3d3b3b" : "#dfdfdf"
+        color: root.dark ? "#474747" : "#e5e5e5"
         clip: true
 
         Rectangle {
@@ -63,16 +66,21 @@ Rectangle {
             width: parent.width - 1
             height: parent.height - 1
             radius: 3.5
-            color: root.dark ? "#353333" : "#f0f0f0"
+            color: root.dark ? "#3e3e3e" : "#f3f3f3"
         }
 
-        Rectangle {
+        Item {
             x: 0
             y: 0
-            width: Math.max(4, Math.min(parent.width, parent.width * root.progress))
+            width: Math.max(4, Math.min(parent.width, Math.round(parent.width * root.progress)))
             height: parent.height
-            radius: 4
-            color: root.progress > 0 ? (Theme.accentName === "blue" ? (root.dark ? "#0a84ff" : "#007aff") : Theme.accent.bg) : "#aaaaaa"
+            clip: true
+            Rectangle {
+                width: Math.max(8, parent.width)
+                height: parent.height
+                radius: 4
+                color: root.progress > 0 ? (Theme.accentName === "blue" ? (root.dark ? "#0a84ff" : "#007aff") : Theme.accent.bg) : "#aaaaaa"
+            }
         }
     }
 
@@ -85,6 +93,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
     }
 
@@ -96,6 +105,7 @@ Rectangle {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
     }
 
@@ -139,6 +149,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
 
@@ -162,9 +173,10 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: "Done"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 

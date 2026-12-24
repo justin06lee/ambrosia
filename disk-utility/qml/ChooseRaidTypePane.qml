@@ -16,7 +16,8 @@ Rectangle {
     height: 321
     color: dark ? "#272727" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color inkPrimary: dark ? "#e3e3e3" : "#343434"
     readonly property color radioOn: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#4e4e4e" : "#e2e2e2")
     readonly property color radioOff: dark ? "#424242" : "#ebebeb"
     readonly property color radioDot: activeControls ? "#ffffff" : (dark ? "#e7e7e7" : "#2c2c2c")
@@ -27,11 +28,13 @@ Rectangle {
         width: 420
         wrapMode: Text.WordWrap
         text: "Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance."
-        color: root.inkPrimary
+        color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 16
         renderType: Text.NativeRendering
     }
 
@@ -97,11 +100,13 @@ Rectangle {
                 width: 365
                 wrapMode: Text.WordWrap
                 text: modelData.desc
-                color: root.inkPrimary
+                color: root.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
                 font.variableAxes: ({ "opsz": 11 })
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
                 renderType: Text.NativeRendering
             }
 

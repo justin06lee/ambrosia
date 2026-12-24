@@ -18,15 +18,17 @@ Rectangle {
         + ". Only the disks that meet the requirements for the set are displayed. You can connect external disks at this time."
     property alias boxContent: boxArea.data
 
-    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
 
     Text {
-        x: 20; y: 20; width: 424; height: 48
+        x: 20; y: 20; width: 432; height: 48
         text: root.introText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
