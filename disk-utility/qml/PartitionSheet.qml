@@ -37,22 +37,22 @@ Item {
 
     readonly property var currentPart: (selectedIndex >= 0 && selectedIndex < partitions.length)
         ? partitions[selectedIndex] : { name: "", format: "APFS", sizeGB: 0, usedGB: 0 }
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color wellFill: dark ? "#232121" : "#f7f7f7"
+    readonly property color ground: dark ? "#292624" : "#ffffff"
+    readonly property color wellFill: dark ? "#272423" : "#f8f8f8"
     readonly property color wellRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#848280" : "#787878")
-        : (dark ? "#211f1f" : "#e0e0e0")
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+        : (dark ? "#363331" : "#e0e0e0")
+    readonly property color fieldFill: dark ? "#191818" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color wellBtnFace: dark ? "#353333" : "#e5e5e5"
-    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+        : (dark ? "#3d3b3a" : "#d9d9d9")
+    readonly property color btnFace: dark ? "#3c3a39" : "#efefef"
+    readonly property color btnDisabled: dark ? "#32302e" : "#f6f6f6"
+    readonly property color wellBtnFace: dark ? "#3a3837" : "#e7e7e7"
+    readonly property color btnPressed: dark ? "#4a4847" : "#dfdfdf"
     readonly property color divColor: dark ? "#646363" : "#b4b4b4"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ink: dark ? "#f0efee" : "#262626"
+    readonly property color bodyInk: dark ? "#e8e7e6" : "#262626"
     readonly property color disabledInk: dark ? "#6e6d6d" : "#bcbcbc"
 
     function formatSizeLabel(sizeGB) {
@@ -200,6 +200,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -212,7 +213,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: -0.18
+            font.variableAxes: ({ "opsz": 11 })
             lineHeight: 1.27
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -389,21 +390,21 @@ Item {
         }
 
         // === Right Column: Device Information ===
-        Text { x: 357; y: 142; text: "Device Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 357; y: 142; text: "Device Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: "Device:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: "Device:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: "Scheme:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: "Scheme:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         // === Right Column: Partition Information ===
-        Text { x: 357; y: 251; text: "Partition Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 357; y: 251; text: "Partition Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: "Name:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: "Name:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 416; y: 274; width: 351.5; height: 26; radius: 7
             color: sheet.fieldFill
@@ -413,7 +414,7 @@ Item {
                 id: nameInput
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -457,7 +458,7 @@ Item {
             }
         }
 
-        Text { x: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: "Format:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: "Format:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 417; y: 307; width: 350; height: 24; radius: 6
             color: fmtMa.pressed ? sheet.btnPressed : sheet.wellBtnFace
@@ -465,7 +466,7 @@ Item {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 34; elide: Text.ElideRight
                 text: sheet.currentPart.format
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk; renderType: Text.NativeRendering
             }
             Canvas {
@@ -484,7 +485,7 @@ Item {
             MouseArea { id: fmtMa; anchors.fill: parent; onClicked: sheet.openPopup = (sheet.openPopup === "format" ? "" : "format") }
         }
 
-        Text { x: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 416; y: 338; width: 66; height: 26; radius: 7
             color: sheet.fieldFill
@@ -495,7 +496,7 @@ Item {
                 enabled: sheet.canResize
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 color: sheet.canResize ? sheet.ink : sheet.disabledInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -556,7 +557,7 @@ Item {
             Text {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 text: sheet.sizeUnit
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk; renderType: Text.NativeRendering
             }
             Canvas {
@@ -588,7 +589,7 @@ Item {
                         required property string modelData
                         width: parent.width; height: 22; radius: 4
                         color: fMa.containsMouse ? "#017aff" : "transparent"
-                        Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.family: Theme.uiFont; font.pixelSize: 12; color: fMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
+                        Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400; font.variableAxes: ({ "opsz": 12 }); color: fMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
                         MouseArea {
                             id: fMa; anchors.fill: parent; hoverEnabled: true
                             onClicked: {
@@ -615,7 +616,7 @@ Item {
                         required property string modelData
                         width: parent.width; height: 22; radius: 4
                         color: uMa.containsMouse ? "#017aff" : "transparent"
-                        Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.family: Theme.uiFont; font.pixelSize: 12; color: uMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
+                        Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400; font.variableAxes: ({ "opsz": 12 }); color: uMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
                         MouseArea {
                             id: uMa; anchors.fill: parent; hoverEnabled: true
                             onClicked: { sheet.sizeUnit = modelData; sheet.openPopup = ""; sheet.syncFields(); }
@@ -636,7 +637,7 @@ Item {
                     ? ((sheet.currentPart.usedGB || 0) * 1000).toFixed(1) + " MB"
                     : Number(sheet.currentPart.usedGB || 0).toFixed(1) + " GB")
                    + " used space." + (sheet.canResize ? "" : "\nThis volume can’t be resized."))
-            font.family: Theme.uiFont; font.pixelSize: 11; color: sheet.bodyInk; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.bodyInk; renderType: Text.NativeRendering
         }
 
         // === Bottom Footer Buttons (y=473.5) ===
@@ -645,7 +646,7 @@ Item {
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: helpMa; anchors.fill: parent; onClicked: sheet.helpOpen = !sheet.helpOpen }
         }
         Rectangle {
@@ -653,7 +654,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (revMa.pressed ? sheet.btnPressed : sheet.btnFace)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: revMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.revert() }
         }
         Rectangle {
@@ -661,7 +662,7 @@ Item {
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
@@ -669,7 +670,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: appMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.applyNow() }
         }
     }
