@@ -35,6 +35,7 @@ inline void kitRevealInFiles(const QString &rawPath, bool openFolderIfDir = fals
     const bool asFolder = openFolderIfDir && fi.isDir();
     const QString method = asFolder ? QStringLiteral("ShowFolders") : QStringLiteral("ShowItems");
     const QString uri = QUrl::fromLocalFile(abs).toString();
+    const QString token = qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
 
     QDBusConnection bus = QDBusConnection::sessionBus();
     if (bus.isConnected() && bus.interface()
@@ -44,7 +45,7 @@ inline void kitRevealInFiles(const QString &rawPath, bool openFolderIfDir = fals
             QStringLiteral("/org/freedesktop/FileManager1"),
             QStringLiteral("org.freedesktop.FileManager1"),
             method);
-        call << QStringList{uri} << QString();
+        call << QStringList{uri} << token;
         bus.asyncCall(call);
         return;
     }
@@ -64,7 +65,7 @@ inline void kitRevealInFiles(const QString &rawPath, bool openFolderIfDir = fals
             QStringLiteral("/org/freedesktop/FileManager1"),
             QStringLiteral("org.freedesktop.FileManager1"),
             method);
-        call << QStringList{uri} << QString();
+        call << QStringList{uri} << token;
         bus.asyncCall(call);
         return;
     }

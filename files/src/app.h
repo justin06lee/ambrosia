@@ -167,6 +167,8 @@ public:
 public Q_SLOTS:
     // org.ambrosia.Files.Open: another launch hands its folders over.
     Q_SCRIPTABLE void Open(const QStringList &urls);
+    // Wayland-aware launch handoff carrying XDG_ACTIVATION_TOKEN so KWin raises the window.
+    Q_SCRIPTABLE void OpenWithToken(const QStringList &urls, const QString &token);
     // org.ambrosia.Files.Trash: the Dock's Trash hands over what's dropped
     // on it, so Edit > Undo in Files puts it back, as in Finder.
     Q_SCRIPTABLE void Trash(const QStringList &urls);

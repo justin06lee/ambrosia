@@ -212,6 +212,7 @@ int main(int argc, char *argv[])
     if (!oneShot && bus.isConnected() && !bus.registerService(QStringLiteral("org.ambrosia.files"))) {
         if (quiet && !expanding)
             return 0; // already running
+        const QString token = qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
         if (!expanding && !options.select.isEmpty() && !urls.isEmpty()) {
             const QUrl dirUrl(urls.first());
             const QString dirPath = dirUrl.isLocalFile() ? dirUrl.toLocalFile() : QString();
@@ -222,16 +223,27 @@ int main(int argc, char *argv[])
                     QStringLiteral("/org/freedesktop/FileManager1"),
                     QStringLiteral("org.freedesktop.FileManager1"),
                     QStringLiteral("ShowItems"));
-                show << QStringList{QUrl::fromLocalFile(itemPath).toString()} << QString();
+                show << QStringList{QUrl::fromLocalFile(itemPath).toString()} << token;
                 bus.call(show);
                 return 0;
             }
         }
+        if (expanding) {
+            QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.files"), QStringLiteral("/org/ambrosia/files"),
+                                                               QStringLiteral("org.ambrosia.Files"), QStringLiteral("Expand"));
+            call << urls;
+            bus.call(call);
+            return 0;
+        }
         QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.files"), QStringLiteral("/org/ambrosia/files"),
-                                                           QStringLiteral("org.ambrosia.Files"),
-                                                           expanding ? QStringLiteral("Expand") : QStringLiteral("Open"));
-        call << urls;
-        bus.call(call);
+                                                           QStringLiteral("org.ambrosia.Files"), QStringLiteral("OpenWithToken"));
+        call << urls << token;
+        if (bus.call(call).type() == QDBusMessage::ErrorMessage) {
+            QDBusMessage fallback = QDBusMessage::createMethodCall(QStringLiteral("org.ambrosia.files"), QStringLiteral("/org/ambrosia/files"),
+                                                                   QStringLiteral("org.ambrosia.Files"), QStringLiteral("Open"));
+            fallback << urls;
+            bus.call(fallback);
+        }
         return 0;
     }
 
