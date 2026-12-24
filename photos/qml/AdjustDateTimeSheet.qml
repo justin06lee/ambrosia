@@ -50,6 +50,9 @@ Item {
     ]
 
     signal adjusted(string newDateText, string zone, string city)
+    signal dateTimeAdjusted(double deltaMs, string zone, string city)
+    property double originalMs: 0
+    property double adjustedMs: 0
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color dpFill: dark ? "#171717" : "#ffffff"
@@ -69,10 +72,29 @@ Item {
     readonly property color labelInk: dark ? "#e5e5e5" : "#303030"
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
 
-    function open(title, sourceUrl, dateStr) {
+    function formatDeltaText(diffMin) {
+        const absMin = Math.abs(Math.round(diffMin));
+        if (absMin === 0)
+            return "The original photos will not be adjusted.";
+        const days = Math.floor(absMin / 1440);
+        const hrs = Math.floor((absMin % 1440) / 60);
+        const mins = absMin % 60;
+        const parts = [];
+        if (days > 0) parts.push(days + (days === 1 ? " day" : " days"));
+        if (hrs > 0) parts.push(hrs + (hrs === 1 ? " hour" : " hours"));
+        if (mins > 0 || parts.length === 0) parts.push(mins + (mins === 1 ? " minute" : " minutes"));
+        return "The original photos will be adjusted by " + parts.join(" ") + ".";
+    }
+
+    function open(title, sourceUrl, dateStr, takenMs) {
         photoTitle = title && title.length > 0 ? title : "Selected Photo";
         photoSource = sourceUrl || "";
-        const d = dateStr && dateStr.length > 0 ? dateStr : new Date().toLocaleString();
+        const baseMs = (typeof takenMs === "number" && Number.isFinite(takenMs) && takenMs > 0)
+            ? takenMs
+            : (dateStr && dateStr.length > 0 && Number.isFinite(Date.parse(dateStr)) ? Date.parse(dateStr) : Date.now());
+        originalMs = baseMs;
+        adjustedMs = baseMs;
+        const d = dateStr && dateStr.length > 0 ? dateStr : new Date(baseMs).toLocaleString();
         originalDateText = d;
         adjustedDateText = d;
         deltaText = "The original photos will not be adjusted.";
@@ -89,22 +111,26 @@ Item {
     }
 
     function submitAdjust() {
+        const parsed = Date.parse(sheet.adjustedDateText);
+        const finalMs = Number.isFinite(parsed) ? parsed : sheet.adjustedMs;
+        const deltaMs = (Number.isFinite(finalMs) && Number.isFinite(sheet.originalMs))
+            ? (finalMs - sheet.originalMs) : 0;
         sheet.adjusted(sheet.adjustedDateText, sheet.timeZoneText, sheet.closestCity);
+        sheet.dateTimeAdjusted(deltaMs, sheet.timeZoneText, sheet.closestCity);
         sheet.dismiss();
     }
 
     function stepMinutes(delta) {
         const parsed = Date.parse(sheet.adjustedDateText);
-        const base = isNaN(parsed) ? Date.now() : parsed;
-        const next = new Date(base + delta * 60000);
-        sheet.adjustedDateText = next.toLocaleString();
-        const origMs = Date.parse(sheet.originalDateText);
-        if (!isNaN(origMs)) {
-            const diffMin = Math.round((next.getTime() - origMs) / 60000);
-            if (diffMin === 0)
-                sheet.deltaText = "The original photos will not be adjusted.";
-            else
-                sheet.deltaText = "The original photos will be adjusted by " + Math.abs(diffMin) + (Math.abs(diffMin) === 1 ? " minute." : " minutes.");
+        const base = Number.isFinite(parsed) ? parsed : (Number.isFinite(sheet.adjustedMs) && sheet.adjustedMs > 0 ? sheet.adjustedMs : Date.now());
+        const nextMs = base + delta * 60000;
+        if (!Number.isFinite(nextMs))
+            return;
+        sheet.adjustedMs = nextMs;
+        sheet.adjustedDateText = new Date(nextMs).toLocaleString();
+        const origMs = (Number.isFinite(sheet.originalMs) && sheet.originalMs > 0) ? sheet.originalMs : Date.parse(sheet.originalDateText);
+        if (Number.isFinite(origMs)) {
+            sheet.deltaText = formatDeltaText((nextMs - origMs) / 60000);
         } else {
             sheet.deltaText = "The original photos will be adjusted to the new date and time.";
         }
@@ -223,9 +249,17 @@ Item {
                 text: sheet.adjustedDateText
                 onTextEdited: {
                     sheet.adjustedDateText = text;
-                    sheet.deltaText = text === sheet.originalDateText
-                        ? "The original photos will not be adjusted."
-                        : "The original photos will be adjusted to the new date and time.";
+                    const parsed = Date.parse(text);
+                    if (Number.isFinite(parsed)) {
+                        sheet.adjustedMs = parsed;
+                        sheet.deltaText = Number.isFinite(sheet.originalMs) && sheet.originalMs > 0
+                            ? sheet.formatDeltaText((parsed - sheet.originalMs) / 60000)
+                            : "The original photos will be adjusted to the new date and time.";
+                    } else {
+                        sheet.deltaText = text === sheet.originalDateText
+                            ? "The original photos will not be adjusted."
+                            : "The original photos will be adjusted to the new date and time.";
+                    }
                 }
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 color: sheet.headingInk

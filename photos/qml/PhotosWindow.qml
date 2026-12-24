@@ -406,11 +406,17 @@ Window {
         if (all.length > 0)
             Library.setFavorite(all, !all.every(path => Library.isFavorite(path)));
     }
+    property var adjustTargets: []
     function openAdjustDateTime() {
         const all = targets();
+        win.adjustTargets = all;
         const first = all.length > 0 ? all[0] : "";
-        const name = first ? first.split("/").pop() : "Selected Photo";
-        adjustDateTimeSheet.open(name, first ? ("image://photo/" + encodeURIComponent(first)) : "", "");
+        const baseName = first ? first.split("/").pop() : "Selected Photo";
+        const label = all.length > 1 ? (baseName + " (+" + (all.length - 1) + " more)") : baseName;
+        const meta = first ? Library.info(first) : ({});
+        const takenMs = Number(meta.taken || 0);
+        const dateStr = (Number.isFinite(takenMs) && takenMs > 0) ? new Date(takenMs).toLocaleString() : "";
+        adjustDateTimeSheet.open(label, first ? ("image://photo/" + encodeURIComponent(first)) : "", dateStr, takenMs);
     }
     function rotate(left) {
         const all = targets();
@@ -1238,6 +1244,11 @@ Window {
             id: adjustDateTimeSheet
             anchors.fill: parent
             window: win
+            onDateTimeAdjusted: (deltaMs, zone, city) => {
+                if (win.adjustTargets.length > 0 && Number.isFinite(deltaMs) && deltaMs !== 0)
+                    Library.adjustDateTime(win.adjustTargets, Math.round(deltaMs));
+                win.adjustTargets = [];
+            }
         }
         ExportSheet {
             id: exportSheet
