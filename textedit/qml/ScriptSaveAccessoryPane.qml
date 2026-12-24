@@ -32,7 +32,7 @@ Item {
     readonly property color popFill: dk ? "#353333" : "#ebebeb"
     readonly property color popPressed: dk ? "#444242" : "#dadada"
     readonly property color chkOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color chkOn: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkOn: "#017aff"
 
     Rectangle {
         anchors.fill: parent
@@ -48,10 +48,11 @@ Item {
         text: "File Format:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -69,9 +70,10 @@ Item {
             text: root.fileFormats[root.fileFormatIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -120,10 +122,11 @@ Item {
             text: "Options:"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Repeater {
@@ -158,7 +161,7 @@ Item {
                             var ctx = getContext("2d")
                             if (!ctx) return
                             ctx.reset()
-                            ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
+                            ctx.strokeStyle = "#ffffff"
                             ctx.lineWidth = 1.7
                             ctx.lineCap = "round"
                             ctx.lineJoin = "round"
@@ -178,9 +181,10 @@ Item {
                     text: modelData.label
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.textPrimary
                     verticalAlignment: Text.AlignVCenter
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -207,10 +211,11 @@ Item {
             text: "Line Endings:"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -228,9 +233,10 @@ Item {
                 text: root.lineEndings[root.lineEndingsIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.textControl
                 elide: Text.ElideRight
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -273,10 +279,11 @@ Item {
         text: "Code Sign:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -294,9 +301,10 @@ Item {
             text: root.codeSignIdentities[root.codeSignIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {

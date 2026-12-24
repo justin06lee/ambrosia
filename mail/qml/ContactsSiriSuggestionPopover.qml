@@ -43,9 +43,10 @@ Item {
         text: root.sourceHeading
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textMuted
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Rule (16, 30.5, 295x1)
@@ -66,9 +67,10 @@ Item {
         text: "From:"
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -80,10 +82,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Subject: <subject>
@@ -95,9 +98,10 @@ Item {
         text: "Subject:"
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -109,10 +113,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Date / subtitle line
@@ -124,10 +129,11 @@ Item {
         text: root.timestampValue
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Ignore button (141, 157, 58.5x20)
@@ -144,8 +150,9 @@ Item {
             text: "Ignore"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -170,8 +177,9 @@ Item {
             text: "Add to Contact"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

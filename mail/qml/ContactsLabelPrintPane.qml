@@ -113,8 +113,9 @@ Item {
                     text: modelData.label
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.textControl
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -134,10 +135,11 @@ Item {
         text: "Page:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -155,9 +157,10 @@ Item {
             text: root.pageTypes[root.pageTypeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -209,8 +212,10 @@ Item {
             text: root.pageModelText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             clip: true
+            renderType: Text.NativeRendering
             onTextEdited: root.pageModelText = text
         }
 
@@ -253,10 +258,11 @@ Item {
         text: "Size:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -274,9 +280,10 @@ Item {
             text: root.sizeModes[root.sizeModeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -323,9 +330,10 @@ Item {
             text: root.units[root.unitIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -372,9 +380,10 @@ Item {
             text: modelData.text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textSecondary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -401,10 +410,11 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 9
                 font.weight: Font.Bold
+                font.variableAxes: ({ opsz: 9 })
                 color: root.textPrimary
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -425,8 +435,10 @@ Item {
                     text: root[modelData.key]
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.textPrimary
                     clip: true
+                    renderType: Text.NativeRendering
                     onTextEdited: root[modelData.key] = text
                 }
             }

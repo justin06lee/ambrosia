@@ -65,8 +65,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 18
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 18 })
             color: root.textPrimary
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -78,10 +79,11 @@ Item {
         text: root.titleText
         font.family: Theme.uiFont
         font.pixelSize: 14
+        font.variableAxes: ({ opsz: 14 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bottom separator rule (x=20, y=49.5, w=555, h=1)

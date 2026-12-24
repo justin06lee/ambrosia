@@ -13,6 +13,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias dk: root.dark
+    property bool matchNib: false
 
     property string fontNameText: "System Font Text"
     property int strokeMode: 0
@@ -29,7 +30,8 @@ Item {
     readonly property color wellOuter: dk ? "#393838" : "#e6e6e6"
     readonly property color wellInnerRim: dk ? "#3557ff" : "#0017df"
     readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dk ? "#424141" : "#dbdbdb"
+    readonly property color cbOn: matchNib ? (dk ? "#424141" : "#dbdbdb") : "#017aff"
+    readonly property color cbDot: matchNib ? textControl : "#ffffff"
     readonly property color trackFilled: dk ? "#545454" : "#c5c5c5"
     readonly property color trackUnfilled: dk ? "#393838" : "#e6e6e6"
     readonly property color ruleColor: dk ? "#3f3d3d" : "#e5e5e5"
@@ -85,9 +87,10 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -153,7 +156,7 @@ Item {
                 width: 5
                 height: 5
                 radius: 2.5
-                color: root.textControl
+                color: root.cbDot
             }
         }
 
@@ -164,9 +167,10 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -185,9 +189,10 @@ Item {
         text: root.fontNameText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -200,11 +205,12 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Font…"
+            text: root.matchNib ? "Font..." : "Font…"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -217,10 +223,10 @@ Item {
 
     // Text & Background color wells + Styles pull-down
     PillWell { x: 10; y: 27 }
-    Text { x: 10; y: 53; width: 50; height: 14; text: "Text"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; renderType: Text.QtRendering }
+    Text { x: 10; y: 53; width: 50; height: 14; text: "Text"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; renderType: Text.NativeRendering }
 
     PillWell { x: 83; y: 27 }
-    Text { x: 74.5; y: 53; width: 67; height: 14; text: "Background"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; renderType: Text.QtRendering }
+    Text { x: 74.5; y: 53; width: 67; height: 14; text: "Background"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.textPrimary; horizontalAlignment: Text.AlignHCenter; renderType: Text.NativeRendering }
 
     Rectangle {
         x: 181
@@ -237,8 +243,9 @@ Item {
             text: "Styles"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -300,7 +307,7 @@ Item {
     SmallRadio { x: 217; y: 200; label: "Both"; selected: root.strokeMode === 2; onChosen: root.strokeMode = 2 }
 
     // Outline row
-    Text { x: 13; y: 220.5; height: 14; text: "Outline"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+    Text { x: 13; y: 220.5; height: 14; text: "Outline"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     PillWell { x: 64; y: 215 }
     SmallSlider { x: 182; y: 220.5; width: 133; knobX: 57.5 }
 
@@ -315,7 +322,7 @@ Item {
         width: 152
         height: 95
 
-        Text { x: 2; y: 0; height: 14; text: parent.heading; font.family: Theme.uiFont; font.pixelSize: 11; color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.QtRendering }
+        Text { x: 2; y: 0; height: 14; text: parent.heading; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.textPrimary; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
 
         SmallRadio { x: 2; y: 14; width: 60; label: "None"; selected: parent.mode === 0; onChosen: parent.modePicked(0) }
         SmallRadio { x: 2; y: 28; width: 60; label: "Single"; selected: parent.mode === 1; onChosen: parent.modePicked(1) }
@@ -340,8 +347,9 @@ Item {
                 text: "Solid"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.textControl
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Canvas {
