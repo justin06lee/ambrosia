@@ -177,7 +177,7 @@ Item {
         id: title
         x: toolbar.titleLeft + (titleProxyIcon.visible ? 20 : 0)
         y: subtitle.visible ? 13 : Math.round((Look.toolbar - height) / 2)
-        width: Math.max(0, mainTools.x - x - 14)
+        width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 22 : 14))
         elide: Text.ElideRight
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         font.pixelSize: 15

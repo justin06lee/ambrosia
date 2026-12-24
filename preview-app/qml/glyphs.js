@@ -19,11 +19,11 @@ var glyphs = {
     // A window with its sidebar marked off (3 list rows inside left pane).
     sidebar: { stroke: rect(2.2, 4.5, 19.6, 15, 3.4) + "M8.8 4.5v15M4.8 8.0h1.8M4.8 11.2h1.8M4.8 14.4h1.8", width: 1.55 },
     chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.6 },
-    zoomOut: { stroke: lens + "M7.7 10.5h5.6", width: 1.65 },
-    zoomIn: { stroke: lens + "M7.7 10.5h5.6M10.5 7.7v5.6", width: 1.65 },
+    zoomOut: { stroke: lens + "M7.7 10.5h5.6", width: 1.8 },
+    zoomIn: { stroke: lens + "M7.7 10.5h5.6M10.5 7.7v5.6", width: 1.8 },
     // Actual size: a 1 in the lens.
-    zoomActual: { stroke: lens + "M9.4 8.9l1.5-1.1v5.6", width: 1.65 },
-    rotateLeft: { stroke: rect(4.2, 10.2, 11.8, 10.2, 2.2) + "M19.2 12.2v-1a4.8 4.8 0 0 0-4.8-4.8h-2.8M13.8 4.0L11.2 6.4l2.6 2.5", width: 1.65 },
+    zoomActual: { stroke: lens + "M9.4 8.9l1.5-1.1v5.6", width: 1.8 },
+    rotateLeft: { stroke: rect(3.6, 9.6, 11.8, 11.2, 2.1) + "M20.2 10.8a5.0 5.0 0 0 0-5.0-5.0h-2.4M15.4 3.2L12.6 5.8l2.8 2.6", width: 1.75 },
     search: { stroke: lens, width: 1.8 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
@@ -43,7 +43,7 @@ var glyphs = {
     // PDF AutoFill / Form Filling (rounded field with dots + angled pencil).
     formFill: { stroke: "M17.2 12.2v4a2 2 0 0 1-2 2H4.2a2 2 0 0 1-2-2V9.8a2 2 0 0 1 2-2h7.6M13.6 13.6l6.2-6.2a1.4 1.4 0 0 1 2 2l-6.2 6.2-2.6.6z", fill: circle(6.0, 13.0, 1.0) + circle(9.0, 13.0, 1.0) + circle(12.0, 13.0, 1.0), width: 1.55 },
     // Double right chevron for toolbar overflow (>>).
-    overflow: { stroke: "M6.5 6.4L12.1 12l-5.6 5.6M12.3 6.4L17.9 12l-5.6 5.6", width: 1.65 },
+    overflow: { stroke: "M5.8 5.8L12.0 12l-6.2 6.2M12.2 5.8L18.4 12l-6.2 6.2", width: 1.85 },
     // Markup. The toolbar's button: a pen's nib in a ring. The bar's: a
     // part marked off by a broken line (the selection), a line drawn by
     // hand, a square and a circle (shapes), a T in a box (words), and
@@ -57,12 +57,12 @@ var glyphs = {
     // Adjust Size (resize frame), Note (speech bubble with quotes), and Crop.
     magicWand: { stroke: "M12 4.2v3.2M12 16.6v3.2M4.2 12h3.2M16.6 12h3.2M6.5 6.5l2.3 2.3M15.2 15.2l2.3 2.3M17.5 6.5l-2.3 2.3M8.8 15.2l-2.3 2.3", width: 1.6 },
     penNib: { stroke: "M12 4.5l4.4 8.2-1.8 6.8H9.4l-1.8-6.8zM12 4.8v6.2", fill: circle(12, 12.2, 1.1), width: 1.55 },
-    signature: { stroke: "M3 17.5h18M4.5 14.5l2.8-2.8M7.3 14.5l-2.8-2.8M9.5 15.5c1.5-5.5 3.6-8.5 4.8-6.8 1 1.4-1.2 5.6.5 6.4 1.4.6 2.6-2.5 4.5-3.2", width: 1.5 },
+    signature: { stroke: "M2.5 17.5h19M3.6 14.8l2.4-2.4M6.0 14.8l-2.4-2.4M8.5 10.2c0-3.2 2.2-5.4 3.6-5.4 1.2 0 1.4 1.8.8 5.2l-1.2 6.4c-.5 2.4-1.8 3.4-2.8 2.8-.8-.5-.4-2.4 1.4-3.8l4.2-3.0c.8-.6 1.5-.1 1.3 1.0l-.4 2.0c-.2.9.6 1.3 1.5.5l1.6-1.5c.6-.5 1.3-.1 1.2.8l-.2 1.1c-.1.7.7 1.0 1.7.4", width: 1.35 },
     adjustColor: { stroke: "M4 7h16M4 12h16M4 17h16", fill: circle(9, 7, 1.8) + circle(15, 12, 1.8) + circle(10.5, 17, 1.8), width: 1.5 },
-    adjustSize: { stroke: rect(3.5, 5, 17, 14, 2) + "M3.5 10.5h9v8.5M14.5 8l3-3M17.5 5v3.2M17.5 5h-3.2", width: 1.5 },
-    noteQuote: { stroke: "M5 5.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-3.5 3v-3H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", fill: circle(9.6, 11.2, 1.2) + circle(14.4, 11.2, 1.2), width: 1.55 },
+    adjustSize: { stroke: rect(3.2, 5.2, 17.6, 13.6, 2.2) + "M3.2 9.8h10.6v9.0", width: 1.5 },
+    noteQuote: { stroke: "M5.2 4.8h13.6a2.2 2.2 0 0 1 2.2 2.2v8.2a2.2 2.2 0 0 1-2.2 2.2h-7.4L7.2 20.6v-3.2H5.2A2.2 2.2 0 0 1 3.0 15.2V7.0a2.2 2.2 0 0 1 2.2-2.2z", fill: circle(9.4, 10.0, 1.45) + "M10.8 10.2L10.4 12.6L8.8 13.6L8.4 12.8L9.6 11.8Z" + circle(14.6, 10.0, 1.45) + "M16.0 10.2L15.6 12.6L14.0 13.6L13.6 12.8L14.8 11.8Z", width: 1.55 },
     crop: { stroke: "M7.5 3.5v13h13M3.5 7.5h13v13", width: 1.6 },
-    shapes: { stroke: circle(9.0, 9.0, 5.2) + rect(9.5, 9.5, 11, 11, 2.2), width: 1.5 },
+    shapes: { stroke: "M8.6 13.4A4.9 4.9 0 1 1 13.4 8.6" + rect(8.8, 8.8, 11.4, 11.4, 2.2), width: 1.5 },
     textBox: { stroke: rect(3.2, 5.2, 17.6, 13.6, 2.8) + "M9.0 15.2L12.0 8.8L15.0 15.2M10.1 13.1h3.8", width: 1.55 },
     lineWeight: { fill: "M4 5.4h16v1.1H4zM4 10.1h16v2.2H4zM4 15.6h16v3.6H4z" },
     lock: { stroke: "M6.82 11V7.2a5.18 5.18 0 0 1 10.36 0V11" + rect(4.5, 11, 15, 10.5, 2.6) },
