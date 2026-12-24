@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 215
     width: 438
     height: 215
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property int identityIndex: 0
@@ -20,25 +20,26 @@ Rectangle {
     signal pairRequested(int identityIndex)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color secondaryInk: dark ? "#adadad" : "#8a8a8a"
-    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color controlPressedFill: dark ? "#4c4b4b" : "#dedede"
-    readonly property color controlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color secondaryInk: dark ? "#cfcfcf" : "#444444"
+    readonly property color controlFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color controlPressedFill: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color controlInk: dark ? "#e0e0e0" : "#242424"
 
     // Bold 2-line prompt
     Text {
         x: 94
         y: 20
-        width: 315
+        width: 312
         text: "Do you want to connect the inserted SmartCard with the current user?"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
         wrapMode: Text.WordWrap
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Card Identity: [PopUpButton]
@@ -50,9 +51,10 @@ Rectangle {
         text: "Card Identity:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -69,8 +71,9 @@ Rectangle {
             text: root.identities.length > 0 ? root.identities[root.identityIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.controlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -114,9 +117,10 @@ Rectangle {
         text: "Reader:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -127,10 +131,11 @@ Rectangle {
         text: root.readerName
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.secondaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Driver:
@@ -142,9 +147,10 @@ Rectangle {
         text: "Driver:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -155,10 +161,11 @@ Rectangle {
         text: root.driverName
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.secondaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Cancel button
@@ -175,8 +182,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.controlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -200,8 +208,9 @@ Rectangle {
             text: "Pair"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.controlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

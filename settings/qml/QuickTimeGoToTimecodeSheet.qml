@@ -16,7 +16,7 @@ Rectangle {
     implicitHeight: 120
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     Text {
         x: 20
@@ -26,7 +26,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -35,9 +36,9 @@ Rectangle {
         width: 208
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -48,7 +49,8 @@ Rectangle {
             color: root.dark ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             onTextEdited: root.timecode = text
             onAccepted: root.goClicked(root.timecode)
         }
@@ -61,7 +63,7 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
@@ -69,7 +71,8 @@ Rectangle {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -85,7 +88,7 @@ Rectangle {
         width: 63
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
@@ -93,7 +96,8 @@ Rectangle {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

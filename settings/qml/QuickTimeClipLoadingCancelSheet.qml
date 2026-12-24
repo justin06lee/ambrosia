@@ -15,12 +15,12 @@ Item {
     property real progress: 0.0
     signal cancelRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color barBg: dark ? "#353333" : "#f0f0f0"
-    readonly property color barBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color barBg: dark ? "#303030" : "#e8e8e8"
+    readonly property color barBorder: dark ? "#3a3a3a" : "#d5d5d5"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -48,7 +48,8 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Cancel button (264, 47, 66x24, r=6)
@@ -61,7 +62,8 @@ Item {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
