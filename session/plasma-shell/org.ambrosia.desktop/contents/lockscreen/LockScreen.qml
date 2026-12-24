@@ -55,6 +55,23 @@ Item {
     property bool prefShowBorders: false
     property bool prefReduceMotion: false
     property string prefFocusLabel: ""
+    property double prefDndUntil: 0
+
+    Timer {
+        interval: 5000
+        repeat: true
+        running: lock.prefFocusLabel !== "" && lock.prefDndUntil > 0
+        onTriggered: {
+            if (Date.now() >= lock.prefDndUntil) {
+                lock.prefFocusLabel = "";
+                lock.prefDndUntil = 0;
+            }
+        }
+    }
+    Component.onDestruction: {
+        lock.pending = "";
+        lock.held = false;
+    }
 
     // Active Spotlight/MenuBar countdown timer synced via ~/.config/ambrosia/timer-state.json.
     property bool liveTimerActive: false
@@ -118,6 +135,7 @@ Item {
                         if (typeof data.showBorders === "boolean") lock.prefShowBorders = data.showBorders;
                         if (typeof data.reduceMotion === "boolean") lock.prefReduceMotion = data.reduceMotion;
                         const dndExpired = typeof data.dndUntil === "number" && data.dndUntil > 0 && Date.now() >= data.dndUntil;
+                        lock.prefDndUntil = (typeof data.dndUntil === "number" && Number.isFinite(data.dndUntil) && data.dndUntil > 0) ? data.dndUntil : 0;
                         if (data.doNotDisturb === true && !dndExpired) {
                             const fm = String(data.focusMode || "dnd");
                             if (fm === "sleep") lock.prefFocusLabel = "Sleep";
