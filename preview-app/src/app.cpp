@@ -161,7 +161,7 @@ void App::decorate(QQuickWindow *window, int radius)
 
 void App::shown(QQuickWindow *window)
 {
-    if (m_options.grab.isEmpty() || m_grabbed)
+    if (!window || m_options.grab.isEmpty() || m_grabbed)
         return;
     m_grabbed = true;
     // A second and a half later the pages have been drawn (they are drawn
@@ -174,8 +174,12 @@ void App::shown(QQuickWindow *window)
 
 void App::activate(QQuickWindow *window)
 {
+    if (!window)
+        return;
     if (window->visibility() == QWindow::Minimized)
         window->showNormal();
+    window->raise();
+    window->requestActivate();
     KWindowSystem::activateWindow(window);
 }
 

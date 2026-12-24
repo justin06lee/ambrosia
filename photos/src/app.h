@@ -88,6 +88,8 @@ public:
     // File pickers for Slideshow background music and Export Slideshow (.mp4).
     Q_INVOKABLE void chooseMusicFile();
     Q_INVOKABLE void chooseSlideshowTarget(const QString &suggestedName);
+    // Authenticate via polkit (Ambrosia Authorization dialog) to unlock the Hidden album.
+    Q_INVOKABLE void authenticateHidden();
 
 public Q_SLOTS:
     // A second launch: bring the window forward, and import its files.
@@ -99,12 +101,14 @@ Q_SIGNALS:
     void filesGiven(const QList<QUrl> &files);
     void musicChosen(const QString &path);
     void slideshowTargetChosen(const QString &path);
+    void hiddenAuthResult(bool ok);
 
 private:
     static App *s_instance;
     Options m_options;
     bool m_grabbed = false;
     bool m_awake = false;
+    bool m_authenticating = false;
     // What the screen saver gave to take the asking back by (0: not yet).
     uint m_awakeCookie = 0;
 };

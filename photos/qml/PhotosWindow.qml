@@ -49,6 +49,23 @@ Window {
     // The library by years or by months: cards, not a grid.
     readonly property bool cards: source === "library" && !searching && !viewing && (view === "years" || view === "months")
     readonly property bool duplicatesMode: source === "duplicates" && !searching && !viewing
+    property bool hiddenUnlocked: false
+    property bool hiddenAuthPending: false
+    readonly property bool hiddenLocked: source === "hidden" && Prefs.requirePassword && !hiddenUnlocked
+    onSourceChanged: {
+        if (source !== "hidden") {
+            hiddenUnlocked = false;
+            hiddenAuthPending = false;
+        }
+    }
+    Connections {
+        target: App
+        function onHiddenAuthResult(ok) {
+            win.hiddenAuthPending = false;
+            if (ok)
+                win.hiddenUnlocked = true;
+        }
+    }
 
     readonly property string sourceName: {
         Library.revision;
@@ -1139,9 +1156,51 @@ Window {
             PhotoGrid {
                 id: grid
                 anchors.fill: parent
-                visible: !win.cards && !win.duplicatesMode && viewer.opacity < 1
+                visible: !win.cards && !win.duplicatesMode && !win.hiddenLocked && viewer.opacity < 1
                 window: win
                 shelf: shelf
+            }
+            Item {
+                id: hiddenLockOverlay
+                anchors.fill: parent
+                visible: win.hiddenLocked
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 12
+                    width: Math.min(parent.width - 48, 320)
+                    Glyph {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        name: "hidden"
+                        size: 36
+                        color: Look.second
+                    }
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        text: "This Album is Locked"
+                        style: Theme.text.headline
+                        font.weight: 600
+                        color: Look.text
+                    }
+                    Label {
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: "Authenticate to view your hidden photos."
+                        style: Theme.text.body
+                        color: Look.second
+                    }
+                    PushButton {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: win.hiddenAuthPending ? "Authenticating…" : "View Album"
+                        primary: true
+                        enabled: !win.hiddenAuthPending
+                        onClicked: {
+                            win.hiddenAuthPending = true;
+                            App.authenticateHidden();
+                        }
+                    }
+                }
             }
             DuplicatesView {
                 id: duplicatesView
