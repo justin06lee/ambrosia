@@ -29,7 +29,7 @@ it is a copy.
 
 Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spotlight, Notification Center, Files, System Settings, Mission Control, native app launches) against real macOS 27.3 Golden Gate (build 26C62) on `charizard`. Old "COMPLETE" marks below are NOT trusted — these open items are the active queue, taken one component per round from the top with fresh SBS + diff verification in `out/ref/`.
 
-- [ ] **A1. Menu Bar — transparent bar, Desktop menus, status clutter, clock spacing (always in front of you; Light & Dark)**
+- [ ] **A1. Menu Bar — transparent bar, Desktop menus, status clutter, clock spacing (always in front of you; Light & Dark)** *(coded in `feat-menubar-27-3-parity-a1`, not checked live on tenet yet — waiting for `seat0`)*
   - Seen live (`out/ref/audit-2026-12-24/sbs-menubar-light.png`):
     1. Opaque grey frosted menu bar strip with a sharp horizontal bottom seam at `y=30` (`menuBarBackground: true`) instead of macOS 27.3's 100% transparent bar over the desktop with adaptive white ink + subtle shadow (`out/ref/sweep27-menubar/mac27-light-{left,right}.png`).
     2. Desktop Menu Bar shows only `Files  Go  Window  Help` — completely missing `File`, `Edit`, and `View` (macOS Finder always shows `  Finder  File  Edit  View  Go  Window  Help`).

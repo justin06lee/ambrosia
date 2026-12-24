@@ -20,6 +20,8 @@ Item {
     property real iconSize: Theme.size.menubar.icon
     property real iconOpacity: 1
     property real textOpacity: 1
+    property bool lightInk: Theme.dark
+    property color inkColor: Theme.color.label.primary
     property bool bold
     property bool badge: false
     property bool analogClock: false
@@ -50,13 +52,28 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.11)
+        color: item.lightInk ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.11)
         opacity: hover.hovered || item.active ? 1 : 0
         // Lights at once while a menu is open, so switching titles is crisp.
         Behavior on opacity {
             enabled: !Popups.menuOpen && !Settings.reduceMotion
             NumberAnimation { duration: Theme.fade.fast; easing.type: Easing.BezierSpline; easing.bezierCurve: [...Theme.fade.curve, 1, 1] }
         }
+    }
+
+    Label {
+        visible: label.visible && item.lightInk && !Theme.dark
+        x: label.x
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0
+        text: item.text
+        opacity: item.textOpacity * 0.16
+        style: label.style
+        font.pixelSize: label.font.pixelSize
+        font.weight: label.font.weight
+        font.letterSpacing: label.font.letterSpacing
+        font.features: ({ "tnum": 1 })
+        color: "#000000"
     }
 
     Label {
@@ -67,6 +84,7 @@ Item {
         anchors.verticalCenterOffset: -1
         text: item.text
         opacity: item.textOpacity
+        color: item.inkColor
         style: item.bold ? Theme.text.headline : Theme.text.body
         font.pixelSize: (item.bold ? Theme.text.headline.size : Theme.text.body.size) + (item.largeBar ? 2 : 0)
         font.weight: item.bold ? Font.Bold : Font.Medium
@@ -84,7 +102,7 @@ Item {
         radius: width / 2
         color: "transparent"
         border.width: 1.4
-        border.color: Theme.color.label.primary
+        border.color: item.inkColor
         opacity: item.textOpacity
 
         // Hour hand
@@ -98,7 +116,7 @@ Item {
                 width: 1.5
                 height: parent.parent.height * 0.30
                 radius: 0.75
-                color: Theme.color.label.primary
+                color: item.inkColor
             }
         }
         // Minute hand
@@ -112,7 +130,7 @@ Item {
                 width: 1.2
                 height: parent.parent.height * 0.39
                 radius: 0.6
-                color: Theme.color.label.primary
+                color: item.inkColor
             }
         }
         // Center dot
@@ -121,7 +139,7 @@ Item {
             width: 2
             height: 2
             radius: 1
-            color: Theme.color.label.primary
+            color: item.inkColor
         }
     }
 
@@ -133,6 +151,7 @@ Item {
         anchors.verticalCenterOffset: -0.5
         text: item.leadingText
         opacity: item.iconOpacity
+        color: item.inkColor
         style: Theme.text.caption
         font.pixelSize: item.largeBar ? 14 : 12
         font.weight: Font.Medium
@@ -146,7 +165,7 @@ Item {
         width: 22
         height: 15.5
         radius: 3.5
-        color: Theme.color.label.primary
+        color: item.inkColor
 
         Text {
             anchors.centerIn: parent
@@ -155,8 +174,19 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: item.text.length <= 1 ? 12 : 10
             font.weight: Font.DemiBold
-            color: Theme.dark ? "#1e1e1e" : "#ffffff"
+            color: item.lightInk ? "#1e1e1e" : "#ffffff"
         }
+    }
+
+    Icon {
+        visible: !!item.icon && item.lightInk && !Theme.dark
+        x: item.leftPadding + item.leadRoom
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
+        name: item.icon
+        size: item.effectiveIconSize
+        color: "#000000"
+        opacity: item.iconOpacity * 0.16
     }
 
     Icon {
@@ -166,6 +196,7 @@ Item {
         anchors.verticalCenterOffset: -0.5
         name: item.icon
         size: item.effectiveIconSize
+        color: item.inkColor
         opacity: item.iconOpacity
     }
 
@@ -175,6 +206,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         source: item.image
         size: item.effectiveIconSize
+        color: item.inkColor
         opacity: item.iconOpacity
     }
 
