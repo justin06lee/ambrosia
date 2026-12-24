@@ -32,7 +32,8 @@ Item {
     readonly property color fieldFill: dk ? "#181818" : "#ffffff"
     readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
     readonly property color chkOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color chkOn: dk ? "#434141" : "#dbdbdb"
+    readonly property color chkOn: "#017aff"
+    readonly property color chkTick: "#ffffff"
     readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
     readonly property color ctrlDisabled: dk ? "#2d2b2b" : "#f5f5f5"
@@ -100,9 +101,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Lock after [field] [stepper] minutes of inactivity
@@ -121,7 +123,7 @@ Item {
             Canvas {
                 anchors.fill: parent
                 visible: root.lockAfterInactivity
-                property color ink: root.textControl
+                property color ink: root.chkTick
                 onInkChanged: requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
@@ -149,9 +151,10 @@ Item {
             text: "Lock after"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -181,10 +184,11 @@ Item {
             onTextEdited: root.inactivityMinutes = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -200,7 +204,7 @@ Item {
             property color topCol: root.ctrlFill
             property color botCol: root.ctrlDisabled
             property color ruleCol: root.stepperRule
-            property color ink: root.textControl
+            property color ink: root.dk ? "#b2b1b1" : "#797979"
             onTopColChanged: requestPaint()
             onBotColChanged: requestPaint()
             onRuleColChanged: requestPaint()
@@ -261,9 +265,10 @@ Item {
         text: "minutes of inactivity"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Lock when sleeping
@@ -282,7 +287,7 @@ Item {
             Canvas {
                 anchors.fill: parent
                 visible: root.lockWhenSleeping
-                property color ink: root.textControl
+                property color ink: root.chkTick
                 onInkChanged: requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
@@ -310,9 +315,10 @@ Item {
             text: "Lock when sleeping"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -338,7 +344,7 @@ Item {
             Canvas {
                 anchors.fill: parent
                 visible: root.syncEnabled
-                property color ink: root.textControl
+                property color ink: root.chkTick
                 onInkChanged: requestPaint()
                 onVisibleChanged: if (visible) requestPaint()
                 onPaint: {
@@ -366,9 +372,10 @@ Item {
             text: root.syncLabel
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -392,8 +399,9 @@ Item {
             text: root.extraActionLabel
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -418,8 +426,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -444,8 +453,9 @@ Item {
             text: "Save"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

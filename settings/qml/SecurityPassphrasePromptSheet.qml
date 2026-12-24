@@ -9,9 +9,10 @@ Rectangle {
     implicitHeight: 202
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
+    property bool matchNib: false
     property string heading: ""
     property string detail: ""
     property string password: ""
@@ -22,15 +23,15 @@ Rectangle {
     signal okClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color cbInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color checkStroke: dark ? "#e3e2e2" : "#212121"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color cbInk: dark ? "#e3e3e3" : "#242424"
+    readonly property color checkStroke: matchNib ? (dark ? "#e3e2e2" : "#212121") : "#ffffff"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnPressedFill: dark ? "#3e3e3e" : "#d4d4d4"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
+    readonly property color cbOnFill: matchNib ? (dark ? "#3e3e3e" : "#d4d4d4") : "#017aff"
 
     component CheckRow: Item {
         property string label: ""
@@ -67,9 +68,10 @@ Rectangle {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.cbInk
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -82,10 +84,11 @@ Rectangle {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -101,9 +104,10 @@ Rectangle {
             Accessible.passwordEdit: echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
         }
     }
@@ -130,8 +134,9 @@ Rectangle {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: helpMa
@@ -148,8 +153,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: cancelMa
@@ -166,8 +172,9 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: okMa

@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component InfoRow: Item {
@@ -28,7 +28,7 @@ Item {
         property string value: ""
         property bool editable: false
         property bool showDivider: true
-        property bool insetDivider: false
+        property bool insetDivider: true
         signal valueEdited(string next)
 
         x: 20
@@ -36,13 +36,14 @@ Item {
         height: 33
 
         Text {
-            x: 0.5
+            x: 0
             y: 9.5
             text: rowItem.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -55,10 +56,11 @@ Item {
             text: rowItem.value
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: rowItem.valueEdited(text)
         }
 
@@ -72,8 +74,9 @@ Item {
             text: rowItem.value
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#9e9e9e" : "#6b6b6b"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -82,7 +85,7 @@ Item {
             y: 32.5
             width: rowItem.insetDivider ? 460 : 476
             height: 1
-            color: root.dark ? "#3f3d3d" : "#e5e5e5"
+            color: root.dark ? "#3f3d3d" : "#eaeaea"
         }
     }
 
