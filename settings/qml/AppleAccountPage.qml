@@ -90,6 +90,7 @@ Page {
 
                 Text {
                     anchors.centerIn: parent
+                    textFormat: Text.PlainText
                     text: AppleAccount.signedIn ? (AppleAccount.initials || "A") : ""
                     font.family: Theme.uiFont
                     font.pixelSize: AppleAccount.signedIn ? 26 : 30

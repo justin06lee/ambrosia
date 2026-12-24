@@ -367,6 +367,7 @@ Item {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: lock.prefFocusLabel
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
@@ -417,6 +418,7 @@ Item {
             Text {
                 visible: lock.liveTimerLabel !== ""
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: lock.liveTimerLabel
                 color: Qt.rgba(1, 1, 1, 0.84)
                 font.family: Theme.uiFont
@@ -527,6 +529,7 @@ Item {
 
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: (model.track && model.track.length > 0) ? model.track : (model.identity || "Now Playing")
                     color: Qt.rgba(1, 1, 1, 0.96)
                     font.family: Theme.uiFont
@@ -536,6 +539,7 @@ Item {
                 }
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: model.artist || model.identity || ""
                     visible: text.length > 0
                     color: Qt.rgba(1, 1, 1, 0.76)

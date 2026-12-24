@@ -262,6 +262,7 @@ Item {
                     Text {
                         visible: AppleAccount.signedIn
                         anchors.centerIn: parent
+                        textFormat: Text.PlainText
                         text: AppleAccount.initials || "A"
                         font.family: Theme.uiFont
                         font.pixelSize: 15
