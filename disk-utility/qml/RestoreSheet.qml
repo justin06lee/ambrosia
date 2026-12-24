@@ -24,14 +24,14 @@ Item {
     property var onRestore: null
     property var onPickImage: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color ground: dark ? "#2b2828" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3e3b3b" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4949" : "#dcdcdc"
+    readonly property color chkOffFill: dark ? "#424040" : "#ebebeb"
     readonly property color accentBlue: Theme.accent.bg
-    readonly property color headingInk: dark ? "#fafafa" : "#060606"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color headingInk: dark ? "#fbfbfb" : "#262626"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
 
     function open(icon, name, sources, cb) {
@@ -115,6 +115,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
@@ -129,6 +131,9 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             lineHeight: 14
             lineHeightMode: Text.FixedHeight
             wrapMode: Text.WordWrap
@@ -144,6 +149,9 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -187,6 +195,9 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
             }
@@ -203,7 +214,7 @@ Item {
                     if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = ink;
-                    c.lineWidth = 1.3;
+                    c.lineWidth = 1.5;
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
@@ -246,6 +257,9 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -301,6 +315,9 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
 
@@ -327,6 +344,9 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -353,6 +373,9 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

@@ -18,19 +18,19 @@ Item {
     property string errorText: ""
     property var onChanged: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#ebebeb"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldRim: dark ? "#414141" : "#e0e0e0"
     readonly property color hintFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color hintRim: dark ? "#3a3939" : "#e5e5e5"
-    readonly property color keyFill: dark ? "#424040" : "#f8f8f8"
-    readonly property color keyRim: dark ? "#5b5959" : "#b4b4b4"
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color hintRim: dark ? "#444444" : "#eaeaea"
+    readonly property color keyFill: dark ? "#4f4f4f" : "#f9f9f9"
+    readonly property color keyRim: dark ? "#686868" : "#b4b4b4"
+    readonly property color btnFace: dark ? "#3e3e3e" : "#efefef"
+    readonly property color btnPressed: dark ? "#4c4c4c" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? Theme.accent.bg : btnFace
     readonly property color primaryInk: activeControls ? "#ffffff" : bodyInk
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name, then) {
         volumeName = name || "";
@@ -142,7 +142,7 @@ Item {
         }
 
         // Old password
-        Text { x: 116 - implicitWidth; y: 24; text: "Old password:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 116 - implicitWidth; y: 24; text: "Old password:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 123; y: 19; width: 267; height: 26; radius: 6
             color: sheet.fieldFill; border.width: 1; border.color: oldInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -150,7 +150,7 @@ Item {
                 id: oldInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering; selectByMouse: true; clip: true
                 KeyNavigation.tab: newInput
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
@@ -164,7 +164,7 @@ Item {
         }
 
         // New password
-        Text { x: 116 - implicitWidth; y: 53; text: "New password:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 116 - implicitWidth; y: 53; text: "New password:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 123; y: 48; width: 267; height: 26; radius: 6
             color: sheet.fieldFill; border.width: 1; border.color: newInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -172,7 +172,7 @@ Item {
                 id: newInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering; selectByMouse: true; clip: true
                 KeyNavigation.tab: verifyInput
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
@@ -186,7 +186,7 @@ Item {
         }
 
         // Verify + Password Assistant key button
-        Text { x: 116 - implicitWidth; y: 87; text: "Verify:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 116 - implicitWidth; y: 87; text: "Verify:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 123; y: 82; width: 237; height: 26; radius: 6
             color: sheet.fieldFill; border.width: 1; border.color: verifyInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -194,7 +194,7 @@ Item {
                 id: verifyInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.ink; selectByMouse: true; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering; selectByMouse: true; clip: true
                 KeyNavigation.tab: hintInput
                 Keys.onReturnPressed: sheet.submit()
                 Keys.onEnterPressed: sheet.submit()
@@ -250,8 +250,8 @@ Item {
         }
 
         // Password hint (recommended)
-        Text { x: 116 - implicitWidth; y: 141; text: "Password hint:"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 116 - implicitWidth; y: 165; text: "(recommended)"; font.family: Theme.uiFont; font.pixelSize: 11; color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 116 - implicitWidth; y: 141; text: "Password hint:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 116 - implicitWidth; y: 165; text: "(recommended)"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         Rectangle {
             x: 124; y: 141; width: 265; height: 63
@@ -262,7 +262,7 @@ Item {
                 id: hintInput
                 anchors.fill: parent; anchors.margins: 4
                 wrapMode: TextEdit.Wrap
-                font.family: Theme.uiFont; font.pixelSize: 12; color: sheet.ink; selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink; selectByMouse: true; clip: true
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 12 }); color: sheet.ink; renderType: Text.NativeRendering; selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink; selectByMouse: true; clip: true
                 Keys.onEscapePressed: sheet.dismiss()
                 MouseArea {
                     anchors.fill: parent
@@ -276,13 +276,13 @@ Item {
         Rectangle {
             x: 235; y: 224; width: 71; height: 24; radius: 7
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
-            Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
             x: 318; y: 224; width: 71; height: 24; radius: 7
             color: chgMa.pressed ? (sheet.activeControls ? "#0066d6" : sheet.btnPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; text: "Change"; font.family: Theme.uiFont; font.pixelSize: 13; color: sheet.primaryInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; text: "Change"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); color: sheet.primaryInk; renderType: Text.NativeRendering }
             MouseArea { id: chgMa; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
