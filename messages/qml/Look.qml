@@ -19,6 +19,7 @@ QtObject {
     readonly property color sidebarFill: dark ? "#2f2b28" : "#f0efee"
     readonly property color sidebarRim: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8a") : (dark ? "#4e4946" : "#dad9d8")
     readonly property color selectedRow: Theme.accent.bg
+    readonly property color selectedRowInactive: dark ? "#464646" : "#dedede"
     readonly property color hoverRow: dark ? "#16ffffff" : "#0b000000"
     readonly property color pillFill: dark ? "#363636" : "#fdfdfd"
     readonly property color pillRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#9c9c9c" : "#66000000") : (dark ? "#525252" : "#18000000")

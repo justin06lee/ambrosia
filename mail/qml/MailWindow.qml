@@ -1231,7 +1231,7 @@ Window {
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8; topMargin: 1; bottomMargin: 1 }
                         radius: 10
                         color: mRow.sel
-                            ? Look.selectedMsg
+                            ? (win.looksActive ? Look.selectedMsg : Look.selectedMsgInactive)
                             : mRow.relatedHighlight
                                 ? Qt.alpha(Prefs.highlightColor || "#1537ff", Look.dark ? 0.18 : 0.10)
                                 : (mHover.containsMouse ? Look.hoverRow : "transparent")
