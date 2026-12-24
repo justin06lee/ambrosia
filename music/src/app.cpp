@@ -9,6 +9,7 @@
 
 #include <QClipboard>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -16,15 +17,22 @@
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPageLayout>
+#include <QPageSize>
+#include <QPainter>
 #include <QPalette>
+#include <QPdfWriter>
 #include <QProcess>
 #include <QQuickWindow>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTimer>
 #include <QUrl>
+#include <QUuid>
 #include <QWindow>
 
+#include <cmath>
+#include <cstdio>
 #include <pwd.h>
 #include <unistd.h>
 
@@ -288,6 +296,223 @@ QString App::formatTime(qint64 ms) const
     if (hours > 0)
         return QStringLiteral("%1:%2:%3").arg(hours).arg(mins, 2, 10, QLatin1Char('0')).arg(rem, 2, 10, QLatin1Char('0'));
     return QStringLiteral("%1:%2").arg(mins).arg(rem, 2, 10, QLatin1Char('0'));
+}
+
+bool App::makePrintPdf(const QString &title, int mode, const QString &theme, const QVariantList &tracks, const QUrl &target, const QSizeF &paper) const
+{
+    const QString path = target.isLocalFile() ? target.toLocalFile() : target.toString();
+    if (path.isEmpty())
+        return false;
+
+    const qreal pw = (std::isfinite(paper.width()) && paper.width() > 72 && paper.width() <= 14400) ? paper.width() : 612.0;
+    const qreal ph = (std::isfinite(paper.height()) && paper.height() > 72 && paper.height() <= 14400) ? paper.height() : 792.0;
+    const QString tmpPath = path + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
+
+    {
+        QPdfWriter pdf(tmpPath);
+        pdf.setResolution(72);
+        pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
+        pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
+        const QString heading = title.trimmed().isEmpty() ? QStringLiteral("Music Library") : title.trimmed();
+        pdf.setTitle(heading);
+
+        QPainter painter(&pdf);
+        if (!painter.isActive()) {
+            QFile::remove(tmpPath);
+            return false;
+        }
+        painter.setRenderHint(QPainter::Antialiasing, true);
+
+        auto makeFont = [](qreal pt, QFont::Weight w = QFont::Normal) {
+            QFont f(QStringLiteral("Inter"));
+            f.setPointSizeF(pt);
+            f.setWeight(w);
+            return f;
+        };
+
+        const qreal margin = 44.0;
+        const QRectF area(margin, margin, pw - 2.0 * margin, ph - 2.0 * margin);
+
+        if (mode == 0) {
+            // CD jewel case insert: 4.75 x 4.75 in (342 x 342 pt) centered frame.
+            const qreal box = qMin(342.0, qMin(area.width(), area.height()));
+            const QRectF insertRect(area.left() + (area.width() - box) / 2.0, area.top() + 20.0, box, box);
+            painter.setPen(QPen(QColor(QStringLiteral("#b0b0b5")), 0.75, Qt::DashLine));
+            painter.setBrush(Qt::white);
+            painter.drawRect(insertRect);
+
+            qreal y = insertRect.top() + 18.0;
+            const qreal x = insertRect.left() + 16.0;
+            const qreal w = insertRect.width() - 32.0;
+            painter.setFont(makeFont(13.0, QFont::Bold));
+            painter.setPen(QColor(QStringLiteral("#111111")));
+            painter.drawText(QRectF(x, y, w, 18.0), Qt::AlignLeft | Qt::AlignVCenter, heading);
+            y += 18.0;
+            painter.setFont(makeFont(8.5));
+            painter.setPen(QColor(QStringLiteral("#6e6e73")));
+            painter.drawText(QRectF(x, y, w, 13.0), Qt::AlignLeft | Qt::AlignVCenter,
+                             QStringLiteral("%1 · %2 %3").arg(theme.trimmed().isEmpty() ? QStringLiteral("CD Insert") : theme.trimmed())
+                                 .arg(tracks.size()).arg(tracks.size() == 1 ? QStringLiteral("song") : QStringLiteral("songs")));
+            y += 17.0;
+            painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.5));
+            painter.drawLine(QPointF(x, y), QPointF(x + w, y));
+            y += 8.0;
+
+            painter.setFont(makeFont(8.5));
+            int idx = 1;
+            for (const QVariant &v : tracks) {
+                if (y + 13.0 > insertRect.bottom() - 12.0)
+                    break;
+                const QVariantMap t = v.toMap();
+                const QString name = t.value(QStringLiteral("title")).toString();
+                const QString dur = formatTime(t.value(QStringLiteral("durationMs")).toLongLong());
+                painter.setPen(QColor(QStringLiteral("#111111")));
+                painter.drawText(QRectF(x, y, w - 42.0, 13.0), Qt::AlignLeft | Qt::AlignVCenter,
+                                 QStringLiteral("%1. %2").arg(idx).arg(name));
+                painter.setPen(QColor(QStringLiteral("#6e6e73")));
+                painter.drawText(QRectF(x + w - 40.0, y, 40.0, 13.0), Qt::AlignRight | Qt::AlignVCenter, dur);
+                y += 13.5;
+                ++idx;
+            }
+        } else {
+            auto drawHeader = [&](const QString &subtitle) -> qreal {
+                qreal y = area.top();
+                painter.setFont(makeFont(15.0, QFont::Bold));
+                painter.setPen(QColor(QStringLiteral("#111111")));
+                painter.drawText(QRectF(area.left(), y, area.width() - 110.0, 22.0), Qt::AlignLeft | Qt::AlignVCenter, heading);
+                painter.setFont(makeFont(9.0));
+                painter.setPen(QColor(QStringLiteral("#6e6e73")));
+                painter.drawText(QRectF(area.left(), y, area.width(), 22.0), Qt::AlignRight | Qt::AlignVCenter,
+                                 QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy")));
+                y += 22.0;
+                painter.drawText(QRectF(area.left(), y, area.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, subtitle);
+                y += 18.0;
+                painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.75));
+                painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
+                return y + 10.0;
+            };
+
+            if (mode == 2) {
+                // Album list grouped by album name.
+                QMap<QString, QVariantList> albums;
+                for (const QVariant &v : tracks) {
+                    const QVariantMap t = v.toMap();
+                    const QString alb = t.value(QStringLiteral("album")).toString().trimmed();
+                    albums[alb.isEmpty() ? QStringLiteral("Unknown Album") : alb].append(t);
+                }
+                qreal y = drawHeader(QStringLiteral("Album List · %1 %2").arg(albums.size()).arg(albums.size() == 1 ? QStringLiteral("album") : QStringLiteral("albums")));
+                for (auto it = albums.cbegin(); it != albums.cend(); ++it) {
+                    const QVariantList &alTracks = it.value();
+                    qint64 totalMs = 0;
+                    QString artist;
+                    for (const QVariant &tv : alTracks) {
+                        const QVariantMap tm = tv.toMap();
+                        totalMs += qMax<qint64>(0, tm.value(QStringLiteral("durationMs")).toLongLong());
+                        if (artist.isEmpty())
+                            artist = tm.value(QStringLiteral("artist")).toString().trimmed();
+                    }
+                    if (y + 34.0 > area.bottom()) {
+                        pdf.newPage();
+                        y = area.top();
+                    }
+                    painter.setFont(makeFont(11.0, QFont::DemiBold));
+                    painter.setPen(QColor(QStringLiteral("#111111")));
+                    painter.drawText(QRectF(area.left(), y, area.width() - 90.0, 16.0), Qt::AlignLeft | Qt::AlignVCenter, it.key());
+                    painter.setFont(makeFont(9.0));
+                    painter.setPen(QColor(QStringLiteral("#6e6e73")));
+                    painter.drawText(QRectF(area.left(), y, area.width(), 16.0), Qt::AlignRight | Qt::AlignVCenter,
+                                     QStringLiteral("%1 songs · %2").arg(alTracks.size()).arg(formatTime(totalMs)));
+                    y += 16.0;
+                    if (!artist.isEmpty()) {
+                        painter.drawText(QRectF(area.left(), y, area.width(), 13.0), Qt::AlignLeft | Qt::AlignVCenter, artist);
+                        y += 14.0;
+                    }
+                    int n = 1;
+                    for (const QVariant &tv : alTracks) {
+                        if (y + 14.0 > area.bottom()) {
+                            pdf.newPage();
+                            y = area.top();
+                        }
+                        const QVariantMap tm = tv.toMap();
+                        painter.setFont(makeFont(9.0));
+                        painter.setPen(QColor(QStringLiteral("#222222")));
+                        painter.drawText(QRectF(area.left() + 14.0, y, area.width() - 68.0, 14.0), Qt::AlignLeft | Qt::AlignVCenter,
+                                         QStringLiteral("%1. %2").arg(n).arg(tm.value(QStringLiteral("title")).toString()));
+                        painter.setPen(QColor(QStringLiteral("#6e6e73")));
+                        painter.drawText(QRectF(area.right() - 48.0, y, 48.0, 14.0), Qt::AlignRight | Qt::AlignVCenter,
+                                         formatTime(tm.value(QStringLiteral("durationMs")).toLongLong()));
+                        y += 14.5;
+                        ++n;
+                    }
+                    y += 8.0;
+                }
+            } else {
+                // Song list table.
+                qint64 totalMs = 0;
+                for (const QVariant &v : tracks)
+                    totalMs += qMax<qint64>(0, v.toMap().value(QStringLiteral("durationMs")).toLongLong());
+                qreal y = drawHeader(QStringLiteral("Song List · %1 %2 · %3")
+                                         .arg(tracks.size())
+                                         .arg(tracks.size() == 1 ? QStringLiteral("song") : QStringLiteral("songs"))
+                                         .arg(formatTime(totalMs)));
+
+                const qreal colNum = 28.0;
+                const qreal colTime = 52.0;
+                const qreal avail = area.width() - colNum - colTime;
+                const qreal colTitle = avail * 0.42;
+                const qreal colArtist = avail * 0.28;
+                const qreal colAlbum = avail - colTitle - colArtist;
+
+                auto drawCols = [&](qreal cy) {
+                    painter.setFont(makeFont(8.5, QFont::DemiBold));
+                    painter.setPen(QColor(QStringLiteral("#6e6e73")));
+                    painter.drawText(QRectF(area.left(), cy, colNum, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("#"));
+                    painter.drawText(QRectF(area.left() + colNum, cy, colTitle - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("Title"));
+                    painter.drawText(QRectF(area.left() + colNum + colTitle, cy, colArtist - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("Artist"));
+                    painter.drawText(QRectF(area.left() + colNum + colTitle + colArtist, cy, colAlbum - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("Album"));
+                    painter.drawText(QRectF(area.right() - colTime, cy, colTime, 15.0), Qt::AlignRight | Qt::AlignVCenter, QStringLiteral("Time"));
+                };
+                drawCols(y);
+                y += 17.0;
+
+                int rowIdx = 1;
+                for (const QVariant &v : tracks) {
+                    if (y + 16.0 > area.bottom()) {
+                        pdf.newPage();
+                        y = area.top();
+                        drawCols(y);
+                        y += 17.0;
+                    }
+                    if (rowIdx % 2 == 0)
+                        painter.fillRect(QRectF(area.left(), y, area.width(), 16.0), QColor(QStringLiteral("#f5f5f7")));
+                    const QVariantMap t = v.toMap();
+                    const QFontMetricsF fm(makeFont(9.0));
+                    painter.setFont(makeFont(9.0));
+                    painter.setPen(QColor(QStringLiteral("#6e6e73")));
+                    painter.drawText(QRectF(area.left(), y, colNum, 16.0), Qt::AlignLeft | Qt::AlignVCenter, QString::number(rowIdx));
+                    painter.setPen(QColor(QStringLiteral("#111111")));
+                    painter.drawText(QRectF(area.left() + colNum, y, colTitle - 8.0, 16.0), Qt::AlignLeft | Qt::AlignVCenter,
+                                     fm.elidedText(t.value(QStringLiteral("title")).toString(), Qt::ElideRight, colTitle - 8.0));
+                    painter.drawText(QRectF(area.left() + colNum + colTitle, y, colArtist - 8.0, 16.0), Qt::AlignLeft | Qt::AlignVCenter,
+                                     fm.elidedText(t.value(QStringLiteral("artist")).toString(), Qt::ElideRight, colArtist - 8.0));
+                    painter.drawText(QRectF(area.left() + colNum + colTitle + colArtist, y, colAlbum - 8.0, 16.0), Qt::AlignLeft | Qt::AlignVCenter,
+                                     fm.elidedText(t.value(QStringLiteral("album")).toString(), Qt::ElideRight, colAlbum - 8.0));
+                    painter.setPen(QColor(QStringLiteral("#6e6e73")));
+                    painter.drawText(QRectF(area.right() - colTime, y, colTime, 16.0), Qt::AlignRight | Qt::AlignVCenter,
+                                     formatTime(t.value(QStringLiteral("durationMs")).toLongLong()));
+                    y += 16.5;
+                    ++rowIdx;
+                }
+            }
+        }
+        painter.end();
+    }
+
+    if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(path).constData()) != 0) {
+        QFile::remove(tmpPath);
+        return false;
+    }
+    return true;
 }
 
 void App::revealInFiles(const QString &path) const

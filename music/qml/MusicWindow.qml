@@ -214,10 +214,7 @@ Window {
             showNormal();
     }
     function fmtDurationMs(ms) {
-        const total = Math.max(0, Math.floor((ms || 0) / 1000));
-        const m = Math.floor(total / 60);
-        const s = total % 60;
-        return m + ":" + (s < 10 ? "0" : "") + s;
+        return App.formatTime(ms || 0);
     }
     function openSmartPlaylist() { smartPlaylistSheet.open(); }
     readonly property var smartPlaylists: {
@@ -389,7 +386,38 @@ Window {
         homeSharingSheet.open("My Library");
     }
     function openStoreAuth() { storeAuthSheet.open(); }
-    function openPrint() { printSheet.open(); }
+    function printableTracks() {
+        if (win.selectedAlbum !== "")
+            return Library.tracksForAlbum(win.selectedAlbum);
+        if (win.section === "playlist" && win.selectedPlaylist !== "")
+            return Library.tracksForPlaylist(win.selectedPlaylist);
+        if (win.section === "smart" && win.selectedPlaylist !== "") {
+            const spl = win.smartPlaylists.find(s => s.id === win.selectedPlaylist);
+            if (spl) return win.tracksForSmartPlaylist(spl);
+        }
+        if (win.section === "artists" && win.selectedArtist !== "")
+            return Library.tracksForArtist(win.selectedArtist);
+        return (Library.tracks || []).slice();
+    }
+    function openPrint() {
+        const title = pageTitle.text || "Music Library";
+        const snapshot = win.printableTracks();
+        printSheet.onPageSetup = () => {
+            const mode = printSheet.printMode;
+            const theme = printSheet.selectedTheme;
+            printSheet.dismiss();
+            Printing.show({
+                title: title,
+                make: (file, size) => App.makePrintPdf(title, mode, theme, snapshot, file, size)
+            }, win);
+        };
+        printSheet.open((mode, theme) => {
+            Printing.show({
+                title: title,
+                make: (file, size) => App.makePrintPdf(title, mode, theme, snapshot, file, size)
+            }, win);
+        });
+    }
     function openSongInfo(track) {
         const t = (track && track.path) ? track : Library.currentTrack;
         if (!t || !t.path) return;

@@ -7,11 +7,12 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Multimedia)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2 DBus Multimedia Pdf)
 find_package(Qt6 QUIET COMPONENTS WebEngineQuick)
 find_package(KF6WindowSystem REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(TAGLIB REQUIRED IMPORTED_TARGET taglib)
+pkg_check_modules(CUPS REQUIRED IMPORTED_TARGET cups)
 qt_standard_project_setup(REQUIRES 6.8)
 
 qt_add_executable(ambrosia-music
@@ -27,6 +28,8 @@ set_source_files_properties(../kit/PreferencesWindow.qml PROPERTIES QT_RESOURCE_
 set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS Preferences.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(../kit/PrefCheck.qml PROPERTIES QT_RESOURCE_ALIAS PrefCheck.qml)
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
+set_source_files_properties(../kit/PrintPanel.qml PROPERTIES QT_RESOURCE_ALIAS PrintPanel.qml)
+set_source_files_properties(../kit/Printing.qml PROPERTIES QT_RESOURCE_ALIAS Printing.qml QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(ambrosia-music
     URI Music
@@ -34,6 +37,7 @@ qt_add_qml_module(ambrosia-music
     SOURCES
         src/app.h src/app.cpp
         src/library.h src/library.cpp
+        ../kit/printing.h ../kit/printing.cpp
     QML_FILES
         ../kit/AboutWindow.qml
         ../kit/About.qml
@@ -41,6 +45,8 @@ qt_add_qml_module(ambrosia-music
         ../kit/Preferences.qml
         ../kit/PrefCheck.qml
         ../kit/PrefPopup.qml
+        ../kit/PrintPanel.qml
+        ../kit/Printing.qml
         qml/Main.qml
         qml/MusicWindow.qml
         qml/Look.qml
@@ -90,7 +96,7 @@ qt_add_qml_module(ambrosia-music
 
 target_include_directories(ambrosia-music PRIVATE src ../kit)
 target_link_libraries(ambrosia-music PRIVATE
-    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Multimedia KF6::WindowSystem PkgConfig::TAGLIB
+    Qt6::Widgets Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Multimedia Qt6::Pdf KF6::WindowSystem PkgConfig::TAGLIB PkgConfig::CUPS
 )
 if(TARGET Qt6::WebEngineQuick)
     target_compile_definitions(ambrosia-music PRIVATE AMBROSIA_HAS_WEBENGINE=1)
