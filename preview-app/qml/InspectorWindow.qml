@@ -220,21 +220,21 @@ Item {
                                 id: infoRow
                                 required property var modelData
                                 required property int index
-                                readonly property bool wrapped: labelMetrics.advanceWidth + valueMetrics.advanceWidth > card.width - 30
+                                readonly property bool wrapped: labelMetrics.advanceWidth + valueMetrics.advanceWidth > card.width - 24
                                 width: rowsCol.width
                                 height: (index > 0 ? 1 : 0) + (wrapped ? 56 : 36)
 
                                 TextMetrics {
                                     id: labelMetrics
                                     font.family: Theme.uiFont
-                                    font.pixelSize: 12
-                                    font.weight: 500
+                                    font.pixelSize: 11
+                                    font.weight: Font.Medium
                                     text: infoRow.modelData.label
                                 }
                                 TextMetrics {
                                     id: valueMetrics
                                     font.family: Theme.uiFont
-                                    font.pixelSize: 12
+                                    font.pixelSize: 11
                                     text: infoRow.modelData.value
                                 }
 
@@ -252,21 +252,21 @@ Item {
                                     y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 10 : Math.round((36 - height) / 2))
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
-                                    font.pixelSize: 12
-                                    font.weight: 500
+                                    font.pixelSize: 11
+                                    font.weight: Font.Medium
                                     color: panel.labelInk
                                     renderType: Text.NativeRendering
                                 }
                                 Text {
-                                    x: infoRow.wrapped ? 10 : Math.max(10 + labelMetrics.advanceWidth + 8, parent.width - 10 - width)
-                                    width: infoRow.wrapped ? parent.width - 20 : Math.min(implicitWidth, parent.width - 20 - labelMetrics.advanceWidth - 8)
+                                    x: infoRow.wrapped ? 10 : Math.max(10 + labelMetrics.advanceWidth + 4, parent.width - 10 - width)
+                                    width: infoRow.wrapped ? parent.width - 20 : Math.min(implicitWidth, parent.width - 20 - labelMetrics.advanceWidth - 4)
                                     y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 32 : Math.round((36 - height) / 2))
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideMiddle
                                     text: panel.copiedRow === infoRow.modelData.label ? "Copied" : infoRow.modelData.value
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont
-                                    font.pixelSize: 12
+                                    font.pixelSize: 11
                                     color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk
                                     renderType: Text.NativeRendering
                                 }
