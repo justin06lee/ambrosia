@@ -18,11 +18,11 @@ Rectangle {
 
     signal cancelClicked()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
@@ -40,6 +40,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -83,6 +85,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }

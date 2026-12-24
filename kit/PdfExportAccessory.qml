@@ -18,19 +18,21 @@ Rectangle {
 
     signal paperSizeClicked()
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color segSelected: dark ? "#4f4d4d" : "#cdcdcd"
+    readonly property color labelInk: dark ? "#dadada" : "#515151"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color segSelected: dark ? "#5a5959" : "#d6d6d6"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
     Text {
-        x: -2; y: 15; width: 70; height: 16
+        x: 0; y: 15; width: 67; height: 16
         text: "Paper Size:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -57,6 +59,8 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Normal
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -85,12 +89,14 @@ Rectangle {
     }
 
     Text {
-        x: 0; y: 48.5; width: 68; height: 16
+        x: 0; y: 48.5; width: 70; height: 16
         text: "Orientation:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.letterSpacing: -0.35
+        font.weight: Font.Normal
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
     }
