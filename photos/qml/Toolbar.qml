@@ -67,8 +67,8 @@ Item {
             width: Look.circle
             height: Look.circle
             ToolButton {
-                x: 1
-                y: 1
+                x: 0
+                y: 0
                 window: toolbar.window
                 glyph: "sidebar"
                 glyphSize: 20
@@ -92,8 +92,8 @@ Item {
             width: Look.circle
             height: Look.circle
             ToolButton {
-                x: 1
-                y: 1
+                x: 0
+                y: 0
                 window: toolbar.window
                 glyph: "chevronLeft"
                 glyphSize: 18
@@ -375,7 +375,7 @@ Item {
             height: finder.height
             clip: true
             Glyph {
-                x: 11
+                x: 10
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
                 size: 16
