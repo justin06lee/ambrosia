@@ -111,6 +111,7 @@ Item {
                         anchors.fill: parent
                         visible: cell.itemKey !== ""
                         source: cell.itemKey !== "" ? strip.sourceForKey(cell.itemKey) : ""
+                        sourceSize: Qt.size(160, 160)
                         asynchronous: true
                         cache: true
                         fillMode: Image.PreserveAspectCrop

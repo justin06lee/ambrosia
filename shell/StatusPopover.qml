@@ -668,7 +668,11 @@ Item {
 
             Image {
                 anchors.fill: parent
-                source: pop.player?.trackArtUrl ?? ""
+                source: {
+                    const u = String(pop.player?.trackArtUrl ?? "");
+                    return /^(?:https?|file):\/\//i.test(u) ? u : "";
+                }
+                sourceSize: Qt.size(96, 96)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 visible: status === Image.Ready

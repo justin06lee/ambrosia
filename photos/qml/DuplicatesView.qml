@@ -289,6 +289,7 @@ Item {
                                                 source: tile.modelData.previewUrl
                                                     ? tile.modelData.previewUrl
                                                     : (tile.modelData.key ? "image://thumb/256/" + tile.modelData.key : "")
+                                                sourceSize: Qt.size(296, 244)
                                                 fillMode: Image.PreserveAspectCrop
                                                 asynchronous: true
                                                 cache: true

@@ -136,6 +136,7 @@ Item {
                 anchors.fill: parent
                 visible: sheet.previewSource !== ""
                 source: sheet.previewSource
+                sourceSize: Qt.size(190, 126)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 smooth: true

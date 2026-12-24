@@ -1429,6 +1429,7 @@ Window {
                     anchors.fill: parent
                     anchors.margins: win.slideshowFit ? 24 : 0
                     source: win.slideshowActive && !win.pdf && App.revision >= 0 ? App.shownAs(win.files[win.index] ?? "") : ""
+                    sourceSize: Qt.size(3840, 2160)
                     fillMode: win.slideshowFit ? Image.PreserveAspectFit : Image.Pad
                     smooth: true
                     mipmap: true
