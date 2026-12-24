@@ -26,7 +26,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: 16
-    color: Theme.dark ? "#3f3e3e" : "#fefefe"
+    color: Theme.dark ? "#414141" : "#fdfdfd"
     border.width: 1
     border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#a4a2a2" : "#8c8c8c") : (Theme.dark ? "#6d6b6b" : "#f0f0f0")
 
@@ -75,6 +75,8 @@ Rectangle {
         color: root.titleInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         renderType: Text.NativeRendering
@@ -87,6 +89,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -112,9 +116,9 @@ Rectangle {
         // Visual selection highlight when requested by sheet/shot harness
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
-            x: 6; y: 4
+            x: 6; y: 3.5
             width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 4)
-            height: parent.height - 8
+            height: parent.height - 7
             radius: 1.5
             color: root.selFill
         }
@@ -122,6 +126,8 @@ Rectangle {
             id: nameMetrics
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             text: root.documentName
         }
 
@@ -135,6 +141,8 @@ Rectangle {
             selectedTextColor: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -165,6 +173,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -194,6 +204,8 @@ Rectangle {
             selectedTextColor: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -225,6 +237,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -305,6 +319,8 @@ Rectangle {
             color: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             renderType: Text.NativeRendering

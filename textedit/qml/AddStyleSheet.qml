@@ -17,6 +17,7 @@ Item {
     property bool dark: Theme.dark
     property alias dk: root.dark
     property bool matchNib: false
+    property bool forceFocus: false
     property alias cardItem: card
 
     property string styleName: ""
@@ -57,15 +58,19 @@ Item {
         if (cb) cb(res);
     }
 
-    readonly property color bgColor: dk ? "#242222" : "#ffffff"
-    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property bool canAdd: root.styleName.trim() !== ""
+    readonly property color bgColor: dk ? "#2a2727" : "#ffffff"
+    readonly property color textPrimary: dk ? "#e6e5e5" : "#262626"
+    readonly property color textControl: dk ? "#e6e5e5" : "#242424"
+    readonly property color disabledFill: dk ? "#333131" : "#f6f6f6"
+    readonly property color disabledInk: dk ? "#6e6c6c" : "#c3c3c3"
     readonly property color fieldRim: dk ? "#383636" : "#d9d9d9"
-    readonly property color fieldFill: dk ? "#171717" : "#ffffff"
-    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dk ? "#434141" : "#dbdbdb"
-    readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
+    readonly property color fieldFill: dk ? "#191919" : "#ffffff"
+    readonly property color focusRing: dk ? "#2b6f9e" : "#89adf5"
+    readonly property color cbOff: dk ? "#424141" : "#e9e9e9"
+    readonly property color cbOn: dk ? "#4d4b4b" : "#dedede"
+    readonly property color ctrlFill: dk ? "#3d3a3a" : "#efefef"
+    readonly property color ctrlPressed: dk ? "#4a4747" : "#dedede"
 
     Rectangle {
         visible: !root.matchNib
@@ -114,19 +119,32 @@ Item {
         text: "Type a name for the style:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: 400
+        font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Style name text field (20, 42, 211x22)
     Rectangle {
+        readonly property bool focused: styleNameInput.activeFocus || root.forceFocus
         x: 19
         y: 41
         width: 213
         height: 24
         radius: 6
-        color: (Theme.increaseContrast || Theme.showBorders) ? (root.dk ? "#9a9a9a" : "#444444") : root.fieldRim
+        color: focused ? root.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (root.dk ? "#9a9a9a" : "#444444") : root.fieldRim)
+
+        Rectangle {
+            visible: parent.focused
+            anchors.fill: parent
+            anchors.margins: -2
+            radius: 8
+            color: "transparent"
+            border.width: 3
+            border.color: root.focusRing
+        }
 
         Rectangle {
             anchors.fill: parent
@@ -143,13 +161,15 @@ Item {
                 onTextEdited: root.styleName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 selectionColor: Theme.textHighlight
                 selectedTextColor: root.textPrimary
                 selectByMouse: true
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
                 Keys.onReturnPressed: root.submit()
                 Keys.onEnterPressed: root.submit()
                 Keys.onEscapePressed: root.dismiss()
@@ -227,9 +247,11 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -269,8 +291,10 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -288,7 +312,7 @@ Item {
         width: 72
         height: 20
         radius: 5
-        color: addMa.pressed ? root.ctrlPressed : root.ctrlFill
+        color: !root.canAdd ? root.disabledFill : (addMa.pressed ? root.ctrlPressed : root.ctrlFill)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.dk ? "#9a9a9a" : "#444444"
 
@@ -297,14 +321,17 @@ Item {
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textControl
-            renderType: Text.QtRendering
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            color: root.canAdd ? root.textControl : root.disabledInk
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
             id: addMa
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            enabled: root.canAdd
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: root.submit()
         }
     }

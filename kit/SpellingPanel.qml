@@ -13,7 +13,7 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#242323" : "#ffffff"
 
     property string word: ""
     onWordChanged: if (wordInput.text !== word) wordInput.text = word
@@ -33,16 +33,16 @@ Rectangle {
     signal guessClicked()
     signal languageSelected(string code, string name)
 
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color disabledFill: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#383737" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color disabledFill: dark ? "#2e2d2d" : "#f6f6f6"
     readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#383636" : "#d9d9d9")
-    readonly property color boxFill: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color boxFill: dark ? "#242323" : "#ffffff"
     readonly property color boxBorder: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#848280" : "#787878")
         : (dark ? "#353535" : "#e5e5e5")
@@ -81,7 +81,9 @@ Rectangle {
             color: parent.active ? root.ctrlInk : root.disabledInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: btnMouse
@@ -132,6 +134,8 @@ Rectangle {
             clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             MouseArea {
                 anchors.fill: parent
@@ -155,8 +159,9 @@ Rectangle {
         }
     }
 
-    // Grammar detail scroll box (macOS 27.3 draws bordered well even when empty)
+    // Grammar detail box (macOS 27.3 hides the grammar box when no grammar detail is present)
     Rectangle {
+        visible: root.grammarDetail.length > 0
         x: 20; y: 42; width: 275.5; height: 60
         color: root.boxFill
         border.width: 1
@@ -170,6 +175,9 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             wrapMode: Text.Wrap
         }
     }
@@ -200,6 +208,9 @@ Rectangle {
                     color: index === root.selectedGuess ? "#ffffff" : root.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -245,6 +256,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
@@ -352,6 +366,9 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 

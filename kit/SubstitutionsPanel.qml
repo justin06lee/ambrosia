@@ -12,7 +12,7 @@ Rectangle {
     implicitHeight: 126
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#232222" : "#ffffff"
 
     property bool smartDashes: true
     property bool smartLinks: false
@@ -25,11 +25,11 @@ Rectangle {
     signal replaceAllClicked()
     signal replaceInSelectionClicked()
 
-    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#373737" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#242424"
+    readonly property color checkOffFill: dark ? "#3e3d3d" : "#e9e9e9"
+    readonly property color checkOnFill: dark ? "#484848" : "#e0e0e0"
     readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
@@ -85,6 +85,9 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -126,6 +129,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -203,7 +209,9 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea { id: subBtnArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
