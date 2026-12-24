@@ -11,3 +11,16 @@ Keywords=preview;picture;image;photo;pdf;viewer;
 StartupNotify=true
 StartupWMClass=org.ambrosia.preview
 InitialPreference=20
+Actions=shot-region;shot-window;shot-screen;
+
+[Desktop Action shot-region]
+Name=Take Screenshot from Selection…
+Exec=ambrosia screenshot region
+
+[Desktop Action shot-window]
+Name=Take Screenshot from Window…
+Exec=ambrosia screenshot window
+
+[Desktop Action shot-screen]
+Name=Take Screenshot from Entire Screen
+Exec=ambrosia screenshot screen

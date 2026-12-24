@@ -9,3 +9,12 @@ Categories=Qt;Office;Utility;
 Keywords=note;notes;checklist;list;todo;memo;write;markdown;
 StartupNotify=true
 StartupWMClass=org.ambrosia.notes
+Actions=new-note;quick-note;
+
+[Desktop Action new-note]
+Name=New Note
+Exec=ambrosia-notes --new
+
+[Desktop Action quick-note]
+Name=Quick Note
+Exec=ambrosia-notes --quicknote

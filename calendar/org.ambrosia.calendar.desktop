@@ -10,3 +10,8 @@ Categories=Qt;Office;Calendar;
 Keywords=calendar;event;events;date;schedule;appointment;meeting;month;week;ics;
 StartupNotify=true
 StartupWMClass=org.ambrosia.calendar
+Actions=new-event;
+
+[Desktop Action new-event]
+Name=New Event
+Exec=ambrosia-calendar --new

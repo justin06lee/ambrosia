@@ -5,6 +5,7 @@ GenericName=Photo Library
 Comment=Your pictures by year, month and day, with favorites and albums
 Icon=org.ambrosia.photos
 Exec=ambrosia-photos %F
+MimeType=image/png;image/jpeg;image/heif;image/heic;image/webp;image/gif;image/tiff;image/bmp;video/mp4;video/quicktime;
 Categories=Qt;Graphics;Photography;Viewer;
 Keywords=photos;pictures;images;album;gallery;camera;library;
 StartupNotify=true

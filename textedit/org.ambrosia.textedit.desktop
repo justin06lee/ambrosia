@@ -10,3 +10,8 @@ Categories=Qt;Utility;TextEditor;
 Keywords=text;editor;write;note;rtf;document;
 StartupNotify=true
 StartupWMClass=org.ambrosia.textedit
+Actions=new-document;
+
+[Desktop Action new-document]
+Name=New Document
+Exec=ambrosia-textedit --new
