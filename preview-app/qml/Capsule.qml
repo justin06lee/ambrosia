@@ -51,9 +51,9 @@ Item {
                 x2: 0
                 y2: capsule.height
                 GradientStop { position: 0.0; color: Look.capsuleRim }
-                GradientStop { position: 0.36; color: Look.capsule }
-                GradientStop { position: 0.64; color: Look.capsule }
-                GradientStop { position: 1.0; color: Look.capsuleRim }
+                GradientStop { position: 0.34; color: Look.capsule }
+                GradientStop { position: 0.68; color: Look.capsule }
+                GradientStop { position: 1.0; color: Look.capsuleRimBottom }
             }
             PathSvg { path: capsule.pillPath }
         }
@@ -63,7 +63,12 @@ Item {
         anchors.fill: parent
         anchors.margins: 1
         radius: Math.max(0, capsule.cornerRadius - 1)
-        color: Look.capsule
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#595856" }
+            GradientStop { position: 0.14; color: "#52504e" }
+            GradientStop { position: 0.84; color: "#504e4c" }
+            GradientStop { position: 1.0; color: "#565452" }
+        }
     }
 
     Rectangle {
