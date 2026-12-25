@@ -32,7 +32,7 @@ Rectangle {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 0
+        x: -0.5
         y: 63
         width: root.width
         horizontalAlignment: Text.AlignHCenter
@@ -49,7 +49,7 @@ Rectangle {
         model: root.features
         Item {
             x: 157
-            y: 151 + index * 60
+            y: 151.5 + index * 60
             width: 336
             height: 40
 
@@ -101,6 +101,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.buttonLabel
             color: root.btnInk
             font.family: Theme.uiFont

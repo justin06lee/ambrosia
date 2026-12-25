@@ -33,7 +33,7 @@ Item {
     signal updated(string id, string name, string matchMode, var rules)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
@@ -148,12 +148,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -166,7 +166,7 @@ Item {
 
         // Row 1: Smart Album Name
         Text {
-            x: 20; y: 16; height: 24
+            x: 20; y: 16.5; height: 24
             verticalAlignment: Text.AlignVCenter
             text: "Smart Album Name:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -175,7 +175,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 148; y: 16; width: 349; height: 24; radius: 7.5
+            x: 148; y: 16; width: 349; height: 24; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -185,7 +185,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.albumName
                 onTextEdited: sheet.albumName = text
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
@@ -221,7 +221,7 @@ Item {
 
         // Row 2: Match condition label
         Text {
-            x: 20; y: 49; width: 340
+            x: 20; y: 48.5; width: 340
             text: (sheet.showRules && sheet.rules.length > 1)
                 ? ("Match " + sheet.matchMode + " of the following conditions:")
                 : "Match the following condition:"
@@ -361,8 +361,8 @@ Item {
             visible: sheet.showRules
             x: 20; y: card.height - 40; width: 266
             text: sheet.rules.length === 1 ? "1 condition active" : (sheet.rules.length + " conditions active")
-            font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
-            color: Theme.dark ? "#9a9a9a" : "#707070"
+            font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400; font.variableAxes: ({ opsz: 12 })
+            color: sheet.dark ? "#9a9a9a" : "#707070"
             renderType: Text.NativeRendering
         }
 
@@ -374,8 +374,10 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -391,8 +393,10 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

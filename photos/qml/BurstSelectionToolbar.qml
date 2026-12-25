@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property int photoCount: 0
     property string burstTitle: "Burst (" + photoCount + " Photos)"
     property string promptText: "Make a Selection"
@@ -52,13 +52,14 @@ Rectangle {
         renderType: Text.NativeRendering
     }
 
-    // Cancel button (x=769, y=4, w=66, h=24, r=6)
+    // Cancel button (x=769, y=4, w=66, h=24, r=7)
     Rectangle {
-        x: root.width - 138; y: 4; width: 66; height: 24; radius: 6
+        x: root.width - 138; y: 4; width: 66; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.cancelLabel
             color: root.btnInk
             font.family: Theme.uiFont
@@ -75,13 +76,14 @@ Rectangle {
         }
     }
 
-    // Done button (x=843, y=4, w=56, h=24, r=6)
+    // Done button (x=843, y=4, w=56, h=24, r=7)
     Rectangle {
-        x: root.width - 64; y: 4; width: 56; height: 24; radius: 6
+        x: root.width - 64; y: 4; width: 56; height: 24; radius: 7
         color: root.primaryFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.doneLabel
             color: root.primaryInk
             font.family: Theme.uiFont
