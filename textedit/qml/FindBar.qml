@@ -41,10 +41,10 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#262322" : "#ffffff"
 
-    readonly property color btnFill: dark ? "#393737" : "#ebebeb"
+    readonly property color btnFill: dark ? "#393737" : "#efefef"
     readonly property color btnPress: dark ? "#454343" : "#dcdcdc"
     readonly property color btnRule: dark ? "#646363" : "#b4b4b4"
-    readonly property color btnText: dark ? "#e4e3e3" : "#242424"
+    readonly property color btnText: dark ? "#e8e7e7" : "#242424"
     readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: dark ? "#2e2c2c" : "#ebebeb"
 
@@ -134,7 +134,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: bar.dark ? 500 : 450
             font.variableAxes: ({ "opsz": 11 })
             color: bar.dark ? "#fafafa" : "#060606"
             selectionColor: Theme.textHighlight
@@ -176,6 +176,7 @@ Rectangle {
             visible: entry.text === ""
             text: field.hint
             font.pixelSize: 11
+            font.weight: bar.dark ? 500 : 400
             color: bar.dark ? "#9a9999" : "#8b8b8b"
         }
         Label {
@@ -361,6 +362,7 @@ Rectangle {
             anchors.centerIn: parent
             text: "Done"
             font.pixelSize: 11
+            font.weight: bar.dark ? 500 : 450
             color: bar.btnText
         }
         MouseArea {
@@ -420,6 +422,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "Replace"
             font.pixelSize: 11
+            font.weight: bar.dark ? 500 : 450
             color: bar.dark ? "#dedddd" : "#272727"
         }
         MouseArea {
@@ -432,9 +435,9 @@ Rectangle {
         id: replace
         visible: bar.replacing
         x: 7
-        y: 29
+        y: 30
         width: search.width
-        height: 24
+        height: 22
         hint: "Replace"
         forceFocused: bar.forceFocusReplace
         onAccepted: bar.replaceOne()
@@ -477,6 +480,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "Replace"
                 font.pixelSize: 11
+                font.weight: bar.dark ? 500 : 450
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }
@@ -519,6 +523,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "All"
                 font.pixelSize: 11
+                font.weight: bar.dark ? 500 : 450
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }
