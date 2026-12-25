@@ -18,18 +18,18 @@ Item {
     signal canceled()
     signal accepted(int index)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color placeholderInk: dark ? "#a6a5a5" : "#828282"
-    readonly property color radioOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color radioOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color radioOff: dark ? "#343434" : "#dedede"
+    readonly property color radioOn: dark ? "#3e3e3e" : "#d4d4d4"
     readonly property color radioDot: dark ? "#e3e2e2" : "#212121"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
     readonly property color listBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color listBorder: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -45,7 +45,7 @@ Item {
             Rectangle {
                 visible: root.typeMode === 0
                 anchors.centerIn: parent
-                width: 6; height: 6; radius: 3
+                width: 4.5; height: 4.5; radius: 2.25
                 color: root.radioDot
             }
         }
@@ -54,7 +54,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: "Record Types"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -71,7 +71,7 @@ Item {
             Rectangle {
                 visible: root.typeMode === 1
                 anchors.centerIn: parent
-                width: 6; height: 6; radius: 3
+                width: 4.5; height: 4.5; radius: 2.25
                 color: root.radioDot
             }
         }
@@ -80,7 +80,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: "Attribute Types"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -119,7 +119,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: "Show all"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -172,7 +172,8 @@ Item {
             color: root.placeholderInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -186,8 +187,9 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.searchText = text
         }
     }
@@ -218,7 +220,8 @@ Item {
                     color: index === root.selectedIndex ? "#ffffff" : root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -237,10 +240,11 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         font.weight: Font.Normal
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Cancel button (189, 378, 66x24, r=6)
@@ -257,7 +261,8 @@ Item {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -280,7 +285,8 @@ Item {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent

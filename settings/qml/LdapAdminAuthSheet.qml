@@ -9,7 +9,7 @@ Rectangle {
     implicitHeight: 150
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string administrator: ""
@@ -20,9 +20,9 @@ Rectangle {
     signal accepted()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Text {
@@ -33,8 +33,9 @@ Rectangle {
         text: "Directory Administrator:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Rectangle {
         x: 172
@@ -55,6 +56,7 @@ Rectangle {
             onTextEdited: root.administrator = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelText
             clip: true
         }
@@ -68,8 +70,9 @@ Rectangle {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Rectangle {
         x: 172
@@ -92,6 +95,7 @@ Rectangle {
             onTextEdited: root.password = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelText
             clip: true
         }
@@ -105,9 +109,10 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelText
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Cancel (324, 106, 66x24)
@@ -124,8 +129,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -147,8 +153,9 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
