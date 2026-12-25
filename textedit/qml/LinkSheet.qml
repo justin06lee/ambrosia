@@ -79,7 +79,7 @@ Rectangle {
             radius: 6
             color: sheet.dark ? "#191919" : "#ffffff"
             border.width: 1
-            border.color: field.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#8a8888" : "#8c8c8c") : (sheet.dark ? "#383636" : "#d9d9d9"))
+            border.color: field.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#8a8888" : "#8c8c8c") : (sheet.dark ? "#383636" : "#e5e5e5"))
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent

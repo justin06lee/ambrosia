@@ -49,18 +49,18 @@ Rectangle {
         name: "chevronDown"
         rotation: 180
         size: 12.5
-        weight: 2.2
+        weight: 1.8
         color: Theme.color.label.primary
-        opacity: stepper.enabled ? 1 : 0.35
+        opacity: stepper.enabled ? 1 : 0.25
     }
     Glyph {
         anchors.horizontalCenter: parent.horizontalCenter
         y: parent.height * 0.5 - 0.5
         name: "chevronDown"
         size: 12.5
-        weight: 2.2
+        weight: 1.8
         color: Theme.color.label.primary
-        opacity: stepper.enabled && stepper.downEnabled ? 1 : 0.35
+        opacity: stepper.enabled && stepper.downEnabled ? 1 : 0.25
     }
     MouseArea {
         id: tap

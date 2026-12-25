@@ -328,8 +328,8 @@ Window {
         onEntered: (value) => panel.go(panel.editor.setTableSize(panel.table.rows, value))
     }
     Stepper { x: 83; y: 81; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows, panel.table.columns + by)) }
-    Push { x: 124; y: 34; text: "Merge Cells"; able: panel.on && panel.table.merge; onClicked: panel.go(panel.editor.mergeCells()) }
-    Push { x: 124; y: 60; text: "Split Cells"; able: panel.on && panel.table.split; onClicked: panel.go(panel.editor.splitCells()) }
+    Push { x: 124; y: 34; text: "Merge Cells"; able: panel.on && Boolean(panel.table.merge); onClicked: panel.go(panel.editor.mergeCells()) }
+    Push { x: 124; y: 60; text: "Split Cells"; able: panel.on && Boolean(panel.table.split); onClicked: panel.go(panel.editor.splitCells()) }
     Push { x: 124; y: 88; text: "Nest Table"; able: false }
 
     Rule { y: 115.5 }

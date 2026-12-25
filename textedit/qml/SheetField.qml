@@ -53,7 +53,7 @@ Rectangle {
             ? (dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
                 ? (dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (dark ? "#383636" : "#d9d9d9")
+                : (dark ? "#383636" : "#e5e5e5")
 
     // The ring a Mac draws round the field that has the keys.
     Rectangle {
