@@ -28,7 +28,8 @@ Rectangle {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 10
+        anchors.horizontalCenterOffset: 0.5
+        y: 10.5
         text: root.heading
         color: root.inkPrimary
         font.family: Theme.uiFont
@@ -77,6 +78,7 @@ Rectangle {
                     color: root.inkPrimary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
                 }
 
@@ -87,6 +89,7 @@ Rectangle {
                     color: root.inkSecondary
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
                     renderType: Text.NativeRendering
                 }
             }
@@ -99,11 +102,12 @@ Rectangle {
         y: 263
         width: 102.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Stop Sharing"
             color: root.btnInk
             font.family: Theme.uiFont
@@ -123,11 +127,12 @@ Rectangle {
         y: 263
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Done"
             color: root.btnInk
             font.family: Theme.uiFont

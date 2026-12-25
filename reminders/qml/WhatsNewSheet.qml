@@ -31,7 +31,7 @@ Rectangle {
 
     Text {
         x: 0
-        y: 104.5
+        y: 104
         width: root.width
         horizontalAlignment: Text.AlignHCenter
         text: root.heading
@@ -39,7 +39,6 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 48
         font.weight: Font.Bold
-        font.letterSpacing: Theme.trackingFor(48)
         font.variableAxes: ({ opsz: 48 })
         renderType: Text.NativeRendering
     }
@@ -57,11 +56,13 @@ Rectangle {
                 y: 21
                 width: 17
                 height: 17
+                property color fillCol: root.dark ? "#0091ff" : "#0088ff"
+                onFillColChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = root.dark ? "#0091ff" : "#0088ff";
+                    ctx.fillStyle = fillCol;
                     ctx.beginPath();
                     ctx.moveTo(8.5, 0.5);
                     ctx.lineTo(16.5, 8.5);
@@ -70,28 +71,24 @@ Rectangle {
                     ctx.closePath();
                     ctx.fill();
                 }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
-                }
             }
 
             Text {
                 x: 90
-                y: 10
+                y: 9.5
                 width: 305
                 text: modelData.title
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 16
-                font.weight: Font.Bold
+                font.weight: Font.DemiBold
                 font.variableAxes: ({ opsz: 16 })
                 renderType: Text.NativeRendering
             }
 
             Text {
                 x: 90
-                y: 34
+                y: 34.5
                 width: 305
                 text: modelData.body
                 color: root.inkSecondary
@@ -113,6 +110,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.buttonLabel
             color: root.btnInk
             font.family: Theme.uiFont
