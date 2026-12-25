@@ -15,6 +15,7 @@ Rectangle {
     property var window: null
     property bool dark: Theme.dark
     property bool matchNib: false
+    property bool forceFocus: false
     // Called with the address as typed, or "" to take the link away.
     property var then: null
 
@@ -51,7 +52,7 @@ Rectangle {
         anchors.centerIn: parent
         width: 350
         height: 135
-        radius: sheet.matchNib ? 0 : 16
+        radius: 17
         color: sheet.dark ? "#2a2726" : "#ffffff"
         border.width: sheet.matchNib ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#9a9a9a" : "#444444") : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
@@ -79,13 +80,13 @@ Rectangle {
             radius: 6
             color: sheet.dark ? "#191919" : "#ffffff"
             border.width: 1
-            border.color: field.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#8a8888" : "#8c8c8c") : (sheet.dark ? "#383636" : "#e5e5e5"))
+            border.color: (field.activeFocus || sheet.forceFocus) ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#8a8888" : "#8c8c8c") : (sheet.dark ? "#383636" : "#e5e5e5"))
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: -3
                 radius: parent.radius + 3
-                visible: field.activeFocus
+                visible: field.activeFocus || sheet.forceFocus
                 color: "transparent"
                 border.width: 3
                 border.color: Theme.accentName === "blue" ? (sheet.dark ? "#286d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
@@ -171,7 +172,7 @@ Rectangle {
             y: 99
             width: 56
             small: true
-            primary: !sheet.matchNib
+            primary: true
             face: sheet.dark ? "#3d3a39" : "#ebebeb"
             text: "OK"
             onClicked: sheet.answer(field.text)

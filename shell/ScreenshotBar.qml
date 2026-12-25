@@ -25,14 +25,14 @@ Item {
     readonly property bool recordingMode: mode.startsWith("record-")
     readonly property color ink: Theme.increaseContrast
         ? (Theme.dark ? "#f0f0f0" : "#111111")
-        : (Theme.dark ? "#6b6b6b" : "#222222")
+        : (Theme.dark ? "#909090" : "#7c7c7c")
     readonly property color selectedInk: Theme.increaseContrast
         ? (Theme.dark ? "#ffffff" : "#000000")
-        : (Theme.dark ? "#888888" : "#090909")
+        : (Theme.dark ? "#a4a4a4" : "#686868")
     readonly property color sepColor: Theme.increaseContrast
         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.32))
-        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18))
-    readonly property color pillColor: Theme.dark ? "#2d2d2d" : "#7c7c7c"
+        : (Theme.dark ? "#575757" : "#d1d1d1")
+    readonly property color pillColor: Theme.dark ? "#575757" : "#d1d1d1"
     readonly property color hoverColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
 
     signal dismissed()
@@ -50,9 +50,9 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 16
-        tint: Theme.dark ? "#141414" : "#909090"
-        rimColor: Theme.dark ? "#2c2c2c" : "#a8a8a8"
-        edgeColor: Theme.dark ? "#090909" : "#444444"
+        tint: Theme.dark ? "#414141" : "#e3e3e3"
+        rimColor: Theme.dark ? "#5d5d5d" : "#f5f5f5"
+        edgeColor: Theme.dark ? "#181818" : "#b0b0b0"
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -81,7 +81,7 @@ Item {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    strokeColor: Theme.dark ? "#141414" : "#909090"
+                    strokeColor: Theme.dark ? "#414141" : "#e3e3e3"
                     strokeWidth: 1.4
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
@@ -89,7 +89,7 @@ Item {
                     PathLine { x: 10.6; y: 10.6 }
                 }
                 ShapePath {
-                    strokeColor: Theme.dark ? "#141414" : "#909090"
+                    strokeColor: Theme.dark ? "#414141" : "#e3e3e3"
                     strokeWidth: 1.4
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
@@ -424,7 +424,7 @@ Item {
         color: actMouse.pressed
             ? Theme.accent.pressed
             : (Theme.accentName === "blue" && !Theme.increaseContrast
-                ? (Theme.dark ? "#00b0ff" : "#0062d1")
+                ? (Theme.dark ? "#00c0ff" : "#007aff")
                 : Theme.accent.bg)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.35)
@@ -434,7 +434,7 @@ Item {
             text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
             style: Theme.text.body
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.DemiBold
             color: Theme.accent.fg
         }
 
