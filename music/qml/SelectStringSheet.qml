@@ -153,17 +153,18 @@ Item {
             }
         }
 
-        // Cancel button (176, 247, 66×24, r=6)
+        // Cancel button (176, 247, 66×24, r=7)
         Rectangle {
             x: 176
             y: 247
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -179,17 +180,18 @@ Item {
             }
         }
 
-        // OK button (250, 247, 84×24, r=6)
+        // OK button (250, 247, 84×24, r=7)
         Rectangle {
             x: 250
             y: 247
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
