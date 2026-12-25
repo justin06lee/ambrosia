@@ -150,10 +150,8 @@ Item {
             }
 
             Canvas {
-                width: 10; height: 14
-                anchors.right: parent.right
-                anchors.rightMargin: 9
-                anchors.verticalCenter: parent.verticalCenter
+                x: parent.width - 20; y: 4.5
+                width: 12; height: 15
                 property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
@@ -165,12 +163,12 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 5.2);
-                    ctx.lineTo(5.0, 2.2);
-                    ctx.lineTo(8.0, 5.2);
-                    ctx.moveTo(2.0, 8.8);
-                    ctx.lineTo(5.0, 11.8);
-                    ctx.lineTo(8.0, 8.8);
+                    ctx.moveTo(2.8, 6.0);
+                    ctx.lineTo(6.0, 2.8);
+                    ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4);
+                    ctx.lineTo(6.0, 12.6);
+                    ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -360,7 +358,7 @@ Item {
         Rectangle {
             x: 440; y: 277.5; width: 84; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
+                : okMa.pressed ? "#0066d6" : "#017aff"
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
