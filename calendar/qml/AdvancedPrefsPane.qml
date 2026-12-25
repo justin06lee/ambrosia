@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool naturalLanguage: false
     property bool timeZoneSupport: false
     property bool eventsInYearView: false

@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool showSteppers: dark
     property var dayLabels: [
         "<<do not localize>>", "<<do not localize>>", "<<do not localize>>",
@@ -32,7 +32,7 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#383737" : "#eaeaea"
@@ -129,9 +129,9 @@ Rectangle {
                 border.width: root.dark ? 0 : 1
                 border.color: root.fieldBorder
                 Text {
-                    x: 0; y: -0.5; width: parent.width - 4; height: parent.height
+                    x: 0; y: -0.5; width: parent.width - 2.5; height: parent.height
                     text: root.startTime; color: root.labelInk
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 })
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 })
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     renderType: Text.NativeRendering
                 }
@@ -151,9 +151,9 @@ Rectangle {
                 border.width: root.dark ? 0 : 1
                 border.color: root.fieldBorder
                 Text {
-                    x: 0; y: -0.5; width: parent.width - 4; height: parent.height
+                    x: 0; y: -0.5; width: parent.width - 2.5; height: parent.height
                     text: root.endTime; color: root.labelInk
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 })
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); font.features: ({ "tnum": 1 })
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     renderType: Text.NativeRendering
                 }
