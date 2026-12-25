@@ -347,21 +347,21 @@ Window {
         { name: "4", label: "4" }, { name: "5", label: "5" }, { name: "6", label: "6" }, { name: "−", label: "−", kind: "operator" },
         { name: "NEG", label: "NEG", kind: "science" }, { name: "RoL", label: "RoL", kind: "science" }, { name: "RoR", label: "RoR", kind: "science" },
         { name: "1", label: "1" }, { name: "2", label: "2" }, { name: "3", label: "3" }, { name: "+", label: "+", kind: "operator" },
-        { name: "mod", label: "mod", kind: "science" }, { name: "flip8", label: "flip<sub>8</sub>", kind: "science" }, { name: "flip16", label: "flip<sub>16</sub>", kind: "science" },
+        { name: "mod", label: "mod", kind: "science" }, { name: "flip8", label: "flip<sub style='font-size:12px'>8</sub>", kind: "science" }, { name: "flip16", label: "flip<sub style='font-size:12px'>16</sub>", kind: "science" },
         { name: "FF", label: "FF", size: 21 }, { name: "0", label: "0" }, { name: "00", label: "00", size: 21 }, { name: "=", label: "=", kind: "operator" },
     ]
     // The scientific keys, six to a row; `also` is what a key is and says
     // while 2nd is down.
     readonly property var functionKeys: [
         { name: "(", label: "(" }, { name: ")", label: ")" }, { name: "mc", label: "mc" }, { name: "m+", label: "m+" }, { name: "m-", label: "m-" }, { name: "mr", label: "mr" },
-        { name: "2nd", label: "2<sup>nd</sup>" }, { name: "sq", label: "x<sup>2</sup>" }, { name: "cube", label: "x<sup>3</sup>" }, { name: "^", label: "x<sup>y</sup>" },
-        { name: "exp", label: "<i>e</i><sup>x</sup>", also: { name: "ypow", label: "y<sup>x</sup>" } }, { name: "pow10", label: "10<sup>x</sup>", also: { name: "pow2", label: "2<sup>x</sup>" } },
-        { name: "inv", label: "<sup>1</sup>⁄<sub>x</sub>" }, { name: "sqrt", label: "<sup>2</sup>√x" }, { name: "cbrt", label: "<sup>3</sup>√x" }, { name: "root", label: "<sup>y</sup>√x" },
-        { name: "ln", label: "ln", also: { name: "logy", label: "log<sub>y</sub>" } }, { name: "log10", label: "log<sub>10</sub>", also: { name: "log2", label: "log<sub>2</sub>" } },
-        { name: "fact", label: "x!" }, { name: "sin", label: "sin", also: { name: "asin", label: "sin<sup>-1</sup>" } }, { name: "cos", label: "cos", also: { name: "acos", label: "cos<sup>-1</sup>" } },
-        { name: "tan", label: "tan", also: { name: "atan", label: "tan<sup>-1</sup>" } }, { name: "e", label: "<i>e</i>" }, { name: "ee", label: "EE" },
-        { name: "rand", label: "Rand" }, { name: "sinh", label: "sinh", also: { name: "asinh", label: "sinh<sup>-1</sup>" } }, { name: "cosh", label: "cosh", also: { name: "acosh", label: "cosh<sup>-1</sup>" } },
-        { name: "tanh", label: "tanh", also: { name: "atanh", label: "tanh<sup>-1</sup>" } }, { name: "pi", label: "π" }, { name: "rad", label: "Rad" },
+        { name: "2nd", label: "2<sup style='font-size:12px'>nd</sup>" }, { name: "sq", label: "x<sup style='font-size:12px'>2</sup>" }, { name: "cube", label: "x<sup style='font-size:12px'>3</sup>" }, { name: "^", label: "x<sup style='font-size:12px'>y</sup>" },
+        { name: "exp", label: "<i>e</i><sup style='font-size:12px'>x</sup>", also: { name: "ypow", label: "y<sup style='font-size:12px'>x</sup>" } }, { name: "pow10", label: "10<sup style='font-size:12px'>x</sup>", also: { name: "pow2", label: "2<sup style='font-size:12px'>x</sup>" } },
+        { name: "inv", label: "<sup style='font-size:11px'>1</sup>⁄<sub style='font-size:11px'>x</sub>" }, { name: "sqrt", label: "²√x", glyph: "root2" }, { name: "cbrt", label: "³√x", glyph: "root3" }, { name: "root", label: "ʸ√x", glyph: "rooty" },
+        { name: "ln", label: "ln", also: { name: "logy", label: "log<sub style='font-size:12px'>y</sub>" } }, { name: "log10", label: "log<sub style='font-size:12px'>10</sub>", also: { name: "log2", label: "log<sub style='font-size:12px'>2</sub>" } },
+        { name: "fact", label: "x!" }, { name: "sin", label: "sin", also: { name: "asin", label: "sin<sup style='font-size:12px'>-1</sup>" } }, { name: "cos", label: "cos", also: { name: "acos", label: "cos<sup style='font-size:12px'>-1</sup>" } },
+        { name: "tan", label: "tan", also: { name: "atan", label: "tan<sup style='font-size:12px'>-1</sup>" } }, { name: "e", label: "<i>e</i>" }, { name: "ee", label: "EE" },
+        { name: "rand", label: "Rand" }, { name: "sinh", label: "sinh", also: { name: "asinh", label: "sinh<sup style='font-size:12px'>-1</sup>" } }, { name: "cosh", label: "cosh", also: { name: "acosh", label: "cosh<sup style='font-size:12px'>-1</sup>" } },
+        { name: "tanh", label: "tanh", also: { name: "atanh", label: "tanh<sup style='font-size:12px'>-1</sup>" } }, { name: "pi", label: "π" }, { name: "rad", label: "Rad" },
     ]
 
     // What has been typed (calc.mjs, or prog.mjs in the Programmer view),
@@ -1180,6 +1180,7 @@ Window {
                     name: now.name
                     // The angle key says what it would change to.
                     label: now.name === "rad" ? ((win.sum.radians ?? false) ? "Deg" : "Rad") : now.label
+                    glyph: now.glyph ?? ""
                     kind: "science"
                     lit: win.looksActive
                     dimmed: win.rpn && (now.name === "(" || now.name === ")")
