@@ -115,8 +115,8 @@ QtObject {
     readonly property color inspectorBox: dark ? "#2c2b2b" : "#f8f8f8"
     readonly property color inspectorBoxRim: Theme.increaseContrast ? (dark ? "#868585" : "#9c9c9c") : (dark ? "#4a4949" : "#efefef")
     readonly property color segments: dark ? "#373737" : "#efefef"
-    readonly property color segmentChosen: dark ? "#606060" : "#f9f9f9"
-    readonly property color segmentChosenRim: dark ? "#858282" : "#dcdcdc"
+    readonly property color segmentChosen: dark ? "#545352" : "#ffffff"
+    readonly property color segmentChosenRim: dark ? "#787675" : "#dedede"
     readonly property color segmentRule: dark ? "#4b4a49" : "#cfcfcf"
     readonly property color link: dark ? "#429cff" : "#0068da"
     readonly property color well: dark ? "#191818" : "#ffffff"

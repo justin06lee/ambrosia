@@ -39,8 +39,8 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ground: dark ? "#262322" : "#ffffff"
     readonly property color raised: dark ? "#3b3937" : "#ececec"
-    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
-    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#545150" : "#d8d8d8")
+    readonly property color chosenFill: dark ? "#3e3b3a" : "#ffffff"
+    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#545150" : "#e5e5e5")
     readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#42403d" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858383" : "#8c8c8c") : (dark ? "#3e3c3b" : "#e5e5e5")
@@ -586,7 +586,7 @@ Window {
                 }
                 Row {
                     x: 8
-                    y: 7.5
+                    y: 8
                     spacing: 7
                     HoverHandler { id: colorLightsHover }
                     Repeater {
@@ -595,9 +595,9 @@ Window {
                             id: cLight
                             required property int index
                             readonly property bool lit: (index === 0 || index === 2) && (panel.active || colorLightsHover.hovered)
-                            width: 11.5
-                            height: 11.5
-                            radius: 5.75
+                            width: 10
+                            height: 10
+                            radius: 5
                             gradient: Gradient {
                                 GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#9a9998" : "#dfdfe3") : cLight.index === 0 ? (panel.dark ? "#d4554c" : "#de463c") : (panel.dark ? "#20a836" : "#1fa332") }
                                 GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#545353" : "#d2d1d5") : cLight.index === 0 ? (panel.dark ? "#c94940" : "#d43d34") : (panel.dark ? "#1b9e30" : "#1c982d") }
