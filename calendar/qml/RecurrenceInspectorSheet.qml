@@ -39,6 +39,8 @@ Item {
         font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Rectangle {
@@ -51,6 +53,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         Canvas {
             id: chevronCanvas
@@ -78,6 +82,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Rectangle {
@@ -92,6 +98,8 @@ Item {
             color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 11
             onTextEdited: root.intervalText = text
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 
@@ -102,6 +110,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Rectangle {
@@ -111,6 +121,8 @@ Item {
             anchors.fill: parent; text: "Cancel"; color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 11
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelRequested() }
     }
@@ -122,6 +134,8 @@ Item {
             anchors.fill: parent; text: "OK"; color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 11
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okRequested() }
     }

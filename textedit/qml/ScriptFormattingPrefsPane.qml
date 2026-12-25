@@ -32,10 +32,10 @@ Rectangle {
     readonly property color headerSubLine: dark ? "#2e2e2e" : "#e5e5e5"
     readonly property color headerSep: dark ? "#424242" : "#e5e5e5"
 
-    Text { x: 20; y: 24; width: 65; height: 16; text: "Language:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 24; width: 65; height: 16; text: "Language:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
     Rectangle {
         x: 91.5; y: 20; width: 57.5; height: 24; radius: 7; color: root.ctrlFill
-        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.language; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.language; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
             property color ink: root.labelInk
@@ -56,13 +56,13 @@ Rectangle {
 
         Rectangle {
             x: 1; y: 1; width: 415; height: 27; color: root.tableBg
-            Text { x: 10; y: 0; height: 27; text: "Category"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+            Text { x: 10; y: 0; height: 27; text: "Category"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
             Rectangle { x: 182; y: 6; width: 1; height: 15; color: root.headerSep }
-            Text { x: 188; y: 0; height: 27; text: "Font"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+            Text { x: 188; y: 0; height: 27; text: "Font"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
             Rectangle { x: 324; y: 6; width: 1; height: 15; color: root.headerSep }
-            Text { x: 330; y: 0; width: 22; height: 27; text: "Size"; elide: Text.ElideRight; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+            Text { x: 330; y: 0; width: 22; height: 27; text: "Size"; elide: Text.ElideRight; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
             Rectangle { x: 357; y: 6; width: 1; height: 15; color: root.headerSep }
-            Text { x: 363; y: 0; height: 27; text: "Color"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+            Text { x: 363; y: 0; height: 27; text: "Color"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         }
         Rectangle { x: 1; y: 28; width: 415; height: 1; color: root.headerLine }
         Rectangle { x: 1; y: 29; width: 415; height: 0.5; color: root.headerSubLine }
@@ -70,19 +70,19 @@ Rectangle {
 
     Rectangle {
         x: 20; y: 486; width: 101.5; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Use Defaults"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Use Defaults"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.useDefaultsClicked() }
     }
 
     Rectangle {
         x: 298; y: 486; width: 63.5; height: 24; radius: 7; color: root.canRevert ? root.ctrlFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Revert"; color: root.canRevert ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Revert"; color: root.canRevert ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; enabled: root.canRevert; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: root.revertClicked() }
     }
 
     Rectangle {
         x: 373.5; y: 486; width: 63.5; height: 24; radius: 7; color: root.canApply ? root.ctrlFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Apply"; color: root.canApply ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Apply"; color: root.canApply ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; enabled: root.canApply; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: root.applyClicked() }
     }
 }
