@@ -20,9 +20,9 @@ Item {
 
     property bool oofEnabled: true
     property string scheduleMode: "Until disabled" // "Until disabled" | "While scheduled"
-    property string startText: "2/13/1982,   1:00 AM"
+    property string startText: "2/13/1982,     1:00 AM"
     onStartTextChanged: if (startInput.text !== startText) startInput.text = startText
-    property string endText: "2/13/1982,   1:00 AM"
+    property string endText: "2/13/1982,     1:00 AM"
     onEndTextChanged: if (endInput.text !== endText) endInput.text = endText
     property bool menuOpen: false
 
@@ -30,7 +30,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color dpFill: dark ? "#171717" : "#ffffff"
-    readonly property color dpRim: dark ? "#3f3e3e" : "#eaeaea"
+    readonly property color dpRim: dark ? "#323131" : "#efefef"
     readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
@@ -230,7 +230,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0; height: 16
+                x: 22; y: 0.5; height: 16
                 verticalAlignment: Text.AlignVCenter
                 text: "Send Out of Office replies:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -243,11 +243,12 @@ Item {
 
         Rectangle {
             id: modePop
-            x: 211; y: 20; width: 148; height: 24; radius: 6
+            x: 211; y: 20; width: 148; height: 24; radius: 7
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 width: parent.width - 32; elide: Text.ElideRight
                 text: sheet.scheduleMode
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -264,7 +265,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = chevInk;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -324,7 +325,7 @@ Item {
             }
             TextInput {
                 id: startInput
-                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4
+                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 4
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.startText
                 onTextChanged: sheet.startText = text
@@ -368,7 +369,7 @@ Item {
             }
             TextInput {
                 id: endInput
-                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4
+                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 4
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.endText
                 onTextChanged: sheet.endText = text
@@ -393,7 +394,7 @@ Item {
 
         // Internal Reply section
         Text {
-            x: 20; y: 79; width: 140
+            x: 20; y: 78.5; width: 140
             text: "Internal Reply:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
