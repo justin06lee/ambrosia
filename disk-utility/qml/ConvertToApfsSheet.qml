@@ -21,8 +21,8 @@ Item {
     property bool finished: false
     property var logLines: []
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3e3e3e" : "#efefef"
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
@@ -176,7 +176,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.45;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -201,7 +201,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 color: sheet.labelInk
                 verticalAlignment: Text.AlignVCenter
                 renderType: Text.NativeRendering
@@ -240,6 +240,7 @@ Item {
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.weight: sheet.dark ? 500 : 400
                     color: sheet.labelInk
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -266,7 +267,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 color: sheet.finished ? sheet.primaryInk : sheet.btnInk
                 renderType: Text.NativeRendering
                 font.variableAxes: ({ "opsz": 13 })

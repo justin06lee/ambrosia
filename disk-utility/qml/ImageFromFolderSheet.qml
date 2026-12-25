@@ -30,12 +30,12 @@ Item {
     ]
     property var onSave: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
+    readonly property color ground: dark ? "#272727" : "#ffffff"
+    readonly property color ctrlFill: dark ? "#3e3e3e" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4c4c4c" : "#dcdcdc"
     readonly property color accentBlue: Theme.accent.bg
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(path, cb) {
         folderPath = path || "";
@@ -105,6 +105,8 @@ Item {
             color: sheet.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -122,7 +124,7 @@ Item {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = sheet.btnInk;
-                c.lineWidth = 1.25;
+                c.lineWidth = 1.65;
                 c.lineCap = "round";
                 c.lineJoin = "round";
                 c.beginPath();
@@ -177,6 +179,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: sheet.dark ? 500 : 400
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
@@ -200,6 +204,8 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: sheet.dark ? 500 : 400
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
@@ -235,6 +241,9 @@ Item {
                     color: sheet.btnInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.weight: sheet.dark ? 500 : 400
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     id: cancelArea
@@ -258,6 +267,8 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: Font.Medium
+                    font.variableAxes: ({ "opsz": 13 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     id: saveArea

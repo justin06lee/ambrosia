@@ -31,7 +31,7 @@ Item {
     readonly property color trackFill: dark ? "#424242" : "#ebebeb"
     readonly property color tickFill: dark ? "#5f5f5f" : "#b8b8b8"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color labelInk: dark ? "#e5e5e5" : "#1d1d1d"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(initialLevel, cb) {
@@ -82,10 +82,10 @@ Item {
             shadowScale: 1
         }
 
-        // Heading ("Security Options", 20, 20, 394×16 pt, 13pt Bold).
+        // Heading ("Security Options", 20, 20.5, 394×16 pt, 13pt Bold).
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 394
             height: 16
             text: "Security Options"
@@ -99,17 +99,17 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Intro (20, 44, 394×28 pt, 11pt Regular).
+        // Intro (20, 44.5, 394×28 pt, 11pt Regular; wider in Dark 500 to keep exact 2-line wrap).
         Text {
             x: 20
-            y: 44
-            width: 394
+            y: 44.5
+            width: sheet.dark ? 406 : 394
             text: "These options specify how to erase the selected disk or volume to prevent recovery tools from accessing data."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -184,7 +184,7 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -202,23 +202,23 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
         }
 
-        // Selected option explanation (20, 126, 382×42 pt, 11pt Regular).
+        // Selected option explanation (20, 126.5, 382×42 pt, 11pt Regular; wider in Dark 500 to keep exact 3-line wrap).
         Text {
             x: 20
-            y: 126
-            width: 382
+            y: 126.5
+            width: sheet.dark ? 398 : 382
             text: sheet.detailOverride !== "" ? sheet.detailOverride : sheet.descriptions[sheet.level]
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -241,7 +241,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.weight: (sheet.activeControls || sheet.dark) ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk
