@@ -79,7 +79,7 @@ Rectangle {
     function askAddVolume(icon, formats, then) {
         sheets.icon = icon;
         sheets.title = "Add APFS volume to container?";
-        sheets.detail = "APFS volumes share storage space within their container. Provide a name and format, and click Add to proceed.";
+        sheets.detail = "APFS volumes share storage space within their container.";
         sheets.addVolFormats = formats && formats.length > 0 ? formats : [
             { text: "APFS", value: "apfs" },
             { text: "APFS (Encrypted)", value: "apfs-enc" },
@@ -93,14 +93,15 @@ Rectangle {
         sheets.addVolReserveUnit = "MB";
         sheets.addVolQuotaUnit = "MB";
         sheets.onAddVolume = then;
-        addVolNameBox.input.text = "";
+        addVolNameBox.input.text = "Untitled";
         mode = "addVolume";
         addVolNameBox.input.forceActiveFocus();
+        addVolNameBox.input.selectAll();
     }
     function askRestore(icon, name, sources, then) {
         sheets.icon = icon;
-        sheets.title = "Would you like to restore to \"" + name + "\"?";
-        sheets.detail = "\"" + name + "\" will be erased and replaced with the data on the volume selected below. Choose the volume you would like to restore to \"" + name + "\".";
+        sheets.title = "Restore to “" + name + "”?";
+        sheets.detail = "“" + name + "” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “" + name + "”.";
         sheets.restoreSources = sources ?? [];
         sheets.restoreFrom = sources && sources.length > 0 ? sources[0].value : "";
         sheets.restoreNewVolume = false;
@@ -288,6 +289,7 @@ Rectangle {
         id: fbox
         property alias input: input
         property bool small: false
+        property string placeholder: ""
         width: 256
         height: 24
         radius: small ? 5 : 6
@@ -302,6 +304,14 @@ Rectangle {
             color: "transparent"
             border.width: 3
             border.color: Look.focusRing
+        }
+        Label {
+            visible: fbox.placeholder !== "" && input.text === ""
+            x: fbox.small ? 6 : 7
+            anchors.verticalCenter: parent.verticalCenter
+            text: fbox.placeholder
+            font.pixelSize: fbox.small ? 11 : 13
+            color: Look.dark ? "#6e6e6e" : "#9a9a9a"
         }
         TextInput {
             id: input
@@ -495,12 +505,14 @@ Rectangle {
             anchors.fill: parent
             Label { x: 18; y: 20; width: 306; text: "Size Options"; font.weight: 700 }
             Label {
-                x: 18; y: 44; width: 306; wrapMode: Text.Wrap
+                x: 18; y: 44; width: 300; wrapMode: Text.Wrap
                 text: "APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate."
                 style: Theme.text.footnote
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
             }
             Label { x: 140 - implicitWidth; y: 124; text: "Reserve Size:"; font.pixelSize: 13 }
-            Field { id: reserveBox; x: 146; y: 120; width: 64; height: 24 }
+            Field { id: reserveBox; x: 146; y: 120; width: 64; height: 24; placeholder: "None" }
             PrefPopup {
                 x: 218; y: 120; width: 67.5; height: 24; color: Look.formPush
                 items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
@@ -508,7 +520,7 @@ Rectangle {
                 onChosen: (v) => sheets.addVolReserveUnit = v
             }
             Label { x: 140 - implicitWidth; y: 156; text: "Quota Size:"; font.pixelSize: 13 }
-            Field { id: quotaBox; x: 146; y: 152; width: 64; height: 24 }
+            Field { id: quotaBox; x: 146; y: 152; width: 64; height: 24; placeholder: "None" }
             PrefPopup {
                 x: 218; y: 152; width: 67.5; height: 24; color: Look.formPush
                 items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
@@ -517,7 +529,7 @@ Rectangle {
             }
         }
 
-        // Restore: source volume/image pop-up, Image… chooser, and "Restore to new volume" checkbox.
+        // Restore: source volume/image pop-up & Image… chooser.
         Item {
             visible: sheets.mode === "restore"
             anchors.fill: parent
@@ -544,45 +556,6 @@ Rectangle {
                 height: 24
                 text: "Image…"
                 onClicked: if (sheets.window && sheets.window.openImage) sheets.window.openImage()
-            }
-            Item {
-                x: 110
-                y: 135
-                width: 175
-                height: 16
-                Rectangle {
-                    id: restoreCheckBox
-                    x: 0; y: 0; width: 16; height: 16; radius: 4
-                    color: sheets.restoreNewVolume ? "#017aff" : (Theme.dark ? "#3d3d3d" : "#ebebeb")
-                    Canvas {
-                        visible: sheets.restoreNewVolume
-                        anchors.fill: parent
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            if (!ctx) return;
-                            ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = "#ffffff";
-                            ctx.lineWidth = 1.75;
-                            ctx.lineCap = "round";
-                            ctx.lineJoin = "round";
-                            ctx.beginPath();
-                            ctx.moveTo(4.0, 8.2);
-                            ctx.lineTo(6.8, 11.1);
-                            ctx.lineTo(12.0, 5.0);
-                            ctx.stroke();
-                        }
-                    }
-                }
-                Label {
-                    x: 22
-                    anchors.verticalCenter: restoreCheckBox.verticalCenter
-                    text: "Restore to new volume"
-                    font.pixelSize: 13
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: sheets.restoreNewVolume = !sheets.restoreNewVolume
-                }
             }
         }
 
@@ -907,7 +880,7 @@ Rectangle {
             PushButton {
                 width: card.saving ? 79 : sheets.mode === "restore" ? 71.5 : 70
                 height: 24
-                primary: sheets.mode !== "erase" && sheets.mode !== "restore" && sheets.mode !== "addVolume"
+                primary: sheets.mode !== "erase" && sheets.mode !== "restore"
                 enabled: sheets.mode === "progress" ? !sheets.running
                        : sheets.mode === "unlock" ? passwordBox.input.text !== "" && !sheets.unlocking
                        : sheets.mode === "restore" || sheets.mode === "addVolume" || sheets.mode === "sizeOptions" ? true
