@@ -109,10 +109,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -123,9 +124,10 @@ Item {
         text: root.instructionsText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         lineHeight: 1.04
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

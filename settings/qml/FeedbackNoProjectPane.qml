@@ -107,10 +107,11 @@ Item {
         text: root.messageText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         lineHeight: 1.04
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

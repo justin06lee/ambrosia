@@ -32,9 +32,10 @@ Item {
         text: root.groupTitle
         font.family: Theme.uiFont
         font.pixelSize: 16
+        font.variableAxes: ({ opsz: 16 })
         color: root.titleMuted
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
