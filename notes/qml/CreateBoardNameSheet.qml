@@ -44,6 +44,8 @@ Item {
         color: root.primaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 15 })
     }
 
     Rectangle {
@@ -67,6 +69,8 @@ Item {
             color: root.primaryInk
             clip: true
             onTextEdited: root.boardName = text
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -81,6 +85,8 @@ Item {
         font.pixelSize: 11
         color: dark ? "#ff453a" : "#ff3b30"
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Rectangle {
@@ -97,6 +103,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {
@@ -122,6 +130,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {

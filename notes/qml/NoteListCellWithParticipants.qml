@@ -6,20 +6,21 @@ import Ambrosia
 Rectangle {
     id: root
 
+    property bool dark: Theme.dark
     implicitWidth: 300
     implicitHeight: 68
     width: implicitWidth
     height: implicitHeight
-    color: Theme.dark ? "#242222" : "#ffffff"
+    color: dark ? "#242222" : "#ffffff"
 
     property string title: "Shared Note"
     property string dateText: "Today"
     property string snippet: "No additional text"
     property string participantsText: "Shared"
 
-    readonly property color titleInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color dateInk: Theme.dark ? "#fbfbfb" : "#050505"
-    readonly property color mutedInk: Theme.dark ? "#d9d9d9" : "#4e4e4e"
+    readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color dateInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color mutedInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
         x: 19; y: 8; width: 245; height: 16
@@ -30,6 +31,8 @@ Rectangle {
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -40,6 +43,8 @@ Rectangle {
         font.pixelSize: 12
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     Text {
@@ -50,6 +55,8 @@ Rectangle {
         font.pixelSize: 12
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     Text {
@@ -60,5 +67,7 @@ Rectangle {
         font.pixelSize: 12
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 }

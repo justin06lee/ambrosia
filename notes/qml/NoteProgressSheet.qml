@@ -39,6 +39,8 @@ Item {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // 440x8 macOS 27.3 progress bar (x=20, y=50)
@@ -84,6 +86,8 @@ Item {
             color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
