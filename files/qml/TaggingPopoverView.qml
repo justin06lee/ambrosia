@@ -25,7 +25,7 @@ Rectangle {
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
-        x: 6; y: 5.5; width: root.width - 12; height: 15
+        x: 6; y: 4.5; width: root.width - 12; height: 15
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.heading

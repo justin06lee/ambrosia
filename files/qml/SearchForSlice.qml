@@ -24,7 +24,7 @@ Rectangle {
     readonly property color inputInk: dark ? "#fafafa" : "#060606"
 
     Text {
-        x: 10.5; y: 8; height: 15
+        x: 10; y: 8; height: 15
         text: root.label
         color: root.headingInk
         font.family: Theme.uiFont
