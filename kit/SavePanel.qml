@@ -33,6 +33,7 @@ Window {
 
     property bool dark: Theme.dark
     property bool forceActive: false
+    property bool forceFocus: false
     property int menusOpen: 0
     readonly property bool looksActive: active || forceActive || menusOpen > 0
     onActiveChanged: if (active) menusOpen = 0
@@ -351,7 +352,7 @@ Window {
 
         width: 79
         height: 24
-        radius: 7
+        radius: 6
         readonly property bool lit: primary && enabled && panel.looksActive
         color: lit ? Theme.accent.bg : panel.push
         Accessible.role: Accessible.Button
@@ -422,7 +423,7 @@ Window {
                 width: 230
                 height: 24
                 Rectangle {
-                    visible: input.activeFocus && panel.looksActive
+                    visible: (input.activeFocus || panel.forceFocus) && panel.looksActive
                     anchors.fill: parent
                     anchors.margins: -3
                     radius: 9.5
@@ -435,7 +436,7 @@ Window {
                     radius: 7
                     color: panel.field
                     border.width: 1
-                    border.color: input.activeFocus && panel.looksActive ? "transparent" : panel.fieldRim
+                    border.color: (input.activeFocus || panel.forceFocus) && panel.looksActive ? "transparent" : panel.fieldRim
                 }
                 TextInput {
                     id: input
