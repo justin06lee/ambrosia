@@ -33,8 +33,9 @@ Item {
         text: "Switch Control allows the computer to be controlled\nusing one or more switches. These can be mouse, keyboard,\ngamepad buttons or dedicated devices."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component CheckItem: Item {
@@ -78,8 +79,9 @@ Item {
             text: ci.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -130,10 +132,11 @@ Item {
             text: root.inactivitySeconds
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fafafa" : "#060606"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.inactivitySeconds = text
         }
     }
@@ -222,8 +225,9 @@ Item {
         text: "seconds"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     CheckItem {
@@ -250,8 +254,9 @@ Item {
             text: "Panel Editor..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

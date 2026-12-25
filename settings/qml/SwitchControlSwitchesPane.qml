@@ -54,8 +54,9 @@ Item {
                     text: modelData.name || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -123,8 +124,9 @@ Item {
         text: "To turn off auto scan, add the 'Move to Next Item' action first."
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -170,10 +172,11 @@ Item {
             text: "Auto scanning"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.canToggleAutoScan
                    ? (root.dark ? "#dedddd" : "#272727")
                    : (root.dark ? "#5a5959" : "#bdbdbd")
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -200,8 +203,9 @@ Item {
             text: "Timing..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

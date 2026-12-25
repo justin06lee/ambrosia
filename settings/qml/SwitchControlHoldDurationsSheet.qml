@@ -48,7 +48,8 @@ Item {
             color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -70,7 +71,8 @@ Item {
                 color: root.dark ? "#fafafa" : "#060606"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 clip: true
                 onTextEdited: {
                     dRow.value = text
@@ -153,7 +155,8 @@ Item {
             color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
     }
 
@@ -203,7 +206,8 @@ Item {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

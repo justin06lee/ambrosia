@@ -15,7 +15,7 @@ Rectangle {
     implicitHeight: 331
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     // Checkbox (20, 20, 16×16)
     Rectangle {
@@ -66,7 +66,8 @@ Rectangle {
         color: root.dark ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
