@@ -35,6 +35,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Alternating zebra table well (627x386, rowHeight=16)
@@ -66,6 +68,8 @@ Item {
             color: root.textControl
             font.family: Theme.uiFont
             font.pixelSize: 11
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea {
             id: ma
@@ -103,6 +107,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             id: helpMa

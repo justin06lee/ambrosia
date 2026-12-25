@@ -92,6 +92,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; onClicked: parent.toggled() }
     }
@@ -105,6 +107,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     ColorPill { x: 17; y: 28 }
     Text {
@@ -114,6 +118,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     Text {
         x: 188.5; y: 31; width: 39.5; height: 14
@@ -123,6 +129,8 @@ Item {
         font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     // Background Image NSPathControl pill (234, 27, 182x22)
     Rectangle {
@@ -136,6 +144,8 @@ Item {
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         Canvas {
             x: parent.width - 14; y: 5; width: 9; height: 12
@@ -170,6 +180,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     Text {
         x: 17; y: 88; width: 210; height: 14
@@ -178,6 +190,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     Rectangle {
         x: 234; y: 85; width: 69.5; height: 20; radius: 5
@@ -188,6 +202,8 @@ Item {
             color: root.textControl
             font.family: Theme.uiFont
             font.pixelSize: 11
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { id: chgMa; anchors.fill: parent; onClicked: root.changeFontClicked() }
     }
@@ -201,6 +217,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallCheck { x: 17; y: 147; width: 175; checked: root.antialiasText; label: "Antialias text"; onToggled: root.antialiasText = !root.antialiasText }
     SmallCheck { x: 17; y: 167; width: 175; checked: root.useBoldFonts; label: "Use bold fonts"; onToggled: root.useBoldFonts = !root.useBoldFonts }
@@ -209,11 +227,11 @@ Item {
     SmallCheck { x: 17; y: 227; width: 190; checked: root.useBrightBold; label: "Use bright colors for bold text"; onToggled: root.useBrightBold = !root.useBrightBold }
 
     ColorPill { x: 234; y: 147 }
-    Text { x: 270; y: 150; width: 60; height: 14; text: "Text"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 270; y: 150; width: 60; height: 14; text: "Text"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     ColorPill { x: 234; y: 172 }
-    Text { x: 270; y: 175; width: 70; height: 14; text: "Bold Text"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 270; y: 175; width: 70; height: 14; text: "Bold Text"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     ColorPill { x: 234; y: 197 }
-    Text { x: 270; y: 200; width: 70; height: 14; text: "Selection"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 270; y: 200; width: 70; height: 14; text: "Selection"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
 
     // ANSI Colors section
     Text {
@@ -224,17 +242,19 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     Repeater {
         model: 8
         ColorPill { x: 17 + index * 31; y: 281 }
     }
-    Text { x: 269; y: 284; width: 55; height: 14; text: "Normal"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 269; y: 284; width: 55; height: 14; text: "Normal"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     Repeater {
         model: 8
         ColorPill { x: 17 + index * 31; y: 304 }
     }
-    Text { x: 269; y: 307; width: 55; height: 14; text: "Bright"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 269; y: 307; width: 55; height: 14; text: "Bright"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     SmallCheck { x: 17; y: 332; width: 175; checked: root.dynamicForeground; label: "Dynamic foreground colors"; onToggled: root.dynamicForeground = !root.dynamicForeground }
 
     // Cursor section
@@ -246,6 +266,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Block radio
@@ -257,7 +279,7 @@ Item {
             Rectangle { visible: root.cursorStyle === 0; x: 4.75; y: 4.75; width: 4.5; height: 4.5; radius: 2.25; color: root.ctrlMark }
         }
         Rectangle { x: 18; y: 2; width: 7.5; height: 10; color: root.cursorInk }
-        Text { x: 31; y: 0; height: 14; text: "Block"; color: root.textControl; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+        Text { x: 31; y: 0; height: 14; text: "Block"; color: root.textControl; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         MouseArea { anchors.fill: parent; onClicked: root.cursorStyle = 0 }
     }
     // Underline radio
@@ -269,7 +291,7 @@ Item {
             Rectangle { visible: root.cursorStyle === 1; x: 4.75; y: 4.75; width: 4.5; height: 4.5; radius: 2.25; color: root.ctrlMark }
         }
         Rectangle { x: 18; y: 11; width: 9; height: 1.5; color: root.cursorInk }
-        Text { x: 31; y: 0; height: 14; text: "Underline"; color: root.textControl; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+        Text { x: 31; y: 0; height: 14; text: "Underline"; color: root.textControl; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         MouseArea { anchors.fill: parent; onClicked: root.cursorStyle = 1 }
     }
     // Vertical Bar radio
@@ -281,12 +303,12 @@ Item {
             Rectangle { visible: root.cursorStyle === 2; x: 4.75; y: 4.75; width: 4.5; height: 4.5; radius: 2.25; color: root.ctrlMark }
         }
         Rectangle { x: 22.5; y: 2; width: 1.2; height: 10; color: root.cursorInk }
-        Text { x: 31; y: 0; height: 14; text: "Vertical Bar"; color: root.textControl; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+        Text { x: 31; y: 0; height: 14; text: "Vertical Bar"; color: root.textControl; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         MouseArea { anchors.fill: parent; onClicked: root.cursorStyle = 2 }
     }
 
     ColorPill { x: 234; y: 385 }
-    Text { x: 269; y: 388; width: 55; height: 14; text: "Cursor"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 269; y: 388; width: 55; height: 14; text: "Cursor"; color: root.textPrimary; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
 
     SmallCheck { x: 19; y: 439; width: 95; checked: root.blinkCursor; label: "Blink cursor"; onToggled: root.blinkCursor = !root.blinkCursor }
 
@@ -301,6 +323,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: helpMa; anchors.fill: parent; onClicked: root.helpClicked() }
     }

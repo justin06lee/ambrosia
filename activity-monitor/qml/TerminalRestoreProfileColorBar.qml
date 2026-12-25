@@ -11,9 +11,9 @@ Item {
     property bool dark: Theme.dark
     signal restoreClicked()
 
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnPressed: dark ? "#404040" : "#d4d4d4"
     readonly property color textControl: dark ? "#e0e0e0" : "#242424"
 
     Rectangle {
@@ -22,7 +22,7 @@ Item {
     }
 
     Rectangle {
-        x: 36; y: 8; width: 128.5; height: 20; radius: 5
+        x: 20; y: 8; width: 128.5; height: 20; radius: 5
         color: ma.pressed ? root.btnPressed : root.btnBg
         Text {
             anchors.centerIn: parent
@@ -30,6 +30,9 @@ Item {
             color: root.textControl
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea {
             id: ma

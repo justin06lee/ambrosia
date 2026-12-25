@@ -15,7 +15,7 @@ Item {
     property string inactiveOpacityText: ""
     property string inactiveBlurText: ""
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
+    readonly property color ground: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color ctlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
@@ -94,17 +94,19 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             onTextEdited: parent.edited(text)
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 
     // Active Blur
-    Text { x: 7; y: 2; width: 32; height: 14; text: "Blur"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 9; y: 3.5; width: 32; height: 14; text: "Blur"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     TickedSlider3 { x: 9; y: 16; width: 188; value: root.activeBlur; onMoved: function(v) { root.activeBlur = v } }
     ValueBox { x: 202; y: 13; valueText: root.activeBlurText; onEdited: function(t) { root.activeBlurText = t } }
 
     // Inactive Windows bold check
     Item {
-        x: 9; y: 50; width: 120; height: 14
+        x: 9; y: 51; width: 120; height: 14
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.inactiveEnabled ? root.chkOn : root.chkOff
@@ -137,17 +139,19 @@ Item {
             font.pixelSize: 11
             font.weight: Font.Bold
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.inactiveEnabled = !root.inactiveEnabled }
     }
 
     // Inactive Opacity
-    Text { x: 7; y: 73; width: 48; height: 14; text: "Opacity"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 9; y: 73; width: 48; height: 14; text: "Opacity"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     TickedSlider3 { x: 9; y: 87; width: 188; value: root.inactiveOpacity; onMoved: function(v) { root.inactiveOpacity = v } }
     ValueBox { x: 202; y: 84; valueText: root.inactiveOpacityText; onEdited: function(t) { root.inactiveOpacityText = t } }
 
     // Inactive Blur
-    Text { x: 7; y: 113; width: 32; height: 14; text: "Blur"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 9; y: 113; width: 32; height: 14; text: "Blur"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     TickedSlider3 { x: 9; y: 127; width: 188; value: root.inactiveBlur; onMoved: function(v) { root.inactiveBlur = v } }
     ValueBox { x: 202; y: 124; valueText: root.inactiveBlurText; onEdited: function(t) { root.inactiveBlurText = t } }
 }
