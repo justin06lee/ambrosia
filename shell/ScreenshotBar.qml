@@ -41,7 +41,7 @@ Item {
 
     readonly property Region blurArea: Region { item: bar; radius: 16 }
 
-    width: 547
+    width: 548
     height: 50
     Accessible.role: Accessible.ToolBar
     Accessible.name: "Screenshot"
@@ -57,10 +57,10 @@ Item {
         ring: true
     }
 
-    // Close circle (⊗) at cx=22.5, cy=25
+    // Close circle (⊗) at cx=23.0, cy=25.5
     Item {
-        x: 6.5
-        y: 9
+        x: 7.0
+        y: 9.5
         width: 32
         height: 32
         Accessible.role: Accessible.Button
@@ -82,19 +82,19 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeColor: Theme.dark ? "#343434" : "#e3e3e3"
-                    strokeWidth: 1.65
+                    strokeWidth: 1.4
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
-                    startX: 5.2; startY: 5.2
-                    PathLine { x: 10.8; y: 10.8 }
+                    startX: 5.4; startY: 5.4
+                    PathLine { x: 10.6; y: 10.6 }
                 }
                 ShapePath {
                     strokeColor: Theme.dark ? "#343434" : "#e3e3e3"
-                    strokeWidth: 1.65
+                    strokeWidth: 1.4
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
-                    startX: 10.8; startY: 5.2
-                    PathLine { x: 5.2; y: 10.8 }
+                    startX: 10.6; startY: 5.4
+                    PathLine { x: 5.4; y: 10.6 }
                 }
             }
         }
@@ -117,11 +117,11 @@ Item {
 
         readonly property bool selected: bar.mode === key
         readonly property color glyphInk: selected ? bar.selectedInk : bar.ink
-        readonly property real iconW: recordBadge ? 32.5 : 27.5
-        readonly property real iconH: recordBadge ? 24.0 : 21.5
+        readonly property real iconW: recordBadge ? 33.0 : 28.0
+        readonly property real iconH: recordBadge ? 24.0 : 22.0
 
-        x: Math.round(cx - width / 2)
-        y: 7
+        x: cx - width / 2
+        y: 7.5
         width: 44
         height: 36
         Accessible.role: Accessible.RadioButton
@@ -138,19 +138,20 @@ Item {
                 : (Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.26))
         }
 
-        // Main 27.5x21.5 screen/window/portion glyph (shifted up-left when record badge is present)
+        // Main 28x22 screen/window/portion glyph aligned to macOS 27.3 exact y=14.5/15.0 pt.
         Item {
             id: glyphBox
             width: btn.iconW
             height: btn.iconH
-            anchors.centerIn: parent
+            x: (parent.width - width) / 2
+            y: btn.recordBadge ? 7.5 : 7.0
 
             // Solid rounded rectangle frame for Screen & Window (no badge)
             Rectangle {
                 visible: btn.kind !== "region" && !btn.recordBadge
                 x: 0; y: 0
-                width: 27.5
-                height: 21.5
+                width: 28.0
+                height: 22.0
                 radius: 4.5
                 color: "transparent"
                 border.width: 1.75
@@ -317,18 +318,18 @@ Item {
         }
     }
 
-    // 3 Capture modes: cx = 63.5, 111.5, 159.5
-    ModeButton { key: "screen"; kind: "screen"; tip: "Capture Entire Screen"; cx: 63.5 }
-    ModeButton { key: "window"; kind: "window"; tip: "Capture Selected Window"; cx: 111.5 }
-    ModeButton { key: "region"; kind: "region"; tip: "Capture Selected Portion"; cx: 159.5 }
+    // 3 Capture modes: cx = 64.5, 112.5, 160.5 (measured live macOS 27.3)
+    ModeButton { key: "screen"; kind: "screen"; tip: "Capture Entire Screen"; cx: 64.5 }
+    ModeButton { key: "window"; kind: "window"; tip: "Capture Selected Window"; cx: 112.5 }
+    ModeButton { key: "region"; kind: "region"; tip: "Capture Selected Portion"; cx: 160.5 }
 
-    // Separator 1 at x=190
-    Rectangle { x: 190; y: 13.5; width: 1; height: 23; color: bar.sepColor }
+    // Separator 1 at x=190.5
+    Rectangle { x: 190.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
 
-    // 3 Record modes: cx = 228, 285, 342
-    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 228.0 }
-    ModeButton { key: "record-window"; kind: "window"; tip: "Record Selected Window"; recordBadge: true; cx: 285.0 }
-    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 342.0 }
+    // 3 Record modes: cx = 229.0, 286.0, 343.0 (exact 57.0 pt pitch, measured live macOS 27.3)
+    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 229.0 }
+    ModeButton { key: "record-window"; kind: "window"; tip: "Record Selected Window"; recordBadge: true; cx: 285.5 }
+    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 343.0 }
 
     // Hover tooltip above the hovered mode icon (invisible at rest).
     Rectangle {
@@ -353,14 +354,14 @@ Item {
         }
     }
 
-    // Separator 2 at x=375
-    Rectangle { x: 375; y: 13.5; width: 1; height: 23; color: bar.sepColor }
+    // Separator 2 at x=375.5
+    Rectangle { x: 375.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
 
-    // Options ⌄ pop-up trigger: x=384..456
+    // Options ⌄ pop-up trigger: x=384.5..456.5
     Item {
         id: optBtn
-        x: 384
-        y: 7
+        x: 384.5
+        y: 7.5
         width: 72
         height: 36
 
@@ -374,7 +375,7 @@ Item {
 
         Row {
             anchors.centerIn: parent
-            spacing: 5
+            spacing: 5.5
 
             Label {
                 text: "Options"
@@ -384,19 +385,19 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
             Shape {
-                width: 8
-                height: 5
+                width: 7.5
+                height: 4.5
                 anchors.verticalCenter: parent.verticalCenter
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeColor: bar.ink
-                    strokeWidth: 1.65
+                    strokeWidth: 1.5
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
-                    startX: 0.8; startY: 1.0
-                    PathLine { x: 4.0; y: 4.2 }
-                    PathLine { x: 7.2; y: 1.0 }
+                    startX: 0.75; startY: 0.9
+                    PathLine { x: 3.75; y: 3.8 }
+                    PathLine { x: 6.75; y: 0.9 }
                 }
             }
         }
@@ -412,14 +413,14 @@ Item {
         }
     }
 
-    // Primary Capture / Record button: x=464, y=7, 76x36, concentric rounded rect radius=10 (macOS 27.3)
+    // Primary Capture / Record button: x=464, y=7.5, 76x36, concentric rounded rect radius=10.5 (macOS 27.3)
     Rectangle {
         id: actionBtn
         x: 464
-        y: 7
+        y: 7.5
         width: 76
         height: 36
-        radius: 10
+        radius: 10.5
         color: actMouse.pressed
             ? Theme.accent.pressed
             : (Theme.accentName === "blue" && !Theme.increaseContrast
@@ -433,7 +434,7 @@ Item {
             text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
             style: Theme.text.body
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
             color: Theme.accent.fg
         }
 
