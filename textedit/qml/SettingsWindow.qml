@@ -33,7 +33,7 @@ Window {
     readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
     readonly property color boxEdge: dark ? "#4e4b4a" : "#efefef"
     readonly property color face: dark ? "#42403f" : "#e7e7e7"
-    readonly property color restoreFace: dark ? "#3a3837" : "#efefef"
+    readonly property color restoreFace: dark ? "#393837" : "#efefef"
     readonly property color fieldFill: dark ? "#1a1919" : "#fefefe"
     readonly property color fieldEdge: dark ? "#3a3938" : "#e7e7e7"
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2b6f9e" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
@@ -102,9 +102,9 @@ Window {
             Rectangle {
                 anchors.centerIn: parent
                 visible: radio.chosen
-                width: 6
-                height: 6
-                radius: 3
+                width: 5
+                height: 5
+                radius: 2.5
                 color: settings.looksActive ? Theme.accent.fg : settings.dark ? "#e1e1e1" : "#ffffff"
             }
         }
@@ -116,7 +116,7 @@ Window {
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
@@ -160,7 +160,7 @@ Window {
             selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -231,7 +231,7 @@ Window {
             selectedTextColor: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -355,9 +355,9 @@ Window {
                 width: tabs.width / 2 - 4
                 height: tabs.height - 4
                 radius: 6
-                color: !on ? "transparent" : settings.dark ? "#615f5e" : "#f6f6f6"
+                color: !on ? "transparent" : settings.dark ? "#585755" : "#f6f6f6"
                 border.width: on ? 0.5 : 0
-                border.color: settings.dark ? "#7d7b7a" : "#dcdcdc"
+                border.color: settings.dark ? "#696765" : "#dcdcdc"
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData
@@ -419,7 +419,7 @@ Window {
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }

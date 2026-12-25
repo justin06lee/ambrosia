@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Qt.labs.platform as Platform
 import Ambrosia
 import TextEditor
@@ -173,7 +174,7 @@ Rectangle {
             visible: entry.text === ""
             text: field.hint
             font.pixelSize: 11
-            color: Look.titleNote
+            color: bar.dark ? "#9a9999" : "#8b8b8b"
         }
         Label {
             id: count
@@ -181,7 +182,9 @@ Rectangle {
             x: parent.width - width - (clearBtn.visible ? 22.5 : 8)
             anchors.verticalCenter: parent.verticalCenter
             text: field.note
-            style: Theme.text.footnote
+            font.pixelSize: 11
+            font.weight: 400
+            font.variableAxes: ({ "opsz": 11 })
             color: Look.titleNote
         }
         // Circular clear ("x") button on non-empty search fields.
@@ -277,6 +280,7 @@ Rectangle {
                 anchors.centerIn: parent
                 name: "chevronLeft"
                 size: 13
+                weight: 1.3
                 color: bar.btnText
             }
             MouseArea {
@@ -317,6 +321,7 @@ Rectangle {
                 anchors.centerIn: parent
                 name: "chevronRight"
                 size: 13
+                weight: 1.3
                 color: bar.btnText
             }
             MouseArea {
@@ -391,12 +396,20 @@ Rectangle {
             height: 14
             radius: 4
             color: bar.replacing ? (bar.matchNib ? (bar.dark ? "#434141" : "#dbdbdb") : (Theme.accentName === "blue" ? (bar.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : (bar.dark ? "#393838" : "#e6e6e6")
-            Glyph {
-                visible: bar.replacing
+            Shape {
                 anchors.centerIn: parent
-                name: "check"
-                size: 11
-                color: bar.matchNib ? (bar.dark ? "#e3e2e2" : "#212121") : "#ffffff"
+                width: 14
+                height: 14
+                visible: bar.replacing
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: bar.matchNib ? (bar.dark ? "#e3e2e2" : "#212121") : "#ffffff"
+                    strokeWidth: 1.85
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: "M3.6 7.4l2.3 2.4 4.5-5.5" }
+                }
             }
         }
         Label {

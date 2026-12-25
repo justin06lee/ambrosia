@@ -26,13 +26,12 @@ Rectangle {
     // The bar sits a little lighter than the panel's own ground in Dark (standard 32 pt = #312e2d/#393837).
     property color band: dark ? (standard ? "#312e2d" : "#2c2b2a") : "#ffffff"
     property color line: dark ? (standard ? "#393837" : "#363634") : "#e8e8e8"
-    // Lit lights are glass: a ring brighter above and below (darker at
-    // the sides in Light) round a fill shading top to bottom; [ring top,
-    // ring sides, ring bottom, fill top, fill middle, fill bottom].
-    readonly property var closeGlass: dark ? ["#f8b8ae", "#ee5a50", "#f8c0b6", "#f8655a", "#f55247", "#ef675f"]
-                                           : ["#fbada7", "#e0554d", "#f6b2b0", "#fe7066", "#fa7970", "#f78f8a"]
-    readonly property var zoomGlass: dark ? ["#aff58f", "#38c030", "#a5f58c", "#42c510", "#02bc00", "#52c33c"]
-                                          : ["#5cc42d", "#2c7a26", "#8fcf76", "#63cf30", "#7dd459", "#9fdf85"]
+    // Lit lights are macOS 27.3 spherical glass orbs: crisp outer rim round
+    // a vertical gradient fill + subtle top specular highlight; [rim, fill top, fill mid, fill bot].
+    readonly property var closeGlass: dark ? ["#d4554c", "#fa6a5f", "#f55a50", "#ef6b63"]
+                                           : ["#de463c", "#ff736a", "#fb746e", "#f78b84"]
+    readonly property var zoomGlass: dark ? ["#22a732", "#38cf4d", "#27c100", "#2ec92e"]
+                                          : ["#25ad36", "#61d84e", "#55cc41", "#71d243"]
 
     z: 2
     width: parent.width
@@ -71,41 +70,42 @@ Rectangle {
                     visible: light.lit
                     anchors.fill: parent
                     radius: bar.lightSize / 2
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: light.modelData.glass[0] }
-                        GradientStop { position: 0.5; color: light.modelData.glass[1] }
-                        GradientStop { position: 1.0; color: light.modelData.glass[2] }
-                    }
+                    color: light.modelData.glass[0]
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: light.modelData.glass[3] }
-                            GradientStop { position: 0.5; color: light.modelData.glass[4] }
-                            GradientStop { position: 1.0; color: light.modelData.glass[5] }
+                            GradientStop { position: 0.0; color: light.modelData.glass[1] }
+                            GradientStop { position: 0.55; color: light.modelData.glass[2] }
+                            GradientStop { position: 1.0; color: light.modelData.glass[3] }
                         }
                     }
+                    Rectangle {
+                        x: bar.lightSize * 0.18
+                        y: bar.lightSize * 0.115
+                        width: bar.lightSize * 0.64
+                        height: Math.max(1.8, bar.lightSize * 0.2)
+                        radius: height / 2
+                        color: bar.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
+                    }
                 }
-                // Unlit: grey glass, its ring catching light above and
-                // below in Dark and darker at the sides in Light.
+                // Unlit / disabled orb matching macOS 27.3 Settings & utility panels.
                 Rectangle {
                     visible: !light.lit
                     anchors.fill: parent
                     radius: bar.lightSize / 2
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: bar.dark ? "#b4b4b4" : "#eaeaee" }
-                        GradientStop { position: 0.5; color: bar.dark ? "#545353" : "#c8c8cc" }
-                        GradientStop { position: 1.0; color: bar.dark ? "#aeaeae" : "#e7e7eb" }
-                    }
+                    color: bar.dark ? "#575655" : "#f0f0f2"
+                    border.width: bar.dark ? 0.5 : 0.75
+                    border.color: bar.dark ? "#6b6a69" : "#d4d3d7"
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: bar.dark ? "#545353" : "#f4f4f8" }
-                            GradientStop { position: 0.5; color: bar.dark ? "#4b4b4b" : "#eff0f1" }
-                            GradientStop { position: 1.0; color: bar.dark ? "#484747" : "#f6f7f8" }
+                            GradientStop { position: 0.0; color: bar.dark ? "#5c5b5a" : "#f5f5f7" }
+                            GradientStop { position: 0.55; color: bar.dark ? "#555453" : "#efeff1" }
+                            GradientStop { position: 1.0; color: bar.dark ? "#525150" : "#ebecef" }
                         }
                     }
                 }
