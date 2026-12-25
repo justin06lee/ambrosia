@@ -27,6 +27,7 @@ Item {
         { city: "Sydney — Australia", tz: "Australian Eastern Daylight Time", x: 0.89, y: 0.78 },
     ]
     property bool dropdownOpen: false
+    property bool searching: matchNib
     property var onAccept: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
@@ -172,25 +173,25 @@ Item {
             }
         }
 
-        // Time zone: (x=208, y=314, w=77, AlignRight) + value (x=293, y=314)
+        // Time zone: (x=208, y=314.5, w=76.5, AlignRight) + value (x=293, y=314.5)
         Text {
-            x: 208; y: 314; width: 77; height: 16
+            x: 208; y: 314.5; width: 76.5; height: 16
             text: "Time zone:"; color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Text {
-            x: 293; y: 314; width: 238; height: 16
+            x: 293; y: 314.5; width: 238; height: 16
             text: sheet.selectedTimeZone; color: sheet.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
         }
 
-        // Closest city: (x=208, y=338, w=77, AlignRight) + ComboBox (292, 333, 240, 26)
+        // Closest city: (x=208, y=338.5, w=76.5, AlignRight) + ComboBox (292, 333, 240, 26)
         Text {
-            x: 208; y: 338; width: 77; height: 16
+            x: 208; y: 338.5; width: 76.5; height: 16
             text: "Closest city:"; color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
@@ -202,7 +203,7 @@ Item {
 
             TextInput {
                 id: remCityInput
-                x: 6; y: 1; width: parent.width - 34; height: parent.height - 2
+                x: 7; y: 1.5; width: parent.width - 35; height: parent.height - 2
                 text: sheet.selectedCity; onTextChanged: sheet.selectedCity = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
@@ -241,11 +242,35 @@ Item {
                     onInkChanged: requestPaint()
                     onPaint: {
                         const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                        c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
+                        c.strokeStyle = ink; c.lineWidth = 1.75; c.lineCap = "round"; c.lineJoin = "round";
                         c.beginPath(); c.moveTo(1.2, 1.2); c.lineTo(4.7, 4.7); c.lineTo(8.2, 1.2); c.stroke();
                     }
                 }
                 MouseArea { id: comboA; anchors.fill: parent; onClicked: sheet.dropdownOpen = !sheet.dropdownOpen }
+            }
+        }
+
+        // City lookup spinner beside combo box (x=539, y=338.5, 15×15)
+        Canvas {
+            visible: sheet.searching
+            x: 539; y: 338.5; width: 15; height: 15
+            property bool darkMode: sheet.dark
+            onDarkModeChanged: requestPaint()
+            onPaint: {
+                const c = getContext("2d"); if (!c) return;
+                c.clearRect(0, 0, width, height);
+                c.lineCap = "round"; c.lineWidth = 1.6;
+                const shades = darkMode
+                    ? ["#6d6c6c", "#5d5c5c", "#515050", "#464545", "#3d3c3c", "#353434", "#2f2e2e", "#2b2a2a"]
+                    : ["#bdbdbd", "#c9c9c9", "#d4d4d4", "#dfdfdf", "#e7e7e7", "#eeeeee", "#f3f3f3", "#f7f7f7"];
+                for (let i = 0; i < 8; i++) {
+                    const ang = (-Math.PI / 2) + i * (Math.PI / 4);
+                    c.strokeStyle = shades[i];
+                    c.beginPath();
+                    c.moveTo(7.5 + Math.cos(ang) * 3.4, 7.5 + Math.sin(ang) * 3.4);
+                    c.lineTo(7.5 + Math.cos(ang) * 6.4, 7.5 + Math.sin(ang) * 6.4);
+                    c.stroke();
+                }
             }
         }
 
@@ -291,7 +316,7 @@ Item {
         Rectangle {
             x: 599; y: 378; width: 72; height: 24; radius: 7
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }
