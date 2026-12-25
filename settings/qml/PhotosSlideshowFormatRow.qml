@@ -25,7 +25,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -35,7 +35,8 @@ Item {
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -46,8 +47,8 @@ Item {
         height: 24
         radius: 6
         color: popupArea.pressed
-               ? (root.dark ? "#444242" : "#dadada")
-               : (root.dark ? "#353333" : "#ebebeb")
+               ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+               : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             x: 12
@@ -58,7 +59,8 @@ Item {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {

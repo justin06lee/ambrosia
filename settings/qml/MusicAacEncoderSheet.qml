@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     component PopupRow: Item {
@@ -41,13 +41,14 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 175; y: 0; width: 121; height: 24; radius: 6
-            color: root.dark ? "#353333" : "#ebebeb"
+            color: root.dark ? "#303030" : "#e3e3e3"
 
             Text {
                 x: 12; width: parent.width - 30
@@ -56,8 +57,9 @@ Item {
                 text: parent.parent.items[parent.parent.currentIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.isDark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -97,8 +99,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: parent.checked
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: chk
@@ -127,8 +129,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -149,16 +152,16 @@ Item {
     // Default Settings
     Rectangle {
         x: 20; y: 238; width: 121.5; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Default Settings"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -175,16 +178,16 @@ Item {
     // Cancel
     Rectangle {
         x: 292; y: 238; width: 66; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -197,16 +200,16 @@ Item {
     // OK
     Rectangle {
         x: 366; y: 238; width: 66; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
