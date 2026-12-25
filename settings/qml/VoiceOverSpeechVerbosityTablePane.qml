@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -27,13 +27,14 @@ Item {
         text: "Default Speech Verbosity:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 298.5; y: 21; width: 96; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             x: 12; width: parent.width - 30
@@ -42,8 +43,9 @@ Item {
             text: root.verbosityOptions[root.verbosityIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e4e4e4" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -79,7 +81,7 @@ Item {
     // Disclosure button
     Rectangle {
         x: 402.5; y: 21; width: 24; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Canvas {
             id: discBtn
@@ -118,7 +120,7 @@ Item {
         x: 20; y: 60; width: 519; height: 265
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
@@ -127,8 +129,9 @@ Item {
                 x: 10.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Control"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 142; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
@@ -136,8 +139,9 @@ Item {
                 x: 148; anchors.verticalCenter: parent.verticalCenter
                 text: "Verbosity"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 228; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
@@ -145,14 +149,15 @@ Item {
                 x: 234.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Description"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Item {
@@ -171,7 +176,7 @@ Item {
                         color: root.selectedIndex === index
                             ? Theme.accent.bg
                             : (index % 2 === 1
-                                ? (root.dark ? "#2c2c2c" : "#f4f5f5")
+                                ? (root.dark ? "#2d2d2d" : "#f4f5f5")
                                 : (root.dark ? "#1e1e1e" : "#ffffff"))
 
                         Rectangle {

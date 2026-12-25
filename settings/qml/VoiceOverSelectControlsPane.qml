@@ -18,14 +18,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
         x: 20; y: 20; width: 686; height: 60
-        color: "#cad8ff"
+        color: "#cbd8ff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -34,8 +34,9 @@ Item {
             text: root.heading
             font.family: Theme.uiFont
             font.pixelSize: 38
+            font.variableAxes: ({ opsz: 38 })
             color: root.dark ? "#ffffff" : "#000000"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -51,16 +52,16 @@ Item {
             var w = width, h = height, r = 5.0
             var grad = ctx.createLinearGradient(0, 2.5, 0, h)
             if (root.dark) {
-                grad.addColorStop(0.0, "#232121")
-                grad.addColorStop(0.18, "#292828")
-                grad.addColorStop(0.45, "#2c2a2a")
-                grad.addColorStop(1.0, "#2d2b2b")
+                grad.addColorStop(0.0, "#1e1e1e")
+                grad.addColorStop(0.18, "#242424")
+                grad.addColorStop(0.45, "#262626")
+                grad.addColorStop(1.0, "#272727")
             } else {
-                grad.addColorStop(0.0, "#d3d3d3")
-                grad.addColorStop(0.15, "#e6e6e6")
-                grad.addColorStop(0.42, "#efefef")
-                grad.addColorStop(0.75, "#f4f4f4")
-                grad.addColorStop(1.0, "#f5f5f5")
+                grad.addColorStop(0.0, "#cccccc")
+                grad.addColorStop(0.15, "#dedede")
+                grad.addColorStop(0.42, "#e7e7e7")
+                grad.addColorStop(0.75, "#ebebeb")
+                grad.addColorStop(1.0, "#ececec")
             }
             ctx.fillStyle = grad
             ctx.beginPath()
@@ -73,7 +74,7 @@ Item {
             ctx.closePath()
             ctx.fill()
 
-            ctx.strokeStyle = root.dark ? "#6a6969" : "#ffffff"
+            ctx.strokeStyle = root.dark ? "#666666" : "#ffffff"
             ctx.lineWidth = 2.0
             ctx.beginPath()
             ctx.moveTo(1.0, h)
@@ -85,7 +86,7 @@ Item {
             ctx.stroke()
 
             if (!root.dark) {
-                ctx.fillStyle = "#f0f0f0"
+                ctx.fillStyle = "#e8e8e8"
                 ctx.fillRect(r + 1.0, 0.0, w - 2 * r - 2.0, 0.5)
             }
         }
@@ -93,9 +94,9 @@ Item {
 
     Rectangle {
         x: 40; y: 108; width: 646; height: 210
-        color: "#ddfeea"
+        color: "#ddfee9"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
     }
 
     component VoCheck: Item {
@@ -108,8 +109,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: parent.checked
-                   ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                   : (root.dark ? "#343434" : "#dfdfdf")
             Canvas {
                 id: chkMark
                 anchors.fill: parent
@@ -120,7 +121,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = root.dark ? "#e0e0e0" : "#212121"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -137,8 +138,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#252525"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -157,13 +159,13 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.checked
-                   ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                   : (root.dark ? "#343434" : "#dfdfdf")
             Rectangle {
                 visible: parent.parent.checked
                 width: 6; height: 6; radius: 3
                 anchors.centerIn: parent
-                color: root.dark ? "#e3e2e2" : "#212121"
+                color: root.dark ? "#e0e0e0" : "#212121"
             }
         }
         Text {
@@ -171,8 +173,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#252525"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -188,9 +191,9 @@ Item {
         text: "Show display options:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     VoCheck { x: 377.5; y: 340; label: "Cell grid"; checked: root.cellGrid; onToggled: root.cellGrid = !root.cellGrid }
@@ -205,9 +208,9 @@ Item {
         text: "For new documents use:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     VoRadio { x: 377.5; y: 443; label: "Rich text"; checked: root.docFormat === 0; onToggled: root.docFormat = 0 }
@@ -225,15 +228,15 @@ Item {
             var w = width, h = height, r = 5.0
             var grad = ctx.createLinearGradient(0, 0, 0, h - 2.5)
             if (root.dark) {
-                grad.addColorStop(0.0, "#2d2b2b")
-                grad.addColorStop(0.72, "#2c2b2b")
-                grad.addColorStop(0.90, "#2c2a2a")
-                grad.addColorStop(1.0, "#252323")
+                grad.addColorStop(0.0, "#272727")
+                grad.addColorStop(0.72, "#262626")
+                grad.addColorStop(0.90, "#242424")
+                grad.addColorStop(1.0, "#1e1e1e")
             } else {
-                grad.addColorStop(0.0, "#f5f5f5")
-                grad.addColorStop(0.70, "#f5f5f5")
-                grad.addColorStop(0.85, "#f3f3f3")
-                grad.addColorStop(1.0, "#e3e3e3")
+                grad.addColorStop(0.0, "#ececec")
+                grad.addColorStop(0.70, "#ececec")
+                grad.addColorStop(0.85, "#eaeaea")
+                grad.addColorStop(1.0, "#dadada")
             }
             ctx.fillStyle = grad
             ctx.beginPath()
@@ -246,7 +249,7 @@ Item {
             ctx.closePath()
             ctx.fill()
 
-            ctx.strokeStyle = root.dark ? "#6a6969" : "#ffffff"
+            ctx.strokeStyle = root.dark ? "#666666" : "#ffffff"
             ctx.lineWidth = 2.0
             ctx.beginPath()
             ctx.moveTo(1.0, 0)
@@ -258,7 +261,7 @@ Item {
             ctx.stroke()
 
             if (!root.dark) {
-                ctx.fillStyle = "#f0f0f0"
+                ctx.fillStyle = "#e8e8e8"
                 ctx.fillRect(r + 1.0, h - 0.5, w - 2 * r - 2.0, 0.5)
             }
         }
