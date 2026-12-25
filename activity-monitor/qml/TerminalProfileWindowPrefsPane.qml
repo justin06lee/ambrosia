@@ -86,6 +86,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; onClicked: parent.toggled() }
     }
@@ -112,6 +114,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; onClicked: parent.clicked() }
     }
@@ -135,6 +139,8 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             onTextEdited: parent.edited(text)
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 
@@ -147,6 +153,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallField {
         x: 16; y: 27; width: 401
@@ -164,6 +172,8 @@ Item {
         font.pixelSize: 9
         verticalAlignment: Text.AlignVCenter
         MouseArea { anchors.fill: parent; onClicked: root.escapeSequenceClicked() }
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 9 })
     }
     SmallCheck { x: 17; y: 122; width: 140; checked: root.showActiveProcess; label: "Active process name"; onToggled: root.showActiveProcess = !root.showActiveProcess }
     SmallCheck { x: 34; y: 142; width: 95; checked: root.showArguments; label: "Arguments"; onToggled: root.showArguments = !root.showArguments }
@@ -183,6 +193,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     Text {
         x: 15; y: 200; width: 53.5; height: 14
@@ -192,6 +204,8 @@ Item {
         font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallField {
         x: 73.5; y: 195; width: 48
@@ -206,6 +220,8 @@ Item {
         font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallField {
         x: 216; y: 195; width: 48
@@ -223,6 +239,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallRadio { x: 14; y: 276; width: 165; checked: root.limitScrollbackMemory; label: "Limit to available memory"; onClicked: root.limitScrollbackMemory = true }
     SmallRadio { x: 14; y: 292; width: 165; checked: !root.limitScrollbackMemory; label: "Limit number of rows to:"; onClicked: root.limitScrollbackMemory = false }
@@ -241,6 +259,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallCheck { x: 17; y: 346; width: 230; checked: root.restoreTextOnReopen; label: "Restore text when reopening windows"; onToggled: root.restoreTextOnReopen = !root.restoreTextOnReopen }
     Text {
@@ -250,6 +270,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallField {
         x: 216; y: 367; width: 48
@@ -267,6 +289,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallCheck { x: 17; y: 448; width: 280; checked: root.showMinimizedStatus; label: "Display status and current contents in the Dock"; onToggled: root.showMinimizedStatus = !root.showMinimizedStatus }
 
@@ -281,6 +305,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: helpMa; anchors.fill: parent; onClicked: root.helpClicked() }
     }

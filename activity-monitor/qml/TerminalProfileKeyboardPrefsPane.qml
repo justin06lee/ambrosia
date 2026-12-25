@@ -78,6 +78,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; onClicked: parent.toggled() }
     }
@@ -102,6 +104,8 @@ Item {
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
                     verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 11 })
                 }
                 Rectangle {
                     x: 139; y: 6; width: 1; height: 15
@@ -115,6 +119,8 @@ Item {
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
                     verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 11 })
                 }
             }
             // Header bottom rule (y=34 global -> local y=27) + 0.5pt sub-rule
@@ -169,6 +175,8 @@ Item {
             font.pixelSize: 11
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { x: 0; y: 0; width: 21; height: 20; onClicked: root.addKeyClicked() }
         MouseArea { x: 22; y: 0; width: 20; height: 20; onClicked: root.removeKeyClicked() }
@@ -182,6 +190,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Rectangle {
@@ -195,6 +205,8 @@ Item {
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         Canvas {
             x: parent.width - 15; y: 4; width: 9; height: 12
@@ -244,6 +256,8 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 11
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 9 })
     }
 
     // Help (?) circular button
@@ -257,6 +271,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: helpMa; anchors.fill: parent; onClicked: root.helpClicked() }
     }

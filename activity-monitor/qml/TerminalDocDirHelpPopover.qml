@@ -28,6 +28,8 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -39,6 +41,8 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Text {
@@ -49,6 +53,8 @@ Item {
         font.pixelSize: 11
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Text {
@@ -60,5 +66,7 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 }

@@ -78,6 +78,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea {
             anchors.fill: parent
@@ -107,6 +109,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea {
             anchors.fill: parent
@@ -122,6 +126,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     SmallCheck {
@@ -148,6 +154,8 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             onTextEdited: root.commandText = text
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 
@@ -166,6 +174,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Small NSPopUpButton (16, 108, 202x20)
@@ -180,6 +190,8 @@ Item {
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         Canvas {
             x: parent.width - 15; y: 4; width: 9; height: 12
@@ -214,6 +226,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     SmallRadio {
@@ -288,6 +302,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: helpMa; anchors.fill: parent; onClicked: root.helpClicked() }
     }

@@ -73,6 +73,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea {
             anchors.fill: parent
@@ -88,6 +90,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     SmallCheck {
@@ -115,6 +119,8 @@ Item {
             anchors.fill: parent
             onClicked: root.docEscapeSequenceClicked()
         }
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 9 })
     }
 
     SmallCheck {
@@ -154,6 +160,8 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 11
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 9 })
     }
 
     Text {
@@ -167,6 +175,8 @@ Item {
             anchors.fill: parent
             onClicked: root.titleEscapeSequenceClicked()
         }
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 9 })
     }
 
     SmallCheck {
@@ -185,6 +195,8 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 11
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 9 })
     }
 
     // Help (?) circular button
@@ -198,6 +210,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             id: helpMa
