@@ -42,7 +42,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
-        font.weight: button.primary ? 600 : (button.alert ? 500 : 400)
+        font.weight: button.primary ? 600 : (button.alert ? 500 : (Theme.dark ? 500 : 400))
         color: button.primary ? Theme.accent.fg : button.alert ? (Theme.dark ? "#e7e7e7" : "#242424") : Theme.color.label.primary
     }
     MouseArea {

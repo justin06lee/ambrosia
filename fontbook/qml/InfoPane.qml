@@ -129,8 +129,8 @@ Item {
                 x: parent.width - width - 5
                 anchors.verticalCenter: parent.verticalCenter
                 name: part.isOpen ? "chevronDown" : "chevronRight"
-                size: 11
-                weight: 1.75
+                size: 12
+                weight: 2.2
                 color: Look.infoHeading
             }
             MouseArea {
@@ -221,15 +221,16 @@ Item {
             }
             Item { width: 1; height: 2 }
             Label {
-                height: pane.onTypefacePage ? 17 : implicitHeight
+                height: pane.onTypefacePage ? 19 : implicitHeight
                 verticalAlignment: Text.AlignVCenter
                 text: pane.onTypefacePage
                     ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
                     : Book.stylesText(pane.family?.styles.length ?? 0)
-                font.pixelSize: 13
+                font.pixelSize: pane.onTypefacePage ? 15 : 13
+                font.weight: Theme.dark ? 500 : 400
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
-            Item { visible: pane.onTypefacePage; width: 1; height: 4 }
+            Item { visible: pane.onTypefacePage; width: 1; height: 2 }
             Item { visible: !pane.onTypefacePage; width: 1; height: 18 }
             Text {
                 visible: !pane.onTypefacePage
