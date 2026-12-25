@@ -130,6 +130,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 name: part.isOpen ? "chevronDown" : "chevronRight"
                 size: 11
+                weight: 1.75
                 color: Look.infoHeading
             }
             MouseArea {
@@ -205,7 +206,7 @@ Item {
         Column {
             id: column
             x: Look.infoPad
-            y: pane.onTypefacePage ? 16 : 17
+            y: pane.onTypefacePage ? 15 : 17
             width: pane.inner
 
             Label {

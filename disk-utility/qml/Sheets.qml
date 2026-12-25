@@ -357,17 +357,18 @@ Rectangle {
         anchors.verticalCenterOffset: saving && sheets.imageTrouble !== "" ? 12 : 0
         readonly property bool saving: sheets.mode === "image"
         width: narrow ? Look.alertWidth : saving ? Look.saveWidth
-             : (sheets.mode === "restore" || sheets.mode === "progress") ? 480
+             : sheets.mode === "progress" ? 475
+             : sheets.mode === "restore" ? 480
              : sheets.mode === "addVolume" ? 421
              : sheets.mode === "sizeOptions" ? 342 : Look.sheetWidth
-        height: sheets.mode === "alert" ? alertBody.height
+        height: sheets.mode === "alert" ? Math.max(234, alertBody.height)
               : saving ? 405 + (sheets.imageTrouble !== "" ? 24 : 0)
               : sheets.mode === "erase" ? (sheets.whole ? 256 : 224)
               : sheets.mode === "restore" ? 175
               : sheets.mode === "addVolume" ? 224
               : sheets.mode === "sizeOptions" ? 240
               : sheets.mode === "unlock" ? 150
-              : sheets.mode === "progress" ? (sheets.details ? 330 : 177) : 0
+              : sheets.mode === "progress" ? (sheets.details ? 300 : 142) : 0
         radius: narrow ? Look.alertRadius : Look.sheetRadius
         color: narrow ? Look.alertFill : Look.sheetFill
         border.width: 1
@@ -391,25 +392,58 @@ Rectangle {
             y: 19
             kind: sheets.icon
         }
+        // macOS 27.3 First Aid completion badge on bottom-right corner of the disk icon.
+        Rectangle {
+            visible: sheets.mode === "progress" && !sheets.running
+            x: 53.5
+            y: 53
+            width: 29
+            height: 29
+            radius: 14.5
+            color: sheets.ok ? "#05c921" : "#ff3b30"
+            border.width: 0.5
+            border.color: sheets.ok ? "#04a91b" : "#d92f26"
+            Shape {
+                visible: sheets.ok
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: "#ffffff"
+                    strokeWidth: 2.6
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: "M7.8 15.2l4.4 5.2 9.4-11.2" }
+                }
+            }
+            Label {
+                visible: !sheets.ok
+                anchors.centerIn: parent
+                text: "!"
+                font.pixelSize: 17
+                font.weight: 700
+                color: "#ffffff"
+            }
+        }
 
         // A form's words, beside the picture.
         Label {
             id: formTitle
             visible: !card.narrow && !card.saving && sheets.mode !== "sizeOptions"
-            x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
-            y: sheets.mode === "erase" ? 22 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
+            x: sheets.mode === "progress" ? 92 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
+            y: sheets.mode === "erase" ? 22 : sheets.mode === "progress" ? 20 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
             width: card.width - x - 18
             elide: Text.ElideRight
-            text: sheets.mode === "progress" && !sheets.running ? sheets.doneTitle : sheets.title
+            text: sheets.title
             font.weight: 700
         }
         Label {
-            visible: sheets.mode === "erase" || sheets.mode === "restore" || sheets.mode === "addVolume" || (sheets.mode === "progress" && !sheets.running)
+            visible: sheets.mode === "erase" || sheets.mode === "restore" || sheets.mode === "addVolume"
             x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
             y: sheets.mode === "erase" ? 46 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 44 : 43
             width: card.width - x - 18
             wrapMode: Text.Wrap
-            text: sheets.mode === "progress" ? sheets.doneText : sheets.detail
+            text: sheets.detail
             style: Theme.text.footnote
         }
 
@@ -758,31 +792,53 @@ Rectangle {
             anchors.fill: parent
             Rectangle {
                 id: track
-                visible: sheets.running
                 x: 92
-                y: 71
-                width: 368
-                height: 6
-                radius: 3
-                color: Look.dark ? "#545250" : "#e0e0e0"
+                y: 50
+                width: 363
+                height: 8
+                radius: 4
+                color: Look.dark ? "#3f3e3e" : "#f2f2f2"
+                border.width: 0.5
+                border.color: Look.dark ? "#4b4a4a" : "#e3e3e3"
                 clip: true
                 Rectangle {
                     id: runner
+                    visible: sheets.running
                     x: Theme.reduceMotion ? (track.width - width) / 2 : 0
                     width: 110
                     height: parent.height
-                    radius: 3
+                    radius: 4
                     color: Theme.accent.bg
                     SequentialAnimation on x {
-                        running: track.visible && sheets.visible && !Theme.reduceMotion
+                        running: sheets.running && sheets.mode === "progress" && sheets.visible && !Theme.reduceMotion
                         loops: Animation.Infinite
                         NumberAnimation { from: -110; to: track.width; duration: 1400; easing.type: Easing.InOutSine }
                     }
                 }
+                Rectangle {
+                    visible: !sheets.running
+                    x: 0
+                    y: 0
+                    width: 5
+                    height: parent.height
+                    radius: 4
+                    color: "#077bff"
+                }
+            }
+            Label {
+                visible: !sheets.running
+                x: 92
+                y: 72
+                width: card.width - x - 20
+                wrapMode: Text.Wrap
+                text: sheets.doneTitle + (sheets.doneText !== "" ? " " + sheets.doneText : "")
+                style: Theme.text.footnote
+                font.weight: 400
+                color: Theme.color.label.primary
             }
             Item {
-                x: 20
-                y: 89
+                x: 24
+                y: 101
                 width: showLabel.implicitWidth + 24
                 height: 18
                 Glyph {
@@ -790,25 +846,25 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     name: sheets.details ? "chevronDown" : "chevronRight"
                     size: 11
-                    color: Look.note
+                    color: Look.dark ? "#9d9d9d" : "#9c9c9c"
                 }
                 Label {
                     id: showLabel
-                    x: 21
+                    x: 18
                     anchors.verticalCenter: parent.verticalCenter
                     text: sheets.details ? "Hide Details" : "Show Details"
                     style: Theme.text.footnote
-                    font.weight: 600
-                    color: Look.note
+                    font.weight: 400
+                    color: Theme.color.label.primary
                 }
                 MouseArea { anchors.fill: parent; onClicked: sheets.details = !sheets.details }
             }
             Rectangle {
                 visible: sheets.details
                 x: 20
-                y: 113
-                width: 440
-                height: 162
+                y: 132
+                width: 435
+                height: 148
                 radius: 6
                 color: Look.logFill
                 border.width: 0.5
@@ -872,9 +928,9 @@ Rectangle {
             id: alertBody
             visible: card.narrow
             x: 23
-            width: card.width - 48
-            topPadding: 99.5
-            bottomPadding: 16.5
+            width: card.width - 46
+            topPadding: 99
+            bottomPadding: 16
             spacing: 10
             Label {
                 width: parent.width
@@ -894,7 +950,7 @@ Rectangle {
             }
             Row {
                 x: -7
-                topPadding: 6
+                topPadding: 7
                 spacing: 8
                 Repeater {
                     model: sheets.buttons
