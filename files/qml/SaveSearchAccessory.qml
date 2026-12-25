@@ -13,12 +13,13 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property bool addToSidebar: true
 
     readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
     readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
+    readonly property color checkOnFill: activeControls ? Theme.accent.bg : (dark ? "#434141" : "#dbdbdb")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Item {
         x: 10; y: 6; width: 118; height: 16

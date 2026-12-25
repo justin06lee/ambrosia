@@ -85,6 +85,7 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 clip: true
             }
@@ -98,9 +99,9 @@ Item {
             border.width: 1
             border.color: root.tableRim
 
-            Text { x: 11; y: 8; text: "Attribute"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
-            Text { x: 162; y: 8; text: "Description"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
-            Text { x: 519; y: 8; text: "In Menu"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
+            Text { x: 11; y: 8.5; text: "Attribute"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
+            Text { x: 162; y: 8.5; text: "Description"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
+            Text { x: 519; y: 8.5; text: "In Menu"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
 
             // Column ticks (176, 523, 600 in window => 156, 503, 580 inside box)
             Repeater {

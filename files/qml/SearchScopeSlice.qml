@@ -29,7 +29,7 @@ Rectangle {
     readonly property color pillInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 10.5; y: 8.5; height: 15
+        x: 10; y: 9; height: 15
         text: "Search:"
         color: root.headingInk
         font.family: Theme.uiFont
@@ -41,7 +41,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 61; y: 6
+        x: 60.5; y: 6
         width: Math.max(48, Math.min(root.width - 150.5, scopeText.implicitWidth + 12))
         height: 20; radius: 5
         color: root.scopeSelected ? root.pillFill : "transparent"
@@ -65,14 +65,15 @@ Rectangle {
         }
     }
 
-    // "Save" pill button (x=width-91, y=6, w=50, h=20, r=5)
+    // "Save" pill button (x=width-91, y=6, w=50, h=20, r=6)
     Rectangle {
         id: saveBtn
-        x: root.width - 91; y: 6; width: 50; height: 20; radius: 5
+        x: root.width - 91; y: 6; width: 50; height: 20; radius: 6
         color: root.pillFill
 
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: 0.5
             anchors.verticalCenterOffset: 0.5
             text: root.saveLabel
             color: root.pillInk
@@ -90,10 +91,10 @@ Rectangle {
         }
     }
 
-    // "+" add-criterion pill button flush beside Save (x=width-41, y=6, w=30, h=20, r=5)
+    // "+" add-criterion pill button flush beside Save (x=width-41, y=6, w=30, h=20, r=6)
     Rectangle {
         id: plusBtn
-        x: root.width - 41; y: 6; width: 30; height: 20; radius: 5
+        x: root.width - 41; y: 6; width: 30; height: 20; radius: 6
         color: root.pillFill
 
         // Crisp 9×9 pt '+' centered at (15, 10)
