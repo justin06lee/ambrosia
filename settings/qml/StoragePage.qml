@@ -29,12 +29,12 @@ Page {
             height: 87.5
             Label {
                 x: Look.boxPadding
-                y: 12
+                y: 13.5
                 text: Storage.volume
             }
             Label {
                 x: parent.width - Look.boxPadding - width
-                y: 12
+                y: 13.5
                 text: Storage.usedText
                 color: Theme.color.label.secondary
             }

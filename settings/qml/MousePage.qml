@@ -16,7 +16,7 @@ Page {
             firstLine: Look.sliderKnobHeight
             label: qsTr("Tracking speed")
             Slider {
-                trackWidth: 244
+                trackWidth: 246.5
                 ticks: 10
                 captions: [qsTr("Slow"), qsTr("Fast")]
                 value: Mouse.speed
@@ -47,7 +47,7 @@ Page {
             firstLine: Look.sliderKnobHeight
             label: qsTr("Double-Click Speed")
             Slider {
-                trackWidth: 244
+                trackWidth: 246.5
                 ticks: 11
                 captions: [qsTr("Slow"), qsTr("Fast")]
                 value: Mouse.doubleClick
@@ -58,7 +58,7 @@ Page {
             firstLine: Look.sliderKnobHeight
             label: qsTr("Scrolling Speed")
             Slider {
-                trackWidth: 244
+                trackWidth: 246.5
                 ticks: 8
                 captions: [qsTr("Slow"), qsTr("Fast")]
                 value: Mouse.scrollSpeed

@@ -163,7 +163,7 @@ Page {
             id: licenseLabel
             anchors.horizontalCenter: parent.horizontalCenter
             y: 8
-            width: 340
+            width: Theme.dark ? 356 : 340
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             style: Theme.text.caption
@@ -177,9 +177,10 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: page.busy ? Look.help + 22 : Look.help + 4
+        height: page.busy ? Look.help + 22 : Look.help + 22.5
         HelpButton {
             anchors.right: parent.right
+            anchors.rightMargin: -4
             anchors.bottom: parent.bottom
         }
     }
