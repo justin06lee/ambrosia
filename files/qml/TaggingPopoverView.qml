@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 165
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string itemName: "foo"
@@ -21,8 +21,8 @@ Rectangle {
     signal accepted(string tagText)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
 
     Text {
         x: 6; y: 5; width: root.width - 12; height: 15
@@ -32,7 +32,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 12
-        font.weight: Font.Normal
+        font.weight: Font.Medium
         font.variableAxes: ({ "opsz": 12 })
         renderType: Text.NativeRendering
         elide: Text.ElideMiddle

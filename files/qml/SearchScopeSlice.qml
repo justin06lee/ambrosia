@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string scopeLabel: "Generic Scope Radio Button"
@@ -25,7 +25,7 @@ Rectangle {
     readonly property color scopeInk: scopeSelected
         ? (dark ? "#fafafa" : "#060606")
         : (dark ? "#9c9c9c" : "#767676")
-    readonly property color pillFill: dark ? "#353333" : "#ebebeb"
+    readonly property color pillFill: dark ? "#303030" : "#e3e3e3"
     readonly property color pillInk: dark ? "#e0e0e0" : "#242424"
 
     Text {
@@ -35,6 +35,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Bold
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -52,6 +54,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
+            font.variableAxes: ({ "opsz": 12 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -61,10 +65,10 @@ Rectangle {
         }
     }
 
-    // "Save" pill button (x=width-89.5 = 245.0, y=6, w=47.5, h=20, r=5)
+    // "Save" pill button (x=width-89.5 = 245.0, y=6, w=50, h=20, r=5)
     Rectangle {
         id: saveBtn
-        x: root.width - 89.5; y: 6; width: 47.5; height: 20; radius: 5
+        x: root.width - 89.5; y: 6; width: 50; height: 20; radius: 5
         color: root.pillFill
 
         Text {
@@ -74,6 +78,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 12 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -83,19 +89,19 @@ Rectangle {
         }
     }
 
-    // "+" add-criterion pill button flush beside Save (x=width-42.0 = 292.5, y=6, w=32, h=20, r=5)
+    // "+" add-criterion pill button flush beside Save (x=width-39.5 = 295.0, y=6, w=30, h=20, r=5)
     Rectangle {
         id: plusBtn
-        x: root.width - 42; y: 6; width: 32; height: 20; radius: 5
+        x: root.width - 39.5; y: 6; width: 30; height: 20; radius: 5
         color: root.pillFill
 
-        // Crisp 9×9 pt '+' centered at (16, 10) -> window (308.5, 16)
+        // Crisp 9×9 pt '+' centered at (15, 10)
         Rectangle {
-            x: 11.5; y: 9.5; width: 9; height: 1
+            x: 10.5; y: 9.5; width: 9; height: 1
             color: root.pillInk
         }
         Rectangle {
-            x: 15.5; y: 5.5; width: 1; height: 9
+            x: 14.5; y: 5.5; width: 1; height: 9
             color: root.pillInk
         }
 
