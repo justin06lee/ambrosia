@@ -30,15 +30,16 @@ Item {
         radius: 6
         color: remMa.pressed
             ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Remove"
             font.family: Theme.uiFont
-            font.pixelSize: 12
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -56,15 +57,16 @@ Item {
         radius: 6
         color: repMa.pressed
             ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Report"
             font.family: Theme.uiFont
-            font.pixelSize: 12
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
