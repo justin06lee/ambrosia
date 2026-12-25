@@ -78,18 +78,18 @@ var glyphs = {
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     chevronDown: { stroke: "M5.5 9l6.5 6.5 6.5-6.5", width: 2.2 },
     chevronRight: { stroke: "M9.5 5.5l6.5 6.5-6.5 6.5", width: 2.4 },
-    chevronUpDown: { stroke: "M7.9 8.25L12 5.25l4.1 3M7.9 15.75l4.1 3 4.1-3", width: 2.25 },
-    check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
-    help: { stroke: "M9 9.2a3.1 3.1 0 1 1 4.6 2.7c-1 .6-1.6 1.2-1.6 2.4v.4", width: 2, fill: circle(12, 18, 1.25) },
+    chevronUpDown: { stroke: "M8.1 8.8L12 4.9l3.9 3.9M8.1 15.2L12 19.1l3.9-3.9", width: 2.15 },
+    check: { stroke: "M4.8 12.6L9.7 17.5L19.2 6.8", width: 3.1 },
+    help: { stroke: "M8.8 8.6a3.3 3.3 0 1 1 4.9 2.9c-1.1.6-1.7 1.2-1.7 2.5v.3", width: 1.9, fill: circle(12, 18.2, 1.25) },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
 
     // The panes, white on their colored squares
     wifi: {
-        stroke: "M3 9.5a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9 16.5a4.2 4.2 0 0 1 6 0",
-        fill: circle(12, 19.4, 1.5),
-        width: 2.3,
+        stroke: "M2.8 9.2a13.4 13.4 0 0 1 18.4 0M5.9 12.9a8.7 8.7 0 0 1 12.2 0M9.1 16.5a4.2 4.2 0 0 1 5.8 0",
+        fill: circle(12, 19.5, 1.7),
+        width: 2.5,
     },
-    bluetooth: { stroke: "M7 7.5l10 9-5 4.5V3l5 4.5-10 9", width: 2 },
+    bluetooth: { stroke: "M7.8 7.4l8.4 8.2-4.2 4.4V4l4.2 4.4-8.4 8.2", width: 1.75 },
     airdrop: {
         stroke: "M6.2 17.8a8.2 8.2 0 1 1 11.6 0M8.6 15.6a5.1 5.1 0 1 1 6.8 0",
         fill: circle(12, 13.4, 2.0),
@@ -145,7 +145,7 @@ var glyphs = {
         fill: circle(16.5, 7.75, 1.9) + circle(7.5, 16.25, 1.9),
         width: 1.8,
     },
-    spotlight: { stroke: circle(10.5, 10.5, 6) + "M15 15l5 5", width: 2.4 },
+    spotlight: { stroke: circle(10.6, 10.6, 6.2) + "M15.1 15.1l5.2 5.2", dim: circle(10.6, 10.6, 5.4), width: 1.8 },
     wallpaper: { fill: flower(12, 12) },
     notifications: { fill: "M12 3.2c-3.1 0-5.4 2.3-5.4 5.5v3.5l-1.5 2.4c-.4.6 0 1.4.8 1.4h12.2c.8 0 1.2-.8.8-1.4l-1.5-2.4V8.7c0-3.2-2.3-5.5-5.4-5.5zM9.6 17.4a2.4 2.4 0 0 0 4.8 0z" },
     // Play, in a ring (Sound's alert preview).

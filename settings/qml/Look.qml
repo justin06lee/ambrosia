@@ -109,7 +109,7 @@ QtObject {
     readonly property int segmented: 24
     readonly property int segmentedRadius: 6
     readonly property int check: 16
-    readonly property int checkRadius: 4
+    readonly property real checkRadius: 4.5
     readonly property int tableHeader: 28
     readonly property int tableRow: 24
     readonly property int tableNameWidth: 291
@@ -190,19 +190,19 @@ QtObject {
     readonly property color tableChosen: dark ? "#686767" : "#e3e3e3"
 
     // The pane icons' colors: each a rounded square lit from above, as
-    // System Settings' are (top, bottom).
+    // macOS 27.3 Golden Gate System Settings paints them (true sRGB top, bottom).
     readonly property var tints: ({
-        blue: ["#64b0fe", "#3292ff"],
-        green: ["#8fdf8f", "#69cd67"],
-        gray: ["#b9b8bd", "#9a999e"],
-        black: ["#3a3a3a", "#040404"],
-        cyan: ["#7fdaf8", "#53c6eb"],
-        red: ["#f57875", "#f44f4b"],
-        orange: ["#feb757", "#fd9a00"],
-        pink: ["#f5728b", "#f44564"],
-        indigo: ["#9187ff", "#695ef7"],
-        purple: ["#cc5ce8", "#a42ed6"],
-        teal: ["#4cd7c8", "#23b6a6"],
-        white: ["#ffffff", "#e9e9eb"],
+        blue: ["#0291ff", "#0085f9"],
+        green: ["#41cf62", "#34c357"],
+        gray: ["#9b9ba1", "#8b8b91"],
+        black: ["#242424", "#040404"],
+        cyan: ["#32c5f4", "#12aae2"],
+        red: ["#ff3d41", "#f9353c"],
+        orange: ["#ffa126", "#f58200"],
+        pink: ["#ff426b", "#f42553"],
+        indigo: ["#6a5eff", "#5f54f0"],
+        purple: ["#bf47e5", "#9d25d1"],
+        teal: ["#1ec8f1", "#03bbe3"],
+        white: ["#f8f8f8", "#ececec"],
     })
 }
