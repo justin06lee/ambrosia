@@ -96,15 +96,15 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Large 34 pt Bold title (x=20, y=13.5)
+        // Large 36 pt Bold title (x=20, y=10.5)
         Text {
-            x: 20; y: 13.5; width: 513
+            x: 20; y: 10.5; width: 513
             elide: Text.ElideRight
             text: sheet.heading
             font.family: Theme.uiFont
-            font.pixelSize: 34
+            font.pixelSize: 36
             font.weight: 700
-            font.variableAxes: ({ opsz: 34 })
+            font.variableAxes: ({ opsz: 36 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -126,6 +126,7 @@ Item {
                     text: "Add a description for this playlist…"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: sheet.placeholderInk
                     renderType: Text.NativeRendering
                 }
@@ -138,6 +139,8 @@ Item {
                     selectByMouse: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: TextEdit.NativeRendering
                     color: sheet.bodyInk
                     selectionColor: Theme.textHighlight
                     selectedTextColor: sheet.bodyInk
@@ -164,12 +167,13 @@ Item {
             }
         }
 
-        // Cancel button (x=351, y=346, w=74, h=24, r=6)
+        // Cancel button (x=351, y=346, w=74, h=24, r=7)
         Rectangle {
-            x: 351; y: 346; width: 74; height: 24; radius: 6
+            x: 351; y: 346; width: 74; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -179,13 +183,14 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=459, y=346, w=74, h=24, r=6)
+        // OK button (x=459, y=346, w=74, h=24, r=7)
         Rectangle {
-            x: 459; y: 346; width: 74; height: 24; radius: 6
+            x: 459; y: 346; width: 74; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
