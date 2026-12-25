@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -23,8 +23,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Normal
-        color: root.isDark ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 12 })
+        color: root.isDark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -42,7 +43,9 @@ Item {
             text: root.metadataText
             font.family: Theme.uiFont
             font.pixelSize: 12
-            color: root.isDark ? "#e5e5e5" : "#262626"
+            font.variableAxes: ({ opsz: 12 })
+            color: root.isDark ? "#fafafa" : "#060606"
+            renderType: Text.NativeRendering
         }
     }
 }

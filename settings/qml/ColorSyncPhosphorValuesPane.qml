@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     component ChannelGroup: Item {
@@ -32,43 +32,43 @@ Item {
             x: 340; y: 0; width: 82.5
             horizontalAlignment: Text.AlignRight
             text: parent.name
-            font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 428; y: 0; width: 19.5
             horizontalAlignment: Text.AlignRight
             text: "x:"
-            font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 454.5; y: 0; width: 45
             text: parent.xVal
-            font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 428; y: 22; width: 19.5
             horizontalAlignment: Text.AlignRight
             text: "y:"
-            font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 454.5; y: 22; width: 45
             text: parent.yVal
-            font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.isDark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
     }
 

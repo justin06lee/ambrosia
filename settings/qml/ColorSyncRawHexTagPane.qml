@@ -44,9 +44,10 @@ Item {
             text: root.offsetText
             font.family: Theme.monoFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textMuted
             horizontalAlignment: Text.AlignRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -65,8 +66,9 @@ Item {
             text: root.hexText
             font.family: Theme.monoFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -85,8 +87,9 @@ Item {
             text: root.asciiText
             font.family: Theme.monoFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 }
