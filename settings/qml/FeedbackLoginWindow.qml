@@ -42,10 +42,11 @@ Item {
         text: root.environmentBadge
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: "#050505"
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Original Ambrosia 96x96 sky-blue folder + curved alias badge emblem (275, 56)
@@ -127,10 +128,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 32
         font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 32 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -141,10 +143,11 @@ Item {
         text: root.subtitleText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bottom-left circular ? help button (20, 510, 24x24)
@@ -162,8 +165,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

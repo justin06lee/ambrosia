@@ -47,10 +47,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Nested-rim 8pt progress bar (189.5, 12, 290.5x8)
@@ -70,10 +71,10 @@ Item {
             clip: true
 
             Rectangle {
-                x: 0
+                x: root.progress <= 0.001 ? -3.5 : 0
                 y: 0
                 height: parent.height
-                width: Math.max(6, Math.min(parent.width, parent.width * root.progress))
+                width: root.progress <= 0.001 ? 7 : Math.max(7, Math.min(parent.width, parent.width * root.progress))
                 radius: 3.5
                 color: root.capFill
             }
