@@ -106,7 +106,8 @@ QtObject {
     readonly property color infoHeading: dark ? "#827d7c" : "#939291"
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#514f4d" : "#fcfcfc"
-    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#666565" : "#e2e2e2")
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#7d7b79" : "#e2e2e2")
+    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#6b6967" : "#e2e2e2")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#adaaa9" : "#8a8a8a") : (dark ? "#81807f" : "#cfcfcf")
     readonly property color segmentChosen: dark ? "#666463" : "#eaeaea"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
@@ -119,7 +120,7 @@ QtObject {
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#656463" : "#cdcdcd"
-    readonly property color title: dark ? "#ececec" : "#1d1d1d"
+    readonly property color title: dark ? "#ececec" : "#484848"
     readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
     readonly property color subtitle: dark ? "#9e9e9c" : "#808080"
     // What a view says: a name, what stands under it, a heading.

@@ -15,8 +15,8 @@ Item {
 
     readonly property real trackX: 25
     readonly property real trackWidth: 70
-    readonly property real knobWidth: 21
-    readonly property color ink: window.looksActive ? Look.glyph : Look.glyphInactive
+    readonly property real knobWidth: 16
+    readonly property color ink: window.looksActive ? Look.subtitle : Look.glyphInactive
 
     width: 117
     height: Look.control
@@ -66,8 +66,8 @@ Item {
         x: slider.trackX + slider.value * (slider.trackWidth - slider.knobWidth)
         anchors.verticalCenter: parent.verticalCenter
         width: slider.knobWidth
-        height: 13
-        radius: 6.5
+        height: 12
+        radius: 6
         color: Look.knob
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : (Look.dark ? 0 : 0.5)
         border.color: (Theme.increaseContrast || Theme.showBorders)
