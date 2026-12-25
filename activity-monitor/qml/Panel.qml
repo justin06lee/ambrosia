@@ -76,7 +76,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 9
                 font.weight: 700
-                font.letterSpacing: 0.1
+                font.letterSpacing: 0
                 font.variableAxes: ({ "opsz": 9 })
                 color: pane.choices.length > 0 ? Look.statText : Look.graphTitle
                 renderType: Text.NativeRendering
@@ -125,7 +125,7 @@ Item {
         y: 1 + Look.boxTop
         width: panel.tabKey === "network" ? Look.boxWidth + 10 : Look.boxWidth
         height: Look.box
-        radius: 5
+        radius: 6
         color: Look.boxFill
         border.width: 1
         border.color: Look.boxRule
@@ -193,7 +193,7 @@ Item {
                 anchors.fill: parent
                 ruled: 3
                 rows: [
-                    { label: "Physical Memory:", value: Monitor.bytes(panel.stats.memory.physical) },
+                    { label: "Physical Memory:", value: Monitor.bytes(panel.stats.memory.physical), bold: true },
                     { label: "Memory Used:", value: Monitor.bytes(panel.stats.memory.used) },
                     { label: "Cached Files:", value: Monitor.bytes(panel.stats.memory.cached) },
                     { label: "Swap Used:", value: Monitor.bytes(panel.stats.memory.swapUsed) },

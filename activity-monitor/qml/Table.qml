@@ -93,7 +93,7 @@ Item {
             text: heading.title
             font.family: Theme.uiFont
             font.pixelSize: Look.textSize
-            font.weight: heading.sorting ? 700 : 500
+            font.weight: heading.sorting ? 700 : (Look.dark ? 600 : 500)
             font.letterSpacing: Theme.trackingFor(Look.textSize)
             font.variableAxes: ({ "opsz": Look.textSize })
             color: Look.headText
@@ -106,7 +106,7 @@ Item {
             anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
             size: 10.5
-            weight: 2.2
+            weight: 2.8
             color: Look.sortArrow
             rotation: table.window.sort.descending ? 0 : 180
         }
