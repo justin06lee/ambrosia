@@ -143,7 +143,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -182,9 +182,9 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Bold heading: Publish calendar (x=20, y=20)
+        // Bold heading: Publish calendar (x=20, y=20.5)
         Text {
-            x: 20; y: 20; width: 491
+            x: 20; y: 20.5; width: 491
             text: "Publish calendar"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -194,7 +194,7 @@ Item {
 
         // Row 1: Publish calendar as:
         Text {
-            x: 16; y: 43; width: 208.5; height: 26
+            x: 16; y: 43.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Publish calendar as:"
@@ -210,7 +210,7 @@ Item {
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
             Text {
                 visible: nameInput.text.length === 0
-                x: 8; anchors.verticalCenter: parent.verticalCenter
+                x: 8; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 text: "Calendar name"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -240,7 +240,7 @@ Item {
 
         // Row 2: Base URL:
         Text {
-            x: 16; y: 74; width: 208.5; height: 26
+            x: 16; y: 74.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Base URL:"
@@ -256,7 +256,7 @@ Item {
             border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
             Text {
                 visible: urlInput.text.length === 0
-                x: 8; anchors.verticalCenter: parent.verticalCenter
+                x: 8; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 text: "https://www.example.com/folder/"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -286,7 +286,7 @@ Item {
 
         // Row 3: Login:
         Text {
-            x: 16; y: 105; width: 208.5; height: 26
+            x: 16; y: 105.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Login:"
@@ -323,7 +323,7 @@ Item {
 
         // Row 4: Password:
         Text {
-            x: 16; y: 136; width: 208.5; height: 26
+            x: 16; y: 136.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Password:"
@@ -387,10 +387,11 @@ Item {
 
         // Bottom buttons: Cancel & Publish
         Rectangle {
-            x: 355; y: 253; width: 72; height: 24; radius: 6
+            x: 355; y: 253; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -401,12 +402,13 @@ Item {
         }
 
         Rectangle {
-            x: 439; y: 253; width: 72; height: 24; radius: 6
+            x: 439; y: 253; width: 72; height: 24; radius: 7
             color: pubMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Publish"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
