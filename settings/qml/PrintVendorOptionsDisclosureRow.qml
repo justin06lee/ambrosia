@@ -15,7 +15,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Canvas {
@@ -57,8 +57,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     MouseArea {

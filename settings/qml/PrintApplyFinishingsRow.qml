@@ -14,11 +14,11 @@ Item {
     property int finishingIndex: 0
     signal finishingSelected(int index)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2a2828" : "#f8f8f8"
-    readonly property color cardBorder: dark ? "#302e2e" : "#f1f1f1"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color cardBg: dark ? "#242424" : "#efefef"
+    readonly property color cardBorder: dark ? "#2a2a2a" : "#e8e8e8"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnBg: dark ? "#3a3939" : "#e5e5e5"
+    readonly property color btnBg: dark ? "#353535" : "#dddddd"
     readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.bg }
@@ -32,8 +32,8 @@ Item {
         Text {
             x: 13; anchors.verticalCenter: parent.verticalCenter
             text: "Apply Finishings"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         // Popup button (425.5, 5, 57.5x24, r=6)
@@ -42,8 +42,8 @@ Item {
             Text {
                 x: 8; anchors.verticalCenter: parent.verticalCenter
                 text: root.finishings[root.finishingIndex]
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-                renderType: Text.QtRendering
+                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
             Canvas {
                 id: finChev; x: 37.5; y: 4; width: 14; height: 16
