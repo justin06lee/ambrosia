@@ -242,6 +242,7 @@ Rectangle {
         Text {
             x: 31
             y: 20.5
+            z: 1
             text: "Image Dimensions"
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -456,6 +457,7 @@ Rectangle {
         Text {
             x: 31
             y: 262.5
+            z: 1
             text: "Resulting Size"
             font.family: Theme.uiFont
             font.pixelSize: 11
