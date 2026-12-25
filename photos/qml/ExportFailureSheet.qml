@@ -133,6 +133,8 @@ Rectangle {
                     color: root.bodyInk
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -142,6 +144,8 @@ Rectangle {
                     color: root.bodyInk
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                     elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -149,13 +153,14 @@ Rectangle {
         }
     }
 
-    // "Reveal in Finder" button (x=443, y=491, w=120, h=24, r=6)
+    // "Reveal in Finder" button (x=443, y=491, w=120, h=24, r=7)
     Rectangle {
-        x: 443; y: 491; width: 120; height: 24; radius: 6
+        x: 443; y: 491; width: 120; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.revealLabel
             color: root.btnInk
             font.family: Theme.uiFont
@@ -172,13 +177,14 @@ Rectangle {
         }
     }
 
-    // "OK" button (x=575, y=491, w=85, h=24, r=6)
+    // "OK" button (x=575, y=491, w=85, h=24, r=7)
     Rectangle {
-        x: 575; y: 491; width: 85; height: 24; radius: 6
+        x: 575; y: 491; width: 85; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.okLabel
             color: root.btnInk
             font.family: Theme.uiFont
