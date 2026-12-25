@@ -14,19 +14,19 @@ Item {
     property int presetIndex: 0
     property var presets: ["Loading...", "Flat", "Acoustic", "Bass Booster", "Classical", "Dance", "Electronic", "Jazz", "Pop", "Rock", "Vocal Booster"]
     property var bandValues: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
-    readonly property var bandXs: [21.0, 100.5, 142.0, 170.5, 202.5, 235.5, 264.5, 290.0, 316.5, 343.0, 372.0]
+    readonly property var bandXs: [21.0, 85.5, 112.0, 140.5, 172.5, 205.5, 234.5, 260.0, 286.5, 313.0, 342.0]
     readonly property var bandLabels: ["Preamp", "32", "64", "125", "250", "500", "1K", "2K", "4K", "8K", "16K"]
     signal readCurrentSettingsRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
+    readonly property color cbOnFill: dark ? "#3e3e3e" : "#d4d4d4"
     readonly property color cbTickInk: dark ? "#e3e2e2" : "#212121"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackUpper: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackLower: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackUpper: dark ? "#343434" : "#dedede"
+    readonly property color trackLower: dark ? "#515151" : "#bfbfbf"
     readonly property color tickFill: dark ? "#5b5a5a" : "#bdbdbd"
 
     onDarkChanged: {
@@ -82,8 +82,9 @@ Item {
         text: "On"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -100,8 +101,9 @@ Item {
             text: root.presets[root.presetIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -137,7 +139,7 @@ Item {
     }
 
     Rectangle {
-        x: 245
+        x: 215
         y: 10
         width: 144
         height: 20
@@ -149,8 +151,9 @@ Item {
             text: "Current iTunes Settings"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -167,8 +170,9 @@ Item {
         text: "+12 dB"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -177,8 +181,9 @@ Item {
         text: "0 dB"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -187,8 +192,9 @@ Item {
         text: "\u221212 dB"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 11 vertical sliders (Preamp + 10 octave bands)
@@ -268,8 +274,9 @@ Item {
                 text: root.bandLabels[bandSlot.idx]
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.labelInk
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }

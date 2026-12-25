@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Preset scroll list box
@@ -53,8 +53,9 @@ Item {
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#fafafa" : "#060606")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -73,16 +74,17 @@ Item {
         height: 24
         radius: 6
         color: renameMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Rename..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -100,16 +102,17 @@ Item {
         height: 24
         radius: 6
         color: deleteMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Delete"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -127,16 +130,17 @@ Item {
         height: 24
         radius: 6
         color: doneMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

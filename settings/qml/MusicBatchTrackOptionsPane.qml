@@ -26,21 +26,21 @@ Item {
     property int gaplessIndex: 0
     property var yesNoOptions: ["No", "Yes"]
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbOffFill: dark ? "#343434" : "#dedede"
+    readonly property color cbOnFill: dark ? "#3e3e3e" : "#d4d4d4"
     readonly property color cbTickInk: dark ? "#e3e2e2" : "#212121"
-    readonly property color popDisFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color popEnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color popDisFill: dark ? "#262626" : "#ececec"
+    readonly property color popEnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color popDisInk: dark ? "#616060" : "#b8b8b8"
     readonly property color popDisChev: dark ? "#616060" : "#b8b8b8"
     readonly property color popEnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackDisLeft: dark ? "#484646" : "#d5d5d5"
-    readonly property color trackEnLeft: dark ? "#565454" : "#c5c5c5"
-    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackDisLeft: dark ? "#434343" : "#cecece"
+    readonly property color trackEnLeft: dark ? "#515151" : "#bdbdbd"
+    readonly property color trackRight: dark ? "#343434" : "#dedede"
     readonly property color tickFill: dark ? "#434141" : "#dcdcdc"
-    readonly property color starOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color starOffFill: dark ? "#343434" : "#dedede"
     readonly property color starOnFill: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: {
@@ -132,8 +132,9 @@ Item {
         text: "Volume Adjustment:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     CheckBox14 {
@@ -143,16 +144,16 @@ Item {
         onToggled: root.volumeEnabled = !root.volumeEnabled
     }
 
-    // Volume slider (track x: 195..460, y: 11, h: 4)
+    // Volume slider (track x: 190..453, y: 11, h: 4)
     Item {
         id: volSlider
-        x: 195
+        x: 190
         y: 4
-        width: 265
+        width: 263
         height: 20
 
         property real frac: (root.volumeLevel + 100) / 200.0
-        property real knobCenterX: 5.0 + frac * 255.0
+        property real knobCenterX: 5.0 + frac * 253.0
 
         Rectangle {
             x: 0
@@ -176,7 +177,7 @@ Item {
         Repeater {
             model: 11
             Rectangle {
-                x: 4.0 + index * 25.5
+                x: 4.0 + index * 25.3
                 y: 14.0
                 width: 1.5
                 height: 1.5
@@ -201,7 +202,7 @@ Item {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             function updateFromX(mx) {
-                var t = Math.max(0, Math.min(1, (mx - 4.75) / 255.0))
+                var t = Math.max(0, Math.min(1, (mx - 4.75) / 253.0))
                 var step = Math.round(t * 10)
                 root.volumeLevel = -100 + step * 20
                 root.volumeEnabled = true
@@ -212,33 +213,36 @@ Item {
     }
 
     Text {
-        x: 195.5
+        x: 190.5
         y: 25.5
         text: "-100%"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
-        x: 327.5 - implicitWidth / 2
+        x: 321.5 - implicitWidth / 2
         y: 25.5
         text: "None"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
-        x: 459.5 - implicitWidth
+        x: 453.0 - implicitWidth
         y: 25.5
         text: "+100%"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Row 2: Equalizer Preset
@@ -248,8 +252,9 @@ Item {
         text: "Equalizer Preset:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     CheckBox14 {
@@ -260,7 +265,7 @@ Item {
     }
 
     Rectangle {
-        x: 195
+        x: 189
         y: 56
         width: 265
         height: 20
@@ -273,8 +278,9 @@ Item {
             text: root.eqPresets[root.eqIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.eqEnabled ? root.popEnInk : root.popDisInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         SmallChev {
@@ -302,8 +308,9 @@ Item {
         text: "My Rating:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     CheckBox14 {
@@ -362,8 +369,9 @@ Item {
         text: "Remember playback position:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     CheckBox14 {
@@ -387,8 +395,9 @@ Item {
             text: root.yesNoOptions[root.rememberIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.rememberEnabled ? root.popEnInk : root.popDisInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         SmallChev {
@@ -416,8 +425,9 @@ Item {
         text: "Skip when shuffling:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     CheckBox14 {
@@ -441,8 +451,9 @@ Item {
             text: root.yesNoOptions[root.skipShuffleIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.skipShuffleEnabled ? root.popEnInk : root.popDisInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         SmallChev {
@@ -470,8 +481,9 @@ Item {
         text: "Part of a gapless album:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     CheckBox14 {
@@ -495,8 +507,9 @@ Item {
             text: root.yesNoOptions[root.gaplessIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.gaplessEnabled ? root.popEnInk : root.popDisInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         SmallChev {
