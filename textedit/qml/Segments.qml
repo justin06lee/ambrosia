@@ -78,7 +78,8 @@ Rectangle {
                 text: segment.modelData.letter ?? ""
                 font.family: Theme.uiFont
                 font.pixelSize: 12
-                font.weight: segment.modelData.bold ? 700 : 400
+                font.weight: segment.modelData.bold ? 700 : (Look.dark ? 500 : 400)
+                font.variableAxes: ({ "opsz": 12 })
                 font.italic: !!segment.modelData.italic
                 font.underline: !!segment.modelData.underline
                 color: segment.modelData.on ? "#ffffff" : Look.glyph

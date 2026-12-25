@@ -60,18 +60,18 @@ QtObject {
     readonly property int plainInset: 10
 
     // Live active macOS 27.3 Golden Gate TextEdit true sRGB (Round 791).
-    readonly property color bar: dark ? "#302e2d" : "#ffffff"
+    readonly property color bar: dark ? "#2d2c2c" : "#ffffff"
     readonly property color barLine: dark ? "#383735" : "#e8e8e8"
-    readonly property color controlFill: dark ? "#4e4c4b" : "#ececec"
+    readonly property color controlFill: dark ? "#4b4a4a" : "#ececec"
     readonly property color controlChosen: dark ? "#1882ff" : "#0072f9"
     readonly property color controlPressed: dark ? "#525150" : "#dcdcdc"
     readonly property color segmentRule: dark ? "#908e8d" : "#b5b5b5"
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#41403f" : "#e6e6e6")
-    readonly property color fieldButton: dark ? "#3a3a39" : "#ececec"
-    readonly property color glyph: dark ? "#e0e0de" : "#4a4a4a"
+    readonly property color fieldButton: dark ? "#3f3e3e" : "#ececec"
+    readonly property color glyph: dark ? "#efefef" : "#4a4a4a"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
-    readonly property color controlText: dark ? "#e8e8e7" : "#444444"
+    readonly property color controlText: dark ? "#efefef" : "#444444"
     readonly property color rulerFill: dark ? "#242322" : "#ffffff"
     readonly property color rulerMark: dark ? "#636261" : "#c5c5c5"
     readonly property color rulerEdgeTop: Theme.increaseContrast ? (dark ? "#7d7c7a" : "#9c9c9c") : (dark ? "#3f3e3c" : "#e9e9e9")
