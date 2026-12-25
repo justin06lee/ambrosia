@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -29,8 +29,8 @@ Item {
         text: root.createAccountLabel
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#dad9d9" : "#2c2c2c"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
+        color: root.dark ? "#d1d1d1" : "#3d3d3d"
 
         MouseArea {
             anchors.fill: parent
@@ -47,8 +47,8 @@ Item {
         text: root.forgotPasswordLabel
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#dad9d9" : "#2c2c2c"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
+        color: root.dark ? "#d1d1d1" : "#3d3d3d"
 
         MouseArea {
             anchors.fill: parent

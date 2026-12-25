@@ -11,17 +11,17 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
-    property string title: "server_status_title"
-    property string subtitle: "server_status_subtitle"
+    property string title: ""
+    property string subtitle: ""
     property string learnMoreLabel: "Learn More"
     property string getStorageLabel: "Get More Storage"
     signal learnMoreClicked()
     signal getStorageClicked()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color textInk: dark ? "#e3e2e2" : "#212121"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnInk: dark ? "#dfdfdf" : "#232323"
 
     Rectangle {
         anchors.fill: parent
@@ -37,8 +37,8 @@ Item {
         text: root.title
         font.family: Theme.uiFont
         font.pixelSize: 15
+        font.letterSpacing: Theme.trackingFor(15)
         color: root.textInk
-        renderType: Text.QtRendering
     }
 
     Text {
@@ -50,8 +50,8 @@ Item {
         text: root.subtitle
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.letterSpacing: Theme.trackingFor(13)
         color: root.textInk
-        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -63,8 +63,8 @@ Item {
             text: root.learnMoreLabel
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
             color: root.btnInk
-            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -83,8 +83,8 @@ Item {
             text: root.getStorageLabel
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
             color: root.btnInk
-            renderType: Text.QtRendering
         }
 
         MouseArea {

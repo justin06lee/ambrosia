@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
@@ -31,8 +31,8 @@ Item {
         color: root.checked
                ? Theme.accent.bg
                : (root.checkboxEnabled
-                  ? (root.dark ? "#393838" : "#e6e6e6")
-                  : (root.dark ? "#2f2d2d" : "#f2f2f2"))
+                  ? (root.dark ? "#343434" : "#dedede")
+                  : (root.dark ? "#292929" : "#e9e9e9"))
 
         Canvas {
             id: checkCanvas
@@ -57,18 +57,18 @@ Item {
     }
 
     Text {
-        x: 76
-        y: 10
+        x: 76.5
+        y: 9.5
         width: root.width - 84
-        height: 16
+        height: 17
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: root.serviceName
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 14
+        font.letterSpacing: Theme.trackingFor(14)
         font.weight: Font.Normal
-        color: root.dark ? "#e3e2e2" : "#212121"
-        renderType: Text.QtRendering
+        color: root.dark ? "#f5f5f5" : "#0d0d0d"
     }
 
     MouseArea {
