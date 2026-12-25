@@ -21,6 +21,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color valInk: dark ? "#a8a8a8" : "#6b6b6b"
 
     readonly property var topRows: [
         { label: "File name:", value: root.fileName, y: 5 },
@@ -45,23 +46,25 @@ Rectangle {
 
             Text {
                 x: 115 - implicitWidth
-                y: 0
+                y: 0.5
                 text: modelData.label
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             Text {
                 x: 123
-                y: 0
+                y: 0.5
                 width: 179
                 elide: Text.ElideRight
                 text: modelData.value
-                color: root.inkPrimary
+                color: modelData.value === "-" ? root.valInk : root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
@@ -85,23 +88,25 @@ Rectangle {
 
             Text {
                 x: 115 - implicitWidth
-                y: 0
+                y: 0.5
                 text: modelData.label
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             Text {
                 x: 123
-                y: 0
+                y: 0.5
                 width: 179
                 elide: Text.ElideRight
                 text: modelData.value
-                color: root.inkPrimary
+                color: modelData.value === "-" ? root.valInk : root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
