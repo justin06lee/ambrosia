@@ -25,9 +25,9 @@ Item {
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
-        x: 10; y: 12
+        x: 10; y: 12.5
         text: "Map type:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
     }
 
     // Map type popup (70.5, 9, 81.5x20, r=5)
@@ -36,7 +36,7 @@ Item {
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.mapTypes[root.mapTypeIndex]
-            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         }
         Canvas {
             id: typeChev; x: 62.5; y: 2; width: 14; height: 16

@@ -47,7 +47,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -73,7 +74,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

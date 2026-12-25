@@ -169,7 +169,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.btnInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
