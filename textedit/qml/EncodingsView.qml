@@ -124,7 +124,7 @@ Rectangle {
             text: "Select the encodings you want to appear in text encoding menus."
             font.family: Theme.uiFont
             font.pixelSize: 10
-            font.weight: 400
+            font.weight: view.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 10 })
             color: view.ink
             renderType: Text.NativeRendering
@@ -183,7 +183,7 @@ Rectangle {
                         text: modelData.name
                         font.family: Theme.uiFont
                         font.pixelSize: 11
-                        font.weight: 400
+                        font.weight: view.dark ? 500 : 400
                         font.variableAxes: ({ "opsz": 11 })
                         color: view.bodyInk
                         renderType: Text.NativeRendering
@@ -225,7 +225,7 @@ Rectangle {
                 text: "Select all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: view.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering
@@ -242,7 +242,7 @@ Rectangle {
                 text: "Clear all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: view.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering
@@ -259,7 +259,7 @@ Rectangle {
                 text: "Revert to default"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: view.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering

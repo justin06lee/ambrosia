@@ -311,7 +311,8 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: fbox.placeholder
             font.pixelSize: fbox.small ? 11 : 13
-            color: Look.dark ? "#6e6e6e" : "#9a9a9a"
+            font.weight: Look.dark ? 500 : 400
+            color: Look.dark ? "#a1a1a1" : "#8b8b8b"
         }
         TextInput {
             id: input
@@ -323,6 +324,7 @@ Rectangle {
             Accessible.passwordEdit: input.echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: fbox.small ? 11 : 13
+            font.weight: Look.dark ? 500 : 400
             font.letterSpacing: Theme.trackingFor(fbox.small ? 11 : 13)
             font.variableAxes: ({ "opsz": fbox.small ? 11 : 13 })
             color: Theme.color.label.primary
@@ -512,10 +514,11 @@ Rectangle {
                 x: 18; y: 44; width: 300; wrapMode: Text.Wrap
                 text: "APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate."
                 style: Theme.text.footnote
+                font.weight: Look.dark ? 500 : 400
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
             }
-            Label { x: 140 - implicitWidth; y: 124; text: "Reserve Size:"; font.pixelSize: 13 }
+            Label { x: 137.5 - implicitWidth; y: 124; text: "Reserve Size:"; font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
             Field { id: reserveBox; x: 146; y: 120; width: 64; height: 24; placeholder: "None" }
             PrefPopup {
                 x: 218; y: 120; width: 67.5; height: 24; color: Look.formPush
@@ -523,7 +526,7 @@ Rectangle {
                 current: sheets.addVolReserveUnit
                 onChosen: (v) => sheets.addVolReserveUnit = v
             }
-            Label { x: 140 - implicitWidth; y: 156; text: "Quota Size:"; font.pixelSize: 13 }
+            Label { x: 137.5 - implicitWidth; y: 156; text: "Quota Size:"; font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
             Field { id: quotaBox; x: 146; y: 152; width: 64; height: 24; placeholder: "None" }
             PrefPopup {
                 x: 218; y: 152; width: 67.5; height: 24; color: Look.formPush
@@ -542,6 +545,7 @@ Rectangle {
                 y: 99
                 text: "Restore from:"
                 font.pixelSize: 13
+                font.weight: Look.dark ? 500 : 400
             }
             PrefPopup {
                 x: 110
