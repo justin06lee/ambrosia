@@ -22,11 +22,12 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Permissions..."
             color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
