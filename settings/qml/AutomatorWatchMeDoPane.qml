@@ -15,8 +15,8 @@ Item {
     property alias dark: root.dk
     property var events: []
     property int selectedIndex: -1
-    property string applicationName: "An Application"
-    property string userActionName: "An Action"
+    property string applicationName: ""
+    property string userActionName: ""
     property int timeoutSeconds: 0
     property real playbackSpeed: 0.5 // 0..1 across 5 ticks (.1x .. 1x .. 10x)
 
@@ -64,9 +64,9 @@ Item {
                 text: "Events"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
         }
 
@@ -120,7 +120,8 @@ Item {
                         font.pixelSize: 11
                         color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#e5e5e5" : "#262626")
                         elide: Text.ElideRight
-                        renderType: Text.QtRendering
+                        font.variableAxes: ({ "opsz": 11 })
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -146,7 +147,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 438.5
@@ -155,7 +157,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // User Action row
@@ -169,7 +172,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 438.5
@@ -178,7 +182,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Timeout row
@@ -192,7 +197,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -218,8 +224,9 @@ Item {
             }
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dk ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            color: root.selectedIndex >= 0 ? (root.dk ? "#fafafa" : "#060606") : (root.dk ? "#7a7979" : "#6e6e6e")
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
     }
 
@@ -277,7 +284,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Playback Speed row
@@ -287,9 +295,9 @@ Item {
         text: "Playback Speed:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Slider with 5 tick dots and vertical pill knob
@@ -356,9 +364,9 @@ Item {
         text: ".1x"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 10 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 496
@@ -366,9 +374,9 @@ Item {
         text: "1x"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 10 })
+        renderType: Text.NativeRendering
     }
     Text {
         x: 537.5
@@ -376,8 +384,8 @@ Item {
         text: "10x"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 10 })
+        renderType: Text.NativeRendering
     }
 }

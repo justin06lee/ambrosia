@@ -38,10 +38,11 @@ Item {
         }
     }
     Text {
-        x: 29; y: 10
+        x: 28; y: 10.5
         text: "Update images only on current slide"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
     MouseArea {
         x: 10; y: 8; width: 220; height: 18; cursorShape: Qt.PointingHandCursor
@@ -63,10 +64,11 @@ Item {
         }
     }
     Text {
-        x: 29; y: 30
+        x: 28; y: 30.5
         text: "Use image descriptions for slide presenter notes"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
     MouseArea {
         x: 10; y: 28; width: 278; height: 18; cursorShape: Qt.PointingHandCursor

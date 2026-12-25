@@ -10,9 +10,9 @@ Item {
 
     property bool dk: Theme.dark
     property alias dark: root.dk
-    property string messageText: "Perform an action, then click \"Continue\" to proceed."
-    property bool stopAfterEnabled: false
-    property string stopAfterMinutes: ""
+    property string messageText: "Perform an action, then click \u201cContinue\u201d to proceed."
+    property bool stopAfterEnabled: true
+    property string stopAfterMinutes: "1"
     signal messageEdited(string text)
     signal stopAfterToggled(bool value)
     signal minutesEdited(string value)
@@ -29,8 +29,8 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -53,7 +53,8 @@ Item {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextChanged: {
                 if (text !== root.messageText) {
@@ -105,11 +106,13 @@ Item {
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Stop workflow after"
             color: root.dk ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -141,7 +144,8 @@ Item {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: {
                 root.stopAfterMinutes = text
@@ -157,7 +161,7 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 }
