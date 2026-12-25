@@ -78,6 +78,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea {
             anchors.fill: parent
@@ -98,6 +100,8 @@ Item {
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         Canvas {
             x: parent.width - 15; y: 4; width: 9; height: 12
@@ -133,6 +137,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     Text {
         x: 17; y: 31; width: 108; height: 14
@@ -141,6 +147,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallPopup {
         x: 129.5; y: 28; width: 122
@@ -156,6 +164,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallCheck { x: 17; y: 88; width: 160; checked: root.deleteSendsCtrlH; label: "Delete sends Control-H"; onToggled: root.deleteSendsCtrlH = !root.deleteSendsCtrlH }
     SmallCheck { x: 17; y: 108; width: 235; checked: root.escapeNonAscii; label: "Escape non-ASCII input with Control-V"; onToggled: root.escapeNonAscii = !root.escapeNonAscii }
@@ -168,6 +178,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 9
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 9 })
     }
     SmallCheck { x: 17; y: 189; width: 165; checked: root.scrollToBottomOnInput; label: "Scroll to bottom on input"; onToggled: root.scrollToBottomOnInput = !root.scrollToBottomOnInput }
 
@@ -180,6 +192,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallCheck { x: 17; y: 245; width: 95; checked: root.audibleBell; label: "Audible bell"; onToggled: root.audibleBell = !root.audibleBell }
     SmallCheck { x: 17; y: 265; width: 90; checked: root.visualBell; label: "Visual bell"; onToggled: root.visualBell = !root.visualBell }
@@ -197,6 +211,8 @@ Item {
         font.pixelSize: 11
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     Text {
         x: 17; y: 402; width: 82; height: 14
@@ -205,6 +221,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
     SmallPopup {
         x: 102; y: 399; width: 184
@@ -224,6 +242,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: helpMa; anchors.fill: parent; onClicked: root.helpClicked() }
     }

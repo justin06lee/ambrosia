@@ -42,7 +42,7 @@ Item {
     }
 
     // Executable Path row
-    Text { x: 18; y: 20; width: 92; height: 14; text: "Executable Path:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 20; width: 92; height: 14; text: "Executable Path:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     Text {
         x: 119; y: 20; width: 398; height: 14
         text: root.matchNib ? "<Do Not Localize>" : root.executablePath
@@ -52,6 +52,8 @@ Item {
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideMiddle
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Circular reveal-in-Finder arrow badge (525.5,20 12.5×12.5)
@@ -84,17 +86,17 @@ Item {
     }
 
     // Two-column process metadata header
-    Text { x: 18; y: 42; width: 87; height: 14; text: "Parent Process:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 106.5; y: 42; width: 171; height: 14; text: root.parentProcess; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-    Text { x: 18; y: 64; width: 87; height: 14; text: "Process Group:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 106.5; y: 64; width: 434; height: 14; text: root.processGroup; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-    Text { x: 18; y: 86; width: 87; height: 14; text: "% CPU:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 106.5; y: 86; width: 171; height: 14; text: root.cpuPercent; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 42; width: 87; height: 14; text: "Parent Process:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 106.5; y: 42; width: 171; height: 14; text: root.parentProcess; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 18; y: 64; width: 87; height: 14; text: "Process Group:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 106.5; y: 64; width: 434; height: 14; text: root.processGroup; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 18; y: 86; width: 87; height: 14; text: "% CPU:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 106.5; y: 86; width: 171; height: 14; text: root.cpuPercent; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
 
-    Text { x: 281.5; y: 42; width: 34; height: 14; text: "User:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 315.5; y: 42; width: 225; height: 14; text: root.userName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-    Text { x: 281.5; y: 86; width: 80; height: 14; text: "Recent hangs:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 362.5; y: 86; width: 178; height: 14; text: root.recentHangs; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 281.5; y: 42; width: 34; height: 14; text: "User:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 315.5; y: 42; width: 225; height: 14; text: root.userName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 281.5; y: 86; width: 80; height: 14; text: "Recent hangs:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 362.5; y: 86; width: 178; height: 14; text: root.recentHangs; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
 
     // Dual-rim NSTabView box (20,118 519×140 r=6)
     Rectangle {
@@ -133,6 +135,8 @@ Item {
                         color: root.ctlInk
                         font.family: Theme.uiFont
                         font.pixelSize: 12
+                        renderType: Text.NativeRendering
+                        font.variableAxes: ({ "opsz": 12 })
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -145,26 +149,26 @@ Item {
     }
 
     // Memory tab content
-    Text { x: 41; y: 155; width: 116; height: 14; text: "Real Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 159; y: 155; width: 180; height: 14; text: root.realMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 41; y: 177; width: 116; height: 14; text: "Virtual Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 159; y: 177; width: 180; height: 14; text: root.virtualMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 41; y: 199; width: 116; height: 14; text: "Shared Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 159; y: 199; width: 180; height: 14; text: root.sharedMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 41; y: 221; width: 116; height: 14; text: "Private Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
-    Text { x: 159; y: 221; width: 180; height: 14; text: root.privateMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter }
+    Text { x: 41; y: 155; width: 116; height: 14; text: "Real Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 159; y: 155; width: 180; height: 14; text: root.realMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 41; y: 177; width: 116; height: 14; text: "Virtual Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 159; y: 177; width: 180; height: 14; text: root.virtualMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 41; y: 199; width: 116; height: 14; text: "Shared Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 159; y: 199; width: 180; height: 14; text: root.sharedMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 41; y: 221; width: 116; height: 14; text: "Private Memory Size:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+    Text { x: 159; y: 221; width: 180; height: 14; text: root.privateMemorySize; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
 
     // Bottom buttons
     Rectangle {
         x: 20; y: 266; width: 59; height: 20; radius: 6
         color: sampleMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "Sample"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+        Text { anchors.centerIn: parent; text: "Sample"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         MouseArea { id: sampleMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.sampleRequested() }
     }
     Rectangle {
         x: 87; y: 266; width: 59; height: 20; radius: 6
         color: quitMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "Quit"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+        Text { anchors.centerIn: parent; text: "Quit"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         MouseArea { id: quitMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.quitRequested() }
     }
 }
