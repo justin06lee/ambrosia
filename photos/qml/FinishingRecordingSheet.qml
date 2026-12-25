@@ -22,7 +22,7 @@ Rectangle {
     readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
 
     Text {
-        x: 20.5; y: 11; width: 160; height: 16
+        x: 20; y: 11.5; width: 160; height: 16
         text: root.matchNib ? "Finishing Recording..." : root.statusText; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
