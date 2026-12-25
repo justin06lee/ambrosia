@@ -39,10 +39,10 @@ Item {
     readonly property color boxFill: dk ? "#2b2929" : "#f7f7f7"
     readonly property color segTrack: dk ? "#353333" : "#ebebeb"
     readonly property color segActive: dk ? "#242222" : "#ffffff"
-    readonly property color popFill: dk ? Qt.rgba(1, 1, 1, 0.076) : "#14000000"
-    readonly property color popPressed: dk ? "#24ffffff" : "#22000000"
-    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color popFill: dk ? "#3b3939" : "#e4e4e4"
+    readonly property color popPressed: dk ? "#4c4b4b" : "#d6d6d6"
+    readonly property color textPrimary: dk ? "#fafafa" : "#060606"
+    readonly property color textControl: dk ? "#e1e1e1" : "#232323"
 
     Rectangle {
         anchors.fill: parent
@@ -95,8 +95,9 @@ Item {
             text: root.tabTitle
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -116,10 +117,11 @@ Item {
                 text: row.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.textPrimary
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -137,9 +139,10 @@ Item {
                     text: row.options[row.index] || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.textControl
                     elide: Text.ElideRight
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 Canvas {

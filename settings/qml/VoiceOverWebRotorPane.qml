@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -30,8 +30,9 @@ Item {
         text: "Select a checkbox to enable or disable an item. To reorder the items, use ⌘↑ and\n⌘↓."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -41,7 +42,7 @@ Item {
         height: 244
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         Item {
             x: 1
@@ -56,8 +57,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#343434"
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -66,7 +68,7 @@ Item {
                 width: 1
                 height: 16
                 radius: 0.5
-                color: root.dark ? "#444444" : "#e5e5e5"
+                color: root.dark ? "#393939" : "#e5e5e5"
             }
         }
 
@@ -75,7 +77,7 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Rectangle {
@@ -145,8 +147,9 @@ Item {
                     text: modelData.title || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fafafa" : "#060606")
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
