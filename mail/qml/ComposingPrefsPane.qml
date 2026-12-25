@@ -73,7 +73,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -105,11 +105,13 @@ Rectangle {
             Canvas {
                 visible: parent.parent.checked
                 anchors.fill: parent
+                property color ink: root.activeControls ? "#ffffff" : (root.dark ? "#e3e2e2" : "#212121")
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = "#ffffff"
+                    ctx.strokeStyle = ink
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -216,9 +218,9 @@ Rectangle {
         onToggled: root.markAddresses = !root.markAddresses
     }
 
-    // Domain text field (x=297.5, y=229, w=209, h=26, r=6)
+    // Domain text field (x=297.5, y=229, w=209, h=26, r=7)
     Rectangle {
-        x: 297.5; y: 229; width: 209; height: 26; radius: 6
+        x: 297.5; y: 229; width: 209; height: 26; radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder

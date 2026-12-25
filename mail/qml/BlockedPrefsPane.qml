@@ -64,7 +64,7 @@ Rectangle {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Enable blocked mail filtering"
             color: root.checkInk
             font.family: Theme.uiFont
@@ -81,7 +81,7 @@ Rectangle {
 
     Text {
         x: 20
-        y: 56
+        y: 56.5
         text: "When email from blocked address arrives:"
         color: root.inkPrimary
         font.family: Theme.uiFont
@@ -104,7 +104,7 @@ Rectangle {
             height: 16
             radius: 8
             color: !rr.enabledRow
-                 ? (rr.chosen ? (root.dark ? "#343232" : "#ececec") : (root.dark ? "#2f2d2d" : "#f3f3f3"))
+                 ? (rr.chosen ? (root.dark ? "#343232" : "#ececec") : (root.dark ? "#343232" : "#f5f5f5"))
                  : (rr.chosen
                     ? (root.activeControls ? "#017aff" : (root.dark ? "#4c4b4b" : "#e2e2e2"))
                     : (root.dark ? "#403f3f" : "#ebebeb"))
@@ -123,7 +123,7 @@ Rectangle {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: rr.label
             color: rr.enabledRow ? root.checkInk : root.inkDisabled
             font.family: Theme.uiFont
@@ -162,11 +162,12 @@ Rectangle {
         y: 138
         width: 182.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Manage Blocked Contacts"
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -194,8 +195,9 @@ Rectangle {
             text: "?"
             color: root.ctrlInk
             font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.variableAxes: ({ opsz: 13 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
 

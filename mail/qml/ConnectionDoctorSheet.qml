@@ -27,7 +27,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color stripeOdd: dark ? "#2d2d2d" : "#f5f5f5"
+    readonly property color stripeOdd: dark ? "#2d2d2d" : "#f4f5f5"
     readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color hdrLine: dark ? "#3d3d3d" : "#e5e5e5"
     readonly property color hdrLineBot: dark ? "#323232" : "#e8e8e8"
@@ -86,7 +86,7 @@ Item {
     }
 
     Connections {
-        target: MailStore
+        target: typeof MailStore !== "undefined" ? MailStore : null
         enabled: sheet.visible && !sheet.matchNib
         function onSyncingChanged() {
             sheet.refreshEntries(false);
@@ -313,8 +313,9 @@ Item {
                 }
             }
             Text {
-                x: 22.5
+                x: 22
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Log Connection Activity"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -327,12 +328,13 @@ Item {
             }
         }
 
-        // Show Logs button (x=620, y=326, w=90, h=24, r=6)
+        // Show Logs button (x=620, y=326, w=90, h=24, r=7)
         Rectangle {
-            x: 620; y: 326; width: 90; height: 24; radius: 6
+            x: 620; y: 326; width: 90; height: 24; radius: 7
             color: logsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Show Logs"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -356,8 +358,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
-                font.variableAxes: ({ opsz: 13 })
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -383,12 +385,13 @@ Item {
             }
         }
 
-        // Show Detail button (x=502, y=370, w=96, h=24, r=6)
+        // Show Detail button (x=502, y=370, w=96, h=24, r=7)
         Rectangle {
-            x: 502; y: 370; width: 96; height: 24; radius: 6
+            x: 502; y: 370; width: 96; height: 24; radius: 7
             color: detailMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.detailOpen ? "Hide Detail" : "Show Detail"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -402,12 +405,13 @@ Item {
             }
         }
 
-        // Check Again button (x=610, y=370, w=100, h=24, r=6)
+        // Check Again button (x=610, y=370, w=100, h=24, r=7)
         Rectangle {
-            x: 610; y: 370; width: 100; height: 24; radius: 6
+            x: 610; y: 370; width: 100; height: 24; radius: 7
             color: checkMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Check Again"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
