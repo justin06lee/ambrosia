@@ -34,7 +34,7 @@ QtObject {
     readonly property int lightPitch: 23
     readonly property int viewAfterSidebar: 8
     readonly property int viewWidth: 49
-    readonly property real titleAfterView: 13
+    readonly property real titleAfterView: 11
     readonly property int volumeWidth: 74
 
     // The sidebar: 144 wide by default (user-resizable), flush and full height.
@@ -120,7 +120,7 @@ QtObject {
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#504f4d" : "#fcfcfc"
     readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#aeacab" : "#8c8c8c") : (dark ? "#7b7978" : "#e0e0e0")
-    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b0af" : "#8c8c8c") : (dark ? "#81807f" : "#e0e0e0")
+    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b0af" : "#8c8c8c") : (dark ? "#6c6a68" : "#e0e0e0")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#aeadaa" : "#8a8a8a") : (dark ? "#858482" : "#cfcfcf")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph, its name and the title: in the window in front,
@@ -138,7 +138,7 @@ QtObject {
     // What a page says.
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color note: dark ? "#a5a4a4" : "#8b8b8b"
-    readonly property color faint: "#717171"
+    readonly property color faint: dark ? "#8c8b8a" : "#717171"
     readonly property color boxRim: dark ? "#a6a5a4" : "#8b8b8b"
     readonly property color tableFill: dark ? "#312e2d" : "#ffffff"
     readonly property color tableRim: Theme.increaseContrast ? (dark ? "#b4b4b4" : "#858585") : (dark ? "#808080" : "#d1d1d1")

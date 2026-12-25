@@ -63,7 +63,12 @@ Item {
         anchors.fill: parent
         anchors.margins: 1
         radius: Math.max(0, capsule.cornerRadius - 1)
-        color: Look.capsule
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#585755" }
+            GradientStop { position: 0.14; color: "#504f4d" }
+            GradientStop { position: 0.84; color: "#4e4d4b" }
+            GradientStop { position: 1.0; color: "#555452" }
+        }
     }
 
     Rectangle {
