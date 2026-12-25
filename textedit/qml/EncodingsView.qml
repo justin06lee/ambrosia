@@ -120,11 +120,11 @@ Rectangle {
         height: 187
 
         Text {
-            x: 9.5; y: 8; width: 320
+            x: 9; y: 8.5; width: 320
             text: "Select the encodings you want to appear in text encoding menus."
             font.family: Theme.uiFont
             font.pixelSize: 10
-            font.weight: view.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 10 })
             color: view.ink
             renderType: Text.NativeRendering
@@ -177,13 +177,13 @@ Rectangle {
                     }
 
                     Text {
-                        x: 17.5
+                        x: 18
                         anchors.verticalCenter: cb.verticalCenter
                         anchors.verticalCenterOffset: 0.5
                         text: modelData.name
                         font.family: Theme.uiFont
                         font.pixelSize: 11
-                        font.weight: view.dark ? 500 : 400
+                        font.weight: 400
                         font.variableAxes: ({ "opsz": 11 })
                         color: view.bodyInk
                         renderType: Text.NativeRendering
@@ -225,7 +225,7 @@ Rectangle {
                 text: "Select all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: view.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering
@@ -239,10 +239,11 @@ Rectangle {
             color: clrAllMa.pressed ? view.btnPressed : view.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -1
                 text: "Clear all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: view.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering
@@ -259,7 +260,7 @@ Rectangle {
                 text: "Revert to default"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: view.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: view.bodyInk
                 renderType: Text.NativeRendering

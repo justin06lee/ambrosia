@@ -84,12 +84,12 @@ Rectangle {
 
     // Name row
     Text {
-        x: 18; y: root.yShift + 22; width: 45.5; height: 16
+        x: 17; y: root.yShift + 22.5; width: 45.5; height: 16
         text: "Name:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Theme.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -116,8 +116,8 @@ Rectangle {
         // Visual selection highlight when requested by sheet/shot harness
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
-            x: 6; y: 3.5
-            width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 2)
+            x: 5.5; y: 3.5
+            width: Math.min(parent.width - 11, nameMetrics.advanceWidth + 2)
             height: parent.height - 7
             radius: 0
             color: root.selFill
@@ -126,14 +126,14 @@ Rectangle {
             id: nameMetrics
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             text: root.documentName
         }
 
         TextInput {
             id: nameInput
-            x: 8; y: 0; width: parent.width - 16; height: parent.height
+            x: 7; y: 0; width: parent.width - 14; height: parent.height
             text: root.documentName
             onTextChanged: root.documentName = text
             color: Theme.dark ? "#ffffff" : "#000000"
@@ -141,7 +141,7 @@ Rectangle {
             selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
@@ -168,12 +168,12 @@ Rectangle {
 
     // Tags row
     Text {
-        x: 18; y: root.yShift + 56; width: 45.5; height: 16
+        x: 17; y: root.yShift + 55.5; width: 45.5; height: 16
         text: "Tags:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Theme.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -232,12 +232,12 @@ Rectangle {
 
     // Where row
     Text {
-        x: 18; y: root.yShift + 89; width: 45.5; height: 16
+        x: 17.5; y: root.yShift + 89; width: 45.5; height: 16
         text: "Where:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Theme.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -313,13 +313,13 @@ Rectangle {
         }
 
         Text {
-            x: 31; y: 0; width: parent.width - 49; height: 24
+            x: 30; y: 0; width: parent.width - 48; height: 24
             text: root.locationLabel
             textFormat: Text.PlainText
             color: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Theme.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
@@ -334,7 +334,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
