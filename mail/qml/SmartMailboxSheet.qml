@@ -191,6 +191,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: TextInput.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -246,6 +248,7 @@ Item {
             Text {
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.matchMode
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -267,7 +270,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -515,8 +518,9 @@ Item {
             }
 
             Text {
-                x: 22.5
+                x: 22
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: parent.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -581,6 +585,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13

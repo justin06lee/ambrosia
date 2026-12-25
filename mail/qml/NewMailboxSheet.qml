@@ -102,7 +102,7 @@ Item {
             }
         }
 
-        // 64×64 macOS 26 blue folder icon (x=20, y=20)
+        // 64×64 macOS 26 blue folder icon (x=20, y=20, art 22.5..81.5 × 28.5..75.5)
         Canvas {
             x: 20; y: 20; width: 64; height: 64
             onPaint: {
@@ -112,41 +112,41 @@ Item {
                 // Back tab + folder body
                 ctx.fillStyle = "#48b6f3";
                 ctx.beginPath();
-                ctx.moveTo(4, 14);
-                ctx.quadraticCurveTo(4, 9, 9, 9);
-                ctx.lineTo(22, 9);
-                ctx.quadraticCurveTo(26, 9, 28, 13);
-                ctx.lineTo(55, 13);
-                ctx.quadraticCurveTo(60, 13, 60, 18);
-                ctx.lineTo(60, 48);
-                ctx.quadraticCurveTo(60, 54, 54, 54);
-                ctx.lineTo(10, 54);
-                ctx.quadraticCurveTo(4, 54, 4, 48);
+                ctx.moveTo(2.5, 13.5);
+                ctx.quadraticCurveTo(2.5, 8.5, 7.5, 8.5);
+                ctx.lineTo(21.5, 8.5);
+                ctx.quadraticCurveTo(25.5, 8.5, 27.5, 12.5);
+                ctx.lineTo(56.5, 12.5);
+                ctx.quadraticCurveTo(61.5, 12.5, 61.5, 17.5);
+                ctx.lineTo(61.5, 49.5);
+                ctx.quadraticCurveTo(61.5, 55.5, 55.5, 55.5);
+                ctx.lineTo(8.5, 55.5);
+                ctx.quadraticCurveTo(2.5, 55.5, 2.5, 49.5);
                 ctx.closePath();
                 ctx.fill();
 
                 // Front bright sky-blue face
-                const grad = ctx.createLinearGradient(0, 17, 0, 54);
+                const grad = ctx.createLinearGradient(0, 16.5, 0, 55.5);
                 grad.addColorStop(0.0, "#66cbfa");
                 grad.addColorStop(1.0, "#41b2f0");
                 ctx.fillStyle = grad;
                 ctx.beginPath();
-                ctx.roundedRect(4, 17, 56, 37, 5, 5);
+                ctx.roundedRect(2.5, 16.5, 59, 39, 5.5, 5.5);
                 ctx.fill();
 
                 // Subtle top highlight lip
                 ctx.strokeStyle = "rgba(255,255,255,0.35)";
                 ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(8, 17.5);
-                ctx.lineTo(56, 17.5);
+                ctx.moveTo(7, 17);
+                ctx.lineTo(57, 17);
                 ctx.stroke();
             }
         }
 
-        // Title: "New Mailbox" (x=90, y=20, 13 pt Bold)
+        // Title: "New Mailbox" (x=92, y=20, 13 pt Bold)
         Text {
-            x: 90; y: 20
+            x: 92; y: 20
             text: "New Mailbox"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -156,9 +156,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Instruction message (x=90, y=49, w=310, 11 pt Regular, 14 pt lineHeight)
+        // Instruction message (x=92, y=49.5, w=310, 11 pt Regular, 14 pt lineHeight)
         Text {
-            x: 90; y: 49; width: 310
+            x: 92; y: 49.5; width: 310
             textFormat: Text.PlainText
             text: sheet.subtitleText
             wrapMode: Text.WordWrap
@@ -172,9 +172,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // "Location:" label (right-aligned to x=86, y=110)
+        // "Location:" label (right-aligned to x=84, y=110.5)
         Text {
-            x: 20; y: 110; width: 66
+            x: 20; y: 110.5; width: 64
             horizontalAlignment: Text.AlignRight
             text: "Location:"
             font.family: Theme.uiFont
@@ -194,6 +194,7 @@ Item {
             Text {
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 width: parent.width - 30
                 elide: Text.ElideRight
                 text: sheet.location
@@ -211,14 +212,14 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
-                property color inkColor: sheet.ink
+                property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.35;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -292,9 +293,9 @@ Item {
             }
         }
 
-        // "Name:" label (right-aligned to x=86, y=143)
+        // "Name:" label (right-aligned to x=83.5, y=143.5)
         Text {
-            x: 20; y: 143; width: 66
+            x: 20; y: 143.5; width: 63.5
             horizontalAlignment: Text.AlignRight
             text: "Name:"
             font.family: Theme.uiFont
@@ -320,6 +321,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 12
+                font.variableAxes: ({ opsz: 12 })
+                renderType: TextInput.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -362,9 +365,9 @@ Item {
                 anchors.centerIn: parent
                 text: "?"
                 font.family: Theme.uiFont
-                font.pixelSize: 14
-                font.weight: 400
-                font.variableAxes: ({ opsz: 14 })
+                font.pixelSize: 15
+                font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -429,6 +432,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13

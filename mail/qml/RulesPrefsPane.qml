@@ -40,6 +40,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: parent.label
             color: root.btnInk
             font.family: Theme.uiFont
@@ -66,7 +67,7 @@ Rectangle {
             x: 1; y: 1; width: 407; height: 27
 
             Text {
-                x: 15; y: 6; width: 42; height: 15
+                x: 14.5; y: 6.5; width: 42; height: 15
                 text: "Active"
                 color: root.headerInk
                 font.family: Theme.uiFont
@@ -82,7 +83,7 @@ Rectangle {
             }
 
             Text {
-                x: 63; y: 6; width: 330; height: 15
+                x: 63; y: 6.5; width: 330; height: 15
                 text: "Description"
                 color: root.headerInk
                 font.family: Theme.uiFont
@@ -131,8 +132,9 @@ Rectangle {
             text: "?"
             color: root.btnInk
             font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
 
