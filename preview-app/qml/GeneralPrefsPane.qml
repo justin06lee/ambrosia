@@ -39,7 +39,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -72,11 +72,12 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Reset"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -89,12 +90,12 @@ Rectangle {
     }
 
     Text {
-        x: 95; y: 69.5; width: 100; height: 16
+        x: 95; y: 69.5; width: 99.5; height: 16
         text: "Annotations:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -134,7 +135,7 @@ Rectangle {
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -153,7 +154,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -173,7 +174,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter

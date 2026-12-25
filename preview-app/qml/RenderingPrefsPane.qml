@@ -35,7 +35,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -47,12 +47,12 @@ Rectangle {
         color: root.ctrlFill
 
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: root.renderer
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -60,7 +60,7 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 19.5; y: 5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -68,14 +68,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.55
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(3.2, 5.8); ctx.lineTo(6.0, 3.2); ctx.lineTo(8.8, 5.8)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(3.2, 9.2); ctx.lineTo(6.0, 11.8); ctx.lineTo(8.8, 9.2)
                 ctx.stroke()
             }
         }
@@ -115,7 +115,7 @@ Rectangle {
             color: root.cbInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -131,7 +131,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -183,7 +183,7 @@ Rectangle {
         }
     }
 
-    Text { x: 234.5; y: 100; width: 24; height: 14; text: "Off"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 261.5; y: 100; width: 28; height: 14; text: "Low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 457.5; y: 100; width: 30; height: 14; text: "High"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 234.5; y: 100; width: 24; height: 14; text: "Off"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 261.5; y: 100; width: 28; height: 14; text: "Low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 457.5; y: 100; width: 30; height: 14; text: "High"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 }
