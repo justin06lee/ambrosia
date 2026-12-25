@@ -61,14 +61,14 @@ Item {
         // Heading ("Please wait while the sample is taken.", 20, 20, 310×16 pt).
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 310
             height: 16
             text: sheet.message
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.titleInk
             renderType: Text.NativeRendering
@@ -119,7 +119,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering

@@ -28,11 +28,11 @@ Rectangle {
 
     Text {
         x: 20
-        y: 24
+        y: 22.5
         text: "Save As:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         color: root.labelText
@@ -59,7 +59,7 @@ Rectangle {
             onTextEdited: root.saveName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.labelText
@@ -77,11 +77,13 @@ Rectangle {
 
             Canvas {
                 anchors.fill: parent
+                property color ink: root.comboChevron
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.reset();
-                    ctx.strokeStyle = root.comboChevron;
+                    ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -90,10 +92,6 @@ Rectangle {
                     ctx.lineTo(11.75, 10.5);
                     ctx.lineTo(15.0, 7.0);
                     ctx.stroke();
-                }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
                 }
             }
         }
@@ -123,7 +121,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
@@ -142,10 +140,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Save"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText

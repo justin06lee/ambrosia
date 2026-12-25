@@ -48,22 +48,22 @@ Rectangle {
     // Column titles
     Text {
         x: 20
-        y: 20
+        y: 20.5
         text: "Service"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
     }
     Text {
         x: 211
-        y: 20
+        y: 20.5
         text: "Server"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -205,14 +205,14 @@ Rectangle {
         color: root.ruleColor
     }
 
-    // User label + field (18, 288 / outer bezel 59.5, 283, 111x26)
+    // User label + field (18, 289 / outer bezel 59.5, 283, 111x26)
     Text {
         x: 20
-        y: 288
+        y: 289
         text: "User:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -236,7 +236,7 @@ Rectangle {
             onTextEdited: root.username = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -254,12 +254,13 @@ Rectangle {
         color: root.protocolEnabled ? root.btnFill : root.disPopupFill
 
         Text {
-            x: 10
+            x: 11.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.protocols[root.protocolIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.protocolEnabled ? root.btnText : root.disPopupText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -270,23 +271,20 @@ Rectangle {
             y: 5
             width: 14
             height: 14
+            property color ink: root.protocolEnabled ? root.btnText : root.disPopupText
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.reset();
-                ctx.strokeStyle = root.protocolEnabled ? root.btnText : root.disPopupText;
-                ctx.lineWidth = 1.75;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.55;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
-                ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
+                ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.6); ctx.lineTo(9.8, 5.2);
+                ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.4); ctx.lineTo(9.8, 8.8);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
-                function onProtocolEnabledChanged() { parent.requestPaint(); }
             }
         }
 
@@ -318,7 +316,7 @@ Rectangle {
             onTextEdited: root.commandLine = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -335,11 +333,13 @@ Rectangle {
 
             Canvas {
                 anchors.fill: parent
+                property color ink: root.comboChevron
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.reset();
-                    ctx.strokeStyle = root.comboChevron;
+                    ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -348,10 +348,6 @@ Rectangle {
                     ctx.lineTo(11.75, 10.5);
                     ctx.lineTo(15.0, 7.0);
                     ctx.stroke();
-                }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
                 }
             }
         }
@@ -368,10 +364,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Connect"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
