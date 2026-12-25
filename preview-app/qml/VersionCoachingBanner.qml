@@ -25,7 +25,7 @@ Rectangle {
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color detailInk: dark ? "#dadada" : "#515151"
-    readonly property color iconInk: dark ? "#9e9d9d" : "#707070"
+    readonly property color iconInk: dark ? "#a8a8a8" : "#919191"
     readonly property color closeInk: dark ? "#989797" : "#8c8c8c"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
@@ -33,12 +33,12 @@ Rectangle {
     height: 31
     color: ground
 
-    // History clock icon (10, 7.5, 16×16) shown for newerVersion
+    // History clock icon (9, 7, 17×17) shown for newerVersion
     Canvas {
-        x: 10
-        y: 7.5
-        width: 16
-        height: 16
+        x: 9
+        y: 7
+        width: 17
+        height: 17
         visible: banner.newerVersion
         property color ink: banner.iconInk
         onInkChanged: requestPaint()
@@ -52,19 +52,19 @@ Rectangle {
             c.lineJoin = "round";
             // Outer circular arc with arrow at top-left
             c.beginPath();
-            c.arc(8.2, 8.0, 5.8, -Math.PI * 0.78, Math.PI * 0.92, false);
+            c.arc(8.5, 8.2, 6.2, -Math.PI * 0.78, Math.PI * 0.92, false);
             c.stroke();
             // Counter-clockwise arrowhead
             c.beginPath();
-            c.moveTo(2.4, 5.2);
-            c.lineTo(2.4, 8.2);
-            c.lineTo(5.4, 8.2);
+            c.moveTo(1.8, 5.0);
+            c.lineTo(1.8, 8.2);
+            c.lineTo(5.0, 8.2);
             c.stroke();
             // Clock hands
             c.beginPath();
-            c.moveTo(8.2, 4.6);
-            c.lineTo(8.2, 8.2);
-            c.lineTo(10.6, 9.6);
+            c.moveTo(8.5, 4.6);
+            c.lineTo(8.5, 8.4);
+            c.lineTo(11.0, 9.8);
             c.stroke();
         }
     }
@@ -72,7 +72,7 @@ Rectangle {
     // Bold 13pt heading
     Text {
         x: banner.newerVersion ? 36 : 10
-        y: 7.5
+        y: 8
         height: 16
         text: banner.headingText
         color: banner.headingInk
@@ -93,6 +93,7 @@ Rectangle {
         color: banner.detailInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: banner.dark ? 500 : 400
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -113,6 +114,7 @@ Rectangle {
             color: banner.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: banner.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
