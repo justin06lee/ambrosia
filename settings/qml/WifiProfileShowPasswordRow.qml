@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Item {
@@ -23,8 +23,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: root.showPassword
-                   ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                   : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: showChk
@@ -53,7 +53,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
 
         MouseArea {

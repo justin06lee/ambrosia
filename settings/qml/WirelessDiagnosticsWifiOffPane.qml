@@ -12,7 +12,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -20,12 +20,12 @@ Item {
         y: 20.5
         text: "Turn on the Wi-Fi interface now to continue running diagnostics\ntests. Diagnostics tests will not be run unless the Wi-Fi interface is\nturned on."
         lineHeightMode: Text.FixedHeight
-        lineHeight: 16
+        lineHeight: 16.5
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dark ? "#d1d1d1" : "#3e3e3e"
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Text {
@@ -33,12 +33,12 @@ Item {
         y: 80.5
         text: "Alternatively, continue the assistant to gather information about\nyour system and create a diagnostics report."
         lineHeightMode: Text.FixedHeight
-        lineHeight: 16
+        lineHeight: 16.5
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dark ? "#d1d1d1" : "#3e3e3e"
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Text {
@@ -48,7 +48,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dark ? "#d1d1d1" : "#3e3e3e"
+        font.letterSpacing: Theme.trackingFor(13)
     }
 }
