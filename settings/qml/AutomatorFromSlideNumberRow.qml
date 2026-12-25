@@ -35,9 +35,9 @@ Item {
         text: "From slide number:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -62,7 +62,8 @@ Item {
             color: root.labelInk
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.slideText = text
         }
     }

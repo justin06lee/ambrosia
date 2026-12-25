@@ -59,7 +59,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -98,9 +99,9 @@ Item {
         text: "Icon size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -124,7 +125,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.iconSizeText = text
         }
     }
@@ -194,9 +196,9 @@ Item {
         text: "Text size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -214,7 +216,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -253,9 +256,9 @@ Item {
         text: "Label position:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -285,11 +288,13 @@ Item {
             Text {
                 x: 18.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: root.dk ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent
@@ -344,11 +349,13 @@ Item {
             Text {
                 x: 18.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: root.dk ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent
@@ -373,7 +380,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -412,9 +420,9 @@ Item {
         text: "Background:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -445,11 +453,13 @@ Item {
             Text {
                 x: 18.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: root.dk ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent
@@ -497,11 +507,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Apply window properties"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.applyWindowProps = !root.applyWindowProps }
     }
@@ -557,13 +569,15 @@ Item {
             Text {
                 x: 18.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: dis
                     ? (root.dk ? "#5a5959" : "#bdbdbd")
                     : (root.dk ? "#dedddd" : "#272727")
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent
@@ -597,7 +611,8 @@ Item {
                 ? (root.dk ? "#fafafa" : "#060606")
                 : (root.dk ? "#5a5959" : "#bdbdbd")
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.sidebarWidthText = text
         }
     }
@@ -677,11 +692,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Apply Changes to Sub-folders"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.applyToSubfolders = !root.applyToSubfolders }
     }

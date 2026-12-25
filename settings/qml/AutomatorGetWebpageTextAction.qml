@@ -17,13 +17,13 @@ Rectangle {
 
     Text {
         x: 10
-        y: 12
+        y: 12.5
         text: "Get"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Small NSPopUpButton: x=37..134 (w=97), y=9..29 (h=20), r=5
@@ -40,12 +40,13 @@ Rectangle {
 
         Text {
             x: 10
-            y: 3
+            y: 3.5
             text: root.formatOptions[root.formatIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -89,13 +90,13 @@ Rectangle {
     }
 
     Text {
-        x: 141
-        y: 12
+        x: 142
+        y: 12.5
         text: "from Webpage"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 }

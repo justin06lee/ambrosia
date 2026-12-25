@@ -30,9 +30,9 @@ Item {
         text: "Text size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -50,7 +50,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -99,7 +100,7 @@ Item {
             Rectangle {
                 x: 0; y: 0; width: 14; height: 14; radius: 4
                 color: checked
-                    ? (root.dk ? "#434141" : "#dbdbdb")
+                    ? "#017aff"
                     : (root.dk ? "#393838" : "#e6e6e6")
 
                 Canvas {
@@ -110,7 +111,7 @@ Item {
                         var ctx = getContext("2d")
                         if (!ctx) return
                         ctx.reset()
-                        ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
+                        ctx.strokeStyle = "#ffffff"
                         ctx.lineWidth = 1.7
                         ctx.lineCap = "round"
                         ctx.lineJoin = "round"
@@ -130,11 +131,13 @@ Item {
             Text {
                 x: 18.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 color: root.dk ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
