@@ -28,9 +28,10 @@ Rectangle {
 
     Text {
         x: 92
-        y: 20
+        y: 20.5
         width: 363
         text: root.sheetTitle
+        textFormat: Text.PlainText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -41,9 +42,10 @@ Rectangle {
 
     Text {
         x: 92
-        y: 44
+        y: 44.5
         width: 363
         text: root.sheetInfo
+        textFormat: Text.PlainText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -86,9 +88,10 @@ Rectangle {
 
     Text {
         x: 92
-        y: 94
+        y: 94.5
         width: 363
         text: root.statusHeading
+        textFormat: Text.PlainText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -102,6 +105,7 @@ Rectangle {
         y: 112
         width: 363
         text: root.statusText
+        textFormat: Text.PlainText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -122,29 +126,27 @@ Rectangle {
             width: 13
             height: 13
             rotation: root.detailsExpanded ? 90 : 0
+            property color ink: root.dark ? "#9a9a9a" : "#666666"
+            onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#9a9a9a" : "#666666";
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.25;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(4.5, 3);
+                ctx.moveTo(5.0, 3.0);
                 ctx.lineTo(8.5, 6.5);
-                ctx.lineTo(4.5, 10);
+                ctx.lineTo(5.0, 10.0);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { baseChev.requestPaint(); }
             }
         }
 
         Text {
             x: 21
-            y: 1
+            y: 1.5
             text: "Show Details"
             color: root.inkPrimary
             font.family: Theme.uiFont
@@ -172,6 +174,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Done"
             color: root.btnInk
             font.family: Theme.uiFont

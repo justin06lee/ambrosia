@@ -24,7 +24,7 @@ Rectangle {
 
     Text {
         x: 20
-        y: 20
+        y: 20.5
         width: 420
         wrapMode: Text.WordWrap
         text: "Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance."
@@ -75,16 +75,16 @@ Rectangle {
                 Rectangle {
                     visible: index === root.selectedType
                     anchors.centerIn: parent
-                    width: 6
-                    height: 6
-                    radius: 3
+                    width: 5
+                    height: 5
+                    radius: 2.5
                     color: root.radioDot
                 }
             }
 
             Text {
                 x: 22
-                y: 0
+                y: 0.5
                 text: modelData.title
                 color: root.inkPrimary
                 font.family: Theme.uiFont
@@ -96,7 +96,7 @@ Rectangle {
 
             Text {
                 x: 20
-                y: 20
+                y: 20.5
                 width: 365
                 wrapMode: Text.WordWrap
                 text: modelData.desc
