@@ -415,7 +415,7 @@ Item {
         radius: 22
         tint: Theme.dark ? "#464646" : "#f2f2f2"
         rimColor: Theme.dark ? "#797979" : "#ffffff"
-        edgeColor: Theme.dark ? "#282828" : "#808080"
+        edgeColor: Theme.dark ? "#282828" : Qt.rgba(0, 0, 0, 0.16)
         shadow: Theme.color.shadow.popover
         ring: true
     }
@@ -464,11 +464,12 @@ Item {
 
             Icon {
                 id: magnifier
-                x: 8
+                x: 8.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 16
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.65) : Qt.rgba(0, 0, 0, 0.55)
+                size: 15.5
+                weight: 2.0
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(0, 0, 0, 0.46)
             }
 
             TextInput {
@@ -649,9 +650,9 @@ Item {
                     visible: field.text === ""
                     text: panel.symbolsMode ? "Search Symbols" : "Search"
                     font.pixelSize: 14
-                    font.weight: Font.Normal
+                    font.weight: 400
                     font.variableAxes: ({ "opsz": 14 })
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.50)
+                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(0, 0, 0, 0.44)
                 }
             }
 
@@ -903,7 +904,7 @@ Item {
     Row {
         id: strip
         anchors { top: rule.bottom; horizontalCenter: parent.horizontalCenter }
-        height: 43.5
+        height: 41.5
         opacity: panel.wanted === "" ? 1 : 0.35
 
         readonly property var tabsModel: {
@@ -924,9 +925,9 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 26
-                    height: 26
-                    radius: 13
+                    width: 24
+                    height: 24
+                    radius: 12
                     color: tab.here
                         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.11))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
@@ -940,10 +941,10 @@ Item {
                 Icon {
                     anchors.centerIn: parent
                     name: tab.modelData.glyph
-                    size: 17
+                    size: 18
                     color: tab.here
                         ? (Theme.dark ? "#ffffff" : "#000000")
-                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.86))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.88))
                 }
                 MouseArea {
                     id: press
