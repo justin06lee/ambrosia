@@ -70,6 +70,7 @@ QtObject {
     // Live active macOS 27.3 Golden Gate Activity Monitor true sRGB (Round 795).
     readonly property color capsule: dark ? "#52514f" : "#fcfcfc"
     readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b1ae" : "#8c8c8c") : (dark ? "#82817e" : "#e0e0e0")
+    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2b1ae" : "#8c8c8c") : (dark ? "#6e6b6a" : "#e0e0e0")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#a4a3a2" : "#8a8a8a") : (dark ? "#686766" : "#d8d8d8")
     readonly property color tabChosen: dark ? "#656461" : "#e8e8e8"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
@@ -82,14 +83,14 @@ QtObject {
     readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
     readonly property color subtitle: dark ? "#9e9e9c" : "#808080"
     readonly property color headText: dark ? "#ffffff" : "#1d1d1d"
-    readonly property color sortArrow: dark ? "#858584" : "#8e8e8e"
+    readonly property color sortArrow: dark ? "#a0a09f" : "#8e8e8e"
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     // The chosen row behind other windows; in front it is the accent.
     readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"
     readonly property color boxFill: dark ? "#32302e" : "#ffffff"
     readonly property color boxRule: dark ? "#a6a6a6" : "#c5c5c5"
     readonly property color statText: dark ? "#efefef" : "#1d1d1d"
-    readonly property color graphTitle: dark ? "#aaa9a9" : "#8b8b8b"
+    readonly property color graphTitle: dark ? "#b6b5b4" : "#8b8b8b"
     readonly property color red: dark ? "#ff4245" : "#ff3b30"
     readonly property color blue: dark ? "#3cd3fe" : "#2aa7e8"
     readonly property color green: dark ? "#2fd157" : "#34c759"

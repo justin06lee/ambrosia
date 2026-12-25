@@ -33,7 +33,7 @@ Item {
                 text: row.modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
-                font.weight: Look.dark ? 500 : 400
+                font.weight: row.modelData.bold ? (Look.dark ? 600 : 500) : (Look.dark ? 500 : 400)
                 font.letterSpacing: Theme.trackingFor(Look.textSize)
                 font.variableAxes: ({ "opsz": Look.textSize })
                 color: Look.statText

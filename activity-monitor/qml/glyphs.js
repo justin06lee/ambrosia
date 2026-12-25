@@ -16,12 +16,12 @@ var glyphs = {
     // About the process: an i in a ring.
     info: { stroke: ring + "M12 11.2v5.3", fill: circle(12, 7.9, 1.05) },
     // Which processes to list: three dots in a ring.
-    more: { stroke: ring, fill: circle(7.9, 12, 1.1) + circle(12, 12, 1.1) + circle(16.1, 12, 1.1) },
+    more: { stroke: ring, fill: circle(7.9, 12, 1.15) + circle(12, 12, 1.15) + circle(16.1, 12, 1.15), width: 1.85 },
     chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.7 },
     chevronRight: { stroke: "M8.5 4.5L16 12l-7.5 7.5", width: 2.7 },
     // Beside a graph's name that can be changed.
     chevronUpDown: { stroke: "M6.5 9.0L12 3.5l5.5 5.5M6.5 15.0L12 20.5l5.5-5.5", width: 2.6 },
-    search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
+    search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 2.1 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
     // Show in Files: an arrow on a disc (the arrow is cut out by the caller
