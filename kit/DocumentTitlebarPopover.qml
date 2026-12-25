@@ -25,7 +25,7 @@ Rectangle {
     implicitHeight: 124 + yShift
     width: implicitWidth
     height: implicitHeight
-    radius: 16
+    radius: 17
     color: Theme.dark ? "#414141" : "#fdfdfd"
     border.width: 1
     border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#a4a2a2" : "#8c8c8c") : (Theme.dark ? "#6d6b6b" : "#f0f0f0")
@@ -117,9 +117,9 @@ Rectangle {
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
             x: 6; y: 3.5
-            width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 4)
+            width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 2)
             height: parent.height - 7
-            radius: 1.5
+            radius: 0
             color: root.selFill
         }
         TextMetrics {
@@ -392,7 +392,7 @@ Rectangle {
             ctx.reset()
             ctx.strokeStyle = ink
             ctx.fillStyle = ink
-            ctx.lineWidth = 1.25
+            ctx.lineWidth = 1.45
             ctx.beginPath()
             if (isLocked) {
                 ctx.arc(8, 5.2, 2.7, Math.PI, 0, false)
