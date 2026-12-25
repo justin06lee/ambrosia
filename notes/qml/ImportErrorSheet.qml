@@ -267,17 +267,18 @@ Item {
             }
         }
 
-        // OK primary button (416, height - 44, 90×24 pt, radius 6).
+        // OK primary button (416, height - 44, 90×24 pt, radius 7).
         Rectangle {
             x: 416
             y: parent.height - 44
             width: 90
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering

@@ -23,7 +23,7 @@ Rectangle {
         renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 11 })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
