@@ -12,7 +12,7 @@ Item {
     property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
-    property real cardRadius: 22
+    property real cardRadius: 18
     property alias cardItem: card
 
     implicitWidth: 184
@@ -90,7 +90,7 @@ Item {
             shadowScale: 1
         }
 
-        // Scale: label (28, 24, 34×14 pt, 11pt Regular).
+        // Scale: label (28, 24, 34×14 pt, 11pt Semibold).
         Text {
             x: 28
             y: 24
@@ -100,7 +100,7 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: 600
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.labelInk
             renderType: Text.NativeRendering

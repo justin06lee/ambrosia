@@ -13,6 +13,7 @@ Rectangle {
     required property var window
     property int pages: 1
     property var then: null
+    property bool forceFocus: false
     readonly property bool useLogical: Boolean(window && window.pdf && Prefs.logicalPages)
     function resolvePage(raw) {
         const clean = String(raw || "").trim();
@@ -58,7 +59,7 @@ Rectangle {
         anchors.centerIn: parent
         width: 184
         height: 92
-        radius: 22
+        radius: 18
         color: Theme.dark ? "#312d2b" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -71,7 +72,7 @@ Rectangle {
         }
 
         Label {
-            x: 20.5
+            x: 20
             anchors.verticalCenter: pageBox.verticalCenter
             text: "Go to page:"
             style: Theme.text.caption
@@ -80,6 +81,7 @@ Rectangle {
 
         Rectangle {
             id: pageBox
+            readonly property bool focused: entry.activeFocus || sheet.forceFocus
             x: 89.5
             y: 20
             width: 74.5
@@ -87,17 +89,17 @@ Rectangle {
             radius: 6
             color: Theme.dark ? "#1a1919" : "#ffffff"
             border.width: 1
-            border.color: entry.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888685" : "#8c8c8c") : (Theme.dark ? "#353332" : "#dcdcdc"))
+            border.color: focused ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888685" : "#8c8c8c") : (Theme.dark ? "#353332" : "#dcdcdc"))
             Accessible.role: Accessible.EditableText
             Accessible.name: "Page"
             Rectangle {
-                visible: entry.activeFocus
+                visible: pageBox.focused
                 anchors.fill: parent
                 anchors.margins: -3
                 radius: 9
                 color: "transparent"
                 border.width: 3
-                border.color: Theme.accentName === "blue" ? (Theme.dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
+                border.color: Theme.accentName === "blue" ? (Theme.dark ? "#3374a2" : "#8daef2") : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
             }
             TextInput {
                 id: entry
@@ -157,8 +159,8 @@ Rectangle {
             y: 48
             width: 66
             height: 24
-            radius: 7
-            face: Theme.dark ? "#44403d" : "#ebebeb"
+            radius: 5.5
+            face: Theme.dark ? "#44403d" : "#efefef"
             text: "Cancel"
             onClicked: sheet.done(false)
         }
@@ -167,7 +169,7 @@ Rectangle {
             y: 48
             width: 66
             height: 24
-            radius: 7
+            radius: 5.5
             text: "OK"
             primary: true
             enabled: sheet.fine
