@@ -52,7 +52,7 @@ Rectangle {
         x: 0; width: 553; height: 26
 
         Text {
-            x: 15; y: 0; width: 111; height: 26
+            x: 14.5; y: 0.5; width: 111; height: 26
             text: parent.rowLabel
             color: root.labelInk
             font.family: Theme.uiFont
@@ -75,6 +75,7 @@ Rectangle {
                 color: root.placeholderInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
@@ -86,10 +87,13 @@ Rectangle {
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 0.5
+                anchors.verticalCenterOffset: 0.5
                 text: "Select..."
                 color: root.ctrlInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
@@ -109,7 +113,7 @@ Rectangle {
         color: root.ctrlFill
 
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: parent.label
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -128,7 +132,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -177,7 +181,7 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Use fixed-width font for plain text messages"
             color: root.checkInk
             font.family: Theme.uiFont
@@ -218,7 +222,7 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Color quoted text"
             color: root.checkInk
             font.family: Theme.uiFont
@@ -246,9 +250,9 @@ Rectangle {
         border.width: 1
         border.color: root.quoteBorder
 
-        Text { x: 6; y: 0; text: "Level One"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-        Text { x: 6; y: 27; text: "Level Two"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-        Text { x: 6; y: 54; text: "Level Three"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 6; y: 0.5; text: "Level One"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
+        Text { x: 6; y: 27.5; text: "Level Two"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
+        Text { x: 6; y: 54.5; text: "Level Three"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
     }
 
     // Help button (x=513, y=279, 24×24, r=12)
@@ -261,8 +265,9 @@ Rectangle {
             text: "?"
             color: root.ctrlInk
             font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
 
