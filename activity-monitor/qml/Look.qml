@@ -62,7 +62,7 @@ QtObject {
     readonly property int history: 120
 
     readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
-    readonly property color ground: dark ? "#272423" : "#ffffff"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
     readonly property color band: dark ? "#33312f" : "#f4f5f5"
     readonly property color headerRule: Theme.increaseContrast ? (dark ? "#8a8988" : "#969696") : (dark ? "#4c4b4a" : "#e5e5e5")
     readonly property color columnRule: Theme.increaseContrast ? (dark ? "#8d8c8b" : "#969696") : (dark ? "#545352" : "#e5e5e5")
@@ -87,7 +87,7 @@ QtObject {
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     // The chosen row behind other windows; in front it is the accent.
     readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"
-    readonly property color boxFill: dark ? "#32302e" : "#ffffff"
+    readonly property color boxFill: dark ? "#2d2c2c" : "#ffffff"
     readonly property color boxRule: dark ? "#a6a6a6" : "#c5c5c5"
     readonly property color statText: dark ? "#efefef" : "#1d1d1d"
     readonly property color graphTitle: dark ? "#b6b5b4" : "#8b8b8b"
