@@ -20,6 +20,7 @@ Rectangle {
     property string unit: "pixels"
     property real dpi: 144
     property string dpiUnit: "ppi"
+    property bool forceFocusWidth: false
     property var then: null
 
     readonly property real pxPerUnit: {
@@ -126,14 +127,14 @@ Rectangle {
     color: "#33000000"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
-    readonly property color sheetBg: Theme.dark ? "#2f2b27" : "#ffffff"
-    readonly property color cardBg: Theme.dark ? "#36332f" : "#f8f8f8"
-    readonly property color popupBg: Theme.dark ? "#484642" : "#e7e7e7"
-    readonly property color fieldBg: Theme.dark ? "#1c1a1a" : "#fefefe"
+    readonly property color sheetBg: Theme.dark ? "#2a2726" : "#ffffff"
+    readonly property color cardBg: Theme.dark ? "#32302e" : "#f8f8f8"
+    readonly property color popupBg: Theme.dark ? "#454241" : "#e7e7e7"
+    readonly property color fieldBg: Theme.dark ? "#1a1a1a" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (Theme.dark ? "#8e8c8a" : "#707070")
         : (Theme.dark ? "#44413e" : "#d9d9d9")
-    readonly property color cancelBg: Theme.dark ? "#413e3a" : "#efefef"
+    readonly property color cancelBg: Theme.dark ? "#3d3a39" : "#efefef"
     readonly property color ink: Theme.dark ? "#e8e7e6" : "#242424"
     readonly property color headingInk: Theme.dark ? "#e8e7e6" : "#242424"
 
@@ -226,7 +227,7 @@ Rectangle {
         anchors.centerIn: parent
         width: 415
         height: 414
-        radius: 26
+        radius: 18
         color: sheet.sheetBg
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -320,6 +321,7 @@ Rectangle {
                 x: 88
                 y: 63
                 name: "Width"
+                forceFocused: sheet.forceFocusWidth
                 input.KeyNavigation.tab: tall.input
                 input.KeyNavigation.backtab: resField.input
                 onTyped: sheet.follow(true)
@@ -355,9 +357,9 @@ Rectangle {
                 y: 73.5
                 width: 26
                 height: 37
-                Rectangle { x: 0; y: 0; width: 12.5; height: 1.5; color: "#000000" }
-                Rectangle { x: 11; y: 0; width: 1.5; height: 37; color: "#000000" }
-                Rectangle { x: 0; y: 35.5; width: 12.5; height: 1.5; color: "#000000" }
+                Rectangle { x: 0; y: 0; width: 12.5; height: 2.0; color: "#000000" }
+                Rectangle { x: 10.5; y: 0; width: 2.0; height: 37; color: "#000000" }
+                Rectangle { x: 0; y: 35.0; width: 12.5; height: 2.0; color: "#000000" }
                 Glyph {
                     x: 14.5
                     anchors.verticalCenter: parent.verticalCenter
@@ -505,7 +507,7 @@ Rectangle {
             y: 370
             width: 66
             height: 24
-            radius: 7
+            radius: 6
             color: cancelArea.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : sheet.cancelBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -516,6 +518,7 @@ Rectangle {
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: 500
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -527,7 +530,7 @@ Rectangle {
             y: 370
             width: 66
             height: 24
-            radius: 7
+            radius: 6
             color: !sheet.fine ? (Theme.dark ? "#383737" : "#e9e9e9") : (okArea.pressed ? Theme.accent.pressed : Theme.accent.bg)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim

@@ -15,6 +15,7 @@ Rectangle {
     property var window: null
     property bool dark: Look.dark
     property bool matchNib: false
+    property bool forceFocusReplace: false
     property alias text: search.value
     property alias replacement: replace.value
     property bool replacing: false
@@ -83,15 +84,16 @@ Rectangle {
         property string note
         property bool clearable: false
         property bool pill: false
+        property bool forceFocused: false
         signal accepted(int direction)
         height: 22
         radius: pill ? height / 2 : 6
         color: bar.fieldFill
-        border.width: entry.activeFocus ? 0 : 1
+        border.width: (entry.activeFocus || field.forceFocused) ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (bar.dark ? "#9a9a9a" : "#444444") : bar.fieldRim
         // macOS 27 outer focus ring around the field.
         Rectangle {
-            visible: entry.activeFocus
+            visible: entry.activeFocus || field.forceFocused
             anchors.fill: parent
             anchors.margins: -3
             radius: parent.radius + 3
@@ -183,9 +185,9 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: field.note
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: 500
             font.variableAxes: ({ "opsz": 11 })
-            color: Look.titleNote
+            color: bar.dark ? "#9e9d9d" : "#6b6b6b"
         }
         // Circular clear ("x") button on non-empty search fields.
         Rectangle {
@@ -280,7 +282,7 @@ Rectangle {
                 anchors.centerIn: parent
                 name: "chevronLeft"
                 size: 13
-                weight: 1.3
+                weight: 1.75
                 color: bar.btnText
             }
             MouseArea {
@@ -321,7 +323,7 @@ Rectangle {
                 anchors.centerIn: parent
                 name: "chevronRight"
                 size: 13
-                weight: 1.3
+                weight: 1.75
                 color: bar.btnText
             }
             MouseArea {
@@ -434,6 +436,7 @@ Rectangle {
         width: search.width
         height: 24
         hint: "Replace"
+        forceFocused: bar.forceFocusReplace
         onAccepted: bar.replaceOne()
     }
     // macOS 27.3 joined segmented pill: Replace | All.

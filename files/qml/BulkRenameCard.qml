@@ -15,6 +15,7 @@ Item {
     property var finder: null
     property bool dark: Theme.dark
     property bool matchNib: false
+    property bool forceFocus: false
     property alias cardItem: card
     property string modeLabelOverride: ""
     property string exampleOverride: ""
@@ -126,7 +127,7 @@ Item {
         finder.panelFocus();
     }
 
-    visible: false
+    visible: matchNib
 
     Rectangle {
         visible: !sheet.matchNib
@@ -146,20 +147,21 @@ Item {
         property alias input: ti
         property alias text: ti.text
         property string placeholder: ""
+        property bool forceFocused: false
         function focusInput() { ti.forceActiveFocus(); }
         height: 24
         radius: 6
         color: sheet.fieldFill
         border.width: 1
-        border.color: ti.activeFocus ? "transparent" : sheet.fieldRim
+        border.color: (ti.activeFocus || mf.forceFocused) ? "transparent" : sheet.fieldRim
 
         Rectangle {
-            visible: ti.activeFocus
+            visible: ti.activeFocus || mf.forceFocused
             anchors.fill: parent
-            anchors.margins: -2.5
-            radius: mf.radius + 2.5
+            anchors.margins: -3
+            radius: mf.radius + 3
             color: "transparent"
-            border.width: 2.5
+            border.width: 3
             border.color: sheet.focusRing
         }
         TextInput {
@@ -363,7 +365,7 @@ Item {
             visible: sheet.mode === "replace"
             x: 0; y: 25; width: parent.width; height: 67
             Label { x: 20; y: 41; text: "Find:"; font.pixelSize: 11; color: sheet.ink }
-            MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24 }
+            MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24; forceFocused: sheet.forceFocus }
             Label { x: 237; y: 41; text: "Replace with:"; font.pixelSize: 11; color: sheet.ink }
             MiniField { id: replaceInput; x: 313; y: 36; width: 157; height: 24 }
         }
@@ -439,7 +441,7 @@ Item {
                 y: 8
                 width: 73
                 height: 24
-                radius: 7
+                radius: 6
                 color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: sheet.fieldRim
@@ -447,6 +449,7 @@ Item {
                     anchors.centerIn: parent
                     text: "Cancel"
                     font.pixelSize: 13
+                    font.weight: 500
                     color: sheet.btnInk
                 }
                 MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -457,7 +460,7 @@ Item {
                 y: 8
                 width: 73
                 height: 24
-                radius: 7
+                radius: 6
                 color: !sheet.canRename
                     ? (sheet.dark ? "#33312f" : "#f6f6f6")
                     : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
