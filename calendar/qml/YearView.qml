@@ -27,7 +27,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     Controls.ScrollBar.vertical: ScrollThumb {}
 
-    Rectangle { width: year.width; height: Math.max(year.height, year.contentHeight); color: Look.cell }
+    Rectangle { width: year.width; height: Math.max(year.height, year.contentHeight); color: Look.dark ? "#262322" : Look.cell }
 
     Repeater {
         model: 12
@@ -40,10 +40,10 @@ Flickable {
             width: Look.yearMonth
             height: 150
             Label {
-                x: 10
+                x: 9
                 text: Logic.months[month.index]
-                font.pixelSize: 15
-                font.weight: 500
+                font.pixelSize: 16
+                font.weight: 400
                 color: Look.monthName
                 Accessible.role: Accessible.Button
                 MouseArea {
@@ -62,7 +62,8 @@ Flickable {
                 cellHeight: 14.45
                 lettersHeight: 16
                 daysGap: 7
-                size: 10
+                size: 9
+                weekdayWeight: 500
                 disc: 17.5
                 onPicked: (day) => year.window.listDay(day, small, small.cellRect(day))
                 onOpened: (day) => year.window.goTo(day, "day")

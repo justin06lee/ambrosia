@@ -18,15 +18,15 @@ var glyphs = {
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     clear: { fill: circle(12, 12, 8.5) + "M8.9 9.9l1-1 2.1 2.1 2.1-2.1 1 1-2.1 2.1 2.1 2.1-1 1-2.1-2.1-2.1 2.1-1-1 2.1-2.1z" },
     check: { stroke: "M5 12.8l4.4 4.4L19 6.8", width: 2.6 },
-    chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 2.2 },
-    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 2.2 },
-    // A calendar's leaf with filled top bar and day dots: the calendar list.
+    chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 1.85 },
+    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 1.85 },
+    // A calendar's leaf with thin header bar and day dots: the calendar list.
     calendars: {
         stroke: leaf,
-        fill: "M3.4 9.2V8.2a3.8 3.8 0 0 1 3.8-3.8h9.6a3.8 3.8 0 0 1 3.8 3.8v1.0z" +
-            circle(7.4, 12.2, 0.85) + circle(10.5, 12.2, 0.85) + circle(13.5, 12.2, 0.85) + circle(16.6, 12.2, 0.85) +
-            circle(7.4, 15.0, 0.85) + circle(10.5, 15.0, 0.85) + circle(13.5, 15.0, 0.85) + circle(16.6, 15.0, 0.85) +
-            circle(7.4, 17.8, 0.85) + circle(10.5, 17.8, 0.85) + circle(13.5, 17.8, 0.85),
+        fill: "M3.4 7.8V7.4a3.0 3.0 0 0 1 3.0-3.0h11.2a3.0 3.0 0 0 1 3.0 3.0v0.4z" +
+            circle(7.4, 11.4, 0.85) + circle(10.5, 11.4, 0.85) + circle(13.5, 11.4, 0.85) + circle(16.6, 11.4, 0.85) +
+            circle(7.4, 14.4, 0.85) + circle(10.5, 14.4, 0.85) + circle(13.5, 14.4, 0.85) + circle(16.6, 14.4, 0.85) +
+            circle(7.4, 17.4, 0.85) + circle(10.5, 17.4, 0.85) + circle(13.5, 17.4, 0.85),
         width: 1.55,
     },
     // An inbox tray with a recessed front dip: invitations.
