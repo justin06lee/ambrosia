@@ -55,8 +55,8 @@ Rectangle {
     // Active burn status pane (y=150..347)
     Text {
         x: 103; y: 170; width: 335; height: 14
-        text: root.burnTitle; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        text: root.burnTitle; textFormat: Text.PlainText; color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -77,8 +77,8 @@ Rectangle {
     }
     Text {
         x: 218; y: 227; width: 104; height: 14
-        text: root.sessionText; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        text: root.sessionText; textFormat: Text.PlainText; color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
@@ -99,22 +99,22 @@ Rectangle {
     Text {
         x: 218; y: 294; width: 104; height: 14
         text: root.trackText; textFormat: Text.PlainText; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
     Text {
         x: 154; y: 316; width: 233; height: 14
-        text: root.speedText; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        text: root.speedText; textFormat: Text.PlainText; color: root.labelInk
+        font.family: Theme.uiFont; font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
 
-    // Stop Burn text button (465,310 59×16)
+    // Stop Burn text button (465,309.5 59×16)
     Item {
-        x: 465; y: 310; width: 59; height: 16
-        Text { anchors.centerIn: parent; text: "Stop Burn"; color: root.stopInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; font.variableAxes: ({ opsz: 10 }); renderType: Text.NativeRendering }
+        x: 465; y: 309.5; width: 59; height: 16
+        Text { anchors.centerIn: parent; text: "Stop Burn"; color: root.stopInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.stopBurnClicked() }
     }
 }
