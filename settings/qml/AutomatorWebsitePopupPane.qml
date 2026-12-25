@@ -11,15 +11,15 @@ Item {
     property bool dk: Theme.dark
     property alias dark: root.dk
 
-    property int siteSizeIndex: 1
+    property int siteSizeIndex: 0
     property var siteSizeOptions: ["Large", "Custom", "iPhone", "iPad", "Desktop"]
-    property string customWidth: ""
-    property string customHeight: ""
-    property int userAgentIndex: 1
+    property string customWidth: "0"
+    property string customHeight: "0"
+    property int userAgentIndex: 0
     property var userAgentOptions: ["Safari", "iPad", "iPhone"]
-    property int positionIndex: 1
+    property int positionIndex: 0
     property var positionOptions: ["Centered", "At Mouse Pointer", "Top Left"]
-    property int outputIndex: 1
+    property int outputIndex: 0
     property var outputOptions: ["Selected Text", "Current URL", "Original URL"]
 
     readonly property color bg: dk ? "#242222" : "#ffffff"
@@ -66,13 +66,13 @@ Item {
     // Row 1: Site Size + [w] x [h] + Reverse
     Text {
         x: 70 - implicitWidth
-        y: 13
+        y: 13.5
         text: "Site Size:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -90,7 +90,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         PopupChev {
@@ -127,7 +128,8 @@ Item {
             color: root.labelInk
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.customWidth = text
         }
     }
@@ -138,9 +140,9 @@ Item {
         text: "x"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -164,7 +166,8 @@ Item {
             color: root.labelInk
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.customHeight = text
         }
     }
@@ -183,7 +186,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -204,9 +208,9 @@ Item {
         text: "User agent:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -224,7 +228,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         PopupChev {
@@ -246,9 +251,9 @@ Item {
         text: "Position:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -266,7 +271,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         PopupChev {
@@ -289,9 +295,9 @@ Item {
         text: "Output:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -309,7 +315,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         PopupChev {

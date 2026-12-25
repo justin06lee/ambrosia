@@ -147,7 +147,8 @@ Item {
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -177,7 +178,8 @@ Item {
                 color: root.fieldText
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -194,7 +196,8 @@ Item {
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -224,7 +227,8 @@ Item {
                 color: root.fieldText
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -244,7 +248,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.btnText
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -270,7 +275,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.btnText
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
