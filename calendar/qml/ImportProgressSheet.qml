@@ -23,7 +23,7 @@ Item {
     property real progress: 0.0
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: "#007aff"
+    readonly property color accentBlue: "#017aff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 

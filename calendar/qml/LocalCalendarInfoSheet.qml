@@ -10,7 +10,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 526
@@ -32,7 +32,7 @@ Item {
     readonly property color accentBlue: "#017aff"
     readonly property color accentPressed: "#0066d6"
     readonly property color checkOnFill: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
+        ? "#017aff"
         : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkGlyph: activeControls
@@ -219,6 +219,8 @@ Item {
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 Keys.onReturnPressed: sheet.submit()
@@ -252,10 +254,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
+                x: parent.width - 20
+                y: 4.5
                 width: 12
-                height: 12
+                height: 15
                 property bool dark: sheet.dark
                 onDarkChanged: requestPaint()
                 onPaint: {
@@ -267,12 +269,12 @@ Item {
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(3.2, 4.5);
-                    c.lineTo(6.0, 1.8);
-                    c.lineTo(8.8, 4.5);
-                    c.moveTo(3.2, 7.5);
-                    c.lineTo(6.0, 10.2);
-                    c.lineTo(8.8, 7.5);
+                    c.moveTo(2.8, 6.0);
+                    c.lineTo(6.0, 2.8);
+                    c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4);
+                    c.lineTo(6.0, 12.6);
+                    c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
@@ -327,6 +329,8 @@ Item {
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: TextEdit.NativeRendering
                 wrapMode: TextEdit.Wrap
                 Keys.onEscapePressed: sheet.dismiss()
                 MouseArea {
@@ -377,7 +381,7 @@ Item {
 
             Text {
                 x: 22
-                y: 0
+                y: 0.5
                 height: 16
                 text: "Ignore alerts"
                 color: sheet.btnInk
