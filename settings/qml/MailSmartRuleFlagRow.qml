@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     component ChevCanvas: Canvas {
@@ -31,7 +31,7 @@ Item {
             var ctx = getContext("2d")
             if (!ctx) return
             ctx.reset()
-            ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+            ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
             ctx.lineWidth = 1.25
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -44,7 +44,7 @@ Item {
 
     Rectangle {
         x: 10; y: 4; width: 131; height: 20; radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 10; width: parent.width - 26
@@ -53,8 +53,8 @@ Item {
             text: root.fields[root.fieldIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         ChevCanvas { x: parent.width - 17.5 }
@@ -68,7 +68,7 @@ Item {
 
     Rectangle {
         x: 147; y: 4; width: 89.5; height: 20; radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Canvas {
             id: flagGlyph
@@ -98,8 +98,8 @@ Item {
             text: root.flags[root.flagIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         ChevCanvas { x: parent.width - 17.5 }
