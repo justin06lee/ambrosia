@@ -267,9 +267,9 @@ Item {
                             Rectangle {
                                 visible: sheet.raidType === modelData.idx
                                 anchors.centerIn: parent
-                                width: 6
-                                height: 6
-                                radius: 3
+                                width: 5
+                                height: 5
+                                radius: 2.5
                                 color: "#ffffff"
                             }
                         }
@@ -448,7 +448,7 @@ Item {
                             if (!c) return;
                             c.clearRect(0, 0, width, height);
                             c.strokeStyle = ink;
-                            c.lineWidth = 1.65;
+                            c.lineWidth = 1.45;
                             c.lineCap = "round";
                             c.lineJoin = "round";
                             c.beginPath();
@@ -578,7 +578,7 @@ Item {
                             if (!c) return;
                             c.clearRect(0, 0, width, height);
                             c.strokeStyle = ink;
-                            c.lineWidth = 1.65;
+                            c.lineWidth = 1.45;
                             c.lineCap = "round";
                             c.lineJoin = "round";
                             c.beginPath();
@@ -822,6 +822,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont

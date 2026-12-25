@@ -23,12 +23,12 @@ Rectangle {
 
     signal resetAllClicked()
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackActive: dark ? "#565454" : "#c5c5c5"
-    readonly property color dividerColor: dark ? "#3f3d3d" : "#e5e5e5"
+    readonly property color labelInk: dark ? "#fbfbfb" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color trackFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackActive: dark ? "#616060" : "#d0d0d0"
+    readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
 
     component SliderRow: Item {
         id: row
@@ -125,7 +125,7 @@ Rectangle {
                 width: sl.tw; height: sl.th; radius: Math.min(sl.tw, sl.th) / 2
                 color: "#ffffff"
                 border.width: root.dark ? 0 : 0.5
-                border.color: "#d4d4d4"
+                border.color: root.dark ? "transparent" : "#f4f4f4"
             }
 
             MouseArea {
@@ -206,7 +206,7 @@ Rectangle {
     Rectangle {
         x: 94; y: 261.5; width: 130; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
