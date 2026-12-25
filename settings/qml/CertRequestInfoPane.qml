@@ -28,6 +28,7 @@ Item {
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color textCheck: dk ? "#dedddd" : "#272727"
     readonly property color fieldFill: dk ? "#181818" : "#ffffff"
     readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
     readonly property color comboPillFill: dk ? "#323232" : "#ececec"
@@ -41,31 +42,34 @@ Item {
 
     Text {
         x: 16
-        y: 11
+        y: 11.5
         width: 386
         height: 36
         text: "Enter information for the certificate you are requesting. Click Continue to request a certificate from the CA."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        lineHeight: 1.06
+        font.variableAxes: ({ opsz: 13 })
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 16
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // User Email Address: + small combo box (128.5, 64, 254.5x22)
     Text {
         x: 16
         y: 68
-        width: 107.5
+        width: 107
         height: 14
         text: "User Email Address:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -87,10 +91,11 @@ Item {
             onTextEdited: root.userEmail = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -127,15 +132,16 @@ Item {
     Text {
         x: 16
         y: 98
-        width: 107.5
+        width: 107
         height: 14
         text: "Common Name:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -157,10 +163,11 @@ Item {
             onTextEdited: root.commonName = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -168,15 +175,16 @@ Item {
     Text {
         x: 16
         y: 128
-        width: 107.5
+        width: 107
         height: 14
         text: "CA Email Address:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -198,10 +206,11 @@ Item {
             onTextEdited: root.caEmail = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -209,15 +218,16 @@ Item {
     Text {
         x: 16
         y: 152
-        width: 107.5
+        width: 107
         height: 14
         text: "Request is:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -243,16 +253,17 @@ Item {
         }
 
         Text {
-            x: 19
+            x: 17.5
             y: 0
             width: 121
             height: 14
             text: "Emailed to the CA"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ opsz: 11 })
+            color: root.textCheck
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -285,16 +296,17 @@ Item {
         }
 
         Text {
-            x: 19
+            x: 17.5
             y: 0
             width: 101
             height: 14
             text: "Saved to disk"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ opsz: 11 })
+            color: root.textCheck
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -341,16 +353,17 @@ Item {
         }
 
         Text {
-            x: 19
+            x: 17.5
             y: 0
             width: 201
             height: 14
             text: "Let me specify key pair information"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ opsz: 11 })
+            color: root.textCheck
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -362,18 +375,19 @@ Item {
 
     // CA Information:
     Text {
-        x: 33
+        x: 32
         y: 209
         width: 90.5
         height: 14
         text: "CA Information:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         font.weight: Font.Bold
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component InfoRow: Item {
@@ -386,15 +400,16 @@ Item {
         Text {
             x: 16
             y: 0
-            width: 107.5
+            width: 107
             height: 14
             text: parent.keyLabel
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -405,10 +420,11 @@ Item {
             text: parent.valText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 

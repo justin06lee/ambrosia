@@ -19,32 +19,34 @@ Item {
         y: 0
         width: 446
         height: 302
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
 
         Text {
             x: 20
-            y: 21
+            y: 20.5
             width: 406
             text: "Optionally, enter any additional information about your wireless\nnetwork below."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 20
-            y: 61
+            y: 60.5
             width: 406
             text: "When you are finished, click 'Continue' to move onto the\nnext screen."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // Rounded multiline text field: x=19..427 (w=408), y=103..287 (h=184 -> local y=99), r=6
@@ -55,19 +57,20 @@ Item {
             width: 408
             height: 184
             radius: 6
-            color: root.dark ? "#181818" : "#ffffff"
+            color: root.dark ? "#161616" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#383636" : "#d9d9d9"
+            border.color: root.dark ? "#333333" : "#d1d1d1"
 
             Text {
                 x: 7
-                y: 6
+                y: 5.5
                 visible: notesEdit.text.length === 0
                 text: root.placeholderText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#9e9e9e" : "#767676"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             TextEdit {
@@ -81,6 +84,7 @@ Item {
                 text: root.notesText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#fafafa" : "#060606"
                 selectByMouse: true
                 onTextChanged: {

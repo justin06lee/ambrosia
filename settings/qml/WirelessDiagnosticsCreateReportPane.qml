@@ -25,9 +25,10 @@ Item {
         lineHeight: 16
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -36,9 +37,10 @@ Item {
         text: "When finished, a diagnostics report will be created in /var/tmp."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dark ? "#d2d2d2" : "#404040"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -47,9 +49,10 @@ Item {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -61,14 +64,15 @@ Item {
         color: root.dark ? "#353333" : "#f0f0f0"
         border.width: 0.5
         border.color: root.dark ? "#3d3b3b" : "#dfdfdf"
+        clip: true
 
         Rectangle {
-            x: 0
+            x: root.progress > 0.0 ? 0 : -4
             y: 0
-            width: Math.max(4, Math.min(366, Math.round(366 * root.progress)))
+            width: root.progress > 0.0 ? Math.max(8, Math.min(366, Math.round(366 * root.progress))) : 8
             height: 8
             radius: 4
-            color: root.progress > 0.0 ? "#0a84ff" : "#aaaaaa"
+            color: root.progress > 0.0 ? "#0a84ff" : (root.dark ? "#6e6c6c" : "#a8a8a8")
         }
     }
 }
