@@ -165,9 +165,9 @@ Item {
             onPressed: sheet.cityMenuOpen = false
         }
 
-        // Bold heading (x=20, y=18, 13 pt Bold)
+        // Bold heading (x=20, y=17.5, 13 pt Bold)
         Text {
-            x: 20; y: 18; width: 652
+            x: 20; y: 17.5; width: 652
             text: "Select a new time zone."
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -175,9 +175,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Instruction subtitle (x=20, y=42, 11 pt Regular)
+        // Instruction subtitle (x=20, y=41.5, 11 pt Regular)
         Text {
-            x: 20; y: 42; width: 652
+            x: 20; y: 41.5; width: 652
             text: "Click your part of the world, and then choose a city from the pop-up menu."
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
@@ -255,7 +255,7 @@ Item {
 
         // "Time zone:" label + readout
         Text {
-            x: 132; y: 316.5; width: 79.5
+            x: 132.5; y: 316.5; width: 79.5
             horizontalAlignment: Text.AlignRight
             text: "Time zone:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -275,7 +275,7 @@ Item {
 
         // "Closest city:" label + combo box (x=219.5, y=335, w=240, h=26, r=7.5)
         Text {
-            x: 132; y: 340.5; width: 79.5
+            x: 132.5; y: 340.5; width: 79.5
             horizontalAlignment: Text.AlignRight
             text: "Closest city:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -296,6 +296,7 @@ Item {
                 anchors.right: comboDropBtn.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
+                anchors.topMargin: 1
                 anchors.leftMargin: 7
                 anchors.rightMargin: 4
                 verticalAlignment: Text.AlignVCenter
@@ -380,7 +381,8 @@ Item {
                 ctx.lineCap = "round";
                 for (let i = 0; i < 8; i++) {
                     const a = (i * Math.PI) / 4.0 - Math.PI / 2.0;
-                    const alpha = 0.25 + (i / 8.0) * 0.55;
+                    const t = ((8 - i) % 8) / 7.0;
+                    const alpha = 0.25 + (1.0 - t) * 0.55;
                     ctx.strokeStyle = darkMode
                         ? ("rgba(210,210,210," + alpha.toFixed(2) + ")")
                         : ("rgba(90,90,90," + alpha.toFixed(2) + ")");
@@ -424,12 +426,13 @@ Item {
             }
         }
 
-        // Cancel button (x=444, y=380, w=72, h=24, r=6)
+        // Cancel button (x=444, y=380, w=72, h=24, r=7)
         Rectangle {
-            x: 444; y: 380; width: 72; height: 24; radius: 6
+            x: 444; y: 380; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -439,13 +442,14 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=528, y=380, w=72, h=24, r=6)
+        // OK button (x=528, y=380, w=72, h=24, r=7)
         Rectangle {
-            x: 528; y: 380; width: 72; height: 24; radius: 6
+            x: 528; y: 380; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400

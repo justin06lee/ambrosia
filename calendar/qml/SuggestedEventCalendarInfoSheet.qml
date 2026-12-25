@@ -51,12 +51,12 @@ Item {
         }
 
         Text {
-            x: 91; y: 18; text: root.headingText; color: root.headingInk
-            font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 14 }); renderType: Text.NativeRendering
+            x: 91; y: 19; text: root.headingText; color: root.headingInk
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         }
 
         Text {
-            x: 104; y: 42; width: 405
+            x: 104; y: 42.5; width: 405
             text: root.subtitleText; color: root.ink
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         }
@@ -81,9 +81,9 @@ Item {
         }
 
         Rectangle {
-            x: 433; y: 101; width: 72; height: 24; radius: 6
+            x: 433; y: 101; width: 72; height: 24; radius: 7
             color: okMa.pressed ? root.defaultPressed : root.defaultBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.ignoreAlerts) }
         }
     }
