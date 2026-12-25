@@ -31,8 +31,9 @@ Item {
         text: "To Type:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -49,8 +50,9 @@ Item {
             text: root.typeOptions[root.typeIndex]
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.popInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {

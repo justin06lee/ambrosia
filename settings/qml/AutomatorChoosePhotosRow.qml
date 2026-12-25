@@ -30,8 +30,9 @@ Item {
         text: "Prompt:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -51,8 +52,9 @@ Item {
             text: "Choose Photos"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#9e9e9e" : "#777777"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -63,9 +65,10 @@ Item {
             text: root.promptText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.promptText = text
                 root.promptTextEdited(text)
@@ -86,7 +89,7 @@ Item {
             height: 14
             radius: 4.5
             color: root.allowMultiple
-                ? (root.dk ? "#434141" : "#dbdbdb")
+                ? "#017aff"
                 : (root.dk ? "#393838" : "#e6e6e6")
 
             Canvas {
@@ -101,7 +104,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.6
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -118,8 +121,9 @@ Item {
             text: "Allow multiple selection"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
