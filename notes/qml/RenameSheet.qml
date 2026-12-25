@@ -19,15 +19,15 @@ Item {
 
     readonly property bool canSave: nameInput.text.trim().length > 0
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
-    readonly property color btnFace: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444242" : "#dadada"
+        : (dark ? "#3f3e3e" : "#e0e0e0")
+    readonly property color btnFace: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dadada"
     readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
     readonly property color disabledInk: dark ? "#6d6d6d" : "#bcbcbc"
 
     function ask(initialName, then, titleText) {
@@ -99,14 +99,15 @@ Item {
             text: sheet.heading
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 700
+            font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Name field (x=31, y=43, w=368, h=26, r=7.5)
+        // Name field (x=31, y=43, w=368, h=26, r=7)
         Rectangle {
-            x: 31; y: 43; width: 368; height: 26; radius: 7.5
+            x: 31; y: 43; width: 368; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -119,6 +120,8 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -153,27 +156,29 @@ Item {
             }
         }
 
-        // Cancel button (x=254, y=86, w=66.5, h=24, r=6.5)
+        // Cancel button (x=254, y=86, w=66.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 86; width: 66.5; height: 24; radius: 6.5
+            x: 254; y: 86; width: 66.5; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // Save button (x=332, y=86, w=66.5, h=24, r=6.5)
+        // Save button (x=332, y=86, w=66.5, h=24, r=7)
         Rectangle {
-            x: 332; y: 86; width: 66.5; height: 24; radius: 6.5
+            x: 332; y: 86; width: 66.5; height: 24; radius: 7
             color: (!sheet.activeControls || sheet.matchNib) ? sheet.btnFace
                 : !sheet.canSave ? sheet.btnDisabled
                 : saveMa.pressed ? "#0066d6" : "#017aff"
@@ -181,10 +186,12 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Save"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && !sheet.matchNib && sheet.canSave) ? 500 : 400
+                font.weight: (sheet.activeControls && !sheet.matchNib && sheet.canSave) ? Font.Medium : Font.Normal
+                font.variableAxes: ({ opsz: 13 })
                 color: (!sheet.activeControls || sheet.matchNib) ? sheet.bodyInk
                     : sheet.canSave ? "#ffffff" : sheet.disabledInk
                 renderType: Text.NativeRendering

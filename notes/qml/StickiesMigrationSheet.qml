@@ -72,11 +72,12 @@ Rectangle {
         y: 85
         width: 80
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
