@@ -58,11 +58,11 @@ Rectangle {
     // The ring a Mac draws round the field that has the keys.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -3
-        radius: parent.radius + 3
+        anchors.margins: -2.5
+        radius: parent.radius + 2.5
         visible: input.activeFocus || field.forceFocus
         color: "transparent"
-        border.width: 3
+        border.width: 2.5
         border.color: Theme.accentName === "blue" ? (field.dark ? "#286d9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, field.dark ? 0.55 : 0.42)
     }
     MouseArea {
@@ -73,14 +73,15 @@ Rectangle {
     TextInput {
         id: input
         x: 5
-        width: parent.width - 10
+        width: parent.width - (field.align === TextInput.AlignRight ? 13 : 10)
         height: parent.height
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: field.align
         clip: true
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.caption.size
-        font.weight: 400
+        font.weight: field.dark ? 500 : 400
+        font.letterSpacing: Theme.trackingFor(Math.round(Theme.text.caption.size))
         font.variableAxes: ({ "opsz": Math.round(Theme.text.caption.size) })
         color: Theme.color.label.primary
         opacity: field.enabled ? 1 : 0.45
