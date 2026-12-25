@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -23,8 +23,9 @@ Item {
         text: "Make sure the code below is displayed on your other computer and then click Continue."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e5e5e5" : "#242424"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -33,8 +34,9 @@ Item {
         text: root.pairingCode
         font.family: Theme.uiFont
         font.pixelSize: 30
-        font.weight: Font.Light
-        color: root.dark ? "#e5e5e5" : "#242424"
-        renderType: Text.QtRendering
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 30 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 }

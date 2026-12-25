@@ -18,7 +18,7 @@ Rectangle {
     implicitHeight: 178
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     onDarkChanged: prepSpinnerCanvas.requestPaint()
 
@@ -30,7 +30,7 @@ Rectangle {
         height: 120
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#353535" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         ListView {
             anchors.fill: parent
@@ -54,7 +54,8 @@ Rectangle {
                     color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#dfdfdf" : "#262626")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -107,6 +108,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 12
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 12 })
+        renderType: Text.NativeRendering
     }
 }

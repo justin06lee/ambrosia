@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -24,8 +24,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -49,8 +50,8 @@ Item {
                 height: 16
                 radius: 8
                 color: root.selectedOrientation === index
-                       ? (root.dark ? "#434141" : "#dbdbdb")
-                       : (root.dark ? "#393838" : "#e6e6e6")
+                       ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                       : (root.dark ? "#343434" : "#dedede")
 
                 Rectangle {
                     visible: root.selectedOrientation === index
@@ -69,8 +70,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

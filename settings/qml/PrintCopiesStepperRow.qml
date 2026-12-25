@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -28,8 +28,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -38,9 +39,9 @@ Item {
         width: 62
         height: 26
         radius: 6.5
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -51,6 +52,8 @@ Item {
             text: String(root.copies)
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.dark ? "#fbfbfb" : "#050505"
             onEditingFinished: {
                 var n = parseInt(text, 10)
@@ -91,8 +94,8 @@ Item {
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, r, r)
                 ctx.fillStyle = canInc
-                                ? (darkMode ? "#353333" : "#ebebeb")
-                                : (darkMode ? "#2d2b2b" : "#f5f5f5")
+                                ? (darkMode ? "#303030" : "#e3e3e3")
+                                : (darkMode ? "#262626" : "#ececec")
                 ctx.fill()
                 ctx.restore()
 
@@ -104,8 +107,8 @@ Item {
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, r, r)
                 ctx.fillStyle = canDec
-                                ? (darkMode ? "#353333" : "#ebebeb")
-                                : (darkMode ? "#2d2b2b" : "#f5f5f5")
+                                ? (darkMode ? "#303030" : "#e3e3e3")
+                                : (darkMode ? "#262626" : "#ececec")
                 ctx.fill()
                 ctx.restore()
 
