@@ -284,7 +284,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.25;
+                    ctx.lineWidth = 1.6;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -398,16 +398,15 @@ Item {
             y: -1
             width: ts.thumbW; height: ts.thumbH; radius: ts.thumbW / 2
             color: "#ffffff"
-            border.width: Theme.dark ? 0 : 0.5
-            border.color: Theme.dark ? "transparent" : "#14000000"
+            border.width: 0
             layer.enabled: !Theme.dark
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "#000000"
-                shadowOpacity: 0.16
-                shadowBlur: 0.25
+                shadowOpacity: 0.14
+                shadowBlur: 0.35
                 shadowVerticalOffset: 1.0
-                blurMax: 4
+                blurMax: 6
             }
         }
 

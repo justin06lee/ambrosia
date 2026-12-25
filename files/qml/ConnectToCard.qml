@@ -16,6 +16,7 @@ Item {
     property var finder: null
     property bool dark: Theme.dark
     property bool matchNib: false
+    property bool forceFocus: false
     property var favorites: []
     property var recents: []
     property int selectedFavorite: -1
@@ -243,6 +244,7 @@ Item {
             // Editable NSComboBox (outer rim 19, 19, 448×26, r=7)
             Rectangle {
                 id: comboBox
+                readonly property bool focused: addressInput.activeFocus || sheet.forceFocus
                 x: 19
                 y: 19
                 width: 448
@@ -250,16 +252,16 @@ Item {
                 radius: 7
                 color: sheet.fieldFill
                 border.width: 1
-                border.color: addressInput.activeFocus ? "transparent" : sheet.fieldRim
+                border.color: focused ? "transparent" : sheet.fieldRim
 
                 Rectangle {
-                    visible: addressInput.activeFocus
+                    visible: comboBox.focused
                     anchors.fill: parent
                     anchors.margins: -3
                     radius: comboBox.radius + 3
                     color: "transparent"
                     border.width: 3
-                    border.color: Theme.accentName === "blue" ? (sheet.dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
+                    border.color: Theme.accentName === "blue" ? (sheet.dark ? "#3374a2" : "#8daef2") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
                 }
 
                 TextInput {
