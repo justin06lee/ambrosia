@@ -66,7 +66,7 @@ Rectangle {
             elide: Text.ElideRight
         }
         Canvas {
-            x: parent.width - 19.5; y: 4.5; width: 12; height: 15
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -78,10 +78,10 @@ Rectangle {
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.2, 6.0); ctx.lineTo(6.0, 3.3); ctx.lineTo(8.8, 6.0)
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.2, 9.4); ctx.lineTo(6.0, 12.1); ctx.lineTo(8.8, 9.4)
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4)
                 ctx.stroke()
             }
         }
@@ -133,24 +133,30 @@ Rectangle {
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.fillStyle = ink
-                ctx.lineWidth = 1.15
+                ctx.lineWidth = 1.2
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
-                // Up arrow
+                // Filled up-arrow triangle + stem
                 ctx.beginPath()
-                ctx.moveTo(10.2, 14.2); ctx.lineTo(10.2, 9.2)
-                ctx.moveTo(8.5, 10.9); ctx.lineTo(10.2, 9.2); ctx.lineTo(11.9, 10.9)
+                ctx.moveTo(10.5, 8.6); ctx.lineTo(8.3, 11.2); ctx.lineTo(12.7, 11.2)
+                ctx.closePath()
+                ctx.fill()
+                ctx.beginPath()
+                ctx.moveTo(10.5, 11.0); ctx.lineTo(10.5, 14.2)
                 ctx.stroke()
                 // Page rect
                 ctx.beginPath()
-                ctx.roundedRect(14.5, 5.5, 9.0, 12.0, 1.5, 1.5)
+                ctx.roundedRect(14.3, 5.2, 9.8, 12.6, 1.8, 1.8)
                 ctx.stroke()
-                // Person head + shoulders
+                // Person head + dome shoulders
                 ctx.beginPath()
-                ctx.arc(19.0, 9.8, 1.45, 0, Math.PI * 2)
+                ctx.arc(19.2, 9.6, 1.6, 0, Math.PI * 2)
                 ctx.fill()
                 ctx.beginPath()
-                ctx.arc(19.0, 15.2, 3.0, Math.PI * 1.15, Math.PI * 1.85)
+                ctx.moveTo(16.0, 14.4)
+                ctx.quadraticCurveTo(16.2, 12.0, 19.2, 12.0)
+                ctx.quadraticCurveTo(22.2, 12.0, 22.4, 14.4)
+                ctx.closePath()
                 ctx.fill()
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.orientation = 0 }
@@ -167,24 +173,30 @@ Rectangle {
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.fillStyle = ink
-                ctx.lineWidth = 1.15
+                ctx.lineWidth = 1.2
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
-                // Up arrow
+                // Filled up-arrow triangle + stem
                 ctx.beginPath()
-                ctx.moveTo(10.2, 14.2); ctx.lineTo(10.2, 9.2)
-                ctx.moveTo(8.5, 10.9); ctx.lineTo(10.2, 9.2); ctx.lineTo(11.9, 10.9)
+                ctx.moveTo(10.5, 8.6); ctx.lineTo(8.3, 11.2); ctx.lineTo(12.7, 11.2)
+                ctx.closePath()
+                ctx.fill()
+                ctx.beginPath()
+                ctx.moveTo(10.5, 11.0); ctx.lineTo(10.5, 14.2)
                 ctx.stroke()
                 // Page rect
                 ctx.beginPath()
-                ctx.roundedRect(14.5, 5.5, 9.0, 12.0, 1.5, 1.5)
+                ctx.roundedRect(14.3, 5.2, 9.8, 12.6, 1.8, 1.8)
                 ctx.stroke()
-                // Sideways person (head left, shoulders right)
+                // Sideways person (head left, dome shoulders right)
                 ctx.beginPath()
-                ctx.arc(17.6, 11.5, 1.45, 0, Math.PI * 2)
+                ctx.arc(17.5, 11.2, 1.6, 0, Math.PI * 2)
                 ctx.fill()
                 ctx.beginPath()
-                ctx.arc(22.4, 11.5, 3.0, Math.PI * 0.65, Math.PI * 1.35)
+                ctx.moveTo(22.5, 8.2)
+                ctx.quadraticCurveTo(20.1, 8.4, 20.1, 11.2)
+                ctx.quadraticCurveTo(20.1, 14.0, 22.5, 14.2)
+                ctx.closePath()
                 ctx.fill()
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.orientation = 1 }
