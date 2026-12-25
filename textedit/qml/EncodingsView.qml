@@ -93,7 +93,7 @@ Rectangle {
     implicitHeight: matchNib ? 187 : 211
     width: implicitWidth
     height: implicitHeight
-    radius: matchNib ? 0 : 14
+    radius: matchNib ? 0 : 17
     color: view.ground
     border.width: (!matchNib && (Theme.increaseContrast || Theme.showBorders)) ? 1 : 0
     border.color: dark ? "#9a9a9a" : "#444444"
@@ -120,12 +120,11 @@ Rectangle {
         height: 187
 
         Text {
-            x: 9.5; y: 9.5; width: 320
+            x: 9.5; y: 8; width: 320
             text: "Select the encodings you want to appear in text encoding menus."
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: 400
-            font.letterSpacing: -0.2
             font.variableAxes: ({ "opsz": 10 })
             color: view.ink
             renderType: Text.NativeRendering
@@ -178,8 +177,9 @@ Rectangle {
                     }
 
                     Text {
-                        x: 19
+                        x: 17.5
                         anchors.verticalCenter: cb.verticalCenter
+                        anchors.verticalCenterOffset: 0.5
                         text: modelData.name
                         font.family: Theme.uiFont
                         font.pixelSize: 11

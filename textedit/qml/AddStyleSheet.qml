@@ -91,7 +91,7 @@ Item {
         x: 0; y: 0
         width: 251
         height: 158
-        radius: root.matchNib ? 0 : 12
+        radius: root.matchNib ? 0 : 17
         color: root.bgColor
         border.width: root.matchNib ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (root.dk ? "#9a9a9a" : "#444444") : (root.dk ? "#3a3a3a" : "#e0e0e0")
@@ -112,7 +112,7 @@ Item {
         }
 
     Text {
-        x: 20
+        x: 19.5
         y: 20
         width: 211
         height: 14

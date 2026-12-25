@@ -28,13 +28,11 @@ Item {
     property bool menuOpen: false
     signal assigned(string profileName)
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color btnFace: activeControls
-        ? (dark ? "#353333" : "#ebebeb")
-        : (dark ? "#353333" : "#ebebeb")
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ground: dark ? "#322e2a" : "#ffffff"
+    readonly property color btnFace: dark ? "#45413d" : "#efefef"
+    readonly property color btnPressed: dark ? "#534f4b" : "#dcdcdc"
     readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color bodyInk: dark ? "#e5e5e4" : "#242424"
 
     function open(currentProfile) {
         profile = currentProfile || "Existing Profile in Image";
@@ -92,7 +90,7 @@ Item {
         anchors.centerIn: parent
         width: 554
         height: 137
-        radius: 26
+        radius: 17
         color: sheet.ground
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.increaseContrast
@@ -121,6 +119,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -132,13 +131,14 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Profile pop-up button (x=149, y=55, w=385, h=24, r=7)
+        // Profile pop-up button (x=149, y=55, w=385, h=24, r=6)
         Rectangle {
-            x: 149; y: 55; width: 385; height: 24; radius: 7
+            x: 149; y: 55; width: 385; height: 24; radius: 6
             color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
@@ -151,6 +151,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -238,9 +239,9 @@ Item {
             }
         }
 
-        // Cancel button (x=390, y=93, w=66, h=24, r=7)
+        // Cancel button (x=390, y=93, w=66, h=24, r=5.5)
         Rectangle {
-            x: 390; y: 93; width: 66; height: 24; radius: 7
+            x: 390; y: 93; width: 66; height: 24; radius: 5.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -248,23 +249,25 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=468, y=93, w=66, h=24, r=7)
+        // OK button (x=468, y=93, w=66, h=24, r=5.5)
         Rectangle {
-            x: 468; y: 93; width: 66; height: 24; radius: 7
+            x: 468; y: 93; width: 66; height: 24; radius: 5.5
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? Theme.accent.pressed : Theme.accent.bg
+                : okMa.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg)
             Text {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
             }
