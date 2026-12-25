@@ -26,6 +26,8 @@ Rectangle {
             text: modelData; color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 }

@@ -40,6 +40,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -51,6 +53,8 @@ Item {
         color: root.secondaryInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Open button (x=942, y=5.5, w=48.5, h=20)
@@ -68,6 +72,8 @@ Item {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {

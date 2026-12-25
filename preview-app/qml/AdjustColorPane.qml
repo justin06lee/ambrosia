@@ -46,6 +46,8 @@ Rectangle {
             font.pixelSize: 11
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         // Left icon
@@ -204,7 +206,7 @@ Rectangle {
     Rectangle {
         x: 94; y: 261.5; width: 130; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

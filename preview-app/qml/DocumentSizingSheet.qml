@@ -53,7 +53,7 @@ Rectangle {
         signal clicked()
         height: 24; radius: 7
         color: ma.pressed ? root.cardCtrlPressed : root.cardCtrlFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: parent.label; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: parent.label; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         Canvas {
             x: parent.width - 20; y: 5; width: 14; height: 14
             property color ink: root.ctrlInk
@@ -79,6 +79,8 @@ Rectangle {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -101,25 +103,25 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: parent.label; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0; height: 16; text: parent.label; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
     }
 
     // 1. Image Dimensions box (20,32 375×233)
-    Text { x: 31; y: 20; height: 14; text: "Image Dimensions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+    Text { x: 31; y: 20; height: 14; text: "Image Dimensions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     Rectangle {
         x: 20; y: 32; width: 375; height: 233; radius: 10; color: root.boxBg
 
         // Fit into row
-        Text { x: 33.5; y: 24; width: 47.5; height: 16; horizontalAlignment: Text.AlignRight; text: "Fit into:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 33.5; y: 24; width: 47.5; height: 16; horizontalAlignment: Text.AlignRight; text: "Fit into:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         CardPopup { x: 89; y: 20; width: 124; label: root.fitPreset; onClicked: root.fitPresetClicked() }
-        Text { x: 221; y: 24; width: 39; height: 16; text: root.fitUnit; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 221; y: 24; width: 39; height: 16; text: root.fitUnit; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
         // Width / Height / Resolution fields
-        Text { x: 39; y: 68; width: 42; height: 16; horizontalAlignment: Text.AlignRight; text: "Width:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 39; y: 68; width: 42; height: 16; horizontalAlignment: Text.AlignRight; text: "Width:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         CardField { id: widthField; x: 88; y: 63; text: root.widthValue; onTextChanged: root.widthValue = text }
 
-        Text { x: 35; y: 102; width: 46; height: 16; horizontalAlignment: Text.AlignRight; text: "Height:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 35; y: 102; width: 46; height: 16; horizontalAlignment: Text.AlignRight; text: "Height:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         CardField { id: heightField; x: 88; y: 97; text: root.heightValue; onTextChanged: root.heightValue = text }
 
         // Open/closed padlock icon between Width/Height & unit popup (210.5,85 17×15)
@@ -148,7 +150,7 @@ Rectangle {
         }
         CardPopup { x: 235; y: 81; width: 124; label: root.sizeUnit; onClicked: root.sizeUnitClicked() }
 
-        Text { x: 11.5; y: 136; width: 69.5; height: 16; horizontalAlignment: Text.AlignRight; text: "Resolution:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 11.5; y: 136; width: 69.5; height: 16; horizontalAlignment: Text.AlignRight; text: "Resolution:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         CardField { id: resField; x: 88; y: 131; text: root.resolutionValue; onTextChanged: root.resolutionValue = text }
         CardPopup { x: 235; y: 132; width: 124; label: root.resolutionUnit; onClicked: root.resolutionUnitClicked() }
 
@@ -158,25 +160,25 @@ Rectangle {
     }
 
     // 2. Resulting Size box (20,285 375×60)
-    Text { x: 31; y: 273; height: 14; text: "Resulting Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+    Text { x: 31; y: 273; height: 14; text: "Resulting Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     Rectangle {
         x: 20; y: 285; width: 375; height: 60; radius: 10; color: root.boxBg
 
-        Text { x: 16; y: 10; width: 345; height: 16; text: root.resultingLine1; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
-        Text { x: 16; y: 34; width: 345; height: 16; text: root.resultingLine2; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 16; y: 10; width: 345; height: 16; text: root.resultingLine1; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+        Text { x: 16; y: 34; width: 345; height: 16; text: root.resultingLine2; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
     }
 
     // 3. Cancel & OK buttons (251,365 & 329,365, 66×24, r=7)
     Rectangle {
         x: 251; y: 365; width: 66; height: 24; radius: 7
         color: canMa.pressed ? root.winBtnPressed : root.winBtnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { id: canMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
     Rectangle {
         x: 329; y: 365; width: 66; height: 24; radius: 7
         color: okMa.pressed ? root.winBtnPressed : root.winBtnFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { id: okMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }
