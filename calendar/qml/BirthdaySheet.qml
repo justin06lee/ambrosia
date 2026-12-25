@@ -148,9 +148,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Description (x=104, y=41.5, 11 pt Regular)
+        // Description (x=104, y=42.5, 11 pt Regular)
         Text {
-            x: 104; y: 41.5; width: 405
+            x: 104; y: 42.5; width: 405
             text: "This calendar automatically displays birthdays listed in your contacts."
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -209,12 +209,13 @@ Item {
             }
         }
 
-        // Open Contacts… button (x=20, y=101, w=125.5, h=24, r=6)
+        // Open Contacts… button (x=20, y=101, w=125.5, h=24, r=7)
         Rectangle {
-            x: 20; y: 101; width: 125.5; height: 24; radius: 6
+            x: 20; y: 101; width: 125.5; height: 24; radius: 7
             color: contactsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.matchNib ? "Open Contacts..." : "Open Contacts…"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -231,13 +232,14 @@ Item {
             }
         }
 
-        // OK button (x=433, y=101, w=72, h=24, r=6)
+        // OK button (x=433, y=101, w=72, h=24, r=7)
         Rectangle {
-            x: 433; y: 101; width: 72; height: 24; radius: 6
+            x: 433; y: 101; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400

@@ -121,7 +121,7 @@ Item {
         }
 
         Text {
-            x: 90; y: 41.5; width: 101
+            x: 91; y: 41.5; width: 101
             horizontalAlignment: Text.AlignRight
             text: "Name:"
             color: root.ink
@@ -132,11 +132,11 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Name field (198, 36, 254x26, r=6)
+        // Name field (198, 36, 254x26, r=7)
         Rectangle {
             x: 198; y: 36
             width: 254; height: 26
-            radius: 6
+            radius: 7
             color: root.fieldBg
             border.width: 1
             border.color: root.fieldRim
@@ -155,11 +155,11 @@ Item {
             }
         }
 
-        // Color popup button (459, 37, 41x24, r=6)
+        // Color popup button (459, 37, 41x24, r=7)
         Rectangle {
             x: 459; y: 37
             width: 41; height: 24
-            radius: 6
+            radius: 7
             color: root.btnBg
             Canvas {
                 x: 24; y: 6
@@ -170,7 +170,7 @@ Item {
                     var c = getContext("2d");
                     if (!c) return;
                     c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
                     c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
                     c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
@@ -180,7 +180,7 @@ Item {
         }
 
         Text {
-            x: 90; y: 69.5; width: 101
+            x: 91; y: 69.5; width: 101
             horizontalAlignment: Text.AlignRight
             text: "Description:"
             color: root.ink
@@ -191,11 +191,11 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Description field (198, 68, 303x64, r=6)
+        // Description field (198, 68, 303x64, r=7)
         Rectangle {
             x: 198; y: 68
             width: 303; height: 64
-            radius: 6
+            radius: 7
             color: root.fieldBg
             border.width: 1
             border.color: root.fieldRim
@@ -228,12 +228,13 @@ Item {
             onToggled: root.affectsAvailability = !root.affectsAvailability
         }
 
-        // Calendar Info… (20, 185, 120x24, r=6)
+        // Calendar Info… (20, 185, 120x24, r=7)
         Rectangle {
-            x: 20; y: 185; width: 120; height: 24; radius: 6
+            x: 20; y: 185; width: 120; height: 24; radius: 7
             color: infoMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.matchNib ? "Calendar Info..." : "Calendar Info…"
                 color: root.btnInk
                 font.family: Theme.uiFont
@@ -245,12 +246,13 @@ Item {
             MouseArea { id: infoMa; anchors.fill: parent; onClicked: root.calendarInfoRequested() }
         }
 
-        // Cancel (344, 185, 72x24, r=6)
+        // Cancel (344, 185, 72x24, r=7)
         Rectangle {
-            x: 344; y: 185; width: 72; height: 24; radius: 6
+            x: 344; y: 185; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: root.btnInk
                 font.family: Theme.uiFont
@@ -262,12 +264,13 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
-        // OK (428, 185, 72x24, r=6)
+        // OK (428, 185, 72x24, r=7)
         Rectangle {
-            x: 428; y: 185; width: 72; height: 24; radius: 6
+            x: 428; y: 185; width: 72; height: 24; radius: 7
             color: okMa.pressed ? root.accentPressed : (root.activeControls ? root.accentBlue : root.btnBg)
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: root.activeControls ? "#ffffff" : root.btnInk
                 font.family: Theme.uiFont
