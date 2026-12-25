@@ -104,7 +104,7 @@ Rectangle {
         Keys.onReturnPressed: event => { root.helpClicked(); event.accepted = true; }
         Keys.onEnterPressed: event => { root.helpClicked(); event.accepted = true; }
         Rectangle { visible: helpBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: helpBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 14 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 14 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 

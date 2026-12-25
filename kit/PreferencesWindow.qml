@@ -41,7 +41,7 @@ Window {
     onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB measured from live active macOS 27.3 Golden Gate Settings (Dark & Light).
-    property color strip: dark ? "#312e2d" : "#ffffff"
+    property color strip: dark ? "#312e2c" : "#ffffff"
     property color ground: dark ? "#272423" : "#ffffff"
     property color hairline: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#393837" : "#e8e8e8")
     property color accent: Theme.accent.bg
@@ -143,7 +143,7 @@ Window {
                         width: parent.width - 5.0
                         height: 2.8
                         radius: 1.4
-                        color: prefs.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
+                        color: prefs.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.16)
                     }
                     Text {
                         visible: lightHover.hovered || (Theme.differentiateWithoutColor && closeLight.lit)
@@ -315,7 +315,7 @@ Window {
                             color: tab.ink
                             font.family: Theme.uiFont
                             font.pixelSize: 11
-                            font.weight: 400
+                            font.weight: 500
                             font.variableAxes: ({ "opsz": 11 })
                             renderType: Text.NativeRendering
                         }
