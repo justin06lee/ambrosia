@@ -36,7 +36,7 @@ Rectangle {
         }
         Rectangle {
             x: 0; y: 0; width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.progress))); height: 8; radius: 4
-            color: root.progress > 0 ? "#0088ff" : "#aaaaaa"
+            color: root.progress > 0 ? "#017aff" : "#aaaaaa"
         }
     }
 
@@ -49,9 +49,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 264; y: 43; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 264; y: 43; width: 66; height: 24; radius: 7; color: root.btnFill
         Text {
-            anchors.centerIn: parent; text: "Cancel"; color: root.btnInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         }

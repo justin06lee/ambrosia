@@ -23,7 +23,7 @@ Rectangle {
     readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
     readonly property color trackBorder: dark ? "#454444" : "#e5e5e5"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         x: 20; y: 13; width: 310; height: 8; radius: 4
@@ -37,7 +37,7 @@ Rectangle {
         }
         Rectangle {
             x: 0; y: 0; width: Math.max(4, parent.width * Math.min(1, Math.max(0, root.progress))); height: 8; radius: 4
-            color: root.progress > 0 ? "#0088ff" : "#aaaaaa"
+            color: root.progress > 0 ? "#017aff" : "#aaaaaa"
         }
     }
 
@@ -51,9 +51,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 264; y: 47; width: 66; height: 24; radius: 6; color: root.btnFill
+        x: 264; y: 47; width: 66; height: 24; radius: 7; color: root.btnFill
         Text {
-            anchors.centerIn: parent; text: "Cancel"; color: root.btnInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering

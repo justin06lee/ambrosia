@@ -66,9 +66,9 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // 24pt centered Title (x=250, y=237.5, w=394, h=28)
+        // 24pt centered Title (x=250, y=238, w=394, h=28)
         Text {
-            x: 250; y: 237.5; width: 394; height: 28
+            x: 250; y: 238; width: 394; height: 28
             text: sheet.matchNib ? "Title" : sheet.titleText
             textFormat: Text.PlainText
             color: sheet.headingInk
@@ -78,9 +78,9 @@ Item {
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
 
-        // 13pt centered Detail Text (x=250, y=277.5, w=394, h=16)
+        // 13pt centered Detail Text (x=250, y=278, w=394, h=16)
         Text {
-            x: 250; y: 277.5; width: 394; height: 16
+            x: 250; y: 278; width: 394; height: 16
             text: sheet.matchNib ? "Detail Text" : sheet.detailText
             textFormat: Text.PlainText
             color: sheet.labelInk
@@ -90,24 +90,24 @@ Item {
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
 
-        // AlternateButton (x=321, y=315.5, w=120, h=24, radius=6)
+        // AlternateButton (x=321, y=315.5, w=120, h=24, radius=7)
         Rectangle {
-            x: 321; y: 315.5; width: 120; height: 24; radius: 6
+            x: 321; y: 315.5; width: 120; height: 24; radius: 7
             color: altA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: sheet.matchNib ? "AlternateButton" : sheet.alternateLabel; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "AlternateButton" : sheet.alternateLabel; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: altA; anchors.fill: parent
                 onClicked: { const cb = sheet.onAlternate; sheet.dismiss(); if (cb) cb(); }
             }
         }
 
-        // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=6)
+        // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=7)
         Rectangle {
-            x: 453; y: 315.5; width: 120; height: 24; radius: 6
+            x: 453; y: 315.5; width: 120; height: 24; radius: 7
             color: confA.pressed
                 ? (sheet.activeControls ? "#0066dc" : sheet.ctrlPressed)
                 : (sheet.activeControls ? "#017aff" : sheet.ctrlFill)
-            Text { anchors.centerIn: parent; text: sheet.matchNib ? "ConfirmButton" : sheet.confirmLabel; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "ConfirmButton" : sheet.confirmLabel; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: confA; anchors.fill: parent
                 onClicked: { const cb = sheet.onConfirm; sheet.dismiss(); if (cb) cb(); }
