@@ -861,6 +861,15 @@ Window {
                             GradientStop { position: 1.0; color: light.lit ? light.modelData.bot : "#454442" }
                         }
                     }
+                    Rectangle {
+                        visible: light.lit
+                        x: 2.5
+                        y: 1.6
+                        width: parent.width - 5.0
+                        height: 2.8
+                        radius: 1.4
+                        color: Qt.rgba(1, 1, 1, 0.24)
+                    }
 
                     Shape {
                         anchors.centerIn: parent
@@ -1073,9 +1082,9 @@ Window {
                         text: stackRow.modelData
                         color: "#ffffff"
                         font.family: Theme.uiFont
-                        font.pixelSize: 27
-                        font.weight: 450
-                        font.variableAxes: ({ "opsz": 27 })
+                        font.pixelSize: 25
+                        font.weight: 500
+                        font.variableAxes: ({ "opsz": 25 })
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 11
                         renderType: Text.NativeRendering
