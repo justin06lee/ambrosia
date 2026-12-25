@@ -34,12 +34,12 @@ Rectangle {
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
-        x: 55; y: 25; width: 140; height: 16
+        x: 55; y: 25.5; width: 140; height: 16
         text: "Window background:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -76,7 +76,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -89,12 +89,12 @@ Rectangle {
     }
 
     Text {
-        x: 95; y: 69; width: 100; height: 16
+        x: 95; y: 69.5; width: 100; height: 16
         text: "Annotations:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -129,12 +129,12 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Add name to annotations"
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -148,12 +148,12 @@ Rectangle {
     }
 
     Text {
-        x: 195; y: 93; width: 48; height: 16
+        x: 194.5; y: 93.5; width: 48; height: 16
         text: "Name:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -173,7 +173,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter

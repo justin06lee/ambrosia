@@ -30,11 +30,12 @@ Rectangle {
 
     // Default Renderer row
     Text {
-        x: 118; y: 24; width: 110.5; height: 16
+        x: 115.5; y: 24.5; width: 110.5; height: 16
         text: "Default Renderer:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -51,6 +52,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -66,7 +68,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -108,11 +110,12 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Render Double-sided"
             color: root.cbInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -123,11 +126,12 @@ Rectangle {
 
     // Dynamic Stereo Comfort slider
     Text {
-        x: 71.5; y: 76; width: 157; height: 16
+        x: 69.5; y: 76.5; width: 157; height: 16
         text: "Dynamic Stereo Comfort:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -179,7 +183,7 @@ Rectangle {
         }
     }
 
-    Text { x: 232.5; y: 100; width: 24; height: 14; text: "Off"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 259.5; y: 100; width: 28; height: 14; text: "Low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 455.5; y: 100; width: 30; height: 14; text: "High"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 234.5; y: 100; width: 24; height: 14; text: "Off"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 261.5; y: 100; width: 28; height: 14; text: "Low"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 457.5; y: 100; width: 30; height: 14; text: "High"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 }

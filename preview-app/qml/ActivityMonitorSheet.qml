@@ -141,6 +141,7 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignTop
@@ -162,6 +163,7 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
