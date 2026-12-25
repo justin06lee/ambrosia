@@ -238,10 +238,11 @@ Item {
             Text {
                 x: 22.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: parent.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -270,7 +271,7 @@ Item {
                 text: pb.value
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -288,7 +289,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -328,7 +329,8 @@ Item {
         Text {
             x: 205.5; y: 24.5
             text: "for"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -341,7 +343,8 @@ Item {
         Text {
             x: 299.5; y: 24.5
             text: "of the following rules:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
@@ -496,7 +499,9 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink
                 selectByMouse: true
@@ -545,7 +550,7 @@ Item {
         Text {
             x: 239; y: 84.5 + sheet.rulesHeight
             text: "selected by"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -577,7 +582,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -615,7 +621,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -634,7 +640,7 @@ Item {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: sheet.activeControls ? 500 : 400
+                font.weight: (sheet.activeControls || sheet.dark) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering

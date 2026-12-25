@@ -127,10 +127,11 @@ Item {
             Text {
                 x: 22.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: parent.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -154,7 +155,7 @@ Item {
             text: sheet.consolidateDesc
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -175,7 +176,7 @@ Item {
             text: sheet.reorganizeDesc
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -190,7 +191,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -208,7 +209,7 @@ Item {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: (sheet.activeControls && (sheet.canConfirm || sheet.matchNib)) ? 500 : 400
+                font.weight: (sheet.dark || (sheet.activeControls && (sheet.canConfirm || sheet.matchNib))) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : (sheet.canConfirm || sheet.matchNib) ? "#ffffff" : sheet.disabledInk

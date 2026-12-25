@@ -142,7 +142,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 text: pf.value
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -160,7 +160,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -189,7 +189,7 @@ Item {
             x: 13; y: 14.5; width: 150
             horizontalAlignment: Text.AlignRight
             text: "Import Using:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -201,7 +201,7 @@ Item {
             x: 13; y: 49.5; width: 150
             horizontalAlignment: Text.AlignRight
             text: "Setting:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -212,7 +212,7 @@ Item {
         Text {
             x: 168; y: 77.5
             text: "Details"
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -227,7 +227,7 @@ Item {
                 anchors.topMargin: 8; anchors.bottomMargin: 8
                 wrapMode: Text.WordWrap
                 text: sheet.detailsText
-                font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 10; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 10 })
                 color: sheet.secInk
                 renderType: Text.NativeRendering
@@ -262,8 +262,9 @@ Item {
             Text {
                 x: 22.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Use error correction when reading Audio CDs"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -276,10 +277,10 @@ Item {
 
         // Caption under checkbox (x=186, y=177.5, w=282, 11 pt)
         Text {
-            x: 186; y: 177.5; width: 282
+            x: 186; y: 177.5; width: sheet.dark ? 296 : 282
             wrapMode: Text.WordWrap
             text: "Use this option if you experience problems with the audio quality from Audio CDs. This may reduce the speed of importing."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -289,10 +290,10 @@ Item {
 
         // Note (x=167, y=229.5, w=304, 11 pt)
         Text {
-            x: 167; y: 229.5; width: 304
+            x: 167; y: 229.5; width: sheet.dark ? 318 : 304
             wrapMode: Text.WordWrap
             text: "Note: These settings do not apply to songs downloaded from Apple Music or the iTunes Store."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -307,8 +308,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 14; font.weight: 400
-                font.variableAxes: ({ opsz: 14 })
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -344,7 +345,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -361,7 +362,7 @@ Item {
                 anchors.centerIn: parent
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: sheet.activeControls ? 500 : 400
+                font.weight: (sheet.activeControls || sheet.dark) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
