@@ -15,17 +15,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 325.5
+        y: 324.5
         text: root.message
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: 14
+        font.letterSpacing: Theme.trackingFor(14)
         font.weight: Font.Bold
-        color: root.dark ? "#e5e5e5" : "#2c2c2c"
-        renderType: Text.QtRendering
+        color: root.dark ? "#ffffff" : "#000000"
     }
 }

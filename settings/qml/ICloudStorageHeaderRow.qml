@@ -13,12 +13,12 @@ Item {
     property var segments: []
     signal manageRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color titleInk: dark ? "#e3e2e2" : "#212121"
-    readonly property color secondaryInk: dark ? "#8e8d8d" : "#8c8c8c"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color barFill: dark ? "#504e4e" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color titleInk: dark ? "#f5f5f5" : "#0d0d0d"
+    readonly property color secondaryInk: "#939393"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnInk: dark ? "#dfdfdf" : "#232323"
+    readonly property color barFill: dark ? "#303030" : "#ffffff"
     readonly property color barBorder: dark ? "#474545" : "#d3d3d3"
 
     Rectangle {
@@ -28,22 +28,24 @@ Item {
 
     Text {
         x: 20.5
-        y: 6.5
+        y: 6
         text: "iCloud"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.letterSpacing: Theme.trackingFor(13)
+        font.weight: Font.Medium
         color: root.titleInk
-        renderType: Text.QtRendering
     }
 
     Text {
         x: 387.5 - implicitWidth
-        y: 7.5
+        y: 6.5
         text: "iCloud Storage:"
         font.family: Theme.uiFont
-        font.pixelSize: 11
+        font.pixelSize: 12
+        font.letterSpacing: Theme.trackingFor(12)
+        font.weight: Font.Medium
         color: root.secondaryInk
-        renderType: Text.QtRendering
     }
 
     Rectangle {
@@ -56,11 +58,13 @@ Item {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: -0.5
             text: "Manage…"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
+            font.weight: Font.Medium
             color: root.btnInk
-            renderType: Text.QtRendering
         }
 
         MouseArea {
@@ -70,9 +74,10 @@ Item {
         }
     }
 
-    // iCloud Storage breakdown bar (20, 30, 460x18.5)
+    // iCloud Storage breakdown bar (20, 30, 460x18.5; hidden when segments empty, matching macOS 27.3)
     Rectangle {
         id: storageBar
+        visible: root.segments.length > 0
         x: 20
         y: 30
         width: 460

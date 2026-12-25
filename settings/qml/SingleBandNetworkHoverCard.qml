@@ -8,53 +8,53 @@ Rectangle {
     implicitHeight: 70
     width: 253
     height: 70
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string securityMode: ""
     property string channel: ""
 
-    readonly property color keyInk: dark ? "#dad9d9" : "#515151"
+    readonly property color keyInk: dark ? "#d1d1d1" : "#3e3e3e"
     readonly property color valInk: dark ? "#fbfbfb" : "#050505"
 
     Repeater {
         model: [
-            { label: "security", value: root.securityMode, yPos: 20 },
-            { label: "channel", value: root.channel, yPos: 36 }
+            { label: "security", value: root.securityMode, yPos: 19.5 },
+            { label: "channel", value: root.channel, yPos: 35.5 }
         ]
 
         delegate: Item {
             x: 0
             y: modelData.yPos
             width: root.width
-            height: 14
+            height: 15
 
             Text {
                 x: 18
                 y: 0
-                width: 94
-                height: 14
+                width: 93
+                height: 15
                 text: modelData.label
                 font.family: Theme.uiFont
-                font.pixelSize: 11
+                font.pixelSize: 12
+                font.letterSpacing: Theme.trackingFor(12)
                 color: root.keyInk
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
             }
 
             Text {
                 x: 120
                 y: 0
                 width: 115
-                height: 14
+                height: 15
                 text: modelData.value
                 font.family: Theme.uiFont
-                font.pixelSize: 11
+                font.pixelSize: 12
+                font.letterSpacing: Theme.trackingFor(12)
                 color: root.valInk
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                renderType: Text.QtRendering
             }
         }
     }

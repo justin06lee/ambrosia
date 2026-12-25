@@ -14,10 +14,10 @@ Item {
     property bool spinning: false
     property int phase: 0
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e3e2e2" : "#212121"
-    readonly property var darkSpokes: ["#605f5f", "#2b2929", "#333131", "#3a3939", "#424040", "#4a4848", "#525050", "#585757"]
-    readonly property var lightSpokes: ["#b9b9b9", "#f7f7f7", "#eeeeee", "#e5e5e5", "#dcdcdc", "#d3d3d3", "#cacaca", "#c2c2c2"]
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color labelInk: dark ? "#f5f5f5" : "#0d0d0d"
+    readonly property var darkSpokes: ["#5c5c5c", "#252525", "#2d2d2d", "#353535", "#3d3d3d", "#454545", "#4d4d4d", "#545454"]
+    readonly property var lightSpokes: ["#b2b2b2", "#eeeeee", "#e6e6e6", "#dddddd", "#d4d4d4", "#cccccc", "#c3c3c3", "#bbbbbb"]
 
     onDarkChanged: spinnerCanvas.requestPaint()
     onPhaseChanged: spinnerCanvas.requestPaint()
@@ -64,13 +64,14 @@ Item {
 
     Text {
         x: 81.5
-        y: 39
+        y: 38.5
         height: 17
         verticalAlignment: Text.AlignVCenter
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.letterSpacing: Theme.trackingFor(13)
+        font.weight: Font.Medium
         color: root.labelInk
-        renderType: Text.QtRendering
     }
 }
