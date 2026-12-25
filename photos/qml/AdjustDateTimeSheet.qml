@@ -196,7 +196,7 @@ Item {
 
         // Heading & photo title
         Text {
-            x: 258; y: 16; width: 341
+            x: 258; y: 16.5; width: 341
             text: "Adjust date and time of selected photos"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -207,7 +207,7 @@ Item {
             x: 258; y: 48; width: 341; elide: Text.ElideRight
             text: sheet.photoTitle
             textFormat: Text.PlainText
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -215,18 +215,18 @@ Item {
 
         // Original date row
         Text {
-            x: 248; y: 78; width: 66.5
+            x: 248; y: 78.5; width: 66.5
             horizontalAlignment: Text.AlignRight
             text: "Original:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
         Text {
-            x: 334; y: 78; width: 250
+            x: 334; y: 78.5; width: 250
             text: sheet.originalDateText
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -238,7 +238,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Adjusted:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -267,7 +267,9 @@ Item {
                             : "The original photos will be adjusted to the new date and time.";
                     }
                 }
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
@@ -320,7 +322,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.35;
+                    ctx.lineWidth = 1.6;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -337,9 +339,10 @@ Item {
 
         // Delta caption
         Text {
-            x: 323.5; y: 140; width: 271
+            x: 323.5; y: 140; width: 280
             text: sheet.deltaText
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -387,14 +390,16 @@ Item {
             x: 132; y: 473; width: 84.5
             horizontalAlignment: Text.AlignRight
             text: "Time Zone:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
         Text {
             x: 225; y: 473; width: 245; elide: Text.ElideRight
             text: sheet.timeZoneText
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -405,7 +410,8 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Closest City:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -467,7 +473,7 @@ Item {
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = ink;
-                        ctx.lineWidth = 1.45;
+                        ctx.lineWidth = 1.75;
                         ctx.lineCap = "round";
                         ctx.lineJoin = "round";
                         ctx.beginPath();
@@ -490,7 +496,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Revert"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
@@ -512,7 +518,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
@@ -530,7 +536,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "Adjust"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: (sheet.activeControls || sheet.dark) ? Font.Medium : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
