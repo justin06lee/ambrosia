@@ -96,7 +96,7 @@ Item {
 
         // Other text (x=92, y=51, w=348, h=14)
         Text {
-            x: 92; y: 51.5; width: 348; height: 14
+            x: 92; y: 51.0; width: 348; height: 14
             text: sheet.otherText
             textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.labelInk
@@ -122,7 +122,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0; height: 16; text: "Do not warn me again"
+                x: 22; y: 0.5; height: 16; text: "Do not warn me again"
                 color: sheet.chkInk; font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -177,25 +177,25 @@ Item {
 
         // Save (x=20, y=height-44, w=53.5, h=24)
         Rectangle {
-            x: 20; y: parent.height - 44; width: 53.5; height: 24; radius: 6
+            x: 20; y: parent.height - 44; width: 53.5; height: 24; radius: 7
             color: saveA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Save"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Save"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: saveA; anchors.fill: parent; onClicked: { if (sheet.onSave) sheet.onSave(); } }
         }
 
         // Cancel (x=288, y=height-44, w=70, h=24)
         Rectangle {
-            x: 288; y: parent.height - 44; width: 70; height: 24; radius: 6
+            x: 288; y: parent.height - 44; width: 70; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // OK (x=370, y=height-44, w=70, h=24)
         Rectangle {
-            x: 370; y: parent.height - 44; width: 70; height: 24; radius: 6
+            x: 370; y: parent.height - 44; width: 70; height: 24; radius: 7
             color: okA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
     }

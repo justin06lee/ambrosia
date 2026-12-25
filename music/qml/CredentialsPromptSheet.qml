@@ -27,9 +27,9 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color chkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
     readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
@@ -46,23 +46,24 @@ Rectangle {
             if (!c) return;
             c.clearRect(0, 0, width, height);
             c.fillStyle = "#48b6ee";
-            c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
-            c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
-            const g = c.createLinearGradient(0, 17, 0, 56);
+            c.beginPath(); c.roundedRect(0.5, 7.5, 24, 12, 3.5, 3.5); c.fill();
+            c.beginPath(); c.roundedRect(0.5, 11.5, 63, 47, 5, 5); c.fill();
+            const g = c.createLinearGradient(0, 16.5, 0, 58.5);
             g.addColorStop(0, "#6ed2fb");
             g.addColorStop(1, "#3baee9");
             c.fillStyle = g;
-            c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+            c.beginPath(); c.roundedRect(0.5, 16.5, 63, 42, 5, 5); c.fill();
         }
     }
 
     Text {
-        x: 165 - implicitWidth
-        y: 68
+        x: 164.5 - implicitWidth
+        y: 68.5
         text: "Name:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -71,7 +72,7 @@ Rectangle {
         y: 63
         width: 280
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -86,18 +87,20 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
     }
 
     Text {
-        x: 165 - implicitWidth
-        y: 102
+        x: 164.5 - implicitWidth
+        y: 102.5
         text: "Password:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -106,7 +109,7 @@ Rectangle {
         y: 97
         width: 280
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -123,6 +126,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -167,10 +171,13 @@ Rectangle {
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "?"
             color: root.inkPrimary
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 15 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.helpClicked() }
@@ -181,32 +188,36 @@ Rectangle {
         y: 168
         width: 58.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Other"
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.otherClicked() }
     }
 
     Rectangle {
-        x: 301
+        x: 292.5
         y: 168
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -217,15 +228,17 @@ Rectangle {
         y: 168
         width: 74
         height: 24
-        radius: 6
+        radius: 7
         color: root.primaryFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             color: root.primaryInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.accepted(root.userName, root.password) }
