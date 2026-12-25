@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -28,8 +28,9 @@ Item {
         text: "Select the encodings you want to appear in text encoding menus."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -58,7 +59,7 @@ Item {
                     height: 16
                     color: (index % 2 === 0)
                            ? (root.dark ? "#1e1e1e" : "#ffffff")
-                           : (root.dark ? "#292929" : "#f4f5f5")
+                           : (root.dark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
 
@@ -76,9 +77,9 @@ Item {
                         x: 24; width: parent.width - 30; anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: modelData.name || ""
-                        font.family: Theme.uiFont; font.pixelSize: 11
+                        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
                         color: root.dark ? "#fafafa" : "#060606"
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -96,15 +97,16 @@ Item {
         signal triggered()
         height: 20
         radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: sp.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -124,15 +126,16 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

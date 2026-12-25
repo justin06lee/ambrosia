@@ -12,9 +12,9 @@ Item {
     readonly property bool dk: dark
     signal restoreRequested()
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dk ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dk ? "#353333" : "#ebebeb"
+    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -22,7 +22,7 @@ Item {
     }
 
     Rectangle {
-        x: 36
+        x: 20
         y: 8
         width: 128.5
         height: 20
@@ -35,7 +35,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

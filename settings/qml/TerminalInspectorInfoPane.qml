@@ -29,7 +29,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     component SecTitle: Text {
@@ -37,8 +37,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component FieldBox: Rectangle {
@@ -48,7 +49,7 @@ Item {
         radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#383636" : "#d9d9d9"
+        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             id: inp
@@ -58,10 +59,11 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.isDark ? "#fafafa" : "#060606"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -72,26 +74,26 @@ Item {
     SecTitle { y: 96; text: "Window" }
     Text {
         x: 16; y: 118; width: 68; horizontalAlignment: Text.AlignRight
-        text: "Columns:"; font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        text: "Columns:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering
     }
     FieldBox { x: 90; y: 113; width: 52; text: root.columnsText; onTextChanged: root.columnsText = text }
 
     Text {
         x: 152; y: 118; width: 52; horizontalAlignment: Text.AlignRight
-        text: "Rows:"; font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        text: "Rows:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering
     }
     FieldBox { x: 210.5; y: 113; width: 52; text: root.rowsText; onTextChanged: root.rowsText = text }
 
     Text {
         x: 16; y: 147.5; width: 68; horizontalAlignment: Text.AlignRight
-        text: "Background:"; font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        text: "Background:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering
     }
     Rectangle {
         x: 91; y: 144; width: 28; height: 20; radius: 10
-        color: root.isDark ? "#393838" : "#e6e6e6"
+        color: root.isDark ? "#3d3d3d" : "#ebebeb"
 
         Rectangle {
             anchors.fill: parent
@@ -120,7 +122,7 @@ Item {
             ctx.reset()
             ctx.fillStyle = dk ? "#9c9b9b" : "#7f7f7f"
             ctx.beginPath(); ctx.arc(4.5, 4.5, 4.5, 0, Math.PI * 2); ctx.fill()
-            ctx.strokeStyle = dk ? "#242222" : "#ffffff"
+            ctx.strokeStyle = dk ? "#1e1e1e" : "#ffffff"
             ctx.lineWidth = 1.1; ctx.lineCap = "round"
             ctx.beginPath()
             ctx.moveTo(2.8, 2.8); ctx.lineTo(6.2, 6.2)
@@ -132,45 +134,45 @@ Item {
 
     Text {
         x: 10; y: 199.5; width: 64; horizontalAlignment: Text.AlignRight
-        text: "Directory:"; font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        text: "Directory:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering
     }
     Text {
         x: 79; y: 199.5; width: 168; elide: Text.ElideMiddle
-        text: root.directoryPath; font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        text: root.directoryPath; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering
     }
     ClearDot { x: 251; y: 202; onCleared: { root.directoryPath = ""; root.clearDirectoryRequested() } }
 
     Text {
         x: 10; y: 218.5; width: 64; horizontalAlignment: Text.AlignRight
-        text: "Document:"; font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        text: "Document:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering
     }
     Text {
         x: 79; y: 218.5; width: 168; elide: Text.ElideMiddle
-        text: root.documentPath; font.family: Theme.uiFont; font.pixelSize: 11
-        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        text: root.documentPath; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+        color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering
     }
     ClearDot { x: 251; y: 221; onCleared: { root.documentPath = ""; root.clearDocumentRequested() } }
 
     SecTitle { y: 248; text: "Login" }
-    Text { x: 10; y: 267.5; width: 64; horizontalAlignment: Text.AlignRight; text: "TTY:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
-    Text { x: 79; y: 267.5; width: 182; elide: Text.ElideRight; text: root.ttyValue; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 10; y: 267.5; width: 64; horizontalAlignment: Text.AlignRight; text: "TTY:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
+    Text { x: 79; y: 267.5; width: 182; elide: Text.ElideRight; text: root.ttyValue; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
 
-    Text { x: 10; y: 286.5; width: 64; horizontalAlignment: Text.AlignRight; text: "Command:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
-    Text { x: 79; y: 286.5; width: 182; elide: Text.ElideRight; text: root.commandValue; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 10; y: 286.5; width: 64; horizontalAlignment: Text.AlignRight; text: "Command:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
+    Text { x: 79; y: 286.5; width: 182; elide: Text.ElideRight; text: root.commandValue; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
 
-    Text { x: 10; y: 305.5; width: 64; horizontalAlignment: Text.AlignRight; text: "Shell:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
-    Text { x: 79; y: 305.5; width: 182; elide: Text.ElideRight; text: root.shellValue; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 10; y: 305.5; width: 64; horizontalAlignment: Text.AlignRight; text: "Shell:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
+    Text { x: 79; y: 305.5; width: 182; elide: Text.ElideRight; text: root.shellValue; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
 
-    Text { x: 10; y: 324.5; width: 64; horizontalAlignment: Text.AlignRight; text: "Script:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
-    Text { x: 79; y: 324.5; width: 182; elide: Text.ElideRight; text: root.scriptValue; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 10; y: 324.5; width: 64; horizontalAlignment: Text.AlignRight; text: "Script:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
+    Text { x: 79; y: 324.5; width: 182; elide: Text.ElideRight; text: root.scriptValue; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
 
     SecTitle { y: 353.5; text: "Running Processes" }
     Rectangle {
         x: 209.5; y: 350; width: 52.5; height: 20; radius: 5
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#363636" : "#efefef"
 
         Canvas {
             id: procMenuIcon
@@ -209,11 +211,11 @@ Item {
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
 
-            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: "\u2022"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#e1e1e1" : "#212121"; renderType: Text.QtRendering }
+            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: "\u2022"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#e1e1e1" : "#212121"; renderType: Text.NativeRendering }
             Rectangle { x: 22; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#424242" : "#e5e5e5" }
-            Text { x: 28; anchors.verticalCenter: parent.verticalCenter; text: "Process"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; color: root.isDark ? "#e1e1e1" : "#212121"; renderType: Text.QtRendering }
+            Text { x: 28; anchors.verticalCenter: parent.verticalCenter; text: "Process"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#e1e1e1" : "#212121"; renderType: Text.NativeRendering }
             Rectangle { x: 161; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#424242" : "#e5e5e5" }
-            Text { x: 192; anchors.verticalCenter: parent.verticalCenter; text: "ID"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; color: root.isDark ? "#e1e1e1" : "#212121"; renderType: Text.QtRendering }
+            Text { x: 192; anchors.verticalCenter: parent.verticalCenter; text: "ID"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#e1e1e1" : "#212121"; renderType: Text.NativeRendering }
             Rectangle { x: 213; y: 6; width: 1; height: 16; radius: 0.5; color: root.isDark ? "#424242" : "#e5e5e5" }
         }
 
@@ -234,7 +236,7 @@ Item {
                     height: index === 0 ? 18.5 : 19
                     color: (index % 2 === 0)
                            ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#292929" : "#f4f5f5")
+                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
         }
