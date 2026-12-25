@@ -22,8 +22,9 @@ Rectangle {
     readonly property color boxBorder: dark ? "#1a1a1a" : "#e6e6e6"
 
     Text {
-        x: 20; y: 20; width: 432; height: 48
+        x: 20; y: 20.5; width: 442; height: 48
         text: root.introText
+        textFormat: Text.PlainText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13

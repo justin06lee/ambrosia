@@ -18,11 +18,12 @@ Rectangle {
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
 
     Text {
-        x: 18
-        y: 171
+        x: 17
+        y: 170
         width: 449
         horizontalAlignment: Text.AlignHCenter
         text: root.message
+        textFormat: Text.PlainText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 18
@@ -39,6 +40,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         text: root.detail
+        textFormat: Text.PlainText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
