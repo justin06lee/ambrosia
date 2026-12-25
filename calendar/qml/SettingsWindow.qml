@@ -364,6 +364,7 @@ PreferencesWindow {
             implicitHeight: 390.5
             Name { text: "Account:"; mid: 31.5; rightEdge: 200 }
             PrefPopup {
+                id: alertsAccountPop
                 x: 209; y: 19.5; width: 181
                 dark: settings.dark
                 color: settings.groundPopup
@@ -397,7 +398,7 @@ PreferencesWindow {
                 }
                 PrefCheck {
                     x: 98; y: 97.5
-                    enabled: false
+                    enabled: alertsAccountPop.current !== "local"
                     dark: settings.dark
                     front: settings.looksActive
                     accent: settings.checkAccent
