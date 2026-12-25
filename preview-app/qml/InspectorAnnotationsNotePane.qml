@@ -35,16 +35,16 @@ Rectangle {
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
 
-            Text { x: 20; y: 0; width: 36; height: 27; text: "Page"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 20; y: 0.5; width: 36; height: 27; text: "Page"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 57; y: 6; width: 1; height: 16; color: root.colDiv }
 
-            Text { x: 63; y: 0; width: 78; height: 27; text: "Type"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 63; y: 0.5; width: 78; height: 27; text: "Type"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 142; y: 6; width: 1; height: 16; color: root.colDiv }
 
-            Text { x: 148; y: 0; width: 74; height: 27; text: "Author"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 148; y: 0.5; width: 74; height: 27; text: "Author"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 223; y: 6; width: 1; height: 16; color: root.colDiv }
 
-            Text { x: 229; y: 0; width: 78; height: 27; text: "Date"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 229; y: 0.5; width: 78; height: 27; text: "Date"; color: root.hdrInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Rectangle { x: 308; y: 6; width: 1; height: 16; color: root.colDiv }
         }
 
@@ -73,11 +73,12 @@ Rectangle {
 
         Text {
             visible: root.noteText.length === 0
-            x: 0; y: 32.5; width: parent.width; height: 16
+            x: 0; y: 33; width: parent.width; height: 16
             text: root.placeholderText
             color: root.mutedInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter

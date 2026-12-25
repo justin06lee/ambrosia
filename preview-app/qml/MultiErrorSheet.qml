@@ -146,6 +146,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.otherLabel
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -176,6 +177,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -202,6 +204,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.btnInk
                 font.family: Theme.uiFont

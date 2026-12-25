@@ -36,17 +36,18 @@ Rectangle {
 
             Text {
                 x: 115 - implicitWidth
-                y: 0
+                y: 0.5
                 text: modelData.label
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
             Text {
                 x: 123
-                y: 0
+                y: 0.5
                 width: 179
                 elide: Text.ElideRight
                 text: modelData.value
