@@ -46,6 +46,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: -1
+            anchors.verticalCenterOffset: 0.5
             text: root.automaticSharing ? "Turn Off..." : "Turn On..."
             font.family: Theme.uiFont
             font.pixelSize: 13

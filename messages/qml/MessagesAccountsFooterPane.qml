@@ -39,7 +39,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "About iMessage and FaceTime & Privacy\u2026"
+            text: "About iMessage and FaceTime & Privacy..."
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })

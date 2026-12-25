@@ -40,7 +40,7 @@ Rectangle {
 
     Text {
         x: 20
-        y: 60
+        y: 60.5
         width: 22.5
         text: "To:"
         font.family: Theme.uiFont
@@ -52,7 +52,7 @@ Rectangle {
 
     TextInput {
         x: 46.5
-        y: 60
+        y: 60.5
         width: 319.5
         height: 16
         text: root.recipients
@@ -118,6 +118,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -139,6 +140,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: -1
+            anchors.verticalCenterOffset: 0.5
             text: "Send"
             font.family: Theme.uiFont
             font.pixelSize: 13
