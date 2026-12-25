@@ -47,24 +47,26 @@ Rectangle {
             if (!c) return;
             c.clearRect(0, 0, width, height);
             c.strokeStyle = ink;
+            c.fillStyle = ink;
             c.lineWidth = 1.3;
             c.lineCap = "round";
             c.lineJoin = "round";
-            // Outer circular arc with arrow at top-left
+            // Outer circular arc with gap at 9-10 o'clock
             c.beginPath();
-            c.arc(8.5, 8.2, 6.2, -Math.PI * 0.78, Math.PI * 0.92, false);
+            c.arc(9.0, 8.5, 5.9, -Math.PI * 0.88, Math.PI * 0.88, false);
             c.stroke();
-            // Counter-clockwise arrowhead
+            // Compact counter-clockwise arrowhead
             c.beginPath();
-            c.moveTo(1.8, 5.0);
-            c.lineTo(1.8, 8.2);
-            c.lineTo(5.0, 8.2);
-            c.stroke();
+            c.moveTo(1.2, 6.8);
+            c.lineTo(3.4, 9.2);
+            c.lineTo(5.1, 6.8);
+            c.closePath();
+            c.fill();
             // Clock hands
             c.beginPath();
-            c.moveTo(8.5, 4.6);
-            c.lineTo(8.5, 8.4);
-            c.lineTo(11.0, 9.8);
+            c.moveTo(9.0, 4.9);
+            c.lineTo(9.0, 8.7);
+            c.lineTo(11.4, 10.1);
             c.stroke();
         }
     }
@@ -93,7 +95,7 @@ Rectangle {
         color: banner.detailInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: banner.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -110,11 +112,12 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Open"
             color: banner.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: banner.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
@@ -142,13 +145,13 @@ Rectangle {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink;
-                c.lineWidth = 1.3;
+                c.lineWidth = 1.15;
                 c.lineCap = "round";
                 c.beginPath();
-                c.moveTo(2.5, 2.5);
-                c.lineTo(11.5, 11.5);
-                c.moveTo(11.5, 2.5);
-                c.lineTo(2.5, 11.5);
+                c.moveTo(2.9, 2.9);
+                c.lineTo(11.1, 11.1);
+                c.moveTo(11.1, 2.9);
+                c.lineTo(2.9, 11.1);
                 c.stroke();
             }
         }

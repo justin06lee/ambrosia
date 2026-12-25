@@ -30,7 +30,7 @@ Rectangle {
         color: banner.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: banner.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -47,11 +47,13 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -0.5
+            anchors.verticalCenterOffset: 0.5
             text: "AutoFill Form"
             color: banner.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: banner.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
@@ -72,7 +74,7 @@ Rectangle {
 
         Canvas {
             x: 1.5
-            y: 1.5
+            y: 2.0
             width: 10
             height: 10
             property color ink: banner.closeInk
@@ -82,13 +84,13 @@ Rectangle {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink;
-                c.lineWidth = 1.25;
+                c.lineWidth = 1.15;
                 c.lineCap = "round";
                 c.beginPath();
-                c.moveTo(0.8, 0.8);
-                c.lineTo(9.2, 9.2);
-                c.moveTo(9.2, 0.8);
-                c.lineTo(0.8, 9.2);
+                c.moveTo(0.9, 0.9);
+                c.lineTo(9.1, 9.1);
+                c.moveTo(9.1, 0.9);
+                c.lineTo(0.9, 9.1);
                 c.stroke();
             }
         }

@@ -31,14 +31,14 @@ Rectangle {
     // "Sort By:" (x=7+2=9, y=6, w=52.5, h=16, 13pt)
     Text {
         x: 9
-        y: 6
+        y: 6.5
         width: 52.5
         height: 16
         text: "Sort By:"
         color: banner.sortInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: banner.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -57,6 +57,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Search Rank"
             color: banner.btnInk
             font.family: Theme.uiFont
@@ -87,6 +88,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Page Order"
             color: banner.btnInk
             font.family: Theme.uiFont
@@ -114,7 +116,7 @@ Rectangle {
         color: banner.sortInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: banner.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -134,9 +136,9 @@ Rectangle {
         // Center divider
         Rectangle {
             x: 18.5
-            y: 4
+            y: 5.5
             width: 1
-            height: 16
+            height: 13
             color: banner.segDiv
         }
 
@@ -222,6 +224,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 1
             text: "Done"
             color: banner.btnInk
             font.family: Theme.uiFont

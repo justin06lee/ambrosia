@@ -59,7 +59,7 @@ Item {
             color: rb.rowEnabled ? root.ink : root.disInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -91,7 +91,7 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0.5; height: 16; text: "Auto Rotate"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 22; y: 0.5; height: 16; text: "Auto Rotate"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             MouseArea { anchors.fill: parent; onClicked: root.autoRotate = !root.autoRotate }
         }
 
@@ -112,7 +112,7 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0.5; height: 16; text: "Show Notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 22; y: 0.5; height: 16; text: "Show Notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             MouseArea { anchors.fill: parent; onClicked: root.showNotes = !root.showNotes }
         }
 
@@ -133,7 +133,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 enabled: !root.scaleToFit
                 text: root.scalePercent; onTextEdited: root.scalePercent = text
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
             }
         }
 
@@ -168,7 +168,7 @@ Item {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
@@ -179,17 +179,17 @@ Item {
             Text {
                 x: 10; anchors.verticalCenter: parent.verticalCenter
                 text: root.matchNib ? "" : root.copiesPerPage; color: root.ink
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             Canvas {
-                x: parent.width - 17; y: 6; width: 9; height: 12
+                x: parent.width - 18; y: 6; width: 9; height: 12
                 property color s: root.ctrlDot; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.75; c.lineCap = "round"; c.lineJoin = "round";
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
-                    c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
+                    c.moveTo(1.7, 4.6); c.lineTo(4.5, 1.9); c.lineTo(7.3, 4.6);
+                    c.moveTo(1.7, 8.0); c.lineTo(4.5, 10.7); c.lineTo(7.3, 8.0);
                     c.stroke();
                 }
             }
