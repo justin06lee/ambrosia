@@ -57,15 +57,15 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 17.5; y: 7; width: 8; height: 10
+            x: parent.width - 18.0; y: 6.5; width: 9; height: 11
             property color ink: root.btnInk
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                c.strokeStyle = ink; c.lineWidth = 1.75; c.lineCap = "round"; c.lineJoin = "round";
+                c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                 c.beginPath();
-                c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6);
-                c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4);
+                c.moveTo(1.7, 3.8); c.lineTo(4.5, 1.1); c.lineTo(7.3, 3.8);
+                c.moveTo(1.7, 7.2); c.lineTo(4.5, 9.9); c.lineTo(7.3, 7.2);
                 c.stroke();
             }
         }
