@@ -1,18 +1,18 @@
-// macOS 27.3 AirPort Utility Device Not Found popover (AUMIAPopupViewController.nib 300×130 pt).
+// macOS 27.3 AirPort Utility Device Not Found popover (AUMIAPopupViewController.nib 300×102 pt).
 import QtQuick
 import Ambrosia
 
 Rectangle {
     id: root
     implicitWidth: 300
-    implicitHeight: 130
+    implicitHeight: root.messageText.length > 0 ? 130 : 102
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property string titleText: "Device Not Found"
-    property string messageText: "%@ was previously part of your network. Check that it is still in range of your network and is plugged into a power outlet."
+    property string messageText: ""
     signal forgetClicked()
 
     Text {
@@ -23,42 +23,46 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#ffffff" : "#000000"
+        renderType: Text.NativeRendering
     }
 
     Text {
+        visible: root.messageText.length > 0
         x: 18; y: 44; width: 264; height: 42
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
         text: root.messageText
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dark ? "#ffffff" : "#000000"
+        renderType: Text.NativeRendering
     }
 
-    // Recessed Forget button: x=126.5..173.5 (w=47), y=94..110 (h=16), r=4
+    // Recessed Forget button: x=126.5..173.5 (w=47), y=66..82 (h=16), r=4
     Rectangle {
         id: forgetBtn
         x: 126.5
-        y: 94
+        y: root.messageText.length > 0 ? 94 : 66
         width: 47
         height: 16
         radius: 4
         color: forgetMa.pressed
-            ? (root.dark ? "#353333" : "#ebebeb")
-            : (root.dark ? "#242222" : "#ffffff")
+            ? (root.dark ? "#292929" : "#e5e5e5")
+            : (root.dark ? "#1e1e1e" : "#f6f6f6")
         border.width: 1
-        border.color: root.dark ? "#2f2d2d" : "#f2f2f2"
+        border.color: root.dark ? "#292929" : "#e9e9e9"
 
         Text {
             anchors.centerIn: parent
             text: "Forget"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            color: root.dark ? "#c7c7c7" : "#323232"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

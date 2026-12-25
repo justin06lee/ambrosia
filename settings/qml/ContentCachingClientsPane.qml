@@ -23,18 +23,18 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
-        x: 139.5
-        y: 3
+        x: 140
+        y: 3.5
         text: "The public IP address will be discovered automatically."
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
-        color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dk ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     // IP ranges table
@@ -45,7 +45,7 @@ Item {
         height: 85
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#353535" : "#e5e5e5"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         // Header
@@ -56,14 +56,15 @@ Item {
             height: 27
 
             Text {
-                x: 10.5
-                y: 7
+                x: 10
+                y: 7.5
                 text: "Start IP Address"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -75,14 +76,15 @@ Item {
             }
 
             Text {
-                x: 224.5
-                y: 7
+                x: 224
+                y: 7.5
                 text: "End IP Address"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
 
@@ -92,7 +94,7 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dk ? "#383838" : "#e5e5e5"
+            color: root.dk ? "#393939" : "#e5e5e5"
         }
 
         Rectangle {
@@ -124,8 +126,9 @@ Item {
                     text: modelData.start || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 Text {
                     x: 224.5
@@ -133,8 +136,9 @@ Item {
                     text: modelData.end || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -151,7 +155,7 @@ Item {
         width: 50
         height: 24
         radius: 6
-        color: root.dk ? "#353333" : "#ebebeb"
+        color: root.dk ? "#363636" : "#efefef"
 
         Rectangle {
             x: 25
@@ -221,18 +225,19 @@ Item {
         height: 24
         radius: 6
         color: root.dnsConfigEnabled
-            ? (dnsMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb"))
-            : (root.dk ? "#2d2b2b" : "#f5f5f5")
+            ? (dnsMa.pressed ? (root.dk ? "#454545" : "#dcdcdc") : (root.dk ? "#363636" : "#efefef"))
+            : (root.dk ? "#2b2b2b" : "#f7f7f7")
 
         Text {
             anchors.centerIn: parent
             text: "DNS Configuration..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dnsConfigEnabled
-                ? (root.dk ? "#e0e0e0" : "#242424")
+                ? (root.dk ? "#e4e4e4" : "#303030")
                 : (root.dk ? "#5a5959" : "#bdbdbd")
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

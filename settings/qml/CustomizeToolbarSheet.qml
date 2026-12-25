@@ -24,7 +24,7 @@ Item {
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color boxFill: dk ? "#2b2929" : "#f7f7f7"
-    readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
+    readonly property color textPrimary: dk ? "#fafafa" : "#060606"
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
     readonly property color ruleColor: dk ? "#3f3d3d" : "#e5e5e5"
     readonly property color chkOff: dk ? "#393838" : "#e6e6e6"
@@ -46,9 +46,10 @@ Item {
         text: root.palettePrompt
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Default set heading (28, 163)
@@ -60,9 +61,10 @@ Item {
         text: root.defaultSetPrompt
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Default toolbar set box (28, 195, 559x78, r=10)
@@ -93,9 +95,10 @@ Item {
         text: "Show"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -114,10 +117,11 @@ Item {
             text: root.showModes[root.showModeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -197,9 +201,10 @@ Item {
             text: "Use small size"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -222,8 +227,9 @@ Item {
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
@@ -53,9 +53,10 @@ Item {
                     text: String(modelData)
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#fafafa" : "#060606")
                     elide: Text.ElideRight
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -73,16 +74,17 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-            ? (root.dk ? "#434141" : "#dbdbdb")
-            : (root.dk ? "#353333" : "#ebebeb")
+            ? (root.dk ? "#404040" : "#d4d4d4")
+            : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -99,16 +101,17 @@ Item {
         height: 24
         radius: 6
         color: moveMa.pressed
-            ? (root.dk ? "#434141" : "#dbdbdb")
-            : (root.dk ? "#353333" : "#ebebeb")
+            ? (root.dk ? "#404040" : "#d4d4d4")
+            : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Move"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

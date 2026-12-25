@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -31,9 +31,9 @@ Item {
         text: "Server Address:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Server address text field
@@ -43,9 +43,9 @@ Item {
         width: 384
         height: 24
         radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dk ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -55,9 +55,10 @@ Item {
             text: root.serverAddress
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.serverAddress = text
             onAccepted: root.accepted(root.serverAddress)
         }
@@ -90,8 +91,9 @@ Item {
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -111,14 +113,15 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: canMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
+        color: canMa.pressed ? (root.dk ? "#404040" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
         MouseArea { id: canMa; anchors.fill: parent; onClicked: root.cancelled() }
     }
@@ -129,14 +132,15 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
+        color: okMa.pressed ? (root.dk ? "#404040" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
         MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.serverAddress) }
     }
