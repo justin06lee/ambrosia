@@ -17,6 +17,7 @@ Item {
     property real box: 16
     // Its words' size: 13, or a small control's 11.
     property real size: 13
+    property real gap: size < 13 ? 4 : 5
     // The room its words have, where they must end somewhere (0: all they
     // take): words too long for it stand closer, letter by letter, as
     // AppKit tightens a label before it cuts one short (to 0.65 a letter).
@@ -97,7 +98,7 @@ Item {
     }
     Text {
         id: label
-        x: control.box + (control.size < 13 ? 4 : 5)
+        x: control.box + control.gap
         anchors.verticalCenter: parent.verticalCenter
         text: control.text
         color: control.colors.label.primary

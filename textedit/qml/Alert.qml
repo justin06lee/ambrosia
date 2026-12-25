@@ -48,9 +48,9 @@ Rectangle {
         width: 260
         height: column.y + column.height + 16
         radius: 26
-        color: Theme.dark ? "#464646" : "#f2f2f2"
+        color: Theme.dark ? "#3a3939" : "#efefef"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.5 : 1
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#b0b0b0" : "#444444") : (Theme.dark ? "#797979" : "#ffffff")
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#b0b0b0" : "#444444") : (Theme.dark ? "#555454" : "#ffffff")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -119,7 +119,7 @@ Rectangle {
                 font.weight: 700
                 lineHeight: 16
                 lineHeightMode: Text.FixedHeight
-                color: Theme.dark ? "#e4e4e4" : "#272727"
+                color: Theme.dark ? "#ececec" : "#272727"
             }
             Item { visible: alert.detail !== ""; width: 1; height: 10 }
             Label {
@@ -132,7 +132,7 @@ Rectangle {
                 style: Theme.text.body
                 lineHeight: 16
                 lineHeightMode: Text.FixedHeight
-                color: Theme.dark ? "#e4e4e4" : "#272727"
+                color: Theme.dark ? "#ececec" : "#272727"
             }
             Item { width: 1; height: 16 }
             Row {

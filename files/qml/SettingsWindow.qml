@@ -13,7 +13,7 @@ PreferencesWindow {
 
     dark: App.dark
     forceActive: App.active
-    strip: dark ? "#312e2d" : "#ffffff"
+    strip: dark ? "#312e2c" : "#ffffff"
     ground: dark ? "#292623" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     Binding { target: Theme; property: "dark"; value: App.dark; restoreMode: Binding.RestoreNone }
@@ -111,17 +111,17 @@ PreferencesWindow {
             }
             Text {
                 x: 53.5
-                y: 254
-                width: 298
+                y: 253
+                width: 280
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 14
+                lineHeight: 13
                 text: "Store your Desktop & Documents folders in iCloud Drive and access them from your other devices."
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
-                font.pixelSize: 11
+                font.pixelSize: 10
                 font.weight: 400
-                font.variableAxes: ({ "opsz": 11 })
+                font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }
 
@@ -142,17 +142,17 @@ PreferencesWindow {
             }
             Text {
                 x: 51
-                y: 355
-                width: 302
+                y: 353
+                width: 292
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 13.5
+                lineHeight: 13
                 text: "Suggested names when renaming, saving, and editing files are based on file content and the names of other files in the folder."
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
-                font.pixelSize: 11
+                font.pixelSize: 10
                 font.weight: 400
-                font.variableAxes: ({ "opsz": 11 })
+                font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }
         }
@@ -822,7 +822,7 @@ PreferencesWindow {
             implicitHeight: 590
 
             PrefCheck {
-                x: 28; y: 19.5; box: 16
+                x: 28; y: 19.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Show all filename extensions"
@@ -830,7 +830,7 @@ PreferencesWindow {
                 onToggled: Prefs.showAllExtensions = !checked
             }
             PrefCheck {
-                x: 28; y: 45.5; box: 16
+                x: 28; y: 45.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Show warning before changing an extension"
@@ -838,7 +838,7 @@ PreferencesWindow {
                 onToggled: Prefs.warnExtension = !checked
             }
             PrefCheck {
-                x: 28; y: 71.5; box: 16
+                x: 28; y: 71.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Show warning before removing from iCloud Drive"
@@ -846,7 +846,7 @@ PreferencesWindow {
                 onToggled: Prefs.warnRemoveICloud = !checked
             }
             PrefCheck {
-                x: 28; y: 97.5; box: 16
+                x: 28; y: 97.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Show warning before emptying the Trash"
@@ -854,7 +854,7 @@ PreferencesWindow {
                 onToggled: Prefs.warnEmptyTrash = !checked
             }
             PrefCheck {
-                x: 28; y: 123.5; box: 16
+                x: 28; y: 123.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Remove items from the Trash after 30 days"
@@ -863,7 +863,7 @@ PreferencesWindow {
             }
             Line { x: 28; mid: 158; text: "Keep folders on top:" }
             PrefCheck {
-                x: 50; y: 175.5; box: 16
+                x: 50; y: 175.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: "In windows when sorting by name"
@@ -871,7 +871,7 @@ PreferencesWindow {
                 onToggled: Prefs.foldersFirst = !checked
             }
             PrefCheck {
-                x: 50; y: 201.5; box: 16
+                x: 50; y: 201.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
                 text: "On Desktop"

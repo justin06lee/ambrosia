@@ -22,7 +22,7 @@ Rectangle {
     radius: small ? 5 : 6
     color: !enabled ? (dark ? "#33312f" : "#f2f2f2")
          : primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
-                   : (tap.pressed ? (dark ? "#4a4746" : "#dcdcdc") : (onAlert ? (dark ? "#565656" : "#e2e2e2") : face))
+                   : (tap.pressed ? (dark ? "#4a4746" : "#dcdcdc") : (onAlert ? (dark ? "#4c4b4b" : "#e0e0e0") : face))
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: primary ? (dark ? "#ffffff" : "#1c1c1e") : (dark ? "#9a9a9a" : "#444444")
     activeFocusOnTab: enabled

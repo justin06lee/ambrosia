@@ -36,14 +36,14 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#464646" : "#f2f2f2"
+    readonly property color ground: dark ? "#3a3939" : "#efefef"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#313030" : "#eeeeee")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
-    readonly property color push: dark ? "#565656" : "#e2e2e2"
-    readonly property color ink: dark ? "#e4e4e4" : "#272727"
+    readonly property color push: dark ? "#4c4b4b" : "#e0e0e0"
+    readonly property color ink: dark ? "#ececec" : "#272727"
     readonly property bool centered: !secret && headText.lineCount <= 1 && (detail === "" || detailText.lineCount <= 1)
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
@@ -142,7 +142,7 @@ Window {
         border.width: Theme.increaseContrast ? 1.5 : 1
         border.color: Theme.increaseContrast
             ? (alert.dark ? "#b0aeac" : "#6e6e73")
-            : (alert.dark ? "#797979" : "#ffffff")
+            : (alert.dark ? "#555454" : "#ffffff")
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -193,7 +193,7 @@ Window {
                 width: 216
                 Words { id: headText; text: alert.heading; font.weight: 700 }
                 Item { visible: alert.detail !== ""; width: 1; height: 10 }
-                Words { id: detailText; width: 210; visible: alert.detail !== ""; text: alert.detail }
+                Words { id: detailText; width: 216; visible: alert.detail !== ""; text: alert.detail }
                 Item { visible: alert.secret; width: 1; height: 14 }
                 Rectangle {
                     visible: alert.secret
@@ -352,7 +352,7 @@ Window {
                                 color: button.lit ? Theme.accent.fg : alert.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
-                                font.weight: button.lit ? Font.DemiBold : Font.Normal
+                                font.weight: button.lit ? Font.DemiBold : Font.Medium
                                 font.variableAxes: ({ "opsz": 13 })
                                 renderType: Text.NativeRendering
                             }
@@ -411,7 +411,7 @@ Window {
                                 color: stackButton.lit ? Theme.accent.fg : alert.ink
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
-                                font.weight: stackButton.lit ? Font.DemiBold : Font.Normal
+                                font.weight: stackButton.lit ? Font.DemiBold : Font.Medium
                                 font.variableAxes: ({ "opsz": 13 })
                                 renderType: Text.NativeRendering
                             }
