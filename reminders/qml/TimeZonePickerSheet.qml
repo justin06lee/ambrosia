@@ -125,9 +125,9 @@ Item {
             }
         }
 
-        // Bold 13pt heading (NSTextField x=89 + 2pt = 91, y=15, w=581, h=16)
+        // Bold 13pt heading (NSTextField x=89 + 2pt = 91, y=15.5, w=581, h=16)
         Text {
-            x: 91; y: 15; width: 581; height: 16
+            x: 91; y: 15.5; width: 581; height: 16
             text: "Select a new time zone."
             color: sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
@@ -265,7 +265,7 @@ Item {
                     : ["#bdbdbd", "#c9c9c9", "#d4d4d4", "#dfdfdf", "#e7e7e7", "#eeeeee", "#f3f3f3", "#f7f7f7"];
                 for (let i = 0; i < 8; i++) {
                     const ang = (-Math.PI / 2) + i * (Math.PI / 4);
-                    c.strokeStyle = shades[i];
+                    c.strokeStyle = shades[(8 - i) % 8];
                     c.beginPath();
                     c.moveTo(7.5 + Math.cos(ang) * 3.4, 7.5 + Math.sin(ang) * 3.4);
                     c.lineTo(7.5 + Math.cos(ang) * 6.4, 7.5 + Math.sin(ang) * 6.4);
@@ -308,7 +308,7 @@ Item {
         Rectangle {
             x: 515; y: 378; width: 72; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
