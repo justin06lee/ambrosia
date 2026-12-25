@@ -161,14 +161,14 @@ Page {
                 radius: Look.pushRadius + 2; color: "transparent"; border.width: 2; border.color: Look.focusRing
             }
             Glyph {
-                x: 15
+                x: 13
                 anchors.verticalCenter: parent.verticalCenter
                 name: "plus"
                 size: 13
                 color: Theme.color.label.primary
             }
             Glyph {
-                x: 38
+                x: 39
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronDown"
                 size: 11
@@ -391,9 +391,9 @@ Page {
             height: 51.5
             Column {
                 x: Look.boxPadding
-                y: 9
+                y: 8.5
                 width: hdrSwitch.x - x - 14
-                spacing: 2
+                spacing: 1.5
                 Label { text: qsTr("High Dynamic Range") }
                 Label {
                     width: parent.width
@@ -448,8 +448,8 @@ Page {
             height: 66
             Column {
                 x: Look.boxPadding
-                y: 10
-                width: tvPop.x - x - 14
+                y: 9
+                width: Math.min(256, tvPop.x - x - 14)
                 spacing: 2
                 Label { text: qsTr("When connected to TV") }
                 Label {

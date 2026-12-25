@@ -41,6 +41,12 @@ Item {
             PathSvg { path: glyph.shape.fill ?? "" }
         }
         ShapePath {
+            strokeColor: "transparent"
+            fillColor: glyph.shape.evenOddFill ? glyph.color : "transparent"
+            fillRule: ShapePath.OddEvenFill
+            PathSvg { path: glyph.shape.evenOddFill ?? "" }
+        }
+        ShapePath {
             strokeColor: glyph.shape.dimStroke ? Qt.alpha(glyph.color, glyph.color.a * 0.25) : "transparent"
             strokeWidth: glyph.weight
             fillColor: "transparent"
