@@ -286,20 +286,20 @@ Window {
             }
             Row {
                 id: titleRow
-                x: 83
-                width: parent.width - x - 5
+                x: 82
+                width: parent.width - x - 4
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                spacing: 3
                 FileIcon {
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 15
+                    size: 14
                     kind: info.isDir ? "folder" : "document"
                     tint: info.tint
                 }
                 Label {
                     id: titleText
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(implicitWidth, parent.width - 15 - 4 - (titleChevron.visible ? 14 : 0))
+                    width: Math.min(implicitWidth, parent.width - 14 - 3 - (titleChevron.visible ? 13 : 0))
                     elide: Text.ElideMiddle
                     font.pixelSize: 13
                     font.weight: 700
@@ -311,7 +311,7 @@ Window {
                     visible: info.url.toString().startsWith("file://")
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
-                    size: 11
+                    size: 10
                     color: win.looksActive ? (Theme.dark ? "#8b8988" : "#9c9c9c") : Theme.color.label.tertiary
                 }
             }
