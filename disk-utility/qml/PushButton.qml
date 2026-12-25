@@ -16,8 +16,8 @@ Rectangle {
     implicitHeight: 24
     radius: 6
     color: primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
-                   : alert ? (tap.pressed ? (Theme.dark ? "#5b5959" : "#cecece") : (Theme.dark ? "#4f4d4d" : "#dcdcdc"))
-                           : (tap.pressed ? (Theme.dark ? "#454343" : "#dcdcdc") : (Theme.dark ? "#353333" : "#ebebeb"))
+                   : alert ? (tap.pressed ? (Theme.dark ? "#5b5959" : "#cecece") : (Theme.dark ? "#504f4f" : "#e0e0e0"))
+                           : (tap.pressed ? (Theme.dark ? "#4e4744" : "#dcdcdc") : (Theme.dark ? "#433d3a" : "#efefef"))
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: primary ? (Theme.dark ? "#ffffff" : "#1c1c1e") : (Theme.dark ? "#9a9a9a" : "#444444")
     opacity: enabled ? 1 : 0.45
