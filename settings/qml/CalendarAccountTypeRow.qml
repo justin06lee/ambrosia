@@ -12,6 +12,7 @@ Item {
     clip: true
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property var accountTypes: ["Automatic", "Manual", "Advanced"]
     property int currentIndex: 0
 
@@ -19,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
@@ -30,8 +31,8 @@ Item {
         height: 24
         radius: 6
         color: ma.pressed
-            ? (root.dk ? "#434141" : "#dbdbdb")
-            : (root.dk ? "#353333" : "#ebebeb")
+            ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+            : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             x: 12
@@ -39,8 +40,8 @@ Item {
             text: root.accountTypes[root.currentIndex] || "Automatic"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
+            color: root.dk ? "#dfdfdf" : "#232323"
         }
 
         Canvas {

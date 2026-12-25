@@ -23,7 +23,7 @@ Rectangle {
     implicitHeight: 312
     width: implicitWidth
     height: implicitHeight
-    color: dk ? "#242222" : "#ffffff"
+    color: dk ? "#1e1e1e" : "#ffffff"
 
     // Row 0: Server Address
     Text {
@@ -36,7 +36,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Rectangle {
@@ -47,7 +47,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -58,7 +58,7 @@ Rectangle {
             color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         TextInput {
@@ -71,7 +71,7 @@ Rectangle {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             onTextEdited: {
                 root.serverAddress = text
                 root.settingsEdited()
@@ -90,7 +90,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Rectangle {
@@ -101,7 +101,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -112,7 +112,7 @@ Rectangle {
             color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         TextInput {
@@ -125,7 +125,7 @@ Rectangle {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             onTextEdited: {
                 root.serverPath = text
                 root.settingsEdited()
@@ -144,7 +144,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Rectangle {
@@ -155,7 +155,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -166,7 +166,7 @@ Rectangle {
             color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         TextInput {
@@ -179,7 +179,7 @@ Rectangle {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             onTextEdited: {
                 root.portText = text
                 root.settingsEdited()
@@ -193,7 +193,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useSsl ? Theme.accent.bg : (root.dk ? "#393838" : "#e6e6e6")
+        color: root.useSsl ? Theme.accent.bg : (root.dk ? "#3d3d3d" : "#ebebeb")
 
         Canvas {
             id: ssl1Tick
@@ -231,7 +231,7 @@ Rectangle {
         color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
 
         MouseArea {
             anchors.fill: parent
@@ -249,7 +249,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.useKerberos ? Theme.accent.bg : (root.dk ? "#393838" : "#e6e6e6")
+        color: root.useKerberos ? Theme.accent.bg : (root.dk ? "#3d3d3d" : "#ebebeb")
 
         Canvas {
             id: kerbTick
@@ -287,7 +287,7 @@ Rectangle {
         color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
 
         MouseArea {
             anchors.fill: parent
@@ -304,7 +304,7 @@ Rectangle {
         y: 119.5
         width: 323
         height: 1
-        color: root.dk ? "#3f3d3d" : "#e5e5e5"
+        color: root.dk ? "#424242" : "#eaeaea"
     }
 
     // Row 4: External Server
@@ -318,7 +318,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Rectangle {
@@ -329,7 +329,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -340,7 +340,7 @@ Rectangle {
             color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         TextInput {
@@ -353,7 +353,7 @@ Rectangle {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             onTextEdited: {
                 root.externalServer = text
                 root.settingsEdited()
@@ -372,7 +372,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Rectangle {
@@ -383,7 +383,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -394,7 +394,7 @@ Rectangle {
             color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         TextInput {
@@ -407,7 +407,7 @@ Rectangle {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             onTextEdited: {
                 root.externalPath = text
                 root.settingsEdited()
@@ -426,7 +426,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Rectangle {
@@ -437,7 +437,7 @@ Rectangle {
         radius: 6
         color: root.dk ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#3a3a3a" : "#e0e0e0"
 
         Text {
             anchors.left: parent.left
@@ -448,7 +448,7 @@ Rectangle {
             color: root.dk ? "#9e9e9e" : "#777777"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         TextInput {
@@ -461,7 +461,7 @@ Rectangle {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             onTextEdited: {
                 root.externalPortText = text
                 root.settingsEdited()
@@ -475,7 +475,7 @@ Rectangle {
         width: 14
         height: 14
         radius: 4
-        color: root.externalUseSsl ? Theme.accent.bg : (root.dk ? "#393838" : "#e6e6e6")
+        color: root.externalUseSsl ? Theme.accent.bg : (root.dk ? "#3d3d3d" : "#ebebeb")
 
         Canvas {
             id: ssl2Tick
@@ -513,7 +513,7 @@ Rectangle {
         color: root.dk ? "#dedddd" : "#272727"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
 
         MouseArea {
             anchors.fill: parent
