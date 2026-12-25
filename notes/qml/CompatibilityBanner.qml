@@ -22,7 +22,7 @@ Rectangle {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 1.5
+        y: 1.0
         height: 15
         text: banner.message
         color: banner.textInk

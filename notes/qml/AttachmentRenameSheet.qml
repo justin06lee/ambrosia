@@ -117,7 +117,7 @@ Item {
             y: 43
             width: 368
             height: 26
-            radius: 6
+            radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -132,7 +132,7 @@ Item {
                 onTextEdited: sheet.attachmentName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -164,22 +164,23 @@ Item {
             }
         }
 
-        // Cancel button (254, 86, 66×24 pt, radius 6).
+        // Cancel button (254, 86, 66×24 pt, radius 7).
         Rectangle {
             x: 254
             y: 86
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
@@ -187,22 +188,23 @@ Item {
             MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // Save primary button (332, 86, 66×24 pt, radius 6).
+        // Save primary button (332, 86, 66×24 pt, radius 7).
         Rectangle {
             x: 332
             y: 86
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: saveArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Save"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk

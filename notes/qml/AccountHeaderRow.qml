@@ -21,7 +21,7 @@ Rectangle {
     signal filterClicked()
     signal upgradeClicked()
 
-    readonly property color infoInk: dark ? "#7a7979" : "#9c9c9c"
+    readonly property color infoInk: dark ? "#7a7979" : "#b8b8b8"
     readonly property color blueInk: Theme.accentName === "blue" ? (dark ? "#0059d1" : "#0064e1") : Theme.accent.bg
     readonly property color pillFill: dark ? "#323131" : "#f5f5f5"
     readonly property color pillInk: dark ? "#adadad" : "#8d8d8d"
@@ -54,7 +54,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: filterTxt.implicitWidth + 4; y: 1; width: 8; height: 12
+            x: filterTxt.implicitWidth + 3.5; y: 0.5; width: 9; height: 13
             property color ink: root.blueInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -62,11 +62,11 @@ Rectangle {
                 if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = ink;
-                ctx.lineWidth = 1.25;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round"; ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(1.5, 4.5); ctx.lineTo(4.0, 2.0); ctx.lineTo(6.5, 4.5);
-                ctx.moveTo(1.5, 7.5); ctx.lineTo(4.0, 10.0); ctx.lineTo(6.5, 7.5);
+                ctx.moveTo(1.8, 4.6); ctx.lineTo(4.5, 1.8); ctx.lineTo(7.2, 4.6);
+                ctx.moveTo(1.8, 8.4); ctx.lineTo(4.5, 11.2); ctx.lineTo(7.2, 8.4);
                 ctx.stroke();
             }
         }
