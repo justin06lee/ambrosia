@@ -54,7 +54,7 @@ var glyphs = {
     more: { fill: circle(5, 12, 1.7) + circle(12, 12, 1.7) + circle(19, 12, 1.7) },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 2.05 },
     recents: { stroke: circle(12, 12, 8.75) + "M12 7v5.2l3.4 2.1" },
-    shared: { stroke: "M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" },
+    shared: { stroke: circle(9, 8.2, 2.8) + "M3.6 18.5a5.4 5.4 0 0 1 10.8 0" + circle(16.2, 9.2, 2.3) + "M15.4 13.8a4.5 4.5 0 0 1 5 4.7" },
     // Applications: an A of three strokes.
     applications: { stroke: "M4.2 19.5L11 5.2M19.8 19.5L12.2 3.5M6.6 14.4h12.6", width: 1.7 },
     desktop: { stroke: rect(3, 4.5, 18, 15, 2.5) + "M3 15h18" },
@@ -69,6 +69,7 @@ var glyphs = {
     pictures: { stroke: rect(3, 5, 18, 14, 2.5) + "M3.4 16.6l4.9-4.6 3.6 3.3 2.6-2.3 6.1 5.2", fill: circle(15.6, 9.4, 1.5) },
     home: { stroke: "M3.5 11.2L12 4l8.5 7.2M6 9.2V19a1 1 0 0 0 1 1h3.4v-5.2h3.2V20H17a1 1 0 0 0 1-1V9.2" },
     cloud: { stroke: "M6.8 18.2h10.8a3.9 3.9 0 0 0 .5-7.77A5.6 5.6 0 0 0 7.2 9.4a4.2 4.2 0 0 0-.4 8.8z" },
+    icloud: { stroke: "M6.8 18.2h10.8a3.9 3.9 0 0 0 .5-7.77A5.6 5.6 0 0 0 7.2 9.4a4.2 4.2 0 0 0-.4 8.8z" },
     people: { stroke: circle(9, 8.2, 2.8) + "M3.6 18.5a5.4 5.4 0 0 1 10.8 0" + circle(16.2, 9.2, 2.3) + "M15.4 13.8a4.5 4.5 0 0 1 5 4.7" },
     optical: { stroke: circle(12, 12, 8.2) + circle(12, 12, 2.4) + "M7.5 7.5l2.3 2.3M14.2 14.2l2.3 2.3" },
     airdrop: { stroke: "M6.2 17.8a8.2 8.2 0 1 1 11.6 0M8.5 15.5a5 5 0 1 1 7 0", fill: circle(12, 12, 1.4) },
@@ -76,6 +77,7 @@ var glyphs = {
     server: { stroke: rect(3.2, 4.8, 17.6, 12.2, 2) + "M8 20h8M12 17v3M6.8 9.2h3.5M6.8 12.2h6.2" },
     recentTags: { stroke: circle(9.4, 12, 5.1) + circle(14.6, 12, 5.1) },
     drive: { stroke: rect(2.8, 8.5, 18.4, 9.5, 2.8) + "M6.5 14.6h4", fill: circle(17, 14.6, 1) },
+    disk: { stroke: rect(2.8, 8.5, 18.4, 9.5, 2.8) + "M6.5 14.6h4", fill: circle(17, 14.6, 1) },
     // A disk that isn't the computer's own, and the button that ejects it.
     external: {
         stroke: "M6.1 6.3L3 13.4v3.4A2.2 2.2 0 0 0 5.2 19h13.6a2.2 2.2 0 0 0 2.2-2.2v-3.4l-3.1-7.1A2.2 2.2 0 0 0 15.9 5H8.1a2.2 2.2 0 0 0-2 1.3zM3.2 13.4h17.6",

@@ -24,7 +24,7 @@ QtObject {
     readonly property int sidebarRadius: windowRadius - sidebarInset
     readonly property int sidebarFirstRow: 44   // top of the first row, from the sidebar's top
     readonly property int sidebarRow: 32
-    readonly property int sidebarHeader: 24    // a section title's row
+    readonly property int sidebarHeader: 20    // a section title's row
     readonly property int sidebarGap: 12       // between a section and the next title
     readonly property int sidebarIconX: 29     // the glyph's center, from the sidebar's left
     readonly property int sidebarLabelX: 46
@@ -41,7 +41,7 @@ QtObject {
     readonly property int control: 36
     readonly property int toolbarGap: 8           // sidebar to the back/forward capsule
     readonly property real navWidth: 73.5
-    readonly property int titleGap: 16
+    readonly property real titleGap: 11.5
     readonly property int segment: 36
     readonly property real viewSegment: 39
     readonly property int segmentPillWidth: 35
