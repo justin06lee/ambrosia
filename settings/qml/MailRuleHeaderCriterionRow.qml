@@ -27,7 +27,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Header field popup (x=10, y=4, w=145.5, h=20)
@@ -38,8 +38,8 @@ Item {
         height: 20
         radius: 5
         color: hdrMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             x: 8
@@ -47,8 +47,8 @@ Item {
             text: root.headerField
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         Canvas {
@@ -61,7 +61,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -87,8 +87,8 @@ Item {
         height: 20
         radius: 5
         color: opMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             x: 8
@@ -96,8 +96,8 @@ Item {
             text: root.operatorText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         Canvas {
@@ -110,7 +110,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -135,9 +135,9 @@ Item {
         width: 142
         height: 24
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -149,7 +149,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             clip: true
         }
     }
