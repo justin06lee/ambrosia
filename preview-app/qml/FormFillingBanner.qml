@@ -30,6 +30,7 @@ Rectangle {
         color: banner.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: banner.dark ? 500 : 400
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -50,6 +51,7 @@ Rectangle {
             color: banner.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: banner.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
