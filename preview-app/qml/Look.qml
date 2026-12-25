@@ -61,17 +61,18 @@ QtObject {
 
     // Live active macOS 27.3 Golden Gate Preview true sRGB (Rounds 792, 809).
     readonly property color toolbarFill: dark ? "#31302e" : "#ffffff"
-    readonly property color markupFill: dark ? "#2e2d2b" : "#ffffff"
+    readonly property color markupFill: dark ? "#31302e" : "#ffffff"
     readonly property color markupInk: dark ? "#afaeac" : "#6c6c6c"
     readonly property color markupDivider: dark ? "#4b4a49" : "#e8e8e8"
     readonly property color markupLit: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRule: Theme.increaseContrast ? (dark ? "#948f8e" : "#8c8b8a") : (dark ? "#5a5554" : "#dbdad9")
     readonly property color ground: dark ? "#282726" : "#ffffff"
-    readonly property color hairline: Theme.increaseContrast ? (dark ? "#7c7a7a" : "#9c9c9c") : (dark ? "#3a3838" : "#e8e8e8")
+    readonly property color hairline: Theme.increaseContrast ? (dark ? "#7c7a7a" : "#9c9c9c") : (dark ? "#3a3938" : "#e8e8e8")
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color capsule: dark ? "#52504e" : "#fcfcfc"
-    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2aeac" : "#8c8c8c") : (dark ? "#757371" : "#e2e2e2")
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2aeac" : "#8c8c8c") : (dark ? "#7f7d7b" : "#e2e2e2")
+    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b2aeac" : "#8c8c8c") : (dark ? "#6c6a68" : "#e2e2e2")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#b0adab" : "#8a8a8a") : (dark ? "#888583" : "#cfcfcf")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     // A toolbar glyph and the title: in the window in front, behind, and
