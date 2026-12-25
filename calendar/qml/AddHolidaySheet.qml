@@ -112,10 +112,10 @@ Item {
                 : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: !sheet.dropdownOpen
 
-        // Bold 14pt heading (NSTextField x=18 + 2pt = 20, y=20, w=499, h=17)
+        // Bold 14pt heading (NSTextField x=18 + 2pt = 20, y=20.5, w=499, h=17)
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 499
             height: 17
             text: "Choose a holiday calendar to add."
@@ -138,7 +138,7 @@ Item {
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -169,7 +169,7 @@ Item {
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter
@@ -218,7 +218,7 @@ Item {
                         if (!c) return;
                         c.clearRect(0, 0, width, height);
                         c.strokeStyle = ink;
-                        c.lineWidth = 1.75;
+                        c.lineWidth = 1.45;
                         c.lineCap = "round";
                         c.lineJoin = "round";
                         c.beginPath();
@@ -296,11 +296,12 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
@@ -323,11 +324,12 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Add"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls || sheet.dark) ? Font.Medium : Font.Normal
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
