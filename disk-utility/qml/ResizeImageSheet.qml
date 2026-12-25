@@ -116,13 +116,13 @@ Item {
             onPressed: sheet.unitMenuOpen = false
         }
 
-        // "New Size:" label (x=20, y=24.5, 13 pt Regular)
+        // "New Size:" label (x=20, y=25, 13 pt Regular)
         Text {
-            x: 20; y: 24.5
+            x: 20; y: 25
             text: "New Size:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -158,7 +158,7 @@ Item {
                 id: sizeMetrics
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 13 })
                 text: sizeInput.text
             }
@@ -173,7 +173,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 selectionColor: sheet.selFill
@@ -227,10 +227,11 @@ Item {
             Text {
                 x: 12
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.unit
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -239,8 +240,9 @@ Item {
             Canvas {
                 width: 10; height: 14
                 anchors.right: parent.right
-                anchors.rightMargin: 9
+                anchors.rightMargin: 8.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
@@ -248,16 +250,16 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.65;
+                    ctx.lineWidth = 1.55;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 5.2);
-                    ctx.lineTo(5.0, 2.2);
-                    ctx.lineTo(8.0, 5.2);
-                    ctx.moveTo(2.0, 8.8);
-                    ctx.lineTo(5.0, 11.8);
-                    ctx.lineTo(8.0, 8.8);
+                    ctx.moveTo(2.4, 5.4);
+                    ctx.lineTo(5.0, 2.8);
+                    ctx.lineTo(7.6, 5.4);
+                    ctx.moveTo(2.4, 8.6);
+                    ctx.lineTo(5.0, 11.2);
+                    ctx.lineTo(7.6, 8.6);
                     ctx.stroke();
                 }
             }
@@ -326,10 +328,11 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -351,10 +354,11 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Resize"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && sheet.canSubmit) ? 600 : (sheet.dark ? 500 : 400)
+                font.weight: (sheet.activeControls && sheet.canSubmit) ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canSubmit ? "#ffffff" : sheet.disabledInk

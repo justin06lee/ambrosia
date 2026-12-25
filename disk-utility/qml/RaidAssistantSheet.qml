@@ -165,8 +165,8 @@ Item {
                     ctx.fillRect(vx, 240, 3, 30);
                 }
                 const g = ctx.createLinearGradient(0, 0, 210, 240);
-                g.addColorStop(0, dark ? "#7a7a7a" : "#e6e7e9");
-                g.addColorStop(1, dark ? "#6f6f70" : "#f2f2f3");
+                g.addColorStop(0, dark ? "#8e8f8f" : "#ececed");
+                g.addColorStop(1, dark ? "#848585" : "#f5f5f5");
                 ctx.fillStyle = g;
                 ctx.beginPath();
                 ctx.roundedRect(-14, 2, 208, 238, 12, 12);
@@ -177,7 +177,7 @@ Item {
         // Bold step heading (NSTextField x=99 + 2pt inset = 101)
         Text {
             x: 101
-            y: 20
+            y: 20.5
             height: 16
             text: sheet.step === 0 ? "Select RAID type"
                 : sheet.step === 1 ? "Configure RAID properties"
@@ -448,7 +448,7 @@ Item {
                             if (!c) return;
                             c.clearRect(0, 0, width, height);
                             c.strokeStyle = ink;
-                            c.lineWidth = 1.3;
+                            c.lineWidth = 1.65;
                             c.lineCap = "round";
                             c.lineJoin = "round";
                             c.beginPath();
@@ -578,7 +578,7 @@ Item {
                             if (!c) return;
                             c.clearRect(0, 0, width, height);
                             c.strokeStyle = ink;
-                            c.lineWidth = 1.3;
+                            c.lineWidth = 1.65;
                             c.lineCap = "round";
                             c.lineJoin = "round";
                             c.beginPath();
@@ -799,10 +799,10 @@ Item {
                 text: "?"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
-                font.pixelSize: 14
-                font.variableAxes: ({ "opsz": 14 })
+                font.pixelSize: 15
+                font.variableAxes: ({ "opsz": 15 })
                 renderType: Text.NativeRendering
-                font.weight: Font.Normal
+                font.weight: Font.Medium
             }
             MouseArea {
                 id: helpArea
@@ -847,6 +847,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Previous"
                 color: (!sheet.matchNib && sheet.step === 0) ? sheet.disabledInk : sheet.btnInk
                 font.family: Theme.uiFont
@@ -875,6 +876,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.step === 0 ? "Next" : sheet.step === 1 ? "Create" : "Done"
                 color: sheet.step === 2 ? sheet.disabledInk
                     : (sheet.activeControls && !sheet.matchNib) ? "#ffffff"

@@ -46,7 +46,7 @@ Item {
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#3d3b3a" : "#d9d9d9")
-    readonly property color btnFace: dark ? "#3c3a39" : "#efefef"
+    readonly property color btnFace: dark ? "#3b3938" : "#efefef"
     readonly property color btnDisabled: dark ? "#32302e" : "#f6f6f6"
     readonly property color wellBtnFace: dark ? "#3a3837" : "#e7e7e7"
     readonly property color btnPressed: dark ? "#4a4847" : "#dfdfdf"
@@ -191,9 +191,9 @@ Item {
             kind: sheet.icon
         }
 
-        // Heading: x=108, y=22, 13 pt Bold
+        // Heading: x=107, y=20, 13 pt Bold
         Text {
-            x: 108; y: 22; width: 658
+            x: 107; y: 20; width: 658
             elide: Text.ElideRight
             textFormat: Text.PlainText
             text: "Partition device “" + sheet.deviceName + "”?"
@@ -205,16 +205,17 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Description: x=108, y=45, w=666, 11 pt Regular
+        // Description: x=107, y=44, w=666, 11 pt Regular
         Text {
-            x: 108; y: 45; width: 666
+            x: 107; y: 44; width: 666
             wrapMode: Text.WordWrap
             text: "Click add (+) to increase the number of partitions on the device. Click on each partition to change the name and format. Drag the resize control or enter the size of each partition and click Apply."
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
-            lineHeight: 1.27
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             color: sheet.bodyInk
             renderType: Text.NativeRendering
         }
@@ -228,11 +229,11 @@ Item {
             Rectangle { x: 0; y: parent.height - 1; width: parent.width; height: 1; color: sheet.wellRim }
         }
 
-        // Interactive Partition Pie Chart (x=28, y=109.5, 287×287)
+        // Interactive Partition Pie Chart (x=27.5, y=108.5, 288×288)
         Canvas {
             id: pieCanvas
             visible: sheet.showPie
-            x: 28; y: 109.5; width: 287; height: 287
+            x: 27.5; y: 108.5; width: 288; height: 288
             property int sel: sheet.selectedIndex
             property bool dark: Theme.dark
             onSelChanged: requestPaint()
@@ -241,7 +242,7 @@ Item {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                const cx = width / 2, cy = height / 2, r = 140.5;
+                const cx = width / 2, cy = height / 2, r = 141.0;
                 const total = Math.max(0.001, sheet.partitions.reduce((s, p) => s + Math.max(0.001, p.sizeGB), 0));
                 let a0 = -Math.PI / 2;
                 const fills = dark ? ["#2e4f78", "#2d5f4e", "#5b4875", "#705330"] : ["#cde5ff", "#cef0e1", "#e5d8fa", "#fde8c8"];
@@ -301,13 +302,13 @@ Item {
                     // Label in slice (for single partition, sits near lower third as on macOS 27.3)
                     const mid = a0 + span / 2;
                     const lx = sheet.partitions.length === 1 ? cx : cx + Math.cos(mid) * (r * 0.56);
-                    const ly = sheet.partitions.length === 1 ? cy + 93 : cy + Math.sin(mid) * (r * 0.56);
+                    const ly = sheet.partitions.length === 1 ? cy + 92 : cy + Math.sin(mid) * (r * 0.56);
                     ctx.fillStyle = "#ffffff";
-                    ctx.font = "600 10.5px Inter, sans-serif";
+                    ctx.font = "600 10.5px " + Theme.uiFont;
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
-                    ctx.fillText(p.name, lx, ly - 5.5);
-                    ctx.fillText(sheet.formatSizeLabel(p.sizeGB), lx, ly + 6.5);
+                    ctx.fillText(p.name, lx, ly - 6.0);
+                    ctx.fillText(sheet.formatSizeLabel(p.sizeGB), lx, ly + 7.0);
                     a0 += span;
                 }
 
@@ -390,21 +391,21 @@ Item {
         }
 
         // === Right Column: Device Information ===
-        Text { x: 357; y: 142; text: "Device Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 356; y: 142.5; text: "Device Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: "Device:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: "Device:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: "Scheme:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: "Scheme:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         // === Right Column: Partition Information ===
-        Text { x: 357; y: 251; text: "Partition Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 356; y: 250.5; text: "Partition Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: "Name:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: "Name:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 416; y: 274; width: 351.5; height: 26; radius: 7
             color: sheet.fieldFill
@@ -414,7 +415,7 @@ Item {
                 id: nameInput
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -458,7 +459,7 @@ Item {
             }
         }
 
-        Text { x: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: "Format:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: "Format:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 417; y: 307; width: 350; height: 24; radius: 6
             color: fmtMa.pressed ? sheet.btnPressed : sheet.wellBtnFace
@@ -466,7 +467,7 @@ Item {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - 34; elide: Text.ElideRight
                 text: sheet.currentPart.format
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 })
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk; renderType: Text.NativeRendering
             }
             Canvas {
@@ -478,14 +479,14 @@ Item {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                    ctx.beginPath(); ctx.moveTo(2, 5.2); ctx.lineTo(5, 2.2); ctx.lineTo(8, 5.2); ctx.moveTo(2, 8.8); ctx.lineTo(5, 11.8); ctx.lineTo(8, 8.8); ctx.stroke();
+                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.55; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                    ctx.beginPath(); ctx.moveTo(2.4, 5.4); ctx.lineTo(5, 2.8); ctx.lineTo(7.6, 5.4); ctx.moveTo(2.4, 8.6); ctx.lineTo(5, 11.2); ctx.lineTo(7.6, 8.6); ctx.stroke();
                 }
             }
             MouseArea { id: fmtMa; anchors.fill: parent; onClicked: sheet.openPopup = (sheet.openPopup === "format" ? "" : "format") }
         }
 
-        Text { x: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 416; y: 338; width: 66; height: 26; radius: 7
             color: sheet.fieldFill
@@ -496,7 +497,7 @@ Item {
                 enabled: sheet.canResize
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 color: sheet.canResize ? sheet.ink : sheet.disabledInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -557,7 +558,7 @@ Item {
             Text {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 text: sheet.sizeUnit
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 })
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk; renderType: Text.NativeRendering
             }
             Canvas {
@@ -569,8 +570,8 @@ Item {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round";
-                    ctx.beginPath(); ctx.moveTo(2, 5.2); ctx.lineTo(5, 2.2); ctx.lineTo(8, 5.2); ctx.moveTo(2, 8.8); ctx.lineTo(5, 11.8); ctx.lineTo(8, 8.8); ctx.stroke();
+                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.55; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                    ctx.beginPath(); ctx.moveTo(2.4, 5.4); ctx.lineTo(5, 2.8); ctx.lineTo(7.6, 5.4); ctx.moveTo(2.4, 8.6); ctx.lineTo(5, 11.2); ctx.lineTo(7.6, 8.6); ctx.stroke();
                 }
             }
             MouseArea { id: unitMa; anchors.fill: parent; onClicked: sheet.openPopup = (sheet.openPopup === "unit" ? "" : "unit") }
@@ -630,14 +631,15 @@ Item {
         Text {
             x: 417; y: 371; width: 348
             wrapMode: Text.WordWrap
-            lineHeight: 1.25
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             text: sheet.usedNote !== ""
                 ? sheet.usedNote
                 : ("This volume has " + (sheet.sizeUnit === "MB"
                     ? ((sheet.currentPart.usedGB || 0) * 1000).toFixed(1) + " MB"
                     : Number(sheet.currentPart.usedGB || 0).toFixed(1) + " GB")
                    + " used space." + (sheet.canResize ? "" : "\nThis volume can’t be resized."))
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.bodyInk; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.bodyInk; renderType: Text.NativeRendering
         }
 
         // === Bottom Footer Buttons (y=473.5) ===
@@ -646,7 +648,7 @@ Item {
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: 500; font.variableAxes: ({ "opsz": 15 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1.5; text: "?"; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: 500; font.variableAxes: ({ "opsz": 15 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: helpMa; anchors.fill: parent; onClicked: sheet.helpOpen = !sheet.helpOpen }
         }
         Rectangle {
@@ -654,7 +656,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (revMa.pressed ? sheet.btnPressed : sheet.btnFace)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: revMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.revert() }
         }
         Rectangle {
@@ -662,7 +664,7 @@ Item {
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
@@ -670,7 +672,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges || sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: appMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.applyNow() }
         }
     }
