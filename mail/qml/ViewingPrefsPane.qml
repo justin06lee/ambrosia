@@ -50,7 +50,7 @@ Rectangle {
         color: root.ctrlFill
 
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: parent.label
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -69,7 +69,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -119,7 +119,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.checkInk
             font.family: Theme.uiFont
@@ -136,10 +136,10 @@ Rectangle {
         }
     }
 
-    Text { x: 43; y: 20; text: "List preview:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 43; y: 20.5; text: "List preview:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     ViewPopup { x: 127.5; y: 16; width: 95; label: root.listPreview }
 
-    Text { x: 43; y: 54; text: "Move discarded messages into:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 43; y: 54.5; text: "Move discarded messages into:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     ViewPopup { x: 242; y: 50; width: 95; label: root.discardDestination }
 
     ViewCheck {
@@ -149,7 +149,7 @@ Rectangle {
         onToggled: root.autoViewNext = !root.autoViewNext
     }
 
-    Text { x: 43; y: 122; text: "Show message headers:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 43; y: 122.5; text: "Show message headers:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     ViewPopup { x: 198.5; y: 118; width: 115; label: root.messageHeaders }
 
     ViewCheck {
@@ -174,7 +174,7 @@ Rectangle {
         onToggled: root.useSmartAddresses = !root.useSmartAddresses
     }
     Text {
-        x: 77; y: 189 + root.sumOffset
+        x: 77; y: 188.5 + root.sumOffset
         text: "Turn this off to always display names and addresses."
         color: root.subInk
         font.family: Theme.uiFont
@@ -190,7 +190,7 @@ Rectangle {
         onToggled: root.darkMessageBackgrounds = !root.darkMessageBackgrounds
     }
 
-    Text { x: 43; y: 236 + root.sumOffset; text: "View conversations:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 43; y: 236.5 + root.sumOffset; text: "View conversations:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     ViewCheck {
         x: 56; y: 260 + root.sumOffset; width: 315
@@ -199,7 +199,7 @@ Rectangle {
         onToggled: root.highlightUngrouped = !root.highlightUngrouped
     }
     Text {
-        x: 75; y: 280 + root.sumOffset
+        x: 75; y: 279.5 + root.sumOffset
         text: "Use the View menu to group messages by conversation."
         color: root.subInk
         font.family: Theme.uiFont
@@ -241,11 +241,11 @@ Rectangle {
         onToggled: root.mostRecentOnTop = !root.mostRecentOnTop
     }
 
-    Text { x: 43; y: 355 + root.sumOffset; text: "Mark as Read Behavior:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 43; y: 355.5 + root.sumOffset; text: "Mark as Read Behavior:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     ViewPopup { x: 193; y: 351 + root.sumOffset; width: 127.5; label: root.markAsReadBehavior }
 
     Text {
-        x: 43; y: 379 + root.sumOffset
+        x: 43; y: 378.5 + root.sumOffset
         text: "Visible messages are marked as read when opening a conversation."
         color: root.subInk
         font.family: Theme.uiFont
@@ -264,8 +264,9 @@ Rectangle {
             text: "?"
             color: root.ctrlInk
             font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
 

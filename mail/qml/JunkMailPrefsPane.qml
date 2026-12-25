@@ -87,7 +87,7 @@ Rectangle {
         }
 
         Text {
-            x: 22.5; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: parent.enabledControl ? root.checkInk : root.disInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -125,7 +125,7 @@ Rectangle {
         }
 
         Text {
-            x: 22.5; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: parent.enabledControl ? root.checkInk : root.disInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -207,7 +207,7 @@ Rectangle {
         }
 
         Text {
-            x: 43; y: 78; height: 16
+            x: 43; y: 78.5; height: 16
             text: "When junk mail arrives:"
             color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -238,7 +238,7 @@ Rectangle {
         }
 
         Text {
-            x: 43; y: 182; height: 16
+            x: 43; y: 182.5; height: 16
             text: "The following types of messages are exempt from junk mail filtering:"
             color: root.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -283,29 +283,33 @@ Rectangle {
             onClicked: root.filterBeforeRules = !root.filterBeforeRules
         }
 
-        // Reset… button (x=43, y=348, w=69, h=24, r=7)
+        // Reset... button (x=43, y=348, w=69, h=24, r=7)
         Rectangle {
             x: 43; y: 348; width: 69; height: 24; radius: 7
             color: root.controlsEnabled ? root.enBtnFill : root.disBtnFill
             Text {
                 anchors.centerIn: parent
-                text: "Reset…"
+                anchors.verticalCenterOffset: 0.5
+                text: "Reset..."
                 color: root.controlsEnabled ? root.enBtnInk : root.disInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.resetClicked() }
         }
 
-        // Advanced… button (x=124, y=348, w=94.5, h=24, r=7)
+        // Advanced... button (x=124, y=348, w=94.5, h=24, r=7)
         Rectangle {
             x: 124; y: 348; width: 94.5; height: 24; radius: 7
             color: root.controlsEnabled ? root.enBtnFill : root.disBtnFill
             Text {
                 anchors.centerIn: parent
-                text: "Advanced…"
+                anchors.verticalCenterOffset: 0.5
+                text: "Advanced..."
                 color: root.controlsEnabled ? root.enBtnInk : root.disInk
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.advancedClicked() }
@@ -319,8 +323,9 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "?"
                 color: root.enBtnInk
-                font.family: Theme.uiFont; font.pixelSize: 14
-                font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 15
+                font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
         }

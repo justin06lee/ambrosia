@@ -53,7 +53,7 @@ Rectangle {
         color: root.ctrlFill
 
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: parent.label
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -73,7 +73,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -121,7 +121,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.checkInk
             font.family: Theme.uiFont
@@ -157,7 +157,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.checkInk
             font.family: Theme.uiFont
@@ -175,12 +175,12 @@ Rectangle {
     }
 
     // Section: Composing
-    Text { x: 40; y: 16; text: "Composing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 40.5; y: 16.5; text: "Composing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-    Text { x: 74; y: 46; text: "Message format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 74; y: 46.5; text: "Message format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 187; y: 42; width: 163; label: root.messageFormat }
 
-    Text { x: 74; y: 80; text: "Check spelling:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 74; y: 80.5; text: "Check spelling:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 187; y: 76; width: 163; label: root.checkSpelling }
 
     MailCheck {
@@ -190,7 +190,7 @@ Rectangle {
         onToggled: root.autoCopySelf = !root.autoCopySelf
     }
     MailPopup { x: 187; y: 110; width: 109; label: root.copyMode }
-    Text { x: 306; y: 114; text: "myself"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 306; y: 114.5; text: "myself"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     MailCheck {
         x: 75; y: 144; width: 180
@@ -200,7 +200,7 @@ Rectangle {
     }
 
     // Section: Addressing
-    Text { x: 40; y: 174; text: "Addressing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 40; y: 174.5; text: "Addressing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     MailCheck {
         x: 75; y: 204; width: 390
@@ -225,7 +225,7 @@ Rectangle {
 
         TextInput {
             id: markDomainsInput
-            x: 8; y: 0; width: parent.width - 16; height: parent.height
+            x: 7; y: 0.5; width: parent.width - 14; height: parent.height
             text: root.markDomains
             color: root.labelInk
             font.family: Theme.uiFont
@@ -239,7 +239,7 @@ Rectangle {
 
         Text {
             visible: root.markDomains.length === 0
-            x: 8; y: 0; width: parent.width - 16; height: parent.height
+            x: 7; y: 0.5; width: parent.width - 14; height: parent.height
             text: "@example.com, @example.org"
             color: root.phInk
             font.family: Theme.uiFont
@@ -250,17 +250,17 @@ Rectangle {
         }
     }
 
-    Text { x: 75; y: 264; text: "Send new messages from:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 74.5; y: 264.5; text: "Send new messages from:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 240.5; y: 260; width: 252.5; label: root.sendFromAccount }
 
     // Section: Sending
-    Text { x: 40; y: 294; text: "Sending:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 40; y: 294.5; text: "Sending:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-    Text { x: 75; y: 324; text: "Undo send delay:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 75; y: 324.5; text: "Undo send delay:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
     MailPopup { x: 188.5; y: 320; width: 120; label: root.undoSendDelay }
 
     // Section: Responding
-    Text { x: 40; y: 354; text: "Responding:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+    Text { x: 40; y: 354.5; text: "Responding:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     MailCheck {
         x: 75; y: 384; width: 240
@@ -276,7 +276,7 @@ Rectangle {
         onToggled: root.useSameFormat = !root.useSameFormat
     }
     Text {
-        x: 94; y: 434
+        x: 94; y: 434.5
         text: "Respond using Rich or Plain Text"
         color: root.subInk
         font.family: Theme.uiFont
@@ -300,7 +300,7 @@ Rectangle {
     }
 
     Text {
-        x: 74; y: 516
+        x: 74; y: 516.5
         text: "When quoting text in replies or forwards:"
         color: root.labelInk
         font.family: Theme.uiFont
@@ -333,8 +333,9 @@ Rectangle {
             text: "?"
             color: root.ctrlInk
             font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
 

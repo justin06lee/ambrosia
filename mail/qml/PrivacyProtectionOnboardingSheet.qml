@@ -7,7 +7,7 @@ import Mail
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property bool canContinue: false
 
     signal learnMoreRequested()
@@ -17,20 +17,20 @@ Item {
     implicitHeight: 547
 
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color ink: dark ? "#dfdfdf" : "#000000"
-    readonly property color linkInk: dark ? "#d1d1d1" : "#454545"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color linkInk: dark ? "#d9d9d9" : "#454545"
     readonly property color accentBlue: dark ? "#0091ff" : "#007aff"
-    readonly property color disabledBtnBg: dark ? "#282828" : "#f6f6f6"
-    readonly property color disabledBtnInk: dark ? "#6f6e6e" : "#b6b6b6"
+    readonly property color disabledBtnBg: dark ? "#2b2b2b" : "#f7f7f7"
+    readonly property color disabledBtnInk: dark ? "#6a6a6a" : "#b6b6b6"
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
-        // Envelope + hand privacy glyph (x=258, y=71, 27x19)
+        // Envelope + hand privacy glyph (x=259, y=71.5, 28x19)
         Canvas {
-            x: 258; y: 71
-            width: 27; height: 19
+            x: 259; y: 71.5
+            width: 28; height: 19
             property color tint: root.accentBlue
             property color bg: root.ground
             onTintChanged: requestPaint()
@@ -40,33 +40,33 @@ Item {
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = tint;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.45;
                 ctx.lineJoin = "round";
                 ctx.lineCap = "round";
                 // Envelope outline
                 ctx.beginPath();
-                ctx.roundedRect(2, 2, 19, 13, 2, 2);
+                ctx.roundedRect(2, 2, 19.5, 13, 2, 2);
                 ctx.stroke();
                 // Envelope flap
                 ctx.beginPath();
                 ctx.moveTo(2.8, 3.2);
-                ctx.lineTo(11.5, 9.6);
-                ctx.lineTo(20.2, 3.2);
+                ctx.lineTo(11.75, 9.6);
+                ctx.lineTo(20.7, 3.2);
                 ctx.stroke();
                 // Hand shield badge (bottom-right)
                 ctx.fillStyle = bg;
                 ctx.beginPath();
-                ctx.arc(20, 12.5, 5.8, 0, Math.PI * 2);
+                ctx.arc(20.5, 12.5, 5.8, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = tint;
                 ctx.beginPath();
-                ctx.roundedRect(16.5, 9.5, 7, 7, 3, 3);
+                ctx.roundedRect(17, 9.5, 7, 7, 3, 3);
                 ctx.fill();
                 // Fingers
                 ctx.strokeStyle = tint;
-                ctx.lineWidth = 1.3;
+                ctx.lineWidth = 1.25;
                 for (var i = 0; i < 4; i++) {
-                    var fx = 17.5 + i * 1.8;
+                    var fx = 17.8 + i * 1.85;
                     ctx.beginPath();
                     ctx.moveTo(fx, 10);
                     ctx.lineTo(fx, i === 1 || i === 2 ? 5.2 : 6.4);
@@ -75,14 +75,16 @@ Item {
             }
         }
 
-        // Title (y=119, 26pt)
+        // Title (y=118.5, 26pt Medium)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 119
+            y: 118.5
             text: "Mail Privacy Protection"
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 26
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 26 })
             renderType: Text.NativeRendering
         }
 
@@ -96,17 +98,19 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
-        // Learn more… link (y=254, 12pt)
+        // Learn more... link (y=254, 12pt)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 254
-            text: "Learn more…"
+            text: "Learn more..."
             color: root.linkInk
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
             renderType: Text.NativeRendering
             MouseArea {
                 anchors.fill: parent
@@ -127,6 +131,7 @@ Item {
                 color: root.canContinue ? "#ffffff" : root.disabledBtnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
