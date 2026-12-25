@@ -26,9 +26,9 @@ Rectangle {
     readonly property color segGlyph: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 8
-        y: 20
-        width: 324
+        x: 10
+        y: 20.5
+        width: 320
         text: "Enter iMessage addresses to block in the list below:"
         font.family: Theme.uiFont
         font.pixelSize: 13

@@ -22,7 +22,7 @@ Rectangle {
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
 
     Text {
-        x: 143.5
+        x: 143
         y: 20
         width: 97
         horizontalAlignment: Text.AlignHCenter
@@ -36,7 +36,7 @@ Rectangle {
     }
 
     Text {
-        x: 18
+        x: 20
         y: 60
         width: 22.5
         text: "To:"
@@ -48,9 +48,9 @@ Rectangle {
     }
 
     TextInput {
-        x: 44.5
+        x: 46.5
         y: 60
-        width: 321.5
+        width: 319.5
         height: 16
         text: root.recipients
         onTextEdited: root.recipients = text
@@ -71,7 +71,7 @@ Rectangle {
     }
 
     Text {
-        x: 18
+        x: 20
         y: 95
         width: 74
         text: "Suggested"
@@ -84,9 +84,9 @@ Rectangle {
     }
 
     ListView {
-        x: 18
+        x: 20
         y: 118
-        width: 348
+        width: 344
         height: 235
         clip: true
         model: root.suggestedContacts
