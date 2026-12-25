@@ -27,8 +27,8 @@ Rectangle {
 
     Text {
         x: 18.5
-        y: 21
-        width: 87.5
+        y: 21.5
+        width: 85.5
         horizontalAlignment: Text.AlignRight
         text: "Layout Name:"
         font.family: Theme.uiFont
@@ -44,7 +44,7 @@ Rectangle {
         y: 16
         width: 241
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -70,11 +70,12 @@ Rectangle {
         y: 69
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -90,11 +91,12 @@ Rectangle {
         y: 69
         width: 70
         height: 24
-        radius: 6
+        radius: 7
         color: root.layoutName.length > 0 ? root.btnFill : root.disBtnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13

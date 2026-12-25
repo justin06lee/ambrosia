@@ -41,12 +41,13 @@ Rectangle {
         signal cycled()
         width: 334
         height: 24
-        radius: 6
+        radius: 7
         color: root.btnFill
 
         Text {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: pop.label
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -57,26 +58,24 @@ Rectangle {
 
         Canvas {
             id: chev
-            x: 315
+            x: 313
             y: 5
             width: 14
             height: 14
+            property color ink: root.btnText
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.reset();
-                ctx.strokeStyle = root.btnText;
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
-                ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
+                ctx.moveTo(3.8, 5.4); ctx.lineTo(7.0, 2.2); ctx.lineTo(10.2, 5.4);
+                ctx.moveTo(3.8, 8.6); ctx.lineTo(7.0, 11.8); ctx.lineTo(10.2, 8.6);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { chev.requestPaint(); }
             }
         }
 
@@ -87,7 +86,7 @@ Rectangle {
     Text {
         x: 16
         y: 17.5
-        width: 123
+        width: 124.5
         horizontalAlignment: Text.AlignRight
         text: "Show First Name:"
         font.family: Theme.uiFont
@@ -111,11 +110,10 @@ Rectangle {
 
             Rectangle {
                 visible: !root.firstNameFollowing
-                x: 5
-                y: 5
-                width: 6
-                height: 6
-                radius: 3
+                anchors.centerIn: parent
+                width: 5
+                height: 5
+                radius: 2.5
                 color: root.checkGlyph
             }
         }
@@ -146,11 +144,10 @@ Rectangle {
 
             Rectangle {
                 visible: root.firstNameFollowing
-                x: 5
-                y: 5
-                width: 6
-                height: 6
-                radius: 3
+                anchors.centerIn: parent
+                width: 5
+                height: 5
+                radius: 2.5
                 color: root.checkGlyph
             }
         }
@@ -171,7 +168,7 @@ Rectangle {
     Text {
         x: 16
         y: 69.5
-        width: 123
+        width: 124.5
         horizontalAlignment: Text.AlignRight
         text: "Sort By:"
         font.family: Theme.uiFont
@@ -191,7 +188,7 @@ Rectangle {
     Text {
         x: 16
         y: 108.5
-        width: 123
+        width: 124.5
         horizontalAlignment: Text.AlignRight
         text: "Short Name Format:"
         font.family: Theme.uiFont
@@ -278,7 +275,7 @@ Rectangle {
     Text {
         x: 16
         y: 209.5
-        width: 123
+        width: 124.5
         horizontalAlignment: Text.AlignRight
         text: "Address Format:"
         font.family: Theme.uiFont
@@ -298,7 +295,7 @@ Rectangle {
     Text {
         x: 16
         y: 248.5
-        width: 123
+        width: 124.5
         horizontalAlignment: Text.AlignRight
         text: "Default Account:"
         font.family: Theme.uiFont
@@ -327,9 +324,9 @@ Rectangle {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
-            font.pixelSize: 14
+            font.pixelSize: 15
             font.weight: Font.Medium
-            font.variableAxes: ({ "opsz": 14 })
+            font.variableAxes: ({ "opsz": 15 })
             renderType: Text.NativeRendering
             color: root.btnText
         }
