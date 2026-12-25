@@ -75,8 +75,9 @@ Item {
             text: "Press the Option key five times to toggle Mouse Keys"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -134,8 +135,9 @@ Item {
             text: "Ignore built-in trackpad when Mouse Keys is on"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -151,9 +153,9 @@ Item {
         text: "Initial Delay:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -219,9 +221,9 @@ Item {
         text: "Short"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -230,9 +232,9 @@ Item {
         text: "Long"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Maximum Speed slider
@@ -242,9 +244,9 @@ Item {
         text: "Maximum Speed:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -310,9 +312,9 @@ Item {
         text: "Slow"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -321,9 +323,9 @@ Item {
         text: "Fast"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Cancel & OK buttons
@@ -333,14 +335,15 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: cancelMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
+        color: cancelMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: cancelMa
@@ -355,14 +358,15 @@ Item {
         width: 66
         height: 24
         radius: 6
-        color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
+        color: okMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#3b3a3a" : "#efefef")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: okMa

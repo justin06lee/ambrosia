@@ -17,8 +17,8 @@ Rectangle {
     signal privacyClicked()
     signal okClicked()
 
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     Canvas {
         id: locSpinner
@@ -58,8 +58,9 @@ Rectangle {
             text: "About Location Services and Privacy"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.privacyClicked() }
     }
@@ -72,8 +73,9 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.okClicked() }
     }

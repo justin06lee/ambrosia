@@ -71,8 +71,9 @@ Item {
             text: "Enable Mouse Keys"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -91,15 +92,16 @@ Item {
         width: 82
         height: 24
         radius: 6
-        color: optMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
+        color: optMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Options\u2026"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -112,15 +114,15 @@ Item {
     // Helper subtitle
     Text {
         x: 38
-        y: 31.5
+        y: 30
         width: 310
         text: "Allows the pointer to be controlled using the keyboard\nkeys or number pad."
         font.family: Theme.uiFont
-        font.pixelSize: 10
-        font.weight: Font.Medium
+        font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
-        lineHeight: 13
+        lineHeight: 14
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
