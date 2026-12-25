@@ -13,6 +13,10 @@ Item {
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 400
+    implicitHeight: 136
+    width: implicitWidth
+    height: implicitHeight
 
     property string folderName: "New Folder"
     property var onAccept: null
@@ -93,10 +97,10 @@ Item {
                 : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
-        // Bold 13pt heading "New Folder" (20, 20, 77×16)
+        // Bold 13pt heading "New Folder" (20, 20.5, 77×16)
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 360
             height: 16
             text: "New Folder"
@@ -109,10 +113,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // "Name:" label (20, 56, 43.5×16)
+        // "Name:" label (20, 56.5, 43.5×16)
         Text {
             x: 20
-            y: 56
+            y: 56.5
             width: 43.5
             height: 16
             text: "Name:"
@@ -120,7 +124,7 @@ Item {
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
         }
@@ -139,7 +143,7 @@ Item {
             TextInput {
                 id: nameInput
                 x: 7
-                y: 0
+                y: 0.5
                 width: parent.width - 14
                 height: parent.height
                 text: sheet.folderName
@@ -151,6 +155,7 @@ Item {
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
@@ -194,7 +199,7 @@ Item {
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
             }
 
@@ -221,7 +226,7 @@ Item {
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
             }
 

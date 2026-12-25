@@ -94,10 +94,10 @@ Item {
             shadowScale: 1
         }
 
-        // Heading ("Rename", 32, 20, 366×16 pt, 13pt Bold).
+        // Heading ("Rename", 32, 20.5, 366×16 pt, 13pt Bold).
         Text {
             x: 32
-            y: 20
+            y: 20.5
             width: 366
             height: 16
             text: "Rename"
@@ -132,6 +132,7 @@ Item {
                 onTextEdited: sheet.attachmentName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -178,6 +179,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
@@ -200,6 +202,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk
