@@ -115,10 +115,10 @@ Item {
             smooth: true
         }
 
-        // Heading (103, 20, 309×16 pt, 13pt Bold).
+        // Heading (103, 20.5, 309×16 pt, 13pt Bold).
         Text {
             x: 103
-            y: 20
+            y: 20.5
             width: 309
             height: 16
             text: "A password is required to turn off encryption."
@@ -142,24 +142,22 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Password: label (103, 77, 64×16 pt).
+        // Password: label (103, 77.5, 64×16 pt).
         Text {
             x: 103
-            y: 77
+            y: 77.5
             width: 64
             height: 16
             text: "Password:"
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -189,7 +187,6 @@ Item {
                 onTextEdited: sheet.password = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -254,11 +251,11 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
@@ -282,11 +279,12 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -0.5
+                anchors.verticalCenterOffset: 0.5
                 text: "Turn Off Encryption"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk

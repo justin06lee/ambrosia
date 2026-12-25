@@ -149,7 +149,7 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                 text: sheet.valueText; onTextChanged: sheet.valueText = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
-                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
+                selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 11
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter; clip: true
@@ -192,7 +192,7 @@ Item {
             }
             Text {
                 x: 18; y: 0; height: 14; text: "User"
-                color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
+                color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
                 font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
@@ -212,7 +212,7 @@ Item {
             }
             Text {
                 x: 18; y: 0; height: 14; text: "Group"
-                color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
+                color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
                 font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
@@ -223,7 +223,7 @@ Item {
         Rectangle {
             x: 180; y: 63; width: 56; height: 20; radius: 5
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -232,7 +232,7 @@ Item {
             readonly property bool canOk: sheet.valueText.trim() !== ""
             x: 246; y: 63; width: 52; height: 20; radius: 5
             color: canOk ? (okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill) : sheet.disBtnFill
-            Text { anchors.centerIn: parent; text: "OK"; color: parent.canOk ? sheet.btnInk : sheet.disBtnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: parent.canOk ? sheet.btnInk : sheet.disBtnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; enabled: parent.canOk; onClicked: sheet.submit() }
         }
     }

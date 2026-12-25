@@ -143,10 +143,10 @@ Item {
             smooth: true
         }
 
-        // Heading (103, 20, 429×32 pt, 13pt Bold).
+        // Heading (103, 20.5, 429×32 pt, 13pt Bold).
         Text {
             x: 103
-            y: 20
+            y: 20.5
             width: 429
             text: "You must create a password. Finder will use this password to encrypt “" + sheet.diskName + "”."
             textFormat: Text.PlainText
@@ -161,17 +161,16 @@ Item {
             color: sheet.headingInk
         }
 
-        // Warning paragraph (103, 60, 390×70 pt, 11pt Regular; wider box in Dark 500 preserves exact 3-line wrap).
+        // Warning paragraph (103, 60.5, 390×70 pt, 11pt Regular).
         Text {
             x: 103
-            y: 60
-            width: sheet.dark ? 406 : 390
+            y: 60.5
+            width: 390
             text: "Warning: Only data saved after encryption is protected. If you forget this password, you won’t be able to retrieve any data saved after encryption. Data saved before encryption may still be accessible with recovery tools.\n\nFor help creating a good password, click the key."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -182,8 +181,8 @@ Item {
         // Encryption password: row (y = 138).
         Text {
             x: 70
-            y: 142
-            width: 134.5
+            y: 142.5
+            width: 134
             height: 16
             text: "Encryption password:"
             textFormat: Text.PlainText
@@ -191,7 +190,6 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -219,7 +217,6 @@ Item {
                 onTextEdited: { sheet.password = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -247,15 +244,16 @@ Item {
             Canvas {
                 id: keyGlyph
                 anchors.fill: parent
+                property color ink: sheet.dark ? "#a8a8a8" : "#919191"
+                onInkChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.reset()
-                    c.strokeStyle = sheet.dark ? "#a8a8a8" : "#919191"
+                    c.strokeStyle = ink
                     c.lineWidth = 1.25; c.lineCap = "round"; c.lineJoin = "round"
                     c.beginPath(); c.arc(8.25, 5.2, 3.6, 0, Math.PI * 2); c.stroke()
                     c.beginPath(); c.moveTo(8.25, 8.8); c.lineTo(8.25, 16.2); c.stroke()
                     c.beginPath(); c.moveTo(8.25, 12.2); c.lineTo(10.8, 12.2); c.moveTo(8.25, 14.8); c.lineTo(10.4, 14.8); c.stroke()
                 }
-                Connections { target: sheet; function onDarkChanged() { keyGlyph.requestPaint() } }
             }
             MouseArea {
                 anchors.fill: parent
@@ -275,7 +273,6 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             color: sheet.errorInk
@@ -285,8 +282,8 @@ Item {
         // Verify password: row (y = 183).
         Text {
             x: 70
-            y: 187
-            width: 134.5
+            y: 187.5
+            width: 134
             height: 16
             text: "Verify password:"
             textFormat: Text.PlainText
@@ -294,7 +291,6 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -322,7 +318,6 @@ Item {
                 onTextEdited: { sheet.verifyPassword = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -344,8 +339,8 @@ Item {
         // Password hint: row (y = 228).
         Text {
             x: 70
-            y: 232
-            width: 134.5
+            y: 232.5
+            width: 134
             height: 16
             text: "Password hint:"
             textFormat: Text.PlainText
@@ -353,7 +348,6 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -371,7 +365,7 @@ Item {
 
             Text {
                 x: 7
-                y: 0
+                y: 0.5
                 width: parent.width - 14
                 height: parent.height
                 visible: hintInput.text === ""
@@ -379,7 +373,6 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.placeholderInk
@@ -396,7 +389,6 @@ Item {
                 onTextEdited: { sheet.passwordHint = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -454,11 +446,11 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
@@ -482,11 +474,11 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Encrypt Disk"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk

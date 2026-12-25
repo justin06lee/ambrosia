@@ -105,7 +105,7 @@ Item {
             text: "Applying privileges to “" + sheet.folderName + "”"
             textFormat: Text.PlainText
             color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
+            font.family: Theme.uiFont; font.pixelSize: 11
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
