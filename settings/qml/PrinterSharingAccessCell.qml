@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -30,9 +30,10 @@ Item {
         text: root.permissions[root.currentIndex] || "Can Print"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#ffffff" : "#000000"
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Canvas {

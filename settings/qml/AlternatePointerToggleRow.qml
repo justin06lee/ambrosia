@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Checkbox + Enable alternate pointer actions
@@ -37,8 +37,8 @@ Item {
             height: 16
             radius: 5
             color: root.alternatePointerEnabled
-                ? (root.dk ? "#424141" : "#dbdbdb")
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? "#017aff"
+                : (root.dk ? "#343434" : "#dedede")
 
             Canvas {
                 id: altTick
@@ -48,7 +48,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -71,8 +71,9 @@ Item {
             text: "Enable alternate pointer actions"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -90,16 +91,17 @@ Item {
         y: 3
         width: 82
         height: 24
-        radius: 7
-        color: optMa.pressed ? (root.dk ? "#4a4949" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
+        radius: 6
+        color: optMa.pressed ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Options..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -112,15 +114,16 @@ Item {
     // Helper subtitle
     Text {
         x: 38
-        y: 31.5
+        y: 31
         width: 310
         text: "Allows a switch or facial expression to be used in place\nof mouse buttons or pointer actions like left-click and\nright-click."
         font.family: Theme.uiFont
-        font.pixelSize: 10
-        font.weight: Font.Medium
+        font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
-        lineHeight: 13
-        color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        lineHeight: 14
+        color: root.dk ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 }

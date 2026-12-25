@@ -14,11 +14,11 @@ Item {
     property bool suppressWarning: false
     signal suppressWarningToggled(bool checked)
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
-    readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dk ? "#424141" : "#dbdbdb"
-    readonly property color tickCol: dk ? "#e3e2e2" : "#212121"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
+    readonly property color cbOff: dk ? "#343434" : "#dedede"
+    readonly property color cbOn: "#017aff"
+    readonly property color tickCol: "#ffffff"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -40,8 +40,8 @@ Item {
     Text {
         x: 22.5; y: 8
         text: "Do not show this warning again for this application."
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     MouseArea {
