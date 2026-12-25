@@ -18,6 +18,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color valInk: dark ? "#a8a8a8" : "#6b6b6b"
 
     readonly property var rows: [
         { label: "File name:", value: root.fileName, y: 5 },
@@ -51,7 +52,7 @@ Rectangle {
                 width: 179
                 elide: Text.ElideRight
                 text: modelData.value
-                color: root.inkPrimary
+                color: modelData.value === "-" ? root.valInk : root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.variableAxes: ({ opsz: 11 })

@@ -37,7 +37,7 @@ Rectangle {
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color placeholderInk: dark ? "#6d6d6d" : "#b8b8b8"
 
-    Text { x: 10; y: 5; text: "Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 10; y: 5.5; text: "Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     Text { x: 10; y: 27.5; text: "Units:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
@@ -94,13 +94,13 @@ Rectangle {
     // Horizontal divider (x=6, y=101.5, w=width-12, h=1)
     Rectangle { x: 6; y: 101.5; width: root.width - 12; height: 1; color: root.divCol }
 
-    Text { x: 11; y: 109; text: "Selection"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+    Text { x: 11; y: 109.5; text: "Selection"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
     Text { x: 11; y: 135.5; text: "Left:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
     Rectangle {
         x: 42; y: 130; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        Text { visible: root.leftText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+        Text { visible: root.leftText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
         TextInput { id: leftInput; anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.leftText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.leftText = text }
     }
 
@@ -108,7 +108,7 @@ Rectangle {
     Rectangle {
         x: 42; y: 159; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        Text { visible: root.topText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+        Text { visible: root.topText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
         TextInput { id: topInput; anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.topText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.topText = text }
     }
 
@@ -116,7 +116,7 @@ Rectangle {
     Rectangle {
         x: 170.5; y: 129; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        Text { visible: root.widthText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+        Text { visible: root.widthText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
         TextInput { id: widthInput; anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.widthText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.widthText = text }
     }
 
@@ -124,7 +124,7 @@ Rectangle {
     Rectangle {
         x: 170.5; y: 159; width: 50; height: 24; radius: 7
         color: root.fieldFill; border.width: 1; border.color: root.fieldBorder
-        Text { visible: root.heightText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+        Text { visible: root.heightText.length === 0; x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "0"; color: root.placeholderInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
         TextInput { id: heightInput; anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 4; text: root.heightText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; onTextChanged: root.heightText = text }
     }
 }
