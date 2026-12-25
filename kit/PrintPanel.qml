@@ -42,19 +42,19 @@ Window {
     readonly property bool looksActive: active || forceActive || menusOpen > 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPrintPanel (Dark & Light).
-    readonly property color ground: dark ? "#2f2b28" : "#ffffff"
+    readonly property color ground: dark ? "#272423" : "#ffffff"
     readonly property color side: dark ? "#342c28" : "#eeedec"
     readonly property color sideDivider: Theme.increaseContrast ? (dark ? "#888786" : "#969696") : (dark ? "#474645" : "#e8e8e8")
-    readonly property color box: dark ? "#36322f" : "#f9f9f9"
-    readonly property color boxRim: Theme.increaseContrast ? (dark ? "#807d7c" : "#9c9c9c") : (dark ? "#3d3937" : "#f3f3f3")
-    readonly property color rule: Theme.increaseContrast ? (dark ? "#8c8a89" : "#969696") : (dark ? "#524e4d" : "#e3e3e3")
-    readonly property color field: dark ? "#211e1c" : "#ffffff"
-    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#494543" : "#d9d9d9")
+    readonly property color box: dark ? "#2f2c2b" : "#f9f9f9"
+    readonly property color boxRim: Theme.increaseContrast ? (dark ? "#807d7c" : "#9c9c9c") : (dark ? "#363332" : "#f3f3f3")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#8c8a89" : "#969696") : (dark ? "#484544" : "#e3e3e3")
+    readonly property color field: dark ? "#1a1919" : "#ffffff"
+    readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#444140" : "#d9d9d9")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
-    readonly property color knob: dark ? "#484441" : "#e8e8e8"
-    readonly property color knobLow: dark ? "#3e3a37" : "#e4e4e4"
-    readonly property color push: dark ? "#433f3c" : "#efefef"
-    readonly property color pushOff: dark ? "#36322f" : "#f6f6f6"
+    readonly property color knob: dark ? "#413f3d" : "#e8e8e8"
+    readonly property color knobLow: dark ? "#393735" : "#e4e4e4"
+    readonly property color push: dark ? "#3a3837" : "#efefef"
+    readonly property color pushOff: dark ? "#312e2d" : "#f6f6f6"
     readonly property color thumb: dark ? "#696765" : "#b9b9b9"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
@@ -1350,8 +1350,8 @@ Window {
                 Words {
                     anchors.centerIn: parent
                     text: "?"
-                    px: 13
-                    font.weight: 600
+                    px: 14
+                    font.weight: 500
                 }
                 MouseArea {
                     id: helpMa
@@ -1375,7 +1375,7 @@ Window {
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: "PDF"
                 Words { x: (45 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF"; font.weight: 500 }
-                Rectangle { x: 45; y: 4; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
+                Rectangle { x: 45; y: 3; width: 0.5; height: 18; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {
                     x: 49
                     y: 6
@@ -1384,7 +1384,7 @@ Window {
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: panel.ink
-                        strokeWidth: 1.5
+                        strokeWidth: 1.3
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin

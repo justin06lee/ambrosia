@@ -220,7 +220,7 @@ Item {
                                 id: infoRow
                                 required property var modelData
                                 required property int index
-                                readonly property bool wrapped: labelMetrics.advanceWidth + valueMetrics.advanceWidth > card.width - 24
+                                readonly property bool wrapped: labelMetrics.advanceWidth + valueMetrics.advanceWidth > card.width - 36
                                 width: rowsCol.width
                                 height: (index > 0 ? 1 : 0) + (wrapped ? 56 : 36)
 
@@ -228,7 +228,7 @@ Item {
                                     id: labelMetrics
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Font.Normal
+                                    font.weight: 500
                                     font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.label
                                 }
@@ -255,7 +255,7 @@ Item {
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Font.Normal
+                                    font.weight: 500
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     color: panel.labelInk
@@ -396,6 +396,7 @@ Item {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: 500
+                                font.variableAxes: ({ "opsz": 11 })
                                 color: panel.labelInk
                                 renderType: Text.NativeRendering
                             }
@@ -409,6 +410,7 @@ Item {
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
+                                font.variableAxes: ({ "opsz": 11 })
                                 color: panel.copiedRow === mRow.modelData[0] ? panel.segActive : panel.valueInk
                                 renderType: Text.NativeRendering
                             }
