@@ -12,20 +12,20 @@ Rectangle {
     signal optionToggled(bool enabled)
 
     implicitWidth: 445
-    implicitHeight: 68
+    implicitHeight: 66
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     Rectangle {
         x: 20
-        y: 8
+        y: 6
         width: 16
         height: 16
         radius: 4.5
         color: root.useLocalNode
             ? (root.dark ? "#434141" : "#dbdbdb")
-            : (root.dark ? "#393838" : "#e6e6e6")
+            : (root.dark ? "#3d3d3d" : "#ebebeb")
 
         Canvas {
             id: bsdTickCanvas
@@ -59,13 +59,14 @@ Rectangle {
     }
 
     Text {
-        x: 42.5
-        y: 8
+        x: 42
+        y: 6.5
         text: qsTr("Use User and Group records in BSD local node")
-        color: root.dark ? "#e0e0e0" : "#242424"
+        color: root.dark ? "#e3e3e3" : "#343434"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -78,7 +79,7 @@ Rectangle {
 
     Text {
         x: 40
-        y: 33
+        y: 30.5
         width: 400
         wrapMode: Text.WordWrap
         lineHeight: 14
@@ -87,7 +88,8 @@ Rectangle {
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        font.weight: Font.Normal
+        renderType: Text.NativeRendering
     }
 }
