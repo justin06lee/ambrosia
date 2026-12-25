@@ -73,6 +73,7 @@ Item {
         elide: Text.ElideRight
         text: toolbar.page ? Book.stylesText(toolbar.window.openedFamily?.styles.length ?? 0) : Book.typefacesText(toolbar.window.listedFamilies.length)
         style: Theme.text.footnote
+        font.weight: 500
         color: toolbar.window.looksActive ? Look.subtitle : Look.titleInactive
     }
 
@@ -147,7 +148,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronUpDown"
                     size: 13
-                    color: toolbar.window.looksActive ? Look.subtitle : Look.glyphInactive
+                    color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 // The menu drops under the capsule: over it, a style far
                 // down the list would leave the menu scrolled (it can't
