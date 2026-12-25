@@ -38,12 +38,13 @@ Rectangle {
     }
 
     Text {
-        x: 20; y: 20; width: 208; height: 15
+        x: 20; y: 20.5; width: 208; height: 15
         text: root.promptText
+        textFormat: Text.PlainText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 12
-        font.weight: 600
+        font.weight: Font.Normal
         font.variableAxes: ({ "opsz": 12 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -79,7 +80,7 @@ Rectangle {
             clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
@@ -125,11 +126,12 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
@@ -159,11 +161,12 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Rename"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }

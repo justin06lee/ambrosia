@@ -43,7 +43,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ "opsz": 13 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
@@ -87,7 +87,7 @@ Rectangle {
                         color: root.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: root.dark ? 500 : 400
+                        font.weight: Font.Normal
                         font.variableAxes: ({ "opsz": 13 })
                         renderType: Text.NativeRendering
                     }
@@ -102,7 +102,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ "opsz": 13 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
@@ -133,11 +133,12 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -167,11 +168,12 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Done"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
