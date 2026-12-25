@@ -99,17 +99,17 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Intro (20, 44.5, 394×28 pt, 11pt Regular; wider in Dark 500 to keep exact 2-line wrap).
+        // Intro (20, 44.5, 394×28 pt, 11pt Regular).
         Text {
             x: 20
             y: 44.5
-            width: sheet.dark ? 406 : 394
+            width: 394
             text: "These options specify how to erase the selected disk or volume to prevent recovery tools from accessing data."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -184,7 +184,7 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -202,23 +202,23 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
         }
 
-        // Selected option explanation (20, 126.5, 382×42 pt, 11pt Regular; wider in Dark 500 to keep exact 3-line wrap).
+        // Selected option explanation (20, 126.5, 382×42 pt, 11pt Regular).
         Text {
             x: 20
             y: 126.5
-            width: sheet.dark ? 398 : 382
+            width: 382
             text: sheet.detailOverride !== "" ? sheet.detailOverride : sheet.descriptions[sheet.level]
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -237,11 +237,12 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls || sheet.dark) ? 500 : 400
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk

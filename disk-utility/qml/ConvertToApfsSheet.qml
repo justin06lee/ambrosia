@@ -201,7 +201,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 color: sheet.labelInk
                 verticalAlignment: Text.AlignVCenter
                 renderType: Text.NativeRendering
@@ -240,7 +240,7 @@ Item {
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: sheet.dark ? 500 : 400
+                    font.weight: Font.Normal
                     color: sheet.labelInk
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
@@ -263,11 +263,12 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.finished ? "Done" : "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 color: sheet.finished ? sheet.primaryInk : sheet.btnInk
                 renderType: Text.NativeRendering
                 font.variableAxes: ({ "opsz": 13 })

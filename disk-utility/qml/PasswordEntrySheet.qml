@@ -143,7 +143,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Password:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 })
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -159,7 +159,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true
@@ -183,7 +183,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Verify:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 })
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -199,7 +199,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true
@@ -271,18 +271,18 @@ Item {
 
         // Row 3: Password hint + (recommended) + scrollable text box
         Text {
-            x: 12; y: 108; width: 99.5
+            x: 12; y: 108.5; width: 99.5
             horizontalAlignment: Text.AlignRight
             text: "Password hint:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 })
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
         Text {
-            x: 12; y: 133; width: 99.5
+            x: 12; y: 133.5; width: 99.5
             horizontalAlignment: Text.AlignRight
             text: "(recommended)"
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 11 })
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -301,7 +301,7 @@ Item {
                     id: hintInput
                     width: parent.width
                     wrapMode: TextEdit.Wrap
-                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                     color: sheet.labelInk
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                     selectByMouse: true
@@ -321,8 +321,9 @@ Item {
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 })
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -336,8 +337,9 @@ Item {
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Choose"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 })
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }
