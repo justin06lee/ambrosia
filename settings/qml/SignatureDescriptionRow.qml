@@ -16,13 +16,14 @@ Rectangle {
     signal optionChanged(int index)
 
     Text {
-        x: 1
-        y: 4
+        x: 0.5
+        y: 3.5
         text: "Description:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // NSPopUpButton: x=81.5..252 (w=170.5), y=0..24 (h=24), r=6
@@ -38,13 +39,14 @@ Rectangle {
             : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
-            x: 12.5
-            y: 4
+            x: 12
+            y: 3.5
             text: root.options[root.currentIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
