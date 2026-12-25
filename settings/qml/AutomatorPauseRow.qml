@@ -31,9 +31,9 @@ Item {
         text: "for"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -56,7 +56,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.durationText = text
                 root.durationEdited(text)
@@ -81,7 +82,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {

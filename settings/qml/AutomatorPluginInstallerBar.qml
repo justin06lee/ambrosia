@@ -41,7 +41,8 @@ Item {
         font.pixelSize: 13
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     // AMPathPopUpButton (207.5, 2, 215.5x24)
@@ -64,7 +65,8 @@ Item {
             font.pixelSize: 13
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {

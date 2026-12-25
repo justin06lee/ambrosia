@@ -69,11 +69,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Repeat"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -130,11 +132,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Shuffle"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
