@@ -81,9 +81,15 @@ Rectangle {
                 font.weight: segment.modelData.bold ? 700 : 400
                 font.italic: !!segment.modelData.italic
                 font.underline: !!segment.modelData.underline
-                font.strikeout: !!segment.modelData.strike
                 color: segment.modelData.on ? "#ffffff" : Look.glyph
                 renderType: Text.NativeRendering
+            }
+            Rectangle {
+                visible: !!segment.modelData.strike
+                anchors.centerIn: parent
+                width: 11
+                height: 1
+                color: segment.modelData.on ? "#ffffff" : Look.glyph
             }
             MouseArea {
                 id: area

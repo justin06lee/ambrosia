@@ -149,7 +149,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -260,7 +260,7 @@ Rectangle {
             color: root.activeControls ? "#ffffff" : root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 500
+            font.weight: 600
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }

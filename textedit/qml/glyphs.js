@@ -18,7 +18,7 @@ var glyphs = {
     alignCenter: { stroke: "M4 5.5h16M6.5 10h11M4 14.5h16M6.5 19h11", width: 1.35 },
     alignRight: { stroke: "M4 5.5h16M9 10h11M4 14.5h16M9 19h11", width: 1.35 },
     alignJustify: { stroke: "M4 5.5h16M4 10h16M4 14.5h16M4 19h16", width: 1.35 },
-    list: { stroke: "M9.0 6.5h11.0M9.0 12h11.0M9.0 17.5h11.0M5.0 4.8v3.4M3.5 5.6l3.0 1.8M6.5 5.6l-3.0 1.8", fill: "M3.8 10.8h2.4v2.4H3.8z" + circle(5.0, 17.5, 1.15), width: 1.35 },
+    list: { stroke: "M9.0 6.5h11.0M9.0 12h11.0M9.0 17.5h11.0M5.0 5.1v2.8M3.8 5.8l2.4 1.4M6.2 5.8l-2.4 1.4M5.0 10.6v2.8M3.8 11.3l2.4 1.4M6.2 11.3l-2.4 1.4M5.0 16.1v2.8M3.8 16.8l2.4 1.4M6.2 16.8l-2.4 1.4", width: 1.25 },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
