@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -26,8 +26,9 @@ Item {
         text: root.promptLabel
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -36,9 +37,9 @@ Item {
         width: 322
         height: 72
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextEdit {
             anchors.fill: parent
@@ -48,9 +49,10 @@ Item {
             onTextChanged: root.valueText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -60,15 +62,16 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -84,15 +87,16 @@ Item {
         width: 84
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

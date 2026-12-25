@@ -36,7 +36,7 @@ Item {
                 y: 5
                 width: 1
                 height: 16
-                color: root.dark ? "#454545" : "#e5e5e5"
+                color: root.dark ? "#424242" : "#e5e5e5"
             }
         }
 
@@ -47,8 +47,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -58,8 +59,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -69,7 +71,7 @@ Item {
         width: parent.width
         height: 1
         z: 2
-        color: root.dark ? "#3d3d3d" : "#e5e5e5"
+        color: root.dark ? "#383838" : "#e5e5e5"
     }
     Rectangle {
         x: 0
@@ -101,8 +103,9 @@ Item {
                 text: modelData.line !== undefined ? String(modelData.line) : String(index + 1)
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -112,9 +115,10 @@ Item {
                 text: modelData.message !== undefined ? String(modelData.message) : String(modelData)
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                 elide: Text.ElideRight
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
