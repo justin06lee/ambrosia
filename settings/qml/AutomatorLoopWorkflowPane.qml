@@ -59,7 +59,8 @@ Item {
                 : (root.dk ? "#5a5959" : "#bdbdbd")
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -115,8 +116,8 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -141,7 +142,8 @@ Item {
                 : (root.dk ? "#5a5959" : "#bdbdbd")
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: {
                 root.stopCount = text

@@ -28,9 +28,9 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -45,15 +45,17 @@ Item {
 
         TextInput {
             anchors.fill: parent
-            anchors.leftMargin: 6
+            anchors.leftMargin: 7
             anchors.rightMargin: 6
+            anchors.bottomMargin: 1
             verticalAlignment: TextInput.AlignVCenter
             text: root.albumName
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.albumName = text
                 root.albumNameEdited(text)

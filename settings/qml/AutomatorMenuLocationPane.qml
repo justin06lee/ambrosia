@@ -23,14 +23,14 @@ Item {
     }
 
     Text {
-        x: 4; width: 41.5; y: 14
+        x: 4; width: 43; y: 14.5
         horizontalAlignment: Text.AlignRight
         text: "Name:"
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -43,26 +43,26 @@ Item {
             visible: root.menuName.length === 0
             text: root.placeholderText
             color: root.dk ? "#9e9e9e" : "#777777"
-            font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         }
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter; text: root.menuName
-            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             clip: true
             onTextEdited: root.menuName = text
         }
     }
 
     Text {
-        x: 4; width: 41.5; y: 40
+        x: 4; width: 43; y: 39
         horizontalAlignment: Text.AlignRight
         text: "Where:"
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     component RadioOpt: Item {
@@ -76,7 +76,7 @@ Item {
             color: ro.checked ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
             Rectangle { visible: ro.checked; anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: root.dk ? "#e3e2e2" : "#212121" }
         }
-        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: ro.label; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: ro.label; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: ro.picked() }
     }
 
