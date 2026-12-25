@@ -22,7 +22,7 @@ Rectangle {
     implicitHeight: 266
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     onDarkChanged: {
         spinnerCanvas.requestPaint()
@@ -70,7 +70,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -91,7 +92,7 @@ Rectangle {
                 ctx.beginPath()
                 ctx.arc(6.5, 6.5, 6.2, 0, Math.PI * 2)
                 ctx.fill()
-                ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
+                ctx.strokeStyle = root.dark ? "#1e1e1e" : "#ffffff"
                 ctx.lineWidth = 1.5
                 ctx.lineCap = "round"
                 ctx.beginPath()
@@ -121,7 +122,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Source popup button (81.5, 36.5, 129×24, r=6)
@@ -132,7 +134,7 @@ Rectangle {
         width: 129
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             x: 12
@@ -143,7 +145,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -191,7 +194,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -200,7 +204,7 @@ Rectangle {
         width: 221.5
         height: 36
         radius: 10
-        color: root.dark ? "#2b2929" : "#f7f7f7"
+        color: root.dark ? "#282828" : "#f9f9f9"
 
         Text {
             x: 20
@@ -209,7 +213,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
     }
 
@@ -222,7 +227,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -231,7 +237,7 @@ Rectangle {
         width: 221.5
         height: 36
         radius: 10
-        color: root.dark ? "#2b2929" : "#f7f7f7"
+        color: root.dark ? "#282828" : "#f9f9f9"
 
         Text {
             x: 20
@@ -240,7 +246,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
     }
 
@@ -253,7 +260,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -262,7 +270,7 @@ Rectangle {
         width: 451
         height: 36
         radius: 10
-        color: root.dark ? "#2b2929" : "#f7f7f7"
+        color: root.dark ? "#282828" : "#f9f9f9"
 
         Text {
             x: 20
@@ -271,7 +279,8 @@ Rectangle {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
     }
 }
