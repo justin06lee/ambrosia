@@ -49,7 +49,7 @@ Item {
             Rectangle {
                 visible: rb.checked
                 anchors.centerIn: parent
-                width: 6; height: 6; radius: 3
+                width: 5; height: 5; radius: 2.5
                 color: rb.rowEnabled ? root.ctrlDot : root.disDot
             }
         }

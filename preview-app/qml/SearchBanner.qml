@@ -164,9 +164,9 @@ Rectangle {
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(7.5, 2.0);
-                    c.lineTo(3.5, 6.0);
-                    c.lineTo(7.5, 10.0);
+                    c.moveTo(7.0, 1.5);
+                    c.lineTo(2.8, 6.0);
+                    c.lineTo(7.0, 10.5);
                     c.stroke();
                 }
             }
@@ -199,9 +199,9 @@ Rectangle {
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(4.5, 2.0);
-                    c.lineTo(8.5, 6.0);
-                    c.lineTo(4.5, 10.0);
+                    c.moveTo(5.0, 1.5);
+                    c.lineTo(9.2, 6.0);
+                    c.lineTo(5.0, 10.5);
                     c.stroke();
                 }
             }
