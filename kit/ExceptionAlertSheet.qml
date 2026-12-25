@@ -64,7 +64,7 @@ Rectangle {
     }
 
     Text {
-        x: 92; y: 20; width: 367; height: 16
+        x: 92; y: 20.5; width: 367; height: 16
         text: root.heading
         color: root.labelInk
         font.family: Theme.uiFont
@@ -140,6 +140,7 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Show Details"
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -174,6 +175,7 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Crash"
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -208,6 +210,7 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Continue"
             color: root.ctrlInk
             font.family: Theme.uiFont
