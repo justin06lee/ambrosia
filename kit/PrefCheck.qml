@@ -79,7 +79,7 @@ Item {
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 strokeColor: control.front ? control.checkInk : control.dark ? "#e1e1e1" : "#ffffff"
-                strokeWidth: 1.9
+                strokeWidth: 2.15
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
@@ -97,7 +97,7 @@ Item {
     }
     Text {
         id: label
-        x: control.box + (control.size < 13 ? 4 : 7)
+        x: control.box + (control.size < 13 ? 4 : 5)
         anchors.verticalCenter: parent.verticalCenter
         text: control.text
         color: control.colors.label.primary

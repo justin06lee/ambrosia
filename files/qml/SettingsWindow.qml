@@ -143,10 +143,10 @@ PreferencesWindow {
             Text {
                 x: 51
                 y: 355
-                width: 312
+                width: 302
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 13
+                lineHeight: 13.5
                 text: "Suggested names when renaming, saving, and editing files are based on file content and the names of other files in the folder."
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
