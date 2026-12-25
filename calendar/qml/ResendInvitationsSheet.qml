@@ -202,17 +202,18 @@ Item {
             }
         }
 
-        // Sharing Settings… button (x=20, y=183, w=134.5, h=24, r=6)
+        // Sharing Settings… button (x=20, y=183, w=134.5, h=24, r=7)
         Rectangle {
             x: 20
             y: 183
             width: 134.5
             height: 24
-            radius: 6
+            radius: 7
             color: shareArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.matchNib ? "Sharing Settings..." : "Sharing Settings…"
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
@@ -234,17 +235,18 @@ Item {
             }
         }
 
-        // Cancel button (x=280, y=183, w=84, h=24, r=6)
+        // Cancel button (x=280, y=183, w=84, h=24, r=7)
         Rectangle {
             x: 280
             y: 183
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
@@ -261,17 +263,18 @@ Item {
             }
         }
 
-        // OK button (x=376, y=183, w=84, h=24, r=6)
+        // OK button (x=376, y=183, w=84, h=24, r=7)
         Rectangle {
             x: 376
             y: 183
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.defaultInk
                 renderType: Text.NativeRendering

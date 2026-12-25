@@ -133,17 +133,18 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Open Reminders… button (20, 101, 135×24, r=6)
+        // Open Reminders… button (20, 101, 135×24, r=7)
         Rectangle {
             x: 20
             y: 101
             width: 135
             height: 24
-            radius: 6
+            radius: 7
             color: openArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.matchNib ? "Open Reminders..." : "Open Reminders…"
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
@@ -163,17 +164,18 @@ Item {
             }
         }
 
-        // OK button (433, 101, 72×24, r=6)
+        // OK button (433, 101, 72×24, r=7)
         Rectangle {
             x: 433
             y: 101
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.defaultPressed : sheet.defaultFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.defaultInk
                 renderType: Text.NativeRendering
