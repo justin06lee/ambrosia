@@ -24,10 +24,10 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color divColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color divColor: dark ? "#474646" : "#eaeaea"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color placeholderInk: dark ? "#a8a8a8" : "#8a8a8a"
     readonly property color disBorder: dark ? "#2f2d2d" : "#f2f2f2"
     readonly property color disInk: dark ? "#e0e0e0" : "#242424"
@@ -40,10 +40,11 @@ Rectangle {
         text: "Viewing"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         font.weight: Font.Bold
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Record type popup
@@ -57,7 +58,7 @@ Rectangle {
             color: root.ctrlInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Canvas {
             id: pop1Chev
@@ -85,10 +86,11 @@ Rectangle {
         text: "in node"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         font.weight: Font.Bold
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Node popup
@@ -102,7 +104,7 @@ Rectangle {
             color: root.ctrlInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Canvas {
             id: pop2Chev
@@ -168,7 +170,7 @@ Rectangle {
             color: root.placeholderInk
             verticalAlignment: Text.AlignVCenter
             visible: root.searchQuery === ""
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -179,6 +181,7 @@ Rectangle {
             color: root.labelInk
             verticalAlignment: TextInput.AlignVCenter
             clip: true
+            renderType: Text.NativeRendering
         }
     }
 
@@ -247,8 +250,9 @@ Rectangle {
             text: "Revert"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dirty ? root.ctrlInk : root.disInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; enabled: root.dirty; onClicked: root.revertClicked() }
     }
@@ -264,8 +268,9 @@ Rectangle {
             text: "Save"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dirty ? root.ctrlInk : root.disInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; enabled: root.dirty; onClicked: root.saveClicked() }
     }

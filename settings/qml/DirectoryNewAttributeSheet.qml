@@ -6,7 +6,7 @@ import Ambrosia 1.0
 Item {
     id: root
     implicitWidth: 433
-    implicitHeight: 135
+    implicitHeight: 128
     width: implicitWidth
     height: implicitHeight
 
@@ -20,10 +20,10 @@ Item {
     property bool dark: Theme.dark
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color labelColor: dark ? "#fbfbfb" : "#050505"
-    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
-    readonly property color controlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color controlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     onDarkChanged: chevronCanvas.requestPaint()
 
@@ -34,20 +34,21 @@ Item {
 
     Text {
         x: 20
-        y: 22
+        y: 15
         text: "New attribute of type:"
         color: root.labelColor
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        font.weight: Font.Normal
+        renderType: Text.NativeRendering
     }
 
     // Type popup button (x:159.5 y:20 w:253.5 h:20)
     Rectangle {
         id: typePopup
         x: 159.5
-        y: 20
+        y: 13
         width: 253.5
         height: 20
         radius: 5
@@ -59,8 +60,9 @@ Item {
             text: root.attributeType
             color: root.textColor
             font.family: Theme.uiFont
-            font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -103,7 +105,7 @@ Item {
     // Attribute name field (x:158.5 y:46 w:255.5 h:26)
     Rectangle {
         x: 158.5
-        y: 46
+        y: 39
         width: 255.5
         height: 26
         radius: 6
@@ -121,6 +123,7 @@ Item {
             color: root.labelColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             clip: true
         }
     }
@@ -128,7 +131,7 @@ Item {
     // Cancel button (x:269 y:91 w:66 h:24)
     Rectangle {
         x: 269
-        y: 91
+        y: 84
         width: 66
         height: 24
         radius: 6
@@ -140,7 +143,8 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -153,7 +157,7 @@ Item {
     // OK button (x:347 y:91 w:66 h:24)
     Rectangle {
         x: 347
-        y: 91
+        y: 84
         width: 66
         height: 24
         radius: 6
@@ -165,7 +169,8 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

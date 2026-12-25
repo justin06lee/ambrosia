@@ -30,18 +30,18 @@ Item {
         Text {
             x: 29.5; anchors.verticalCenter: parent.verticalCenter
             text: "Name"
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.weight: Font.Medium
             color: root.dark ? "#ffffff" : "#2c2c2c"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Rectangle { x: 204; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
 
         Text {
             x: 210.5; anchors.verticalCenter: parent.verticalCenter
             text: "Value"
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); font.weight: Font.Medium
             color: root.dark ? "#ffffff" : "#2c2c2c"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Rectangle { x: 455; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
     }
@@ -59,7 +59,7 @@ Item {
             width: 478
             height: 17
             radius: 6
-            color: root.dark ? "#2c2c2c" : "#f4f5f5"
+            color: root.dark ? "#2d2d2d" : "#f4f5f5"
         }
     }
 
@@ -69,7 +69,7 @@ Item {
     // + | - segmented pill
     Rectangle {
         x: 8; y: 213; width: 44; height: 20; radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Rectangle { x: 22; y: 3.5; width: 1; height: 13; color: root.dark ? "#646363" : "#b4b4b4" }
 
@@ -104,7 +104,7 @@ Item {
     Rectangle {
         id: modeSeg
         x: 72; y: 213; width: 148; height: 20; radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
         readonly property var labels: ["Text", "Data", "PList", "Image"]
         readonly property var xs: [0, 32, 64, 96, 148]
 
@@ -129,8 +129,9 @@ Item {
                     text: modeSeg.labels[index]
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
                     color: root.viewMode === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -157,7 +158,7 @@ Item {
         text: root.detailText
         font.family: Theme.uiFont; font.pixelSize: 11
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
         onTextChanged: root.detailText = text
     }
 }
