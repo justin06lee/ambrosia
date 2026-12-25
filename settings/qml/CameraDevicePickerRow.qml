@@ -9,7 +9,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     clip: true
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string labelText: "Camera"
@@ -19,12 +19,13 @@ Rectangle {
 
     Text {
         x: 0
-        y: 5.5
+        y: 4.5
         text: root.labelText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Popup pill: x=55..112.5 (w=57.5), y=0..24 (h=24), r=6
@@ -35,10 +36,10 @@ Rectangle {
         height: 24
         radius: 6
         color: !root.pickerEnabled
-            ? (root.dark ? "#2d2b2b" : "#f5f5f5")
+            ? (root.dark ? "#262626" : "#ececec")
             : (pickMa.pressed
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#353333" : "#ebebeb"))
+                ? (root.dark ? "#404040" : "#d4d4d4")
+                : (root.dark ? "#303030" : "#e3e3e3"))
 
         Text {
             visible: root.selectedCamera.length > 0
@@ -49,10 +50,11 @@ Rectangle {
             text: root.selectedCamera
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.pickerEnabled
-                ? (root.dark ? "#e0e0e0" : "#242424")
-                : (root.dark ? "#5a5959" : "#bdbdbd")
-            renderType: Text.QtRendering
+                ? (root.dark ? "#dfdfdf" : "#232323")
+                : (root.dark ? "#5c5c5c" : "#afafaf")
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -66,8 +68,8 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = root.pickerEnabled
-                    ? (root.dark ? "#e0e0e0" : "#242424")
-                    : (root.dark ? "#5a5959" : "#bdbdbd")
+                    ? (root.dark ? "#dfdfdf" : "#232323")
+                    : (root.dark ? "#5c5c5c" : "#afafaf")
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
