@@ -17,9 +17,9 @@ Item {
     readonly property var family: window.openedFamily
     readonly property var style: family?.styles[window.openedStyle] ?? null
     readonly property int size: Math.max(12, Book.specimenSize(window.sizes.page) - 2)
-    readonly property int box: Book.glyphBox(window.sizes.page) + 4
+    readonly property int box: Book.glyphBox(window.sizes.page) + 3
     readonly property real avail: Math.max(box, width - 50 - 67)
-    readonly property var fit: Book.columns(avail, box, 25)
+    readonly property var fit: Book.columns(avail, box, 24)
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
     property bool previewOpen: true
     property bool repertoireOpen: true
