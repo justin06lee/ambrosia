@@ -45,32 +45,29 @@ Rectangle {
         x: 186; y: 188.5; width: 112; height: 16
         Canvas {
             id: playIcon
-            x: 0; y: 0.5; width: 14; height: 14
+            x: 0; y: 1; width: 14; height: 14
+            property color ink: root.dark ? "#9e9e9e" : "#737373"
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                var ink = root.dark ? "#b0afaf" : "#555555"
-                ctx.strokeStyle = ink; ctx.lineWidth = 1.15
+                ctx.strokeStyle = ink; ctx.lineWidth = 1.1
                 ctx.beginPath()
-                ctx.arc(7, 7, 5.8, 0, Math.PI * 2)
+                ctx.arc(7, 7, 5.2, 0, Math.PI * 2)
                 ctx.stroke()
                 ctx.fillStyle = ink
                 ctx.beginPath()
-                ctx.moveTo(5.6, 4.4); ctx.lineTo(10.0, 7.0); ctx.lineTo(5.6, 9.6)
+                ctx.moveTo(5.7, 4.7); ctx.lineTo(9.7, 7.0); ctx.lineTo(5.7, 9.3)
                 ctx.closePath(); ctx.fill()
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { playIcon.requestPaint(); }
             }
         }
         Text {
-            x: 16; y: 0; height: 15
+            x: 18; y: 1; height: 15
             text: "Start streaming"
             color: root.bodyInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 12
             verticalAlignment: Text.AlignVCenter
             renderType: Text.NativeRendering
-            font.variableAxes: ({ "opsz": 13 })
+            font.variableAxes: ({ "opsz": 12 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.startStreamingClicked() }
     }

@@ -19,8 +19,8 @@ Rectangle {
     signal showAllClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color headerBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headerLine: dark ? "#383838" : "#e5e5e5"
@@ -58,7 +58,7 @@ Rectangle {
     }
 
     Text {
-        x: 99; y: 20; width: 403; height: 16
+        x: 99; y: 20.5; width: 403; height: 16
         text: "Show all messages?"
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
@@ -67,10 +67,12 @@ Rectangle {
     }
 
     Text {
-        x: 99; y: 44; width: 403; height: 56
+        x: 99; y: 44.5; width: 403; height: 60
         text: "A small number of processes account for a high volume of messages. To optimize performance, messages from these high-volume loggers are hidden. Showing all messages in this archive may adversely affect system performance."
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
         wrapMode: Text.WordWrap
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 14
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 11 })
     }
@@ -86,7 +88,7 @@ Rectangle {
         Rectangle {
             x: 1; y: 1; width: 480; height: 27; color: root.headerBg
             Text {
-                x: 10; y: 0; height: 27; text: "Process"
+                x: 10; y: 0.5; height: 27; text: "Process"
                 color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
                 renderType: Text.NativeRendering
@@ -94,7 +96,7 @@ Rectangle {
             }
             Rectangle { x: 231; y: 6; width: 1; height: 15; color: root.headerSep }
             Text {
-                x: 237; y: 0; width: 171; height: 27; text: "Messages"
+                x: 237; y: 0.5; width: 171; height: 27; text: "Messages"
                 color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
@@ -103,7 +105,7 @@ Rectangle {
             }
             Rectangle { x: 414; y: 6; width: 1; height: 15; color: root.headerSep }
             Text {
-                x: 420; y: 0; width: 25; height: 27; text: "%"
+                x: 420; y: 0.5; width: 20.5; height: 27; text: "%"
                 color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter

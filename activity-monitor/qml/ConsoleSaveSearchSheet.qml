@@ -19,13 +19,13 @@ Rectangle {
     signal saveClicked(string name)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 20; y: 22; width: 97.5; height: 16
+        x: 20; y: 22.5; width: 97.5; height: 16
         text: "Save Search As:"
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -56,7 +56,7 @@ Rectangle {
 
     Rectangle {
         x: 372; y: 50; width: 53.5; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Save"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Save"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveClicked(nameInput.text) }
     }
 }
