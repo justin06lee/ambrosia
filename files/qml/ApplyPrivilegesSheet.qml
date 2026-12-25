@@ -82,7 +82,7 @@ Item {
                     var a2 = a0 + step * 0.38
                     var a3 = a0 + step * 0.52
                     var a4 = a0 + step * 0.86
-                    var rIn = 11.2, rOut = 14.8
+                    var rIn = 11.8, rOut = 15.6
                     if (i === 0) c.moveTo(cx + rIn * Math.cos(a0), cy + rIn * Math.sin(a0))
                     else c.lineTo(cx + rIn * Math.cos(a0), cy + rIn * Math.sin(a0))
                     c.lineTo(cx + rOut * Math.cos(a1), cy + rOut * Math.sin(a1))
@@ -105,7 +105,7 @@ Item {
             text: "Applying privileges to “" + sheet.folderName + "”"
             textFormat: Text.PlainText
             color: sheet.labelInk
-            font.family: Theme.uiFont; font.pixelSize: 11
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
