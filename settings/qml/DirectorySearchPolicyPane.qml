@@ -31,8 +31,9 @@ Item {
         text: "Search Path:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -41,7 +42,7 @@ Item {
         width: 170
         height: 24
         radius: 7
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11.5
@@ -49,8 +50,9 @@ Item {
             text: root.searchPaths[root.searchPathIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -94,7 +96,7 @@ Item {
         height: 405
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         Item {
             x: 1
@@ -108,9 +110,10 @@ Item {
                 text: "Directory Domains"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 font.weight: Font.Medium
                 color: root.dark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 705; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
         }
@@ -148,7 +151,7 @@ Item {
                     height: index === 0 ? 17.5 : 18
                     color: (index % 2 === 0)
                            ? (root.dark ? "#1e1e1e" : "#ffffff")
-                           : (root.dark ? "#2c2c2c" : "#f4f5f5")
+                           : (root.dark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
 
@@ -169,7 +172,7 @@ Item {
                         text: modelData
                         font.family: Theme.uiFont; font.pixelSize: 11
                         color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -240,8 +243,9 @@ Item {
         text: "Drag directory domains into the order you prefer."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         font.weight: Font.DemiBold
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

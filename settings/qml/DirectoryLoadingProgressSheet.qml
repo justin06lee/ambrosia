@@ -5,7 +5,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 302
-    implicitHeight: 106
+    implicitHeight: 105
 
     property bool dark: Theme.dark
     readonly property bool isDark: dark
@@ -19,32 +19,34 @@ Item {
 
     Text {
         x: 50.5
-        y: 21.5
+        y: 20.5
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 48
-        y: 62
+        y: 61
         width: 206
         height: 8
         radius: 4
-        color: root.dark ? "#353333" : "#f0f0f0"
+        color: root.dark ? "#3b3a3a" : "#f3f3f3"
         border.width: 0.5
-        border.color: root.dark ? "#3d3b3b" : "#dfdfdf"
+        border.color: root.dark ? "#454444" : "#e5e5e5"
+        clip: true
 
         Rectangle {
-            x: 0
+            x: root.progress > 0.0 ? 0 : -4
             y: 0
-            width: Math.max(4, Math.min(206, Math.round(206 * root.progress)))
+            width: root.progress > 0.0 ? Math.max(8, Math.min(206, Math.round(206 * root.progress))) : 8
             height: 8
             radius: 4
-            color: root.progress > 0.0 ? Theme.accent.bg : "#aaaaaa"
+            color: root.progress > 0.0 ? Theme.accent.bg : (root.dark ? "#767575" : "#a8a8a8")
         }
     }
 }
