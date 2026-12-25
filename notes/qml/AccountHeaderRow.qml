@@ -41,20 +41,20 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.infoClicked() }
     }
 
-    // Inline blue pop-up button "All Selected" (x=25.5, y=59.5)
+    // Inline blue pop-up button "All Selected" (x=25.5, y=60)
     Item {
-        x: 25.5; y: 59.5; width: 82; height: 14
+        x: 25.5; y: 60; width: 82; height: 14
         Text {
             id: filterTxt
             x: 0; y: 0; height: 14
             text: root.accountFilter
             color: root.blueInk
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 12 })
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 11 })
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: filterTxt.implicitWidth + 3.5; y: 0.5; width: 9; height: 13
+            x: filterTxt.implicitWidth + 3.5; y: 0; width: 10; height: 14
             property color ink: root.blueInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -65,8 +65,8 @@ Rectangle {
                 ctx.lineWidth = 1.45;
                 ctx.lineCap = "round"; ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(1.8, 4.6); ctx.lineTo(4.5, 1.8); ctx.lineTo(7.2, 4.6);
-                ctx.moveTo(1.8, 8.4); ctx.lineTo(4.5, 11.2); ctx.lineTo(7.2, 8.4);
+                ctx.moveTo(2.0, 4.8); ctx.lineTo(5.0, 2.0); ctx.lineTo(8.0, 4.8);
+                ctx.moveTo(2.0, 9.2); ctx.lineTo(5.0, 12.0); ctx.lineTo(8.0, 9.2);
                 ctx.stroke();
             }
         }
@@ -83,7 +83,7 @@ Rectangle {
             text: root.upgradeLabel
             color: root.pillInk
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; font.variableAxes: ({ "opsz": 11 })
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.upgradeClicked() }
     }

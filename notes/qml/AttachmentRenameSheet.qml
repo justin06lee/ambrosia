@@ -199,6 +199,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
                 text: "Save"
                 textFormat: Text.PlainText
