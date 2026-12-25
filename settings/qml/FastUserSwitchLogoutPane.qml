@@ -42,8 +42,9 @@ Item {
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.dark ? "#fafafa" : "#060606"
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
             }
         }
@@ -65,9 +66,9 @@ Item {
             var cy = 8.0
             ctx.lineCap = "round"
             ctx.lineWidth = 1.6
-            for (var i = 0; i < 12; i++) {
-                var a = (i * 30 - 90) * Math.PI / 180.0
-                var alpha = 0.18 + (i / 11.0) * 0.62
+            for (var i = 0; i < 8; i++) {
+                var a = (i * 45 - 90) * Math.PI / 180.0
+                var alpha = 0.14 + (i / 7.0) * 0.44
                 ctx.strokeStyle = root.dark
                     ? "rgba(180,180,180," + alpha.toFixed(2) + ")"
                     : "rgba(110,110,110," + alpha.toFixed(2) + ")"
@@ -86,7 +87,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

@@ -6,7 +6,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 450
-    implicitHeight: 401
+    implicitHeight: 397
     width: implicitWidth
     height: implicitHeight
 
@@ -21,15 +21,16 @@ Item {
     }
 
     Rectangle {
-        x: 254; y: 357; width: 82; height: 24; radius: 7
-        color: root.dark ? "#353333" : "#ebebeb"
+        x: 254; y: 353; width: 82; height: 24; radius: 6
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent
@@ -38,15 +39,16 @@ Item {
     }
 
     Rectangle {
-        x: 348; y: 357; width: 82; height: 24; radius: 7
-        color: root.dark ? "#353333" : "#ebebeb"
+        x: 348; y: 353; width: 82; height: 24; radius: 6
+        color: root.dark ? "#3b3a3a" : "#efefef"
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent

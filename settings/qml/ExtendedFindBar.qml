@@ -19,16 +19,16 @@ Rectangle {
     signal nextClicked()
     signal doneClicked()
 
-    // Match count: x=85.5..137.5, y=9
+    // Match count: x=85.5..137.0, y=9
     Text {
-        x: 85
+        x: 85.5
         y: 9
         text: root.matchCountText
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Match mode popup pill: x=146..246.5 (w=100.5), y=5.5..25.5 (h=20), r=5
@@ -40,16 +40,17 @@ Rectangle {
         radius: 5
         color: modeMa.pressed
             ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             x: 11
             anchors.verticalCenter: parent.verticalCenter
             text: root.matchMode
             font.family: Theme.uiFont
-            font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -129,26 +130,29 @@ Rectangle {
 
         Text {
             visible: searchInput.text.length === 0
-            x: 20
+            x: 21
             anchors.verticalCenter: parent.verticalCenter
             text: "Search"
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
             color: root.dark ? "#9e9e9e" : "#767676"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
             id: searchInput
-            x: 20
+            x: 21
             width: parent.width - 28
             anchors.verticalCenter: parent.verticalCenter
             text: root.searchText
             onTextEdited: root.searchText = text
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
             color: root.dark ? "#fafafa" : "#060606"
             selectByMouse: true
+            renderType: Text.NativeRendering
         }
     }
 
@@ -159,7 +163,7 @@ Rectangle {
         width: 38
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Rectangle {
             x: 19
@@ -190,15 +194,16 @@ Rectangle {
         radius: 6
         color: doneMa.pressed
             ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
-            font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

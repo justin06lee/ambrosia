@@ -27,7 +27,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     component OptionCheck: Item {
@@ -44,8 +44,8 @@ Item {
             height: 16
             radius: 4
             color: parent.checked
-                ? (root.isDark ? "#434141" : "#dbdbdb")
-                : (root.isDark ? "#393838" : "#e6e6e6")
+                ? (root.isDark ? "#3d3d3d" : "#d3d3d3")
+                : (root.isDark ? "#343434" : "#dedede")
 
             Canvas {
                 id: chkCanvas
@@ -76,8 +76,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -90,18 +91,19 @@ Item {
     Text {
         x: 0
         y: 0
-        width: 144
+        width: 126.5
         text: "Options:"
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.isDark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     OptionCheck {
-        x: 154
+        x: 136.5
         y: 0
         checked: root.manuallyManage
         label: "Manually manage music"
@@ -109,7 +111,7 @@ Item {
     }
 
     OptionCheck {
-        x: 154
+        x: 136.5
         y: 24
         checked: root.syncOnlyChecked
         label: "Sync only checked songs"
@@ -117,7 +119,7 @@ Item {
     }
 
     OptionCheck {
-        x: 154
+        x: 136.5
         y: 48
         checked: root.convertHigherBitrate
         label: "Convert higher bit rate songs to"
@@ -125,12 +127,12 @@ Item {
     }
 
     Rectangle {
-        x: 170
+        x: 152.5
         y: 68
         width: 134.5
         height: 24
         radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 12
@@ -140,8 +142,9 @@ Item {
             text: root.bitrates[root.bitrateIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -179,7 +182,7 @@ Item {
     }
 
     OptionCheck {
-        x: 154
+        x: 136.5
         y: 100
         checked: root.enableSoundCheck
         label: "Enable Sound Check"
@@ -187,7 +190,7 @@ Item {
     }
 
     OptionCheck {
-        x: 154
+        x: 136.5
         y: 124
         checked: root.enableDiskUse
         label: "Enable disk use"
@@ -195,7 +198,7 @@ Item {
     }
 
     OptionCheck {
-        x: 154
+        x: 136.5
         y: 148
         checked: root.enableVoiceOver
         label: "Enable VoiceOver"
@@ -203,22 +206,23 @@ Item {
     }
 
     Text {
-        x: 174
+        x: 156.5
         y: 172
         text: "Language:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.isDark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
-        x: 245.5
+        x: 228
         y: 172
         width: 57.5
         height: 24
         radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             visible: root.languageIndex >= 0 && root.languageIndex < root.languages.length
@@ -229,8 +233,9 @@ Item {
             text: visible ? root.languages[root.languageIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -271,20 +276,21 @@ Item {
     }
 
     Text {
-        x: 174
+        x: 156.5
         y: 204
         width: 479
         text: "Select the language for your status messages and playlists. VoiceOver will automatically\nselect the spoken language for your songs and artists."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
-        color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        color: root.isDark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     OptionCheck {
-        x: 154
+        x: 136.5
         y: 240
         checked: root.limitVolume
         label: "Limit maximum volume"
@@ -294,7 +300,7 @@ Item {
     // Volume limit slider (track 256x6, white capsule knob 20x16)
     Item {
         id: volSlider
-        x: 170
+        x: 152.5
         y: 262
         width: 256
         height: 16
@@ -305,7 +311,7 @@ Item {
             width: parent.width
             height: 6.0
             radius: 3.0
-            color: root.isDark ? "#393838" : "#e6e6e6"
+            color: root.isDark ? "#343434" : "#dedede"
         }
 
         Rectangle {
@@ -314,7 +320,7 @@ Item {
             width: Math.max(6.0, root.maxVolume * (parent.width - 20) + 10)
             height: 6.0
             radius: 3.0
-            color: root.isDark ? "#565454" : "#c5c5c5"
+            color: root.isDark ? "#505050" : "#bdbdbd"
         }
 
         Rectangle {
@@ -339,7 +345,7 @@ Item {
     }
 
     OptionCheck {
-        x: 170
+        x: 152.5
         y: 280
         checked: root.preventVolumeChanges
         label: "Prevent changes to volume limit"
@@ -347,20 +353,21 @@ Item {
     }
 
     Rectangle {
-        x: 154
+        x: 136.5
         y: 311
         width: 172.5
         height: 24
         radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Configure Accessibility..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -371,20 +378,21 @@ Item {
     }
 
     Rectangle {
-        x: 154
+        x: 136.5
         y: 345
         width: 172.5
         height: 24
         radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Reset Warnings"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
