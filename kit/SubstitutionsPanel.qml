@@ -80,12 +80,12 @@ Rectangle {
         }
 
         Text {
-            x: 18; y: -0.5; height: 14
+            x: 18; y: 0; height: 14
             text: parent.label
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -124,12 +124,12 @@ Rectangle {
         }
 
         Text {
-            x: 10; y: 0; width: parent.width - 26; height: 20
+            x: 10; y: -0.5; width: parent.width - 26; height: 20
             text: qPop.label
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -144,7 +144,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.35
+                ctx.lineWidth = 1.65
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -205,11 +205,12 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: parent.label
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }

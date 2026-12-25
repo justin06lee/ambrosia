@@ -88,7 +88,7 @@ Rectangle {
             Rectangle {
                 visible: !!segment.modelData.strike
                 anchors.centerIn: parent
-                width: 11
+                width: 8.5
                 height: 1
                 color: segment.modelData.on ? "#ffffff" : Look.glyph
             }
