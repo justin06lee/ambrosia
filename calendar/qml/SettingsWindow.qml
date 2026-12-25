@@ -15,14 +15,14 @@ PreferencesWindow {
 
     wide: tabs[current]?.wide ?? 537
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#2b2929" : "#ffffff"
-    ground: dark ? "#242222" : "#ffffff"
+    strip: dark ? "#2d2d2c" : "#ffffff"
+    ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#383636" : "#e5e5e5"
     accent: Look.red
     readonly property color ruleColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color boxFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color groundPopup: dark ? "#353333" : "#ebebeb"
-    readonly property color cardPopup: dark ? "#3b3939" : "#e4e4e4"
+    readonly property color boxFill: dark ? "#2e2d2c" : "#f7f7f7"
+    readonly property color groundPopup: dark ? "#383737" : "#ebebeb"
+    readonly property color cardPopup: dark ? "#41403f" : "#e4e4e4"
     readonly property color disabledPopup: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color checkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color checkAccent: dark ? "#ff484a" : "#fa373b"
@@ -38,9 +38,9 @@ PreferencesWindow {
 
     component Name: Text {
         property real mid
-        property real rightEdge: 280
+        property real rightEdge: 281
         x: rightEdge - implicitWidth
-        y: mid - height / 2
+        y: mid - height / 2 + 0.5
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -139,6 +139,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
                 renderType: Text.NativeRendering
@@ -198,11 +199,12 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.hoursShown = value
             }
             Text {
-                x: 360.5; y: 291.5 - height / 2
+                x: 360.5; y: 291.5 - height / 2 + 0.5
                 text: "hours at a time"
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
 
@@ -395,6 +397,7 @@ PreferencesWindow {
                 }
                 PrefCheck {
                     x: 98; y: 97.5
+                    enabled: false
                     dark: settings.dark
                     front: settings.looksActive
                     accent: settings.checkAccent
@@ -485,6 +488,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
                 onLinkActivated: App.openSettings("spotlight")
                 MouseArea {

@@ -65,7 +65,7 @@ Item {
         width: control.box
         height: control.box
         radius: control.box * 0.28
-        color: control.checked && control.front ? control.accent
+        color: control.checked && control.front && control.enabled ? control.accent
              : control.checked ? (control.dark ? "#545250" : "#d8d8d8")
              : control.offFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0

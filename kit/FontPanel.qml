@@ -32,9 +32,9 @@ Window {
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Sampled in true sRGB from live active macOS 27.3 Golden Gate NSFontPanel (Dark & Light).
-    readonly property color left: dark ? "#2b2a27" : "#efefee"
-    readonly property color right: dark ? "#20201e" : "#ffffff"
-    readonly property color barFill: dark ? "#20201e" : "#ffffff"
+    readonly property color left: dark ? "#2a2a2a" : "#f4f4f4"
+    readonly property color right: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color barFill: dark ? "#272828" : "#ffffff"
     readonly property color divider: Theme.increaseContrast ? (dark ? "#8e8883" : "#8c8b8a") : (dark ? "#4b4a48" : "#dad9d8")
     readonly property color tile: dark ? "#181817" : "#ffffff"
     readonly property color chosenFamilyActive: Theme.accent.bg
@@ -560,7 +560,12 @@ Window {
             height: 38
             topRightRadius: 14
             color: panel.barFill
-            // macOS 27.3 seamless top bar (no horizontal divider rule beneath controls).
+            Rectangle {
+                y: parent.height - 0.5
+                width: parent.width
+                height: 0.5
+                color: panel.divider
+            }
             DragHandler {
                 target: null
                 onActiveChanged: if (active) panel.startSystemMove()
