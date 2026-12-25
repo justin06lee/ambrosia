@@ -156,7 +156,7 @@ Window {
             x: 67.5 - width
             y: 0
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: Theme.dark ? 600 : 500
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.label
@@ -167,7 +167,7 @@ Window {
             y: 0
             width: field.width - x - 10
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: Theme.dark ? 500 : 400
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.value
@@ -752,6 +752,7 @@ Window {
                                 font.family: Theme.monoFont
                                 font.pixelSize: 11
                                 font.weight: 500
+                                font.variableAxes: ({ "opsz": 11 })
                                 lineHeightMode: Text.FixedHeight
                                 lineHeight: 14
                                 color: Theme.dark ? "#ffffff" : "#000000"
