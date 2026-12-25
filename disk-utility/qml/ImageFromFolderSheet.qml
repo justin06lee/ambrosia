@@ -105,7 +105,7 @@ Item {
             color: sheet.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -124,16 +124,16 @@ Item {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = sheet.btnInk;
-                c.lineWidth = 1.65;
+                c.lineWidth = 1.25;
                 c.lineCap = "round";
                 c.lineJoin = "round";
                 c.beginPath();
-                c.moveTo(3.5, 4.7);
-                c.lineTo(6.0, 2.2);
-                c.lineTo(8.5, 4.7);
-                c.moveTo(3.5, 7.3);
-                c.lineTo(6.0, 9.8);
-                c.lineTo(8.5, 7.3);
+                c.moveTo(3.6, 4.9);
+                c.lineTo(6.0, 2.5);
+                c.lineTo(8.4, 4.9);
+                c.moveTo(3.6, 7.1);
+                c.lineTo(6.0, 9.5);
+                c.lineTo(8.4, 7.1);
                 c.stroke();
             }
         }
@@ -179,7 +179,7 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
@@ -204,7 +204,7 @@ Item {
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight
@@ -241,7 +241,7 @@ Item {
                     color: sheet.btnInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: sheet.dark ? 500 : 400
+                    font.weight: Font.Normal
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
