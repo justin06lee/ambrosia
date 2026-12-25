@@ -35,7 +35,7 @@ Item {
         color: !button.enabled
             ? (Theme.dark ? "#343332" : "#e9e9e9")
             : button.primary
-                ? (area.pressed ? Theme.accent.pressed : Theme.accent.bg)
+                ? (area.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg))
                 : (area.pressed ? (Theme.dark ? "#646261" : "#d0d0d0") : (Theme.dark ? "#565656" : "#e2e2e2"))
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: (Theme.increaseContrast || Theme.showBorders)
@@ -48,7 +48,7 @@ Item {
         anchors.centerIn: parent
         text: button.text
         style: Theme.text.body
-        font.weight: button.primary ? Font.DemiBold : Font.Normal
+        font.weight: button.primary ? Font.DemiBold : Font.Medium
         font.variableAxes: ({ "opsz": 13 })
         color: !button.enabled
             ? (Theme.dark ? "#767574" : "#a8a8a8")
