@@ -121,7 +121,7 @@ Rectangle {
         Keys.onReturnPressed: event => { root.toggleCertificateClicked(); event.accepted = true; }
         Keys.onEnterPressed: event => { root.toggleCertificateClicked(); event.accepted = true; }
         Rectangle { visible: certBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: certBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
-        Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -0.5; anchors.verticalCenterOffset: 0.5; text: root.showingCertificate ? "Hide Certificate" : "Show Certificate"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -1; anchors.verticalCenterOffset: 0.5; text: root.showingCertificate ? "Hide Certificate" : "Show Certificate"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleCertificateClicked() }
     }
 

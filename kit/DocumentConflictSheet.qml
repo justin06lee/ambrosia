@@ -107,6 +107,7 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -141,6 +142,8 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: 0.5
+            anchors.verticalCenterOffset: 0.5
             text: "Keep Selected"
             color: root.ctrlInk
             font.family: Theme.uiFont
