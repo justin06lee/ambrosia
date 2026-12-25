@@ -36,8 +36,8 @@ Rectangle {
     z: 2
     width: parent.width
     height: standard ? 32 : 24
-    topLeftRadius: 14
-    topRightRadius: 14
+    topLeftRadius: standard ? 16 : 14
+    topRightRadius: standard ? 16 : 14
     color: band
 
     DragHandler {
@@ -87,7 +87,7 @@ Rectangle {
                         width: bar.lightSize * 0.64
                         height: Math.max(1.8, bar.lightSize * 0.2)
                         radius: height / 2
-                        color: bar.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
+                        color: bar.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.16)
                     }
                 }
                 // Unlit / disabled orb matching macOS 27.3 Settings & utility panels.
