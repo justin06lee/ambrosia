@@ -23,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -33,7 +33,8 @@ Item {
         color: root.dk ? "#808080" : "#8b8b8b"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     component PopupRow: Item {
@@ -61,7 +62,8 @@ Item {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -69,10 +71,10 @@ Item {
             y: 0
             width: 150.5
             height: 24
-            radius: 7
+            radius: 6
             color: pArea.pressed
-                   ? (root.dk ? "#464646" : "#e0e0e0")
-                   : (root.dk ? "#353333" : "#ebebeb")
+                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+                   : (root.dk ? "#303030" : "#e3e3e3")
 
             Text {
                 x: 12
@@ -83,7 +85,8 @@ Item {
                 color: root.dk ? "#dfdfdf" : "#232323"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -157,7 +160,8 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -176,7 +180,7 @@ Item {
             width: parent.width
             height: 4
             radius: 2
-            color: root.dk ? "#393838" : "#e6e6e6"
+            color: root.dk ? "#343434" : "#dedede"
         }
 
         // Active left track
@@ -186,7 +190,7 @@ Item {
             width: sliderWrap.knobCenterX
             height: 4
             radius: 2
-            color: root.dk ? "#545454" : "#c5c5c5"
+            color: root.dk ? "#515151" : "#bfbfbf"
         }
 
         // 10 tick marks below track
@@ -232,7 +236,8 @@ Item {
         color: root.dk ? "#808080" : "#8b8b8b"
         font.family: Theme.uiFont
         font.pixelSize: 9
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 9 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -242,7 +247,8 @@ Item {
         color: root.dk ? "#808080" : "#8b8b8b"
         font.family: Theme.uiFont
         font.pixelSize: 9
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 9 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -250,10 +256,10 @@ Item {
         y: 187
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: cancelArea.pressed
-               ? (root.dk ? "#464646" : "#e0e0e0")
-               : (root.dk ? "#353333" : "#ebebeb")
+               ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+               : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -261,7 +267,8 @@ Item {
             color: root.dk ? "#dfdfdf" : "#232323"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -276,10 +283,10 @@ Item {
         y: 187
         width: 66
         height: 24
-        radius: 7
+        radius: 6
         color: okArea.pressed
-               ? (root.dk ? "#464646" : "#e0e0e0")
-               : (root.dk ? "#353333" : "#ebebeb")
+               ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+               : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -287,7 +294,8 @@ Item {
             color: root.dk ? "#dfdfdf" : "#232323"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

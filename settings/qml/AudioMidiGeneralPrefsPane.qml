@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -30,8 +30,9 @@ Item {
         text: "When application launches:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fbfbfb" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component RadioOption: Item {
@@ -46,8 +47,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: ro.checked
-                   ? (root.isDark ? "#434141" : "#dbdbdb")
-                   : (root.isDark ? "#393838" : "#e6e6e6")
+                   ? (root.isDark ? "#484848" : "#e2e2e2")
+                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
 
             Rectangle {
                 visible: ro.checked
@@ -63,8 +64,9 @@ Item {
             text: ro.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -107,8 +109,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: sc.active
-                   ? (sc.checked ? (root.isDark ? "#434141" : "#dbdbdb") : (root.isDark ? "#393838" : "#e6e6e6"))
-                   : (sc.checked ? (root.isDark ? "#343232" : "#ececec") : (root.isDark ? "#2f2d2d" : "#f2f2f2"))
+                   ? (sc.checked ? (root.isDark ? "#484848" : "#e2e2e2") : (root.isDark ? "#3d3d3d" : "#ebebeb"))
+                   : (sc.checked ? (root.isDark ? "#343434" : "#efefef") : (root.isDark ? "#2f2f2f" : "#f5f5f5"))
 
             Canvas {
                 id: tickC
@@ -141,10 +143,11 @@ Item {
             text: sc.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: sc.active
                    ? (root.isDark ? "#dedddd" : "#272727")
                    : (root.isDark ? "#5a5959" : "#bdbdbd")
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

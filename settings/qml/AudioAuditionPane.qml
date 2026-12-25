@@ -25,7 +25,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#ffffff"
     }
 
     // Monitor label + Source | Encoded segmented control
@@ -36,8 +36,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -45,16 +46,16 @@ Item {
         y: 13.5
         width: 144.5
         height: 24
-        radius: 7
-        color: root.dk ? "#353333" : "#ebebeb"
+        radius: 6
+        color: root.dk ? "#363636" : "#efefef"
 
         Rectangle {
             x: root.monitorIndex === 0 ? 0 : 67
             y: 0
             width: root.monitorIndex === 0 ? 67 : 77.5
             height: 24
-            radius: 7
-            color: root.dk ? "#4f4d4d" : "#cdcdcd"
+            radius: 6
+            color: root.dk ? "#565656" : "#d6d6d6"
         }
 
         Item {
@@ -67,8 +68,9 @@ Item {
                 text: "Source"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dk ? "#e5e5e5" : "#303030"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent
@@ -89,8 +91,9 @@ Item {
                 text: "Encoded"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dk ? "#e5e5e5" : "#303030"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent
@@ -110,8 +113,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -120,7 +124,7 @@ Item {
         width: 55
         height: 16
         radius: 3
-        color: root.leftClipped ? "#ff3b30" : (root.dk ? "#3a3939" : "#ededed")
+        color: root.leftClipped ? "#ff3b30" : (root.dk ? "#3e3e3e" : "#f1f1f1")
         border.width: 0.5
         border.color: root.leftClipped ? "#d70015" : (root.dk ? "#323232" : "#cecece")
         MouseArea {
@@ -135,7 +139,7 @@ Item {
         width: 55
         height: 16
         radius: 3
-        color: root.rightClipped ? "#ff3b30" : (root.dk ? "#3a3939" : "#ededed")
+        color: root.rightClipped ? "#ff3b30" : (root.dk ? "#3e3e3e" : "#f1f1f1")
         border.width: 0.5
         border.color: root.rightClipped ? "#d70015" : (root.dk ? "#323232" : "#cecece")
         MouseArea {
@@ -150,15 +154,16 @@ Item {
         width: 50
         height: 20
         radius: 5
-        color: resetMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
+        color: resetMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#363636" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Reset"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#e0e0e0" : "#1d1d1d"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -215,8 +220,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -235,7 +241,7 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: helpMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
+        color: helpMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#363636" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -243,8 +249,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
             color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
