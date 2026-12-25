@@ -23,23 +23,20 @@ Rectangle {
         Canvas {
             id: overflowIcon
             anchors.fill: parent
+            property color ink: root.dark ? "#9e9e9e" : "#7e7e7e"
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                var ink = root.dark ? "#a6a5a5" : "#666666"
-                ctx.strokeStyle = ink; ctx.lineWidth = 1.25
+                ctx.strokeStyle = ink; ctx.lineWidth = 1.1
                 ctx.beginPath()
-                ctx.arc(16.5, 10, 6.2, 0, Math.PI * 2)
+                ctx.arc(16.5, 10, 4.9, 0, Math.PI * 2)
                 ctx.stroke()
                 ctx.fillStyle = ink
                 for (var i = -1; i <= 1; i++) {
                     ctx.beginPath()
-                    ctx.arc(16.5 + i * 3.0, 10, 0.9, 0, Math.PI * 2)
+                    ctx.arc(16.5 + i * 2.4, 10, 0.75, 0, Math.PI * 2)
                     ctx.fill()
                 }
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { overflowIcon.requestPaint(); }
             }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.overflowClicked() }
@@ -53,12 +50,12 @@ Rectangle {
         border.color: root.dark ? "#343232" : "#f5f5f5"
         Text {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -1
+            anchors.verticalCenterOffset: -0.5
             text: "Save"
             color: root.dark ? "#d0d0d0" : "#444444"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             renderType: Text.NativeRendering
-            font.variableAxes: ({ "opsz": 13 })
+            font.variableAxes: ({ "opsz": 11 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveClicked() }
     }

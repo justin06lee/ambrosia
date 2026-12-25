@@ -18,7 +18,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: root.message
-        color: root.dark ? "#e5e5e5" : "#262626"
+        color: root.dark ? "#d8d8d8" : "#555555"
         font.family: Theme.uiFont; font.pixelSize: 13
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
