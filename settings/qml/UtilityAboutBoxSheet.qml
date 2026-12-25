@@ -22,8 +22,9 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 14
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 14 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -32,8 +33,9 @@ Rectangle {
         text: root.copyrightLine1
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -42,7 +44,8 @@ Rectangle {
         text: root.copyrightLine2
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

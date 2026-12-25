@@ -37,8 +37,8 @@ Item {
     Text {
         x: 20; y: 21
         text: "Page colors"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Background color well (32.5, 44, 39x30, r=15)
@@ -59,8 +59,8 @@ Item {
     Text {
         x: 80; y: 52
         text: "Background"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Image names color well (32.5, 82, 39x30, r=15)
@@ -81,8 +81,8 @@ Item {
     Text {
         x: 80; y: 90
         text: "Image names"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Vertical divider (181, 20, 1x96)
@@ -95,8 +95,8 @@ Item {
     Text {
         x: 202; y: 21
         text: "Image sizes"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // 200 Small image
@@ -107,16 +107,16 @@ Item {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.smallImageSize; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; clip: true
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); clip: true
+            renderType: Text.NativeRendering
             onTextEdited: root.smallImageSize = text
         }
     }
     Text {
         x: 262; y: 52
         text: "Small image"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // 800 Large image
@@ -127,16 +127,16 @@ Item {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.largeImageSize; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; clip: true
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); clip: true
+            renderType: Text.NativeRendering
             onTextEdited: root.largeImageSize = text
         }
     }
     Text {
         x: 262; y: 90
         text: "Large image"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Checkbox: Show image names (20, 141)
@@ -157,8 +157,8 @@ Item {
         Text {
             x: 22.5; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
             text: "Show image names"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

@@ -74,8 +74,9 @@ Item {
             text: root.placeholderText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.mutedColor
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -90,8 +91,9 @@ Item {
             onAccepted: root.searchSubmitted(text)
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textColor
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
         }
     }

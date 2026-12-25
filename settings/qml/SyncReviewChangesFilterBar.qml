@@ -24,20 +24,20 @@ Item {
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
-        x: 105; y: 3
+        x: 105; y: 2.5
         text: "View:"
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Popup button (160, -1, 231x24, r=6 clipped to 22pt height)
     Rectangle {
         x: 160; y: -1; width: 231; height: 24; radius: 6; color: root.btnBg
         Text {
-            x: 11; anchors.verticalCenter: parent.verticalCenter
+            x: 12; anchors.verticalCenter: parent.verticalCenter
             text: root.viewModes[root.viewModeIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         Canvas {
             id: viewChev; x: 210; y: 4; width: 14; height: 16
