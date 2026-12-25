@@ -38,7 +38,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Filter popup button
@@ -60,7 +61,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -102,7 +104,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Whose criteria container NSBox (56.5, 35, 528.5x40, r=10)
@@ -123,7 +126,8 @@ Item {
             color: root.whoseEnabled
                 ? (root.dk ? "#fafafa" : "#060606")
                 : (root.dk ? "#6f6e6e" : "#a8a8a8")
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -11,7 +11,8 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string heading: "Filter URLs whose:"
 
     Rectangle {
@@ -26,6 +27,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 }

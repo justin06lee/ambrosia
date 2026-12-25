@@ -32,7 +32,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -50,7 +51,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -92,6 +94,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 }
