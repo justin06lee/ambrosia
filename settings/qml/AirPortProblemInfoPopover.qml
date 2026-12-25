@@ -33,10 +33,11 @@ Item {
         text: root.titleText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -47,8 +48,9 @@ Item {
         text: root.detailText
         font.family: Theme.uiFont
         font.pixelSize: 9
+        font.variableAxes: ({ opsz: 9 })
         color: root.textPrimary
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

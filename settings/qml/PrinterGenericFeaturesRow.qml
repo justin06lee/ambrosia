@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
@@ -22,7 +22,7 @@ Item {
         y: 0
         width: 456
         height: 0.5
-        color: root.dark ? "#3f3d3d" : "#e5e5e5"
+        color: root.dark ? "#353535" : "#dddddd"
     }
 
     Text {
@@ -31,8 +31,9 @@ Item {
         text: "Use Generic Printer Features"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -42,8 +43,8 @@ Item {
         height: 16
         radius: 8
         color: root.checked
-            ? (root.dark ? "#434141" : "#dbdbdb")
-            : (root.dark ? "#393838" : "#e6e6e6")
+            ? "#017aff"
+            : (root.dark ? "#343434" : "#dedede")
 
         Rectangle {
             x: root.checked ? 13.5 : 1.5

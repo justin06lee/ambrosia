@@ -33,7 +33,7 @@ Item {
     readonly property color textDisabled: dk ? "#6a6969" : "#b8b8b8"
     readonly property color ruleColor: dk ? "#3f3d3d" : "#e5e5e5"
     readonly property color chkOff: dk ? "#393838" : "#e6e6e6"
-    readonly property color chkOn: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkOn: "#017aff"
     readonly property color wellFill: dk ? "#1e1e1e" : "#ffffff"
     readonly property color wellBorder: dk ? "#353535" : "#e5e5e5"
     readonly property color btnFill: dk ? "#353333" : "#ebebeb"
@@ -54,9 +54,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Horizontal rule (x=12, y=43.5, w=496, h=1)
@@ -77,9 +78,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Checkbox: Send analytics data to Apple (x=20, y=77)
@@ -106,7 +108,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = root.dk ? "#e7e7e7" : "#2c2c2c"
+                    ctx.strokeStyle = "#ffffff"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -124,9 +126,10 @@ Item {
             text: "Send analytics data to Apple"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -146,9 +149,10 @@ Item {
         text: root.dataHeading
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Analytics data well (x=20, y=125, w=480, h=166)
@@ -169,10 +173,11 @@ Item {
             text: root.emptyMessage
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -184,10 +189,11 @@ Item {
         text: root.footerNote
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -196,11 +202,13 @@ Item {
         width: 328
         height: 14
         text: root.privacyLinkText
+        textFormat: Text.PlainText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -222,8 +230,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -247,8 +256,9 @@ Item {
             text: "Save"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.saveEnabled ? root.textControl : root.textDisabled
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
