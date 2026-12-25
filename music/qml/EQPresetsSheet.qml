@@ -170,7 +170,7 @@ Item {
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: sheet.dark ? 500 : 400
+                        font.weight: Font.Normal
                         font.variableAxes: ({ opsz: 13 })
                         color: row.sel ? "#ffffff" : sheet.ink
                         renderType: Text.NativeRendering
@@ -185,7 +185,7 @@ Item {
                         text: row.modelData
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: sheet.dark ? 500 : 400
+                        font.weight: Font.Normal
                         font.variableAxes: ({ opsz: 13 })
                         renderType: Text.NativeRendering
                         color: row.sel ? "#ffffff" : sheet.ink
@@ -239,18 +239,19 @@ Item {
             }
         }
 
-        // Rename… button (x=254, y=14, w=83.5, h=24, r=6.5)
+        // Rename… button (x=254, y=14, w=83.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 14; width: 83.5; height: 24; radius: 6.5
+            x: 254; y: 14; width: 83.5; height: 24; radius: 7
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : renMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Rename..."
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: (sheet.matchNib || !sheet.activeControls) ? sheet.ink
                     : sheet.hasSelection ? sheet.ink : sheet.disabledInk
@@ -264,18 +265,19 @@ Item {
             }
         }
 
-        // Delete button (x=254, y=50, w=83.5, h=24, r=6.5)
+        // Delete button (x=254, y=50, w=83.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 50; width: 83.5; height: 24; radius: 6.5
+            x: 254; y: 50; width: 83.5; height: 24; radius: 7
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : delMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Delete"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: (sheet.matchNib || !sheet.activeControls) ? sheet.ink
                     : sheet.hasSelection ? sheet.ink : sheet.disabledInk
@@ -289,17 +291,18 @@ Item {
             }
         }
 
-        // Done button (x=254, y=240, w=83.5, h=24, r=6.5)
+        // Done button (x=254, y=240, w=83.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 240; width: 83.5; height: 24; radius: 6.5
+            x: 254; y: 240; width: 83.5; height: 24; radius: 7
             color: (sheet.matchNib || !sheet.activeControls) ? sheet.btnFace
                 : doneMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Done"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.dark || (!sheet.matchNib && sheet.activeControls)) ? 500 : 400
+                font.weight: (!sheet.matchNib && sheet.activeControls) ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: (!sheet.matchNib && sheet.activeControls) ? "#ffffff" : sheet.ink
                 renderType: Text.NativeRendering
