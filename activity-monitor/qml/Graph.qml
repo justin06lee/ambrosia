@@ -78,19 +78,34 @@ Canvas {
         } else if (kind === "mirror") {
             const middle = Math.round(h / 2) + 0.5;
             const reach = middle - 2;
-            const above = (i) => middle - share(at(i).up) * reach;
-            const below = (i) => middle + share(at(i).down) * reach;
-            fill(above, () => middle, soft(up));
-            fill(below, () => middle, soft(down));
-            line(above, up);
-            line(below, down);
-            if (n > 0) {
-                ctx.beginPath();
-                ctx.moveTo(n === 1 ? x(0) - step : x(0), middle);
-                ctx.lineTo(w, middle);
-                ctx.lineWidth = 1;
-                ctx.strokeStyle = Qt.rgba(Look.statText.r, Look.statText.g, Look.statText.b, 0.85);
-                ctx.stroke();
+            const upVal = (i) => { const v = at(i); return v ? (v.up ?? 0) : 0; };
+            const dnVal = (i) => { const v = at(i); return v ? (v.down ?? 0) : 0; };
+            let first = 0;
+            while (first < n && !(upVal(first) > 0 || dnVal(first) > 0))
+                ++first;
+            if (first < n) {
+                const start = Math.max(0, first - 1);
+                const above = (i) => middle - share(upVal(i)) * reach;
+                const below = (i) => middle + share(dnVal(i)) * reach;
+                const drawHalf = (pts, color) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x(start), middle);
+                    for (let i = start; i < n; ++i)
+                        ctx.lineTo(x(i), pts(i));
+                    ctx.lineTo(x(n - 1), middle);
+                    ctx.closePath();
+                    ctx.fillStyle = soft(color);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(x(start), pts(start));
+                    for (let i = start + 1; i < n; ++i)
+                        ctx.lineTo(x(i), pts(i));
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = color;
+                    ctx.stroke();
+                };
+                drawHalf(above, up);
+                drawHalf(below, down);
             }
         } else {
             const floor = h - 0.5;

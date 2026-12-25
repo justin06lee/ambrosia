@@ -12,12 +12,12 @@ PreferencesWindow {
     wide: 600
     property bool forceFocus: false
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#31302e" : "#ffffff"
-    ground: dark ? "#282726" : "#ffffff"
+    strip: dark ? "#2c2b2b" : "#ffffff"
+    ground: dark ? "#232221" : "#ffffff"
     hairline: dark ? "#3a3938" : "#e8e8e8"
     readonly property color ruleColor: dark ? "#414140" : "#e9e9e9"
     readonly property color checkOff: dark ? "#414140" : "#e9e9e9"
-    readonly property color btnFill: dark ? "#3b3a39" : "#efefef"
+    readonly property color btnFill: dark ? "#373736" : "#efefef"
 
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -34,7 +34,7 @@ PreferencesWindow {
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: 400
+        font.weight: settings.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
@@ -78,7 +78,7 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: 400
+                    font.weight: settings.dark ? 500 : 400
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
@@ -106,8 +106,8 @@ PreferencesWindow {
                 Rectangle {
                     visible: maxInput.activeFocus || settings.forceFocus
                     anchors.fill: parent
-                    anchors.margins: -3
-                    radius: maxBox.radius + 3
+                    anchors.margins: -2.5
+                    radius: maxBox.radius + 2.5
                     color: "transparent"
                     border.width: 3
                     border.color: Theme.accentName === "blue" ? (settings.dark ? "#1e6796" : "#97b7fb") : Qt.alpha(Theme.accent.bg, settings.dark ? 0.48 : 0.42)

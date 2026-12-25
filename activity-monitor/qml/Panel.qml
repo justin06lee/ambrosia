@@ -60,7 +60,7 @@ Item {
             id: heading
             anchors.horizontalCenter: parent.horizontalCenter
             y: 11.75 - height / 2
-            spacing: 12
+            spacing: 16
             activeFocusOnTab: pane.choices.length > 0
             Accessible.role: pane.choices.length > 0 ? Accessible.PopupMenu : Accessible.StaticText
             Accessible.name: pane.title
