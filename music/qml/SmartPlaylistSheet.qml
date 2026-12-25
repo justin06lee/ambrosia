@@ -242,7 +242,7 @@ Item {
                 text: parent.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -259,7 +259,7 @@ Item {
             property string value: ""
             property string menuKey: ""
             property bool centerText: false
-            height: 24; radius: 6.5
+            height: 24; radius: 7
             color: pbMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
@@ -267,11 +267,12 @@ Item {
                 width: pb.centerText ? (pb.width - 20) : (pb.width - 28)
                 horizontalAlignment: pb.centerText ? Text.AlignHCenter : Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 elide: Text.ElideRight
                 text: pb.value
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -289,7 +290,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.75;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -329,7 +330,7 @@ Item {
         Text {
             x: 205.5; y: 24.5
             text: "for"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -343,7 +344,7 @@ Item {
         Text {
             x: 299.5; y: 24.5
             text: "of the following rules:"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -499,7 +500,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 6; anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.ink
@@ -550,7 +551,7 @@ Item {
         Text {
             x: 239; y: 84.5 + sheet.rulesHeight
             text: "selected by"
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -581,6 +582,7 @@ Item {
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "?"
                 font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
                 font.variableAxes: ({ opsz: 15 })
@@ -612,16 +614,17 @@ Item {
             }
         }
 
-        // Cancel button (x=576, y=180, w=66, h=24, r=6.5)
+        // Cancel button (x=576, y=180, w=66, h=24, r=7)
         Rectangle {
-            x: 576; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 6.5
+            x: 576; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -629,18 +632,19 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=654, y=180, w=66, h=24, r=6.5)
+        // OK button (x=654, y=180, w=66, h=24, r=7)
         Rectangle {
-            x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 6.5
+            x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: (sheet.activeControls || sheet.dark) ? 500 : 400
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
