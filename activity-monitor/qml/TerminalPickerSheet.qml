@@ -30,7 +30,7 @@ Rectangle {
         text: root.promptLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 11 })
         renderType: Text.NativeRendering
         color: root.labelText
@@ -51,7 +51,7 @@ Rectangle {
             text: root.items.length > 0 ? root.items[Math.min(root.selectedIndex, root.items.length - 1)] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
@@ -59,8 +59,8 @@ Rectangle {
 
         Canvas {
             id: pickerChev
-            x: 301
-            y: 5
+            x: 299.5
+            y: 5.5
             width: 14
             height: 14
             onPaint: {
@@ -68,12 +68,12 @@ Rectangle {
                 if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.btnText;
-                ctx.lineWidth = 1.75;
+                ctx.lineWidth = 1.55;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
-                ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
+                ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.6); ctx.lineTo(9.8, 5.2);
+                ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.4); ctx.lineTo(9.8, 8.8);
                 ctx.stroke();
             }
             Connections {
@@ -102,7 +102,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
@@ -124,10 +124,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.acceptText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText

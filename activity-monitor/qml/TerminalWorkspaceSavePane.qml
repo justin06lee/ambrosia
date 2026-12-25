@@ -51,7 +51,7 @@ Rectangle {
             text: "Restore all commands"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -65,12 +65,12 @@ Rectangle {
     Text {
         x: 39
         y: 44.5
-        width: root.dark ? 364 : 348
+        width: 348
         text: "Window groups automatically restore Remote Connections and commands that are considered safe to run without confirmation. Enable this to restore all commands when opening this group."
         wrapMode: Text.WordWrap
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.labelText
@@ -109,7 +109,7 @@ Rectangle {
             text: "Use window group when Terminal starts"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
