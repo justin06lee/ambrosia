@@ -30,7 +30,7 @@ Item {
         width: 159
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -38,8 +38,9 @@ Item {
             text: root.actionMode
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -85,8 +86,9 @@ Item {
         text: "Toolbar:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -95,7 +97,7 @@ Item {
         width: 159
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -103,8 +105,9 @@ Item {
             text: root.toolbarName
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {

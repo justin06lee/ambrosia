@@ -30,8 +30,9 @@ Item {
         text: "Direction:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Direction popup
@@ -41,7 +42,7 @@ Item {
         width: 160
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -49,8 +50,9 @@ Item {
             text: root.direction
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -96,8 +98,9 @@ Item {
         text: "Speed:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -119,9 +122,10 @@ Item {
             onTextChanged: root.speedText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fbfbfb" : "#050505"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -156,7 +160,7 @@ Item {
                 ctx.clip()
 
                 // top half
-                ctx.fillStyle = root.dark ? "#353333" : "#ebebeb"
+                ctx.fillStyle = root.dark ? "#3b3a3a" : "#efefef"
                 ctx.fillRect(0, 0, width, 11.5)
                 // divider (2 half-pt lines matching macOS 27.3 NSStepper)
                 ctx.fillStyle = root.dark ? "#514f4f" : "#cbcbcb"

@@ -67,15 +67,16 @@ Item {
     }
 
     Text {
-        x: 44.5
-        y: 20
+        x: 46.5
+        y: 19.5
         width: 75
         height: 16
         text: "Searching\u2026"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
