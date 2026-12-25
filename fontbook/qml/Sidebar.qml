@@ -17,7 +17,7 @@ Item {
         window.collections,
         Prefs.showSmartCollections ? window.smartCollections : []
     )
-    property bool sidebarFocused: true
+    property bool sidebarFocused: false
 
     width: Look.sidebarWidth
 

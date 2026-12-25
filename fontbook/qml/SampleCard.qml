@@ -26,7 +26,7 @@ Rectangle {
     height: waterfall ? 256 : (styleCard ? (134.5 + Math.round(1.3 * (size - 34))) : Math.round(196 + 1.3 * (size - 34)))
     radius: 14
     color: chosen ? (window.looksActive ? (styleCard ? Look.styleSelectedFill : Look.sampleSelectedFill) : Look.chosenInactive) : Look.sampleFill
-    border.width: Look.dark ? 1 : 0
+    border.width: Look.dark ? 1 : (chosen ? 0 : 0.75)
     border.color: chosen ? (window.looksActive ? (styleCard ? Look.styleSelectedRim : Look.sampleSelectedRim) : Look.sampleRim) : Look.sampleRim
 
     // Soft floating shadow behind Light-mode sample cards (as macOS 26 Font Book).
@@ -87,13 +87,14 @@ Rectangle {
             visible: !card.waterfall
             width: parent.width
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: card.styleCard ? 6 : 4
+            anchors.verticalCenterOffset: card.styleCard ? 2.5 : 1
             text: card.sample
             font.family: card.family
             font.styleName: card.styleName
             font.pixelSize: card.size
             color: card.window.looksActive ? Look.text : Look.textInactive
             opacity: card.disabled ? 0.38 : 1.0
+            renderType: Text.NativeRendering
         }
         Column {
             visible: card.waterfall
@@ -122,6 +123,7 @@ Rectangle {
                         font.pixelSize: parent.modelData
                         color: card.window.looksActive ? Look.text : Look.textInactive
                         opacity: card.disabled ? 0.38 : 1.0
+                        renderType: Text.NativeRendering
                     }
                 }
             }

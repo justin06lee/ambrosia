@@ -84,11 +84,11 @@ QtObject {
     readonly property color ground: dark ? "#242322" : "#ffffff"
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#7c7c7b" : "#9c9c9c") : (dark ? "#383837" : "#e8e8e8")
     readonly property color cardFill: dark ? "#2e2e2e" : "#ffffff"
-    readonly property color cardRim: Theme.increaseContrast ? (dark ? "#858585" : "#9c9c9c") : (dark ? "#474747" : "transparent")
+    readonly property color cardRim: Theme.increaseContrast ? (dark ? "#858585" : "#9c9c9c") : (dark ? "#474747" : "#eaeaea")
     readonly property color glyphBoxRim: Theme.increaseContrast ? (dark ? "#858585" : "#969696") : (dark ? "#474747" : "#e5e5e5")
     readonly property color cardLock: dark ? "#666666" : "#b5b6b6"
     readonly property color sampleFill: dark ? "#2d2b28" : "#ffffff"
-    readonly property color sampleRim: dark ? "#4b4946" : "transparent"
+    readonly property color sampleRim: dark ? "#4b4946" : "#eaeaea"
     readonly property color sampleSelectedRim: dark ? "#474747" : "transparent"
     readonly property color styleSelectedFill: dark ? "#383838" : "#e9eaea"
     readonly property color styleSelectedRim: dark ? "#545454" : "transparent"
