@@ -17,14 +17,14 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color btnInk: dark ? "#dfdfdf" : "#232323"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
     readonly property color hdrRule: dark ? "#383838" : "#e5e5e5"
     readonly property color hdrSep: dark ? "#424242" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
     readonly property color pillDiv: dark ? "#646363" : "#b4b4b4"
 
     Rectangle {
@@ -34,16 +34,16 @@ Item {
 
     Text {
         x: 20
-        y: 25
+        y: 23.5
         width: 306
         text: "The headers in the list below will be displayed when you\nview messages."
         color: root.ink
         font.family: Theme.uiFont
-        font.pixelSize: 11
+        font.pixelSize: 12
         font.weight: Font.Normal
         lineHeightMode: Text.FixedHeight
-        lineHeight: 14
-        renderType: Text.QtRendering
+        lineHeight: 15
+        font.letterSpacing: Theme.trackingFor(12)
     }
 
     // Table box (20, 60, 306x132)
@@ -65,8 +65,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.weight: Font.Normal
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         Rectangle {
@@ -101,7 +101,7 @@ Item {
                     color: index === root.selectedIndex ? "#ffffff" : root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.letterSpacing: Theme.trackingFor(12)
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -169,7 +169,7 @@ Item {
             anchors.centerIn: parent
             text: "Cancel"
             color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -184,7 +184,7 @@ Item {
             anchors.centerIn: parent
             text: "OK"
             color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

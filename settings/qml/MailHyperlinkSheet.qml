@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -27,7 +27,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
@@ -36,9 +36,9 @@ Item {
         width: 327
         height: 47
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextEdit {
             anchors.fill: parent
@@ -50,7 +50,7 @@ Item {
             font.pixelSize: 13
             color: root.dark ? "#fbfbfb" : "#050505"
             clip: true
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
     }
 
@@ -60,15 +60,15 @@ Item {
         width: 101
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Remove Link"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(13)
         }
 
         MouseArea {
@@ -84,15 +84,15 @@ Item {
         width: 72
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(13)
         }
 
         MouseArea {
@@ -108,15 +108,15 @@ Item {
         width: 72
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(13)
         }
 
         MouseArea {
