@@ -41,12 +41,17 @@ Item {
         }
     }
 
-    // Dark mode: crisp macOS 27.3 dark glass well with subtle outer bezel.
+    // Dark mode: crisp macOS 27.3 dark glass well with subtle vertical sheen & dark outer bezel.
     Rectangle {
         visible: Look.dark
         anchors.fill: parent
         radius: capsule.cornerRadius
-        color: Look.capsule
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#494846" }
+            GradientStop { position: 0.25; color: "#444443" }
+            GradientStop { position: 0.85; color: "#434341" }
+            GradientStop { position: 1.0; color: "#464543" }
+        }
         border.width: 0.75
         border.color: Look.capsuleRim
     }

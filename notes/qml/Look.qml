@@ -57,9 +57,9 @@ QtObject {
     // 8: its name 13 bold from 35 on a baseline 24, the line under it 12
     // on 39.5; a rule under each from 35 to 16 short of the right.
     readonly property int listWidth: 280
-    readonly property real listTitleX: 21
-    readonly property real listTitleBase: 23.0
-    readonly property real listCountBase: 36.5
+    readonly property real listTitleX: 20
+    readonly property real listTitleBase: 24.5
+    readonly property real listCountBase: 38.0
     readonly property int listHeading: 40
     readonly property real listHeadingX: 17
     readonly property real listHeadingBase: 24.5
@@ -99,21 +99,21 @@ QtObject {
 
     readonly property color sidebarFill: dark ? "#2c2b28" : "#f5f3f3"
     readonly property color listFill: dark ? "#242323" : "#ffffff"
-    readonly property color listBar: dark ? "#2c2b2a" : "#ffffff"
+    readonly property color listBar: dark ? "#2b2a2b" : "#ffffff"
     readonly property color noteFill: noteDark ? "#1e1e1e" : "#ffffff"
-    readonly property color noteBar: noteDark ? "#212121" : "#ffffff"
-    readonly property color hairline: hiContrast ? (dark ? "#888885" : "#8c8c8b") : (dark ? "#4c4c49" : "#dfdedd")
-    readonly property color divider: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
+    readonly property color noteBar: noteDark ? "#252423" : "#ffffff"
+    readonly property color hairline: hiContrast ? (dark ? "#888885" : "#8c8c8b") : (dark ? "#4b4946" : "#e0dfde")
+    readonly property color divider: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#434241" : "#e8e8e8")
     readonly property color rule: hiContrast ? (dark ? "#807e7e" : "#9c9c9c") : (dark ? "#454343" : "#e8e8e8")
     readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
-    readonly property color capsule: dark ? "#454442" : "#f2f2f2"
-    readonly property color capsuleRim: borders ? (dark ? "#9c9b9b" : "#8c8c8c") : (dark ? "#333231" : "#d3d3d3")
+    readonly property color capsule: dark ? "#444443" : "#f2f2f2"
+    readonly property color capsuleRim: borders ? (dark ? "#9c9b9b" : "#8c8c8c") : (dark ? "#1b1b1a" : "#d3d3d3")
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
-    readonly property color glyphInactive: dark ? "#7c7b79" : "#acacac"
+    readonly property color glyphInactive: dark ? "#7a7a78" : "#aeaeae"
     readonly property color glyphOff: dark ? "#656463" : "#cccccc"
     readonly property color title: dark ? "#ececec" : "#1e1e1e"
-    readonly property color titleInactive: dark ? "#706f6d" : "#b0b0b0"
+    readonly property color titleInactive: dark ? "#686767" : "#bfbfbf"
     readonly property color subtitle: dark ? "#9e9e9e" : "#808080"
 
     // Notes' own color: the insertion point, a ticked item, the chosen

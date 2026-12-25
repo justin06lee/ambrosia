@@ -87,7 +87,7 @@ Item {
             width: parent.width
             elide: Text.ElideRight
             text: toolbar.window.searching && toolbar.window.query.trim() !== "" ? "Search" : toolbar.window.folderTitle
-            font.pixelSize: 14
+            font.pixelSize: 13
             font.weight: 700
             color: toolbar.front ? Look.title : Look.titleInactive
         }
@@ -160,7 +160,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
                 text: "Aa"
-                font.pixelSize: 18
+                font.pixelSize: 17
                 font.weight: 400
                 color: !toolbar.window.editable ? Look.glyphOff : toolbar.front ? Look.glyph : Look.glyphInactive
             }
