@@ -122,7 +122,7 @@ Item {
             text: "New Size:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 400
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -158,7 +158,7 @@ Item {
                 id: sizeMetrics
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 text: sizeInput.text
             }
@@ -173,7 +173,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 selectionColor: sheet.selFill
@@ -230,7 +230,7 @@ Item {
                 text: sheet.unit
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -329,7 +329,7 @@ Item {
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -354,7 +354,7 @@ Item {
                 text: "Resize"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && sheet.canSubmit) ? 600 : 400
+                font.weight: (sheet.activeControls && sheet.canSubmit) ? 600 : (sheet.dark ? 500 : 400)
                 font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canSubmit ? "#ffffff" : sheet.disabledInk
