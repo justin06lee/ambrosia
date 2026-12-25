@@ -26,11 +26,11 @@ Item {
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color leftRim: dark ? "#a3a3a3" : "#8b8b8b"
+    readonly property color leftRim: dark ? "#a7a7a7" : "#929292"
     readonly property color rightRim: "#f9f9fe"
     readonly property color divider: dark ? "#474646" : "#eaeaea"
     readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
-    readonly property color innerBtnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color innerBtnBg: dark ? "#363636" : "#efefef"
     readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
@@ -63,6 +63,7 @@ Item {
                         color: index === root.selectedIndex ? "#ffffff" : root.ink
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.variableAxes: ({ opsz: 13 })
                         renderType: Text.NativeRendering
                     }
                     MouseArea {
@@ -98,9 +99,9 @@ Item {
                 visible: !root.emptyState
                 anchors.fill: parent
 
-                // Extension name (x=314, y=51 in window => x=79, y=16 inside box)
+                // Extension name (x=314, y=50.5 in window => x=79, y=16.5 inside box)
                 Text {
-                    x: 79; y: 16
+                    x: 79; y: 16.5
                     text: root.extensionName
                     color: root.ink
                     font.family: Theme.uiFont
@@ -110,9 +111,9 @@ Item {
                     renderType: Text.NativeRendering
                 }
 
-                // Extension description (x=314, y=71 in window => x=79, y=36 inside box)
+                // Extension description (x=314, y=71 in window => x=79, y=36.5 inside box)
                 Text {
-                    x: 79; y: 36
+                    x: 79; y: 36.5
                     width: 424
                     wrapMode: Text.WordWrap
                     text: root.extensionDescription
@@ -123,14 +124,15 @@ Item {
                     renderType: Text.NativeRendering
                 }
 
-                // Uninstall button (x=314, y=104 in window => x=79, y=69 inside box, 70x24, r=6)
+                // Uninstall button (x=314, y=101 in window => x=79, y=69 inside box, 70x24, r=7)
                 Rectangle {
                     x: 79; y: 69
                     width: 70; height: 24
-                    radius: 6
+                    radius: 7
                     color: uninstMa.pressed ? root.btnPressed : root.innerBtnBg
                     Text {
                         anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 1.5
                         text: "Uninstall"
                         color: root.btnInk
                         font.family: Theme.uiFont
@@ -168,7 +170,7 @@ Item {
 
         // Message security extension label + popup
         Text {
-            x: 20; y: 440
+            x: 20; y: 438.5
             text: "Message security extension:"
             color: root.ink
             font.family: Theme.uiFont
@@ -180,12 +182,13 @@ Item {
         Rectangle {
             x: 200; y: 436
             width: 333; height: 24
-            radius: 6
+            radius: 7
             color: root.btnBg
 
             Text {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: root.securityExtension
                 color: root.btnInk
                 font.family: Theme.uiFont
@@ -195,7 +198,7 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 17; y: 6
+                x: parent.width - 18; y: 6
                 width: 9; height: 12
                 property color strokeColor: root.btnInk
                 onStrokeColorChanged: requestPaint()
@@ -204,7 +207,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = strokeColor;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -215,14 +218,15 @@ Item {
             }
         }
 
-        // More Extensions… button (581.5, 474, 134.5x24, r=6)
+        // More Extensions… button (581.5, 474, 134.5x24, r=7)
         Rectangle {
             x: 581.5; y: 474
             width: 134.5; height: 24
-            radius: 6
+            radius: 7
             color: moreMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "More Extensions…"
                 color: root.btnInk
                 font.family: Theme.uiFont
@@ -248,9 +252,9 @@ Item {
                 text: "?"
                 color: root.btnInk
                 font.family: Theme.uiFont
-                font.pixelSize: 14
-                font.weight: 400
-                font.variableAxes: ({ opsz: 14 })
+                font.pixelSize: 15
+                font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 renderType: Text.NativeRendering
             }
             MouseArea {

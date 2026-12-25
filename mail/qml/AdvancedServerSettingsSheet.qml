@@ -14,23 +14,24 @@ Rectangle {
 
     signal accepted()
 
-    implicitWidth: 469.5
+    implicitWidth: 470
     implicitHeight: 132
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 20
-        y: 24
+        y: 24.5
         text: "TLS Certificate:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -45,16 +46,18 @@ Rectangle {
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.certificates[root.currentCertificate] || ""
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
         Canvas {
             id: certChev
-            x: parent.width - 18
+            x: parent.width - 18.5
             y: 6
             width: 10
             height: 12
@@ -65,7 +68,7 @@ Rectangle {
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = ink;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
@@ -92,8 +95,8 @@ Rectangle {
             height: 16
             radius: 4.5
             color: root.allowInsecureAuth
-                 ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
-                 : (root.dark ? "#393838" : "#e6e6e6")
+                 ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#4c4b4b" : "#e2e2e2"))
+                 : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.allowInsecureAuth
                 anchors.fill: parent
@@ -118,11 +121,12 @@ Rectangle {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Allow insecure authentication"
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -142,10 +146,12 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
