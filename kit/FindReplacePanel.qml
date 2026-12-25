@@ -100,7 +100,7 @@ Rectangle {
             clip: true
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             Keys.onReturnPressed: event => { cb.submitted((event.modifiers & Qt.ShiftModifier) !== 0); event.accepted = true; }
@@ -232,12 +232,12 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: chk.label
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -269,18 +269,19 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: btn.label
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { id: btnMouse; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: btn.triggered() }
     }
 
-    Text { x: 18; y: 16; width: 72.5; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 16; width: 71.5; height: 14; text: "Find:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField {
         id: findField
         x: 97.5; y: 9
@@ -298,7 +299,7 @@ Rectangle {
         inputItem.KeyNavigation.tab: replaceField.inputItem
     }
 
-    Text { x: 18; y: 48; width: 72.5; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 48; width: 71.5; height: 14; text: "Replace with:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     ComboBoxField {
         id: replaceField
         x: 97.5; y: 41
@@ -357,18 +358,18 @@ Rectangle {
             border.color: root.focusRing
         }
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: root.matchMode
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 19.5; y: 5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -376,14 +377,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.55
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(3.2, 5.8); ctx.lineTo(6.0, 3.2); ctx.lineTo(8.8, 5.8)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(3.2, 9.2); ctx.lineTo(6.0, 11.8); ctx.lineTo(8.8, 9.2)
                 ctx.stroke()
             }
         }

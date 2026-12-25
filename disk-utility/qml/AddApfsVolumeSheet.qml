@@ -15,6 +15,7 @@ Item {
     property bool showIcon: true
     property string diskKind: "external"
     property bool showFocusRing: false
+    property bool nameSelected: false
     property alias cardItem: card
 
     property string headingText: "Add APFS volume to container?"
@@ -37,7 +38,7 @@ Item {
         : (dark ? "#42403f" : "#d9d9d9")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#286d9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color focusInnerRim: Theme.accentName === "blue" ? (dark ? "#2f72a1" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
-    readonly property color selectionFill: Theme.textHighlight
+    readonly property color selectionFill: Theme.accentName === "blue" ? (dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
     readonly property color selectionInk: dark ? "#ffffff" : "#000000"
     readonly property color primaryFill: (activeControls && !matchNib) ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: (activeControls && !matchNib) ? "#ffffff" : btnInk
@@ -120,10 +121,10 @@ Item {
             kind: sheet.diskKind
         }
 
-        // Heading ("Add APFS volume to container?", 92, 20, 309×16 pt, 13pt Bold).
+        // Heading ("Add APFS volume to container?", 92, 20.5, 309×16 pt, 13pt Bold).
         Text {
             x: 92
-            y: 20
+            y: 20.5
             width: 309
             height: 16
             text: sheet.headingText
@@ -137,10 +138,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Explanatory text (92, 44, 309 pt, 11pt Regular).
+        // Explanatory text (92, 44.5, 309 pt, 11pt Regular).
         Text {
             x: 92
-            y: 44
+            y: 44.5
             width: 309
             text: sheet.bodyText
             textFormat: Text.PlainText
@@ -155,10 +156,10 @@ Item {
             color: sheet.labelInk
         }
 
-        // Name: label (42, 108, 59×16 pt, right-aligned).
+        // Name: label (42, 108.5, 59×16 pt, right-aligned).
         Text {
             x: 42
-            y: 108
+            y: 108.5
             width: 59
             height: 16
             text: "Name:"
@@ -186,7 +187,7 @@ Item {
                 anchors.margins: -3
                 radius: 9
                 color: "transparent"
-                border.width: 2
+                border.width: 3
                 border.color: sheet.focusRing
             }
 
@@ -197,6 +198,22 @@ Item {
                 color: sheet.fieldFill
                 border.width: 1
                 border.color: (nameInput.activeFocus || sheet.showFocusRing) ? sheet.focusInnerRim : sheet.fieldRim
+
+                Rectangle {
+                    visible: sheet.nameSelected && nameInput.text.length > 0
+                    x: 6; y: 4
+                    width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 2)
+                    height: parent.height - 8
+                    color: sheet.selectionFill
+                }
+                TextMetrics {
+                    id: nameMetrics
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
+                    text: nameInput.text
+                }
 
                 TextInput {
                     id: nameInput
@@ -246,10 +263,10 @@ Item {
             }
         }
 
-        // Format: label (42, 140, 59×16 pt, right-aligned).
+        // Format: label (42, 140.5, 59×16 pt, right-aligned).
         Text {
             x: 42
-            y: 140
+            y: 140.5
             width: 59
             height: 16
             text: "Format:"
@@ -275,8 +292,8 @@ Item {
             color: formatArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 13
-                y: 0
+                x: 11.5
+                y: 0.5
                 width: parent.width - 33
                 height: parent.height
                 text: sheet.selectedFormat
@@ -292,10 +309,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
+                x: parent.width - 18.5
+                y: 5.5
                 width: 10
-                height: 12
+                height: 14
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -303,16 +320,16 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.55;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5);
-                    ctx.lineTo(5.0, 1.5);
-                    ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5);
-                    ctx.lineTo(5.0, 10.5);
-                    ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(2.4, 5.4);
+                    ctx.lineTo(5.0, 2.8);
+                    ctx.lineTo(7.6, 5.4);
+                    ctx.moveTo(2.4, 8.6);
+                    ctx.lineTo(5.0, 11.2);
+                    ctx.lineTo(7.6, 8.6);
                     ctx.stroke();
                 }
             }
@@ -338,6 +355,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Size Options..."
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
@@ -403,6 +421,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Add"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
