@@ -166,6 +166,7 @@ Window {
                 font.styleName: win.style?.name ?? ""
                 font.pixelSize: 36
                 lineHeight: 0.96
+                renderType: Text.NativeRendering
                 color: win.looksActive ? (Look.dark ? "#e2e1e1" : "#2c2c2c") : Look.textInactive
             }
             GridView {
@@ -276,7 +277,7 @@ Window {
                 Glyph {
                     y: 2
                     name: "infoRing"
-                    size: 14
+                    size: 13
                     color: Theme.color.label.secondary
                 }
                 Label {
