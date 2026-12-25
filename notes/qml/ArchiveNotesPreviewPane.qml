@@ -130,7 +130,8 @@ Rectangle {
             for (var i = 0; i < 8; i++) {
                 ctx.save()
                 ctx.rotate(i * Math.PI / 4)
-                ctx.globalAlpha = 0.25 + 0.75 * (i / 7.0)
+                var t = ((8 - i) % 8 === 0 ? 7 : (i - 1)) / 7.0
+                ctx.globalAlpha = 0.08 + 0.85 * t
                 ctx.strokeStyle = ink
                 ctx.beginPath()
                 ctx.moveTo(0, -7.0)
