@@ -27,7 +27,7 @@ Item {
     // Top preview title strip
     Rectangle {
         x: 0; y: 0; width: parent.width; height: 18
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -36,8 +36,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.DemiBold
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e5e5e5" : "#222222"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -51,8 +52,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 12 })
             color: root.isDark ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // + and - buttons in Collection header
@@ -101,8 +103,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 12 })
             color: root.isDark ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -111,8 +114,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 12 })
             color: root.isDark ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -121,24 +125,25 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 12 })
             color: root.isDark ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
     // Header bottom divider
     Rectangle {
         x: 0; y: 39.5; width: parent.width; height: 0.5
-        color: root.dark ? "#404040" : "#e8e8e8"
+        color: root.dark ? "#393939" : "#dddddd"
     }
     Rectangle {
         x: 0; y: 40.0; width: parent.width; height: 0.5
-        color: root.dark ? "#3f3d3d" : "#e5e5e5"
+        color: root.dark ? "#393939" : "#dddddd"
     }
     Rectangle {
         visible: root.dark
         x: 0; y: 40.5; width: parent.width; height: 0.5
-        color: "#242222"
+        color: "#1e1e1e"
     }
 
     // Vertical column dividers
@@ -153,7 +158,7 @@ Item {
                 width: 1
                 height: 14
                 radius: 0.5
-                color: root.dark ? "#404040" : "#e8e8e8"
+                color: root.dark ? "#393939" : "#e5e5e5"
             }
             Rectangle {
                 visible: root.dark
@@ -161,14 +166,14 @@ Item {
                 y: 41
                 width: 0.5
                 height: root.height - 41
-                color: "#242222"
+                color: "#1e1e1e"
             }
             Rectangle {
                 x: parent.modelData
                 y: 40
                 width: 0.5
                 height: root.height - 40
-                color: root.dark ? "#3f3d3d" : "#e5e5e5"
+                color: root.dark ? "#393939" : "#e5e5e5"
             }
         }
     }
@@ -184,8 +189,9 @@ Item {
             text: String(root.fontSize)
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e5e5e5" : "#222222"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onEditingFinished: {
                 var n = parseInt(text, 10)
                 if (!isNaN(n)) root.fontSize = Math.max(root.minSize, Math.min(root.maxSize, n))
@@ -195,12 +201,12 @@ Item {
 
     Rectangle {
         x: 636; y: 57; width: 79; height: 0.5
-        color: root.dark ? "#3f3d3d" : "#e5e5e5"
+        color: root.dark ? "#393939" : "#dddddd"
     }
     Rectangle {
         visible: root.dark
         x: 636; y: 57.5; width: 79; height: 0.5
-        color: "#242222"
+        color: "#1e1e1e"
     }
 
     // Vertical size slider
@@ -213,7 +219,7 @@ Item {
         // Upper track
         Rectangle {
             x: 8; y: 0; width: 6; height: parent.height; radius: 3
-            color: root.dark ? "#393939" : "#e9e9e9"
+            color: root.dark ? "#343434" : "#e6e6e6"
         }
         // Lower active track
         Rectangle {
@@ -222,7 +228,7 @@ Item {
             width: 6
             height: parent.height - parent.thumbCenterY
             radius: 3
-            color: root.dark ? "#595959" : "#cccccc"
+            color: root.dark ? "#515151" : "#c5c5c5"
         }
         // Thumb knob
         Rectangle {
