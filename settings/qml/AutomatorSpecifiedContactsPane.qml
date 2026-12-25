@@ -56,9 +56,9 @@ Item {
                 text: "Name"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
         }
 
@@ -111,7 +111,8 @@ Item {
                         font.pixelSize: 11
                         color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                         elide: Text.ElideRight
-                        renderType: Text.QtRendering
+                        font.variableAxes: ({ "opsz": 11 })
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -142,7 +143,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -168,7 +170,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
