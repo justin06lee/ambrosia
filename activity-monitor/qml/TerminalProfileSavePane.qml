@@ -19,11 +19,11 @@ Rectangle {
     property bool runInsideShell: true
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
     readonly property color disText: dark ? "#686767" : "#b8b8b8"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
     readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
     readonly property color disCheckActiveFill: dark ? "#343333" : "#ededed"
@@ -31,11 +31,11 @@ Rectangle {
 
     Text {
         x: 20
-        y: 20
+        y: 20.5
         text: "Use window settings when:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -71,6 +71,7 @@ Rectangle {
             text: "I create a new shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -111,6 +112,7 @@ Rectangle {
             text: "Terminal starts"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -151,6 +153,7 @@ Rectangle {
             text: "Run command when using settings"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -164,11 +167,11 @@ Rectangle {
     // Command label + field (38, 127 / outer bezel 111, 123, 212x26)
     Text {
         x: 38
-        y: 127
+        y: 127.5
         text: "Command:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -193,6 +196,7 @@ Rectangle {
             onTextEdited: root.commandText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.runCommand ? root.labelText : root.disText
             clip: true
             renderType: Text.NativeRendering
@@ -246,6 +250,7 @@ Rectangle {
             text: "Run inside shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.runCommand ? root.btnText : root.disText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })

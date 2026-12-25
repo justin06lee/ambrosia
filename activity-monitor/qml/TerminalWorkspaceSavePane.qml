@@ -16,9 +16,9 @@ Rectangle {
     property bool useAtStartup: true
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     // Restore all commands (20, 20)
     Item {
@@ -47,10 +47,11 @@ Rectangle {
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Restore all commands"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -63,14 +64,13 @@ Rectangle {
 
     Text {
         x: 39
-        y: 44
-        width: 348
+        y: 44.5
+        width: root.dark ? 364 : 348
         text: "Window groups automatically restore Remote Connections and commands that are considered safe to run without confirmation. Enable this to restore all commands when opening this group."
         wrapMode: Text.WordWrap
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
-        font.letterSpacing: -0.25
+        font.weight: root.dark ? 500 : 400
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.labelText
@@ -105,10 +105,11 @@ Rectangle {
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Use window group when Terminal starts"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })

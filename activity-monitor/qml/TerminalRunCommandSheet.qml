@@ -21,23 +21,23 @@ Rectangle {
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color comboPillFill: dark ? "#2c2c2c" : "#e9e9e9"
-    readonly property color comboChevron: dark ? "#e5e5e5" : "#303030"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color comboChevron: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 18
-        y: 22
+        y: 22.5
         width: 70
         horizontalAlignment: Text.AlignRight
         text: "Command:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.DemiBold
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -64,6 +64,7 @@ Rectangle {
             onTextEdited: root.commandText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -87,7 +88,7 @@ Rectangle {
                     if (!ctx) return;
                     ctx.reset();
                     ctx.strokeStyle = root.comboChevron;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -139,6 +140,7 @@ Rectangle {
             text: "Run command inside a shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -163,6 +165,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -187,6 +190,7 @@ Rectangle {
             text: "Run"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })

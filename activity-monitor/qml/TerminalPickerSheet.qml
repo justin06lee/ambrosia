@@ -21,16 +21,18 @@ Rectangle {
     signal accepted(int index)
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 20
-        y: 20
+        y: 20.5
         text: root.promptLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
+        font.weight: root.dark ? 500 : 400
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -49,6 +51,9 @@ Rectangle {
             text: root.items.length > 0 ? root.items[Math.min(root.selectedIndex, root.items.length - 1)] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
 
@@ -63,7 +68,7 @@ Rectangle {
                 if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.btnText;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.75;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
@@ -97,6 +102,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
@@ -119,6 +127,9 @@ Rectangle {
             text: root.acceptText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea {
