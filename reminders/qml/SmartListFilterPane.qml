@@ -24,7 +24,7 @@ Rectangle {
 
     Text {
         x: 0
-        y: 12
+        y: 12.5
         text: "Include reminders matching"
         color: root.inkPrimary
         font.family: Theme.uiFont
@@ -38,12 +38,13 @@ Rectangle {
         y: 8
         width: 69
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.matchModes[root.matchIndex] || "all"
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -53,16 +54,18 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 18
+            x: parent.width - 18.5
             y: 6
             width: 10
             height: 12
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.ctrlInk;
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
@@ -73,10 +76,6 @@ Rectangle {
                 ctx.lineTo(5, 10.5);
                 ctx.lineTo(8, 7.5);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
 
@@ -91,7 +90,7 @@ Rectangle {
 
     Text {
         x: 253.5
-        y: 12
+        y: 12.5
         text: "of the following filters:"
         color: root.inkPrimary
         font.family: Theme.uiFont
