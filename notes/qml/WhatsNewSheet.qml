@@ -49,7 +49,7 @@ Item {
                 required property var modelData
                 required property int index
                 x: 68
-                y: 118.5 + index * 60
+                y: 119 + index * 60
                 width: 340; height: 53
 
                 // Gold circular icon ring (centered in 40x53 slot)
@@ -95,6 +95,7 @@ Item {
             color: contMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Continue"
                 color: root.btnInk
                 font.family: Theme.uiFont
