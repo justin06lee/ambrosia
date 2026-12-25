@@ -71,7 +71,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()

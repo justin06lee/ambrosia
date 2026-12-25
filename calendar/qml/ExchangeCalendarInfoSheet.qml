@@ -71,7 +71,7 @@ Item {
         }
 
         Rectangle {
-            x: 199; y: 42; width: 253; height: 26; radius: 6
+            x: 199; y: 42; width: 253; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
@@ -83,13 +83,13 @@ Item {
         }
 
         Rectangle {
-            x: 465; y: 43; width: 41; height: 24; radius: 6; color: root.btnBg
+            x: 465; y: 43; width: 41; height: 24; radius: 7; color: root.btnBg
             Canvas {
                 x: 24; y: 6; width: 9; height: 12
                 property color s: root.btnInk; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
                     c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
                     c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
@@ -105,7 +105,7 @@ Item {
         }
 
         Rectangle {
-            x: 199; y: 76; width: 308; height: 63; radius: 6
+            x: 199; y: 76; width: 308; height: 63; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextEdit {
                 anchors.fill: parent; anchors.margins: 6
@@ -163,7 +163,7 @@ Item {
 
         // Exchange availability note
         Text {
-            x: 100; y: 201; width: 396
+            x: 100; y: 200.5; width: 396
             wrapMode: Text.WordWrap
             text: "The events in this calendar won't affect availability and won't reflect updated invitations and invitee responses. You can only use these features in your main Exchange calendar."
             color: root.ink
@@ -177,21 +177,21 @@ Item {
         }
 
         Rectangle {
-            x: 20; y: 268; width: 120; height: 24; radius: 6
+            x: 20; y: 268; width: 120; height: 24; radius: 7
             color: acctMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: root.matchNib ? "Account Info..." : "Account Info…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: root.matchNib ? "Account Info..." : "Account Info…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: acctMa; anchors.fill: parent; onClicked: root.accountInfoRequested() }
         }
         Rectangle {
-            x: 350; y: 268; width: 72; height: 24; radius: 6
+            x: 350; y: 268; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
         Rectangle {
-            x: 434; y: 268; width: 72; height: 24; radius: 6
+            x: 434; y: 268; width: 72; height: 24; radius: 7
             color: okMa.pressed ? root.accentPressed : (root.activeControls ? root.accentBlue : root.btnBg)
-            Text { anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.activeControls ? "#ffffff" : root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.calendarName, root.calendarDescription, root.ignoreAlerts) }
         }
     }

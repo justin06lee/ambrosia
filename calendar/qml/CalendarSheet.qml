@@ -105,7 +105,7 @@ Rectangle {
             width: 64
             height: 64
             sourceSize: Qt.size(128, 128)
-            source: "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
+            source: sheet.matchNib ? "" : "file:///usr/share/icons/Ambrosia/apps/scalable/org.ambrosia.calendar.svg"
         }
         Canvas {
             visible: sheet.matchNib || calSheetIcon.status !== Image.Ready
@@ -154,7 +154,7 @@ Rectangle {
             y: 46
             width: 277.5
             height: 26
-            radius: 6
+            radius: 7
             color: sheet.matchNib ? (sheet.dark ? "#171717" : "#ffffff") : Look.field
             border.width: 1
             border.color: name.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#3f3e3e" : "#e0e0e0") : Look.fieldRim)
@@ -210,14 +210,14 @@ Rectangle {
             }
         }
 
-        // Color swatch pop-up button (x=465, y=46, 41×24, r=6)
+        // Color swatch pop-up button (x=465, y=46, 41×24, r=7)
         Rectangle {
             id: colorPop
             x: 465
             y: 46
             width: 41
             height: 24
-            radius: 6
+            radius: 7
             color: colorMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
             Accessible.role: Accessible.ComboBox
             Accessible.name: "Color"
@@ -243,7 +243,7 @@ Rectangle {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.75;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -274,7 +274,7 @@ Rectangle {
             y: 80
             width: 328.5
             height: 58
-            radius: 6
+            radius: 7
             color: sheet.matchNib ? (sheet.dark ? "#171717" : "#ffffff") : Look.field
             border.width: 1
             border.color: descEdit.activeFocus ? "transparent" : (sheet.matchNib ? (sheet.dark ? "#3f3e3e" : "#e0e0e0") : Look.fieldRim)
@@ -390,7 +390,7 @@ Rectangle {
             y: 180
             width: 79
             height: 24
-            radius: 6
+            radius: 7
             color: pubMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: Look.fieldRim
@@ -417,19 +417,19 @@ Rectangle {
             y: 180
             spacing: 12
             Rectangle {
-                width: 72; height: 24; radius: 6
+                width: 72; height: 24; radius: 7
                 color: cancelMouse.pressed ? (sheet.dark ? "#4a4949" : "#dcdcdc") : (sheet.dark ? "#3b3a3a" : "#efefef")
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Look.fieldRim
-                Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.dark ? "#e5e5e5" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.dark ? "#e5e5e5" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
                 MouseArea { id: cancelMouse; anchors.fill: parent; onClicked: sheet.finish(false) }
             }
             Rectangle {
-                width: 72; height: 24; radius: 6
+                width: 72; height: 24; radius: 7
                 color: !sheet.activeControls ? (sheet.dark ? "#3b3a3a" : "#efefef") : (okMouse.pressed ? "#0066d6" : "#017aff")
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Look.fieldRim
-                Text { anchors.centerIn: parent; text: "OK"; color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e5e5e5" : "#262626"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.activeControls ? "#ffffff" : (sheet.dark ? "#e5e5e5" : "#262626"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
                 MouseArea { id: okMouse; anchors.fill: parent; onClicked: sheet.finish(true) }
             }
         }
