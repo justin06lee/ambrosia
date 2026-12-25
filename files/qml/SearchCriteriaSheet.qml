@@ -36,7 +36,7 @@ Item {
         color: root.ground
 
         Text {
-            x: 20; y: 17
+            x: 20; y: 17.5
             text: "Select a search attribute:"
             color: root.ink
             font.family: Theme.uiFont
@@ -131,14 +131,14 @@ Item {
         Rectangle {
             x: 479; y: 349; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
             x: 557; y: 349; width: 66; height: 24; radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.attributes) }
         }
     }

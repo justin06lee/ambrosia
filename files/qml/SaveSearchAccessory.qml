@@ -48,13 +48,12 @@ Rectangle {
         }
 
         Text {
-            x: 21.5; y: 0.5; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Add To Sidebar"
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            font.letterSpacing: -0.1
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
