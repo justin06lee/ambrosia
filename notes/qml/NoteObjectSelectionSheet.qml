@@ -43,6 +43,8 @@ Item {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         color: root.primaryText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Bordered alternating-stripe outline well (20, 44, 519, 251)
@@ -78,6 +80,8 @@ Item {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         color: index === root.selectedIndex ? "#ffffff" : root.primaryText
+                        renderType: Text.NativeRendering
+                        font.variableAxes: ({ "opsz": 13 })
                     }
 
                     MouseArea {
@@ -103,6 +107,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             id: cancelMa
@@ -124,6 +130,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             id: selMa

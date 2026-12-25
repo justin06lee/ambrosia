@@ -110,6 +110,8 @@ Item {
         font.pixelSize: 13
         font.weight: Font.Bold
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -120,7 +122,11 @@ Item {
         color: root.textPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
+        font.letterSpacing: -0.15
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -132,6 +138,10 @@ Item {
         color: root.textPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
+        font.letterSpacing: -0.15
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Rectangle {
@@ -157,6 +167,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -169,6 +181,8 @@ Item {
         color: root.textPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Reset Password… button
@@ -185,6 +199,10 @@ Item {
             color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
+            font.letterSpacing: -0.15
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -206,6 +224,9 @@ Item {
             color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -227,6 +248,9 @@ Item {
             color: root.btnText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent

@@ -33,9 +33,12 @@ Item {
             text: root.messageText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.DemiBold
             color: root.titleInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         // Dismiss X button (124, 3.5, 14x13)
@@ -74,6 +77,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openSettingsClicked() }
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 }

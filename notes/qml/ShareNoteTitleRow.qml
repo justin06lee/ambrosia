@@ -36,6 +36,8 @@ Item {
         color: root.inkColor
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     MouseArea {
