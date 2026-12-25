@@ -18,7 +18,7 @@ Rectangle {
     readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
-        x: 0; y: 15; width: root.width; height: 16
+        x: 0; y: 15.5; width: root.width; height: 16
         text: root.title
         color: root.titleInk
         font.family: Theme.uiFont

@@ -23,7 +23,7 @@ Rectangle {
     readonly property color snippetInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
-        x: 19; y: 12; width: 225; height: 16
+        x: 19; y: 12.5; width: 225; height: 16
         text: root.title
         color: root.titleInk
         font.family: Theme.uiFont
@@ -36,7 +36,7 @@ Rectangle {
     }
 
     Text {
-        x: 19; y: 28; width: 88; height: 15
+        x: 19; y: 28.5; width: 88; height: 15
         text: root.dateText
         color: root.dateInk
         font.family: Theme.uiFont
@@ -48,7 +48,7 @@ Rectangle {
     }
 
     Text {
-        x: 111; y: 28; width: 132; height: 15
+        x: 110; y: 28.5; width: 132; height: 15
         text: root.snippet
         color: root.snippetInk
         font.family: Theme.uiFont
