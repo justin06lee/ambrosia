@@ -170,6 +170,8 @@ Item {
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.weight: sheet.dark ? 500 : 400
+                        font.variableAxes: ({ opsz: 13 })
                         color: row.sel ? "#ffffff" : sheet.ink
                         renderType: Text.NativeRendering
                     }
@@ -183,6 +185,9 @@ Item {
                         text: row.modelData
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.weight: sheet.dark ? 500 : 400
+                        font.variableAxes: ({ opsz: 13 })
+                        renderType: Text.NativeRendering
                         color: row.sel ? "#ffffff" : sheet.ink
                         selectionColor: Theme.textHighlight
                         selectedTextColor: row.sel ? "#ffffff" : sheet.ink
@@ -245,7 +250,7 @@ Item {
                 text: "Rename..."
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: (sheet.matchNib || !sheet.activeControls) ? sheet.ink
                     : sheet.hasSelection ? sheet.ink : sheet.disabledInk
@@ -270,7 +275,7 @@ Item {
                 text: "Delete"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: (sheet.matchNib || !sheet.activeControls) ? sheet.ink
                     : sheet.hasSelection ? sheet.ink : sheet.disabledInk
@@ -294,7 +299,7 @@ Item {
                 text: "Done"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (!sheet.matchNib && sheet.activeControls) ? 500 : 400
+                font.weight: (sheet.dark || (!sheet.matchNib && sheet.activeControls)) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: (!sheet.matchNib && sheet.activeControls) ? "#ffffff" : sheet.ink
                 renderType: Text.NativeRendering
