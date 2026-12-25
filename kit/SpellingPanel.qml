@@ -77,6 +77,7 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: parent.label
             color: parent.active ? root.ctrlInk : root.disabledInk
             font.family: Theme.uiFont
@@ -270,7 +271,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.35
+                ctx.lineWidth = 1.65
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -361,7 +362,7 @@ Rectangle {
         }
 
         Text {
-            x: 19; y: 0; height: 14
+            x: 18; y: -0.5; height: 14
             text: "Check grammar"
             color: root.labelInk
             font.family: Theme.uiFont

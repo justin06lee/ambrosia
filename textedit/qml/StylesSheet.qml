@@ -162,7 +162,7 @@ Sheet {
                 Words {
                     anchors.centerIn: parent
                     text: part.modelData
-                    font.weight: part.on && !sheet.matchNib ? 600 : (sheet.dark ? 500 : 450)
+                    font.weight: part.on && !sheet.matchNib ? 600 : 400
                     color: part.on && !sheet.matchNib ? "#ffffff" : Theme.color.label.primary
                 }
                 MouseArea { anchors.fill: parent; onClicked: sheet.favorites = part.index === 1 }
@@ -204,7 +204,7 @@ Sheet {
             text: sheet.said(sheet.shown)
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.dark ? "#99ffffff" : "#99000000"
             renderType: Text.NativeRendering
