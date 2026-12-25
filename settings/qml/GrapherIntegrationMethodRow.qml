@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 322
-    implicitHeight: 64
+    implicitHeight: 61
     width: implicitWidth
     height: implicitHeight
     clip: true
@@ -18,16 +18,16 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
         x: 20
-        y: 20
+        y: 18.5
         width: 282
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 12
@@ -35,8 +35,9 @@ Item {
             text: root.method
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -49,7 +50,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

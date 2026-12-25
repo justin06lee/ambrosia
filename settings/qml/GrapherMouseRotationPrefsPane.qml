@@ -16,14 +16,14 @@ Item {
     signal modeSelected(int index)
     signal inertialToggled(bool enabled)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color popBg: dark ? "#3b3939" : "#e4e4e4"
-    readonly property color cbOff: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color popBg: dark ? "#363636" : "#dcdcdc"
+    readonly property color cbOff: dark ? "#3a3a3a" : "#d7d7d7"
     readonly property color cbOn: dark ? "#484646" : "#d5d5d5"
     readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevCol: dark ? "#dfdfdf" : "#232323"
 
     Rectangle {
         anchors.fill: parent
@@ -32,13 +32,15 @@ Item {
 
     Text {
         x: 31
-        y: 10
+        y: 8.5
+        z: 2
         text: "Rotation with Mouse Cursor"
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -57,7 +59,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         // Mode popup (pane x=78, y=34 -> card x=58, y=10, w=246, h=24)
@@ -77,7 +80,8 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -162,7 +166,8 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
