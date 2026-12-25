@@ -63,27 +63,27 @@ Rectangle {
 
         Canvas {
             anchors.fill: parent
+            property bool isDark: root.dark
+            property bool canDown: sc.canStepDown
+            onIsDarkChanged: requestPaint()
+            onCanDownChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
-                ctx.strokeStyle = root.dark ? "#eeeded" : "#6b6b6b";
+                ctx.strokeStyle = isDark ? "#eeeded" : "#6b6b6b";
                 ctx.beginPath();
                 ctx.moveTo(6.5, 8.5); ctx.lineTo(10, 4.5); ctx.lineTo(13.5, 8.5);
                 ctx.stroke();
-                ctx.strokeStyle = sc.canStepDown
-                    ? (root.dark ? "#eeeded" : "#6b6b6b")
-                    : (root.dark ? "#6c6c6c" : "#a6a6a6");
+                ctx.strokeStyle = canDown
+                    ? (isDark ? "#eeeded" : "#6b6b6b")
+                    : (isDark ? "#6c6c6c" : "#a6a6a6");
                 ctx.beginPath();
                 ctx.moveTo(6.5, 15.5); ctx.lineTo(10, 19.5); ctx.lineTo(13.5, 15.5);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
 
@@ -115,13 +115,14 @@ Rectangle {
         y: 15
         width: 60
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
 
         TextInput {
             anchors.fill: parent
+            anchors.topMargin: 1
             anchors.leftMargin: 7
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
@@ -131,7 +132,6 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
-            font.features: ({ "tnum": 1 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -161,13 +161,14 @@ Rectangle {
         y: 49
         width: 60
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
 
         TextInput {
             anchors.fill: parent
+            anchors.topMargin: 1
             anchors.leftMargin: 7
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
@@ -177,7 +178,6 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
-            font.features: ({ "tnum": 1 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }

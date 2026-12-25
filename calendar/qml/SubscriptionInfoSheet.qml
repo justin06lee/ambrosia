@@ -210,7 +210,7 @@ Item {
         // Name: row (y = 33).
         Text {
             x: 90
-            y: 38
+            y: 38.5
             width: 122
             height: 16
             text: "Name:"
@@ -261,13 +261,13 @@ Item {
             }
         }
 
-        // Color swatch popup (464, 34, 41×24 pt, radius 6).
+        // Color swatch popup (464, 34, 41×24 pt, radius 7).
         Rectangle {
             x: 464
             y: 34
             width: 41
             height: 24
-            radius: 6
+            radius: 7
             color: colArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Rectangle {
@@ -292,7 +292,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -315,7 +315,7 @@ Item {
         // Subscribed to: row (y = 66).
         Text {
             x: 90
-            y: 71
+            y: 71.5
             width: 122
             height: 16
             text: "Subscribed to:"
@@ -368,7 +368,7 @@ Item {
         // Location: row (y = 104).
         Text {
             x: 90
-            y: 108
+            y: 108.5
             width: 122
             height: 16
             text: "Location:"
@@ -387,12 +387,12 @@ Item {
             y: 104
             width: 250
             height: 24
-            radius: 6
+            radius: 7
             color: locArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 x: 12
-                y: 0
+                y: 0.5
                 width: parent.width - 32
                 height: parent.height
                 text: sheet.locationName
@@ -418,7 +418,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -441,7 +441,7 @@ Item {
         // Remove: Alerts & Attachments checkboxes (y = 140, y = 164).
         Text {
             x: 90
-            y: 140
+            y: 140.5
             width: 122
             height: 16
             text: "Remove:"
@@ -479,7 +479,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0; height: 16; text: "Alerts"; textFormat: Text.PlainText
+                x: 22; y: 0.5; height: 16; text: "Alerts"; textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
@@ -510,17 +510,17 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0; height: 16; text: "Attachments"; textFormat: Text.PlainText
+                x: 22; y: 0.5; height: 16; text: "Attachments"; textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.removeAttachments = !sheet.removeAttachments }
         }
 
-        // Last updated: row (y = 192).
+        // Last updated: row (y = 192.5).
         Text {
             x: 90
-            y: 192
+            y: 192.5
             width: 122
             height: 16
             text: "Last updated:"
@@ -535,7 +535,7 @@ Item {
         }
         Text {
             x: 220
-            y: 192
+            y: 192.5
             width: 285
             height: 16
             text: sheet.lastUpdatedText
@@ -552,7 +552,7 @@ Item {
         // Auto-refresh: row (y = 222).
         Text {
             x: 90
-            y: 226
+            y: 226.5
             width: 122
             height: 16
             text: "Auto-refresh:"
@@ -571,12 +571,12 @@ Item {
             y: 222
             width: 250
             height: 24
-            radius: 6
+            radius: 7
             color: refArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 x: 12
-                y: 0
+                y: 0.5
                 width: parent.width - 32
                 height: parent.height
                 text: sheet.autoRefresh
@@ -601,7 +601,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -646,24 +646,25 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0; height: 16; text: "Ignore alerts"; textFormat: Text.PlainText
+                x: 22; y: 0.5; height: 16; text: "Ignore alerts"; textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.ignoreAlerts = !sheet.ignoreAlerts }
         }
 
-        // Cancel button (349, 284, 72×24 pt, radius 6).
+        // Cancel button (349, 284, 72×24 pt, radius 7).
         Rectangle {
             x: 349
             y: 284
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
@@ -675,17 +676,18 @@ Item {
             MouseArea { id: cancelArea; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK primary button (433, 284, 72×24 pt, radius 6).
+        // OK primary button (433, 284, 72×24 pt, radius 7).
         Rectangle {
             x: 433
             y: 284
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
