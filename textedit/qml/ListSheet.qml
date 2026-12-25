@@ -13,7 +13,7 @@ Sheet {
     cardWidth: 228
     cardHeight: 161
     cardRadius: 16
-    cardColor: dark ? "#2a2727" : "#ffffff"
+    cardColor: dark ? "#322e2a" : "#ffffff"
     cardBorder: dark
     property var then: null
     property string marker: ""
@@ -54,6 +54,7 @@ Sheet {
 
     component Words: Label {
         style: Theme.text.caption
+        font.weight: sheet.dark ? 500 : 400
     }
 
     Words { x: 20; y: 16; text: "Prefix" }
@@ -62,21 +63,21 @@ Sheet {
     SheetField {
         id: prefix
         dark: sheet.dark
-        x: 19
+        x: 20
         y: 33
-        width: 42.5
+        width: 37
         align: TextInput.AlignRight
         forceFocus: sheet.showPrefixFocus
         next: suffix
     }
     PopUp {
-        x: 68.5
+        x: 64
         y: 35
-        width: 91
+        width: 100
         height: 20
         radius: 5.5
         alignLeft: true
-        face: sheet.dark ? "#3d3a3a" : "#ebebeb"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: (sheet.rows.find(row => row.value === sheet.marker) ?? { text: sheet.others[sheet.marker] ?? "•" }).text
         items: sheet.rows
         current: sheet.marker
@@ -94,9 +95,9 @@ Sheet {
     SheetField {
         id: suffix
         dark: sheet.dark
-        x: 166.5
+        x: 171
         y: 33
-        width: 42.5
+        width: 37
         next: prefix
     }
 
@@ -128,7 +129,7 @@ Sheet {
         width: 14
         height: 14
         radius: 4
-        color: sheet.prepend ? Theme.accent.bg : (sheet.dark ? "#393838" : "#e6e6e6")
+        color: sheet.prepend ? Theme.accent.bg : (sheet.dark ? "#4a4743" : "#e9e9e9")
         Glyph {
             anchors.centerIn: parent
             visible: sheet.prepend
@@ -149,7 +150,7 @@ Sheet {
         y: 125
         width: 90
         small: true
-        face: sheet.dark ? "#3d3a3a" : "#ebebeb"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: "Cancel"
         onClicked: sheet.answer(false)
     }
@@ -160,7 +161,7 @@ Sheet {
         width: 90
         small: true
         primary: !sheet.matchNib
-        face: sheet.dark ? "#3d3a3a" : "#ebebeb"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: "OK"
         onClicked: sheet.answer(true)
     }

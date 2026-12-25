@@ -14,8 +14,8 @@ Rectangle {
     width: 20
     height: 24
     radius: 6
-    color: !enabled ? (dark ? "#323030" : "#f5f5f5")
-         : (tap.pressed ? (dark ? "#4a4747" : "#dcdcdc") : (dark ? "#3d3a3a" : "#ebebeb"))
+    color: !enabled ? (dark ? "#3a3633" : "#f5f5f5")
+         : (tap.pressed ? (dark ? "#524e4a" : "#dcdcdc") : (dark ? "#45413d" : "#efefef"))
 
     Item {
         visible: stepper.enabled && !stepper.downEnabled
@@ -49,7 +49,7 @@ Rectangle {
         name: "chevronDown"
         rotation: 180
         size: 12.5
-        weight: 1.8
+        weight: 2.2
         color: Theme.color.label.primary
         opacity: stepper.enabled ? 1 : 0.25
     }
@@ -58,7 +58,7 @@ Rectangle {
         y: parent.height * 0.5 - 0.5
         name: "chevronDown"
         size: 12.5
-        weight: 1.8
+        weight: 2.2
         color: Theme.color.label.primary
         opacity: stepper.enabled && stepper.downEnabled ? 1 : 0.25
     }

@@ -297,7 +297,7 @@ Window {
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: push.big ? 13 : 11
-            font.weight: 400
+            font.weight: push.big ? 500 : (settings.dark ? 500 : 400)
             font.variableAxes: ({ "opsz": push.big ? 13 : 11 })
             renderType: Text.NativeRendering
         }
