@@ -1,11 +1,11 @@
-// macOS 27.3 VoiceOver Utility Braille Translation tab pane (LegacyBraille-TranslationTab.nib, 576×360).
+// macOS 27.3 VoiceOver Utility Braille Translation tab pane (LegacyBraille-TranslationTab.nib, 576×380).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 576
-    implicitHeight: 360
+    implicitHeight: 380
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component PopupRow: Item {
@@ -41,13 +41,14 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 187.5; y: 0; width: 172.5; height: 24; radius: 6
-            color: root.dark ? "#353333" : "#ebebeb"
+            color: root.dark ? "#363636" : "#efefef"
 
             Text {
                 x: 12; width: parent.width - 30
@@ -56,8 +57,9 @@ Item {
                 text: parent.parent.items[parent.parent.currentIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -129,8 +131,9 @@ Item {
             text: "Equations use Nemeth Code"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -145,23 +148,24 @@ Item {
 
     // Rotor instructions
     Text {
-        x: 87; y: 135.5; width: 405
+        x: 88; y: 135.5; width: 405
         wrapMode: Text.WordWrap
         text: "Choose tables to add to the Braille Table rotor. Switch tables in\nthe rotor using ⌃⌥⌘⇧← or ⌃⌥⌘⇧→."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     // Braille Table rotor list box
     Rectangle {
-        x: 87; y: 173; width: 402; height: 142
+        x: 87; y: 173; width: 402; height: 162
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         ListView {
             anchors.fill: parent
@@ -181,8 +185,9 @@ Item {
                     text: String(parent.modelData)
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    color: root.selectedTableIndex === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 13 })
+                    color: root.selectedTableIndex === index ? "#ffffff" : (root.dark ? "#e4e4e4" : "#303030")
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -195,8 +200,8 @@ Item {
 
     // Add / Remove segmented bar
     Rectangle {
-        x: 87; y: 323; width: 48; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        x: 87; y: 343; width: 48; height: 24; radius: 6
+        color: root.dark ? "#363636" : "#efefef"
 
         Rectangle {
             x: 23.5; y: 5; width: 1; height: 14

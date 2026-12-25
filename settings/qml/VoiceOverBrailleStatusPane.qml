@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component CheckControl: Item {
@@ -32,7 +32,7 @@ Item {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: parent.checked
                 ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: chk
@@ -61,8 +61,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -82,7 +83,7 @@ Item {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.selected
                 ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Rectangle {
                 visible: parent.parent.selected
@@ -98,8 +99,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -120,8 +122,9 @@ Item {
         text: "Braille Display:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -130,8 +133,9 @@ Item {
         text: root.brailleDisplayName
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#828181" : "#919191"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#8e8e8e" : "#a2a2a2"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -140,8 +144,9 @@ Item {
         text: "Show status on the:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     RadioControl {
