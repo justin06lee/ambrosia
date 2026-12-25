@@ -22,16 +22,16 @@ Item {
     property bool markSelectedCurvesWithHandles: false
     property string warnGraphCount: ""
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color popBg: dark ? "#3b3939" : "#e4e4e4"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#3f3d3d" : "#d2d2d2"
-    readonly property color cbOff: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color popBg: dark ? "#363636" : "#dcdcdc"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#393939" : "#cacaca"
+    readonly property color cbOff: dark ? "#3a3a3a" : "#d7d7d7"
     readonly property color cbOn: dark ? "#484646" : "#d5d5d5"
     readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color chevCol: dark ? "#dfdfdf" : "#232323"
 
     Rectangle {
         anchors.fill: parent
@@ -40,10 +40,10 @@ Item {
 
     // Card 1: Document (20, 22, 294x100)
     Text {
-        x: 31; y: 10
+        x: 31; y: 8.5; z: 2
         text: "Document"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 20; y: 22; width: 294; height: 100; radius: 10
@@ -53,7 +53,7 @@ Item {
             x: 10; y: 15; width: 120; horizontalAlignment: Text.AlignRight
             text: "Default length unit:"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
             x: 136; y: 10; width: 82; height: 24; radius: 6; color: root.popBg
@@ -61,7 +61,7 @@ Item {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 text: root.lengthUnits[root.lengthUnitIndex]
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             Canvas {
                 id: chev1
@@ -83,7 +83,7 @@ Item {
             x: 10; y: 44; width: 120; horizontalAlignment: Text.AlignRight
             text: "Adjust Margins:"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
             x: 135; y: 37; width: 58; height: 26; radius: 6
@@ -93,7 +93,7 @@ Item {
                 horizontalAlignment: TextInput.AlignRight; verticalAlignment: TextInput.AlignVCenter
                 text: root.adjustMargins; color: root.ink
                 font.family: Theme.uiFont; font.pixelSize: 13; clip: true
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 onTextEdited: root.adjustMargins = text
             }
         }
@@ -102,7 +102,7 @@ Item {
             x: 10; y: 72; width: 120; horizontalAlignment: Text.AlignRight
             text: "Zoom Factor:"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
             x: 135; y: 65; width: 58; height: 26; radius: 6
@@ -112,7 +112,7 @@ Item {
                 horizontalAlignment: TextInput.AlignRight; verticalAlignment: TextInput.AlignVCenter
                 text: root.zoomFactor; color: root.ink
                 font.family: Theme.uiFont; font.pixelSize: 13; clip: true
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 onTextEdited: root.zoomFactor = text
             }
         }
@@ -120,10 +120,10 @@ Item {
 
     // Card 2: Export (20, 144, 294x85)
     Text {
-        x: 31; y: 132
+        x: 31; y: 130.5; z: 2
         text: "Export"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 20; y: 144; width: 294; height: 85; radius: 10
@@ -133,7 +133,7 @@ Item {
             x: 10; y: 16; width: 122; horizontalAlignment: Text.AlignRight
             text: "Resolution for TIFF:"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
             x: 137; y: 9; width: 48; height: 26; radius: 6
@@ -143,7 +143,7 @@ Item {
                 horizontalAlignment: TextInput.AlignRight; verticalAlignment: TextInput.AlignVCenter
                 text: root.tiffResolution; color: root.ink
                 font.family: Theme.uiFont; font.pixelSize: 13; clip: true
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 onTextEdited: root.tiffResolution = text
             }
         }
@@ -151,16 +151,16 @@ Item {
             x: 190; y: 16
             text: "dpi"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
     }
 
     // Card 3: Levels of Undo (332, 22, 372x83)
     Text {
-        x: 343; y: 10
+        x: 343; y: 8.5; z: 2
         text: "Levels of Undo"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 332; y: 22; width: 372; height: 83; radius: 10
@@ -170,7 +170,7 @@ Item {
             x: 10; y: 19; width: 101; horizontalAlignment: Text.AlignRight
             text: "Document:"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
             x: 118; y: 14; width: 98; height: 24; radius: 6; color: root.popBg
@@ -178,7 +178,7 @@ Item {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 text: root.undoOptions[root.docUndoIndex]
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             Canvas {
                 id: chev2
@@ -200,7 +200,7 @@ Item {
             x: 10; y: 48; width: 101; horizontalAlignment: Text.AlignRight
             text: "Equation Editor:"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
             x: 118; y: 43.5; width: 98; height: 24; radius: 6; color: root.popBg
@@ -208,7 +208,7 @@ Item {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 text: root.undoOptions[root.eqUndoIndex]
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             Canvas {
                 id: chev3
@@ -229,10 +229,10 @@ Item {
 
     // Card 4: Interface (332, 127, 372x102)
     Text {
-        x: 343; y: 115
+        x: 343; y: 113.5; z: 2
         text: "Interface"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 332; y: 127; width: 372; height: 102; radius: 10
@@ -256,7 +256,7 @@ Item {
                 x: 23; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
                 text: "Automatically display syntax error"
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -282,7 +282,7 @@ Item {
                 x: 23; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
                 text: "Mark selected curves with handles"
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -294,7 +294,7 @@ Item {
             x: 14; y: 74
             text: "Display warning when creating more than"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
             x: 269; y: 67; width: 42; height: 26; radius: 6
@@ -304,7 +304,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.warnGraphCount; color: root.ink
                 font.family: Theme.uiFont; font.pixelSize: 13; clip: true
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 onTextEdited: root.warnGraphCount = text
             }
         }
@@ -312,7 +312,7 @@ Item {
             x: 316; y: 74
             text: "graphs"
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
     }
 

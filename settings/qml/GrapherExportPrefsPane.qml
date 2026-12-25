@@ -13,9 +13,9 @@ Item {
     property bool transparentBackground: false
     signal transparentBackgroundToggled(bool enabled)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dark ? "#dddddd" : "#262626"
+    readonly property color cbOff: dark ? "#343434" : "#dedede"
     readonly property color cbOn: dark ? "#434141" : "#dbdbdb"
     readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
 
@@ -67,7 +67,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
