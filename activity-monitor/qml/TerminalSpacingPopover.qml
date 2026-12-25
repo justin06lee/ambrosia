@@ -69,7 +69,7 @@ Item {
         }
     }
 
-    Text { x: 6; y: 20; width: 112; height: 14; text: "Character Spacing"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 6; y: 20; width: 112; height: 14; text: "Character Spacing"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     TickedSlider3 { x: 8; y: 42; width: 200; value: root.characterSpacing; onMoved: function(v) { root.characterSpacing = v } }
     Rectangle {
         x: 215; y: 37; width: 56; height: 24; radius: 6
@@ -86,10 +86,12 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             onTextEdited: root.characterSpacingText = text
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 
-    Text { x: 6; y: 68; width: 82; height: 14; text: "Line Spacing"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+    Text { x: 6; y: 68; width: 82; height: 14; text: "Line Spacing"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     TickedSlider3 { x: 8; y: 90; width: 200; value: root.lineSpacing; onMoved: function(v) { root.lineSpacing = v } }
     Rectangle {
         x: 215; y: 87; width: 56; height: 24; radius: 6
@@ -106,6 +108,8 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             onTextEdited: root.lineSpacingText = text
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 }

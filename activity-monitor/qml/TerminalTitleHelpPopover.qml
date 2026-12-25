@@ -29,6 +29,8 @@ Item {
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -40,6 +42,8 @@ Item {
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Text {
@@ -49,5 +53,7 @@ Item {
         font.family: Theme.monoFont
         font.pixelSize: 10
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 10 })
     }
 }

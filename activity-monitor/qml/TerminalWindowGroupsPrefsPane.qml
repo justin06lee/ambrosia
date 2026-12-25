@@ -41,6 +41,8 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Alternating zebra table well (627x396, rowHeight=19)
@@ -139,6 +141,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             id: helpMa

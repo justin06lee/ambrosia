@@ -46,6 +46,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         Canvas {
             x: parent.width - 17; y: 4; width: 10; height: 12
@@ -80,7 +82,7 @@ Item {
         }
     }
 
-    Text { x: 43.5; y: 22; width: 26.5; height: 14; text: "Key:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 43.5; y: 22; width: 26.5; height: 14; text: "Key:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     SmallPopUp {
         x: 76; y: 16; width: 214
         currentText: root.selectedKey
@@ -88,7 +90,7 @@ Item {
         onSelected: function(v) { root.selectedKey = v }
     }
 
-    Text { x: 19; y: 49; width: 51; height: 14; text: "Modifier:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 19; y: 49; width: 51; height: 14; text: "Modifier:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     SmallPopUp {
         x: 76; y: 45; width: 214
         currentText: root.selectedModifier
@@ -96,7 +98,7 @@ Item {
         onSelected: function(v) { root.selectedModifier = v }
     }
 
-    Text { x: 29; y: 77; width: 41; height: 14; text: "Action:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 29; y: 77; width: 41; height: 14; text: "Action:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
     SmallPopUp {
         x: 76; y: 74; width: 214
         currentText: root.selectedAction
@@ -120,6 +122,8 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             selectByMouse: true
             onTextEdited: root.sendText = text
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -127,7 +131,7 @@ Item {
     Rectangle {
         x: 178.5; y: 134; width: 111.5; height: 16; radius: 4
         color: delMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "Delete One Character"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 9 }
+        Text { anchors.centerIn: parent; text: "Delete One Character"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 9; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 9 }) }
         MouseArea {
             id: delMa
             anchors.fill: parent
@@ -145,19 +149,21 @@ Item {
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         wrapMode: Text.WordWrap
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Rectangle {
         x: 170; y: 230; width: 56; height: 20; radius: 6
         color: cancelMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         MouseArea { id: cancelMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
     Rectangle {
         x: 234; y: 230; width: 56; height: 20; radius: 6
         color: okMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11 }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         MouseArea { id: okMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }
