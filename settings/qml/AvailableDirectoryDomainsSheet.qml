@@ -16,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Table container
@@ -43,8 +43,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 12 })
                 color: root.isDark ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
 
@@ -94,8 +95,9 @@ Item {
                         text: index < root.domains.length ? root.domains[index] : ""
                         font.family: Theme.uiFont
                         font.pixelSize: 12
+                        font.variableAxes: ({ opsz: 12 })
                         color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#e5e5e5" : "#262626")
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -116,8 +118,8 @@ Item {
         height: 24
         radius: 6
         color: cancelMa.pressed
-               ? (root.isDark ? "#434141" : "#dbdbdb")
-               : (root.isDark ? "#353333" : "#ebebeb")
+               ? (root.isDark ? "#404040" : "#d4d4d4")
+               : (root.isDark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -125,8 +127,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -145,8 +148,8 @@ Item {
         height: 24
         radius: 6
         color: addMa.pressed
-               ? (root.isDark ? "#434141" : "#dbdbdb")
-               : (root.isDark ? "#353333" : "#ebebeb")
+               ? (root.isDark ? "#404040" : "#d4d4d4")
+               : (root.isDark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -154,8 +157,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

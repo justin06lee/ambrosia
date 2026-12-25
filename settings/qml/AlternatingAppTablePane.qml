@@ -47,10 +47,11 @@ Rectangle {
                     text: index < root.items.length ? String(root.items[index]) : ""
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: index === root.selectedIndex
                         ? "#ffffff"
                         : (root.dark ? "#e6e6e6" : "#1d1d1d")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {

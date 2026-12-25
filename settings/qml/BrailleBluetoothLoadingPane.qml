@@ -31,8 +31,9 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fdfdfd" : "#161616"
+        renderType: Text.NativeRendering
     }
 
     // 16x16 8-spoke NSProgressIndicator centered at (225, 150)

@@ -7,13 +7,14 @@ Item {
     implicitWidth: 344
     implicitHeight: 28
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string title: "SUMMARY TITLE"
     signal backClicked()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Canvas {
@@ -45,14 +46,15 @@ Item {
     }
 
     Text {
-        x: 55.5
-        y: 11.5
+        x: 55.0
+        y: 12.0
         width: parent.width - 66
         elide: Text.ElideRight
         text: root.title
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.isDark ? "#d1d1d1" : "#3e3e3e"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

@@ -7,14 +7,15 @@ Item {
     implicitWidth: 300
     implicitHeight: 91
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string recipientsText: "Recipients"
     property string messageText: "Message"
     signal snippetClicked()
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -23,8 +24,9 @@ Item {
         text: root.recipientsText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.isDark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -34,8 +36,9 @@ Item {
         text: root.messageText
         font.family: Theme.uiFont
         font.pixelSize: 12
-        color: root.isDark ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 12 })
+        color: root.isDark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     MouseArea {
