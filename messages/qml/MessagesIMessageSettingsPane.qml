@@ -40,6 +40,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Text {
         x: 111; y: 12; width: 217; height: 16
@@ -48,6 +50,8 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 352; y: 12; width: 214.5; height: 24; radius: 7
@@ -56,6 +60,8 @@ Rectangle {
             anchors.centerIn: parent
             text: "Update Apple Account Settings"
             color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: updArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.updateAccountClicked() }
     }
@@ -66,6 +72,8 @@ Rectangle {
             anchors.centerIn: parent
             text: "Sign Out"
             color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: outArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.signOutClicked() }
     }
@@ -77,6 +85,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 477.5; y: 44; width: 169.5; height: 24; radius: 7
@@ -85,6 +95,8 @@ Rectangle {
             anchors.centerIn: parent
             text: "Open System Settings..."
             color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { id: sysArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openSystemSettingsClicked() }
     }
@@ -99,6 +111,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 20; y: 109; width: 627; height: 439
@@ -115,6 +129,8 @@ Rectangle {
                     x: 8; anchors.verticalCenter: parent.verticalCenter
                     text: modelData
                     color: "#050505"; font.family: Theme.uiFont; font.pixelSize: 13
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 13 })
                 }
             }
         }
@@ -144,12 +160,16 @@ Rectangle {
         text: "Send read receipts"
         color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Text {
         x: 25; y: 589; width: 590; height: 13
         text: "When this is on, people are notified when you have read their messages. This enables read receipts for all conversations."
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 10 })
     }
 
     // Start new conversations from popup (8,630 200×24)
@@ -158,6 +178,8 @@ Rectangle {
         text: "Start new conversations from:"
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 8; y: 630; width: 200; height: 24; radius: 7
@@ -166,6 +188,8 @@ Rectangle {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.startFromAddress
             color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         Canvas {
             x: parent.width - 20; y: 5; width: 14; height: 14

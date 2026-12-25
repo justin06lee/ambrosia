@@ -109,7 +109,7 @@ Item {
     Text {
         x: 90
         y: 20
-        width: 432
+        width: 396
         height: 32
         text: root.promptText
         color: root.textPrimary
@@ -119,6 +119,8 @@ Item {
         wrapMode: Text.WordWrap
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Secure password field (outer border x=91..521, y=59..85)
@@ -140,6 +142,8 @@ Item {
             color: root.placeholderColor
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         TextInput {
@@ -158,6 +162,8 @@ Item {
             onTextChanged: root.password = text
             onAccepted: root.unlocked(root.password)
             Keys.onEscapePressed: root.cancelled()
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -175,6 +181,8 @@ Item {
             color: root.buttonText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {
@@ -198,6 +206,8 @@ Item {
             color: root.buttonText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {

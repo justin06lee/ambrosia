@@ -114,6 +114,8 @@ Item {
             color: sheet.headingInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         // Progress bar (92, 70, 368×8 pt capsule).
@@ -202,6 +204,8 @@ Item {
                 font.weight: Font.Normal
                 color: sheet.labelInk
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
 
             MouseArea {
@@ -239,6 +243,8 @@ Item {
                     color: sheet.labelInk
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 11 })
                 }
             }
         }
@@ -262,6 +268,8 @@ Item {
                 font.pixelSize: 13
                 font.weight: Font.Normal
                 color: sheet.finished ? sheet.primaryInk : sheet.btnInk
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {

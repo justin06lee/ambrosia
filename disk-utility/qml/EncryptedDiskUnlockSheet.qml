@@ -25,7 +25,8 @@ Item {
     height: implicitHeight
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color primaryInk: dark ? "#ebebeb" : "#212121"
+    readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color chkLabelInk: dark ? "#e3e3e3" : "#343434"
     readonly property color iconTint: dark ? "#9c9b9b" : "#7f7f7f"
     readonly property color controlBg: dark ? "#353333" : "#ebebeb"
     readonly property color controlHover: dark ? "#403e3e" : "#e0e0e0"
@@ -110,20 +111,25 @@ Item {
         font.pixelSize: 13
         color: root.primaryInk
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // User row (macOS 27.3 Liquid Glass 28pt capsule popup)
     Text {
         x: 90
-        y: 50
+        y: 50.5
         width: 66
         height: 16
         text: "User:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         color: root.primaryInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Rectangle {
@@ -144,6 +150,8 @@ Item {
             color: root.controlInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         Canvas {
@@ -185,15 +193,18 @@ Item {
     // Password row
     Text {
         x: 90
-        y: 84
+        y: 84.5
         width: 66
         height: 16
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         color: root.primaryInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Rectangle {
@@ -219,21 +230,26 @@ Item {
             color: root.primaryInk
             clip: true
             onTextEdited: root.passwordText = text
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
     // Hint row
     Text {
         x: 90
-        y: 134
+        y: 134.5
         width: 66
         height: 16
         text: "Hint:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         color: root.primaryInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -247,6 +263,8 @@ Item {
         color: root.primaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Large 18x18 Liquid Glass checkbox
@@ -288,13 +306,17 @@ Item {
 
         Text {
             x: 24
-            y: 1
+            y: 1.5
             height: 16
             text: "Remember this password in my keychain"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.primaryInk
+            font.weight: Font.Medium
+            font.letterSpacing: -0.15
+            color: root.chkLabelInk
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {
@@ -319,6 +341,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 16
             color: root.controlInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 16 })
         }
 
         MouseArea {
@@ -344,6 +368,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {
@@ -369,6 +395,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {
@@ -394,6 +422,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {
