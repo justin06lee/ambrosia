@@ -178,10 +178,10 @@ Item {
             elide: Text.ElideRight
         }
 
-        // "Name:" label (97, 51, 75.5×16)
+        // "Name:" label (96.5, 51.5, 75.5×16)
         Text {
-            x: 97
-            y: 51
+            x: 96.5
+            y: 51.5
             width: 75.5
             height: 16
             text: "Name:"
@@ -263,7 +263,7 @@ Item {
                     if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = sheet.btnInk;
-                    c.lineWidth = 1.35;
+                    c.lineWidth = 1.45;
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
@@ -287,10 +287,10 @@ Item {
             }
         }
 
-        // "Description:" label (97, 83, 75.5×16)
+        // "Description:" label (96.5, 83.5, 75.5×16)
         Text {
-            x: 97
-            y: 83
+            x: 96.5
+            y: 83.5
             width: 75.5
             height: 16
             text: "Description:"
@@ -405,7 +405,8 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Publish…"
+                anchors.verticalCenterOffset: 0.5
+                text: sheet.matchNib ? "Publish..." : "Publish…"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -434,6 +435,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -460,6 +462,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont

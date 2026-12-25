@@ -109,10 +109,10 @@ Item {
                 : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: true
 
-        // Bold 13pt heading "Type a city name:" (20, 8, 170×16)
+        // Bold 13pt heading "Type a city name:" (20, 8.5, 170×16)
         Text {
             x: 20
-            y: 8
+            y: 8.5
             width: 170
             height: 16
             text: "Type a city name:"
@@ -142,7 +142,8 @@ Item {
                 c.lineCap = "round";
                 for (let i = 0; i < 8; i++) {
                     const a = (i * Math.PI) / 4 - Math.PI / 2;
-                    c.globalAlpha = 0.3 + 0.7 * (i / 7.0);
+                    const t = ((8 - i) % 8) / 7.0;
+                    c.globalAlpha = 0.25 + 0.75 * (1.0 - t);
                     c.beginPath();
                     c.moveTo(8 + Math.cos(a) * 3.5, 8 + Math.sin(a) * 3.5);
                     c.lineTo(8 + Math.cos(a) * 6.8, 8 + Math.sin(a) * 6.8);
@@ -227,7 +228,7 @@ Item {
                         if (!c) return;
                         c.clearRect(0, 0, width, height);
                         c.strokeStyle = sheet.btnInk;
-                        c.lineWidth = 1.35;
+                        c.lineWidth = 1.45;
                         c.lineCap = "round";
                         c.lineJoin = "round";
                         c.beginPath();
@@ -250,10 +251,10 @@ Item {
             }
         }
 
-        // Resolved timezone caption (20, 60, 190×14, 11pt)
+        // Resolved timezone caption (20, 61, 190×14, 11pt)
         Text {
             x: 20
-            y: 60
+            y: 61
             width: 190
             height: 14
             text: sheet.resolvedZone
@@ -277,6 +278,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -303,6 +305,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont

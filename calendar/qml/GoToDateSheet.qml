@@ -75,7 +75,7 @@ Rectangle {
         y: 38
         width: 91.5
         height: 26
-        radius: 6
+        radius: 7
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (root.dark ? "#858383" : "#8c8c8c") : (root.dark ? "#3f3e3e" : "#e0e0e0")
@@ -83,6 +83,7 @@ Rectangle {
         TextInput {
             id: dateInput
             anchors.fill: parent
+            anchors.topMargin: 1
             anchors.leftMargin: 13
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
@@ -123,7 +124,7 @@ Rectangle {
     }
 
     Rectangle {
-        visible: !root.matchNib
+        visible: !root.matchNib || root.dark
         x: 236
         y: 39
         width: 20
@@ -141,22 +142,20 @@ Rectangle {
 
         Canvas {
             anchors.fill: parent
+            property color ink: root.btnInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.btnInk;
-                ctx.lineWidth = 1.75;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
                 ctx.moveTo(6.5, 8.5); ctx.lineTo(10, 4.5); ctx.lineTo(13.5, 8.5);
                 ctx.moveTo(6.5, 15.5); ctx.lineTo(10, 19.5); ctx.lineTo(13.5, 15.5);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
 
@@ -186,6 +185,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.btnInk
             font.family: Theme.uiFont
@@ -210,6 +210,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Show"
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
