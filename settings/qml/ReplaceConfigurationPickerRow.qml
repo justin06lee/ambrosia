@@ -16,8 +16,8 @@ Item {
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color popBg: dark ? "#353333" : "#ebebeb"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color popBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#262626"
 
     Rectangle {
         anchors.fill: parent
@@ -26,19 +26,20 @@ Item {
 
     Text {
         x: 20
-        y: 8
-        width: 224
+        y: 6.5
+        width: 225.5
         horizontalAlignment: Text.AlignRight
         text: "Configuration to Replace:"
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 247
-        y: 4
+        y: 3
         width: 228
         height: 24
         radius: 6
@@ -51,7 +52,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {

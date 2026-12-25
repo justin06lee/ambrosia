@@ -9,7 +9,8 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string labelText: "Search"
     property string query: ""
     signal queryChangedByUser(string value)
@@ -26,8 +27,9 @@ Item {
         text: root.labelText
         font.family: Theme.uiFont
         font.pixelSize: 14
+        font.variableAxes: ({ opsz: 14 })
         color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -66,8 +68,9 @@ Item {
             text: root.query
             font.family: Theme.uiFont
             font.pixelSize: 14
+            font.variableAxes: ({ opsz: 14 })
             color: root.isDark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.query = text
                 root.queryChangedByUser(text)

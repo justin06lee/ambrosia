@@ -55,8 +55,9 @@ Rectangle {
                         text: index < root.rows.length ? String(root.rows[index]) : ""
                         font.family: Theme.uiFont
                         font.pixelSize: 10
+                        font.variableAxes: ({ opsz: 10 })
                         color: root.dark ? "#e6e6e6" : "#1d1d1d"
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
                 }
             }
@@ -66,13 +67,13 @@ Rectangle {
     // Row 1 controls (y ~ 260..281)
     Text {
         x: 112
-        y: 263
+        y: 263.5
         text: "Age stats:"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 10 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Small NSComboBox: x=163.5..215.5 (w=52), y=261.5..279.5 (h=18), r=5
@@ -93,8 +94,9 @@ Rectangle {
             text: root.ageStatOptions[root.ageStatIndex]
             font.family: Theme.uiFont
             font.pixelSize: 10
+            font.variableAxes: ({ opsz: 10 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // Inner disclosure pill: x=32.5..48 (w=15.5), y=4.5..13.5 (h=9), r=3
@@ -139,13 +141,13 @@ Rectangle {
 
     Text {
         x: 223
-        y: 263
+        y: 263.5
         text: "Virtual Screen:"
         font.family: Theme.uiFont
         font.pixelSize: 10
-        font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 10 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Small NSTextField: x=294.5..316.5 (w=22), y=260..281 (h=21), r=5
@@ -167,7 +169,9 @@ Rectangle {
             text: root.virtualScreen
             font.family: Theme.uiFont
             font.pixelSize: 10
+            font.variableAxes: ({ opsz: 10 })
             color: root.dark ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
             onTextEdited: root.virtualScreen = text
         }
     }
@@ -219,12 +223,13 @@ Rectangle {
         Text {
             id: lbl
             x: 16
-            y: 0
+            y: 1
             text: parent.label
             font.family: Theme.uiFont
-            font.pixelSize: 10
+            font.pixelSize: 9
+            font.variableAxes: ({ opsz: 9 })
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
