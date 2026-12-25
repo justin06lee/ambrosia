@@ -22,12 +22,12 @@ Item {
     height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#353535" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color boxRim: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
@@ -40,6 +40,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 700
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
 
@@ -49,6 +50,7 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
 
@@ -74,36 +76,39 @@ Item {
                     color: root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ "opsz": 12 })
                     renderType: Text.NativeRendering
                 }
             }
         }
 
         Rectangle {
-            x: 20; y: 356; width: 53.5; height: 24; radius: 6
+            x: 20; y: 356; width: 53.5; height: 24; radius: 7
             color: saveMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Save"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Save"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: saveMa; anchors.fill: parent; onClicked: root.saveRequested() }
         }
 
         Rectangle {
-            x: 428; y: 356; width: 70; height: 24; radius: 6
+            x: 428; y: 356; width: 70; height: 24; radius: 7
             color: decMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Decline"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Decline"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: decMa; anchors.fill: parent; onClicked: root.declined() }
         }
 
         Rectangle {
-            x: 510; y: 356; width: 70; height: 24; radius: 6
+            x: 510; y: 356; width: 70; height: 24; radius: 7
             color: !root.activeControls
                 ? (agrMa.pressed ? root.btnPressed : root.btnBg)
                 : (agrMa.pressed ? "#0066d6" : "#017aff")
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Agree"
                 color: root.activeControls ? "#ffffff" : root.btnInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: root.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea { id: agrMa; anchors.fill: parent; onClicked: root.agreed() }
