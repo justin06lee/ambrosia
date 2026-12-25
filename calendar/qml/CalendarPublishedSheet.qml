@@ -112,17 +112,18 @@ Item {
             elide: Text.ElideMiddle
         }
 
-        // Visit Page button (176, 130, 84.5×24 pt, radius 6).
+        // Visit Page button (176, 130, 84.5×24 pt, radius 7).
         Rectangle {
             x: 176
             y: 130
             width: 84.5
             height: 24
-            radius: 6
+            radius: 7
             color: visitArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Visit Page"
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering
@@ -139,17 +140,18 @@ Item {
             }
         }
 
-        // Send Mail button (272.5, 130, 83.5×24 pt, radius 6).
+        // Send Mail button (272.5, 130, 83.5×24 pt, radius 7).
         Rectangle {
             x: 272.5
             y: 130
             width: 83.5
             height: 24
-            radius: 6
+            radius: 7
             color: mailArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Send Mail"
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering
@@ -166,17 +168,18 @@ Item {
             }
         }
 
-        // OK primary button (368, 130, 72×24 pt, radius 6).
+        // OK primary button (368, 130, 72×24 pt, radius 7).
         Rectangle {
             x: 368
             y: 130
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 renderType: Text.NativeRendering

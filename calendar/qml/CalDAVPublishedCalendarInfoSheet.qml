@@ -82,7 +82,7 @@ Rectangle {
         y: 44
         width: 258
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -108,7 +108,7 @@ Rectangle {
         y: 45
         width: 41
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Canvas {
@@ -116,22 +116,20 @@ Rectangle {
             y: 6
             width: 10
             height: 12
+            property color ink: root.btnInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626";
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
                 ctx.moveTo(2, 4.5); ctx.lineTo(5, 1.5); ctx.lineTo(8, 4.5);
                 ctx.moveTo(2, 7.5); ctx.lineTo(5, 10.5); ctx.lineTo(8, 7.5);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
     }
@@ -203,10 +201,6 @@ Rectangle {
                     c.lineTo(12.2, 4.8);
                     c.stroke();
                 }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
-                }
             }
         }
         Text {
@@ -247,11 +241,12 @@ Rectangle {
         y: 183
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.btnInk
             font.family: Theme.uiFont
@@ -272,11 +267,12 @@ Rectangle {
         y: 183
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.activeControls ? root.accentBlue : root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
