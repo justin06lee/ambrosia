@@ -178,7 +178,7 @@ Window {
             dark: panel.dark
             zoomable: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#2f2c2b" : "#ffffff"
+            band: panel.dark ? "#2d2c2b" : "#ffffff"
             line: panel.dark ? "#3a3838" : "#e8e8e8"
         }
 
