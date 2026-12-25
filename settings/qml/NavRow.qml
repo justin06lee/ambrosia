@@ -51,7 +51,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         name: "chevronRight"
         size: 14
-        color: Look.dark ? "#7d7b7a" : "#9c9c9c"
+        color: Look.dark ? "#6b6968" : "#adadad"
     }
     MouseArea {
         anchors.fill: parent
