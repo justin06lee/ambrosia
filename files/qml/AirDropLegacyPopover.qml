@@ -28,7 +28,7 @@ Rectangle {
         : (dark ? "#6d6d6d" : "#c3c3c3")
 
     Text {
-        x: 10; y: 14; width: root.width - 20; height: 16
+        x: 10; y: 13; width: root.width - 20; height: 16
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         wrapMode: Text.WordWrap
@@ -43,11 +43,13 @@ Rectangle {
     }
 
     Rectangle {
-        x: Math.round((root.width - 171) / 2); y: 39; width: 171; height: 24; radius: 7
+        x: (root.width - 171) / 2; y: 39; width: 171; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -0.5
+            anchors.verticalCenterOffset: 0.5
             text: root.buttonTitle
             color: root.btnInk
             font.family: Theme.uiFont
