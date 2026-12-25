@@ -2330,7 +2330,8 @@ Window {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 name: "chevronDown"
-                size: 11
+                size: 9.5
+                opacity: 0.78
                 color: win.looksActive ? Look.titleNote : Look.titleInactive
                 MouseArea {
                     anchors.fill: parent
