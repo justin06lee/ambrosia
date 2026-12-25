@@ -51,7 +51,7 @@ Rectangle {
 
         Text {
             visible: parent.label.length > 0
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: parent.label
             color: parent.active ? root.ctrlInk : root.disCtrlInk
             font.family: Theme.uiFont
@@ -71,7 +71,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -122,7 +122,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.cbInk
             font.family: Theme.uiFont
@@ -136,38 +136,38 @@ Rectangle {
     }
 
     // Group 1: Week & app defaults
-    Text { x: 157.5; y: 24; width: 134; height: 16; text: "Default calendar app:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 155.5; y: 24.5; width: 134; height: 16; text: "Default calendar app:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 20; label: root.defaultApp }
 
-    Text { x: 195; y: 57; width: 96.5; height: 16; text: "Days per week:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 193; y: 57.5; width: 96.5; height: 16; text: "Days per week:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 53; label: root.daysPerWeek }
 
-    Text { x: 200; y: 90; width: 91.5; height: 16; text: "Start week on:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 198; y: 90.5; width: 91.5; height: 16; text: "Start week on:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 86; label: root.startWeekOn; active: root.startWeekEnabled }
 
-    Text { x: 151; y: 120; width: 140.5; height: 16; text: "Scroll in week view by:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 149; y: 120.5; width: 140.5; height: 16; text: "Scroll in week view by:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 116; label: root.scrollWeekBy }
 
     Rectangle { x: 36; y: 159.5; width: 557; height: 1; color: root.dividerColor }
 
     // Group 2: Day hours & event duration
-    Text { x: 206.5; y: 185; width: 85; height: 16; text: "Day starts at:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 204.5; y: 185.5; width: 85; height: 16; text: "Day starts at:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 181; label: root.dayStartsAt }
 
-    Text { x: 212; y: 218; width: 79.5; height: 16; text: "Day ends at:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 210; y: 218.5; width: 79.5; height: 16; text: "Day ends at:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 214; label: root.dayEndsAt }
 
-    Text { x: 250.5; y: 251; width: 41; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 248.5; y: 251.5; width: 41; height: 16; text: "Show:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 247; width: 63.5; label: root.hoursShown }
-    Text { x: 366; y: 251; width: 100; height: 16; text: "hours at a time"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 368; y: 251.5; width: 100; height: 16; text: "hours at a time"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
 
-    Text { x: 149; y: 284; width: 142.5; height: 16; text: "Default event duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 147; y: 284.5; width: 142.5; height: 16; text: "Default event duration:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 280; label: root.defaultDuration }
 
     Rectangle { x: 36; y: 323.5; width: 557; height: 1; color: root.dividerColor }
 
     // Group 3: Default Calendar
-    Text { x: 182; y: 349; width: 109.5; height: 16; text: "Default Calendar:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 180; y: 349.5; width: 109.5; height: 16; text: "Default Calendar:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     GenPopup { x: 297.5; y: 345; label: root.defaultCalendar }
 
     Rectangle { x: 36; y: 388.5; width: 557; height: 1; color: root.dividerColor }
@@ -190,8 +190,9 @@ Rectangle {
             text: "?"
             color: root.ctrlInk
             font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }

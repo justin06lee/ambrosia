@@ -129,7 +129,7 @@ Rectangle {
 
         Label {
             x: 99
-            y: 20
+            y: 20.5
             width: 407
             elide: Text.ElideRight
             text: sheet.headingOverride !== "" ? sheet.headingOverride : (sheet.matchNib ? "<<do not localize>>" : ("“" + ((sheet.window ? sheet.window.calendarOf(sheet.about)?.name : null) ?? name.text) + "” Info"))
@@ -140,7 +140,7 @@ Rectangle {
         }
 
         Label {
-            x: 172 - width
+            x: 171.5 - width
             y: 51.5
             text: "Name:"
             font.pixelSize: 13
@@ -243,7 +243,7 @@ Rectangle {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -260,8 +260,8 @@ Rectangle {
         }
 
         Label {
-            x: 172 - width
-            y: 84.5
+            x: 171.5 - width
+            y: 83.5
             text: "Description:"
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -373,7 +373,7 @@ Rectangle {
             }
             Label {
                 x: 22
-                y: 0.5
+                y: -0.5
                 text: "Ignore alerts"
                 font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 })
@@ -396,6 +396,7 @@ Rectangle {
             border.color: Look.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.matchNib ? "Publish..." : "Publish…"
                 color: sheet.dark ? "#e5e5e5" : "#262626"
                 font.family: Theme.uiFont
