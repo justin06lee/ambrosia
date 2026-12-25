@@ -55,14 +55,14 @@ Item {
     ]
     readonly property var defaultArrangeRow: [
         { name: "Fill",            kind: "fill" },
-        { name: "Left & Right",    where: "Ambrosia Arrange Left Right",    kind: "splitLR" },
-        { name: "Left & Quarters", where: "Ambrosia Arrange Left Quarters", kind: "splitLQ" },
+        { name: "Left & Right",    where: "Ambrosia Arrange Left Right",    kind: "splitLR", muted: true },
+        { name: "Left & Quarters", where: "Ambrosia Arrange Left Quarters", kind: "splitLQ", muted: true },
         { name: "Quarters",        where: "Ambrosia Arrange Quarters",      kind: "quarters" },
     ]
     readonly property var optionArrangeRow: [
         { name: "Center",            where: "Ambrosia Tile Center",           kind: "center" },
-        { name: "Right & Left",      where: "Ambrosia Arrange Right Left",    kind: "splitRL" },
-        { name: "Right & Quarters",  where: "Ambrosia Arrange Right Quarters", kind: "splitRQ" },
+        { name: "Right & Left",      where: "Ambrosia Arrange Right Left",    kind: "splitRL", muted: true },
+        { name: "Right & Quarters",  where: "Ambrosia Arrange Right Quarters", kind: "splitRQ", muted: true },
         { name: "Previous Size",     where: "Ambrosia Return Previous Size",  kind: "restore" },
     ]
 
@@ -171,11 +171,11 @@ Item {
         readonly property real cx: popover.caretTipX
 
         ShapePath {
-            fillColor: Theme.dark ? "#44403f" : "#fefefe"
+            fillColor: Theme.dark ? "#43413f" : "#fefefe"
             strokeColor: Theme.increaseContrast
                 ? (Theme.dark ? "#a8a5a3" : "#5e5e5e")
-                : (Theme.dark ? "#666361" : "#b1b1b1")
-            strokeWidth: Theme.increaseContrast ? 1.5 : 1
+                : (Theme.dark ? "#666361" : "#d0d0d0")
+            strokeWidth: Theme.increaseContrast ? 1.5 : 0.75
             joinStyle: ShapePath.RoundJoin
 
             // Start on left edge just below top-left corner, trace clockwise.
@@ -276,108 +276,108 @@ Item {
                 border.color: cell.frameInk
             }
 
-            // Inner fill area: inset 3.5 pt from outer edge -> 18.5 x 13 pt.
+            // Inner fill area: inset 3.0 pt from outer edge -> 19.5 x 14 pt (matches macOS 27.3 1px gap).
             Item {
-                x: 3.5
-                y: 3.5
-                width: 18.5
-                height: 13
+                x: 3.0
+                y: 3.0
+                width: 19.5
+                height: 14.0
 
                 // Left Half
                 Rectangle {
                     visible: cell.spec.kind === "left"
-                    x: 0; y: 0; width: 9; height: 13; radius: 1.0
+                    x: 0; y: 0; width: 10.0; height: 14.0; radius: 1.0
                     color: cell.primaryFill
                 }
                 // Right Half
                 Rectangle {
                     visible: cell.spec.kind === "right"
-                    x: 9.5; y: 0; width: 9; height: 13; radius: 1.0
+                    x: 9.5; y: 0; width: 10.0; height: 14.0; radius: 1.0
                     color: cell.primaryFill
                 }
                 // Top Half
                 Rectangle {
                     visible: cell.spec.kind === "top"
-                    x: 0; y: 0; width: 18.5; height: 6; radius: 1.0
+                    x: 0; y: 0; width: 19.5; height: 6.5; radius: 1.0
                     color: cell.primaryFill
                 }
                 // Bottom Half
                 Rectangle {
                     visible: cell.spec.kind === "bottom"
-                    x: 0; y: 7; width: 18.5; height: 6; radius: 1.0
+                    x: 0; y: 7.5; width: 19.5; height: 6.5; radius: 1.0
                     color: cell.primaryFill
                 }
                 // Fill (full inner rect)
                 Rectangle {
                     visible: cell.spec.kind === "fill"
-                    x: 0; y: 0; width: 18.5; height: 13; radius: 1.0
+                    x: 0; y: 0; width: 19.5; height: 14.0; radius: 1.0
                     color: cell.primaryFill
                 }
                 // Left & Right (bright left + dimmed right)
                 Item {
                     visible: cell.spec.kind === "splitLR"
                     anchors.fill: parent
-                    Rectangle { x: 0; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.primaryFill }
-                    Rectangle { x: 9.75; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 0; y: 0; width: 9.25; height: 14.0; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 10.25; y: 0; width: 9.25; height: 14.0; radius: 1.0; color: cell.secondaryFill }
                 }
                 // Left & Quarters (bright left + two stacked dimmed right quarters)
                 Item {
                     visible: cell.spec.kind === "splitLQ"
                     anchors.fill: parent
-                    Rectangle { x: 0; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.primaryFill }
-                    Rectangle { x: 9.75; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.secondaryFill }
-                    Rectangle { x: 9.75; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 0; y: 0; width: 9.25; height: 14.0; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 10.25; y: 0; width: 9.25; height: 6.5; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 10.25; y: 7.5; width: 9.25; height: 6.5; radius: 1.0; color: cell.secondaryFill }
                 }
                 // Quarters (2 x 2 grid with crisp 1 pt gaps)
                 Item {
                     visible: cell.spec.kind === "quarters"
                     anchors.fill: parent
-                    Rectangle { x: 0; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill }
-                    Rectangle { x: 9.75; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill }
-                    Rectangle { x: 0; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill }
-                    Rectangle { x: 9.75; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 0; y: 0; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 10.25; y: 0; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 0; y: 7.5; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 10.25; y: 7.5; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill }
                 }
                 // Option-mode single quarters (Top Left / Top Right / Bottom Left / Bottom Right)
                 Rectangle {
                     visible: cell.spec.kind === "tl"
-                    x: 0; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                    x: 0; y: 0; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill
                 }
                 Rectangle {
                     visible: cell.spec.kind === "tr"
-                    x: 9.75; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                    x: 10.25; y: 0; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill
                 }
                 Rectangle {
                     visible: cell.spec.kind === "bl"
-                    x: 0; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                    x: 0; y: 7.5; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill
                 }
                 Rectangle {
                     visible: cell.spec.kind === "br"
-                    x: 9.75; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.primaryFill
+                    x: 10.25; y: 7.5; width: 9.25; height: 6.5; radius: 1.0; color: cell.primaryFill
                 }
                 // Option-mode Center (centered inner window)
                 Rectangle {
                     visible: cell.spec.kind === "center"
-                    x: 3.75; y: 2.5; width: 11; height: 8; radius: 1.0; color: cell.primaryFill
+                    x: 4.0; y: 2.75; width: 11.5; height: 8.5; radius: 1.0; color: cell.primaryFill
                 }
                 // Option-mode Right & Left (dimmed left + bright right)
                 Item {
                     visible: cell.spec.kind === "splitRL"
                     anchors.fill: parent
-                    Rectangle { x: 0; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.secondaryFill }
-                    Rectangle { x: 9.75; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 0; y: 0; width: 9.25; height: 14.0; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 10.25; y: 0; width: 9.25; height: 14.0; radius: 1.0; color: cell.primaryFill }
                 }
                 // Option-mode Right & Quarters (two stacked dimmed left quarters + bright right)
                 Item {
                     visible: cell.spec.kind === "splitRQ"
                     anchors.fill: parent
-                    Rectangle { x: 0; y: 0; width: 8.75; height: 6; radius: 1.0; color: cell.secondaryFill }
-                    Rectangle { x: 0; y: 7; width: 8.75; height: 6; radius: 1.0; color: cell.secondaryFill }
-                    Rectangle { x: 9.75; y: 0; width: 8.75; height: 13; radius: 1.0; color: cell.primaryFill }
+                    Rectangle { x: 0; y: 0; width: 9.25; height: 6.5; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 0; y: 7.5; width: 9.25; height: 6.5; radius: 1.0; color: cell.secondaryFill }
+                    Rectangle { x: 10.25; y: 0; width: 9.25; height: 14.0; radius: 1.0; color: cell.primaryFill }
                 }
                 // Option-mode Return to Previous Size (hollow dashed/inset frame)
                 Rectangle {
                     visible: cell.spec.kind === "restore"
-                    x: 2; y: 1.5; width: 14.5; height: 10; radius: 1.5
+                    x: 2.25; y: 1.75; width: 15.0; height: 10.5; radius: 1.5
                     color: "transparent"
                     border.width: 1.5
                     border.color: cell.primaryFill
@@ -416,18 +416,18 @@ Item {
         // Section 1: Move & Resize
         Label {
             x: 16
-            y: 13
+            y: 12
             text: "Move & Resize"
             font.pixelSize: 11
             font.weight: Font.DemiBold
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#d2d0ce" : "#424242")
-                : (Theme.dark ? "#7c7a78" : "#b8b8b8")
+                : (Theme.dark ? "#7c7a78" : "#b4b4b4")
         }
         Label {
             visible: popover.activeMoveSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
-            y: 13
+            y: 12
             text: popover.activeMoveSubtitle
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -442,7 +442,7 @@ Item {
                 spec: modelData
                 flatIndex: index
                 sectionIndex: 0
-                x: 14.75 + index * 53.5
+                x: 15.25 + index * 53.5
                 y: 33.0
             }
         }
@@ -461,18 +461,18 @@ Item {
         // Section 2: Fill & Arrange
         Label {
             x: 16
-            y: 92
+            y: 91
             text: "Fill & Arrange"
             font.pixelSize: 11
             font.weight: Font.DemiBold
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#d2d0ce" : "#424242")
-                : (Theme.dark ? "#7c7a78" : "#b8b8b8")
+                : (Theme.dark ? "#7c7a78" : "#b4b4b4")
         }
         Label {
             visible: popover.activeArrangeSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
-            y: 92
+            y: 91
             text: popover.activeArrangeSubtitle
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -487,7 +487,7 @@ Item {
                 spec: modelData
                 flatIndex: 4 + index
                 sectionIndex: 1
-                x: 14.75 + index * 53.5
+                x: 15.25 + index * 53.5
                 y: 112.0
             }
         }
@@ -540,21 +540,23 @@ Item {
             }
 
             Label {
-                x: 32
+                x: 31
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: popover.optionHeld ? "Zoom" : (Apps.activeFullScreen ? "Exit Full Screen" : "Full Screen")
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: Font.Medium
                 color: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#ececec" : "#1d1d1f")
             }
 
-            // Right chevron (>) at x = 214.0 in body -> x = 207.0 in row.
+            // Right chevron (>) at x = 214.0 in body -> x = 208.0 in row.
             Shape {
                 visible: !popover.optionHeld
-                x: 207.0
+                x: 208.0
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 width: 6
-                height: 9
+                height: 9.5
                 preferredRendererType: Shape.CurveRenderer
                 antialiasing: true
 
@@ -565,8 +567,8 @@ Item {
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     startX: 1; startY: 1
-                    PathLine { x: 4.5; y: 4.5 }
-                    PathLine { x: 1; y: 8 }
+                    PathLine { x: 4.75; y: 4.75 }
+                    PathLine { x: 1; y: 8.5 }
                 }
             }
 
