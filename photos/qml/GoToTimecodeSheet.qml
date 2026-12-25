@@ -51,13 +51,13 @@ Rectangle {
     }
 
     Rectangle {
-        x: 85; y: 76; width: 66; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        x: 85; y: 76; width: 66; height: 24; radius: 7; color: root.btnFill
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 163; y: 76; width: 63; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Go"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        x: 163; y: 76; width: 63; height: 24; radius: 7; color: root.btnFill
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Go"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.goClicked(root.timecode) }
     }
 }
