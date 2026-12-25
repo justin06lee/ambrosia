@@ -297,20 +297,40 @@ Item {
                 width: 14
                 height: 14
                 radius: 7
+                color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Close"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#d45a52" : "#dc5047" }
-                    GradientStop { position: 0.45; color: Theme.dark ? "#d45a52" : "#dc5047" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#f7c4bb" : "#e8635a" }
-                }
                 Rectangle {
+                    visible: Theme.dark
                     anchors.fill: parent
-                    anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Theme.dark ? "#f55d53" : "#fe7066" }
-                        GradientStop { position: 1.0; color: Theme.dark ? "#f46d64" : "#f78f8a" }
+                        GradientStop { position: 0.0; color: "#f7c4bb" }
+                        GradientStop { position: 0.26; color: "#c93d33" }
+                        GradientStop { position: 0.74; color: "#c93d33" }
+                        GradientStop { position: 1.0; color: "#f7c4bb" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#f8645a" }
+                            GradientStop { position: 0.45; color: "#f65246" }
+                            GradientStop { position: 1.0; color: "#ef6a61" }
+                        }
+                    }
+                }
+                Rectangle {
+                    visible: !Theme.dark
+                    anchors.fill: parent
+                    radius: width / 2
+                    border.width: 0.85
+                    border.color: "#dc5047"
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#fd6860" }
+                        GradientStop { position: 0.48; color: "#fc726a" }
+                        GradientStop { position: 1.0; color: "#f7928c" }
                     }
                 }
                 MouseArea {
@@ -335,18 +355,37 @@ Item {
                 width: 14
                 height: 14
                 radius: 7
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#5e5d5b" : "#c8c8cc" }
-                    GradientStop { position: 0.45; color: Theme.dark ? "#52514f" : "#d0d0d4" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#686765" : "#d8d8dc" }
-                }
+                color: "transparent"
                 Rectangle {
+                    visible: Theme.dark
                     anchors.fill: parent
-                    anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Theme.dark ? "#4a4947" : "#ececef" }
-                        GradientStop { position: 1.0; color: Theme.dark ? "#454442" : "#e5e5e8" }
+                        GradientStop { position: 0.0; color: "#b2b2b1" }
+                        GradientStop { position: 0.28; color: "#555451" }
+                        GradientStop { position: 0.72; color: "#52514e" }
+                        GradientStop { position: 1.0; color: "#aeaead" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#5b5a58" }
+                            GradientStop { position: 1.0; color: "#504f4c" }
+                        }
+                    }
+                }
+                Rectangle {
+                    visible: !Theme.dark
+                    anchors.fill: parent
+                    radius: width / 2
+                    border.width: 0.75
+                    border.color: "#d2d1d5"
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#efeff0" }
+                        GradientStop { position: 0.55; color: "#ebebee" }
+                        GradientStop { position: 1.0; color: "#ececf1" }
                     }
                 }
             }
@@ -357,20 +396,40 @@ Item {
                 width: 14
                 height: 14
                 radius: 7
+                color: "transparent"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Zoom"
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Theme.dark ? "#359e1e" : "#44ac20" }
-                    GradientStop { position: 0.45; color: Theme.dark ? "#359e1e" : "#44ac20" }
-                    GradientStop { position: 1.0; color: Theme.dark ? "#b0f690" : "#56bf30" }
-                }
                 Rectangle {
+                    visible: Theme.dark
                     anchors.fill: parent
-                    anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: Theme.dark ? "#20c413" : "#48ca2b" }
-                        GradientStop { position: 1.0; color: Theme.dark ? "#3ed428" : "#80df65" }
+                        GradientStop { position: 0.0; color: "#b0f690" }
+                        GradientStop { position: 0.26; color: "#209400" }
+                        GradientStop { position: 0.74; color: "#209400" }
+                        GradientStop { position: 1.0; color: "#b0f690" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#44c316" }
+                            GradientStop { position: 0.45; color: "#02bc00" }
+                            GradientStop { position: 1.0; color: "#4fc33a" }
+                        }
+                    }
+                }
+                Rectangle {
+                    visible: !Theme.dark
+                    anchors.fill: parent
+                    radius: width / 2
+                    border.width: 0.85
+                    border.color: "#44ac20"
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#59c923" }
+                        GradientStop { position: 0.48; color: "#6bd241" }
+                        GradientStop { position: 1.0; color: "#9ee082" }
                     }
                 }
                 MouseArea {
@@ -414,7 +473,7 @@ Item {
             text: "If an app doesn’t respond for a while, select its name and click " + (panel.isFiles ? "Relaunch." : "Force Quit.")
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Theme.dark ? 500 : 400
+            font.weight: 400
             font.letterSpacing: 0.04
             font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
@@ -468,8 +527,8 @@ Item {
                     contentItem: Rectangle {
                         implicitWidth: 8
                         radius: 4
-                        color: Theme.dark ? "#9f9f9f" : "#7a7a7a"
-                        opacity: vbar.pressed ? 0.98 : 0.92
+                        color: Theme.dark ? "#8f8e8d" : "#8a8a8a"
+                        opacity: vbar.pressed ? 1.0 : 0.96
                     }
                 }
 
@@ -554,7 +613,7 @@ Item {
             text: "You can open this window by pressing\nCommand-Option-Escape."
             font.family: Theme.uiFont
             font.pixelSize: 10
-            font.weight: Theme.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 10 })
             color: panel.ink
             renderType: Text.NativeRendering
@@ -571,7 +630,7 @@ Item {
             radius: 14
             activeFocusOnTab: panel.running.length > 0
             opacity: panel.running.length > 0 ? 1.0 : 0.45
-            color: quitHit.pressed ? Theme.accent.pressed : Theme.accent.bg
+            color: quitHit.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg)
             Accessible.role: Accessible.Button
             Accessible.name: panel.isFiles ? "Relaunch" : "Force Quit"
             Keys.onSpacePressed: (event) => { if (panel.running.length > 0) { panel.accept(false); event.accepted = true; } }
