@@ -36,12 +36,12 @@ Rectangle {
     }
 
     Text {
-        x: 18; y: 24; width: 57; height: 16
+        x: 18; y: 24.5; width: 56.5; height: 16
         text: "Move To:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -72,19 +72,19 @@ Rectangle {
             border.color: root.focusRing
         }
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: root.destinationLabel
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 19.5; y: 5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -92,14 +92,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.55
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(3.2, 5.8); ctx.lineTo(6.0, 3.2); ctx.lineTo(8.8, 5.8)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(3.2, 9.2); ctx.lineTo(6.0, 11.8); ctx.lineTo(8.8, 9.2)
                 ctx.stroke()
             }
         }
@@ -133,7 +133,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -163,11 +163,12 @@ Rectangle {
         }
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Move"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
