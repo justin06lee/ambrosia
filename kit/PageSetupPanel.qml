@@ -26,6 +26,7 @@ Window {
 
     property bool dark: Theme.dark
     property bool forceActive: false
+    property bool forceFocus: false
     property int menusOpen: 0
     readonly property bool looksActive: active || forceActive || menusOpen > 0
     onActiveChanged: if (active) menusOpen = 0
@@ -286,7 +287,7 @@ Window {
         }
         Words {
             anchors.centerIn: parent
-            font.weight: button.primary ? 500 : 400
+            font.weight: button.primary ? 600 : 500
             text: button.text
             color: button.lit ? Theme.accent.fg : panel.ink
         }
@@ -489,15 +490,15 @@ Window {
                     height: 24
                     radius: 6
                     color: panel.field
-                    border.width: 1
+                    border.width: (input.activeFocus || panel.forceFocus) ? 0 : 1
                     border.color: panel.fieldRim
                     Rectangle {
-                        visible: input.activeFocus
+                        visible: input.activeFocus || panel.forceFocus
                         anchors.fill: parent
-                        anchors.margins: -2.5
-                        radius: 8.5
+                        anchors.margins: -3
+                        radius: 9
                         color: "transparent"
-                        border.width: 2.5
+                        border.width: 3
                         border.color: panel.focusRing
                     }
                     Accessible.role: Accessible.EditableText
@@ -630,7 +631,7 @@ Window {
                     anchors.centerIn: parent
                     text: "?"
                     px: 14
-                    font.weight: 400
+                    font.weight: 500
                     color: panel.ink
                 }
                 MouseArea {

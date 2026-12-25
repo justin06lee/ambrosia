@@ -164,14 +164,14 @@ Window {
             renderType: Text.NativeRendering
         }
 
-        // Our icons' tiles fill a little less of their box than a Mac's: the
-        // box is 69 for the tile to come out the Mac's 52, its top at 46.
+        // Our icons' tiles occupy 208/256 of their SVG canvas: a 64 box at
+        // y=40.5 puts the visible tile at exact 52×52 pt on y=46.5..98.5.
         Image {
             x: (about.width - width) / 2
-            y: 38
-            width: 69
-            height: 69
-            sourceSize: Qt.size(138, 138)
+            y: 40.5
+            width: 64
+            height: 64
+            sourceSize: Qt.size(128, 128)
             source: /^[a-z0-9._-]+$/i.test(about.icon) ? ("file://" + about.iconDir + encodeURIComponent(about.icon) + ".svg") : ""
             layer.enabled: true
             layer.effect: MultiEffect {

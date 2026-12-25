@@ -244,7 +244,7 @@ Item {
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1.25 : 0.75
         border.color: (Theme.increaseContrast || Theme.showBorders)
             ? (Theme.dark ? "#9a9a9a" : "#767676")
-            : (Theme.dark ? "#565656" : "#dddddd")
+            : (Theme.dark ? "#343434" : "#dddddd")
 
         Icon {
             id: magnifier

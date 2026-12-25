@@ -10,6 +10,7 @@ PreferencesWindow {
     id: settings
 
     wide: 600
+    property bool forceFocus: false
     title: tabs[current]?.title ?? "Settings"
     strip: dark ? "#31302e" : "#ffffff"
     ground: dark ? "#282726" : "#ffffff"
@@ -68,7 +69,7 @@ PreferencesWindow {
                 id: resetWarnBtn
                 x: 322.5; y: 85.5
                 width: 119; height: 24
-                radius: 7
+                radius: 6
                 property bool done: false
                 color: resetTap.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {
@@ -101,9 +102,9 @@ PreferencesWindow {
                 radius: 6
                 color: settings.dark ? "#191919" : "#ffffff"
                 border.width: 1
-                border.color: maxInput.activeFocus ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : (settings.dark ? "#3a3938" : "#dedede"))
+                border.color: (maxInput.activeFocus || settings.forceFocus) ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : (settings.dark ? "#3a3938" : "#dedede"))
                 Rectangle {
-                    visible: maxInput.activeFocus
+                    visible: maxInput.activeFocus || settings.forceFocus
                     anchors.fill: parent
                     anchors.margins: -3
                     radius: maxBox.radius + 3
@@ -116,6 +117,7 @@ PreferencesWindow {
                     anchors.fill: parent
                     anchors.leftMargin: 4
                     anchors.rightMargin: 4
+                    clip: true
                     verticalAlignment: TextInput.AlignVCenter
                     horizontalAlignment: TextInput.AlignHCenter
                     text: String(Prefs.maxSearchResults)
