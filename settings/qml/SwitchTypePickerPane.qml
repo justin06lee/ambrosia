@@ -28,9 +28,10 @@ Item {
         text: "Choose a type of switch to perform the action"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
+        font.weight: Font.Normal
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -58,9 +59,9 @@ Item {
                 Rectangle {
                     visible: root.switchType === modelData.idx
                     anchors.centerIn: parent
-                    width: 6
-                    height: 6
-                    radius: 3
+                    width: 4.5
+                    height: 4.5
+                    radius: 2.25
                     color: root.dark ? "#e3e2e2" : "#212121"
                 }
             }
@@ -71,8 +72,9 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
