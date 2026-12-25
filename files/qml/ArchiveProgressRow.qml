@@ -91,6 +91,7 @@ Rectangle {
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -0.5
             anchors.verticalCenterOffset: 0.5
             text: "Skip"
             color: root.ctrlInk

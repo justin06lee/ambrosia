@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string promptText: "Prompt"
     property string password: ""
     onPasswordChanged: if (pwdInput.text !== password) pwdInput.text = password
@@ -29,8 +30,8 @@ Rectangle {
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOnFill: activeControls ? Theme.accent.bg : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     Text {
         x: 20; y: 20.5; width: 327; height: 16

@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string saveExpanded: "into same directory as archive"
     property string afterExpanding: "move archive to Trash"
     property bool revealExpanded: false
@@ -28,8 +29,8 @@ Rectangle {
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
     readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOnFill: activeControls ? Theme.accent.bg : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     component PopUp: Rectangle {
         id: pu
@@ -48,7 +49,7 @@ Rectangle {
             elide: Text.ElideRight
         }
         Canvas {
-            x: parent.width - 18.5; y: 6; width: 12; height: 12
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -60,10 +61,10 @@ Rectangle {
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 4.5); ctx.lineTo(6.0, 1.5); ctx.lineTo(9.0, 4.5)
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 7.5); ctx.lineTo(6.0, 10.5); ctx.lineTo(9.0, 7.5)
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4)
                 ctx.stroke()
             }
         }
