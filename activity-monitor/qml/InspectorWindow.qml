@@ -210,6 +210,8 @@ Window {
     component Words: Text {
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: 400
+        font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: ({ "opsz": 11 })
         color: Look.inspectorInk
         textFormat: Text.PlainText
@@ -221,6 +223,8 @@ Window {
         id: letters
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: 400
+        font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: ({ "opsz": 11 })
     }
     function past(names, least) {
@@ -406,7 +410,7 @@ Window {
             Column {
                 visible: win.tabIndex === 0
                 x: 24
-                y: 33
+                y: 28
                 Repeater {
                     model: [
                         { label: "Real Memory Size:", value: Monitor.bytes(win.about.rss) },
@@ -426,7 +430,7 @@ Window {
             Column {
                 visible: win.tabIndex === 1
                 x: 23
-                y: 33
+                y: 28
                 Repeater {
                     model: [
                         { label: "Threads:", value: Monitor.count(win.about.threads) },
@@ -446,7 +450,7 @@ Window {
             Column {
                 visible: win.tabIndex === 1
                 x: 279
-                y: 33
+                y: 28
                 Repeater {
                     model: [
                         { label: "Page Ins:", value: Monitor.count(win.about.pageIns) },
@@ -522,7 +526,7 @@ Window {
             y: box.y - 11.5
             width: tabsRow.width
             height: 24
-            radius: 8
+            radius: 6
             color: Look.segments
 
             Row {
@@ -537,8 +541,8 @@ Window {
                         height: 24
                         Rectangle {
                             anchors.fill: parent
-                            anchors.margins: 2
-                            radius: 6
+                            anchors.margins: 1.5
+                            radius: 4.5
                             visible: win.tabIndex === segment.index
                             color: Look.segmentChosen
                             border.width: 0.5
@@ -550,6 +554,8 @@ Window {
                             text: segment.modelData
                             font.family: Theme.uiFont
                             font.pixelSize: 12
+                            font.weight: 500
+                            font.letterSpacing: Theme.trackingFor(12)
                             font.variableAxes: ({ "opsz": 12 })
                             color: Look.inspectorInk
                             renderType: Text.NativeRendering

@@ -123,20 +123,27 @@ Window {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Close"
                     readonly property bool lit: prefs.looksActive || lightHover.hovered
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#f8b8ae" : "#fbada7") : (prefs.dark ? "#b4b4b4" : "#eaeaee") }
-                        GradientStop { position: 0.5; color: closeLight.lit ? (prefs.dark ? "#ee5a50" : "#e0554d") : (prefs.dark ? "#545353" : "#c8c8cc") }
-                        GradientStop { position: 1.0; color: closeLight.lit ? (prefs.dark ? "#f8c0b6" : "#f6b2b0") : (prefs.dark ? "#aeaeae" : "#e7e7eb") }
-                    }
+                    color: closeLight.lit ? (prefs.dark ? "#d4554c" : "#de463c") : (prefs.dark ? "#575655" : "#e7e7ea")
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#f8655a" : "#fe7066") : (prefs.dark ? "#545353" : "#f4f4f8") }
-                            GradientStop { position: 0.5; color: closeLight.lit ? (prefs.dark ? "#f55247" : "#fa7970") : (prefs.dark ? "#4b4b4b" : "#eff0f1") }
-                            GradientStop { position: 1.0; color: closeLight.lit ? (prefs.dark ? "#ef675f" : "#f78f8a") : (prefs.dark ? "#484747" : "#f6f7f8") }
+                            GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#fa6a5f" : "#ff736a") : (prefs.dark ? "#5c5b5a" : "#ececef") }
+                            GradientStop { position: 0.55; color: closeLight.lit ? (prefs.dark ? "#f55a50" : "#fb746e") : (prefs.dark ? "#555453" : "#e5e5e8") }
+                            GradientStop { position: 1.0; color: closeLight.lit ? (prefs.dark ? "#ef6b63" : "#f78b84") : (prefs.dark ? "#525150" : "#e1e1e5") }
                         }
+                        border.width: !closeLight.lit && !prefs.dark ? 0.5 : 0
+                        border.color: "#d2d1d5"
+                    }
+                    Rectangle {
+                        visible: closeLight.lit
+                        x: 2.5
+                        y: 1.6
+                        width: parent.width - 5.0
+                        height: 2.8
+                        radius: 1.4
+                        color: prefs.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
                     }
                     Text {
                         visible: lightHover.hovered || (Theme.differentiateWithoutColor && closeLight.lit)
@@ -145,6 +152,7 @@ Window {
                         font.pixelSize: 10
                         font.weight: Font.Bold
                         color: "#4c0000"
+                        renderType: Text.NativeRendering
                     }
                     TapHandler { onTapped: prefs.close() }
                 }
@@ -154,19 +162,17 @@ Window {
                         width: 14
                         height: 14
                         radius: 7
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: prefs.dark ? "#b4b4b4" : "#eaeaee" }
-                            GradientStop { position: 0.5; color: prefs.dark ? "#545353" : "#c8c8cc" }
-                            GradientStop { position: 1.0; color: prefs.dark ? "#aeaeae" : "#e7e7eb" }
-                        }
+                        color: prefs.dark ? "#575655" : "#f0f0f2"
+                        border.width: prefs.dark ? 0.5 : 0.75
+                        border.color: prefs.dark ? "#6b6a69" : "#d4d3d7"
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 0.75
                             radius: width / 2
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: prefs.dark ? "#545353" : "#f4f4f8" }
-                                GradientStop { position: 0.5; color: prefs.dark ? "#4b4b4b" : "#eff0f1" }
-                                GradientStop { position: 1.0; color: prefs.dark ? "#484747" : "#f6f7f8" }
+                                GradientStop { position: 0.0; color: prefs.dark ? "#5c5b5a" : "#f5f5f7" }
+                                GradientStop { position: 0.55; color: prefs.dark ? "#555453" : "#efeff1" }
+                                GradientStop { position: 1.0; color: prefs.dark ? "#525150" : "#ebecef" }
                             }
                         }
                     }
