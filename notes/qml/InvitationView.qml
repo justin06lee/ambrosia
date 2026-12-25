@@ -20,8 +20,8 @@ Rectangle {
         : (dark ? "#3b3a3a" : "#efefef")
     readonly property color ctrlPressed: activeControls ? "#0066d6" : (dark ? "#4a4949" : "#dadada")
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color detailInk: dark ? "#b5b4b4" : "#4e4e4e"
-    readonly property color iconInk: dark ? "#6a6a6a" : "#9c9c9c"
+    readonly property color detailInk: dark ? "#d9d9d9" : "#515151"
+    readonly property color iconInk: dark ? "#636363" : "#c9c9c9"
     readonly property color btnInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     width: 300
@@ -31,7 +31,7 @@ Rectangle {
     // Centered speech-bubble-download icon (140.5, 64, 19×16)
     Canvas {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 63
+        y: 63.5
         width: 22
         height: 19
         property color ink: view.iconInk
@@ -44,9 +44,15 @@ Rectangle {
             c.lineWidth = 1.25;
             c.lineCap = "round";
             c.lineJoin = "round";
-            // Speech-bubble outline (Qt Context2D.ellipse takes x, y, w, h)
+            // Speech-bubble outline with bottom-left tail
             c.beginPath();
-            c.ellipse(2.2, 2.0, 17.6, 13.6);
+            c.moveTo(6.2, 14.3);
+            c.quadraticCurveTo(4.0, 15.6, 2.3, 15.8);
+            c.quadraticCurveTo(3.4, 14.1, 3.6, 12.6);
+            c.bezierCurveTo(1.7, 10.7, 1.8, 6.8, 4.1, 4.4);
+            c.bezierCurveTo(6.8, 1.8, 15.2, 1.8, 17.9, 4.4);
+            c.bezierCurveTo(20.4, 6.9, 20.4, 11.4, 17.6, 13.8);
+            c.bezierCurveTo(14.8, 16.0, 9.4, 16.1, 6.2, 14.3);
             c.stroke();
             // Down arrow inside
             c.beginPath();
@@ -59,10 +65,10 @@ Rectangle {
         }
     }
 
-    // Centered 18pt Bold heading (y=168.5, h=22)
+    // Centered 18pt Bold heading (y=169, h=22)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 168.5
+        y: 169
         width: Math.max(120, parent.width - 40)
         height: 22
         text: view.headingText
@@ -95,17 +101,18 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Centered push button (w=113.5, h=24, y=238.5, r=6)
+    // Centered push button (w=113, h=24, y=238.5, r=7)
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 238.5
-        width: 113.5
+        width: 113
         height: 24
-        radius: 6
+        radius: 7
         color: btnArea.pressed ? view.ctrlPressed : view.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: view.buttonText
             color: view.btnInk
             renderType: Text.NativeRendering

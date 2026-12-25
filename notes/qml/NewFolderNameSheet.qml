@@ -124,18 +124,18 @@ Item {
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Outer-rim text field (70.5, 51, 310.5×26, r=6)
+        // Outer-rim text field (70.5, 51, 310.5×26, r=7)
         Rectangle {
             x: 70.5
             y: 51
             width: 310.5
             height: 26
-            radius: 6
+            radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: sheet.fieldRim
@@ -155,7 +155,7 @@ Item {
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 13 })
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
@@ -183,23 +183,24 @@ Item {
             }
         }
 
-        // Cancel button (212, 92, 80×24, r=6)
+        // Cancel button (212, 92, 80×24, r=7)
         Rectangle {
             x: 212
             y: 92
             width: 80
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 13 })
             }
 
@@ -210,23 +211,24 @@ Item {
             }
         }
 
-        // OK button (300, 92, 80×24, r=6)
+        // OK button (300, 92, 80×24, r=7)
         Rectangle {
             x: 300
             y: 92
             width: 80
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 13 })
             }
 
