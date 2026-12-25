@@ -20,8 +20,8 @@ Rectangle {
     signal deleteByClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
 
     component PopupRow: Item {
         id: row
@@ -33,11 +33,11 @@ Rectangle {
         Text {
             x: 20; y: 0; width: 155; height: 24
             text: row.label
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -47,11 +47,11 @@ Rectangle {
             Text {
                 x: 11; y: 0; width: parent.width - 28; height: parent.height
                 text: row.value
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: root.ctrlInk
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Canvas {

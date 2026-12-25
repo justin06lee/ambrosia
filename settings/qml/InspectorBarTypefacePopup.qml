@@ -26,7 +26,7 @@ Item {
         width: parent.width
         height: parent.height - 2
         radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 10
@@ -36,8 +36,9 @@ Item {
             text: root.typefaces[root.currentIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -49,13 +50,13 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.2); ctx.lineTo(5.5, 2.7); ctx.lineTo(8.0, 5.2)
-                ctx.moveTo(3.0, 8.8); ctx.lineTo(5.5, 11.3); ctx.lineTo(8.0, 8.8)
+                ctx.moveTo(3.2, 5.5); ctx.lineTo(5.5, 3.2); ctx.lineTo(7.8, 5.5)
+                ctx.moveTo(3.2, 8.5); ctx.lineTo(5.5, 10.8); ctx.lineTo(7.8, 8.5)
                 ctx.stroke()
             }
         }

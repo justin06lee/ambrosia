@@ -46,8 +46,9 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.primaryInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -60,8 +61,9 @@ Rectangle {
         text: root.sizeText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.primaryInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -72,8 +74,9 @@ Rectangle {
         text: root.modifiedLabel
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.secondaryInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -87,8 +90,9 @@ Rectangle {
         text: root.modifiedValue
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.primaryInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Tagging token scroll box (4, 51, 257x15)
@@ -110,8 +114,9 @@ Rectangle {
             text: "Add Tags…"
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
             color: root.secondaryInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -123,8 +128,10 @@ Rectangle {
             onTextEdited: root.tagsText = text
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
             color: root.primaryInk
             clip: true
+            renderType: Text.NativeRendering
         }
     }
 
