@@ -227,7 +227,7 @@ Item {
             x: 334; y: 78.5; width: 250
             text: sheet.originalDateText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
-            font.variableAxes: ({ opsz: 13 })
+            font.variableAxes: ({ opsz: 13 }); font.features: ({ "tnum": 1 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
         }
@@ -250,7 +250,7 @@ Item {
             border.color: adjInput.activeFocus ? "#017aff" : sheet.dpRim
             TextInput {
                 id: adjInput
-                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 6; anchors.topMargin: 1
+                anchors.fill: parent; anchors.leftMargin: 10.5; anchors.rightMargin: 1; anchors.topMargin: 1
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.adjustedDateText
                 onTextEdited: {
@@ -268,7 +268,7 @@ Item {
                     }
                 }
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
-                font.variableAxes: ({ opsz: 13 })
+                font.variableAxes: ({ opsz: 13 }); font.features: ({ "tnum": 1 })
                 renderType: Text.NativeRendering
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
@@ -429,6 +429,8 @@ Item {
                 text: sheet.closestCity
                 onTextChanged: sheet.closestCity = text
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
