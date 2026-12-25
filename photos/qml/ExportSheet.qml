@@ -69,7 +69,7 @@ Item {
     readonly property color checkTick: activeControls
         ? "#ffffff"
         : (dark ? "#e5e5e5" : "#262626")
-    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
@@ -129,7 +129,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Canvas {
-            x: parent.width - 18.5; y: 5; width: 12; height: 14
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color chevInk: sheet.labelInk
             onChevInkChanged: requestPaint()
             onPaint: {
@@ -141,8 +141,8 @@ Item {
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(3.2, 5.2); ctx.lineTo(6.0, 2.3); ctx.lineTo(8.8, 5.2);
-                ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.7); ctx.lineTo(8.8, 8.8);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
         }
@@ -180,7 +180,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0.5; height: 16
+            x: 22; y: 1.0; height: 16
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -218,7 +218,7 @@ Item {
 
         // === Section 1: Photos ===
         Text {
-            x: 31; y: 20; text: "Photos"
+            x: 31; y: 20.5; text: "Photos"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -229,7 +229,7 @@ Item {
 
             // Photo Kind + disclosure chevron
             Text {
-                x: 0; y: 9; width: 142; height: 24
+                x: 0; y: 9.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "Photo Kind:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -272,7 +272,7 @@ Item {
 
             // JPEG Quality
             Text {
-                x: 0; y: 46; width: 142; height: 24
+                x: 0; y: 46.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "JPEG Quality:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -296,7 +296,7 @@ Item {
 
             // Color Profile
             Text {
-                x: 0; y: 118.5; width: 142; height: 24
+                x: 0; y: 119; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "Color Profile:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -312,7 +312,7 @@ Item {
 
             // Size
             Text {
-                x: 0; y: 155.5; width: 142; height: 24
+                x: 0; y: 156; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "Size:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -332,7 +332,7 @@ Item {
                 color: sheet.innerBoxFill
 
                 Text {
-                    x: 16; y: 11.5; width: 30; height: 24
+                    x: 17; y: 10.5; width: 30; height: 24
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     text: "Max"
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -348,7 +348,7 @@ Item {
                 }
 
                 Text {
-                    x: 16; y: 40; width: 28; height: 26
+                    x: 13; y: 40; width: 28; height: 26
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     text: "of:"
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -367,6 +367,8 @@ Item {
                         text: sheet.customPixels
                         onTextEdited: sheet.customPixels = text
                         font.family: Theme.uiFont; font.pixelSize: 13
+                        font.variableAxes: ({ opsz: 13 })
+                        renderType: Text.NativeRendering
                         color: sheet.headingInk
                         selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                         selectByMouse: true
@@ -398,7 +400,7 @@ Item {
                     }
                 }
                 Text {
-                    x: 262; y: 40; height: 26
+                    x: 264; y: 40; height: 26
                     verticalAlignment: Text.AlignVCenter
                     text: "px"
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -410,7 +412,7 @@ Item {
 
         // === Section 2: Videos ===
         Text {
-            x: 31; y: 361; text: "Videos"
+            x: 31; y: 361.5; text: "Videos"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -419,7 +421,7 @@ Item {
             x: 20; y: 373; width: 502; height: 38; radius: 10
             color: sheet.boxFill
             Text {
-                x: 0; y: 9; width: 142; height: 24
+                x: 0; y: 9.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "Movie Quality:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -436,7 +438,7 @@ Item {
 
         // === Section 3: Export Original ===
         Text {
-            x: 31; y: 419; text: "Export Original"
+            x: 31; y: 419.5; text: "Export Original"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -454,7 +456,7 @@ Item {
 
         // === Section 4: Info ===
         Text {
-            x: 31; y: 478; text: "Info"
+            x: 31; y: 478.5; text: "Info"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -463,7 +465,7 @@ Item {
             x: 20; y: 490; width: 502; height: 53; radius: 10
             color: sheet.boxFill
             Text {
-                x: 0; y: 8; width: 142; height: 16
+                x: 0; y: 8.5; width: 142; height: 16
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "Include:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -486,7 +488,7 @@ Item {
 
         // === Section 5: File Naming ===
         Text {
-            x: 31; y: 551; text: "File Naming"
+            x: 31; y: 551.5; text: "File Naming"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -496,7 +498,7 @@ Item {
             color: sheet.boxFill
 
             Text {
-                x: 0; y: 7.5; width: 142; height: 24
+                x: 0; y: 8; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "File Name:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -511,7 +513,7 @@ Item {
             }
 
             Text {
-                x: 0; y: 43.5; width: 142; height: 26
+                x: 0; y: 44; width: 142; height: 26
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "Sequential Prefix:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -530,6 +532,8 @@ Item {
                     text: sheet.sequentialPrefix
                     onTextEdited: sheet.sequentialPrefix = text
                     font.family: Theme.uiFont; font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: Text.NativeRendering
                     color: sheet.headingInk
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                     selectByMouse: true
@@ -562,7 +566,7 @@ Item {
             }
 
             Text {
-                x: 0; y: 83; width: 142; height: 24
+                x: 0; y: 83.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: "Subfolder Format:"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
