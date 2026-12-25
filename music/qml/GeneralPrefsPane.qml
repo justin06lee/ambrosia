@@ -99,7 +99,8 @@ Rectangle {
         font.weight: Font.Normal
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
-        lineHeight: 1.25
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 14
     }
 
     MusicCheck { y: 80; width: 200; checked: root.automaticDownloads; label: "Automatic Downloads"; onToggled: root.automaticDownloads = !root.automaticDownloads }
@@ -132,11 +133,11 @@ Rectangle {
 
     Text { x: 80; y: 267.5; width: 91.5; height: 16; text: "List Size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
-        x: 180; y: 261.5; width: 96; height: 24; radius: 6
+        x: 180; y: 261.5; width: 96; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
-            x: 12; y: 0; width: 66; height: 24
+            x: 12; y: 0.5; width: 66; height: 24
             text: root.listSize
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -195,23 +196,23 @@ Rectangle {
     Rectangle {
         x: 20; y: 373; width: 24; height: 24; radius: 12
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
-    // Cancel button (x=718, y=373, 66×24, r=6)
+    // Cancel button (x=718, y=373, 66×24, r=7)
     Rectangle {
-        x: 718; y: 373; width: 66; height: 24; radius: 6
+        x: 718; y: 373; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
-    // OK button (x=796, y=373, 66×24, r=6)
+    // OK button (x=796, y=373, 66×24, r=7)
     Rectangle {
-        x: 796; y: 373; width: 66; height: 24; radius: 6
+        x: 796; y: 373; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }
 }

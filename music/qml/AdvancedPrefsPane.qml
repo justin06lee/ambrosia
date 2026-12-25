@@ -94,11 +94,12 @@ Rectangle {
         property string label: ""
         property bool primary: false
         signal clicked()
-        height: 24; radius: 6
+        height: 24; radius: 7
         color: (primary && !root.matchNib) ? "#007bff" : root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: parent.label
             color: (parent.primary && !root.matchNib) ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -235,12 +236,12 @@ Rectangle {
             anchors.centerIn: parent
             text: "?"
             color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
-    ActionButton { x: 438.5; y: 426; width: 66; label: "Cancel"; onClicked: root.cancelled() }
-    ActionButton { x: 516.5; y: 426; width: 66; label: "OK"; primary: true; onClicked: root.accepted() }
+    ActionButton { x: 439; y: 426; width: 66; label: "Cancel"; onClicked: root.cancelled() }
+    ActionButton { x: 517; y: 426; width: 66; label: "OK"; primary: true; onClicked: root.accepted() }
 }
