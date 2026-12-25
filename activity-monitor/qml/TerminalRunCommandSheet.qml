@@ -30,14 +30,14 @@ Rectangle {
     readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 18
-        y: 22.5
+        x: 16
+        y: 20.5
         width: 70
         horizontalAlignment: Text.AlignRight
         text: "Command:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -64,7 +64,7 @@ Rectangle {
             onTextEdited: root.commandText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -136,11 +136,11 @@ Rectangle {
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Run command inside a shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -165,7 +165,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -187,10 +187,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Run"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
