@@ -12,7 +12,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -22,8 +22,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 36
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 36 })
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -33,8 +34,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 18
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 18 })
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 4 monochrome vector icons (camera, drag-drop, import-menu, iCloud)
@@ -107,10 +109,11 @@ Item {
         text: "Connect a camera or\nmemory card."
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -121,10 +124,11 @@ Item {
         text: "Drag pictures directly\ninto Photos."
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -135,10 +139,11 @@ Item {
         text: "Choose Import from the\nFile menu."
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -149,9 +154,10 @@ Item {
         text: "Turn on iCloud Photos\nin Settings."
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         lineHeight: 15
         lineHeightMode: Text.FixedHeight
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

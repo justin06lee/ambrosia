@@ -12,10 +12,10 @@ Item {
     property alias dk: root.dark
     signal continueRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -23,7 +23,7 @@ Item {
     }
 
     Text {
-        x: 240.5
+        x: 86
         y: 20
         width: 113.5
         horizontalAlignment: Text.AlignHCenter
@@ -32,26 +32,28 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 14
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 14 })
+        renderType: Text.NativeRendering
     }
 
     Text {
-        x: 151.5
+        x: 0
         y: 45
-        width: 291.5
+        width: 287
         horizontalAlignment: Text.AlignHCenter
         text: "To use iCloud Photos you must be signed in to\nyour Apple Account in System Settings."
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
-        x: 258
+        x: 104.5
         y: 97
         width: 78.5
         height: 24
@@ -64,7 +66,8 @@ Item {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

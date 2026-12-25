@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     component CheckBoxItem: Rectangle {
@@ -27,8 +27,8 @@ Item {
         signal toggled()
         width: 16; height: 16; radius: 4
         color: checked
-            ? (root.dark ? "#434141" : "#dbdbdb")
-            : (root.dark ? "#393838" : "#e6e6e6")
+            ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+            : (root.dark ? "#343434" : "#dedede")
 
         Canvas {
             id: chkCanvas
@@ -67,8 +67,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.selected
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                : (root.dark ? "#343434" : "#dedede")
 
             Rectangle {
                 visible: parent.parent.selected
@@ -83,8 +83,9 @@ Item {
             text: parent.title
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -93,10 +94,11 @@ Item {
             text: parent.subtitle
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             lineHeight: 14
             lineHeightMode: Text.FixedHeight
             color: root.isDark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -118,13 +120,14 @@ Item {
         text: "ID3 tag version:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#e0e0e0" : "#242424"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 145.5; y: 20; width: 214.5; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 12; width: parent.width - 30
@@ -133,8 +136,9 @@ Item {
             text: root.tagVersions[root.tagVersionIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -176,8 +180,9 @@ Item {
         text: "Translate text characters"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#e0e0e0" : "#242424"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Three radio options
@@ -208,16 +213,16 @@ Item {
     // Cancel & OK
     Rectangle {
         x: 208; y: 241; width: 70; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -229,16 +234,16 @@ Item {
 
     Rectangle {
         x: 290; y: 241; width: 70; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
