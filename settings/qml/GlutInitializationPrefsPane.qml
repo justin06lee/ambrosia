@@ -44,8 +44,9 @@ Item {
             text: parent.value
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: parent.edited(text)
         }
     }
@@ -86,11 +87,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -104,16 +107,16 @@ Item {
     Text {
         x: 20; y: 20.5
         text: "Default Geometry:"
-        font.family: Theme.uiFont; font.pixelSize: 11
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
         color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     SmallField { x: 118; y: 15; width: 37; value: root.geomWidth; onEdited: function(t) { root.geomWidth = t; root.settingsEdited() } }
-    Text { x: 157; y: 20.5; text: "x"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering }
+    Text { x: 157; y: 20.5; text: "x"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering }
     SmallField { x: 165; y: 15; width: 37; value: root.geomHeight; onEdited: function(t) { root.geomHeight = t; root.settingsEdited() } }
-    Text { x: 204.5; y: 20.5; text: "@"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering }
+    Text { x: 204.5; y: 20.5; text: "@"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering }
     SmallField { x: 216.5; y: 15; width: 37; value: root.geomX; onEdited: function(t) { root.geomX = t; root.settingsEdited() } }
-    Text { x: 255.5; y: 20.5; text: "x"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering }
+    Text { x: 255.5; y: 20.5; text: "x"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering }
     SmallField { x: 263.5; y: 15; width: 37; value: root.geomY; onEdited: function(t) { root.geomY = t; root.settingsEdited() } }
 
     // 7 checkboxes
@@ -126,12 +129,12 @@ Item {
     CheckControl { y: 177; label: "Gamemode Captures Single Display"; checked: root.captureSingleDisplay; onToggled: { root.captureSingleDisplay = !root.captureSingleDisplay; root.settingsEdited() } }
 
     // Gamemode Fade
-    Text { x: 20; y: 203.5; text: "Gamemode Fade:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering }
+    Text { x: 20; y: 203.5; text: "Gamemode Fade:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering }
     SmallField { x: 124; y: 198; width: 47; value: root.gamemodeFade; onEdited: function(t) { root.gamemodeFade = t; root.settingsEdited() } }
-    Text { x: 174; y: 203.5; text: "seconds"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering }
+    Text { x: 174; y: 203.5; text: "seconds"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering }
 
     // Menu Idle Interval
-    Text { x: 20; y: 233.5; text: "Menu Idle Interval:"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering }
+    Text { x: 20; y: 233.5; text: "Menu Idle Interval:"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering }
     SmallField { x: 124; y: 228; width: 47; value: root.menuIdleInterval; onEdited: function(t) { root.menuIdleInterval = t; root.settingsEdited() } }
-    Text { x: 174; y: 233.5; text: "seconds"; font.family: Theme.uiFont; font.pixelSize: 11; color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.QtRendering }
+    Text { x: 174; y: 233.5; text: "seconds"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); color: root.isDark ? "#fbfbfb" : "#050505"; renderType: Text.NativeRendering }
 }

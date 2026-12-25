@@ -23,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Main bordered zebra table
@@ -53,9 +53,10 @@ Item {
                 text: "Hangul"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -72,9 +73,10 @@ Item {
                 text: "Hanja"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
 
@@ -131,9 +133,10 @@ Item {
                             text: index < root.entries.length ? (root.entries[index].hangul || "") : ""
                             font.family: Theme.uiFont
                             font.pixelSize: 12
+                            font.variableAxes: ({ opsz: 12 })
                             color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                             elide: Text.ElideRight
-                            renderType: Text.QtRendering
+                            renderType: Text.NativeRendering
                         }
                         Text {
                             width: tableBody.width - 196
@@ -141,9 +144,10 @@ Item {
                             text: index < root.entries.length ? (root.entries[index].hanja || "") : ""
                             font.family: Theme.uiFont
                             font.pixelSize: 12
+                            font.variableAxes: ({ opsz: 12 })
                             color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                             elide: Text.ElideRight
-                            renderType: Text.QtRendering
+                            renderType: Text.NativeRendering
                         }
                     }
 
@@ -168,16 +172,17 @@ Item {
         height: 24
         radius: 6
         color: addMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#404040" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -196,16 +201,17 @@ Item {
         height: 24
         radius: 6
         color: removeMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#404040" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Remove"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -261,8 +267,9 @@ Item {
             text: "Search"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#a6a5a5" : "#828282"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -273,9 +280,10 @@ Item {
             text: root.searchQuery
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.searchQuery = text
                 root.searchChanged(text)

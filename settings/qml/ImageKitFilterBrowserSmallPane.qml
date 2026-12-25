@@ -77,8 +77,9 @@ Item {
             onTextChanged: root.searchText = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e3e2e2" : "#212121"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
 
             Text {
@@ -86,8 +87,9 @@ Item {
                 text: "Search"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dark ? "#a6a5a5" : "#828282"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -188,8 +190,9 @@ Item {
             text: "Preview"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e3e2e2" : "#212121"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -214,8 +217,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -241,8 +245,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -20,8 +20,8 @@ Rectangle {
 
     readonly property color textInk: dark ? "#e3e2e2" : "#212121"
     readonly property color chevInk: dark ? "#808080" : "#bfbfbf"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color sepInk: dark ? "#3f3d3d" : "#e5e5e5"
 
     Item {
@@ -72,8 +72,9 @@ Rectangle {
             text: root.headingText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.textInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -101,7 +102,9 @@ Rectangle {
             text: root.selectedApp
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.ctrlInk
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -135,15 +138,17 @@ Rectangle {
 
     Text {
         x: 15
-        y: 48
-        width: 235
+        y: 49
+        width: 230
         wrapMode: Text.WordWrap
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         text: "Use this application to open all documents like this one."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textInk
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -159,7 +164,9 @@ Rectangle {
             text: "Change All…"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.ctrlInk
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -25,8 +25,9 @@ Item {
         text: "Apps that store documents and data in iCloud will appear here:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#e3e2e2" : "#212121"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -55,7 +56,7 @@ Item {
                     height: 42
                     color: (index % 2 === 0)
                            ? (root.dark ? "#1e1e1e" : "#ffffff")
-                           : (root.dark ? "#292929" : "#f4f5f5")
+                           : (root.dark ? "#2c2c2c" : "#f4f5f5")
                 }
             }
 
@@ -114,8 +115,9 @@ Item {
                         text: modelData.name || ""
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.variableAxes: ({ opsz: 13 })
                         color: root.isDark ? "#fbfbfb" : "#000000"
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
                 }
             }
