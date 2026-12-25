@@ -91,7 +91,7 @@ var glyphs = {
     columnDisclosure: { stroke: "M8.5 5.5L15.0 12l-6.5 6.5", width: 1.7 },
     sortUp: { stroke: "M5.0 15.0L12 8.0l7.0 7.0", width: 2.0 },
     sortDown: { stroke: "M5.0 9.0L12 16.0l7.0-7.0", width: 2.0 },
-    pathSeparator: { stroke: "M9 6l6 6-6 6", width: 2.4 },
+    pathSeparator: { stroke: "M9 6l6 6-6 6", width: 3.2 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
     chevronUpDown: { stroke: "M7.0 9.5L12 4.5l5.0 5.0M7.0 14.5L12 19.5l5.0-5.0", width: 2.3 },
     overflow: { stroke: "M6.5 6.5l5.5 5.5-5.5 5.5M12.5 6.5l5.5 5.5-5.5 5.5", width: 2 },

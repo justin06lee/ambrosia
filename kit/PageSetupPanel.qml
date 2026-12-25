@@ -32,16 +32,16 @@ Window {
     onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB sampled directly from live active macOS 27.3 Golden Gate NSPageLayout over neutral backdrop (Dark & Light).
-    readonly property color ground: dark ? "#2a2727" : "#ffffff"
+    readonly property color ground: dark ? "#292626" : "#ffffff"
     readonly property color well: dark ? "#1e1e1e" : "#ffffff"
     readonly property color wellDivider: Theme.increaseContrast ? (dark ? "#7a7876" : "#8c8c8c") : (dark ? "#484646" : "#e8e8e8")
-    readonly property color box: dark ? "#312e2e" : "#f9f9f9"
+    readonly property color box: dark ? "#302d2d" : "#f9f9f9"
     readonly property color boxRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#82807e" : "#7a7a7a") : (dark ? "#383636" : "#f3f3f3")
     readonly property color rule: Theme.increaseContrast ? (dark ? "#7e7c7a" : "#8c8c8c") : (dark ? "#4e4c4c" : "#e3e3e3")
     readonly property color field: dark ? "#1a1a1a" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8e8c8a" : "#707070") : (dark ? "#383736" : "#d9d9d9")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
-    readonly property color knob: dark ? "#434141" : "#e8e8e8"
+    readonly property color knob: dark ? "#424040" : "#e8e8e8"
     readonly property color push: dark ? "#3d3a3a" : "#efefef"
     readonly property color ink: colors.label.primary
     readonly property color quiet: dark ? "#adacab" : "#757575"
@@ -128,7 +128,8 @@ Window {
         property int px: 13
         font.family: Theme.uiFont
         font.pixelSize: px
-        font.weight: 400
+        font.weight: panel.dark ? 450 : 420
+        font.letterSpacing: Theme.trackingFor(px)
         font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
@@ -204,7 +205,7 @@ Window {
             height: 21
             radius: 10.5
             color: panel.knob
-            border.width: panel.dark ? 0 : 0.5
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: panel.fieldRim
             Shape {
                 anchors.centerIn: parent
@@ -528,7 +529,8 @@ Window {
                         horizontalAlignment: TextInput.AlignRight
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: 400
+                        font.weight: panel.dark ? 450 : 420
+                        font.letterSpacing: Theme.trackingFor(13)
                         font.variableAxes: ({ "opsz": 13 })
                         color: panel.ink
                         selectionColor: Theme.textHighlight
@@ -607,7 +609,7 @@ Window {
                             fillColor: "transparent"
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: "M2.4 6.2L7 1.8l4.6 4.4M2.4 11.8L7 16.2l4.6-4.4" }
+                            PathSvg { path: "M3.2 6.8L7 3.2l3.8 3.6M3.2 11.2L7 14.8l3.8-3.6" }
                         }
                     }
                     MouseArea {

@@ -100,8 +100,9 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: bar.names[tab.index] ?? ""
-                    font.pixelSize: 12
-                    font.weight: tab.front ? Font.Medium : Font.Normal
+                    font.pixelSize: 11
+                    font.letterSpacing: Theme.trackingFor(11)
+                    font.weight: tab.front ? Font.DemiBold : Font.Medium
                     color: !bar.lit ? Theme.color.label.tertiary
                          : tab.front ? Finder.tabFrontInk
                          : Finder.tabInactiveInk

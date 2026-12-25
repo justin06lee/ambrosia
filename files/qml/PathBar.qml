@@ -51,9 +51,10 @@ Rectangle {
     }
 
     Row {
+        id: crumbRow
         x: 13.5
         height: parent.height
-        spacing: 5
+        spacing: 4.5
         Repeater {
             model: bar.crumbs
             Row {
@@ -61,7 +62,7 @@ Rectangle {
                 required property var modelData
                 required property int index
                 height: bar.height
-                spacing: 5
+                spacing: 4.5
                 Item {
                     visible: crumb.index > 0
                     anchors.verticalCenter: parent.verticalCenter
@@ -108,7 +109,7 @@ Rectangle {
                 FileIcon {
                     visible: crumb.modelData.root !== true
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 13
+                    size: 14
                     kind: crumb.modelData.item === true ? "document" : "folder"
                 }
                 Label {
@@ -116,8 +117,8 @@ Rectangle {
                     text: crumb.modelData.name
                     style: Theme.text.callout
                     font.pixelSize: 11
-                    font.letterSpacing: 0
-                    font.weight: Font.Normal
+                    font.letterSpacing: 0.06
+                    font.weight: Font.Medium
                     font.underline: crumbHover.hovered
                     color: drop.containsDrag ? Theme.accent.bg : Finder.pathBarInk
                     Accessible.role: Accessible.Button

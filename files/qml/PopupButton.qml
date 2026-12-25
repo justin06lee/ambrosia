@@ -23,6 +23,8 @@ Rectangle {
         x: 10
         anchors.verticalCenter: parent.verticalCenter
         font.pixelSize: button.fontSize
+        font.weight: Finder.dark ? Font.Medium : 450
+        font.letterSpacing: 0.06
         text: button.text
     }
     Glyph {
