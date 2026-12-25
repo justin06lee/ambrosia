@@ -108,7 +108,7 @@ Item {
                 width: listButton.halfWidth - 2
                 window: toolbar.window
                 glyph: "inbox"
-                glyphSize: 20
+                glyphSize: 21
                 Accessible.role: Accessible.Button
                 Accessible.name: "Invitations"
                 onClicked: toolbar.inboxOpen = !toolbar.inboxOpen
@@ -300,7 +300,7 @@ Item {
         ToolButton {
             window: toolbar.window
             glyph: "plus"
-            glyphSize: 18
+            glyphSize: 20
             onClicked: toolbar.window.openQuickEvent(parent.x + parent.width / 2, Look.toolbar - 2)
         }
     }
@@ -366,7 +366,7 @@ Item {
                     Label {
                         anchors.centerIn: parent
                         text: part.modelData.name
-                        font.weight: part.chosen ? 500 : 400
+                        font.weight: 500
                         color: toolbar.front ? (part.chosen ? Look.glyph : Look.segmentInk) : (part.chosen ? Look.segmentChosenInactive : Look.segmentInkInactive)
                     }
                     MouseArea {

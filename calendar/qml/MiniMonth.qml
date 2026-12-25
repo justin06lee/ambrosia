@@ -18,6 +18,7 @@ Item {
     property real lettersHeight: 24
     property real daysGap: 0
     property real size: 12
+    property int weekdayWeight: 700
     property real disc: 24
     // How many events each day has ({ day: count }), for shading; none:
     // no day is shaded.
@@ -117,7 +118,7 @@ Item {
                 anchors.centerIn: parent
                 text: Number(cell.day.slice(8))
                 font.pixelSize: mini.size
-                font.weight: cell.here && cell.weekday !== 0 && cell.weekday !== 6 ? 700 : cell.today && cell.here ? 700 : 400
+                font.weight: cell.here && cell.weekday !== 0 && cell.weekday !== 6 ? mini.weekdayWeight : cell.today && cell.here ? 700 : 400
                 color: cell.today && cell.here ? Look.todayInk : !cell.here ? Look.otherMonth : cell.weekday === 0 || cell.weekday === 6 ? Look.weekend : Look.text
             }
             MouseArea {

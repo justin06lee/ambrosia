@@ -35,7 +35,7 @@ QtObject {
     readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
-    readonly property real listButtonX: 92
+    readonly property real listButtonX: 96
     readonly property int circle: 36
     readonly property int listCapsule: 78
     readonly property int circleY: 8
@@ -51,9 +51,9 @@ QtObject {
     // back, Today (68 wide) and on, capsules 27 tall and 2 apart, the
     // last ending 12 from the edge. The views start 101 down.
     readonly property int titleX: 15
-    readonly property int titleY: 58
+    readonly property int titleY: 57
     readonly property int titleHeight: 41
-    readonly property int titleSize: 31
+    readonly property int titleSize: 32
     readonly property int navY: 68
     readonly property int nav: 25
     readonly property int navToday: 66
@@ -134,18 +134,18 @@ QtObject {
     readonly property color line: hiContrast ? (dark ? "#787878" : "#9e9e9e") : (dark ? "#404040" : "#e6e6e6")
     readonly property color allDayRuleColor: hiContrast ? (dark ? "#828282" : "#8e8e8e") : (dark ? "#404040" : "#d8d8d8")
     readonly property color headRule: hiContrast ? (dark ? "#8a8a8a" : "#85848a") : (dark ? "#4c4c4c" : "#c7c6cc")
-    readonly property color panel: dark ? "#312b28" : "#f0efee"
+    readonly property color panel: dark ? "#312b28" : "#efefee"
     readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
     readonly property color sidebarEdge: hiContrast ? (dark ? "#82807f" : "#8a8988") : (dark ? "#383635" : "#d8d7d6")
     readonly property color sidebarChosen: dark ? "#444241" : "#d8d7d6"
     readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color divider: hiContrast ? (dark ? "#787877" : "#9a9a9a") : (dark ? "#363635" : "#e5e5e5")
 
-    readonly property color capsule: dark ? "#504f4c" : "#fcfcfc"
+    readonly property color capsule: dark ? "#51504e" : "#fcfcfc"
     readonly property color capsuleRim: borders ? (dark ? "#a09e9c" : "#66000000") : (dark ? "#6d6b69" : "#18000000")
     readonly property color capsuleDivider: hiContrast ? (dark ? "#a8a7a4" : "#8a8a8a") : (dark ? "#83827f" : "#cfcfcf")
-    readonly property color pill: dark ? "#656461" : "#ebebeb"
-    readonly property color navFill: dark ? "#424140" : "#efefef"
+    readonly property color pill: dark ? "#666564" : "#ebebeb"
+    readonly property color navFill: dark ? "#19ffffff" : "#10000000"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#7b7776" : "#bcbcbc"

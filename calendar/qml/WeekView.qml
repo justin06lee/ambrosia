@@ -124,7 +124,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 287
             text: "No Event Selected"
-            font.pixelSize: 18
+            font.pixelSize: 20
             color: Look.faint
         }
         // What is chosen, in words.
@@ -221,7 +221,7 @@ Item {
     // column, today's number on a disc.
     Label {
         visible: week.single
-        x: 14
+        x: 15
         y: Look.dayNameY - Look.viewTop
         text: week.single && week.days.length > 0 ? Logic.weekdays[Logic.weekdayOf(week.days[0])] : ""
         font.pixelSize: 20
@@ -260,7 +260,7 @@ Item {
                         anchors.centerIn: parent
                         text: Number(head.modelData.slice(8))
                         font.pixelSize: 15
-                        font.weight: head.today ? 600 : 400
+                        font.weight: head.today ? (Look.dark ? 500 : 600) : 400
                         color: head.today ? Look.todayInk : head.weekday === 0 || head.weekday === 6 ? Look.weekend : Look.text
                     }
                 }
@@ -306,8 +306,8 @@ Item {
         x: Look.gutter - Look.gutterEnd - width
         y: Look.weekHead + 1 + (Look.allDay - height) / 2
         text: "all-day"
-        font.pixelSize: 10
-        font.weight: 600
+        font.pixelSize: 11
+        font.weight: 500
         color: Look.second
     }
     MouseArea {
@@ -747,7 +747,7 @@ Item {
                 Label {
                     id: nowLabel
                     anchors.centerIn: parent
-                    text: Logic.shortTime(Logic.timeOf(week.window.now), App.hour24)
+                    text: Logic.shortTime(Logic.timeOf(week.window.now), App.hour24).replace(/\s*[AP]M$/i, "")
                     font.pixelSize: 10
                     font.weight: 700
                     color: Look.todayInk
