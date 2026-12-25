@@ -106,20 +106,23 @@ Window {
                     readonly property bool lit: win.looksActive || lightHover.hovered
                     Accessible.role: Accessible.Button
                     Accessible.name: "Close"
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: closeLight.lit ? (win.dark ? "#f8b8ae" : "#fbada7") : (win.dark ? "#767575" : "#d5d5d8") }
-                        GradientStop { position: 0.5; color: closeLight.lit ? (win.dark ? "#ee5a50" : "#e0554d") : (win.dark ? "#4b4a4a" : "#c6c6ca") }
-                        GradientStop { position: 1.0; color: closeLight.lit ? (win.dark ? "#f8c0b6" : "#f6b2b0") : (win.dark ? "#696868" : "#d2d2d5") }
-                    }
+                    color: closeLight.lit ? (win.dark ? "#d4554c" : "#de463c") : (win.dark ? "#575655" : "#f0f0f2")
+                    border.width: closeLight.lit ? 0 : (win.dark ? 0.5 : 0.75)
+                    border.color: win.dark ? "#6b6a69" : "#d4d3d7"
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: closeLight.lit ? (win.dark ? "#f8655a" : "#fe7066") : (win.dark ? "#545353" : "#ededf0") }
-                            GradientStop { position: 0.5; color: closeLight.lit ? (win.dark ? "#f55247" : "#fa7970") : (win.dark ? "#4b4b4b" : "#e7e7ea") }
-                            GradientStop { position: 1.0; color: closeLight.lit ? (win.dark ? "#ef675f" : "#f78f8a") : (win.dark ? "#484747" : "#eeeeef") }
+                            GradientStop { position: 0.0; color: closeLight.lit ? (win.dark ? "#fa6a5f" : "#ff736a") : (win.dark ? "#5c5b5a" : "#f5f5f7") }
+                            GradientStop { position: 0.55; color: closeLight.lit ? (win.dark ? "#f55a50" : "#fb746e") : (win.dark ? "#555453" : "#efeff1") }
+                            GradientStop { position: 1.0; color: closeLight.lit ? (win.dark ? "#ef6b63" : "#f78b84") : (win.dark ? "#525150" : "#ebecef") }
                         }
+                    }
+                    Rectangle {
+                        visible: closeLight.lit
+                        x: 1.8; y: 1.15; width: 6.4; height: 2.0; radius: 1.0
+                        color: win.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
                     }
                     Text {
                         visible: lightHover.hovered || (Theme.differentiateWithoutColor && closeLight.lit)
@@ -128,6 +131,7 @@ Window {
                         font.pixelSize: 8
                         font.weight: Font.Bold
                         color: "#4c0000"
+                        renderType: Text.NativeRendering
                     }
                     TapHandler { onTapped: win.close() }
                 }
@@ -136,9 +140,19 @@ Window {
                     model: 2
                     Rectangle {
                         width: 10; height: 10; radius: 5
-                        color: win.dark ? "#444343" : "#e4e4e7"
-                        border.width: 0.5
-                        border.color: win.dark ? "#585757" : "#d0d0d4"
+                        color: win.dark ? "#575655" : "#f0f0f2"
+                        border.width: win.dark ? 0.5 : 0.75
+                        border.color: win.dark ? "#6b6a69" : "#d4d3d7"
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 0.75
+                            radius: width / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: win.dark ? "#5c5b5a" : "#f5f5f7" }
+                                GradientStop { position: 0.55; color: win.dark ? "#555453" : "#efeff1" }
+                                GradientStop { position: 1.0; color: win.dark ? "#525150" : "#ebecef" }
+                            }
+                        }
                     }
                 }
             }
@@ -149,8 +163,9 @@ Window {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
-                color: win.looksActive ? (win.dark ? "#e8e8e8" : "#262626") : (win.dark ? "#8b8a8a" : "#8c8c8c")
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
+                color: win.looksActive ? (win.dark ? "#999999" : "#4c4c4c") : (win.dark ? "#636261" : "#b5b5b5")
                 renderType: Text.NativeRendering
             }
 
