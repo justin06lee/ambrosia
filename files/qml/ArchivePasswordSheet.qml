@@ -39,7 +39,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -52,7 +52,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -75,7 +75,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
@@ -112,7 +112,7 @@ Rectangle {
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -123,14 +123,14 @@ Rectangle {
     Rectangle {
         x: 208; y: 112; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 281; y: 112; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked(root.password, root.storeInKeychain) }
     }
 }
