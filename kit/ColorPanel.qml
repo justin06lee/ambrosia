@@ -37,14 +37,14 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#262322" : "#ffffff"
-    readonly property color raised: dark ? "#3b3937" : "#ececec"
-    readonly property color chosenFill: dark ? "#3e3b3a" : "#ffffff"
-    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#545150" : "#e5e5e5")
-    readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#42403d" : "#18000000")
+    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color raised: dark ? "#373737" : "#ececec"
+    readonly property color chosenFill: dark ? "#373737" : "#f2f2f2"
+    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#4b4b4b" : "#e2e2e2")
+    readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#3c3c3c" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858383" : "#8c8c8c") : (dark ? "#3e3c3b" : "#e5e5e5")
-    readonly property color rule: Theme.increaseContrast ? (dark ? "#888683" : "#969696") : (dark ? "#464342" : "#e8e8e8")
+    readonly property color rule: Theme.increaseContrast ? (dark ? "#888683" : "#969696") : (dark ? "#404040" : "#e8e8e8")
     readonly property color cellRim: Theme.increaseContrast ? (dark ? "#9c9a99" : "#7e7e7e") : (dark ? "#646261" : "#c5c5c5")
     readonly property color ink: colors.label.primary
     readonly property color faint: dark ? "#a5a4a4" : "#797979"
@@ -74,7 +74,7 @@ Window {
         paletteImage = /^file:\/\//i.test(savedPalette) ? savedPalette : "";
         const saved = kept.swatches.split(",");
         const cells = [];
-        for (let at = 0; at < 40; ++at)
+        for (let at = 0; at < 30; ++at)
             cells.push(/^#[0-9a-f]{6}$/i.test(saved[at] ?? "") ? saved[at] : "");
         swatches = cells;
     }
@@ -83,7 +83,7 @@ Window {
     onListChanged: kept.list = list
     onPaletteImageChanged: kept.paletteImage = paletteImage
     function keep(index, value) {
-        if (index < 0 || index >= 40)
+        if (index < 0 || index >= 30)
             return;
         const hex = String(value ?? "");
         if (hex !== "" && !/^#[0-9a-f]{6}$/i.test(hex))
@@ -220,17 +220,17 @@ Window {
             take(parsed, true);
     }
 
-    // The page of each way is this tall (macOS 27.3 exact 266x476 pt layout + Opacity slider + 4x10 swatch grid).
+    // The page of each way is this tall (macOS 27.3 exact 268x454 pt layout + Opacity slider + 3x10 swatch grid).
     readonly property real titleBar: 22
     readonly property real pageHeight: mode === "wheel" ? 256 : mode === "palettes" ? 248 : 238
     readonly property real opacityHeight: showsAlpha ? 50 : 0
-    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 74 + 23
+    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 55 + 20
     title: "Colors"
     flags: Qt.Tool | Qt.FramelessWindowHint
-    width: 266
+    width: 268
     height: tall
-    minimumWidth: 266
-    maximumWidth: 266
+    minimumWidth: 268
+    maximumWidth: 268
     minimumHeight: tall
     maximumHeight: tall
     color: "transparent"
@@ -907,9 +907,9 @@ Window {
                     y: wheel.r - panel.saturation * wheel.r * Math.sin(panel.hue * 2 * Math.PI) - 7
                     width: 14
                     height: 14
-                    Rectangle { anchors.centerIn: parent; width: 9; height: 9; radius: 4.5; color: "transparent"; border.width: 1; border.color: "black" }
-                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 1; height: 14; color: "black" }
-                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 1; color: "black" }
+                    Rectangle { anchors.centerIn: parent; width: 9; height: 9; radius: 4.5; color: "transparent"; border.width: 1; border.color: "#555555" }
+                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 1; height: 14; color: "#555555" }
+                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 1; color: "#555555" }
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -1493,16 +1493,16 @@ Window {
             id: opacityRow
             visible: panel.showsAlpha
             x: 20
-            y: 38 + panel.pageHeight + 1
+            y: 38 + panel.pageHeight - 1
             width: panel.width - 40
-            height: 44
+            height: 46
 
             Words {
                 x: 0
-                y: 1
+                y: 0
                 text: "Opacity"
                 px: 12
-                font.weight: 500
+                font.weight: 400
                 color: panel.faint
             }
 
@@ -1510,14 +1510,14 @@ Window {
             Item {
                 id: opTrackArea
                 x: 0
-                y: 15.5
-                width: parent.width - 58
+                y: 17.5
+                width: parent.width - 57
                 height: 22.5
 
                 Canvas {
                     id: opCanvas
                     anchors.fill: parent
-                    property color fg: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
+                    property color fg: "#000000"
                     property bool dark: panel.dark
                     onFgChanged: requestPaint()
                     onDarkChanged: requestPaint()
@@ -1577,7 +1577,7 @@ Window {
                         anchors.fill: parent
                         anchors.margins: 2.25
                         radius: width / 2
-                        color: panel.value
+                        color: "#000000"
                     }
                 }
                 MouseArea {
@@ -1614,12 +1614,12 @@ Window {
             color: panel.rule
         }
 
-        // The color itself (32x28 rounded well) + eyedropper beneath it + 4x10 rounded swatch grid.
+        // The color itself (32x32 rounded well) + eyedropper beneath it + 3x10 rounded swatch grid.
         Item {
             id: bottom
             y: 38 + panel.pageHeight + panel.opacityHeight + 13
             width: parent.width
-            height: 74
+            height: 55
 
             property bool draggingWell: false
             property int dropSwatchIndex: -1
@@ -1628,7 +1628,7 @@ Window {
             function swatchAt(px, py) {
                 const col = Math.floor((px - 57) / 19);
                 const row = Math.floor(py / 19);
-                if (col < 0 || col >= 10 || row < 0 || row >= 4)
+                if (col < 0 || col >= 10 || row < 0 || row >= 3)
                     return -1;
                 return row * 10 + col;
             }
@@ -1642,7 +1642,7 @@ Window {
                 radius: 6
                 color: panel.value
                 border.width: 1
-                border.color: panel.dark ? "#40ffffff" : "#22000000"
+                border.color: panel.dark ? "#40ffffff" : "#b4b4b4"
                 Accessible.role: Accessible.Graphic
                 Accessible.name: "Current color (drag to a swatch to save)"
                 MouseArea {
