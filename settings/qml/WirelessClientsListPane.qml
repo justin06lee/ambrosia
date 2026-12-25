@@ -33,7 +33,8 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -61,7 +62,8 @@ Item {
                     color: index === root.selectedIndex ? "#ffffff" : root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
