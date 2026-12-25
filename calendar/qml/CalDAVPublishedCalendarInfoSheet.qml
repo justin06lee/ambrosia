@@ -112,10 +112,10 @@ Rectangle {
         color: root.ctrlFill
 
         Canvas {
-            x: parent.width - 18
-            y: 6
-            width: 10
-            height: 12
+            x: parent.width - 20
+            y: 4.5
+            width: 12
+            height: 15
             property color ink: root.btnInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -127,8 +127,8 @@ Rectangle {
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(2, 4.5); ctx.lineTo(5, 1.5); ctx.lineTo(8, 4.5);
-                ctx.moveTo(2, 7.5); ctx.lineTo(5, 10.5); ctx.lineTo(8, 7.5);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
         }

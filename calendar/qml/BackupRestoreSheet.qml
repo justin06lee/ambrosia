@@ -106,9 +106,9 @@ Item {
             }
         }
 
-        // Bold 13pt heading (102.5, 20.5, 290×16)
+        // Bold 13pt heading (102, 20.5, 290×16)
         Text {
-            x: 102.5
+            x: 102
             y: 20.5
             width: 290
             height: 16
