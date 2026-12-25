@@ -96,6 +96,9 @@ Item {
         border.color: key.activeFocus ? Theme.accent.bg : ((Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(1, 1, 1, 0.42) : "transparent")
     }
 
+    readonly property bool isRootGlyph: glyph === "root2" || glyph === "root3" || glyph === "rooty"
+    readonly property string rootIdx: glyph === "root2" ? "2" : glyph === "root3" ? "3" : glyph === "rooty" ? "y" : ""
+
     Text {
         readonly property int _px: key.textSize > 0 ? Math.round(key.textSize)
             : key.kind === "science" ? 16
@@ -115,11 +118,54 @@ Item {
         renderType: Text.NativeRendering
     }
 
+    // Crisp macOS radical sign with vinculum overbar for ²√x, ³√x, ʸ√x.
+    Item {
+        visible: key.isRootGlyph
+        anchors.centerIn: parent
+        width: 28
+        height: 22
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeColor: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
+                strokeWidth: 1.35
+                fillColor: "transparent"
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                PathSvg { path: "M8.0 12.0L9.8 11.2L12.0 17.6L14.8 4.8H23.4" }
+            }
+        }
+        Text {
+            x: key.rootIdx === "y" ? 5.2 : 5.0
+            y: key.rootIdx === "y" ? 2.0 : 2.5
+            text: key.rootIdx
+            color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
+            font.family: Theme.uiFont
+            font.pixelSize: 10
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 10 })
+            renderType: Text.NativeRendering
+        }
+        Text {
+            x: 15.4
+            y: 4.5
+            text: "x"
+            color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
+            font.family: Theme.uiFont
+            font.pixelSize: 15
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 15 })
+            renderType: Text.NativeRendering
+        }
+    }
+
     // Crisp round decimal dot matching macOS 27.3 Calculator independent of UI font metrics.
     Rectangle {
         visible: key.glyph === "" && !key.isOpGlyph && key.label === "."
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: 5
+        anchors.horizontalCenterOffset: 0.5
+        anchors.verticalCenterOffset: 7
         width: 3.5
         height: 3.5
         radius: 1.75
@@ -128,7 +174,7 @@ Item {
 
     // Crisp macOS geometric vector symbols for ÷ × − + =, backspace, and +/−.
     Shape {
-        visible: key.glyph !== "" || key.isOpGlyph
+        visible: (key.glyph !== "" && !key.isRootGlyph) || key.isOpGlyph
         anchors.centerIn: parent
         width: 26
         height: 26

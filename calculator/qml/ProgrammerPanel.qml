@@ -15,8 +15,8 @@ Item {
     // value's `bitList`, and `setBase`, `toggleBit`.
     required property var window
     readonly property color ink: window.looksActive ? "#ffffff" : "#e7e7e7"
-    // Where each four begins.
-    readonly property var starts: [10, 71, 133, 195, 257, 318, 380, 442]
+    // Where each four begins (measured from macOS 27.3 Programmer).
+    readonly property var starts: [10, 71.5, 133.5, 195, 257, 318.5, 380.5, 442]
 
     width: 488
     height: window.binaryShown ? 117 : 40
@@ -64,7 +64,8 @@ Item {
                         color: panel.ink
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: cell.on ? 600 : 500
+                        font.weight: 600
+                        font.variableAxes: ({ "opsz": 13 })
                         renderType: Text.NativeRendering
                     }
                     MouseArea {
@@ -85,9 +86,9 @@ Item {
         Accessible.name: "Character"
     }
     Rectangle {
-        // Midway between the two groups.
-        x: 256.5 - width / 2
-        width: hide.implicitWidth + 26
+        // Centered at x=260.8 pt (w=94 pt, matching macOS 27.3 Programmer).
+        x: Math.round(261 - width / 2)
+        width: Math.max(94, hide.implicitWidth + 18)
         height: 24
         radius: 6
         color: hideArea.pressed ? "#4c4a49" : "#3a3837"
@@ -100,7 +101,8 @@ Item {
             color: panel.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 500
+            font.weight: 600
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
         MouseArea {
@@ -110,9 +112,9 @@ Item {
         }
     }
     Segments {
-        x: 362
+        x: 362.5
         accent: true
-        choices: [{ name: "8", label: "8", width: 38 }, { name: "10", label: "10", width: 39 }, { name: "16", label: "16", width: 39 }]
+        choices: [{ name: "8", label: "8", width: 38.5 }, { name: "10", label: "10", width: 38.5 }, { name: "16", label: "16", width: 38.5 }]
         chosen: String(panel.window.base)
         onPicked: (name) => panel.window.setBase(Number(name))
         Accessible.name: "Base"
@@ -139,6 +141,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 500
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.Button
                 Accessible.name: "Bit " + place
@@ -150,8 +153,8 @@ Item {
         }
         Repeater {
             model: [
-                { text: "63", x: 11, y: 15 }, { text: "47", x: 256, y: 15 }, { text: "32", right: 477, y: 15 },
-                { text: "31", x: 11, y: 48 }, { text: "15", x: 256, y: 48 }, { text: "0", right: 477, y: 48 },
+                { text: "63", x: 11.5, y: 15 }, { text: "47", x: 257, y: 15 }, { text: "32", right: 476.5, y: 15 },
+                { text: "31", x: 11.5, y: 48 }, { text: "15", x: 257, y: 48 }, { text: "0", right: 476.5, y: 48 },
             ]
             Text {
                 required property var modelData
