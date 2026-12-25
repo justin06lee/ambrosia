@@ -28,7 +28,8 @@ Item {
         color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -49,7 +50,8 @@ Item {
             color: root.dark ? "#adadad" : "#8a8a8a"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -62,7 +64,8 @@ Item {
             color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: {
                 root.promptValue = text
@@ -87,11 +90,13 @@ Item {
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Allow multiple selection"
             color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

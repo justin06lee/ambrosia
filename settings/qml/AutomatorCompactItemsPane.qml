@@ -50,6 +50,14 @@ Item {
                 color: root.dk ? "#424242" : "#e5e5e5"
             }
 
+            Rectangle {
+                x: 376
+                y: 6
+                width: 1
+                height: 16
+                color: root.dk ? "#424242" : "#e5e5e5"
+            }
+
             Text {
                 x: 31.5
                 y: 8.5
@@ -58,7 +66,8 @@ Item {
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
         }
 
@@ -94,7 +103,7 @@ Item {
                     required property int index
                     x: 0
                     y: index === 0 ? 0 : 18 + (index - 1) * 18
-                    width: tableBody.width
+                    width: tableBody.width - 13
                     height: 18
                     color: (root.selectedIndex === index && index < root.items.length)
                         ? Theme.accent.bg
@@ -112,7 +121,8 @@ Item {
                         font.pixelSize: 11
                         color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                         elide: Text.ElideRight
-                        renderType: Text.QtRendering
+                        font.variableAxes: ({ "opsz": 11 })
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -144,7 +154,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -171,7 +182,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

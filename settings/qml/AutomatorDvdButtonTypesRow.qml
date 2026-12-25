@@ -74,7 +74,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     InlineCheck {
@@ -90,7 +91,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     InlineCheck {
@@ -106,7 +108,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     InlineCheck {
@@ -122,7 +125,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -132,6 +136,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 }

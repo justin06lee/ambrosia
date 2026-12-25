@@ -29,9 +29,9 @@ Item {
         text: "Scale before crop:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -49,7 +49,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -87,9 +88,9 @@ Item {
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -113,7 +114,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.widthValue = text
         }
     }
@@ -124,9 +126,9 @@ Item {
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -150,7 +152,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.heightValue = text
         }
     }
@@ -185,7 +188,7 @@ Item {
     Canvas {
         id: cropLandAfter
         x: 216.5; y: 31; width: 64; height: 64
-        opacity: root.scaleModeIndex === 0 ? 0.45 : 1.0
+        visible: root.scaleModeIndex !== 0
         onPaint: {
             var ctx = getContext("2d")
             if (!ctx) return
@@ -231,7 +234,7 @@ Item {
     Canvas {
         id: cropPortAfter
         x: 360.5; y: 31; width: 64; height: 64
-        opacity: root.scaleModeIndex === 0 ? 0.45 : 1.0
+        visible: root.scaleModeIndex !== 0
         onPaint: {
             var ctx = getContext("2d")
             if (!ctx) return
