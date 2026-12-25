@@ -36,9 +36,9 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: 10
-                y: 10
-                size: 28
+                x: 11
+                y: 11
+                size: 26
                 glyph: "notifications"
                 tint: "red"
             }

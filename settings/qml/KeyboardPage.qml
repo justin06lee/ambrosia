@@ -21,7 +21,7 @@ Page {
                 spacing: 8
                 Label { text: qsTr("Key repeat rate") }
                 Slider {
-                    trackWidth: 221
+                    trackWidth: 214
                     ticks: 8
                     snaps: true
                     captions: [qsTr("Off"), qsTr("Fast")]
@@ -32,6 +32,7 @@ Page {
                         y: parent.height - height
                         text: qsTr("Slow")
                         style: Theme.text.caption
+                        font.weight: 500
                         color: Theme.color.label.primary
                     }
                 }
@@ -42,7 +43,7 @@ Page {
                 spacing: 8
                 Label { text: qsTr("Delay until repeat") }
                 Slider {
-                    trackWidth: 221
+                    trackWidth: 214
                     ticks: 6
                     snaps: true
                     captions: [qsTr("Long"), qsTr("Short")]

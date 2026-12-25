@@ -87,11 +87,11 @@ Item {
             Rectangle {
                 required property int index
                 x: Look.sliderKnobWidth / 2 + index * (groove.width - Look.sliderKnobWidth) / Math.max(1, slider.ticks - 1) - width / 2
-                y: (groove.height + Look.sliderTrack) / 2 + 3
-                width: 2
-                height: 2
-                radius: 1
-                color: Theme.color.label.tertiary
+                y: (groove.height + Look.sliderTrack) / 2 + 2.5
+                width: 1.5
+                height: 1.5
+                radius: 0.75
+                color: Look.dark ? "#6b6968" : "#c4c4c4"
             }
         }
         Rectangle {
@@ -112,16 +112,16 @@ Item {
             height: Look.sliderKnobHeight
             radius: height / 2
             color: "white"
-            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
-            border.color: (Theme.increaseContrast || Theme.showBorders) ? "#59000000" : "#1a000000"
+            border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
+            border.color: "#59000000"
             layer.enabled: true
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "black"
-                shadowOpacity: 0.22
-                shadowBlur: 0.25
-                shadowVerticalOffset: 0.5
-                blurMax: 6
+                shadowOpacity: 0.16
+                shadowBlur: 0.28
+                shadowVerticalOffset: 0.8
+                blurMax: 5
             }
         }
         MouseArea {
@@ -155,6 +155,7 @@ Item {
             y: Look.sliderKnobHeight + 1
             text: modelData
             style: Theme.text.caption
+            font.weight: 500
         }
     }
 }

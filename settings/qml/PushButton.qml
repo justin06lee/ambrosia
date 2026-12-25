@@ -21,7 +21,7 @@ Rectangle {
     }
     readonly property bool primaryActive: primary && windowActive && !(!enabled && Boolean(button.Window.window?.underSheet))
 
-    implicitWidth: Math.max(primary ? 64 : 0, minimumWidth, label.implicitWidth + 22)
+    implicitWidth: Math.max(primary ? 64 : 0, minimumWidth, label.implicitWidth + 24)
     implicitHeight: Look.popupHeight
     radius: Look.pushRadius
     color: !enabled ? Look.faceDisabled
@@ -55,6 +55,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: button.text
+        font.weight: 500
         color: !button.enabled ? Look.inkDisabled : button.primaryActive ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {

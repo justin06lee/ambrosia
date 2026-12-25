@@ -24,12 +24,21 @@ Item {
         }
     }
 
+    readonly property bool windowActive: {
+        const w = row.Window.window;
+        if (!w || (w.looksActive === undefined && !w.visible)) return true;
+        return w.looksActive !== undefined ? Boolean(w.looksActive) : Boolean(w.active);
+    }
+    readonly property bool inactiveAccent: !windowActive || (!row.enabled && Boolean(row.Window.window?.underSheet))
+
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 16
         height: 16
         radius: 8
-        color: row.checked && row.enabled ? Look.accentBlue : Look.face
+        color: !row.checked ? Look.track
+             : (!row.enabled || row.inactiveAccent) ? Look.switchInactive
+             : Look.accentBlue
         border.width: !row.checked && (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.dark ? "#8e8d8b" : "#5c5b5a"
         opacity: row.enabled ? 1 : 0.6
@@ -45,9 +54,9 @@ Item {
         Rectangle {
             visible: row.checked
             anchors.centerIn: parent
-            width: 6
-            height: 6
-            radius: 3
+            width: 5
+            height: 5
+            radius: 2.5
             color: row.enabled ? Theme.accent.fg : Theme.color.label.secondary
         }
     }
