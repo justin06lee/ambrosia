@@ -84,10 +84,10 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // 15pt body text (centered, y=202.5, w=389)
+    // 15pt body text (centered, y=202, w=389)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 202.5
+        y: 202
         width: 389
         text: "You can move your existing documents to iCloud by dragging them here from the Finder or other apps."
         color: view.bodyInk
@@ -101,10 +101,10 @@ Rectangle {
         wrapMode: Text.WordWrap
     }
 
-    // 13pt blue link "Learn More About iCloud" (centered, y=259.5, h=16)
+    // 13pt blue link "Learn More About iCloud" (centered, y=260, h=16)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 259.5
+        y: 260
         width: 170
         height: 16
         text: "Learn More About iCloud"
