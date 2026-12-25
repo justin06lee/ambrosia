@@ -16,7 +16,7 @@ Item {
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color bodyInk: dark ? "#d9d9d9" : "#515151"
-    readonly property color linkBlue: "#007aff"
+    readonly property color linkBlue: "#017aff"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -77,7 +77,7 @@ Item {
             text: "Why Tags?"
             color: sheet.headingInk
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -96,7 +96,7 @@ Item {
             text: "Using Tags and Folders Together"
             color: sheet.headingInk
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -115,7 +115,7 @@ Item {
             text: "Adding Tags"
             color: sheet.headingInk
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -134,7 +134,7 @@ Item {
             text: "The Tag Browser"
             color: sheet.headingInk
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -211,7 +211,7 @@ Item {
             text: "Smart Folders"
             color: sheet.headingInk
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 15 })
+            font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
 
@@ -230,7 +230,7 @@ Item {
             text: sheet.matchNib ? "Learn More..." : "Learn More…"
             color: sheet.linkBlue
             renderType: Text.NativeRendering
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 13 })
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
 
             MouseArea {

@@ -16,7 +16,7 @@ Item {
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color bodyInk: dark ? "#d9d9d9" : "#515151"
-    readonly property color linkBlue: "#007aff"
+    readonly property color linkBlue: "#017aff"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -106,7 +106,7 @@ Item {
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 15
-            font.weight: Font.Medium
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
@@ -174,7 +174,7 @@ Item {
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 15
-            font.weight: Font.Medium
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
@@ -207,7 +207,7 @@ Item {
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 15
-            font.weight: Font.Medium
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 15 })
             verticalAlignment: Text.AlignVCenter
         }
@@ -239,7 +239,7 @@ Item {
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
 
