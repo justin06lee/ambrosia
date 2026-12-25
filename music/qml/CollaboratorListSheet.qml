@@ -63,6 +63,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.doneLabel
             color: root.btnInk
             font.family: Theme.uiFont

@@ -31,7 +31,7 @@ Item {
     readonly property color checkChecked: activeControls
         ? (dark ? "#0d7eff" : "#0078fb")
         : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : labelInk
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color captionInk: dark ? "#fbfbfb" : "#050505"
@@ -202,7 +202,7 @@ Item {
 
             // Up/down chevrons on right
             Canvas {
-                x: parent.width - 18.5; y: 5; width: 12; height: 14
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color chevInk: sheet.labelInk
                 onChevInkChanged: requestPaint()
                 onPaint: {
@@ -214,8 +214,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(3.2, 5.2); ctx.lineTo(6.0, 2.3); ctx.lineTo(8.8, 5.2);
-                    ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.7); ctx.lineTo(8.8, 8.8);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -297,7 +297,7 @@ Item {
 
         // Bottom buttons: Cancel and OK
         Rectangle {
-            x: 208.5; y: 241; width: 69; height: 24; radius: 7
+            x: 208; y: 241; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -312,7 +312,7 @@ Item {
         }
 
         Rectangle {
-            x: 290.5; y: 241; width: 69; height: 24; radius: 7
+            x: 290; y: 241; width: 70; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
