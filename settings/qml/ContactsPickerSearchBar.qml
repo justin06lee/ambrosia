@@ -19,7 +19,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
@@ -28,9 +28,9 @@ Item {
         width: parent.width
         height: 24
         radius: 12
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dk ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#333333" : "#d1d1d1"
 
         Canvas {
             id: glass
@@ -66,8 +66,8 @@ Item {
             text: "Search"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
             color: root.dk ? "#9e9e9e" : "#777777"
-            renderType: Text.QtRendering
         }
 
         TextInput {
@@ -78,9 +78,9 @@ Item {
             text: root.query
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
             onTextEdited: {
                 root.query = text
                 root.queryEdited(text)

@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     component StatusArrowBadge: Canvas {
@@ -39,7 +39,7 @@ Item {
             ctx.fillStyle = root.dark ? "#9c9b9b" : "#7f7f7f"
             ctx.fill()
 
-            ctx.strokeStyle = root.dark ? "#242222" : "#ffffff"
+            ctx.strokeStyle = root.dark ? "#1e1e1e" : "#f6f6f6"
             ctx.lineWidth = 1.6
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
@@ -58,16 +58,16 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
         x: 20
         y: 39
-        width: 303
+        width: 250.5
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 12
@@ -78,7 +78,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
 
         Canvas {
@@ -121,18 +121,18 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
         x: 19
         y: 92
-        width: 277
+        width: 224.5
         height: 26
         radius: 6.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#1b1b1b" : "#fafafa"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -147,7 +147,7 @@ Item {
         }
     }
 
-    StatusArrowBadge { x: 304.5; y: 96 }
+    StatusArrowBadge { x: 252; y: 96 }
 
     Row {
         x: 20
@@ -158,7 +158,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
         Text {
             y: 2
@@ -166,19 +166,19 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
     }
 
     Rectangle {
         x: 19
         y: 147
-        width: 277
+        width: 224.5
         height: 26
         radius: 6.5
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#4a4848" : "#b8b8b8"
+        border.color: root.dark ? "#464646" : "#b2b2b2"
 
         TextInput {
             anchors.fill: parent
@@ -193,7 +193,7 @@ Item {
         }
     }
 
-    StatusArrowBadge { x: 304.5; y: 151 }
+    StatusArrowBadge { x: 252; y: 151 }
 
     Text {
         x: 20
@@ -202,18 +202,18 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
         x: 19
         y: 205
-        width: 277
+        width: 224.5
         height: 26
         radius: 6.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#1b1b1b" : "#fafafa"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -228,28 +228,28 @@ Item {
         }
     }
 
-    StatusArrowBadge { x: 304.5; y: 209 }
+    StatusArrowBadge { x: 252; y: 209 }
 
     // Right column
     Text {
-        x: 348
+        x: 295.5
         y: 20.5
         text: "DNS Servers"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
-        x: 347
+        x: 294.5
         y: 38
-        width: 305
+        width: 252.5
         height: 62
         radius: 6.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#1b1b1b" : "#fafafa"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextEdit {
             anchors.fill: parent
@@ -263,34 +263,34 @@ Item {
     }
 
     Text {
-        x: 348
+        x: 295.5
         y: 99
         text: "(optional for DHCP & BootP)"
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Text {
-        x: 348
+        x: 295.5
         y: 129.5
         text: "Search Domains"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
-        x: 347
+        x: 294.5
         y: 147
-        width: 305
+        width: 252.5
         height: 26
         radius: 6.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#1b1b1b" : "#fafafa"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -306,24 +306,24 @@ Item {
     }
 
     Text {
-        x: 348
+        x: 295.5
         y: 187.5
         text: "Proxy Server"
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
-        x: 347
+        x: 294.5
         y: 205
-        width: 305
+        width: 252.5
         height: 26
         radius: 6.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#1b1b1b" : "#fafafa"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -339,12 +339,12 @@ Item {
     }
 
     Text {
-        x: 348
+        x: 295.5
         y: 231.5
         text: "Example: proxy.example.com"
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
 }

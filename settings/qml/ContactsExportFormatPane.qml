@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -32,8 +32,8 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.weight: Font.Medium
+        font.letterSpacing: Theme.trackingFor(11)
     }
 
     Rectangle {
@@ -43,8 +43,8 @@ Item {
         height: 20
         radius: 5
         color: popArea.pressed
-               ? (root.dk ? "#434141" : "#dbdbdb")
-               : (root.dk ? "#353333" : "#ebebeb")
+               ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+               : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             x: 10
@@ -55,7 +55,7 @@ Item {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         Canvas {
@@ -127,7 +127,7 @@ Item {
     Rectangle {
         x: 185
         y: 37
-        width: 312
+        width: 199
         height: 180
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
@@ -143,8 +143,8 @@ Item {
         height: 20
         radius: 5
         color: sbArea.pressed
-               ? (root.dk ? "#434141" : "#dbdbdb")
-               : (root.dk ? "#353333" : "#ebebeb")
+               ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+               : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -152,7 +152,7 @@ Item {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         MouseArea {
@@ -189,8 +189,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: oc.checked
-                   ? (root.dk ? "#434141" : "#dbdbdb")
-                   : (root.dk ? "#393838" : "#e6e6e6")
+                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+                   : (root.dk ? "#343434" : "#dedede")
         }
 
         Text {
@@ -200,7 +200,7 @@ Item {
             color: root.dk ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         MouseArea {

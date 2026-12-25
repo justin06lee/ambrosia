@@ -12,17 +12,17 @@ Item {
     property alias dk: root.dark
     signal editRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
-        x: 0; y: 9
+        x: 0; y: 8
         text: "Network Account Server:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     // Edit... button (189.5, 4, 58x24, r=6)
@@ -32,7 +32,7 @@ Item {
             anchors.centerIn: parent
             text: "Edit..."
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editRequested() }
     }
