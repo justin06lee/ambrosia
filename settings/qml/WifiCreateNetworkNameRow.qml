@@ -16,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -29,7 +29,7 @@ Item {
         font.pixelSize: 13
         font.weight: Font.Normal
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
@@ -38,9 +38,9 @@ Item {
         width: 259
         height: 24
         radius: 6.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
