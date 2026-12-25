@@ -81,7 +81,8 @@ Rectangle {
         color: root.dark ? "#e0e0e0" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -117,8 +118,9 @@ Rectangle {
                 color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             // vdiv1 global x=68 -> local 47
@@ -138,8 +140,9 @@ Rectangle {
                 color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             // vdiv2 global x=206 -> local 185
@@ -194,8 +197,9 @@ Rectangle {
                 color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             // vdiv1 global x=294 -> local 47
@@ -215,8 +219,9 @@ Rectangle {
                 color: root.dark ? "#ffffff" : "#2c2c2c"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             // vdiv2 global x=429 -> local 182
@@ -307,7 +312,8 @@ Rectangle {
                 : (root.dark ? "#616060" : "#b6b6b6")
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -378,7 +384,8 @@ Rectangle {
                 : (root.dark ? "#616060" : "#b6b6b6")
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

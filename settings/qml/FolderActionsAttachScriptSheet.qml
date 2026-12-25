@@ -28,7 +28,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Script list box (20, 44, 292×272)
@@ -61,7 +62,8 @@ Rectangle {
                     color: index === root.selectedIndex ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -82,15 +84,16 @@ Rectangle {
         width: 66
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Cancel")
-            color: root.dark ? "#e0e0e0" : "#242424"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -106,15 +109,16 @@ Rectangle {
         width: 63.5
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Attach")
-            color: root.dark ? "#e0e0e0" : "#242424"
+            color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
