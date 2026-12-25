@@ -162,8 +162,8 @@ Item {
             radius: 7
             color: root.btnBg
             Canvas {
-                x: 24; y: 6
-                width: 9; height: 12
+                x: parent.width - 20; y: 4.5
+                width: 12; height: 15
                 property color s: root.btnInk
                 onSChanged: requestPaint()
                 onPaint: {
@@ -172,8 +172,8 @@ Item {
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
-                    c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
@@ -234,6 +234,7 @@ Item {
             color: infoMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
                 text: root.matchNib ? "Calendar Info..." : "Calendar Info…"
                 color: root.btnInk
