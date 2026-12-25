@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string title: "Group Title"
@@ -66,7 +66,7 @@ Rectangle {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 15
-        font.weight: Font.Medium
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 15 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -81,9 +81,9 @@ Rectangle {
         text: root.expanded ? "Show Less" : "Show More"
         color: root.ink
         font.family: Theme.uiFont
-        font.pixelSize: 12
-        font.weight: Font.Medium
-        font.variableAxes: ({ opsz: 12 })
+        font.pixelSize: 11
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
 

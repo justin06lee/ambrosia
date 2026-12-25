@@ -28,7 +28,8 @@ Rectangle {
             var cx = 8, cy = 8
             for (var i = 0; i < 8; i++) {
                 var a = (i * Math.PI) / 4 - Math.PI / 2
-                var alpha = 0.16 + 0.44 * ((8 - i) / 8)
+                var t = ((i + 7) % 8) / 7.0
+                var alpha = 0.04 + 0.34 * t
                 ctx.strokeStyle = darkMode
                     ? "rgba(255,255,255," + alpha.toFixed(2) + ")"
                     : "rgba(0,0,0," + alpha.toFixed(2) + ")"
@@ -41,7 +42,7 @@ Rectangle {
     }
 
     Text {
-        x: 34; y: 10; width: 65; height: 16
+        x: 34; y: 9.5; width: 65; height: 16
         text: root.message
         color: root.dark ? "#9c9b9b" : "#6c6c6c"
         font.family: Theme.uiFont

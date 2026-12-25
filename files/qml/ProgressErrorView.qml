@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 79
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
     property string message: ""
@@ -24,10 +24,10 @@ Rectangle {
     signal buttonClicked(int index)
 
     readonly property color checkFill: applyToAll
-        ? (dark ? "#4c4b4b" : "#d0d0d0")
-        : (dark ? "#343434" : "#dedede")
+        ? (dark ? "#4c4b4b" : "#e2e2e2")
+        : (dark ? "#403f3f" : "#ebebeb")
     readonly property color checkInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 

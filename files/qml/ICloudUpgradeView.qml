@@ -69,9 +69,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Subtitle (15pt, centered, 2 lines, y=213)
+        // Subtitle (15pt, centered, 2 lines, y=212.5)
         Text {
-            x: 34; y: 213
+            x: 34; y: 212.5
             width: 424
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -85,10 +85,10 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Learn More... blue link (15pt, centered, y=251)
+        // Learn More... blue link (15pt, centered, y=250)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 251
+            y: 250
             text: root.learnMoreLabel
             color: root.linkBlue
             font.family: Theme.uiFont
@@ -110,6 +110,7 @@ Item {
             color: openMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.actionLabel
                 color: root.btnInk
                 font.family: Theme.uiFont
