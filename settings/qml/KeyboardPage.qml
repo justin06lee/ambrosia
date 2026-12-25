@@ -75,8 +75,8 @@ Page {
                 Label { text: qsTr("Press") }
                 Glyph {
                     anchors.verticalCenter: parent.verticalCenter
-                    name: "language"
-                    size: 13
+                    name: "globeKey"
+                    size: 16
                     color: Theme.color.label.primary
                 }
                 Label { text: qsTr("key to") }

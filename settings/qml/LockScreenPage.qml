@@ -223,7 +223,7 @@ Page {
         height: 44
         Row {
             anchors.right: parent.right
-            y: 12
+            y: 10.5
             spacing: 10
             PushButton {
                 text: qsTr("Accessibility Options…")
