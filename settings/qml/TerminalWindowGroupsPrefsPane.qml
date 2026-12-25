@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -30,8 +30,9 @@ Item {
         text: "A window group is a configuration of one or more Terminal windows. Use the \u201CSave Windows as\nGroup...\u201D item in the Window menu to save a new one."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -41,7 +42,7 @@ Item {
         height: 396
         color: root.isDark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#353535" : "#e5e5e5"
+        border.color: root.isDark ? "#3e3e3e" : "#eaeaea"
 
         Item {
             x: 1
@@ -60,7 +61,7 @@ Item {
                     height: 19
                     color: (index % 2 === 0)
                            ? (root.isDark ? "#1e1e1e" : "#ffffff")
-                           : (root.isDark ? "#292929" : "#f4f5f5")
+                           : (root.isDark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
 
@@ -79,9 +80,9 @@ Item {
                         x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: modelData
-                        font.family: Theme.uiFont; font.pixelSize: 12
+                        font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 })
                         color: root.selectedIndex === index ? "#ffffff" : (root.isDark ? "#fbfbfb" : "#000000")
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -157,15 +158,16 @@ Item {
         width: 24
         height: 24
         radius: 12
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
