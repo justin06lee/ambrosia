@@ -45,7 +45,7 @@ Rectangle {
     readonly property color tipsBorder: dark ? "#3e3e3e" : "#eaeaea"
     readonly property color tipsFill: dark ? "#636363" : "#ffffff"
 
-    Text { x: 10; y: 15; width: 64.5; height: 14; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 15; width: 64; height: 14; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 80.5; y: 12; width: 255.5; height: 20; radius: 6
         color: root.ctrlFill
@@ -82,7 +82,7 @@ Rectangle {
         }
     }
 
-    Text { x: 10; y: 43; width: 64.5; height: 14; text: "Suggestion:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 43; width: 64; height: 14; text: "Suggestion:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 79.5; y: 39; width: 257.5; height: 22; radius: 6
         color: root.fieldFill
@@ -134,7 +134,7 @@ Rectangle {
                     if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = ink
-                    ctx.lineWidth = 1.55
+                    ctx.lineWidth = 1.45
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
                     ctx.beginPath()
@@ -145,7 +145,7 @@ Rectangle {
         }
     }
 
-    Text { x: 10; y: 74; width: 64.5; height: 14; text: "Length:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 74; width: 64; height: 14; text: "Length:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
     Item {
         id: slider
@@ -226,7 +226,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    Text { x: 10; y: 102; width: 64.5; height: 14; text: "Quality:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 10; y: 102; width: 64; height: 14; text: "Quality:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
     // macOS 27.3 glossy red->orange->yellow->green password strength meter (hidden when empty)
     Rectangle {
@@ -280,7 +280,7 @@ Rectangle {
 
     Rectangle { x: 0; y: 127.5; width: 348; height: 1; color: root.dividerColor }
 
-    Text { x: 8; y: 137; width: 26; height: 13; text: "Tips:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 8; y: 136.5; width: 26; height: 13; text: "Tips:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
     Rectangle {
         x: 10; y: 155; width: 326; height: 60
