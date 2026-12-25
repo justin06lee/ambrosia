@@ -27,7 +27,7 @@ Item {
         height: 426
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         Item {
             x: 1
@@ -43,7 +43,7 @@ Item {
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 55; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
 
@@ -55,7 +55,7 @@ Item {
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 336; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
 
@@ -67,7 +67,7 @@ Item {
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 705; y: 6; width: 1; height: 16; radius: 0.5; color: root.dark ? "#444444" : "#e5e5e5" }
         }
@@ -77,7 +77,7 @@ Item {
             y: 28
             width: parent.width - 2
             height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Rectangle {
@@ -105,7 +105,7 @@ Item {
                     height: index === 0 ? 19.5 : 20
                     color: (index % 2 === 0)
                            ? (root.dark ? "#1e1e1e" : "#ffffff")
-                           : (root.dark ? "#2c2c2c" : "#f4f5f5")
+                           : (root.dark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
 
@@ -126,7 +126,7 @@ Item {
                         text: modelData.service || ""
                         font.family: Theme.uiFont; font.pixelSize: 11
                         color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
                     Text {
                         x: 342; width: 355; anchors.verticalCenter: parent.verticalCenter
@@ -134,7 +134,7 @@ Item {
                         text: modelData.version || ""
                         font.family: Theme.uiFont; font.pixelSize: 11
                         color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -159,14 +159,12 @@ Item {
             if (!ctx) return
             ctx.reset()
             if (dk) {
-                ctx.fillStyle = "#454343"; ctx.fillRect(1, 1, width - 2, 2)
-                ctx.fillStyle = "#444242"; ctx.fillRect(1, 3, width - 2, 3)
-                ctx.fillStyle = "#434141"; ctx.fillRect(1, 6, width - 2, 1.5)
-                ctx.fillStyle = "#424040"; ctx.fillRect(1, 7.5, width - 2, 2.5)
-                ctx.fillStyle = "#413f3f"; ctx.fillRect(1, 10, width - 2, 2)
-                ctx.fillStyle = "#403f3f"; ctx.fillRect(1, 12, width - 2, 1.5)
-                ctx.fillStyle = "#3f3e3e"; ctx.fillRect(1, 13.5, width - 2, 2.5)
-                ctx.fillStyle = "#3f3d3d"; ctx.fillRect(1, 16, width - 2, 3)
+                ctx.fillStyle = "#4e4d4d"; ctx.fillRect(1, 1, width - 2, 2.5)
+                ctx.fillStyle = "#4d4c4c"; ctx.fillRect(1, 3.5, width - 2, 3)
+                ctx.fillStyle = "#4b4a4a"; ctx.fillRect(1, 6.5, width - 2, 3)
+                ctx.fillStyle = "#4a4949"; ctx.fillRect(1, 9.5, width - 2, 3)
+                ctx.fillStyle = "#484747"; ctx.fillRect(1, 12.5, width - 2, 3)
+                ctx.fillStyle = "#474646"; ctx.fillRect(1, 15.5, width - 2, 3.5)
             } else {
                 ctx.fillStyle = "#fafafa"; ctx.fillRect(1, 1, width - 2, 2.5)
                 ctx.fillStyle = "#f9f9f9"; ctx.fillRect(1, 3.5, width - 2, 3.5)
@@ -175,7 +173,7 @@ Item {
                 ctx.fillStyle = "#f6f6f6"; ctx.fillRect(1, 13, width - 2, 3.5)
                 ctx.fillStyle = "#f5f5f5"; ctx.fillRect(1, 16.5, width - 2, 2.5)
             }
-            ctx.strokeStyle = dk ? "#5b5959" : "#b4b4b4"
+            ctx.strokeStyle = dk ? "#676666" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Pencil icon

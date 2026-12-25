@@ -64,12 +64,12 @@ Item {
             }
 
             // Red "no color" diagonal slash in top-left swatch (0, 0)
-            ctx.strokeStyle = "#ff4245"
-            ctx.lineWidth = 1.6
+            ctx.strokeStyle = isDark ? "#ff5659" : "#ff4d51"
+            ctx.lineWidth = 1.5
             ctx.lineCap = "round"
             ctx.beginPath()
-            ctx.moveTo(3.5, 14.5)
-            ctx.lineTo(14.5, 3.5)
+            ctx.moveTo(3.25, 14.25)
+            ctx.lineTo(14.25, 3.25)
             ctx.stroke()
 
             ctx.restore()
@@ -107,11 +107,13 @@ Item {
 
         Text {
             anchors.centerIn: parent
-            text: "Show Colors…"
+            text: "Show Colors..."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

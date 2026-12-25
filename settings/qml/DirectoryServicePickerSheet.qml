@@ -17,11 +17,11 @@ Rectangle {
     signal cancelClicked()
     signal selectClicked(int index)
 
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
+    readonly property color wellBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color cardFill: dark ? "#2d2c2c" : "#f9f9f9"
 
     // Upper directory service list well
     Rectangle {
@@ -52,7 +52,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelClicked() }
     }
@@ -67,7 +67,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.selectClicked(root.selectedIndex) }
     }

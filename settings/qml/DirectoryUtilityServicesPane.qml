@@ -33,7 +33,7 @@ Item {
         height: 426
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dk ? "#3e3e3e" : "#eaeaea"
         clip: true
 
         Item {
@@ -63,7 +63,7 @@ Item {
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dk ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -74,7 +74,7 @@ Item {
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dk ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -85,7 +85,7 @@ Item {
                 font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dk ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
 
@@ -95,7 +95,7 @@ Item {
             width: parent.width - 2
             height: 1
             z: 2
-            color: root.dk ? "#3d3d3d" : "#e5e5e5"
+            color: root.dk ? "#393939" : "#e5e5e5"
         }
         Rectangle {
             x: 1
@@ -126,7 +126,7 @@ Item {
                         ? Theme.accent.bg
                         : ((index % 2 === 0)
                             ? (root.dk ? "#1e1e1e" : "#ffffff")
-                            : (root.dk ? "#2c2c2c" : "#f4f5f5"))
+                            : (root.dk ? "#2d2d2d" : "#f4f5f5"))
 
                     Row {
                         visible: index < root.services.length
@@ -141,7 +141,7 @@ Item {
                             font.pixelSize: 11
                             color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                             elide: Text.ElideRight
-                            renderType: Text.QtRendering
+                            renderType: Text.NativeRendering
                         }
                         Item { width: 5; height: parent.height }
                         Text {
@@ -152,7 +152,7 @@ Item {
                             font.pixelSize: 11
                             color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                             elide: Text.ElideRight
-                            renderType: Text.QtRendering
+                            renderType: Text.NativeRendering
                         }
                     }
 
@@ -182,14 +182,12 @@ Item {
             if (!ctx) return
             ctx.reset()
             if (dkFlag) {
-                ctx.fillStyle = "#454343"; ctx.fillRect(1, 1, width - 2, 2)
-                ctx.fillStyle = "#444242"; ctx.fillRect(1, 3, width - 2, 3)
-                ctx.fillStyle = "#434141"; ctx.fillRect(1, 6, width - 2, 1.5)
-                ctx.fillStyle = "#424040"; ctx.fillRect(1, 7.5, width - 2, 2.5)
-                ctx.fillStyle = "#413f3f"; ctx.fillRect(1, 10, width - 2, 2)
-                ctx.fillStyle = "#403f3f"; ctx.fillRect(1, 12, width - 2, 1.5)
-                ctx.fillStyle = "#3f3e3e"; ctx.fillRect(1, 13.5, width - 2, 2.5)
-                ctx.fillStyle = "#3f3d3d"; ctx.fillRect(1, 16, width - 2, 3)
+                ctx.fillStyle = "#4e4d4d"; ctx.fillRect(1, 1, width - 2, 2.5)
+                ctx.fillStyle = "#4d4c4c"; ctx.fillRect(1, 3.5, width - 2, 3)
+                ctx.fillStyle = "#4b4a4a"; ctx.fillRect(1, 6.5, width - 2, 3)
+                ctx.fillStyle = "#4a4949"; ctx.fillRect(1, 9.5, width - 2, 3)
+                ctx.fillStyle = "#484747"; ctx.fillRect(1, 12.5, width - 2, 3)
+                ctx.fillStyle = "#474646"; ctx.fillRect(1, 15.5, width - 2, 3.5)
             } else {
                 ctx.fillStyle = "#fafafa"; ctx.fillRect(1, 1, width - 2, 2.5)
                 ctx.fillStyle = "#f9f9f9"; ctx.fillRect(1, 3.5, width - 2, 3.5)
@@ -198,7 +196,7 @@ Item {
                 ctx.fillStyle = "#f6f6f6"; ctx.fillRect(1, 13, width - 2, 3.5)
                 ctx.fillStyle = "#f5f5f5"; ctx.fillRect(1, 16.5, width - 2, 2.5)
             }
-            ctx.strokeStyle = dkFlag ? "#5b5959" : "#b4b4b4"
+            ctx.strokeStyle = dkFlag ? "#676666" : "#b4b4b4"
             ctx.lineWidth = 1
             ctx.strokeRect(0.5, 0.5, width - 1, height - 1)
             // Pencil icon
@@ -228,8 +226,9 @@ Item {
         text: "Click the lock to make changes."
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dk ? "#c8c8c8" : "#404040"
+        renderType: Text.NativeRendering
     }
 
     // Help circle button
@@ -241,7 +240,7 @@ Item {
         radius: 12
         color: helpMa.pressed
             ? (root.dk ? "#444242" : "#dadada")
-            : (root.dk ? "#353333" : "#ebebeb")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -249,8 +248,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dk ? "#e5e5e5" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -269,15 +268,15 @@ Item {
         radius: 7
         color: applyMa.pressed
             ? (root.dk ? "#444242" : "#dadada")
-            : (root.dk ? "#353333" : "#ebebeb")
+            : (root.dk ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Apply"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dk ? "#e5e5e5" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
