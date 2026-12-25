@@ -56,7 +56,7 @@ Rectangle {
             x: 0; y: modelData.y; width: root.width; height: 16
             Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Canvas {
-                x: Math.max(modelData.ix, Math.round(permLbl.x + permLbl.implicitWidth + 7.5)); y: 0; width: 15; height: 15
+                x: Math.max(modelData.ix + 0.5, Math.round(permLbl.x + permLbl.implicitWidth + 8.0)); y: 0; width: 15; height: 15
                 property color ink: root.checkBlue
                 onInkChanged: requestPaint()
                 onPaint: {
