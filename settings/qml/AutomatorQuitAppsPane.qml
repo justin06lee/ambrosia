@@ -67,11 +67,13 @@ Item {
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Ask to save changes"
             color: root.dk ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -90,8 +92,8 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Zebra-striped table box (95.5..395.0, w=299.5, h=121)
@@ -127,8 +129,8 @@ Item {
                 color: root.dk ? "#ffffff" : "#272727"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Bold
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -146,8 +148,8 @@ Item {
                 color: root.dk ? "#ffffff" : "#272727"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Bold
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -207,7 +209,8 @@ Item {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

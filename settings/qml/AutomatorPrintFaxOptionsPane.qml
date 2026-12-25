@@ -35,7 +35,7 @@ Item {
     }
 
     // Copies row
-    Text { x: 4; width: 93.5; y: 14; horizontalAlignment: Text.AlignRight; text: "Copies:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 4; width: 95; y: 14.5; horizontalAlignment: Text.AlignRight; text: "Copies:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     Rectangle {
         x: 106.5; y: 9; width: 43; height: 24; radius: 6
         color: root.dk ? "#171717" : "#ffffff"
@@ -43,7 +43,7 @@ Item {
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.copies
-            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             onTextEdited: root.copies = text
         }
     }
@@ -53,12 +53,12 @@ Item {
             x: 0; y: 0; width: 14; height: 14; radius: 4
             color: root.collated ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
         }
-        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "Collated"; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "Collated"; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.collated = !root.collated }
     }
 
     // Pages row
-    Text { x: 4; width: 93.5; y: 40; horizontalAlignment: Text.AlignRight; text: "Pages:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 4; width: 95; y: 40.5; horizontalAlignment: Text.AlignRight; text: "Pages:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     Item {
         x: 105.5; y: 40; width: 55; height: 14
         Rectangle {
@@ -66,7 +66,7 @@ Item {
             color: root.pageMode === 0 ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
             Rectangle { visible: root.pageMode === 0; anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: root.dk ? "#e3e2e2" : "#212121" }
         }
-        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "All"; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "All"; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.pageMode = 0 }
     }
     Item {
@@ -76,7 +76,7 @@ Item {
             color: root.pageMode === 1 ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
             Rectangle { visible: root.pageMode === 1; anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: root.dk ? "#e3e2e2" : "#212121" }
         }
-        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "From:"; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+        Text { x: 18; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "From:"; color: root.dk ? "#dedddd" : "#272727"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.pageMode = 1 }
     }
     Rectangle {
@@ -86,11 +86,11 @@ Item {
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.pageFrom
-            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             onTextEdited: root.pageFrom = text
         }
     }
-    Text { x: 217; y: 52.5; text: "to:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 217; y: 52.5; text: "to:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     Rectangle {
         x: 237; y: 47; width: 43; height: 24; radius: 6
         color: root.dk ? "#171717" : "#ffffff"
@@ -98,17 +98,17 @@ Item {
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 5
             verticalAlignment: TextInput.AlignVCenter; text: root.pageTo
-            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             onTextEdited: root.pageTo = text
         }
     }
 
     // Pages per Sheet row
-    Text { x: 4; width: 93.5; y: 81; horizontalAlignment: Text.AlignRight; text: "Pages per Sheet:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 4; width: 95; y: 81; horizontalAlignment: Text.AlignRight; text: "Pages per Sheet:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     Rectangle {
         x: 107.5; y: 78; width: 66; height: 20; radius: 5
         color: ppsArea.pressed ? (root.dk ? "#454343" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
-        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.pagesPerSheetOptions[root.pagesPerSheetIndex]; color: root.dk ? "#e0e0e0" : "#242424"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.pagesPerSheetOptions[root.pagesPerSheetIndex]; color: root.dk ? "#e0e0e0" : "#242424"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
         Canvas {
             id: ppsChv; x: parent.width - 17; y: 4; width: 12; height: 12
             onPaint: {
@@ -122,7 +122,7 @@ Item {
     }
 
     // Fax row
-    Text { x: 4; width: 93.5; y: 109; horizontalAlignment: Text.AlignRight; text: "Fax:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 4; width: 95; y: 109.5; horizontalAlignment: Text.AlignRight; text: "Fax:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     Rectangle {
         x: 107.5; y: 109; width: 14; height: 14; radius: 4
         color: root.faxEnabled ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#393838" : "#e6e6e6")
@@ -135,17 +135,17 @@ Item {
         TextInput {
             id: faxInput; anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter; text: root.faxNumber
-            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             onTextEdited: root.faxNumber = text
         }
     }
 
     // Printer row
-    Text { x: 4; width: 93.5; y: 139; horizontalAlignment: Text.AlignRight; text: "Printer:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 4; width: 95; y: 139.5; horizontalAlignment: Text.AlignRight; text: "Printer:"; color: root.dk ? "#fafafa" : "#060606"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     Rectangle {
         x: 107.5; y: 136; width: 159.5; height: 20; radius: 5
         color: prnArea.pressed ? (root.dk ? "#454343" : "#dcdcdc") : (root.dk ? "#353333" : "#ebebeb")
-        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.printers[root.printerIndex]; color: root.dk ? "#e0e0e0" : "#242424"; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+        Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.printers[root.printerIndex]; color: root.dk ? "#e0e0e0" : "#242424"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
         Canvas {
             id: prnChv; x: parent.width - 17; y: 4; width: 12; height: 12
             onPaint: {

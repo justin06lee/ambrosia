@@ -30,10 +30,11 @@ Item {
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
-        x: 10; y: 13
+        x: 10; y: 13.5
         text: "Duration for photos without descriptions:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Numeric field (233, 8, 34x24, r=6)
@@ -45,8 +46,8 @@ Item {
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter
             text: String(root.durationSeconds)
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12
-            clip: true; renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
+            clip: true; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             onTextEdited: {
                 var v = parseInt(text, 10)
                 if (!isNaN(v)) {

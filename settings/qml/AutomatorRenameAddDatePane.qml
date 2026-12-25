@@ -35,30 +35,30 @@ Item {
     // Left column labels
     Text {
         x: 2.5; y: 5.5; text: "Date/Time:"
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.dk ? "#fafafa" : "#060606"; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
     }
     Text {
         x: 21.5; y: 33.5; text: "Where:"
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.dk ? "#fafafa" : "#060606"; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
     }
     Text {
         x: 4.5; y: 61.5; text: "Separator:"
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.dk ? "#fafafa" : "#060606"; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
     }
 
     // Right column labels
     Text {
         x: 228; y: 5.5; text: "Format:"
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.dk ? "#fafafa" : "#060606"; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
     }
     Text {
         x: 213.5; y: 33.5; text: "Separator:"
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        color: root.dk ? "#fafafa" : "#060606"; renderType: Text.QtRendering
+        font.family: Theme.uiFont; font.pixelSize: 11
+        color: root.dk ? "#fafafa" : "#060606"; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
     }
 
     // Left popups
@@ -77,7 +77,7 @@ Item {
                 x: 10; anchors.verticalCenter: parent.verticalCenter
                 text: root[modelData.list][root[modelData.prop]] || ""
                 font.family: Theme.uiFont; font.pixelSize: 11
-                color: root.dk ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering
+                color: root.dk ? "#e0e0e0" : "#242424"; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -123,7 +123,8 @@ Item {
                 text: root[modelData.list][root[modelData.prop]] || ""
                 font.family: Theme.uiFont; font.pixelSize: 11
                 color: active ? (root.dk ? "#e0e0e0" : "#242424") : (root.dk ? "#5a5959" : "#bdbdbd")
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -172,11 +173,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Use Leading Zeros"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.leadingZerosEnabled ? (root.dk ? "#dedddd" : "#272727") : (root.dk ? "#5a5959" : "#bdbdbd")
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

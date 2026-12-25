@@ -7,7 +7,8 @@ Item {
     implicitWidth: 258
     implicitHeight: 56
 
-    property bool isDark: Theme.dark
+    property bool dark: Theme.dark
+    property alias isDark: root.dark
     property string statusText: "Automator: Recording"
     property int activeDot: 4
     signal stopClicked()
@@ -24,8 +25,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
     }
 
     Canvas {
