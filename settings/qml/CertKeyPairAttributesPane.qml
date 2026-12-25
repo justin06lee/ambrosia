@@ -41,9 +41,10 @@ Item {
         text: root.introText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Key Size row
@@ -55,10 +56,11 @@ Item {
         text: "Key Size:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -70,15 +72,16 @@ Item {
         color: ksMa.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
-            x: 11
-            width: parent.width - 28
+            x: 11.5
+            width: parent.width - 28.5
             anchors.verticalCenter: parent.verticalCenter
             text: root.keySizes[root.keySizeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -119,10 +122,11 @@ Item {
         text: "Algorithm:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -134,15 +138,16 @@ Item {
         color: algMa.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
-            x: 11
-            width: parent.width - 28
+            x: 11.5
+            width: parent.width - 28.5
             anchors.verticalCenter: parent.verticalCenter
             text: root.algorithms[root.algorithmIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -187,8 +192,9 @@ Item {
             text: "Learn More…"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

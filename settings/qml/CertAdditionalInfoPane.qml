@@ -50,9 +50,10 @@ Item {
         text: root.introText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Serial Number & Validity Period rows
@@ -71,10 +72,11 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.textPrimary
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -95,6 +97,7 @@ Item {
                     text: root[modelData.key]
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.textPrimary
                     clip: true
                     onTextEdited: root[modelData.key] = text
@@ -119,10 +122,11 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.textPrimary
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -133,9 +137,10 @@ Item {
                 text: root[modelData.key]
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.textPrimary
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -190,9 +195,10 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.textPrimary
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -216,8 +222,9 @@ Item {
             text: "Other Location..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -241,8 +248,9 @@ Item {
             text: "Learn More…"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

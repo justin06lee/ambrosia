@@ -45,9 +45,10 @@ Item {
         text: root.introText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -58,9 +59,10 @@ Item {
         text: "(Extension is always critical)"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -112,9 +114,10 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.textPrimary
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -132,9 +135,10 @@ Item {
         text: "Path Length:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -155,6 +159,7 @@ Item {
             text: root.pathLengthText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             clip: true
             onTextEdited: root.pathLengthText = text
@@ -174,8 +179,9 @@ Item {
             text: "Learn More…"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

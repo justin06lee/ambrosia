@@ -29,7 +29,7 @@ Item {
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
-    readonly property color textPlaceholder: dk ? "#909090" : "#9c9c9c"
+    readonly property color textPlaceholder: dk ? "#9e9e9e" : "#777777"
     readonly property color fieldFill: dk ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
     readonly property color comboPillFill: dk ? "#2c2c2c" : "#e9e9e9"
@@ -51,9 +51,10 @@ Item {
         text: root.introText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Name:
@@ -65,10 +66,11 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -83,32 +85,34 @@ Item {
 
         TextInput {
             id: nameInput
-            x: 8
-            y: 5
+            x: 7
+            y: 5.5
             width: parent.width - 16
             height: 16
             text: root.identityName
             onTextEdited: root.identityName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
-            x: 8
-            y: 5
+            x: 7
+            y: 5.5
             width: parent.width - 16
             height: 16
             visible: nameInput.text.length === 0
             text: "Required"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPlaceholder
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -121,10 +125,11 @@ Item {
         text: "Identity Type:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -143,10 +148,11 @@ Item {
             text: root.identityTypes[root.identityTypeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -192,10 +198,11 @@ Item {
         text: "Certificate Type:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -214,10 +221,11 @@ Item {
             text: root.certificateTypes[root.certificateTypeIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -300,9 +308,10 @@ Item {
             text: "Let me override defaults"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -320,9 +329,10 @@ Item {
         text: "(i.e. extensions, destination keychain, etc.)"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Make this CA the default (checked)
@@ -371,9 +381,10 @@ Item {
             text: "Make this CA the default"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -392,10 +403,11 @@ Item {
         text: "Email from:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -410,32 +422,34 @@ Item {
 
         TextInput {
             id: emailInput
-            x: 8
-            y: 5
+            x: 7
+            y: 5.5
             width: 218
             height: 16
             text: root.emailFrom
             onTextEdited: root.emailFrom = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: TextInput.AlignVCenter
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
-            x: 8
-            y: 5
+            x: 7
+            y: 5.5
             width: 218
             height: 16
             visible: emailInput.text.length === 0
             text: "Required"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPlaceholder
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // Inner combo dropdown pill (355, 264, 23x18, r=5 -> local x=230, y=4)
@@ -483,8 +497,9 @@ Item {
             text: "Learn More…"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
