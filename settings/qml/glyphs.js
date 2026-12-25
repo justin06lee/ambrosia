@@ -80,7 +80,7 @@ var glyphs = {
     chevronRight: { stroke: "M9.5 5.5l6.5 6.5-6.5 6.5", width: 2.4 },
     chevronUpDown: { stroke: "M8.1 8.8L12 4.9l3.9 3.9M8.1 15.2L12 19.1l3.9-3.9", width: 2.15 },
     check: { stroke: "M4.8 12.6L9.7 17.5L19.2 6.8", width: 3.1 },
-    help: { stroke: "M8.8 8.6a3.3 3.3 0 1 1 4.9 2.9c-1.1.6-1.7 1.2-1.7 2.5v.3", width: 1.9, fill: circle(12, 18.2, 1.25) },
+    help: { stroke: "M8.3 8.1a3.7 3.7 0 1 1 5.6 3.15c-1.15.7-1.9 1.35-1.9 2.75v.45", width: 2.3, fill: circle(12, 18.8, 1.4) },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
 
     // The panes, white on their colored squares
@@ -275,7 +275,7 @@ var glyphs = {
     hammer: { stroke: "M14.5 5.5l4 4-8.5 8.5-4-4zM12 8l-3-3a3 3 0 0 1 4.2 0l1.3 1.3", width: 1.7 },
     docIcon: { stroke: "M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4M9 12h6M9 15.5h4.5", width: 1.6 },
     voiceOver: { stroke: circle(12, 12, 8.2) + "M7.5 8.5l4.5 8 4.5-8", width: 1.8 },
-    hoverText: { stroke: rect(3.5, 4.5, 17, 15, 2.5) + "M8 15.5l2.5-7 2.5 7M8.8 13.5h3.4M15 9.5v6M14 9.5h2M14 15.5h2", width: 1.6 },
+    hoverText: { stroke: circle(12, 12, 8.6) + "M7.8 15.2l2.3-6.4 2.3 6.4M8.5 13.4h3.2M13.8 11.4c.5-.6 1.2-.9 2-.9 1.2 0 2 .7 2 1.9v2.8M17.8 13.2c-.5-.3-1.1-.4-1.8-.4-1.2 0-2 .6-2 1.3 0 .8.7 1.3 1.7 1.3 1 0 1.8-.5 2.1-1.2", width: 1.55 },
     readSpeak: { stroke: "M4.5 6.5h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4.5 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", fill: circle(8.5, 12, 1.2) + circle(12, 12, 1.2) + circle(15.5, 12, 1.2), width: 1.6 },
     audioDesc: { stroke: rect(3.5, 5.5, 17, 13, 2.5) + "M7.5 14.5l2-5 2 5M8.2 13h2.6M13.5 9.5v5h1.8a2.2 2.2 0 0 0 0-5h-1.8z", width: 1.5 },
     voiceWave: { stroke: "M5 10v4M8.5 7.5v9M12 5v14M15.5 7.5v9M19 10v4", width: 2 },
@@ -303,6 +303,11 @@ var glyphs = {
         stroke: circle(12, 12, 8.5) +
             "M3.5 12h17M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z",
         width: 1.8,
+    },
+    globeKey: {
+        stroke: circle(12, 12, 9.2) +
+            "M2.8 12h18.4M4.4 7.8h15.2M4.4 16.2h15.2M12 2.8v18.4M12 2.8c2.9 2.6 4.4 5.8 4.4 9.2s-1.5 6.6-4.4 9.2c-2.9-2.6-4.4-5.8-4.4-9.2s1.5-6.6 4.4-9.2z",
+        width: 1.55,
     },
     loginitems: {
         stroke: "M9.5 7h10M9.5 12h10M9.5 17h10",

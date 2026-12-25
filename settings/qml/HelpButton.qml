@@ -46,7 +46,7 @@ Rectangle {
     Glyph {
         anchors.centerIn: parent
         name: "help"
-        size: 17
+        size: 18
         color: Theme.color.label.primary
     }
     MouseArea {
