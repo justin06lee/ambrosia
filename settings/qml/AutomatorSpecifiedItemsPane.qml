@@ -5,7 +5,7 @@ import Ambrosia
 
 Item {
     id: root
-    implicitWidth: 421
+    implicitWidth: 412
     implicitHeight: 172
     width: implicitWidth
     height: implicitHeight
@@ -28,7 +28,7 @@ Item {
         id: tableFrame
         x: 10
         y: 10
-        width: 401
+        width: 392
         height: 125
         color: root.dk ? "#1e1e1e" : "#ffffff"
         border.width: 1
@@ -56,9 +56,9 @@ Item {
                 text: "Name"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
         }
 
@@ -111,7 +111,8 @@ Item {
                         font.pixelSize: 11
                         color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
                         elide: Text.ElideRight
-                        renderType: Text.QtRendering
+                        font.variableAxes: ({ "opsz": 11 })
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
@@ -143,7 +144,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -170,7 +172,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

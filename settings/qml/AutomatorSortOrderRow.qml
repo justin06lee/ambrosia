@@ -34,13 +34,13 @@ Item {
 
     Text {
         x: 10.5
-        y: 12.5
+        y: 13.5
         text: "by"
         font.family: Theme.uiFont
-        font.pixelSize: 12
-        font.weight: Font.DemiBold
+        font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Criterion small popup (h=20 r=5)
@@ -64,7 +64,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -108,13 +109,13 @@ Item {
 
     Text {
         x: 184.5
-        y: 12.5
+        y: 13.5
         text: "in"
         font.family: Theme.uiFont
-        font.pixelSize: 12
-        font.weight: Font.DemiBold
+        font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Order small popup (h=20 r=5)
@@ -138,7 +139,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -182,12 +184,12 @@ Item {
 
     Text {
         x: 339
-        y: 12.5
+        y: 13.5
         text: "order"
         font.family: Theme.uiFont
-        font.pixelSize: 12
-        font.weight: Font.DemiBold
+        font.pixelSize: 11
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 }
