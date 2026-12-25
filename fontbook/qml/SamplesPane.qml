@@ -68,8 +68,10 @@ Item {
         }
 
         header: Item {
+            readonly property bool shown: pane.window.customSample !== "" || customInput.activeFocus
             width: list.width
-            height: 36
+            height: shown ? 36 : 0
+            visible: shown
             Rectangle {
                 x: Look.pad
                 y: 0

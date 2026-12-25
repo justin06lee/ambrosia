@@ -219,7 +219,7 @@ Item {
                     }
                 }
             }
-            Item { width: 1; height: page.previewOpen ? 41 : 8 }
+            Item { width: 1; height: page.previewOpen ? 37 : 8 }
             Heading {
                 text: "Repertoire"
                 open: page.repertoireOpen

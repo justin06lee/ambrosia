@@ -55,6 +55,7 @@ Item {
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
         Rectangle {
+            visible: slider.value > 0.001
             width: knob.x - slider.trackX + slider.knobWidth / 2
             height: parent.height
             radius: 2
@@ -72,7 +73,7 @@ Item {
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : (Look.dark ? 0 : 0.5)
         border.color: (Theme.increaseContrast || Theme.showBorders)
             ? (Look.dark ? Qt.rgba(1, 1, 1, 0.45) : Qt.rgba(0, 0, 0, 0.35))
-            : "#22000000"
+            : "#12000000"
     }
     Rectangle {
         visible: slider.activeFocus

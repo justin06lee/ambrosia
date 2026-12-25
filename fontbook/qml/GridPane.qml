@@ -80,7 +80,7 @@ Item {
                 height: pane.card
                 radius: Look.cardRadius * pane.card / Look.card
                 color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedFill : Look.chosenInactive) : Look.cardFill
-                border.width: Look.dark ? 1 : 0
+                border.width: Look.dark ? 1 : (cell.chosen ? 0 : 0.75)
                 border.color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedRim : Look.cardRim) : Look.cardRim
 
                 Glyph {
@@ -106,6 +106,7 @@ Item {
                     font.pixelSize: Math.max(1, Math.round(pane.card * 0.47))
                     color: pane.window.looksActive ? Look.text : Look.textInactive
                     opacity: cell.modelData.disabled ? 0.38 : 1.0
+                    renderType: Text.NativeRendering
                 }
                 Rectangle {
                     visible: Boolean(cell.modelData.disabled)
