@@ -31,7 +31,7 @@ Rectangle {
 
     Text {
         x: 25
-        y: 20
+        y: 20.5
         width: 370
         text: root.heading
         color: root.inkPrimary
@@ -44,7 +44,7 @@ Rectangle {
 
     Text {
         x: 119.5 - implicitWidth
-        y: 56
+        y: 56.5
         text: root.itemLabel
         color: root.inkPrimary
         font.family: Theme.uiFont
@@ -59,12 +59,13 @@ Rectangle {
         y: 52
         width: 220.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.items[root.currentIndex] || ""
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -78,12 +79,14 @@ Rectangle {
             y: 6
             width: 10
             height: 12
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
@@ -95,10 +98,6 @@ Rectangle {
                 ctx.lineTo(8, 7.5);
                 ctx.stroke();
             }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
-            }
         }
 
         MouseArea {
@@ -109,7 +108,7 @@ Rectangle {
 
     Text {
         x: 119.5 - implicitWidth
-        y: 89
+        y: 89.5
         text: root.nameLabel
         color: root.inkPrimary
         font.family: Theme.uiFont
@@ -123,7 +122,7 @@ Rectangle {
         y: 85
         width: 222.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -149,11 +148,12 @@ Rectangle {
         y: 125
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -173,11 +173,12 @@ Rectangle {
         y: 125
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             color: root.ctrlInk
             font.family: Theme.uiFont

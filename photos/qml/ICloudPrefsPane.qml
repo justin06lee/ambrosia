@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool iCloudEnabled: true
     property bool optimizeStorage: true
 
@@ -56,7 +56,7 @@ Rectangle {
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -66,12 +66,12 @@ Rectangle {
     }
 
     Text {
-        x: 22; y: 24.5; width: root.dark ? 452 : 444; height: 28
+        x: 22; y: 24.5; width: 444; height: 28
         text: "Automatically upload and store your entire library in iCloud to access photos and videos from all your Apple devices or on the web."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: root.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         lineHeightMode: Text.FixedHeight
@@ -100,7 +100,7 @@ Rectangle {
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -110,12 +110,12 @@ Rectangle {
     }
 
     Text {
-        x: 44; y: 84.5; width: root.dark ? 430 : 424; height: 28
+        x: 44; y: 84.5; width: 424; height: 28
         text: "Store original photos and videos on this Mac. Choose this option if you want to access full-resolution versions of your entire library, even when offline."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: root.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         lineHeightMode: Text.FixedHeight
@@ -144,7 +144,7 @@ Rectangle {
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -154,12 +154,12 @@ Rectangle {
     }
 
     Text {
-        x: 44; y: 144.5; width: root.dark ? 412 : 396; height: 42
+        x: 44; y: 144.5; width: 396; height: 42
         text: "If your Mac is low on space, full-resolution photos and videos are automatically replaced with smaller, device-sized versions. Full-resolution versions can be downloaded from iCloud anytime."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: root.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         lineHeightMode: Text.FixedHeight
