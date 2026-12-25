@@ -64,14 +64,14 @@ Item {
             anchors.margins: 1
             radius: parent.radius - 1
             gradient: Gradient {
-                GradientStop { position: 0.0; color: Look.dark ? "#1effffff" : "#44ffffff" }
+                GradientStop { position: 0.0; color: Look.dark ? "#0effffff" : "#44ffffff" }
                 GradientStop { position: 0.25; color: "transparent" }
                 GradientStop { position: 0.78; color: "transparent" }
-                GradientStop { position: 1.0; color: Look.dark ? "#16ffffff" : "#28ffffff" }
+                GradientStop { position: 1.0; color: Look.dark ? "#0cffffff" : "#28ffffff" }
             }
         }
 
-        // Left transport cluster (centers at x=23, 50, 83, 116, 143 pt matching macOS 27.3 Music)
+        // Left transport cluster (centers at x=23, 50.5, 83.8, 115.8, 143 pt matching macOS 27.3 Music)
         Row {
             id: transport
             anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
@@ -113,8 +113,8 @@ Item {
                     strokeWidth: cb.strokeWidth
                     color: cb.active ? Look.accent
                          : (Library.currentTrack && Library.currentTrack.path) ? Look.ink
-                         : cb.subtle ? (Look.dark ? "#7d7d80" : "#a8a8aa")
-                         : (Look.dark ? "#8b8b8e" : "#979799")
+                         : cb.subtle ? (Look.dark ? "#929194" : "#a8a8aa")
+                         : (Look.dark ? "#a8a7aa" : "#959597")
                 }
                 MouseArea {
                     id: cbMouse
@@ -124,19 +124,19 @@ Item {
                 }
             }
 
-            CtrlBtn { glyph: "shuffle"; label: "Shuffle"; active: Library.shuffle; subtle: true; glyphSize: 17; strokeWidth: 1.5; width: 26; onTriggered: Library.shuffle = !Library.shuffle }
-            CtrlBtn { glyph: "prev"; label: "Previous"; filled: true; glyphSize: 24; width: 30; onTriggered: Library.previous() }
-            CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? "Pause" : "Play"; filled: true; glyphSize: 27; width: 34; onTriggered: Library.togglePlay() }
-            CtrlBtn { glyph: "next"; label: "Next"; filled: true; glyphSize: 24; width: 30; onTriggered: Library.next() }
+            CtrlBtn { glyph: "shuffle"; label: "Shuffle"; active: Library.shuffle; subtle: true; glyphSize: 16; strokeWidth: 1.5; width: 24; onTriggered: Library.shuffle = !Library.shuffle }
+            CtrlBtn { glyph: "prev"; label: "Previous"; filled: true; glyphSize: 25; width: 31; onTriggered: Library.previous() }
+            CtrlBtn { glyph: Library.playing ? "pause" : "play"; label: Library.playing ? "Pause" : "Play"; filled: true; glyphSize: 26.5; width: 35; onTriggered: Library.togglePlay() }
+            CtrlBtn { glyph: "next"; label: "Next"; filled: true; glyphSize: 25; width: 30; onTriggered: Library.next() }
             CtrlBtn {
                 id: repeatBtn
                 glyph: "repeat"
                 label: Library.repeatMode === "one" ? "Repeat One" : Library.repeatMode === "all" ? "Repeat All" : "Repeat Off"
                 active: Library.repeatMode !== "off"
                 subtle: true
-                glyphSize: 14.5
+                glyphSize: 15
                 strokeWidth: 1.5
-                width: 26
+                width: 24
                 onTriggered: Library.cycleRepeat()
                 Rectangle {
                     visible: Library.repeatMode === "one"
@@ -378,7 +378,7 @@ Item {
         // Right controls: Lyrics, Queue, AirPlay, Volume (macOS 27.3 4-icon cluster, 37 pt pitch)
         Row {
             id: rightCluster
-            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter }
             spacing: 7
 
             Item {
@@ -397,8 +397,8 @@ Item {
                     border.width: lyricsBtn.activeFocus ? 2 : 0; border.color: Theme.accent.bg
                 }
                 Glyph {
-                    anchors.centerIn: parent; name: "lyrics"; width: 22; height: 22; strokeWidth: 1.5
-                    color: playerBar.lyricsOpen ? Look.accent : (Look.dark ? "#f5f5f7" : "#111111")
+                    anchors.centerIn: parent; name: "lyrics"; width: 21; height: 21; strokeWidth: 1.65
+                    color: playerBar.lyricsOpen ? Look.accent : (Look.dark ? "#ffffff" : "#000000")
                 }
                 MouseArea { id: lyrMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { playerBar.lyricsOpen = !playerBar.lyricsOpen; playerBar.toggleLyrics(); } }
             }
@@ -424,10 +424,10 @@ Item {
                 Glyph {
                     anchors.centerIn: parent
                     name: "queue"
-                    width: 22
-                    height: 22
-                    strokeWidth: 1.55
-                    color: playerBar.queueOpen ? Look.accent : (Look.dark ? "#f5f5f7" : "#111111")
+                    width: 21
+                    height: 21
+                    strokeWidth: 1.65
+                    color: playerBar.queueOpen ? Look.accent : (Look.dark ? "#ffffff" : "#000000")
                 }
                 MouseArea { id: qMouse; anchors.fill: parent; hoverEnabled: true; onClicked: playerBar.toggleQueue() }
             }
@@ -447,8 +447,8 @@ Item {
                     border.width: airplayBtn.activeFocus ? 2 : 0; border.color: Theme.accent.bg
                 }
                 Glyph {
-                    anchors.centerIn: parent; name: "airplay"; width: 22; height: 22; strokeWidth: 1.35
-                    color: Look.dark ? "#f5f5f7" : "#111111"
+                    anchors.centerIn: parent; name: "airplay"; width: 21.5; height: 21.5; strokeWidth: 1.45
+                    color: Look.dark ? "#ffffff" : "#000000"
                 }
                 MouseArea { id: apMouse; anchors.fill: parent; hoverEnabled: true; onClicked: playerBar.volumeOpen = !playerBar.volumeOpen }
             }
@@ -471,8 +471,8 @@ Item {
                 Glyph {
                     anchors.centerIn: parent
                     name: Library.muted || Library.volume <= 0.01 ? "muted" : "speaker"
-                    width: 24; height: 24; strokeWidth: 1.35
-                    color: playerBar.volumeOpen ? Look.accent : (Look.dark ? "#f5f5f7" : "#444446")
+                    width: 24.5; height: 24.5; strokeWidth: 1.5
+                    color: playerBar.volumeOpen ? Look.accent : (Look.dark ? "#f8f7f7" : "#414141")
                 }
                 WheelHandler {
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
