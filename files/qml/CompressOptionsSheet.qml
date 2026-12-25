@@ -148,7 +148,7 @@ Item {
         text: "Compression format:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dk ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
@@ -173,7 +173,7 @@ Item {
             text: root.selectedFormat
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             elide: Text.ElideRight
@@ -193,7 +193,7 @@ Item {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.4
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -255,7 +255,7 @@ Item {
             text: root.optionText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.optionEnabled ? root.textControl : root.textDisabled
             verticalAlignment: Text.AlignVCenter
@@ -284,7 +284,7 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             renderType: Text.NativeRendering
@@ -312,7 +312,7 @@ Item {
             text: "Compress"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             renderType: Text.NativeRendering
