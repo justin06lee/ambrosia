@@ -38,7 +38,7 @@ Rectangle {
                 color: index === root.selectedIndex ? "#ffffff" : root.bodyInk
                 font.family: Theme.uiFont
                 font.pixelSize: 12
-                font.weight: root.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 12 })
                 renderType: Text.NativeRendering
             }
@@ -48,12 +48,12 @@ Rectangle {
 
     Text {
         visible: root.keywords.length === 0
-        x: 0; y: 131; width: root.width; height: 16
+        x: 0; y: 131.5; width: root.width; height: 16
         text: "No Keywords"
         color: root.emptyInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
@@ -74,7 +74,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.4
+                ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.beginPath()
                 ctx.moveTo(6.5, 12); ctx.lineTo(16.5, 12)
@@ -96,7 +96,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.4
+                ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.beginPath()
                 ctx.moveTo(5.5, 12); ctx.lineTo(15.5, 12)
