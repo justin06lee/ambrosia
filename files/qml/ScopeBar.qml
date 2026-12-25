@@ -21,7 +21,7 @@ Item {
     Rectangle {
         width: bar.width
         height: Finder.scopeRow
-        color: Finder.dark ? "#292423" : "#ffffff"
+        color: Finder.dark ? "#272423" : "#ffffff"
     }
     Rectangle {
         y: Finder.scopeRow
@@ -42,9 +42,10 @@ Item {
         spacing: 6
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            rightPadding: 4
+            rightPadding: 1
             text: "Search:"
             font.pixelSize: 12
+            font.letterSpacing: Theme.trackingFor(12)
             font.weight: 700
             color: Finder.listSecondaryInk
         }
@@ -86,8 +87,9 @@ Item {
                     anchors.centerIn: parent
                     text: scope.modelData.name
                     font.pixelSize: 12
-                    font.weight: scope.chosen ? 700 : 600
-                    color: scope.chosen ? Theme.color.label.primary : Theme.color.label.secondary
+                    font.letterSpacing: Theme.trackingFor(12)
+                    font.weight: 700
+                    color: scope.chosen ? Theme.color.label.primary : Finder.listSecondaryInk
                 }
                 TapHandler {
                     onTapped: bar.finder.setSearchScope(scope.modelData.scope)

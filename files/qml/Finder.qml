@@ -164,7 +164,7 @@ QtObject {
     readonly property int scopeRow: 32
     readonly property int scopeX: 7           // criteria row, from the content's left
     readonly property real scopeLabelX: 10.5  // "Search:" row, from the content's left
-    readonly property int scopePill: 19
+    readonly property int scopePill: 20
     readonly property int popupButton: 20
     readonly property int menuRow: 24
     // The shortcut menu: its least width, and the row of tag colors (dots,
@@ -296,16 +296,16 @@ QtObject {
     readonly property color columnGrip: dark ? "#6c6b6a" : "#bebebe"
     readonly property color columnScrollThumb: dark ? "#aaa9a9" : "#858585"
     // Path bar: calibrated against true-sRGB macOS 27.3 Finder.
-    readonly property color pathBarFill: dark ? "#262423" : "#ffffff"
+    readonly property color pathBarFill: dark ? "#272423" : "#ffffff"
     readonly property color pathBarRule: hiContrast ? (dark ? "#858382" : "#969696") : (dark ? "#4b4948" : "#e1e1e1")
-    readonly property color pathBarInk: dark ? "#a6a5a4" : "#8a8a8a"
+    readonly property color pathBarInk: dark ? "#b0afae" : "#8a8a8a"
     // Status bar & Icon-Size Slider: calibrated against true-sRGB macOS 26 Finder (Round 186).
     readonly property color statusBarFill: dark ? "#242323" : "#ffffff"
     readonly property color statusBarBevel: dark ? "#383737" : "#e8e8e8"
     readonly property color statusBarRule: dark ? "#000000" : "#d9d9d9"
     readonly property color statusSliderFill: dark ? "#127dfd" : "#0078f9"
     readonly property color statusSliderTrack: dark ? "#3f3e3e" : "#e9e9e9"
-    readonly property color tabBarGround: dark ? "#292623" : "#ffffff"
+    readonly property color tabBarGround: dark ? "#272623" : "#ffffff"
     readonly property color tabTrough: dark ? "#454341" : "#ebebeb"
     readonly property color tabFront: dark ? "#4a4847" : "#fdfdfd"
     readonly property color tabFrontRim: dark ? "#827e7c" : "#ffffff"

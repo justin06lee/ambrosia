@@ -400,7 +400,8 @@ Window {
         property int px: 13
         font.family: Theme.uiFont
         font.pixelSize: px
-        font.weight: 400
+        font.weight: panel.dark ? 450 : 420
+        font.letterSpacing: Theme.trackingFor(px)
         font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
@@ -413,7 +414,7 @@ Window {
         height: 20
         radius: 10
         color: panel.knob
-        border.width: panel.dark ? 0 : 0.5
+        border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: panel.fieldRim
         Shape {
             anchors.centerIn: parent
@@ -853,7 +854,7 @@ Window {
                 readonly property var supplyMarkers: (activePrinterObj && Array.isArray(activePrinterObj.markers)) ? activePrinterObj.markers : []
                 readonly property bool hasSupplies: supplyMarkers.length > 0
                 x: 267
-                y: 19
+                y: 21
                 width: 493
                 height: hasSupplies ? 135 : 91
                 radius: 12
@@ -861,10 +862,10 @@ Window {
                 border.width: 1
                 border.color: panel.boxRim
 
-                Words { x: 12; y: 22.5 - height / 2; text: "Printer" }
+                Words { x: 14; y: 23.5 - height / 2; text: "Printer" }
                 Chooser {
                     x: parent.width - 16.5 - width
-                    y: 9.5
+                    y: 10.5
                     name: "Printer"
                     warns: panel.printer === ""
                     text: panel.printer === "" ? (Cups.looked ? "No Printer Selected" : "Looking for Printers…") : panel.printerTitle
@@ -873,12 +874,12 @@ Window {
                         .concat(panel.printers.length > 0 ? [{}] : [], [{ text: "Printers && Scanners Settings…", act: () => Cups.settings() }])
                     onChosen: (value) => panel.choosePrinter(value)
                 }
-                Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+                Rectangle { x: 14; y: 45.5; width: parent.width - 28; height: 1; color: panel.rule }
 
-                Words { x: 12; y: 67.5 - height / 2; text: "Presets" }
+                Words { x: 14; y: 68.5 - height / 2; text: "Presets" }
                 Chooser {
                     x: parent.width - 16.5 - width
-                    y: 54.5
+                    y: 55.5
                     name: "Presets"
                     readonly property var presetItems: {
                         const base = [
@@ -966,8 +967,8 @@ Window {
                     contentItem: Rectangle {
                         implicitWidth: 11
                         radius: 5.5
-                        color: panel.dark ? "#aba9a8" : "#848484"
-                        opacity: rightBar.pressed ? 1 : 0.92
+                        color: panel.dark ? "#545250" : "#d8d8d8"
+                        opacity: rightBar.pressed ? 0.9 : 0.65
                     }
                 }
 
@@ -987,7 +988,7 @@ Window {
                         border.width: 1
                         border.color: panel.boxRim
 
-                        Words { x: 12; y: 22.5 - height / 2; text: "Copies" }
+                        Words { x: 14; y: 23.5 - height / 2; text: "Copies" }
                         Figure {
                             id: copiesField
                             x: 372
@@ -1031,12 +1032,12 @@ Window {
                             MouseArea { width: parent.width; height: 12; onClicked: if (panel.copies < 999) panel.copies += 1 }
                             MouseArea { y: 12; width: parent.width; height: 12; onClicked: if (panel.copies > 1) panel.copies -= 1 }
                         }
-                        Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+                        Rectangle { x: 14; y: 45.5; width: parent.width - 28; height: 1; color: panel.rule }
 
-                        Words { x: 12; y: 63 - height / 2; text: "Pages" }
+                        Words { x: 14; y: 64 - height / 2; text: "Pages" }
                         PrefRadio {
-                            x: 12
-                            y: 79
+                            x: 14
+                            y: 80
                             dark: panel.dark
                             front: panel.looksActive
                             text: panel.pageCount > 1 ? "All " + panel.pageCount + " Pages" : "All Pages"
@@ -1044,8 +1045,8 @@ Window {
                             onPicked: { panel.pageMode = "all"; panel.fromPage = 1; panel.toPage = panel.pageCount; }
                         }
                         PrefRadio {
-                            x: 12
-                            y: 107
+                            x: 14
+                            y: 108
                             dark: panel.dark
                             front: panel.looksActive
                             text: "Range from"
@@ -1209,11 +1210,11 @@ Window {
                     // Collapsible > Layout section (macOS 27.3: sits below Paper Size & Orientation card).
                     Item {
                         width: parent.width
-                        height: 36 + (panel.layoutOpen ? 142 : 0)
+                        height: 46 + (panel.layoutOpen ? 142 : 0)
 
                         Item {
                             width: parent.width
-                            height: 32
+                            height: 44
                             Shape {
                                 x: 4
                                 y: 11
@@ -1238,14 +1239,13 @@ Window {
                                 font.weight: Font.Medium
                             }
                             Words {
-                                anchors.right: parent.right
-                                anchors.rightMargin: 4
-                                y: 10
+                                x: 18
+                                y: 25
                                 visible: !panel.layoutOpen
                                 text: (panel.pagesPerSheet === 1 ? "1 page per sheet" : panel.pagesPerSheet + " pages per sheet")
                                     + (panel.scalePercent !== 100 ? " · " + panel.scalePercent + "%" : "")
                                     + (panel.printHeaderFooter ? " · Header & footer" : "")
-                                font.pixelSize: 11
+                                px: 11
                                 color: panel.quiet
                             }
                             MouseArea {
@@ -1256,7 +1256,7 @@ Window {
 
                         Rectangle {
                             visible: panel.layoutOpen
-                            y: 34
+                            y: 44
                             width: parent.width
                             height: 135.5
                             radius: 12
@@ -1384,7 +1384,7 @@ Window {
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: panel.ink
-                        strokeWidth: 1.3
+                        strokeWidth: 1.5
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
