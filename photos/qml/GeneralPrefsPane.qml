@@ -90,11 +90,13 @@ Rectangle {
 
     component PhButton: Rectangle {
         property string label: ""
+        property real labelDx: 0
         signal clicked()
         height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: parent.labelDx
             anchors.verticalCenterOffset: 0.5
             text: parent.label
             color: root.ctrlInk
@@ -124,22 +126,20 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 if (!ctx) return
-                ctx.reset()
+                ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
-                ctx.stroke()
-                ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0)
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4)
                 ctx.stroke()
             }
         }
@@ -153,13 +153,13 @@ Rectangle {
         color: root.dark ? "#b4b4b4" : "#8c8c8c"
     }
     Text {
-        x: 218; y: 24; width: 320; height: 16
+        x: 218; y: 24.5; width: 320; height: 16
         text: root.libraryPath
         color: root.pathInk
         font.family: Theme.uiFont
-        font.pixelSize: 12
+        font.pixelSize: 11
         font.weight: Font.Normal
-        font.variableAxes: ({ opsz: 12 })
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideMiddle
@@ -188,7 +188,7 @@ Rectangle {
     PhCheck { y: 308; width: 200; label: "Show Holiday Events"; checked: root.showHolidayEvents; onToggled: root.showHolidayEvents = !root.showHolidayEvents }
     PhCheck { y: 332; width: 220; label: "Show Memories Notification"; checked: root.showMemoriesNotification; onToggled: root.showMemoriesNotification = !root.showMemoriesNotification }
     PhButton { x: 193.5; y: 356; width: 190.5; label: "Reset Suggested Memories"; onClicked: root.resetMemoriesClicked() }
-    PhButton { x: 193.5; y: 388; width: 215; label: "Reset Suggested People & Pets"; onClicked: root.resetPeopleClicked() }
+    PhButton { x: 193.5; y: 388; width: 215; labelDx: -1; label: "Reset Suggested People & Pets"; onClicked: root.resetPeopleClicked() }
 
     // Importing
     Text { x: 119; y: 429.5; width: 66.5; height: 16; text: "Importing:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }

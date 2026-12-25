@@ -12,7 +12,7 @@ Item {
     property var window: null
     property bool dark: Theme.dark
     property bool matchNib: false
-    property bool activeControls: false
+    property bool activeControls: true
     property alias cardItem: card
 
     property string statusText: "Exporting Slideshow…"
