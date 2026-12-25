@@ -11,8 +11,9 @@ Item {
     property bool dark: Theme.dark
     readonly property bool dk: dark
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#242424"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color headInk: dark ? "#ffffff" : "#000000"
+    readonly property color ink: dark ? "#d1d1d1" : "#3e3e3e"
 
     Rectangle {
         anchors.fill: parent
@@ -23,11 +24,11 @@ Item {
         x: 0
         y: 0
         text: "Mail Message Import"
-        color: root.ink
+        color: root.headInk
         font.family: Theme.uiFont
         font.pixelSize: 18
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(18)
     }
 
     Text {
@@ -41,7 +42,7 @@ Item {
         font.weight: Font.Normal
         lineHeightMode: Text.FixedHeight
         lineHeight: 22
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(18)
     }
 
     Text {
@@ -55,6 +56,6 @@ Item {
         font.weight: Font.Normal
         lineHeightMode: Text.FixedHeight
         lineHeight: 22
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(18)
     }
 }

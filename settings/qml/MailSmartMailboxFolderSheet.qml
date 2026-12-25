@@ -14,12 +14,12 @@ Item {
     signal canceled()
     signal accepted(string name)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnInk: dark ? "#dfdfdf" : "#232323"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -33,7 +33,7 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Rectangle {
@@ -56,7 +56,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
             onTextEdited: root.folderName = text
             onAccepted: root.accepted(root.folderName)
         }
@@ -68,7 +68,7 @@ Item {
             anchors.centerIn: parent
             text: "Cancel"
             color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -82,7 +82,7 @@ Item {
             anchors.centerIn: parent
             text: "OK"
             color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

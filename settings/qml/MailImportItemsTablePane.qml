@@ -17,7 +17,7 @@ Rectangle {
     implicitHeight: 219
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     Rectangle {
         x: 33
@@ -62,8 +62,8 @@ Rectangle {
                 color: root.dk ? "#fbfbfb" : "#050505"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.weight: Font.Normal
+                font.letterSpacing: Theme.trackingFor(11)
             }
 
             // Column divider 2 (global x=259 -> local 225)
@@ -117,7 +117,7 @@ Rectangle {
                     color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#dfdfdf" : "#262626")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.letterSpacing: Theme.trackingFor(12)
                 }
 
                 MouseArea {
