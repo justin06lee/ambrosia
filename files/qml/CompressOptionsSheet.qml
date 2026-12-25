@@ -142,13 +142,12 @@ Item {
 
     Text {
         x: 20
-        y: 24
+        y: 24.5
         width: 131
         height: 16
         text: "Compression format:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dk ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
@@ -170,10 +169,10 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 22
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.selectedFormat
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             elide: Text.ElideRight
@@ -184,7 +183,7 @@ Item {
             property color ink: root.chevronColor
             onInkChanged: requestPaint()
             anchors.right: parent.right
-            anchors.rightMargin: 7
+            anchors.rightMargin: 8.5
             anchors.verticalCenter: parent.verticalCenter
             width: 10
             height: 12
@@ -193,14 +192,14 @@ Item {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(2.2, 4.4); ctx.lineTo(5.0, 1.8); ctx.lineTo(7.8, 4.4)
+                ctx.moveTo(2.4, 4.4); ctx.lineTo(5.0, 2.0); ctx.lineTo(7.6, 4.4)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(2.2, 7.6); ctx.lineTo(5.0, 10.2); ctx.lineTo(7.8, 7.6)
+                ctx.moveTo(2.4, 7.6); ctx.lineTo(5.0, 10.0); ctx.lineTo(7.6, 7.6)
                 ctx.stroke()
             }
         }
@@ -250,12 +249,12 @@ Item {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             height: 16
             text: root.optionText
+            textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.optionEnabled ? root.textControl : root.textDisabled
             verticalAlignment: Text.AlignVCenter
@@ -281,10 +280,10 @@ Item {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             renderType: Text.NativeRendering
@@ -309,10 +308,10 @@ Item {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Compress"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: root.textControl
             renderType: Text.NativeRendering

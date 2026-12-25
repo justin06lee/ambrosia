@@ -64,7 +64,6 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 11 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -76,11 +75,11 @@ Rectangle {
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
@@ -92,11 +91,11 @@ Rectangle {
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Skip"
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
