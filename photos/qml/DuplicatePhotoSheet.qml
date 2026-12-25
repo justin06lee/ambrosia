@@ -106,9 +106,9 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Centered bold heading (y=18)
+        // Centered bold heading (y=18.5)
         Text {
-            x: 20; y: 18; width: parent.width - 40
+            x: 20; y: 18.5; width: parent.width - 40
             horizontalAlignment: Text.AlignHCenter
             text: sheet.headingText
             textFormat: Text.PlainText
@@ -120,7 +120,7 @@ Item {
 
         // Left column: Importing
         Text {
-            x: 31; y: 55; width: 145
+            x: 30.5; y: 54.5; width: 145
             horizontalAlignment: Text.AlignHCenter
             text: "Importing"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -154,7 +154,7 @@ Item {
 
         // Right column: Existing
         Text {
-            x: 201; y: 55; width: 145
+            x: 200.5; y: 54.5; width: 145
             horizontalAlignment: Text.AlignHCenter
             text: "Existing"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -214,7 +214,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0; height: 16
+                x: 22; y: 0.5; height: 16
                 verticalAlignment: Text.AlignVCenter
                 text: "Apply to all duplicates"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -225,12 +225,13 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: sheet.applyToAll = !sheet.applyToAll }
         }
 
-        // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=6)
+        // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=7)
         Rectangle {
-            x: 20; y: 268; width: 66; height: 24; radius: 6
+            x: 20; y: 268; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -241,10 +242,11 @@ Item {
         }
 
         Rectangle {
-            x: 185.5; y: 268; width: 100.5; height: 24; radius: 6
+            x: 185.5; y: 268; width: 100.5; height: 24; radius: 7
             color: skipMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Don’t Import"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -255,12 +257,13 @@ Item {
         }
 
         Rectangle {
-            x: 298; y: 268; width: 64; height: 24; radius: 6
+            x: 298; y: 268; width: 64; height: 24; radius: 7
             color: impMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Import"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })

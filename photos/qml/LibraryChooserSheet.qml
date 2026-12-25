@@ -65,7 +65,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !sheet.matchNib
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -83,12 +83,12 @@ Item {
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3a3a3a" : "#e0e0e0"
+        border.color: sheet.dark ? "#3a3a3a" : "#e0e0e0"
         layer.enabled: !sheet.matchNib
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -169,7 +169,7 @@ Item {
 
         // Heading & subtitle
         Text {
-            x: 92; y: 24; width: 344
+            x: 92; y: 24.5; width: 344
             text: "Choose Library"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
@@ -177,7 +177,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 92; y: 52; width: 344
+            x: 92; y: 52.5; width: 344
             wrapMode: Text.WordWrap
             text: "Choose a photo library from the list, find another library on your computer, or create a new library."
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
@@ -200,6 +200,7 @@ Item {
                 x: 1; y: 1; width: parent.width - 2; height: 27
                 Text {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Library Name"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
@@ -209,6 +210,7 @@ Item {
                 Rectangle { x: 225; y: 6; width: 1; height: 16; color: sheet.hdrSep }
                 Text {
                     x: 231; anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Last Modified"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
@@ -245,7 +247,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: libRow.modelData.name
                         textFormat: Text.PlainText
-                        font.family: Theme.uiFont; font.pixelSize: 12
+                        font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 })
                         color: libRow.sel ? "#ffffff" : sheet.bodyInk
                         renderType: Text.NativeRendering
                     }
@@ -254,8 +256,8 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: libRow.modelData.modified
                         textFormat: Text.PlainText
-                        font.family: Theme.uiFont; font.pixelSize: 12
-                        color: libRow.sel ? "#ffffff" : (Theme.dark ? "#9a9a9a" : "#707070")
+                        font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 })
+                        color: libRow.sel ? "#ffffff" : (sheet.dark ? "#9a9a9a" : "#707070")
                         renderType: Text.NativeRendering
                     }
                     MouseArea {
@@ -278,8 +280,8 @@ Item {
             x: 92; y: 250; width: 340; elide: Text.ElideMiddle
             text: sheet.hasSelection ? sheet.libraries[sheet.selectedIndex].path : ""
             textFormat: Text.PlainText
-            font.family: Theme.uiFont; font.pixelSize: 11
-            color: Theme.dark ? "#9a9a9a" : "#707070"
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+            color: sheet.dark ? "#9a9a9a" : "#707070"
             renderType: Text.NativeRendering
         }
 
@@ -289,6 +291,7 @@ Item {
             color: othMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Other Library..."
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -299,10 +302,11 @@ Item {
         }
 
         Rectangle {
-            x: 199.5; y: 294; width: 104.5; height: 24; radius: 7
+            x: 200.5; y: 294; width: 104.5; height: 24; radius: 7
             color: crMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Create New..."
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -319,6 +323,7 @@ Item {
                 : (chMa.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : (sheet.activeControls ? "#017aff" : sheet.ctrlFill))
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Choose Library"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })

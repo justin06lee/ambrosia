@@ -28,7 +28,7 @@ Item {
     readonly property color ctrlPressed: dark ? "#464545" : "#dfdfdf"
     readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
     readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
-    readonly property color barFill: progress > 0 && activeControls ? "#017aff" : "#ababab"
+    readonly property color barFill: progress > 0 && activeControls ? "#017aff" : "#aaaaaa"
     readonly property color titleInk: dark ? "#e3e3e3" : "#343434"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
@@ -145,8 +145,8 @@ Item {
 
         // Status label ("Exporting Slideshow...", 133, 20, 207×15 pt, 12pt Regular; 2pt NSTextField inset).
         Text {
-            x: 135.5
-            y: 20.5
+            x: 135
+            y: 20
             width: 205
             height: 15
             text: sheet.matchNib ? "Exporting Slideshow..." : sheet.statusText
@@ -189,18 +189,19 @@ Item {
             }
         }
 
-        // Cancel button (358, 35, 76×24 pt, radius 6).
+        // Cancel button (358, 35, 76×24 pt, radius 7).
         Rectangle {
             id: cancelBtn
             x: 358
             y: 35
             width: 76
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
