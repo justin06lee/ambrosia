@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property color windowBackground: "#929292"
     property bool addNameToAnnotations: true
     property string authorName: ""
@@ -28,8 +29,8 @@ Rectangle {
     readonly property color wellOuter: dark ? "#3f3e3e" : "#ebebeb"
     readonly property color wellInnerBorder: dark ? "#b0b0b0" : "#727272"
     readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOnFill: activeControls ? Theme.accent.bg : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
