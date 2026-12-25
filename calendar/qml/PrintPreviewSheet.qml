@@ -61,7 +61,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.35
+                ctx.lineWidth = 1.65
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -147,18 +147,18 @@ Rectangle {
     Rectangle { x: 495.5; y: 12; width: 1; height: 486; color: root.dividerColor }
 
     // Right inspector column
-    Text { x: 512; y: 20; width: 40.5; height: 14; text: "View:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 514; y: 19.5; width: 40.5; height: 14; text: "View:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     SmallPopup { x: 558.5; y: 17; label: root.viewLabel }
 
-    Text { x: 512; y: 47; width: 40.5; height: 14; text: "Paper:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 514; y: 47; width: 40.5; height: 14; text: "Paper:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     SmallPopup { x: 558.5; y: 44; label: root.paperLabel }
 
-    Text { x: 512; y: 78; width: 66.5; height: 14; text: "Time range"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 514; y: 77.5; width: 66.5; height: 14; text: "Time range"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 583.5; y: 87.5; width: 193.5; height: 1; color: root.dividerColor }
 
-    Text { x: 512; y: 155; width: 267; height: 14; text: root.summaryText; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 514; y: 155; width: 267; height: 14; text: root.summaryText; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
 
-    Text { x: 512; y: 179; width: 61; height: 14; text: "Calendars"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 514; y: 179; width: 61; height: 14; text: "Calendars"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 577; y: 188.5; width: 200; height: 1; color: root.dividerColor }
 
     Rectangle {

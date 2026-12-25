@@ -188,9 +188,9 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Heading: x=20, y=20, 14 pt Bold
+        // Heading: x=20, y=20.5, 14 pt Bold
         Text {
-            x: 20; y: 20; width: 499
+            x: 20; y: 20.5; width: 499
             text: "Enter the URL of the calendar you want to subscribe to."
             font.family: Theme.uiFont
             font.pixelSize: 14
@@ -221,8 +221,9 @@ Item {
 
             Text {
                 visible: urlInput.text === ""
-                x: 8
+                x: 7
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "https://example.com/calendar.ics"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -235,11 +236,13 @@ Item {
             TextInput {
                 id: urlInput
                 anchors.fill: parent
-                anchors.leftMargin: 6
+                anchors.leftMargin: 7
                 anchors.rightMargin: 6
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: TextInput.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -269,10 +272,10 @@ Item {
             }
         }
 
-        // Status / error text: x=100, y=89
+        // Status / error text: x=100, y=87.5
         Text {
             visible: sheet.checking || sheet.errorText !== ""
-            x: 100; y: 89; width: 230
+            x: 100; y: 87.5; width: 230
             elide: Text.ElideRight
             text: sheet.checking ? (sheet.matchNib ? "Checking URL..." : "Checking URL…") : sheet.errorText
             textFormat: Text.PlainText
@@ -289,6 +292,7 @@ Item {
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13

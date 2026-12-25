@@ -19,11 +19,11 @@ Rectangle {
 
     width: 288
     height: 126
-    color: dark ? "#1e1e1e" : "#f6f6f6"
+    color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color accentBlue: "#0078fb"
 
     // Hand-drawn 64x64 folder/calendar badge (24, 15)
@@ -49,7 +49,7 @@ Rectangle {
 
     Text {
         x: 103
-        y: 15
+        y: 15.5
         text: "Go to date"
         color: root.inkPrimary
         font.family: Theme.uiFont
@@ -61,7 +61,7 @@ Rectangle {
 
     Text {
         x: 103
-        y: 44
+        y: 44.5
         text: "Date:"
         color: root.inkPrimary
         font.family: Theme.uiFont
@@ -83,8 +83,8 @@ Rectangle {
         TextInput {
             id: dateInput
             anchors.fill: parent
-            anchors.leftMargin: 11
-            anchors.rightMargin: 8
+            anchors.leftMargin: 13
+            anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.dateText
             onTextEdited: root.dateText = text
@@ -145,8 +145,8 @@ Rectangle {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#a2a2a2" : "#727272";
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = root.btnInk;
+                ctx.lineWidth = 1.75;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
