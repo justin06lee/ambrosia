@@ -27,21 +27,24 @@ Rectangle {
             ctx.clearRect(0, 0, width, height);
             const n = root.samples.length;
             if (n <= 0) return;
-            const step = width / Math.max(1, n);
-            for (let i = 0; i < n; i++) {
-                const s = root.samples[i];
+            const colW = 3;
+            const colStep = 4;
+            const maxCols = Math.max(1, Math.floor(width / colStep));
+            const count = Math.min(n, maxCols);
+            const startIdx = n - count;
+            const segH = 2;
+            const segStep = 3;
+            const maxSegs = Math.max(1, Math.floor(height / segStep));
+            for (let k = 0; k < count; k++) {
+                const s = root.samples[startIdx + k];
                 const u = Math.max(0, Math.min(1, s.user || 0));
-                const sys = Math.max(0, Math.min(1 - u, s.sys || 0));
-                const x = i * step;
-                const sh = sys * height;
-                const uh = u * height;
-                if (sh > 0) {
-                    ctx.fillStyle = "#ff3b30";
-                    ctx.fillRect(x, height - sh, Math.ceil(step), sh);
-                }
-                if (uh > 0) {
-                    ctx.fillStyle = "#2fd046";
-                    ctx.fillRect(x, height - sh - uh, Math.ceil(step), uh);
+                const sys = Math.max(0, Math.min(1 - u, s.sys !== undefined ? s.sys : (s.system || 0)));
+                const x = width - (count - k) * colStep + 1;
+                const sysSegs = Math.round(sys * maxSegs);
+                const usrSegs = Math.round(u * maxSegs);
+                for (let r = 0; r < sysSegs + usrSegs && r < maxSegs; r++) {
+                    ctx.fillStyle = r < sysSegs ? "#ff3b30" : "#2fd046";
+                    ctx.fillRect(x, height - (r + 1) * segStep + 1, colW, segH);
                 }
             }
         }
@@ -58,6 +61,8 @@ Rectangle {
         color: "#ffffff"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: 500
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 }

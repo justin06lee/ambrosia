@@ -58,7 +58,7 @@ Window {
     Rectangle {
         anchors.fill: parent
         radius: 14
-        color: panel.dark ? "#242222" : "#ffffff"
+        color: panel.dark ? "#272626" : "#ffffff"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: panel.dark ? "#9a9a9a" : "#444444"
         clip: true
@@ -69,7 +69,7 @@ Window {
             dark: panel.dark
             standard: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#2d2c2c" : "#ffffff"
+            band: panel.dark ? "#31302e" : "#ffffff"
             line: panel.dark ? "#3f3d3d" : "#e5e5e5"
         }
 
