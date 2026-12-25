@@ -28,7 +28,7 @@ Rectangle {
         x: 0; y: 0; width: root.width; height: 28
 
         Text {
-            x: 20.5; y: 7; height: 14
+            x: 19.5; y: 7; height: 14
             text: "Name"
             color: root.headerInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
@@ -58,7 +58,7 @@ Rectangle {
 
         Rectangle { x: 345; y: 6; width: 1; height: 16; color: root.vdivColor }
         Text {
-            x: 351.5; y: 7; height: 14
+            x: 350.5; y: 7; height: 14
             text: "Role"
             color: root.headerInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
@@ -90,10 +90,10 @@ Rectangle {
 
             readonly property color ink: root.selectedIndex === index ? "#ffffff" : root.rowInk
 
-            Text { x: 20.5; width: 184; height: parent.height; text: modelData.name || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-            Text { x: 215; width: 58; height: parent.height; text: modelData.size || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-            Text { x: 283; width: 58; height: parent.height; text: modelData.type || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-            Text { x: 351.5; width: 88; height: parent.height; text: modelData.role || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+            Text { x: 19.5; width: 184; height: parent.height; text: modelData.name || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+            Text { x: 215; width: 58; height: parent.height; text: modelData.size || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+            Text { x: 283; width: 58; height: parent.height; text: modelData.type || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+            Text { x: 350.5; width: 88; height: parent.height; text: modelData.role || ""; color: ink; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
 
             MouseArea {
                 anchors.fill: parent

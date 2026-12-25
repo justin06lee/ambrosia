@@ -19,6 +19,8 @@ Rectangle {
 
     Text {
         anchors.centerIn: parent
+        anchors.horizontalCenterOffset: -0.5
+        anchors.verticalCenterOffset: -1.25
         text: root.message
         color: root.messageInk
         font.family: Theme.uiFont
