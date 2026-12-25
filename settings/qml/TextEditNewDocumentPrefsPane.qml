@@ -48,8 +48,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -58,8 +59,9 @@ Item {
         text: "Use the Format menu to choose settings for an open document."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Rich text radio
@@ -93,8 +95,9 @@ Item {
             text: "Rich text"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -126,8 +129,9 @@ Item {
             text: "Wrap to page"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -168,8 +172,9 @@ Item {
             text: "Plain text"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -187,8 +192,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -197,8 +203,9 @@ Item {
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -220,9 +227,10 @@ Item {
             onTextChanged: root.windowWidthChars = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -232,8 +240,9 @@ Item {
         text: "characters"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -242,8 +251,9 @@ Item {
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -265,9 +275,10 @@ Item {
             onTextChanged: root.windowHeightLines = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -277,8 +288,9 @@ Item {
         text: "lines"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Font section
@@ -289,8 +301,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -299,8 +312,9 @@ Item {
         text: "Plain text font:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -316,8 +330,9 @@ Item {
             text: "Change..."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -333,8 +348,9 @@ Item {
         text: root.plainFontName
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -343,8 +359,9 @@ Item {
         text: "Rich text font:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -360,8 +377,9 @@ Item {
             text: "Change..."
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -377,8 +395,9 @@ Item {
         text: root.richFontName
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Properties section
@@ -389,22 +408,24 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
         x: 20
         y: 253
-        width: 354
+        width: 338
         text: "Document properties are saved only with rich text files. Choose File > Show Properties to change the properties for an open document."
         wrapMode: Text.WordWrap
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -413,8 +434,9 @@ Item {
         text: "Author:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -436,9 +458,10 @@ Item {
             onTextChanged: root.author = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -448,8 +471,9 @@ Item {
         text: "Organization:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -471,9 +495,10 @@ Item {
             onTextChanged: root.organization = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -483,8 +508,9 @@ Item {
         text: "Copyright:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -506,9 +532,10 @@ Item {
             onTextChanged: root.copyrightText = text
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -520,8 +547,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -562,8 +590,9 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dk ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

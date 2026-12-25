@@ -27,8 +27,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -39,10 +40,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -54,8 +56,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -75,8 +78,9 @@ Item {
             text: "Admin User Name"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#9e9e9e" : "#767676"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -88,7 +92,9 @@ Item {
             text: root.userName
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#fafafa" : "#060606"
+            renderType: Text.NativeRendering
             onTextEdited: root.userName = text
         }
     }
@@ -102,8 +108,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -123,8 +130,9 @@ Item {
             text: "Enter Password"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#9e9e9e" : "#767676"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -138,7 +146,9 @@ Item {
             text: root.password
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#fafafa" : "#060606"
+            renderType: Text.NativeRendering
             onTextEdited: root.password = text
         }
     }
@@ -156,8 +166,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -180,8 +191,9 @@ Item {
             text: "Continue"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -67,9 +67,9 @@ Rectangle {
         x: 108; y: 20; width: 394
         text: root.titleText
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 })
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Determinate progress bar (108,49 394×8, radius 4)
@@ -89,24 +89,24 @@ Rectangle {
         x: 108; y: 70; width: 394
         text: root.subtitleText
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 })
         wrapMode: Text.WordWrap
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 108; y: 169; width: 138; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Open in Automator"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Open in Automator"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openInAutomatorClicked() }
     }
     Rectangle {
         x: 362; y: 169; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
         x: 436; y: 169; width: 66; height: 24; radius: 6; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Install"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { anchors.centerIn: parent; text: "Install"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.installClicked() }
     }
 }
