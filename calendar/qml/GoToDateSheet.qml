@@ -19,11 +19,11 @@ Rectangle {
 
     width: 288
     height: 126
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color accentBlue: "#0078fb"
 
     // Hand-drawn 64x64 folder/calendar badge (24, 15)
@@ -83,7 +83,7 @@ Rectangle {
         TextInput {
             id: dateInput
             anchors.fill: parent
-            anchors.leftMargin: 15
+            anchors.leftMargin: 11
             anchors.rightMargin: 8
             verticalAlignment: TextInput.AlignVCenter
             text: root.dateText

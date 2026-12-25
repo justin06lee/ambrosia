@@ -44,15 +44,16 @@ PreferencesWindow {
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
     component HelpCircle: Rectangle {
         id: helpBtn
         property string helpTitle: "Calendar Help"
         property string helpBody: ""
-        width: 20
-        height: 20
-        radius: 10
+        width: 24
+        height: 24
+        radius: 12
         color: helpArea.containsMouse ? Qt.lighter(settings.groundPopup, settings.dark ? 1.2 : 0.94) : settings.groundPopup
         Accessible.role: Accessible.Button
         Accessible.name: helpTitle
@@ -60,7 +61,9 @@ PreferencesWindow {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 14
+            font.weight: 500
+            font.variableAxes: ({ "opsz": 14 })
             color: settings.colors.label.primary
             renderType: Text.NativeRendering
         }
@@ -273,7 +276,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.alternateCalendarKind = value
             }
             HelpCircle {
-                x: 589; y: 517.5
+                x: 585; y: 513.5
                 helpTitle: "General Calendar Settings"
                 helpBody: "Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear."
             }
@@ -346,7 +349,7 @@ PreferencesWindow {
                 }
             }
             HelpCircle {
-                x: 497; y: 248
+                x: 493; y: 244
                 helpTitle: "Calendar Accounts"
                 helpBody: "Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu."
             }
@@ -428,6 +431,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ "opsz": 11 })
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
                 renderType: Text.NativeRendering
@@ -453,7 +457,7 @@ PreferencesWindow {
                 onToggled: Prefs.showInvitationMessages = !Prefs.showInvitationMessages
             }
             HelpCircle {
-                x: 497; y: 350.5
+                x: 493; y: 346.5
                 helpTitle: "Calendar Alerts"
                 helpBody: "Set default reminder times for timed events, all-day events, and birthdays, and control whether invitation or shared calendar updates appear in Notification Center."
             }
@@ -583,6 +587,7 @@ PreferencesWindow {
                         : (settings.dark ? "#6d6c6b" : "#b8b8b8")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
@@ -601,7 +606,7 @@ PreferencesWindow {
                 }
             }
             HelpCircle {
-                x: 497; y: 297.5
+                x: 493; y: 293.5
                 helpTitle: "Advanced Calendar Settings"
                 helpBody: "Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view."
             }
