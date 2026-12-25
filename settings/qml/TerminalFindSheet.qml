@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 483
-    implicitHeight: 112
+    implicitHeight: 110
     width: implicitWidth
     height: implicitHeight
 
@@ -17,18 +17,18 @@ Item {
     signal findNext(string text)
     signal historyRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color cbInk: dark ? "#dedddd" : "#272727"
     readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color arrowBg: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color arrowBg: dark ? "#2c2c2c" : "#e3e3e3"
     readonly property color arrowInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color cbOff: dark ? "#343434" : "#dedede"
+    readonly property color cbOn: dark ? "#3e3e3e" : "#d4d4d4"
     readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -42,7 +42,8 @@ Item {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Combobox (57, 17, 407x26, r=6)
@@ -66,8 +67,9 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.query = text
             onAccepted: root.findNext(root.query)
         }
@@ -125,8 +127,8 @@ Item {
         Text {
             x: 23; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
             text: "Ignore Case"
-            color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -152,8 +154,8 @@ Item {
         Text {
             x: 22.5; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
             text: "Wrap Around"
-            color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -167,8 +169,8 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Previous"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -182,8 +184,8 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Next"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

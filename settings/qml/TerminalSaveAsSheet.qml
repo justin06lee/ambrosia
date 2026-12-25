@@ -15,15 +15,15 @@ Item {
     signal saved(string name)
     signal recentRequested()
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dk ? "#fafafa" : "#060606"
     readonly property color ink: dk ? "#e0e0e0" : "#242424"
-    readonly property color fieldBg: dk ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
-    readonly property color arrowBg: dk ? "#2c2c2c" : "#e9e9e9"
+    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
+    readonly property color arrowBg: dk ? "#2c2c2c" : "#e3e3e3"
     readonly property color arrowInk: dk ? "#e0e0e0" : "#242424"
-    readonly property color wellBg: dk ? "#2b2929" : "#f7f7f7"
-    readonly property color btnBg: dk ? "#353333" : "#ebebeb"
+    readonly property color wellBg: dk ? "#252525" : "#eeeeee"
+    readonly property color btnBg: dk ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -37,7 +37,8 @@ Item {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Combobox (79, 19, 338x26, r=6)
@@ -61,8 +62,9 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.saveName = text
             onAccepted: root.saved(root.saveName)
         }
@@ -118,8 +120,8 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -133,8 +135,8 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Save"
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

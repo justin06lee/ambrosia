@@ -29,7 +29,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component RadioItem: Item {
@@ -44,8 +44,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: ri.checked
-                   ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   ? (root.dark ? "#484848" : "#e2e2e2")
+                   : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Rectangle {
                 visible: ri.checked
@@ -58,9 +58,9 @@ Item {
         Text {
             x: 22; y: 0.5
             text: ri.label
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: ri.selected() }
@@ -72,7 +72,7 @@ Item {
         signal triggered()
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             x: 11.5
@@ -82,8 +82,9 @@ Item {
             text: pf.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -108,7 +109,7 @@ Item {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pf.triggered() }
     }
 
-    Text { x: 80; y: 20.5; width: 150; horizontalAlignment: Text.AlignRight; text: "On startup, open:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 80; y: 20.5; width: 150; horizontalAlignment: Text.AlignRight; text: "On startup, open:"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.dark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
 
     RadioItem { y: 20; label: "New window with profile:"; checked: root.startupMode === 0; onSelected: { root.startupMode = 0; root.settingChanged("startupMode", 0) } }
     PopupField {
@@ -127,33 +128,33 @@ Item {
     Text {
         x: 238; y: 143.5
         text: "Startup windows are only opened when there are no windows restored."
-        font.family: Theme.uiFont; font.pixelSize: 11
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
-    Text { x: 80; y: 179.5; width: 150; horizontalAlignment: Text.AlignRight; text: "Shells open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 80; y: 179.5; width: 150; horizontalAlignment: Text.AlignRight; text: "Shells open with:"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.dark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
     RadioItem { y: 179; label: "Default login shell"; checked: root.shellMode === 0; onSelected: { root.shellMode = 0; root.settingChanged("shellMode", 0) } }
     RadioItem { y: 201; label: "Command (complete path):"; checked: root.shellMode === 1; onSelected: { root.shellMode = 1; root.settingChanged("shellMode", 1) } }
 
     Rectangle {
         x: 260; y: 224; width: 388; height: 26; radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#2e2c2c" : "#ebebeb"
+        border.color: root.dark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
             verticalAlignment: TextInput.AlignVCenter
             text: root.customShellCommand
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fafafa" : "#060606"
-            selectByMouse: true; clip: true; renderType: Text.QtRendering
+            selectByMouse: true; clip: true; renderType: Text.NativeRendering
             onTextEdited: { root.customShellCommand = text; root.settingChanged("customShellCommand", text) }
         }
     }
 
-    Text { x: 60; y: 275; width: 170; horizontalAlignment: Text.AlignRight; text: "New windows open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 60; y: 275; width: 170; horizontalAlignment: Text.AlignRight; text: "New windows open with:"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.dark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
     PopupField {
         x: 238; y: 271; width: 204.5
         label: root.newWindowProfiles[root.newWindowProfileIndex]
@@ -165,7 +166,7 @@ Item {
         onTriggered: { root.newWindowDirIndex = (root.newWindowDirIndex + 1) % root.newWindowDirs.length; root.settingChanged("newWindowDirIndex", root.newWindowDirIndex) }
     }
 
-    Text { x: 60; y: 337; width: 170; horizontalAlignment: Text.AlignRight; text: "New tabs open with:"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#fafafa" : "#060606"; renderType: Text.QtRendering }
+    Text { x: 60; y: 337; width: 170; horizontalAlignment: Text.AlignRight; text: "New tabs open with:"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.dark ? "#fafafa" : "#060606"; renderType: Text.NativeRendering }
     PopupField {
         x: 238; y: 333; width: 204.5
         label: root.newWindowProfiles[root.newTabProfileIndex]
@@ -180,16 +181,16 @@ Item {
     Text {
         x: 238.5; y: 393.5
         text: "Escape sequence..."
-        font.family: Theme.uiFont; font.pixelSize: 11
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#d2d2d2" : "#3f3f3f"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
         x: 238; y: 415; width: 260; height: 16
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
-            color: root.cmdNumberSwitchTabs ? (root.dark ? "#434141" : "#dbdbdb") : (root.dark ? "#393838" : "#e6e6e6")
+            color: root.cmdNumberSwitchTabs ? (root.dark ? "#484848" : "#e2e2e2") : (root.dark ? "#3d3d3d" : "#ebebeb")
             Canvas {
                 id: tabChkC
                 anchors.fill: parent
@@ -209,9 +210,9 @@ Item {
         Text {
             x: 22; y: 0.5
             text: "Use \u2318-1 through \u2318-9 to switch tabs"
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -221,8 +222,8 @@ Item {
 
     Rectangle {
         x: 623; y: 528; width: 24; height: 24; radius: 12
-        color: root.dark ? "#353333" : "#ebebeb"
-        Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.dark ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering }
+        color: root.dark ? "#363636" : "#efefef"
+        Text { anchors.centerIn: parent; text: "?"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.dark ? "#e0e0e0" : "#242424"; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpRequested() }
     }
 }
