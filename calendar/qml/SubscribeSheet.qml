@@ -200,9 +200,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // "Calendar URL:" label: x=20, y=49, 13 pt Regular
+        // "Calendar URL:" label: x=20, y=49.5, 13 pt Regular
         Text {
-            x: 20; y: 49
+            x: 20; y: 49.5
             text: "Calendar URL:"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -212,9 +212,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // URL TextField: x=114, y=44, w=406, h=26, radius=6
+        // URL TextField: x=114, y=44, w=406, h=26, radius=7
         Rectangle {
-            x: 114; y: 44; width: 406; height: 26; radius: 6
+            x: 114; y: 44; width: 406; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -286,13 +286,14 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Cancel button: x=337, y=89, w=85, h=24, radius=6
+        // Cancel button: x=337, y=89, w=85, h=24, radius=7
         Rectangle {
-            x: 337; y: 89; width: 85; height: 24; radius: 6
+            x: 337; y: 89; width: 85; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -0.5
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -308,14 +309,15 @@ Item {
             }
         }
 
-        // Subscribe button: x=434, y=89, w=85, h=24, radius=6
+        // Subscribe button: x=434, y=89, w=85, h=24, radius=7
         Rectangle {
-            x: 434; y: 89; width: 85; height: 24; radius: 6
+            x: 434; y: 89; width: 85; height: 24; radius: 7
             color: subMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.btnPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Subscribe"
                 font.family: Theme.uiFont
                 font.pixelSize: 13

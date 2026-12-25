@@ -99,7 +99,7 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 199; y: 43; width: 258; height: 26; radius: 6
+            x: 199; y: 43; width: 258; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
@@ -110,13 +110,13 @@ Item {
             }
         }
         Rectangle {
-            x: 464; y: 44; width: 41; height: 24; radius: 6; color: root.btnBg
+            x: 464; y: 44; width: 41; height: 24; radius: 7; color: root.btnBg
             Canvas {
                 x: 24; y: 6; width: 9; height: 12
                 property color s: root.btnInk; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
                     c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
                     c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
@@ -131,7 +131,7 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 199; y: 77; width: 307; height: 63; radius: 6
+            x: 199; y: 77; width: 307; height: 63; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextEdit {
                 anchors.fill: parent; anchors.margins: 6
@@ -205,21 +205,21 @@ Item {
         }
 
         Rectangle {
-            x: 20; y: 320; width: 136.5; height: 24; radius: 6
+            x: 20; y: 320; width: 136.5; height: 24; radius: 7
             color: locMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: root.matchNib ? "Change Location..." : "Change Location…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: root.matchNib ? "Change Location..." : "Change Location…"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: locMa; anchors.fill: parent; onClicked: root.changeLocationRequested() }
         }
         Rectangle {
-            x: 349; y: 320; width: 72; height: 24; radius: 6
+            x: 349; y: 320; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
         Rectangle {
-            x: 433; y: 320; width: 72; height: 24; radius: 6
+            x: 433; y: 320; width: 72; height: 24; radius: 7
             color: okMa.pressed ? root.defaultPressed : root.defaultBg
-            Text { anchors.centerIn: parent; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.defaultInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okMa; anchors.fill: parent
                 onClicked: root.accepted({
