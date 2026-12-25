@@ -30,9 +30,9 @@ Item {
         text: "Save as:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -45,41 +45,20 @@ Item {
         border.width: 1
         border.color: root.dk ? "#383636" : "#d9d9d9"
 
-        Rectangle {
-            id: tokenPill
-            x: 11
-            y: 5.5
-            width: Math.max(55, tokenLabel.implicitWidth + 28)
-            height: 13
-            radius: 2.5
-            visible: !noteInput.activeFocus && root.noteName.length > 0
-            color: root.dk ? "#0f3f63" : "#abd8ff"
-
-            Text {
-                id: tokenLabel
-                anchors.centerIn: parent
-                text: root.noteName
-                font.family: Theme.uiFont
-                font.pixelSize: 11
-                color: root.dk ? "#fafafa" : "#060606"
-                renderType: Text.QtRendering
-            }
-        }
-
         TextInput {
             id: noteInput
             anchors.fill: parent
-            anchors.leftMargin: 6
+            anchors.leftMargin: 7
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.noteName
             enabled: !root.useCurrentDate
-            opacity: tokenPill.visible ? 0 : 1
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.noteName = text
                 root.noteNameEdited(text)
@@ -132,11 +111,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Use current date as name"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

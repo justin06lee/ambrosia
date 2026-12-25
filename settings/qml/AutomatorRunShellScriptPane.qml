@@ -48,7 +48,8 @@ Item {
             color: root.dk ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -94,8 +95,8 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     SmallPopup {
@@ -112,8 +113,8 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     SmallPopup {
@@ -140,7 +141,8 @@ Item {
             color: root.dk ? "#ffffff" : "#000000"
             font.family: Theme.monoFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextChanged: {
                 if (text !== root.scriptText) {

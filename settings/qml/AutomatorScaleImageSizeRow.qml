@@ -43,7 +43,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -100,7 +101,8 @@ Item {
             color: root.labelInk
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextEdited: root.sizeText = text
         }
     }

@@ -43,9 +43,9 @@ Item {
         text: "Add number to"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Radio 1: existing item name
@@ -74,13 +74,14 @@ Item {
         }
 
         Text {
-            x: 19
-            y: 0
+            x: 18
+            y: 0.5
             text: "existing item name"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -116,13 +117,14 @@ Item {
         }
 
         Text {
-            x: 19
-            y: 0
+            x: 18
+            y: 0.5
             text: "new name"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -150,7 +152,8 @@ Item {
             text: "item name"
             font.family: Theme.uiFont; font.pixelSize: 11
             color: root.dk ? "#9e9e9e" : "#777777"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -164,7 +167,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
     }
 
@@ -177,9 +181,9 @@ Item {
         text: "Place number"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Placement popup
@@ -198,7 +202,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -241,14 +246,14 @@ Item {
     Text {
         x: 230
         y: 36
-        width: 99.5
+        width: 100.5
         horizontalAlignment: Text.AlignRight
         text: "Start numbers at"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -272,7 +277,8 @@ Item {
             font.pixelSize: 11
             color: root.dk ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
     }
 
@@ -285,9 +291,9 @@ Item {
         text: "separated by"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -305,7 +311,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -382,13 +389,14 @@ Item {
         }
 
         Text {
-            x: 19
-            y: 0
+            x: 18
+            y: 0.5
             text: "Make all numbers"
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -423,18 +431,19 @@ Item {
             font.pixelSize: 11
             color: root.padNumbers ? (root.dk ? "#fafafa" : "#060606") : (root.dk ? "#5a5959" : "#bdbdbd")
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
     }
 
     Text {
         x: 375.5
-        y: 66
+        y: 66.5
         text: "digits long"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 }

@@ -22,13 +22,13 @@ Item {
 
     Text {
         x: 10
-        y: 10
+        y: 10.5
         text: "Return:"
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     component InlineCheck: Item {
@@ -79,11 +79,13 @@ Item {
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: ic.label
             color: root.dk ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
