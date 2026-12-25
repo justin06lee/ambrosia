@@ -250,6 +250,10 @@ QtObject {
     readonly property color previewPaneBorder: hiContrast ? (dark ? "#888380" : "#8f8e8d") : (dark ? "#4e4945" : "#dbdad9")
     readonly property color previewDetailsRule: dark ? "#514d4b" : "#dcdbd9"
     readonly property color previewLink: Theme.accentName === "blue" ? (dark ? "#429cff" : "#0068da") : Theme.accent.bg // Show More
+    readonly property color previewPrimaryInk: dark ? "#ececec" : "#454342"
+    readonly property color previewSecondaryInk: dark ? "#847e7c" : "#939190"
+    readonly property color previewKindInk: dark ? "#625e5c" : "#b8b6b5"
+    readonly property color previewTagPlaceholder: dark ? "#646362" : "#bdbdbc"
     readonly property color previewPaneRule: hiContrast ? (dark ? "#807e7d" : "#9c9c9c") : (dark ? "#464443" : "#e8e8e8")
     // Quick Look panel colors: measured live at 2x Retina on active macOS 27.3 Golden Gate.
     readonly property color lookFill: dark ? "#3f3f3f" : "#f9fafb"

@@ -31,7 +31,7 @@ Item {
 
     QtObject {
         id: nameStyle
-        readonly property int size: 16
+        readonly property int size: 15
         readonly property int weight: 600
         readonly property real tracking: 0
     }
@@ -212,6 +212,7 @@ Item {
                 y: Finder.previewPaneNameBase + preview.heroShift - baselineOffset
                 width: preview.width - x - 12
                 style: nameStyle
+                color: Finder.previewPrimaryInk
                 text: preview.one ? (preview.info.displayName || preview.info.name || "") : preview.finder.selectedCount + " items"
                 elide: Text.ElideMiddle
             }
@@ -232,10 +233,10 @@ Item {
                 x: preview.largeHero ? Finder.previewPaneTextX : Finder.previewPaneNameX
                 y: Finder.previewPaneKindBase + preview.heroShift - baselineOffset
                 width: preview.width - x - 12
-                font.pixelSize: 14
+                font.pixelSize: 13
                 text: [preview.info.kind, preview.info.sizeText].filter(s => s && s !== "--").join(" - ")
                 elide: Text.ElideRight
-                color: Theme.color.label.secondary
+                color: Finder.previewKindInk
             }
 
             PreviewDetails {

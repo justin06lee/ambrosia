@@ -37,7 +37,7 @@ Item {
 
     QtObject {
         id: headStyle
-        readonly property int size: 14
+        readonly property int size: 13
         readonly property int weight: 600
         readonly property real tracking: 0
     }
@@ -46,13 +46,15 @@ Item {
         x: details.textX
         y: details.infoBase - baselineOffset
         style: headStyle
+        color: Finder.previewPrimaryInk
         text: "Information"
     }
     Label {
         visible: details.hasMore
         x: details.width - details.valueRight - width
         y: details.infoBase - baselineOffset
-        style: Theme.text.callout
+        style: Theme.text.caption
+        font.weight: 500
         text: details.finder.previewMore ? "Show Less" : "Show More"
         color: Finder.previewLink
         TapHandler { onTapped: details.finder.previewMore = !details.finder.previewMore }
@@ -77,10 +79,10 @@ Item {
                     id: name
                     x: details.textX
                     y: 15.5 - baselineOffset
-                    style: Theme.text.callout
+                    style: Theme.text.caption
                     font.weight: 500
                     text: row.modelData.label
-                    color: Theme.color.label.secondary
+                    color: Finder.previewSecondaryInk
                 }
                 Label {
                     id: value
@@ -88,8 +90,9 @@ Item {
                     x: details.width - details.valueRight - width
                     y: 15.5 - baselineOffset
                     width: Math.min(implicitWidth, room)
-                    style: Theme.text.callout
-                    font.weight: 600
+                    style: Theme.text.caption
+                    font.weight: 500
+                    color: Finder.previewPrimaryInk
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignRight
                     text: row.modelData.value
@@ -121,6 +124,7 @@ Item {
         x: details.textX
         y: details.lastBase + Finder.previewTagsGap - baselineOffset
         style: headStyle
+        color: Finder.previewPrimaryInk
         text: "Tags"
     }
     TagField {
@@ -131,11 +135,12 @@ Item {
         height: Finder.previewField
         item: details.item
         ruled: false
+        boxRadius: 0
         color: details.fieldFill
         inset: 1
-        textTop: 1
-        placeholderSize: 12
-        placeholderColor: Theme.color.label.tertiary
+        textTop: 2
+        placeholderSize: 13
+        placeholderColor: Finder.previewTagPlaceholder
     }
 
     Platform.Menu {
