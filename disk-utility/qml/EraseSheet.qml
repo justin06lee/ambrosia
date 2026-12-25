@@ -26,6 +26,7 @@ Item {
     property var schemeOptions: ["GUID Partition Map", "Master Boot Record"]
     property bool showScheme: true
     property bool showFocusRing: false
+    property bool nameSelected: false
     property int securityLevel: 0
     property var onErase: null
 
@@ -38,7 +39,7 @@ Item {
         : (dark ? "#42403f" : "#d9d9d9")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#286d9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color focusInnerRim: Theme.accentName === "blue" ? (dark ? "#2f72a1" : "#8daef2") : Qt.alpha(Theme.accent.bg, dark ? 0.72 : 0.60)
-    readonly property color selectionFill: Theme.textHighlight
+    readonly property color selectionFill: Theme.accentName === "blue" ? (dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
     readonly property color selectionInk: dark ? "#ffffff" : "#000000"
     readonly property color headingInk: dark ? "#f0efee" : "#262626"
     readonly property color labelInk: dark ? "#ecebeb" : "#262626"
@@ -120,10 +121,10 @@ Item {
             kind: sheet.diskKind
         }
 
-        // Heading ("Erase “Disk”?", 92, 20, 375×16 pt, 13pt Bold).
+        // Heading ("Erase “Disk”?", 92, 20.5, 375×16 pt, 13pt Bold).
         Text {
             x: 92
-            y: 20
+            y: 20.5
             width: 375
             height: 16
             text: sheet.headingText
@@ -138,10 +139,10 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Warning paragraph (92, 44, 375 pt, 11pt Regular).
+        // Warning paragraph (92, 44.5, 375 pt, 11pt Regular).
         Text {
             x: 92
-            y: 44
+            y: 44.5
             width: 375
             text: sheet.bodyText
             textFormat: Text.PlainText
@@ -156,10 +157,10 @@ Item {
             color: sheet.labelInk
         }
 
-        // Name: row (y = 104).
+        // Name: row (y = 106.5).
         Text {
             x: 78
-            y: 108
+            y: 110.5
             width: 58
             height: 16
             text: "Name:"
@@ -176,18 +177,18 @@ Item {
 
         Item {
             x: 145
-            y: 104
+            y: 106.5
             width: 256
             height: 24
 
-            // macOS 27.3 2 pt outer focus ring around 1 pt inner focus rim
+            // macOS 27.3 3 pt outer focus ring around 1 pt inner focus rim
             Rectangle {
                 visible: nameInput.activeFocus || sheet.showFocusRing
                 anchors.fill: parent
                 anchors.margins: -3
                 radius: 9
                 color: "transparent"
-                border.width: 2
+                border.width: 3
                 border.color: sheet.focusRing
             }
 
@@ -198,6 +199,22 @@ Item {
                 color: sheet.fieldFill
                 border.width: 1
                 border.color: (nameInput.activeFocus || sheet.showFocusRing) ? sheet.focusInnerRim : sheet.fieldRim
+
+                Rectangle {
+                    visible: sheet.nameSelected && nameInput.text.length > 0
+                    x: 6; y: 4
+                    width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 2)
+                    height: parent.height - 8
+                    color: sheet.selectionFill
+                }
+                TextMetrics {
+                    id: nameMetrics
+                    font.family: Theme.uiFont
+                    font.pixelSize: 13
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 13 })
+                    text: nameInput.text
+                }
 
                 TextInput {
                     id: nameInput
@@ -247,10 +264,10 @@ Item {
             }
         }
 
-        // Format: row (y = 136).
+        // Format: row (y = 138.5).
         Text {
             x: 78
-            y: 140
+            y: 142.5
             width: 58
             height: 16
             text: "Format:"
@@ -267,15 +284,15 @@ Item {
 
         Rectangle {
             x: 145
-            y: 136
+            y: 138.5
             width: 256
             height: 24
             radius: 6
             color: fmtArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 13
-                y: 0
+                x: 11.5
+                y: 0.5
                 width: parent.width - 33
                 height: parent.height
                 text: sheet.selectedFormat
@@ -290,10 +307,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
+                x: parent.width - 18.5
+                y: 5.5
                 width: 10
-                height: 12
+                height: 14
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -301,12 +318,12 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.55;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(2.4, 5.4); ctx.lineTo(5.0, 2.8); ctx.lineTo(7.6, 5.4);
+                    ctx.moveTo(2.4, 8.6); ctx.lineTo(5.0, 11.2); ctx.lineTo(7.6, 8.6);
                     ctx.stroke();
                 }
             }
@@ -350,8 +367,8 @@ Item {
             color: schArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 13
-                y: 0
+                x: 11.5
+                y: 0.5
                 width: parent.width - 33
                 height: parent.height
                 text: sheet.selectedScheme
@@ -366,10 +383,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
+                x: parent.width - 18.5
+                y: 5.5
                 width: 10
-                height: 12
+                height: 14
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -377,12 +394,12 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = ink;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.55;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(2.4, 5.4); ctx.lineTo(5.0, 2.8); ctx.lineTo(7.6, 5.4);
+                    ctx.moveTo(2.4, 8.6); ctx.lineTo(5.0, 11.2); ctx.lineTo(7.6, 8.6);
                     ctx.stroke();
                 }
             }
@@ -469,6 +486,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Erase"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont

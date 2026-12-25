@@ -38,7 +38,7 @@ Rectangle {
     }
 
     Text {
-        x: 18; y: 20; width: 404; height: 16
+        x: 18; y: 20.5; width: 404; height: 16
         text: root.promptText
         color: root.titleInk
         font.family: Theme.uiFont
@@ -76,7 +76,7 @@ Rectangle {
                     color: root.titleInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: root.dark ? 500 : 400
+                    font.weight: 400
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
@@ -111,7 +111,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -145,7 +145,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
