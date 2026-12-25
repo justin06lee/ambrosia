@@ -28,7 +28,7 @@ Rectangle {
     readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 20; y: 11.5; width: 50; height: 16
+        x: 20; y: 9.5; width: 50; height: 16
         text: "Enable:"
         color: root.labelInk
         font.family: Theme.uiFont
@@ -45,7 +45,7 @@ Rectangle {
         color: root.ctrlFill
 
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: root.filterLabel
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -58,7 +58,7 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 17.5; y: 7; width: 8; height: 10
+            x: parent.width - 18.5; y: 6.5; width: 10; height: 11
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -66,12 +66,12 @@ Rectangle {
                 if (!c) return
                 c.clearRect(0, 0, width, height)
                 c.strokeStyle = ink
-                c.lineWidth = 1.3
+                c.lineWidth = 1.45
                 c.lineCap = "round"
                 c.lineJoin = "round"
                 c.beginPath()
-                c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6)
-                c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4)
+                c.moveTo(2.2, 4.0); c.lineTo(5.0, 1.4); c.lineTo(7.8, 4.0)
+                c.moveTo(2.2, 7.0); c.lineTo(5.0, 9.6); c.lineTo(7.8, 7.0)
                 c.stroke()
             }
         }
