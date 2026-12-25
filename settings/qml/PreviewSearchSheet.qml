@@ -14,12 +14,12 @@ Item {
     signal cancelRequested()
     signal searchRequested(string queryText)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#e0e0e0" : "#242424"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -29,7 +29,9 @@ Item {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Input field (65, 19, 165x24, r=6)
@@ -45,8 +47,9 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.queryText = text
             onAccepted: root.searchRequested(root.queryText)
         }
@@ -62,7 +65,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -80,7 +84,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
