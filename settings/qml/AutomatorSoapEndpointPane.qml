@@ -43,9 +43,9 @@ Item {
             text: rowItem.labelText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.DemiBold
             color: root.labelInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -69,7 +69,8 @@ Item {
                 color: root.labelInk
                 clip: true
                 selectByMouse: true
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
                 onTextEdited: rowItem.valueEdited(text)
             }
         }
