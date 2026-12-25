@@ -25,8 +25,9 @@ Item {
     Text {
         x: 10; y: 12
         text: "Command:"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     // Command popup (75.5, 9, 146.5x20, r=5)
@@ -36,7 +37,8 @@ Item {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.commands[root.commandIndex]
             color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
         Canvas {
             id: cmdChev; x: 128; y: 2; width: 14; height: 16

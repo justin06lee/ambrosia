@@ -27,13 +27,13 @@ Item {
 
     Text {
         x: 10.5
-        y: 13
+        y: 14
         text: "Get selected"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -51,7 +51,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {

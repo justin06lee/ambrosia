@@ -26,7 +26,7 @@ Item {
     }
 
     Text {
-        x: 10
+        x: 11
         width: 82.5
         y: 14
         horizontalAlignment: Text.AlignRight
@@ -34,12 +34,12 @@ Item {
         color: root.dk ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.DemiBold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
-        x: 101
+        x: 102
         y: 9
         width: 314
         height: 24
@@ -48,46 +48,25 @@ Item {
         border.width: 1
         border.color: root.dk ? "#383636" : "#d9d9d9"
 
-        Rectangle {
-            id: nameTokenPill
-            x: 12
-            y: 6
-            width: Math.max(111, nameTokenLabel.implicitWidth + 28)
-            height: 13
-            radius: 2.5
-            visible: !nameInput.activeFocus && root.slideshowName.length > 0
-            color: root.dk ? "#0f3f63" : "#abd8ff"
-
-            Text {
-                id: nameTokenLabel
-                anchors.centerIn: parent
-                text: root.slideshowName
-                color: root.dk ? "#fafafa" : "#060606"
-                font.family: Theme.uiFont
-                font.pixelSize: 11
-                renderType: Text.QtRendering
-            }
-        }
-
         TextInput {
             id: nameInput
             anchors.fill: parent
-            anchors.leftMargin: 6
+            anchors.leftMargin: 7
             anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.slideshowName
-            opacity: nameTokenPill.visible ? 0 : 1
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: root.slideshowName = text
         }
     }
 
     Item {
-        x: 102
+        x: 103
         y: 43
         width: 118
         height: 14
@@ -102,11 +81,13 @@ Item {
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Background audio"
             color: root.dk ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -116,7 +97,7 @@ Item {
     }
 
     Rectangle {
-        x: 223
+        x: 224
         y: 40
         width: 69
         height: 20
@@ -135,7 +116,8 @@ Item {
                    : (root.dk ? "#e0e0e0" : "#242424")
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -156,7 +138,8 @@ Item {
         color: root.dk ? "#9e9e9e" : "#777777"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     component PopupRow: Item {
@@ -177,7 +160,7 @@ Item {
         }
 
         Text {
-            x: 10
+            x: 11
             width: 82.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: pr.labelOffsetY
@@ -186,12 +169,12 @@ Item {
             color: root.dk ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.DemiBold
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
-            x: 102
+            x: 103
             y: 0
             width: 129
             height: 20
@@ -209,7 +192,8 @@ Item {
                 color: root.dk ? "#e0e0e0" : "#242424"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                renderType: Text.QtRendering
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -267,7 +251,7 @@ Item {
     }
 
     Item {
-        x: 102
+        x: 103
         y: 136
         width: 280
         height: 14
@@ -282,11 +266,13 @@ Item {
         Text {
             x: 18
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Use first image of slideshow as button face"
             color: root.dk ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
