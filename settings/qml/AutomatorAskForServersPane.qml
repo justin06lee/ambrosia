@@ -66,11 +66,13 @@ Item {
         Text {
             x: 18.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Allow the user to enter a URL in dialog"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -86,9 +88,9 @@ Item {
         text: "Show the selected servers in the dialog:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 4x2 server type checkboxes
@@ -118,11 +120,13 @@ Item {
             Text {
                 x: 18.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dk ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

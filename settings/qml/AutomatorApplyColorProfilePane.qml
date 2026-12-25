@@ -34,7 +34,8 @@ Item {
         color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -56,7 +57,8 @@ Item {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -117,7 +119,8 @@ Item {
                    : (root.dark ? "#6d6d6d" : "#c3c3c3")
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

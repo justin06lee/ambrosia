@@ -28,7 +28,8 @@ Item {
         color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -40,7 +41,8 @@ Item {
         color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -62,7 +64,8 @@ Item {
             color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: {
                 root.widthValue = text
@@ -80,7 +83,8 @@ Item {
         color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -102,7 +106,8 @@ Item {
             color: root.dark ? "#fafafa" : "#060606"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             clip: true
             onTextEdited: {
                 root.heightValue = text
@@ -175,7 +180,8 @@ Item {
             color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
