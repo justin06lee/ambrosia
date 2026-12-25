@@ -25,8 +25,8 @@ Rectangle {
     readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
 
     Text {
-        x: 28
-        y: 30
+        x: 30
+        y: 30.5
         text: root.automaticSharing ? "Automatic Sharing: ON" : "Automatic Sharing: OFF"
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -45,6 +45,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -1
             text: root.automaticSharing ? "Turn Off..." : "Turn On..."
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -62,8 +63,8 @@ Rectangle {
     }
 
     Text {
-        x: 28
-        y: 54
+        x: 30
+        y: 54.5
         width: 460
         text: "Content shared in Messages can automatically appear in selected apps.\nWhen turned off, content that you pin will still appear in apps."
         font.family: Theme.uiFont
@@ -118,8 +119,9 @@ Rectangle {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
             color: root.btnText
         }

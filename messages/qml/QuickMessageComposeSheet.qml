@@ -26,8 +26,8 @@ Rectangle {
     readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 173.5
-        y: 23
+        x: 175.5
+        y: 23.5
         width: 69
         text: "Messages"
         font.family: Theme.uiFont
@@ -39,7 +39,7 @@ Rectangle {
     }
 
     Text {
-        x: 18
+        x: 20
         y: 60
         width: 22.5
         text: "To:"
@@ -51,9 +51,9 @@ Rectangle {
     }
 
     TextInput {
-        x: 44.5
+        x: 46.5
         y: 60
-        width: 321.5
+        width: 319.5
         height: 16
         text: root.recipients
         onTextEdited: root.recipients = text
@@ -138,6 +138,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -1
             text: "Send"
             font.family: Theme.uiFont
             font.pixelSize: 13

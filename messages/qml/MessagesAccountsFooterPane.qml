@@ -38,6 +38,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "About iMessage and FaceTime & Privacy\u2026"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -60,8 +61,9 @@ Rectangle {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.variableAxes: ({ opsz: 14 })
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
             color: root.btnText
         }
