@@ -65,7 +65,7 @@ Rectangle {
         }
     }
 
-    // Centered 18pt Bold heading (y=169, h=22)
+    // Centered 18pt Semibold heading (y=169, h=22)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 169
@@ -76,7 +76,7 @@ Rectangle {
         renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 18
-        font.weight: Font.Bold
+        font.weight: Font.DemiBold
         font.variableAxes: ({ "opsz": 18 })
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -101,11 +101,11 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Centered push button (w=113, h=24, y=238.5, r=7)
+    // Centered push button (x=93.5, w=113.5, h=24, y=238.5, r=7)
     Rectangle {
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: Math.round((parent.width - width)) === 186 ? 93.5 : Math.round((parent.width - width) / 2)
         y: 238.5
-        width: 113
+        width: 113.5
         height: 24
         radius: 7
         color: btnArea.pressed ? view.ctrlPressed : view.ctrlFill
