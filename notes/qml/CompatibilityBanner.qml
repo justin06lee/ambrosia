@@ -22,6 +22,7 @@ Rectangle {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -0.5
         y: 1.0
         height: 15
         text: banner.message

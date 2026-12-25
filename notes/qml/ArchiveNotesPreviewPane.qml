@@ -145,8 +145,8 @@ Rectangle {
     // Centered status title + flush-left subtitle
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 207
-        spacing: 6
+        y: 207.5
+        spacing: 9.5
         Text {
             text: root.statusTitle
             color: root.primaryInk
