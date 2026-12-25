@@ -42,6 +42,7 @@ Item {
     readonly property color headInk: "#868686"
     readonly property color ink: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property int labelWeight: dark ? 500 : 450
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#286d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
 
     readonly property int bodyHeight: mode === "replace" ? 67 : (mode === "add" ? 38 : 96)
@@ -149,7 +150,7 @@ Item {
         property string placeholder: ""
         property bool forceFocused: false
         function focusInput() { ti.forceActiveFocus(); }
-        height: 24
+        height: 22
         radius: 6
         color: sheet.fieldFill
         border.width: 1
@@ -240,6 +241,7 @@ Item {
             elide: Text.ElideRight
             text: mp.label
             font.pixelSize: 11
+            font.weight: sheet.labelWeight
             color: sheet.btnInk
         }
         Canvas {
@@ -338,6 +340,7 @@ Item {
             y: 5
             text: "Rename Finder Items:"
             font.pixelSize: 13
+            font.weight: sheet.labelWeight
             color: sheet.headInk
         }
         Rectangle { x: 0; y: 24.5; width: parent.width; height: 1; color: sheet.hairline }
@@ -364,17 +367,17 @@ Item {
         Item {
             visible: sheet.mode === "replace"
             x: 0; y: 25; width: parent.width; height: 67
-            Label { x: 20; y: 41; text: "Find:"; font.pixelSize: 11; color: sheet.ink }
-            MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24; forceFocused: sheet.forceFocus }
-            Label { x: 237; y: 41; text: "Replace with:"; font.pixelSize: 11; color: sheet.ink }
-            MiniField { id: replaceInput; x: 313; y: 36; width: 157; height: 24 }
+            Label { x: 20; y: 41; text: "Find:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
+            MiniField { id: findInput; x: 53; y: 37; width: 157; height: 22; forceFocused: sheet.forceFocus }
+            Label { x: 237; y: 41; text: "Replace with:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
+            MiniField { id: replaceInput; x: 313; y: 37; width: 157; height: 22 }
         }
 
         // Mode 2: Add Text (y=25..63)
         Item {
             visible: sheet.mode === "add"
             x: 0; y: 25; width: parent.width; height: 38
-            MiniField { id: addInput; x: 177; y: 8; width: 178; height: 24 }
+            MiniField { id: addInput; x: 177; y: 9; width: 178; height: 22 }
             MiniPop {
                 key: "addWhere"
                 x: 363; y: 10; width: 106
@@ -433,6 +436,7 @@ Item {
                 elide: Text.ElideRight
                 text: sheet.exampleText
                 font.pixelSize: 11
+                font.weight: sheet.labelWeight
                 color: sheet.ink
             }
 
@@ -449,7 +453,7 @@ Item {
                     anchors.centerIn: parent
                     text: "Cancel"
                     font.pixelSize: 13
-                    font.weight: 500
+                    font.weight: sheet.dark ? 550 : 500
                     color: sheet.btnInk
                 }
                 MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }

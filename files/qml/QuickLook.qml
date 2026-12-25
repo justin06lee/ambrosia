@@ -314,6 +314,7 @@ Window {
             width: (look.picture && !look.full ? shareButton.x - 92 : shareButton.x) - x - 12
             font.pixelSize: 13
             font.weight: 700
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             text: info.title
             elide: Text.ElideMiddle
@@ -514,7 +515,8 @@ Window {
                 id: openText
                 anchors.centerIn: parent
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: 500
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 text: "Open with " + info.appName
                 color: Finder.lookButtonText
