@@ -8,11 +8,12 @@ Item {
     implicitHeight: 23
 
     property bool isDark: Theme.dark
+    property alias dark: root.isDark
     property string personName: "Person Name"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -22,7 +23,7 @@ Item {
         text: root.personName
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.letterSpacing: Theme.trackingFor(13)
         color: root.isDark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
     }
 }

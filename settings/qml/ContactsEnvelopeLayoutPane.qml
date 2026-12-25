@@ -30,7 +30,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     component PopupChip: Rectangle {
@@ -39,7 +39,7 @@ Item {
         signal triggered()
         height: 24
         radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#363636" : "#efefef"
 
         Text {
             x: 11
@@ -48,7 +48,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
 
         Canvas {
@@ -90,7 +90,7 @@ Item {
         radius: 6
         color: root.isDark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#383636" : "#d9d9d9"
+        border.color: root.isDark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             id: inp
@@ -103,7 +103,7 @@ Item {
             color: root.isDark ? "#fafafa" : "#060606"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
         }
     }
 
@@ -116,7 +116,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     PopupChip {
@@ -148,7 +148,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: "#797979"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Text {
@@ -159,9 +159,9 @@ Item {
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 131
@@ -178,9 +178,9 @@ Item {
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 283
@@ -196,7 +196,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: "#797979"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Text {
@@ -207,9 +207,9 @@ Item {
         text: "Top:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 131
@@ -226,9 +226,9 @@ Item {
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 283
@@ -245,9 +245,9 @@ Item {
         text: "Left:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 131
@@ -264,9 +264,9 @@ Item {
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 283
@@ -282,7 +282,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: "#797979"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(13)
     }
 
     Text {
@@ -293,9 +293,9 @@ Item {
         text: "Top:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 131
@@ -312,9 +312,9 @@ Item {
         text: "Width:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 283
@@ -331,9 +331,9 @@ Item {
         text: "Left:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 131
@@ -350,9 +350,9 @@ Item {
         text: "Height:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Bold
+        font.weight: Font.Medium
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.letterSpacing: Theme.trackingFor(11)
     }
     MetricField {
         x: 283
