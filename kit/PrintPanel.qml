@@ -400,7 +400,7 @@ Window {
         property int px: 13
         font.family: Theme.uiFont
         font.pixelSize: px
-        font.weight: 500
+        font.weight: 400
         font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
@@ -409,9 +409,9 @@ Window {
 
     // The up-and-down chevron on a disc, at a row's right end.
     component Chevrons: Rectangle {
-        width: 21
-        height: 21
-        radius: 10.5
+        width: 20
+        height: 20
+        radius: 10
         color: panel.knob
         border.width: panel.dark ? 0 : 0.5
         border.color: panel.fieldRim
@@ -426,7 +426,7 @@ Window {
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
-                PathSvg { path: "M3.2 4.6L6 1.9l2.8 2.7M3.2 7.4L6 10.1l2.8-2.7" }
+                PathSvg { path: "M3.4 4.8L6 2.2l2.6 2.6M3.4 7.2L6 9.8l2.6-2.6" }
             }
         }
     }
@@ -445,7 +445,7 @@ Window {
         signal chosen(var value)
 
         height: 26
-        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + (warning.visible ? 21 : 0) + 8 + 21
+        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + (warning.visible ? 21 : 0) + 8 + 20
         activeFocusOnTab: true
         Accessible.role: Accessible.ComboBox
         Accessible.name: name
@@ -484,12 +484,12 @@ Window {
             color: panel.quiet
         }
         Chevrons {
-            x: parent.width - 21
-            y: 2.5
+            x: parent.width - 20
+            y: 3
         }
         Item {
             id: under
-            x: parent.width - 21
+            x: parent.width - 20
             y: parent.height + 2
             width: 1
             height: 1
@@ -524,7 +524,7 @@ Window {
         property string name
         signal entered(int value)
 
-        width: 60.5
+        width: 62
         height: 24
         radius: 6
         color: panel.field
@@ -564,7 +564,7 @@ Window {
             horizontalAlignment: TextInput.AlignRight
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
             selectionColor: Theme.textHighlight
@@ -645,6 +645,7 @@ Window {
         Words {
             anchors.centerIn: parent
             text: button.text
+            font.weight: 500
             color: button.lit ? Theme.accent.fg : panel.ink
             opacity: button.enabled ? 1 : 0.35
         }
@@ -728,7 +729,7 @@ Window {
                     Column {
                         id: stack
                         x: 20
-                        y: 14
+                        y: 8
                         spacing: 10
                         Repeater {
                             model: panel.pageCount
@@ -828,6 +829,7 @@ Window {
                                         id: which
                                         anchors.centerIn: parent
                                         text: "Page " + (leaf.index + 1) + " of " + panel.pageCount
+                                        font.weight: 500
                                         color: "#000000"
                                     }
                                 }
@@ -844,15 +846,15 @@ Window {
                 color: panel.sideDivider
             }
 
-            // Card 1: Pinned Printer & Presets header card (macOS 27.3: x=267..759, width=492, above scrolling form).
+            // Card 1: Pinned Printer & Presets header card (macOS 27.3: x=267..759.5, width=493, above scrolling form).
             Rectangle {
                 id: printerCard
                 readonly property var activePrinterObj: panel.printers.find(each => each.name === panel.printer) ?? null
                 readonly property var supplyMarkers: (activePrinterObj && Array.isArray(activePrinterObj.markers)) ? activePrinterObj.markers : []
                 readonly property bool hasSupplies: supplyMarkers.length > 0
                 x: 267
-                y: 20
-                width: 492
+                y: 19
+                width: 493
                 height: hasSupplies ? 135 : 91
                 radius: 12
                 color: panel.box
@@ -861,7 +863,7 @@ Window {
 
                 Words { x: 12; y: 22.5 - height / 2; text: "Printer" }
                 Chooser {
-                    x: parent.width - 12 - width
+                    x: parent.width - 16.5 - width
                     y: 9.5
                     name: "Printer"
                     warns: panel.printer === ""
@@ -875,7 +877,7 @@ Window {
 
                 Words { x: 12; y: 67.5 - height / 2; text: "Presets" }
                 Chooser {
-                    x: parent.width - 12 - width
+                    x: parent.width - 16.5 - width
                     y: 54.5
                     name: "Presets"
                     readonly property var presetItems: {
@@ -958,12 +960,12 @@ Window {
                     id: rightBar
                     x: parent.width - 14
                     y: 4
-                    width: 10
+                    width: 11
                     height: parent.height - 8
                     policy: Controls.ScrollBar.AlwaysOn
                     contentItem: Rectangle {
-                        implicitWidth: 10
-                        radius: 5
+                        implicitWidth: 11
+                        radius: 5.5
                         color: panel.dark ? "#aba9a8" : "#848484"
                         opacity: rightBar.pressed ? 1 : 0.92
                     }
@@ -988,17 +990,18 @@ Window {
                         Words { x: 12; y: 22.5 - height / 2; text: "Copies" }
                         Figure {
                             id: copiesField
-                            x: 374.5
+                            x: 372
                             y: 10.5
+                            width: 66
                             name: "Copies"
                             value: panel.copies
                             onEntered: (value) => panel.copies = value
                         }
                         // Up and down, a half each.
                         Item {
-                            x: 444.5
+                            x: 443
                             y: 10.5
-                            width: 19.5
+                            width: 20
                             height: 24
                             Accessible.role: Accessible.SpinBox
                             Accessible.name: "Copies"
@@ -1009,12 +1012,20 @@ Window {
                                 anchors.fill: parent
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
-                                    strokeColor: panel.dark ? "#c8c6c5" : "#444444"
-                                    strokeWidth: 1.7
+                                    strokeColor: panel.copies >= 999 ? (panel.dark ? "#666361" : "#c4c4c4") : (panel.dark ? "#d4d2d0" : "#3a3a3a")
+                                    strokeWidth: 1.6
                                     fillColor: "transparent"
                                     capStyle: ShapePath.RoundCap
                                     joinStyle: ShapePath.RoundJoin
-                                    PathSvg { path: "M6 8l3.750-3.500L13.500 8M6 16l3.750 3.500L13.500 16" }
+                                    PathSvg { path: "M6.2 8.2l3.8-3.4L13.8 8.2" }
+                                }
+                                ShapePath {
+                                    strokeColor: panel.copies <= 1 ? (panel.dark ? "#666361" : "#c4c4c4") : (panel.dark ? "#d4d2d0" : "#3a3a3a")
+                                    strokeWidth: 1.6
+                                    fillColor: "transparent"
+                                    capStyle: ShapePath.RoundCap
+                                    joinStyle: ShapePath.RoundJoin
+                                    PathSvg { path: "M6.2 15.8l3.8 3.4L13.8 15.8" }
                                 }
                             }
                             MouseArea { width: parent.width; height: 12; onClicked: if (panel.copies < 999) panel.copies += 1 }
@@ -1042,7 +1053,7 @@ Window {
                             onPicked: panel.pageMode = "range"
                         }
                         Figure {
-                            x: 113
+                            x: 112
                             y: 103
                             name: "From page"
                             most: Math.max(1, panel.pageCount)
@@ -1056,7 +1067,7 @@ Window {
                         }
                         Words { x: 181; y: 115 - height / 2; text: "to" }
                         Figure {
-                            x: 201
+                            x: 200.5
                             y: 103
                             name: "To page"
                             most: Math.max(1, panel.pageCount)
@@ -1154,7 +1165,7 @@ Window {
                             height: 89
                             Words { x: 12; y: 22 - height / 2; text: "Paper Size" }
                             Chooser {
-                                x: parent.width - 12 - width
+                                x: parent.width - 16.5 - width
                                 y: 9
                                 name: "Paper Size"
                                 text: panel.sheet?.name ?? ""
@@ -1167,7 +1178,7 @@ Window {
 
                             Words { x: 12; y: 66.5 - height / 2; text: "Orientation" }
                             Row {
-                                x: parent.width - 12 - width
+                                x: parent.width - 16.5 - width
                                 y: 58.5
                                 spacing: 12
                                 PrefRadio {
@@ -1356,14 +1367,14 @@ Window {
                 visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined || panel.job.file !== undefined)
                 x: 303
                 y: 492
-                width: 65
+                width: 66
                 height: 24
                 radius: 6
                 color: panel.push
                 border.width: 0
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: "PDF"
-                Words { x: (44 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF" }
+                Words { x: (45 - width) / 2; anchors.verticalCenter: parent.verticalCenter; text: "PDF"; font.weight: 500 }
                 Rectangle { x: 45; y: 4; width: 0.5; height: 16; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {
                     x: 49

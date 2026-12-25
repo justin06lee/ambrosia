@@ -51,17 +51,17 @@ Item {
         width: 16
         height: 16
         radius: 8
-        color: control.chosen && control.front ? (control.dark ? "#147eff" : "#0278fa")
+        color: control.chosen && control.front ? (control.dark ? "#127eff" : "#0078fa")
              : control.chosen ? (control.dark ? "#545250" : "#d8d8d8")
-             : control.dark ? "#4d4a48" : "#e9e9e9"
+             : control.dark ? "#464443" : "#e3e3e3"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.increaseContrast ? (control.dark ? "#9e9c9a" : "#48484a") : (control.dark ? "#636160" : "#a8a8ac")
         Rectangle {
             anchors.centerIn: parent
             visible: control.chosen
-            width: 6
-            height: 6
-            radius: 3
+            width: 5
+            height: 5
+            radius: 2.5
             color: control.front ? Theme.accent.fg : control.dark ? "#e6e6e6" : "#ffffff"
         }
     }
@@ -73,7 +73,7 @@ Item {
         color: control.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: 500
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
