@@ -33,7 +33,7 @@ Item {
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#383636" : "#d9d9d9")
-    readonly property color btnFace: dark ? "#3d3a39" : "#ebebeb"
+    readonly property color btnFace: dark ? "#3d3a39" : "#efefef"
     readonly property color btnPressed: dark ? "#4a4746" : "#dcdcdc"
     readonly property color hairline: Theme.increaseContrast
         ? (dark ? "#7a7878" : "#8c8c8c")
@@ -458,19 +458,17 @@ Item {
                 width: 73
                 height: 24
                 radius: 7
-                color: sheet.matchNib
-                    ? sheet.btnFace
-                    : (!sheet.canRename ? (sheet.dark ? "#33312f" : "#f4f4f4") : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg))
+                color: !sheet.canRename
+                    ? (sheet.dark ? "#33312f" : "#f6f6f6")
+                    : (renMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
                     text: "Rename"
                     font.pixelSize: 13
-                    font.weight: (!sheet.matchNib && sheet.canRename) ? 500 : 400
-                    color: sheet.matchNib
-                        ? sheet.btnInk
-                        : (sheet.canRename ? "#ffffff" : (sheet.dark ? "#6d6d6d" : "#c3c3c3"))
+                    font.weight: sheet.canRename ? 500 : 400
+                    color: sheet.canRename ? "#ffffff" : (sheet.dark ? "#6c6a6a" : "#bebebe")
                 }
                 MouseArea { id: renMa; anchors.fill: parent; enabled: sheet.canRename; onClicked: sheet.applyRename() }
             }

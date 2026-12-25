@@ -215,7 +215,7 @@ Window {
                         readonly property var shape: typeof modelData.glyph === "string"
                             ? (Object.prototype.hasOwnProperty.call(prefs.glyphs, modelData.glyph) ? prefs.glyphs[modelData.glyph] : ({}))
                             : (modelData.glyph ?? ({}))
-                        readonly property color ink: chosen ? (prefs.looksActive ? prefs.accent : prefs.colors.label.primary)
+                        readonly property color ink: chosen ? (prefs.looksActive ? (Theme.accentName === "blue" ? (prefs.dark ? "#0d87ff" : "#0170f5") : prefs.accent) : prefs.colors.label.primary)
                             : (prefs.dark ? "#959493" : "#737373")
 
                         width: Math.max(56, Math.ceil(name.implicitWidth) + 12)
@@ -252,9 +252,9 @@ Window {
                             visible: prefs.tabPill && tab.chosen
                             anchors.fill: parent
                             radius: 10
-                            color: prefs.dark ? "#524e4d" : "#fdfdfd"
+                            color: prefs.dark ? "#514f4d" : "#fdfdfd"
                             border.width: 0.5
-                            border.color: prefs.dark ? "#63605d" : "#eeeeee"
+                            border.color: prefs.dark ? "#5c5a57" : "#eeeeee"
 
                             Shape {
                                 visible: prefs.dark
@@ -266,10 +266,10 @@ Window {
                                     strokeGradient: LinearGradient {
                                         x1: 0; y1: 0
                                         x2: 0; y2: tab.height
-                                        GradientStop { position: 0.0; color: "#83817d" }
-                                        GradientStop { position: 0.22; color: "#585552" }
-                                        GradientStop { position: 0.78; color: "#585552" }
-                                        GradientStop { position: 1.0; color: "#767270" }
+                                        GradientStop { position: 0.0; color: "#72706d" }
+                                        GradientStop { position: 0.22; color: "#585653" }
+                                        GradientStop { position: 0.78; color: "#585653" }
+                                        GradientStop { position: 1.0; color: "#686663" }
                                     }
                                     PathMove { x: 10; y: 0.5 }
                                     PathLine { x: tab.width - 10; y: 0.5 }
