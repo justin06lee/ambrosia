@@ -73,7 +73,7 @@ Rectangle {
 
     // Bold 13pt heading
     Text {
-        x: banner.newerVersion ? 36 : 10
+        x: banner.newerVersion ? 35.5 : 10
         y: 8
         height: 16
         text: banner.headingText
@@ -148,10 +148,10 @@ Rectangle {
                 c.lineWidth = 1.15;
                 c.lineCap = "round";
                 c.beginPath();
-                c.moveTo(2.9, 2.9);
+                c.moveTo(2.4, 2.4);
                 c.lineTo(11.1, 11.1);
-                c.moveTo(11.1, 2.9);
-                c.lineTo(2.9, 11.1);
+                c.moveTo(11.1, 2.4);
+                c.lineTo(2.4, 11.1);
                 c.stroke();
             }
         }

@@ -126,9 +126,9 @@ Item {
             border.color: sheet.fieldRim
 
             Text {
-                x: 6
+                x: 6.5
                 y: 0
-                width: parent.width - 12
+                width: parent.width - 13
                 height: parent.height
                 visible: sheet.query === ""
                 text: sheet.matchNib ? "No Selection" : "Search"
@@ -143,9 +143,9 @@ Item {
 
             TextInput {
                 id: queryInput
-                x: 6
+                x: 6.5
                 y: 0
-                width: parent.width - 12
+                width: parent.width - 13
                 height: parent.height
                 text: sheet.query
                 onTextEdited: sheet.query = text
