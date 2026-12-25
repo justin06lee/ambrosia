@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string ownerSummary: "Shared Library"
     property string suggestedPeopleSummary: "No people selected"
     property bool suggestionsEnabled: true
@@ -37,10 +37,11 @@ Rectangle {
     component ShButton: Rectangle {
         property string label: ""
         signal clicked()
-        x: 98; height: 24; radius: 6
+        x: 98; height: 24; radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: parent.label
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -82,7 +83,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.checkInk
             font.family: Theme.uiFont
@@ -95,22 +96,22 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
     }
 
-    Text { x: 98; y: 20; width: 420; height: 16; text: root.ownerSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 98; y: 20.5; width: 420; height: 16; text: root.ownerSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     Rectangle { x: 20; y: 53.5; width: 554; height: 1; color: root.dividerColor }
 
-    Text { x: 98; y: 73; width: 120; height: 16; text: "Participants:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 98; y: 73.5; width: 120; height: 16; text: "Participants:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     ShButton { y: 110; width: 124; label: "Add Participants"; onClicked: root.addParticipantsClicked() }
     Rectangle { x: 20; y: 151.5; width: 554; height: 1; color: root.dividerColor }
 
     ShCheck { y: 171; width: 220; label: "Shared Library Suggestions"; checked: root.suggestionsEnabled; onToggled: root.suggestionsEnabled = !root.suggestionsEnabled }
-    Text { x: 98; y: 190; width: 396; height: 28; text: "Receive suggestions for photos and videos of selected people that you may want to add to the Shared Library."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); lineHeightMode: Text.FixedHeight; lineHeight: 14; wrapMode: Text.Wrap; renderType: Text.NativeRendering }
-    Text { x: 98; y: 234; width: 220; height: 16; text: "Suggest Moments That Include:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+    Text { x: 98; y: 190.5; width: 376; height: 28; text: "Receive suggestions for photos and videos of selected people that you may want to add to the Shared Library."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); lineHeightMode: Text.FixedHeight; lineHeight: 14; wrapMode: Text.Wrap; renderType: Text.NativeRendering }
+    Text { x: 98; y: 234.5; width: 220; height: 16; text: "Suggest Moments That Include:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     Text { x: 98; y: 271; width: 402; height: 14; text: root.suggestedPeopleSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
     ShButton { y: 293; width: 131.5; label: "Add Other People"; onClicked: root.addOtherPeopleClicked() }
     Rectangle { x: 20; y: 334.5; width: 554; height: 1; color: root.dividerColor }
 
     ShCheck { y: 354; width: 200; label: "Deletion Notifications"; checked: root.deletionNotifications; onToggled: root.deletionNotifications = !root.deletionNotifications }
-    Text { x: 98; y: 373; width: 374; height: 28; text: "Receive regular notifications when other participants delete content you added."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); lineHeightMode: Text.FixedHeight; lineHeight: 14; wrapMode: Text.Wrap; renderType: Text.NativeRendering }
+    Text { x: 98; y: 373.5; width: 374; height: 28; text: "Receive regular notifications when other participants delete content you added."; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); lineHeightMode: Text.FixedHeight; lineHeight: 14; wrapMode: Text.Wrap; renderType: Text.NativeRendering }
     Rectangle { x: 20; y: 418.5; width: 554; height: 1; color: root.dividerColor }
 
     ShButton { y: 438; width: 155.5; label: "Delete Shared Library"; onClicked: root.deleteSharedLibraryClicked() }
