@@ -60,7 +60,7 @@ Item {
             color: line.typedInto ? "#e8e7e6" : "#a6a5a4"
             font.family: Theme.uiFont
             font.pixelSize: 31
-            font.weight: 420
+            font.weight: 480
             font.letterSpacing: -0.7
             font.variableAxes: ({ "opsz": 31 })
             fontSizeMode: Text.HorizontalFit
@@ -91,7 +91,7 @@ Item {
                 color: "#858381"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 500
+                font.weight: 600
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
@@ -146,7 +146,7 @@ Item {
 
         Shape {
             x: 9.5
-            y: 9.5
+            y: 8.5
             width: 15
             height: 13
             opacity: swapArea.pressed ? 0.6 : 1

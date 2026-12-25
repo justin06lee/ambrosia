@@ -356,7 +356,7 @@ Window {
         { name: "(", label: "(" }, { name: ")", label: ")" }, { name: "mc", label: "mc" }, { name: "m+", label: "m+" }, { name: "m-", label: "m-" }, { name: "mr", label: "mr" },
         { name: "2nd", label: "2<sup style='font-size:12px'>nd</sup>" }, { name: "sq", label: "x<sup style='font-size:12px'>2</sup>" }, { name: "cube", label: "x<sup style='font-size:12px'>3</sup>" }, { name: "^", label: "x<sup style='font-size:12px'>y</sup>" },
         { name: "exp", label: "<i>e</i><sup style='font-size:12px'>x</sup>", also: { name: "ypow", label: "y<sup style='font-size:12px'>x</sup>" } }, { name: "pow10", label: "10<sup style='font-size:12px'>x</sup>", also: { name: "pow2", label: "2<sup style='font-size:12px'>x</sup>" } },
-        { name: "inv", label: "<sup style='font-size:11px'>1</sup>⁄<sub style='font-size:11px'>x</sub>" }, { name: "sqrt", label: "²√x", glyph: "root2" }, { name: "cbrt", label: "³√x", glyph: "root3" }, { name: "root", label: "ʸ√x", glyph: "rooty" },
+        { name: "inv", label: "<sup style='font-size:13px'>1</sup>⁄<sub style='font-size:13px'>x</sub>" }, { name: "sqrt", label: "²√x", glyph: "root2" }, { name: "cbrt", label: "³√x", glyph: "root3" }, { name: "root", label: "ʸ√x", glyph: "rooty" },
         { name: "ln", label: "ln", also: { name: "logy", label: "log<sub style='font-size:12px'>y</sub>" } }, { name: "log10", label: "log<sub style='font-size:12px'>10</sub>", also: { name: "log2", label: "log<sub style='font-size:12px'>2</sub>" } },
         { name: "fact", label: "x!" }, { name: "sin", label: "sin", also: { name: "asin", label: "sin<sup style='font-size:12px'>-1</sup>" } }, { name: "cos", label: "cos", also: { name: "acos", label: "cos<sup style='font-size:12px'>-1</sup>" } },
         { name: "tan", label: "tan", also: { name: "atan", label: "tan<sup style='font-size:12px'>-1</sup>" } }, { name: "e", label: "<i>e</i>" }, { name: "ee", label: "EE" },
@@ -1162,7 +1162,7 @@ Window {
                     required property var modelData
                     required property int index
                     x: win.scientific ? 10 + (6 + index % 4) * 66 : win.keysX + (index % 4) * win.keyPitch
-                    y: win.extra + (win.scientific ? 133 + Math.floor(index / 4) * 54 : win.keysY + Math.floor(index / 4) * win.keyPitch)
+                    y: win.extra + (win.rpn && !win.convert ? 1 : 0) + (win.scientific ? 133 + Math.floor(index / 4) * 54 : win.keysY + Math.floor(index / 4) * win.keyPitch)
                     width: win.scientific ? 60 : win.keySize
                     height: win.scientific ? 48 : win.keySize
                     name: modelData.name
@@ -1183,13 +1183,13 @@ Window {
                     required property int index
                     readonly property var now: win.second && modelData.also ? modelData.also : modelData
                     x: 10 + (index % 6) * 66
-                    y: win.extra + 133 + Math.floor(index / 6) * 54
+                    y: win.extra + (win.rpn && !win.convert ? 1 : 0) + 133 + Math.floor(index / 6) * 54
                     width: 60
                     height: 48
                     name: now.name
                     // The angle key says what it would change to.
                     label: now.name === "rad" ? ((win.sum.radians ?? false) ? "Deg" : "Rad") : now.label
-                    glyph: now.glyph ?? ""
+                    glyph: (win.rpn && now.name === "root") ? "rootx" : (now.glyph ?? "")
                     kind: "science"
                     lit: win.looksActive
                     dimmed: win.rpn && (now.name === "(" || now.name === ")")
