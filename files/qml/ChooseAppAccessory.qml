@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string filterLabel: "Recommended Applications"
     property bool showAlwaysOpenWith: true
     property bool alwaysOpenWith: true
@@ -24,8 +25,8 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOnFill: activeControls ? Theme.accent.bg : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     Text {
         x: 20; y: 9.5; width: 50; height: 16
@@ -58,7 +59,7 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 18.5; y: 6.5; width: 10; height: 11
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -70,8 +71,8 @@ Rectangle {
                 c.lineCap = "round"
                 c.lineJoin = "round"
                 c.beginPath()
-                c.moveTo(2.2, 4.0); c.lineTo(5.0, 1.4); c.lineTo(7.8, 4.0)
-                c.moveTo(2.2, 7.0); c.lineTo(5.0, 9.6); c.lineTo(7.8, 7.0)
+                c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0)
+                c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4)
                 c.stroke()
             }
         }
@@ -107,7 +108,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Always Open With"
             color: root.ctrlInk
             font.family: Theme.uiFont
