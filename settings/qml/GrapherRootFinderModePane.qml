@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 298
-    implicitHeight: 64
+    implicitHeight: 61
     width: implicitWidth
     height: implicitHeight
 
@@ -14,10 +14,11 @@ Item {
     property int modeIndex: 0
     signal modeSelected(int index)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color popBg: dark ? "#353333" : "#ebebeb"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color labelInk: dark ? "#fafafa" : "#060606"
+    readonly property color ink: dark ? "#dfdfdf" : "#232323"
+    readonly property color popBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color chevCol: dark ? "#dfdfdf" : "#232323"
 
     Rectangle {
         anchors.fill: parent
@@ -26,17 +27,18 @@ Item {
 
     Text {
         x: 20
-        y: 24
+        y: 22.5
         text: "Find:"
-        color: root.ink
+        color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 56
-        y: 20
+        y: 18.5
         width: 222
         height: 24
         radius: 6
@@ -49,7 +51,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
