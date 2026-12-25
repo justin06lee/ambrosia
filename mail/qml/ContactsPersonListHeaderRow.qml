@@ -14,7 +14,7 @@ Item {
     property string headerTitle: "Header Title"
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color textPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color textPrimary: "#5a677e"
 
     Rectangle {
         anchors.fill: parent
@@ -22,9 +22,9 @@ Item {
     }
 
     Text {
-        x: 5
-        y: 1
-        width: parent.width - 10
+        x: 7
+        y: 1.5
+        width: parent.width - 14
         height: 16
         text: root.headerTitle
         color: root.textPrimary
@@ -33,5 +33,7 @@ Item {
         font.weight: Font.Bold
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 }

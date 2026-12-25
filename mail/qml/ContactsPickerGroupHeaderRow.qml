@@ -22,9 +22,9 @@ Item {
     }
 
     Text {
-        x: 0
-        y: 3
-        width: parent.width - 1
+        x: 1.5
+        y: 3.5
+        width: parent.width - 2.5
         height: 15
         text: root.headerTitle
         color: root.textPrimary
@@ -33,5 +33,7 @@ Item {
         font.weight: Font.Bold
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 }

@@ -60,6 +60,8 @@ Item {
         color: root.inkSecondary
         font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     Text {
@@ -69,6 +71,8 @@ Item {
         font.family: Theme.uiFont; font.pixelSize: 12
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     Text {
@@ -78,6 +82,8 @@ Item {
         font.family: Theme.uiFont; font.pixelSize: 12
         wrapMode: Text.WordWrap
         lineHeightMode: Text.FixedHeight; lineHeight: 15
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     // Right status icon cluster: !!, muted bell, clock, paperclip, flag, star, puzzle (x=411.5..552.5)

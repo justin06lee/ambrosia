@@ -44,6 +44,8 @@ Item {
             text: pop.label
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.popupInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         Canvas {
             id: chev
@@ -82,6 +84,8 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.labelInk
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -94,6 +98,8 @@ Item {
         verticalAlignment: TextInput.AlignVCenter
         clip: true
         onTextEdited: root.subjectText = text
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Subject row: Priority popup + Signed/Encryption icons
@@ -140,6 +146,8 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 12
             color: root.labelInk
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 12 })
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -158,6 +166,8 @@ Item {
         text: "Signature:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.labelInk; verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     ComposePopup {
         x: 1070.5; y: 668; width: 139.5
@@ -171,6 +181,8 @@ Item {
         text: "Image Size:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.labelInk; verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     ComposePopup {
         x: 822; y: 702.5; width: 135
@@ -182,6 +194,8 @@ Item {
         text: "Send Web Content As:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.labelInk; verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     ComposePopup {
         x: 1101.5; y: 702.5; width: 108.5

@@ -116,6 +116,8 @@ Item {
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     // High-priority double exclamation mark (x=238.5, y=7.5, 10x15)
@@ -141,6 +143,8 @@ Item {
         color: root.inkSecondary
         font.family: Theme.uiFont; font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Text {
@@ -150,6 +154,8 @@ Item {
         font.family: Theme.uiFont; font.pixelSize: 11
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // "TO" pill badge (x=20, y=30.5, 18.5x9)
@@ -162,6 +168,8 @@ Item {
             color: root.badgeInk
             font.family: Theme.uiFont; font.pixelSize: 7; font.weight: Font.Bold
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 7 })
         }
     }
 
@@ -171,6 +179,8 @@ Item {
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 12
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     Text {
@@ -180,6 +190,8 @@ Item {
         font.family: Theme.uiFont; font.pixelSize: 12
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     // Status icons row: muted bell, clock, paperclip, flag, extension puzzle (x=275.5..378.5)
@@ -262,6 +274,8 @@ Item {
         font.family: Theme.uiFont; font.pixelSize: 12
         wrapMode: Text.WordWrap
         lineHeightMode: Text.FixedHeight; lineHeight: 15
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     MouseArea {

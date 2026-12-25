@@ -23,7 +23,7 @@ Item {
 
     Text {
         x: 0
-        y: 4
+        y: 4.5
         width: parent.width
         height: 16
         text: root.groupName
@@ -32,5 +32,7 @@ Item {
         font.pixelSize: 13
         elide: Text.ElideRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 }

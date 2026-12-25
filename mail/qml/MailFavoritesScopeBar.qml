@@ -75,6 +75,8 @@ Item {
             font.weight: Font.Bold
             color: root.mutedInk
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -96,6 +98,8 @@ Item {
         font.weight: Font.Bold
         color: root.strongInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Item {
@@ -110,6 +114,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: (!root.matchNib && root.searchScope === "All") ? root.strongInk : root.mutedInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -134,6 +140,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: (!root.matchNib && root.searchScope === "Selection") ? root.strongInk : root.mutedInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -229,6 +237,8 @@ Item {
             color: root.mutedInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
