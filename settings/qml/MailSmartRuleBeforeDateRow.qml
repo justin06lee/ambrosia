@@ -14,12 +14,12 @@ Item {
     property int fieldIndex: 0
     property var operators: ["is before the date", "is after the date", "is on the date"]
     property int operatorIndex: 0
-    property string dateValue: "9/  1/2007"
+    property string dateValue: "9/   1/2007"
     signal ruleChanged()
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     component SmallPopup: Rectangle {
@@ -28,7 +28,7 @@ Item {
         signal picked(int idx)
         height: 20
         radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 10
@@ -38,8 +38,8 @@ Item {
             text: (parent.currentIndex >= 0 && parent.currentIndex < parent.items.length) ? parent.items[parent.currentIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.dark ? "#dfdfdf" : "#232323"
+            font.letterSpacing: Theme.trackingFor(11)
         }
 
         Canvas {
@@ -54,7 +54,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
                 ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -92,9 +92,9 @@ Item {
 
     Rectangle {
         x: 279; y: -2; width: 70; height: 22; radius: 5.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#2e2c2c" : "#ebebeb"
+        border.color: root.dark ? "#333333" : "#e0e0e0"
 
         Rectangle {
             visible: root.dark
@@ -114,14 +114,14 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
             onTextEdited: { root.dateValue = text; root.ruleChanged() }
         }
     }
 
     Rectangle {
         x: 352; y: -1; width: 17; height: 20; radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Rectangle {
             x: 3; y: 9.5; width: parent.width - 6; height: 1
