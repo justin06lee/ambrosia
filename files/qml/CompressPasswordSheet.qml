@@ -87,27 +87,26 @@ Item {
             shadowScale: 1
         }
 
-        // Heading ("Choose a password for the archive.", 20, 20, 357×16 pt, 13pt Regular).
+        // Heading ("Choose a password for the archive.", 20, 20.5, 357×16 pt, 13pt Regular).
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 357
             height: 16
             text: "Choose a password for the archive."
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Password: label (78.5, 60, right edge 140.5).
+        // Password: label (78.5, 60.5, right edge 140.5).
         Text {
             x: 20
-            y: 60
+            y: 60.5
             width: 120.5
             height: 16
             text: "Password:"
@@ -116,7 +115,6 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -145,7 +143,6 @@ Item {
                 onTextEdited: sheet.password = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -158,10 +155,10 @@ Item {
             }
         }
 
-        // Verify password: label (40, 94, right edge 140.5).
+        // Verify password: label (40, 94.5, right edge 140.5).
         Text {
             x: 20
-            y: 94
+            y: 94.5
             width: 120.5
             height: 16
             text: "Verify password:"
@@ -170,7 +167,6 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -199,7 +195,6 @@ Item {
                 onTextEdited: sheet.verifyPassword = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -223,11 +218,11 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
@@ -251,11 +246,11 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Compress"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk
