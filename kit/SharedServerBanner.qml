@@ -61,7 +61,7 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
@@ -92,7 +92,7 @@ Rectangle {
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }

@@ -68,7 +68,7 @@ Rectangle {
     }
 
     Text { x: 94; y: 16; width: 472; height: 15; text: root.heading; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering }
-    Text { x: 94; y: 39; width: 472; height: 59; text: root.message; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; wrapMode: Text.WordWrap }
+    Text { x: 94; y: 39; width: 472; height: 59; text: root.message; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; wrapMode: Text.WordWrap }
 
     Item {
         id: trustChk
@@ -109,7 +109,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -150,7 +150,7 @@ Rectangle {
         Keys.onReturnPressed: event => { root.helpClicked(); event.accepted = true; }
         Keys.onEnterPressed: event => { root.helpClicked(); event.accepted = true; }
         Rectangle { visible: helpBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: helpBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 14 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: 500; font.variableAxes: ({ "opsz": 15 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 
@@ -167,7 +167,7 @@ Rectangle {
         Keys.onReturnPressed: event => { root.toggleCertificateClicked(); event.accepted = true; }
         Keys.onEnterPressed: event => { root.toggleCertificateClicked(); event.accepted = true; }
         Rectangle { visible: certBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: certBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
-        Text { anchors.centerIn: parent; text: root.showingCertificate ? "Hide Certificate" : "Show Certificate"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: root.showingCertificate ? "Hide Certificate" : "Show Certificate"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleCertificateClicked() }
     }
 
@@ -184,7 +184,7 @@ Rectangle {
         Keys.onReturnPressed: event => { root.cancelClicked(); event.accepted = true; }
         Keys.onEnterPressed: event => { root.cancelClicked(); event.accepted = true; }
         Rectangle { visible: cancelBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: cancelBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
@@ -201,7 +201,7 @@ Rectangle {
         Keys.onReturnPressed: event => { root.continueClicked(); event.accepted = true; }
         Keys.onEnterPressed: event => { root.continueClicked(); event.accepted = true; }
         Rectangle { visible: continueBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: continueBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
-        Text { anchors.centerIn: parent; text: "Continue"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "Continue"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.continueClicked() }
     }
 }
