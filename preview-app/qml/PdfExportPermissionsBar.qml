@@ -26,6 +26,7 @@ Rectangle {
             color: root.dark ? "#e5e5e5" : "#262626"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }

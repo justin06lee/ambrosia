@@ -65,10 +65,10 @@ Item {
             shadowScale: 1
         }
 
-        // Heading (101, 20, 290×48 pt, 13pt Bold).
+        // Heading (101, 20.5, 290×48 pt, 13pt Bold).
         Text {
             x: 101
-            y: 20
+            y: 20.5
             width: 290
             text: "Without the proper passwords, you do not have permission to print some of these documents."
             textFormat: Text.PlainText
@@ -83,17 +83,17 @@ Item {
             color: sheet.headingInk
         }
 
-        // Body (101, 76, 290×42 pt, 11pt Regular).
+        // Body (101, 76.5, 290×42 pt, 11pt Regular/Dark Medium).
         Text {
             x: 101
-            y: 76
-            width: 290
+            y: 76.5
+            width: sheet.dark ? 302 : 290
             text: "In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -116,7 +116,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk

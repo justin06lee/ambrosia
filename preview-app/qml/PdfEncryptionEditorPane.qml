@@ -61,7 +61,7 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; anchors.verticalCenter: parent.verticalCenter; text: pc.label; color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 22; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: pc.label; color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: pc.toggled() }
     }
 
@@ -69,12 +69,12 @@ Rectangle {
     PermCheck { y: 4; checked: root.requireOpenPassword; label: "Require Password To Open Document"; onToggled: root.requireOpenPassword = !root.requireOpenPassword }
 
     // Open Password / Verify fields
-    Text { x: 18; y: 32; width: 66; height: 16; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 16; y: 32.5; width: 66; height: 16; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 27; width: 222; height: 26; radius: 7; color: root.fieldBorder
         Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
     }
-    Text { x: 41; y: 64; width: 43; height: 16; text: "Verify:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 39; y: 64.5; width: 43; height: 16; text: "Verify:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 59; width: 222; height: 26; radius: 7; color: root.fieldBorder
         Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
@@ -84,11 +84,11 @@ Rectangle {
     Rectangle { x: 12; y: 106.5; width: 315; height: 1; color: root.sepColor }
 
     // Permissions section
-    Text { x: 20; y: 120; width: 120; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 120.5; width: 120; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Text {
-        x: 20; y: 144; width: 299; height: 32
+        x: 20; y: 144.5; width: root.dark ? 310 : 299; height: 32
         text: "Allow the following changes to be made without entering the owner password."
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
     }
 
     PermCheck { y: 184; checked: root.allowPrinting; label: "Printing"; onToggled: root.allowPrinting = !root.allowPrinting }
@@ -101,13 +101,13 @@ Rectangle {
     Rectangle { x: 12; y: 299.5; width: 315; height: 1; color: root.sepColor }
 
     // Owner Password section
-    Text { x: 20; y: 313; width: 140; height: 16; text: "Owner Password"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 18; y: 345; width: 66; height: 16; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 313.5; width: 140; height: 16; text: "Owner Password"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 16; y: 345.5; width: 66; height: 16; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 340; width: 222; height: 26; radius: 7; color: root.fieldBorder
         Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
     }
-    Text { x: 41; y: 377; width: 43; height: 16; text: "Verify:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 39; y: 377.5; width: 43; height: 16; text: "Verify:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 372; width: 222; height: 26; radius: 7; color: root.fieldBorder
         Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
@@ -116,18 +116,18 @@ Rectangle {
     // Bottom buttons: Reset (111.5,427 58.5×24), Cancel (182,427 66×24), Apply (260,427 59×24)
     Rectangle {
         x: 111.5; y: 427; width: 58.5; height: 24; radius: 7; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Reset"; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "Reset"; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.resetClicked() }
     }
     Rectangle {
         x: 182; y: 427; width: 66; height: 24; radius: 7; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
         x: 260; y: 427; width: 59; height: 24; radius: 7
         color: root.canApply ? root.btnFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Apply"; color: root.canApply ? root.bodyInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "Apply"; color: root.canApply ? root.bodyInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canApply; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.applyClicked() }
     }
 }

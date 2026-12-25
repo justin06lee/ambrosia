@@ -36,10 +36,10 @@ Rectangle {
     }
 
     Text {
-        x: 83; y: 224; width: 240; height: 16
+        x: 83; y: 224.5; width: 240; height: 16
         text: "This document is password protected."
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
@@ -48,7 +48,7 @@ Rectangle {
         x: 111.5; y: 248; width: 183.5; height: 14
         text: "Please enter the password below."
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
     }
@@ -60,13 +60,13 @@ Rectangle {
             Text {
                 anchors.centerIn: parent; visible: root.password.length === 0
                 text: "Password"; color: root.phInk
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             TextInput {
                 anchors.fill: parent; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password; Accessible.passwordEdit: true; text: root.password; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 13
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 onTextEdited: root.password = text
                 onAccepted: root.unlockSubmitted(root.password)
