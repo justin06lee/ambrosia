@@ -104,21 +104,21 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // "Name:" label: x=20, y=56.5, 13 pt Regular/Dark Medium
+        // "Name:" label: x=20, y=56.5, 13 pt Regular
         Text {
             x: 20; y: 56.5
             text: "Name:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Name field: x=70.5, y=51, w=310.5, h=26, radius=6
+        // Name field: x=70.5, y=51, w=310.5, h=26, radius=7
         Rectangle {
-            x: 70.5; y: 51; width: 310.5; height: 26; radius: 6
+            x: 70.5; y: 51; width: 310.5; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -132,7 +132,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.ink
@@ -169,18 +169,19 @@ Item {
             }
         }
 
-        // Cancel: x=212, y=92, w=80, h=24, radius=6
+        // Cancel: x=212, y=92, w=80, h=24, radius=7
         Rectangle {
-            x: 212; y: 92; width: 80; height: 24; radius: 6
+            x: 212; y: 92; width: 80; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -188,9 +189,9 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK: x=300, y=92, w=80, h=24, radius=6
+        // OK: x=300, y=92, w=80, h=24, radius=7
         Rectangle {
-            x: 300; y: 92; width: 80; height: 24; radius: 6
+            x: 300; y: 92; width: 80; height: 24; radius: 7
             color: (!sheet.activeControls || sheet.matchNib) ? sheet.btnFace
                 : !sheet.canSave ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
@@ -198,10 +199,11 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.dark || (sheet.activeControls && !sheet.matchNib && sheet.canSave)) ? 500 : 400
+                font.weight: (sheet.activeControls && !sheet.matchNib && sheet.canSave) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: (!sheet.activeControls || sheet.matchNib) ? sheet.bodyInk
                     : sheet.canSave ? "#ffffff" : sheet.disabledInk
