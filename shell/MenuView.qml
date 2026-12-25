@@ -80,9 +80,9 @@ Item {
     // (icons in macOS 27 menus indent only their own row).
     readonly property bool hasGutter: rows.anyCheck
 
-    // The field: exact macOS 27.3 Help search capsule (9pt top inset, 26pt tall, 360pt menu width).
+    // The field: exact macOS 27.3 Help search capsule (9pt top inset, 26pt tall, 360pt menu width, 6pt gap to first row).
     readonly property int fieldHeight: 26
-    readonly property real fieldRoom: !search ? 0 : (4 + fieldHeight + (rows.implicitHeight > 0 ? 3 : 4))
+    readonly property real fieldRoom: !search ? 0 : (4 + fieldHeight + (rows.implicitHeight > 0 ? 6 : 4))
     readonly property real naturalHeight: rows.implicitHeight + 2 * padding + fieldRoom
     readonly property bool overflow: maxHeight > 0 && naturalHeight > maxHeight
 
@@ -251,8 +251,9 @@ Item {
             x: 8
             anchors.verticalCenter: parent.verticalCenter
             name: "search"
-            size: 13
-            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.62) : Qt.rgba(0, 0, 0, 0.55)
+            size: 14
+            weight: 2.1
+            color: Theme.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.50)
         }
         TextInput {
             id: field
@@ -273,8 +274,8 @@ Item {
             onTextChanged: if (menu.searching) Popups.query = text
             Keys.forwardTo: menu.keysTo ? [menu.keysTo] : []
             cursorDelegate: Rectangle {
-                width: 1.5
-                radius: 0.75
+                width: 1.75
+                radius: 0.875
                 color: Theme.accent.bg
                 visible: field.activeFocus && field.cursorVisible
             }
@@ -283,9 +284,9 @@ Item {
                 visible: menu.searching && !field.activeFocus && field.text === ""
                 x: 0
                 anchors.verticalCenter: parent.verticalCenter
-                width: 1.5
-                height: 15
-                radius: 0.75
+                width: 1.75
+                height: 15.5
+                radius: 0.875
                 color: Theme.accent.bg
             }
 
@@ -293,7 +294,8 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.text === ""
                 text: "Search"
-                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(0, 0, 0, 0.45)
+                font.weight: 400
+                color: Theme.dark ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(0, 0, 0, 0.44)
             }
         }
         Rectangle {
@@ -535,7 +537,7 @@ Item {
         Icon {
             visible: row.hasIcon
             name: row.modelData.icon ?? ""
-            size: 14
+            size: menu.search ? 15 : 14
             x: 11.5
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
