@@ -126,7 +126,7 @@ Rectangle {
         Glyph {
             anchors.centerIn: parent
             name: "chevronDown"
-            size: 12
+            size: 13
             color: Look.glyph
         }
         MouseArea {

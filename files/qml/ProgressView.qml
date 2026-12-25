@@ -117,7 +117,7 @@ Rectangle {
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: 400
+                    font.weight: Theme.dark ? 500 : 400
                     font.variableAxes: ({ "opsz": 11 })
                     color: Finder.progressTitleInk
                     elide: Text.ElideMiddle
@@ -193,16 +193,16 @@ Rectangle {
                     TapHandler { onTapped: if (card.onStop) card.onStop(row.index) }
                 }
 
-                // Detail line ("1.69 GB of 2.52 GB – About 5 seconds", x=62, y=40 -> window y=64, 11pt Regular).
+                // Detail line ("1.69 GB of 2.52 GB – About 5 seconds", x=62, y=41.5 -> window y=65.5, 11pt).
                 Text {
                     x: Finder.progressMargin
-                    y: 40
+                    y: 41.5
                     width: parent.width - x - 20
                     text: row.jobDetail
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: 400
+                    font.weight: Theme.dark ? 500 : 400
                     font.variableAxes: ({ "opsz": 11 })
                     color: Finder.progressDetailInk
                     elide: Text.ElideRight
