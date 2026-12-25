@@ -22,15 +22,15 @@ Item {
     signal cancelClicked()
     signal applyClicked(int resizeModeIndex, string scalePercent, int qualityIndex, string dpiText)
 
-    readonly property color labelInk: root.isDark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlFill: root.isDark ? "#353333" : "#ebebeb"
-    readonly property color ctrlInk: root.isDark ? "#e0e0e0" : "#242424"
-    readonly property color fieldFill: root.isDark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: root.isDark ? "#383636" : "#d9d9d9"
+    readonly property color labelInk: root.isDark ? "#fafafa" : "#060606"
+    readonly property color ctrlFill: root.isDark ? "#303030" : "#e3e3e3"
+    readonly property color ctrlInk: root.isDark ? "#dfdfdf" : "#232323"
+    readonly property color fieldFill: root.isDark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: root.isDark ? "#333333" : "#d1d1d1"
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -41,8 +41,9 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -54,8 +55,9 @@ Item {
         text: root.currentSize
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -66,8 +68,9 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -86,8 +89,9 @@ Item {
             text: root.resizeModes[root.resizeModeIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -130,8 +134,9 @@ Item {
         text: "to:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -153,7 +158,9 @@ Item {
             text: root.scalePercent
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
+            renderType: Text.NativeRendering
             onTextEdited: root.scalePercent = text
         }
     }
@@ -165,8 +172,9 @@ Item {
         text: "%"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -177,8 +185,9 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -197,8 +206,9 @@ Item {
             text: root.qualityModes[root.qualityIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -243,8 +253,9 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -265,7 +276,9 @@ Item {
             text: root.dpiText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
+            renderType: Text.NativeRendering
             onTextEdited: root.dpiText = text
         }
     }
@@ -283,8 +296,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -307,8 +321,9 @@ Item {
             text: "Apply"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

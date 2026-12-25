@@ -19,12 +19,12 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
         x: 0; y: 0; width: 184; height: 24; radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 12
@@ -34,8 +34,9 @@ Item {
             text: root.palettes[root.paletteIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -47,7 +48,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.isDark ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.isDark ? "#dfdfdf" : "#232323"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -70,7 +71,7 @@ Item {
 
     Rectangle {
         x: 192; y: 0; width: 25; height: 24; radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Canvas {
             id: dotsCanvas
@@ -81,7 +82,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.fillStyle = root.isDark ? "#e0e0e0" : "#242424"
+                ctx.fillStyle = root.isDark ? "#dfdfdf" : "#232323"
                 var xs = [7.75, 12.5, 17.25]
                 for (var i = 0; i < xs.length; ++i) {
                     ctx.beginPath()
