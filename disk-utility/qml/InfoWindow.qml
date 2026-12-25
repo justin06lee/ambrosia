@@ -143,14 +143,18 @@ Window {
                             x: 18
                             width: 233
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: -0.5
+                            font.weight: 450
                             elide: Text.ElideRight
                             text: modelData[0]
                             color: Look.infoText
                         }
                         Label {
                             id: valLabel
-                            x: 259
+                            x: 258
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: -0.5
+                            font.weight: 450
                             text: modelData[1]
                             color: Look.infoText
                             onImplicitWidthChanged: {
@@ -176,11 +180,11 @@ Window {
             }
         }
 
-        // Right vertical scrollbar pill track & thumb (x=466..477, y=35.5..282).
+        // Right vertical scrollbar pill track & thumb (x=466..477, y=35..282).
         Rectangle {
             id: vTrack
             x: frame.width - 14
-            y: Look.titleBar + 3.5
+            y: Look.titleBar + 3
             width: 11
             height: Math.max(24, list.height - 6)
             radius: 5.5
@@ -271,14 +275,15 @@ Window {
                 window: win
             }
             Row {
-                x: 84
+                x: 82
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - 16
-                spacing: 4
+                spacing: 3
                 Item {
                     width: 16
                     height: 16
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -1
                     DiskIcon {
                         anchors.centerIn: parent
                         scale: 0.25

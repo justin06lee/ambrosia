@@ -95,7 +95,7 @@ Item {
             Glyph {
                 x: button.middle - width / 2
                 y: actions.glyphMiddle - height / 2
-                size: 20
+                size: 18
                 name: button.kind
                 color: button.ink
             }
