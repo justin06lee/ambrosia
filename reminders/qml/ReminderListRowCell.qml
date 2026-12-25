@@ -19,7 +19,7 @@ Item {
 
     readonly property color bgColor: root.dark ? "#242222" : "#ffffff"
     readonly property color primaryInk: root.dark ? "#fbfbfb" : "#050505"
-    readonly property color notesInk: root.dark ? "#b5b5b5" : "#616161"
+    readonly property color notesInk: root.dark ? "#c9c8c8" : "#404040"
     readonly property color ringInk: root.dark ? "#9c9b9b" : "#7f7f7f"
     readonly property color accentBlue: root.dark ? "#2997ff" : "#007aff"
 
@@ -74,6 +74,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.DemiBold
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Reminder title (x=53, y=8)
@@ -87,6 +89,10 @@ Item {
         color: root.primaryInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
+        font.letterSpacing: -0.15
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Notes line (x=26, y=25)
@@ -100,5 +106,9 @@ Item {
         color: root.notesInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.weight: Font.Medium
+        font.letterSpacing: -0.1
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 }

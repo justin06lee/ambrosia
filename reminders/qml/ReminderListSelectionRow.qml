@@ -71,5 +71,7 @@ Item {
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 }

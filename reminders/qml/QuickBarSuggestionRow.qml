@@ -17,7 +17,7 @@ Item {
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
-    readonly property color inkSecondary: dark ? "#dad9d9" : "#515151"
+    readonly property color inkSecondary: dark ? "#c9c8c8" : "#404040"
     readonly property color glyphColor: dark ? "#9c9b9b" : "#808080"
 
     onDarkChanged: iconCanvas.requestPaint()
@@ -56,8 +56,12 @@ Item {
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.weight: Font.Medium
+        font.letterSpacing: -0.25
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     Text {
@@ -68,5 +72,7 @@ Item {
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 }

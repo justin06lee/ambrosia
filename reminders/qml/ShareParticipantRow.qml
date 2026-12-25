@@ -45,6 +45,8 @@ Rectangle {
         font.pixelSize: 13
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     TextInput {
@@ -64,5 +66,7 @@ Rectangle {
             if (row.participantText.trim() !== "")
                 row.participantSubmitted(row.participantText.trim());
         }
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 }

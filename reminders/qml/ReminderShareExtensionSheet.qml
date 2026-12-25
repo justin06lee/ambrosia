@@ -47,7 +47,10 @@ Item {
         verticalAlignment: Text.AlignVCenter
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         color: root.primaryText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Top rule (y=39.5, h=1)
@@ -70,6 +73,8 @@ Item {
         color: root.primaryText
         clip: true
         onTextChanged: root.reminderBody = text
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Info (i) icon button (433, 61, 15x15)
@@ -125,6 +130,8 @@ Item {
         color: root.primaryText
         clip: true
         onTextEdited: root.reminderNotes = text
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Bottom rule (y=258.5, h=1)
@@ -145,6 +152,8 @@ Item {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         color: root.primaryText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Item {
@@ -164,6 +173,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.primaryText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         Canvas {
@@ -211,6 +222,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             id: cancelMa
@@ -232,6 +245,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.controlText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             id: addMa

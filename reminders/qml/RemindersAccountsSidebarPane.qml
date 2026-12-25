@@ -37,6 +37,8 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: root.textColor
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 13 })
             }
         }
     }
@@ -77,6 +79,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.textColor
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {

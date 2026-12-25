@@ -99,6 +99,8 @@ Item {
             font.pixelSize: 13
             font.weight: Font.Normal
             color: sheet.labelInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         Text {
@@ -113,6 +115,8 @@ Item {
             font.pixelSize: 13
             font.weight: Font.Normal
             color: sheet.labelInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         Text {
@@ -127,6 +131,8 @@ Item {
             font.pixelSize: 13
             font.weight: Font.Normal
             color: sheet.labelInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         // Failure table (20, 146, 640×312 pt).
@@ -158,6 +164,8 @@ Item {
                     font.weight: Font.Medium
                     color: sheet.labelInk
                     verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 11 })
                 }
 
                 Rectangle {
@@ -180,6 +188,8 @@ Item {
                     font.weight: Font.Medium
                     color: sheet.labelInk
                     verticalAlignment: Text.AlignVCenter
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 11 })
                 }
             }
 
@@ -225,6 +235,8 @@ Item {
                         color: sheet.labelInk
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        renderType: Text.NativeRendering
+                        font.variableAxes: ({ "opsz": 11 })
                     }
                     Text {
                         x: 163
@@ -238,6 +250,8 @@ Item {
                         color: sheet.labelInk
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        renderType: Text.NativeRendering
+                        font.variableAxes: ({ "opsz": 11 })
                     }
                 }
             }
@@ -260,6 +274,8 @@ Item {
                 font.pixelSize: 13
                 font.weight: Font.Normal
                 color: sheet.btnInk
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
@@ -289,6 +305,8 @@ Item {
                 font.pixelSize: 13
                 font.weight: Font.Normal
                 color: sheet.primaryInk
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             MouseArea {
