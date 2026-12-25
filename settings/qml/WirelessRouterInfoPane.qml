@@ -23,28 +23,30 @@ Item {
 
         Text {
             x: 20
-            y: 21
+            y: 20.5
             width: 406
             text: "Optionally, enter the make and model of your wireless router(s)\nand any other devices on your network below."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 20
-            y: 61
+            y: 60.5
             width: 406
             text: "When you are finished, click 'Continue' to move onto the\nnext screen."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             lineHeight: 16
             lineHeightMode: Text.FixedHeight
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // Rounded multiline text field: x=19..427 (w=408), y=99..283 (h=184), r=6
@@ -61,13 +63,14 @@ Item {
 
             Text {
                 x: 7
-                y: 6
+                y: 5.5
                 visible: routerEdit.text.length === 0
                 text: root.placeholderText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#9e9e9e" : "#767676"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                color: root.dark ? "#a8a8a8" : "#828282"
+                renderType: Text.NativeRendering
             }
 
             TextEdit {
@@ -81,6 +84,7 @@ Item {
                 text: root.routerText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#fafafa" : "#060606"
                 selectByMouse: true
                 onTextChanged: {

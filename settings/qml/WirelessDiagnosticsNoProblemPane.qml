@@ -19,13 +19,14 @@ Item {
 
     Text {
         x: 20
-        y: 20
+        y: 20.5
         text: "Your Wi-Fi connection appears to be working as expected."
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Bold
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -36,9 +37,10 @@ Item {
         lineHeight: 16
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dark ? "#d2d2d2" : "#404040"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -49,9 +51,10 @@ Item {
         lineHeight: 16
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        color: root.dark ? "#d2d2d2" : "#404040"
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -81,9 +84,9 @@ Item {
                 Rectangle {
                     visible: root.selectedOption === index
                     anchors.centerIn: parent
-                    width: 5
-                    height: 5
-                    radius: 2.5
+                    width: 4
+                    height: 4
+                    radius: 2
                     color: root.dark ? "#e3e2e2" : "#212121"
                 }
             }
@@ -94,9 +97,10 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 font.weight: Font.Normal
                 color: root.dark ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

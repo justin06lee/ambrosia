@@ -13,10 +13,10 @@ Item {
     property bool contactsOnly: true
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
     readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color cbTickInk: dark ? "#e3e2e2" : "#212121"
+    readonly property color cbOnFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbTickInk: dark ? "#e7e7e7" : "#2c2c2c"
 
     onDarkChanged: cbTick.requestPaint()
 
@@ -67,7 +67,8 @@ Item {
         text: "Show Only Requests from Contacts"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
