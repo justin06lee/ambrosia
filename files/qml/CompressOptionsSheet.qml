@@ -17,6 +17,7 @@ Item {
     property bool dark: Theme.dark
     property alias dk: root.dark
     property bool matchNib: false
+    property bool activeControls: true
     property alias cardItem: card
 
     property string selectedFormat: "Zip archive"
@@ -97,7 +98,8 @@ Item {
     readonly property color ctrlPressed: dk ? "#484747" : "#dadada"
     readonly property color cbOff: dk ? "#403f3f" : "#ebebeb"
     readonly property color cbDis: dk ? "#343232" : "#f5f5f5"
-    readonly property color cbOn: dk ? "#4c4b4b" : "#e2e2e2"
+    readonly property color cbOn: activeControls ? Theme.accent.bg : (dk ? "#4c4b4b" : "#e2e2e2")
+    readonly property color cbTick: activeControls ? "#ffffff" : textControl
     readonly property color chevronColor: dk ? "#e5e5e5" : "#262626"
     readonly property bool optionEnabled: !matchNib && selectedFormat === "Zip archive"
 
@@ -160,7 +162,7 @@ Item {
         y: 20
         width: 279
         height: 24
-        radius: 6
+        radius: 7
         color: popMa.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
@@ -182,11 +184,10 @@ Item {
         Canvas {
             property color ink: root.chevronColor
             onInkChanged: requestPaint()
-            anchors.right: parent.right
-            anchors.rightMargin: 8.5
-            anchors.verticalCenter: parent.verticalCenter
-            width: 10
-            height: 12
+            x: parent.width - 20
+            y: 4.5
+            width: 12
+            height: 15
             onPaint: {
                 var ctx = getContext("2d")
                 if (!ctx) return
@@ -196,10 +197,10 @@ Item {
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(2.4, 4.4); ctx.lineTo(5.0, 2.0); ctx.lineTo(7.6, 4.4)
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(2.4, 7.6); ctx.lineTo(5.0, 10.0); ctx.lineTo(7.6, 7.6)
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4)
                 ctx.stroke()
             }
         }
@@ -229,7 +230,7 @@ Item {
 
             Canvas {
                 visible: root.optionEnabled && root.optionChecked
-                property color ink: root.textControl
+                property color ink: root.cbTick
                 onInkChanged: requestPaint()
                 anchors.fill: parent
                 onPaint: {
@@ -275,7 +276,7 @@ Item {
         y: 56
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: cancelMa.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
@@ -303,7 +304,7 @@ Item {
         y: 56
         width: 85.5
         height: 24
-        radius: 6
+        radius: 7
         color: compMa.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
