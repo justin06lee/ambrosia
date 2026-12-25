@@ -95,7 +95,7 @@ Rectangle {
         y: 65 + root.yOff
         width: 248
         height: 26
-        radius: 6
+        radius: 7
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
         border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
@@ -121,11 +121,12 @@ Rectangle {
         y: 100 + root.yOff
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.btnInk
             font.family: Theme.uiFont
@@ -146,11 +147,12 @@ Rectangle {
         y: 100 + root.yOff
         width: 72
         height: 24
-        radius: 6
+        radius: 7
         color: root.activeControls ? root.accentBlue : root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont

@@ -120,10 +120,10 @@ Item {
             }
         }
 
-        // Bold 13pt heading (100, 18, 360×32)
+        // Bold 13pt heading (100, 17.5, 360×32)
         Text {
             x: 100
-            y: 18
+            y: 17.5
             width: 360
             text: "Would you like to make Calendar your default calendar application?"
             color: sheet.headingInk
@@ -137,10 +137,10 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // 11pt body (100, 58, 360×28)
+        // 11pt body (100, 57.5, 360×28)
         Text {
             x: 100
-            y: 58
+            y: 57.5
             width: 360
             text: "Calendar will be used to open calendars, event invitations, and calendar subscriptions."
             color: sheet.bodyInk
@@ -192,7 +192,7 @@ Item {
             }
 
             Text {
-                x: 19
+                x: 17.5
                 y: 0
                 height: 14
                 text: "Don’t show this dialog again"
@@ -210,17 +210,18 @@ Item {
             }
         }
 
-        // Cancel button (268, 127, 72×24, r=6)
+        // Cancel button (268, 127, 72×24, r=7)
         Rectangle {
             x: 268
             y: 127
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -236,17 +237,18 @@ Item {
             }
         }
 
-        // Make Default button (352, 127, 104×24, r=6)
+        // Make Default button (352, 127, 104×24, r=7)
         Rectangle {
             x: 352
             y: 127
             width: 104
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Make Default"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
