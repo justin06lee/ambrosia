@@ -23,7 +23,7 @@ Rectangle {
     readonly property color btnFill: dark ? "#424141" : "#e9e9e9"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color mutedInk: dark ? "#8b8b8b" : "#6c6c6c"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#2f2f2f"
     readonly property color a11yRim: dark ? "#8e8c8a" : "#707070"
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
@@ -93,7 +93,7 @@ Rectangle {
             color: root.mutedInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter
@@ -116,12 +116,13 @@ Rectangle {
             Rectangle { visible: connectBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: connectBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 1.5
                 text: "Connect As..."
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: root.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
@@ -148,7 +149,7 @@ Rectangle {
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: root.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
