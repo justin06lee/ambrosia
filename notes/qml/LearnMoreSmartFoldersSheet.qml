@@ -15,8 +15,8 @@ Item {
 
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#c8c7c7" : "#444444"
-    readonly property color linkBlue: dark ? "#3395ff" : "#0168da"
+    readonly property color bodyInk: dark ? "#d9d9d9" : "#515151"
+    readonly property color linkBlue: "#007aff"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -111,10 +111,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Intro (x=32, y=150, w=516)
+        // Intro (x=32, y=150.5, w=516)
         Text {
             x: 32
-            y: 150
+            y: 150.5
             width: 516
             text: "Smart Folders let you automatically collect notes based on filters. You can choose to include notes based on:"
             color: sheet.bodyInk
@@ -179,10 +179,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Example body (x=32, y=465, w=516)
+        // Example body (x=32, y=465.5, w=516)
         Text {
             x: 32
-            y: 465
+            y: 465.5
             width: 516
             text: "Combine a #Recipes tag filter with a creation date filter for a Smart Folder with recipes gathered in the past month."
             color: sheet.bodyInk
@@ -212,11 +212,11 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Bullets (x=32, y=542, w=528)
+        // Bullets (x=32, y=542.5, w=508)
         Text {
             x: 32
-            y: 542
-            width: 528
+            y: 542.5
+            width: 508
             text: sheet.matchNib ? "• To make a Smart Folder, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE, then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder." : "• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder."
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -229,10 +229,10 @@ Item {
             wrapMode: Text.WordWrap
         }
 
-        // "Learn more about tags…" link (x=32, y=608, h=16)
+        // "Learn more about tags…" link (x=32, y=608.5, h=16)
         Text {
             x: 32
-            y: 608
+            y: 608.5
             height: 16
             text: sheet.matchNib ? "Learn more about tags..." : "Learn more about tags…"
             color: sheet.linkBlue
@@ -253,10 +253,10 @@ Item {
             }
         }
 
-        // Footer guide line (x=32, y=640, w=516)
+        // Footer guide line (x=32, y=640.5, w=516)
         Text {
             x: 32
-            y: 640
+            y: 640.5
             width: 516
             text: sheet.matchNib ? "Check out our _HOW_TO_DO_NOT_LOCALIZE for even more ideas on how to use Smart Folders." : "Check out the Notes User Guide for even more ideas on how to use Smart Folders."
             color: sheet.bodyInk

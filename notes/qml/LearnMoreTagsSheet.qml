@@ -15,8 +15,8 @@ Item {
 
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#c8c7c7" : "#444444"
-    readonly property color linkBlue: dark ? "#3395ff" : "#0168da"
+    readonly property color bodyInk: dark ? "#d9d9d9" : "#515151"
+    readonly property color linkBlue: "#007aff"
 
     function open() { visible = true; }
     function dismiss() { visible = false; }
@@ -82,7 +82,7 @@ Item {
         }
 
         Text {
-            x: 32; y: 150; width: 588
+            x: 32; y: 150.5; width: 588
             text: "Tags let you quickly and automatically organize notes.\n\nJust type your tag anywhere in the body of a note. You can add multiple tags to a note to categorize it with multiple topics - for example #Activities, #Cooking, and #Kids.\n\nYou can use the tag browser or search bar to filter or find notes based on tags. "
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -101,7 +101,7 @@ Item {
         }
 
         Text {
-            x: 32; y: 291; width: 588
+            x: 32; y: 291.5; width: 588
             text: "Folders are a great way to organize your notes into broad areas like work or personal projects. Tags work well for more specific categories like #Hiring or #Taxes."
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -120,7 +120,7 @@ Item {
         }
 
         Text {
-            x: 32; y: 368; width: 588
+            x: 32; y: 368.5; width: 588
             text: "• Type #, then a keyword to create or use a tag in your note. \n• Look out for tag suggestions as you type."
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -139,7 +139,7 @@ Item {
         }
 
         Text {
-            x: 32; y: 445; width: 588; height: 16
+            x: 32; y: 445.5; width: 588; height: 16
             text: "Any tag you create is automatically added as a button in the tag browser."
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -195,9 +195,9 @@ Item {
             }
         }
 
-        // Drag/drop instructions (x=32, y=577)
+        // Drag/drop instructions (x=32, y=577.5)
         Text {
-            x: 32; y: 577; width: 588
+            x: 32; y: 577.5; width: 588
             text: "Just click one or more tag buttons to view tagged notes across all of your folders.\n\nYou can also use the browser to add tags to a note. Just drag and drop a note onto a tag button."
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -216,7 +216,7 @@ Item {
         }
 
         Text {
-            x: 32; y: 670; width: 588; height: 16
+            x: 32; y: 670.5; width: 588; height: 16
             text: "Create custom Smart Folders to gather and view notes you have tagged."
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -224,9 +224,9 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // "Learn More…" link (x=32, y=702, h=16)
+        // "Learn More…" link (x=32, y=702.5, h=16)
         Text {
-            x: 32; y: 702; height: 16
+            x: 32; y: 702.5; height: 16
             text: sheet.matchNib ? "Learn More..." : "Learn More…"
             color: sheet.linkBlue
             renderType: Text.NativeRendering
