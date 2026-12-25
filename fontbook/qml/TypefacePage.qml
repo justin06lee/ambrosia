@@ -17,7 +17,7 @@ Item {
     readonly property var family: window.openedFamily
     readonly property var style: family?.styles[window.openedStyle] ?? null
     readonly property int size: Math.max(12, Book.specimenSize(window.sizes.page) - 2)
-    readonly property int box: Book.glyphBox(window.sizes.page) + 3
+    readonly property int box: Book.glyphBox(window.sizes.page) + 4
     readonly property real avail: Math.max(box, width - 50 - 67)
     readonly property var fit: Book.columns(avail, box, 25)
     readonly property color ink: window.looksActive ? Look.text : Look.textInactive
@@ -136,6 +136,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: heading.open ? "chevronDown" : "chevronRight"
             size: 12
+            weight: 1.75
             color: Look.pageHeading
         }
         MouseArea { anchors.fill: parent; onClicked: heading.toggled() }
@@ -196,6 +197,7 @@ Item {
                 font.styleName: page.style?.name ?? ""
                 font.pixelSize: page.size
                 color: page.ink
+                renderType: Text.NativeRendering
                 selectionColor: Theme.textHighlight
                 selectedTextColor: page.ink
                 selectByMouse: true
@@ -247,6 +249,7 @@ Item {
                     font.styleName: page.style?.name ?? ""
                     font.pixelSize: Math.max(12, Math.round(page.box * 0.56))
                     color: page.ink
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent

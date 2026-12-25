@@ -478,7 +478,7 @@ Item {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round";
                     ctx.beginPath(); ctx.moveTo(2, 5.2); ctx.lineTo(5, 2.2); ctx.lineTo(8, 5.2); ctx.moveTo(2, 8.8); ctx.lineTo(5, 11.8); ctx.lineTo(8, 8.8); ctx.stroke();
                 }
             }
@@ -569,7 +569,7 @@ Item {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
-                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.35; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                    ctx.strokeStyle = inkColor; ctx.lineWidth = 1.65; ctx.lineCap = "round"; ctx.lineJoin = "round";
                     ctx.beginPath(); ctx.moveTo(2, 5.2); ctx.lineTo(5, 2.2); ctx.lineTo(8, 5.2); ctx.moveTo(2, 8.8); ctx.lineTo(5, 11.8); ctx.lineTo(8, 8.8); ctx.stroke();
                 }
             }

@@ -96,7 +96,7 @@ Item {
         anchors.centerIn: parent
         width: 388
         height: 108
-        radius: sheet.matchNib ? 0 : 16
+        radius: sheet.matchNib ? 0 : 17
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
         border.color: sheet.dark ? "#393838" : "#e8e8e8"
@@ -128,11 +128,11 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Numeric text field (x=87.5, y=19, w=213.5, h=26, r=7) with 3 pt macOS 27.3 focus ring
+        // Numeric text field (x=87.5, y=20, w=205.5, h=25, r=7) with 3 pt macOS 27.3 focus ring
         Rectangle {
             id: fieldBox
             readonly property bool focused: sizeInput.activeFocus || sheet.forceFocus
-            x: 87.5; y: 19; width: 213.5; height: 26; radius: 7
+            x: 87.5; y: 20; width: 205.5; height: 25; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: focused ? sheet.focusInner : sheet.fieldRim
@@ -218,10 +218,10 @@ Item {
             }
         }
 
-        // Unit pop-up button (x=308.5, y=20, w=59.5, h=24, r=6)
+        // Unit pop-up button (x=300.5, y=20.5, w=67.5, h=24, r=6)
         Rectangle {
             id: unitBtn
-            x: 308.5; y: 20; width: 59.5; height: 24; radius: 6
+            x: 300.5; y: 20.5; width: 67.5; height: 24; radius: 6
             color: unitMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
@@ -248,7 +248,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.65;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -354,7 +354,7 @@ Item {
                 text: "Resize"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && sheet.canSubmit) ? 500 : 400
+                font.weight: (sheet.activeControls && sheet.canSubmit) ? 600 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canSubmit ? "#ffffff" : sheet.disabledInk
