@@ -417,7 +417,7 @@ Item {
                 text: sheet.panelTitle
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: 500
                 font.variableAxes: ({ "opsz": 11 })
                 color: sheet.titleInk
                 renderType: Text.NativeRendering
@@ -553,7 +553,7 @@ Item {
                     text: "Auto Levels"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: 400
+                    font.weight: 500
                     font.variableAxes: ({ "opsz": 13 })
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
@@ -695,7 +695,7 @@ Item {
                     text: "Reset All"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: 400
+                    font.weight: 500
                     font.variableAxes: ({ "opsz": 13 })
                     color: sheet.modified ? sheet.bodyInk : sheet.disabledInk
                     renderType: Text.NativeRendering

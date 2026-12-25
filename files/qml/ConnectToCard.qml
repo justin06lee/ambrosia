@@ -271,7 +271,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: 400
+                    font.weight: sheet.dark ? 500 : 400
                     font.variableAxes: ({ "opsz": 13 })
                     color: sheet.ink
                     selectionColor: Theme.textHighlight
@@ -319,6 +319,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Server Address"
                     font.pixelSize: 13
+                    font.weight: sheet.dark ? 500 : 400
                     color: sheet.dark ? "#9a9a9a" : "#9a9a9a"
                 }
 
@@ -365,7 +366,7 @@ Item {
                 y: 58
                 text: "Favorite Servers:"
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 color: sheet.ink
             }
 
@@ -538,8 +539,8 @@ Item {
                 Label {
                     anchors.centerIn: parent
                     text: "?"
-                    font.pixelSize: 13
-                    font.weight: 400
+                    font.pixelSize: 15
+                    font.weight: 500
                     color: sheet.btnInk
                 }
                 MouseArea {
@@ -563,6 +564,7 @@ Item {
                     anchors.centerIn: parent
                     text: "Browse"
                     font.pixelSize: 13
+                    font.weight: sheet.dark ? 500 : 400
                     color: sheet.btnInk
                 }
                 MouseArea {
@@ -590,7 +592,7 @@ Item {
                     anchors.centerIn: parent
                     text: "Connect"
                     font.pixelSize: 13
-                    font.weight: sheet.canConnect ? 500 : 400
+                    font.weight: sheet.canConnect || sheet.dark ? 500 : 400
                     color: sheet.canConnect ? "#ffffff" : sheet.disabledInk
                 }
                 MouseArea {

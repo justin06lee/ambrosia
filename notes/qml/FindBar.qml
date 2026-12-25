@@ -125,11 +125,13 @@ Rectangle {
         }
         TextInput {
             id: entry
-            x: field.glyph === "search" ? 22.5 : field.glyph !== "" ? 24 : 8
+            x: field.glyph === "search" ? 24.5 : field.glyph !== "" ? 24 : 8
             width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: bar.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 11 })
             color: bar.dark ? "#fafafa" : "#060606"
             selectionColor: Look.selection
             selectedTextColor: Look.text
@@ -168,6 +170,7 @@ Rectangle {
             visible: entry.text === ""
             text: field.hint
             font.pixelSize: 11
+            font.weight: bar.dark ? 500 : 400
             color: bar.dark ? "#adadad" : "#8a8a8a"
         }
         Label {
@@ -339,6 +342,7 @@ Rectangle {
             anchors.centerIn: parent
             text: "Done"
             font.pixelSize: 11
+            font.weight: bar.dark ? 500 : 400
             color: bar.btnText
         }
         MouseArea {
@@ -379,6 +383,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "Replace"
             font.pixelSize: 11
+            font.weight: bar.dark ? 500 : 400
             color: bar.dark ? "#dedddd" : "#272727"
         }
         MouseArea {
@@ -391,9 +396,9 @@ Rectangle {
         id: replace
         visible: bar.replacing && bar.can
         x: 7
-        y: 29
+        y: 30
         width: search.width
-        height: 24
+        height: 22
         hint: "Replace"
         onAccepted: bar.replaceOne()
     }
@@ -422,6 +427,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "Replace"
                 font.pixelSize: 11
+                font.weight: bar.dark ? 500 : 400
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }
@@ -451,6 +457,7 @@ Rectangle {
                 anchors.centerIn: parent
                 text: "All"
                 font.pixelSize: 11
+                font.weight: bar.dark ? 500 : 400
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }
