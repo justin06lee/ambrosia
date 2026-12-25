@@ -50,13 +50,13 @@ Item {
             }
         }
     }
-    Text { x: 29; y: 13; text: "Create new presentation"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 28; y: 13.5; text: "Create new presentation"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     MouseArea {
         x: 10; y: 11; width: 150; height: 18; cursorShape: Qt.PointingHandCursor
         onClicked: { root.createNewPresentation = !root.createNewPresentation; cb1.requestPaint(); root.optionToggled() }
     }
 
-    Text { x: 165; y: 13; text: "Document size:"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; renderType: Text.QtRendering }
+    Text { x: 165; y: 13.5; text: "Document size:"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
 
     // Document size popup (255, 10, 85x20, r=5)
     Rectangle {
@@ -64,7 +64,7 @@ Item {
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.documentSizes[root.documentSizeIndex]
-            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         }
         Canvas {
             id: sizeChev; x: 66.5; y: 2; width: 14; height: 16
@@ -95,7 +95,7 @@ Item {
             }
         }
     }
-    Text { x: 29; y: 33.5; text: "Scale images to fill slides"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 28; y: 34; text: "Scale images to fill slides"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     MouseArea {
         x: 10; y: 31.5; width: 160; height: 18; cursorShape: Qt.PointingHandCursor
         onClicked: { root.scaleImagesToFill = !root.scaleImagesToFill; cb2.requestPaint(); root.optionToggled() }
@@ -115,7 +115,7 @@ Item {
             }
         }
     }
-    Text { x: 29; y: 53; text: "Use image descriptions for slide presenter notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 28; y: 53.5; text: "Use image descriptions for slide presenter notes"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     MouseArea {
         x: 10; y: 51; width: 280; height: 18; cursorShape: Qt.PointingHandCursor
         onClicked: { root.useImageDescriptions = !root.useImageDescriptions; cb3.requestPaint(); root.optionToggled() }
@@ -135,7 +135,7 @@ Item {
             }
         }
     }
-    Text { x: 29; y: 72; text: "Begin the Keynote presentation"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering }
+    Text { x: 28; y: 72.5; text: "Begin the Keynote presentation"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering }
     MouseArea {
         x: 10; y: 70; width: 185; height: 18; cursorShape: Qt.PointingHandCursor
         onClicked: { root.beginPresentation = !root.beginPresentation; cb4.requestPaint(); root.optionToggled() }
@@ -147,7 +147,7 @@ Item {
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.startModes[root.startModeIndex]
-            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         }
         Canvas {
             id: modeChev; x: 175.5; y: 2; width: 14; height: 16
