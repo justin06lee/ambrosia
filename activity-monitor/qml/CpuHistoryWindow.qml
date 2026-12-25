@@ -11,8 +11,9 @@ Window {
 
     required property var monitor
     readonly property var histories: monitor.stats.coreHistory.length > 0 ? monitor.stats.coreHistory : [[]]
-    readonly property int cols: histories.length <= 2 ? 1 : (histories.length <= 8 ? 2 : 4)
+    readonly property int cols: histories.length <= 2 ? 1 : (histories.length <= 16 ? 2 : 4)
     readonly property int rows: Math.max(1, Math.ceil(histories.length / cols))
+    readonly property int utilBar: 24
 
     property int menusOpen: 0
     property bool shellOpen: false
@@ -27,10 +28,10 @@ Window {
             showMaximized();
     }
 
-    width: Math.max(260, cols * 204 + 16)
-    height: Math.max(140, Look.titleBar + rows * 44 + 16)
+    width: Math.max(260, cols * 200 + 8)
+    height: Math.max(140, utilBar + rows * 84 + 8)
     minimumWidth: 220
-    minimumHeight: Look.titleBar + 64
+    minimumHeight: utilBar + 64
     visible: false
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | (keepOnTop ? Qt.WindowStaysOnTopHint : 0)
@@ -72,18 +73,19 @@ Window {
     Rectangle {
         id: frame
         anchors.fill: parent
-        radius: Look.inspectorRadius
-        color: "#1a1a1a"
-        border.width: 1
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : Look.rim
+        radius: 12
+        color: Look.dark ? "#32302d" : "#eeeceb"
+        border.width: 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#43413f" : "#d8d8d7")
+        clip: true
 
-        // Title bar (32pt, draggable)
+        // Utility title bar (24pt, draggable) matching macOS 27.3 CPU History panel
         Rectangle {
             width: parent.width
-            height: Look.titleBar
-            topLeftRadius: Look.inspectorRadius
-            topRightRadius: Look.inspectorRadius
-            color: Look.inspectorBar
+            height: win.utilBar
+            topLeftRadius: 12
+            topRightRadius: 12
+            color: Look.dark ? "#312e2d" : "#ffffff"
 
             DragHandler {
                 target: null
@@ -93,48 +95,78 @@ Window {
                 onDoubleTapped: App.titleBarDoubleClick(win)
             }
 
-            TrafficLights {
-                x: 11
-                anchors.verticalCenter: parent.verticalCenter
-                window: win
-                zoomable: true
+            Row {
+                x: 8
+                y: 7
+                spacing: 7
+                HoverHandler { id: lightHover }
+                Repeater {
+                    model: [
+                        { label: "Close", rimL: "#de463c", rimD: "#d4554c", topL: "#ff736a", midL: "#fb746e", botL: "#f78b84", topD: "#fa6a5f", midD: "#f55a50", botD: "#ef6b63", act: () => win.close() },
+                        { label: "Minimize", rimL: "#d99616", rimD: "#d39118", topL: "#ffd34d", midL: "#fec331", botL: "#fbd05c", topD: "#ffd252", midD: "#febe2e", botD: "#f6c64d", act: () => win.showMinimized() },
+                        { label: "Zoom", rimL: "#25ad36", rimD: "#22a732", topL: "#61d84e", midL: "#55cc41", botL: "#71d243", topD: "#38cf4d", midD: "#27c100", botD: "#2ec92e", act: () => win.toggleZoom() },
+                    ]
+                    Rectangle {
+                        id: uLight
+                        required property var modelData
+                        readonly property bool lit: win.looksActive || lightHover.hovered
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#575655" : "#f0f0f2")
+                        border.width: lit ? 0 : (Look.dark ? 0.5 : 0.75)
+                        border.color: Look.dark ? "#6b6a69" : "#d4d3d7"
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 0.75
+                            radius: width / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: uLight.lit ? (Look.dark ? uLight.modelData.topD : uLight.modelData.topL) : (Look.dark ? "#5c5b5a" : "#f5f5f7") }
+                                GradientStop { position: 0.55; color: uLight.lit ? (Look.dark ? uLight.modelData.midD : uLight.modelData.midL) : (Look.dark ? "#555453" : "#efeff1") }
+                                GradientStop { position: 1.0; color: uLight.lit ? (Look.dark ? uLight.modelData.botD : uLight.modelData.botL) : (Look.dark ? "#525150" : "#ebecef") }
+                            }
+                        }
+                        TapHandler { onTapped: uLight.modelData.act() }
+                    }
+                }
             }
 
             Label {
                 anchors.centerIn: parent
                 text: "CPU History"
-                font.pixelSize: 13
-                font.weight: 600
-                color: win.looksActive ? Look.title : Look.titleInactive
+                font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
+                color: win.looksActive ? (Look.dark ? "#d8d8d8" : "#4c4c4c") : (Look.dark ? "#757473" : "#b2b2b2")
             }
 
             Rectangle {
-                y: parent.height - 1
+                y: parent.height - 0.5
                 width: parent.width
-                height: 1
-                color: Look.inspectorBarRule
+                height: 0.5
+                color: Look.dark ? "#43413f" : "#d8d8d7"
             }
         }
 
-        // Per-core history grid filling the body
+        // Per-core history grid filling the body (4 pt outer & inner gutters)
         Item {
-            x: 8
-            y: Look.titleBar + 8
-            width: parent.width - 16
-            height: parent.height - Look.titleBar - 16
+            x: 4
+            y: win.utilBar + 4
+            width: parent.width - 8
+            height: parent.height - win.utilBar - 8
 
             Grid {
                 anchors.fill: parent
                 columns: win.cols
-                spacing: 2
+                spacing: 4
 
                 Repeater {
                     model: win.histories
                     CpuHistoryTile {
                         required property int index
                         required property var modelData
-                        width: Math.max(40, (parent.width - (win.cols - 1) * 2) / win.cols)
-                        height: Math.max(32, (parent.height - (win.rows - 1) * 2) / win.rows)
+                        width: Math.max(40, (parent.width - (win.cols - 1) * 4) / win.cols)
+                        height: Math.max(32, (parent.height - (win.rows - 1) * 4) / win.rows)
                         dark: Look.dark
                         coreLabel: "Core " + (index + 1)
                         samples: modelData

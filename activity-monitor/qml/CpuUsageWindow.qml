@@ -13,10 +13,11 @@ Window {
     readonly property var cores: monitor.stats.coreUsage.length > 0 ? monitor.stats.coreUsage : [{ user: 0, system: 0, total: 0 }]
     readonly property int perRow: cores.length > 16 ? Math.ceil(cores.length / 2) : cores.length
     readonly property int rowCount: Math.max(1, Math.ceil(cores.length / Math.max(1, perRow)))
-    readonly property int pad: 10
-    readonly property int gap: 6
+    readonly property int utilBar: 24
+    readonly property int pad: 8
+    readonly property int gap: 8
     readonly property int contentW: Math.max(172, pad * 2 + perRow * 30 + Math.max(0, perRow - 1) * gap)
-    readonly property int contentH: Look.titleBar + pad * 2 + rowCount * 89 + Math.max(0, rowCount - 1) * gap
+    readonly property int contentH: utilBar + 17 + rowCount * 89 + Math.max(0, rowCount - 1) * gap
 
     property int menusOpen: 0
     property bool shellOpen: false
@@ -72,18 +73,19 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: Look.inspectorRadius
+        radius: 12
         color: Look.dark ? "#313030" : "#eeeceb"
-        border.width: 1
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : Look.rim
+        border.width: 0.5
+        border.color: (Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#424141" : "#d8d8d7")
+        clip: true
 
-        // Title bar (32pt, draggable)
+        // Blank 24pt utility title bar matching macOS 27.3 CPU Usage floating window
         Rectangle {
             width: parent.width
-            height: Look.titleBar
-            topLeftRadius: Look.inspectorRadius
-            topRightRadius: Look.inspectorRadius
-            color: Look.inspectorBar
+            height: win.utilBar
+            topLeftRadius: 12
+            topRightRadius: 12
+            color: Look.dark ? "#313030" : "#ffffff"
 
             DragHandler {
                 target: null
@@ -91,32 +93,53 @@ Window {
             }
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
-            TrafficLights {
-                x: 11
-                anchors.verticalCenter: parent.verticalCenter
-                window: win
-                zoomable: false
-            }
-
-            Label {
-                anchors.centerIn: parent
-                text: "CPU Usage"
-                font.pixelSize: 13
-                font.weight: 600
-                color: win.looksActive ? Look.title : Look.titleInactive
+            Row {
+                x: 8
+                y: 7
+                spacing: 7
+                HoverHandler { id: lightHover }
+                Repeater {
+                    model: [
+                        { label: "Close", on: true, rimL: "#de463c", rimD: "#d4554c", topL: "#ff736a", midL: "#fb746e", botL: "#f78b84", topD: "#fa6a5f", midD: "#f55a50", botD: "#ef6b63", act: () => win.close() },
+                        { label: "Minimize", on: true, rimL: "#d99616", rimD: "#d39118", topL: "#ffd34d", midL: "#fec331", botL: "#fbd05c", topD: "#ffd252", midD: "#febe2e", botD: "#f6c64d", act: () => win.showMinimized() },
+                        { label: "Zoom", on: false, rimL: "#25ad36", rimD: "#22a732", topL: "#61d84e", midL: "#55cc41", botL: "#71d243", topD: "#38cf4d", midD: "#27c100", botD: "#2ec92e", act: () => {} },
+                    ]
+                    Rectangle {
+                        id: uLight
+                        required property var modelData
+                        readonly property bool lit: modelData.on && (win.looksActive || lightHover.hovered)
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#575655" : "#f0f0f2")
+                        border.width: lit ? 0 : (Look.dark ? 0.5 : 0.75)
+                        border.color: Look.dark ? "#6b6a69" : "#d4d3d7"
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 0.75
+                            radius: width / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: uLight.lit ? (Look.dark ? uLight.modelData.topD : uLight.modelData.topL) : (Look.dark ? "#5c5b5a" : "#f5f5f7") }
+                                GradientStop { position: 0.55; color: uLight.lit ? (Look.dark ? uLight.modelData.midD : uLight.modelData.midL) : (Look.dark ? "#555453" : "#efeff1") }
+                                GradientStop { position: 1.0; color: uLight.lit ? (Look.dark ? uLight.modelData.botD : uLight.modelData.botL) : (Look.dark ? "#525150" : "#ebecef") }
+                            }
+                        }
+                        TapHandler { enabled: uLight.modelData.on; onTapped: uLight.modelData.act() }
+                    }
+                }
             }
 
             Rectangle {
-                y: parent.height - 1
+                y: parent.height - 0.5
                 width: parent.width
-                height: 1
-                color: Look.inspectorBarRule
+                height: 0.5
+                color: Look.dark ? "#424141" : "#d8d8d7"
             }
         }
 
         Grid {
             x: Math.round((parent.width - width) / 2)
-            y: Look.titleBar + win.pad
+            y: win.utilBar + 8.5
             columns: win.perRow
             spacing: win.gap
 
