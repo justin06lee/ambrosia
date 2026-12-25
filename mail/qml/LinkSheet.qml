@@ -127,6 +127,8 @@ Item {
                 wrapMode: TextEdit.WrapAnywhere
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
+                renderType: TextEdit.NativeRendering
                 color: sheet.ink
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.ink
@@ -171,6 +173,8 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -1
+                anchors.verticalCenterOffset: 0.5
                 text: "Remove Link"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -224,6 +228,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13

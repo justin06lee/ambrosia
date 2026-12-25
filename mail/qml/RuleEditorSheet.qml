@@ -40,7 +40,7 @@ Item {
         color: root.ground
 
         Text {
-            x: 19; y: 24
+            x: 19; y: 24.5
             text: "Description:"
             color: root.ink
             font.family: Theme.uiFont
@@ -105,7 +105,7 @@ Item {
         }
 
         Text {
-            x: 19; y: 55
+            x: 19; y: 55.5
             text: "If"
             color: root.ink
             font.family: Theme.uiFont
@@ -125,6 +125,7 @@ Item {
             Text {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: root.matchMode
                 color: root.btnInk
                 font.family: Theme.uiFont
@@ -143,7 +144,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = strokeColor;
-                    ctx.lineWidth = 1.25;
+                    ctx.lineWidth = 1.5;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -161,7 +162,7 @@ Item {
         }
 
         Text {
-            x: 100.5; y: 55
+            x: 100.5; y: 55.5
             text: "of the following conditions are met:"
             color: root.ink
             font.family: Theme.uiFont
@@ -180,7 +181,7 @@ Item {
         }
 
         Text {
-            x: 19; y: 122
+            x: 19; y: 122.5
             text: "Perform the following actions:"
             color: root.ink
             font.family: Theme.uiFont
@@ -209,9 +210,9 @@ Item {
                 text: "?"
                 color: root.btnInk
                 font.family: Theme.uiFont
-                font.pixelSize: 12
-                font.weight: 400
-                font.variableAxes: ({ opsz: 12 })
+                font.pixelSize: 15
+                font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -255,6 +256,7 @@ Item {
             border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: root.btnInk
                 font.family: Theme.uiFont
