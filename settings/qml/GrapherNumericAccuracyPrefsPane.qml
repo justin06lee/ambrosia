@@ -26,16 +26,17 @@ Item {
     property int trigModeIndex: 0
     property string miscMaxIter: "100"
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color divCol: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color popBg: dark ? "#353333" : "#ebebeb"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
-    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
-    readonly property color tickCol: dark ? "#5a5959" : "#bdbdbd"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color ctrlInk: dark ? "#dfdfdf" : "#232323"
+    readonly property color divCol: dark ? "#393939" : "#dddddd"
+    readonly property color popBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color fieldBg: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
+    readonly property color trackLeft: dark ? "#434343" : "#cecece"
+    readonly property color trackRight: dark ? "#343434" : "#dedede"
+    readonly property color tickCol: dark ? "#565656" : "#b6b6b6"
+    readonly property color chevCol: dark ? "#dfdfdf" : "#232323"
 
     Rectangle {
         anchors.fill: parent
@@ -65,7 +66,7 @@ Item {
         x: 20; y: 20
         text: "Numerical Accuracy"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -90,7 +91,7 @@ Item {
                 x: 0; y: 0; width: 120; horizontalAlignment: Text.AlignRight
                 text: modelData.label
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
             }
 
             // Track (pane x=146.5, w=175 -> row x=126.5)
@@ -120,8 +121,6 @@ Item {
                 y: 1
                 width: 10; height: 18; radius: 5
                 color: "#ffffff"
-                border.width: root.dark ? 0 : 0.5
-                border.color: "#d4d4d4"
             }
 
             MouseArea {
@@ -141,13 +140,13 @@ Item {
         x: 146; y: 146
         text: "Normal"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Text {
         x: 299; y: 146
         text: "High"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     // === Top-Right: Integration ===
@@ -155,14 +154,14 @@ Item {
         x: 357; y: 20
         text: "Integration"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     Text {
         x: 380; y: 45; width: 116; horizontalAlignment: Text.AlignRight
         text: "Default Method:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 503; y: 40; width: 200; height: 24; radius: 6; color: root.popBg
@@ -170,7 +169,7 @@ Item {
             x: 12; anchors.verticalCenter: parent.verticalCenter
             text: root.integrationMethods[root.integrationMethodIndex]
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
         }
         Canvas {
             id: chevMethod
@@ -193,20 +192,20 @@ Item {
         text: "Note that only the Romberg method can\nevaluate improper integrals."
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10
         lineHeightMode: Text.FixedHeight; lineHeight: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     Text {
         x: 367; y: 103
         text: "Romberg Method"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Text {
         x: 575; y: 103
         text: "Other Methods"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     // Tolerance
@@ -214,7 +213,7 @@ Item {
         x: 365; y: 125; width: 109; horizontalAlignment: Text.AlignRight
         text: "Tolerance:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 480; y: 119; width: 76; height: 24; radius: 6
@@ -224,7 +223,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.rombergTolerance; color: root.ink
             font.family: Theme.uiFont; font.pixelSize: 12; clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
             onTextEdited: root.rombergTolerance = text
         }
     }
@@ -234,7 +233,7 @@ Item {
         x: 365; y: 153; width: 109; horizontalAlignment: Text.AlignRight
         text: "Max. # of Iterations:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 480; y: 147; width: 47; height: 24; radius: 6
@@ -244,7 +243,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.rombergMaxIter; color: root.ink
             font.family: Theme.uiFont; font.pixelSize: 12; clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
             onTextEdited: root.rombergMaxIter = text
         }
     }
@@ -254,7 +253,7 @@ Item {
         x: 365; y: 181; width: 109; horizontalAlignment: Text.AlignRight
         text: "Order:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 480; y: 175; width: 47; height: 24; radius: 6
@@ -264,7 +263,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.rombergOrder; color: root.ink
             font.family: Theme.uiFont; font.pixelSize: 12; clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
             onTextEdited: root.rombergOrder = text
         }
     }
@@ -274,7 +273,7 @@ Item {
         x: 565; y: 125; width: 101; horizontalAlignment: Text.AlignRight
         text: "Number of Steps:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 672; y: 119; width: 46; height: 24; radius: 6
@@ -284,7 +283,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.otherSteps; color: root.ink
             font.family: Theme.uiFont; font.pixelSize: 12; clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
             onTextEdited: root.otherSteps = text
         }
     }
@@ -294,14 +293,14 @@ Item {
         x: 20; y: 215
         text: "Miscellaneous"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     Text {
         x: 20; y: 240; width: 144; horizontalAlignment: Text.AlignRight
         text: "Polar Angular Range:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 170; y: 235; width: 106; height: 24; radius: 6; color: root.popBg
@@ -309,7 +308,7 @@ Item {
             x: 12; anchors.verticalCenter: parent.verticalCenter
             text: root.polarRanges[root.polarRangeIndex]
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
         }
         Canvas {
             id: chevPolar
@@ -332,14 +331,14 @@ Item {
         text: "Range of the function atan2() and of\nthe polar angular variable (\u0398)"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10
         lineHeightMode: Text.FixedHeight; lineHeight: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     Text {
         x: 350; y: 240; width: 147; horizontalAlignment: Text.AlignRight
         text: "Trigonometric Mode:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 503; y: 235; width: 102; height: 24; radius: 6; color: root.popBg
@@ -347,7 +346,7 @@ Item {
             x: 12; anchors.verticalCenter: parent.verticalCenter
             text: root.trigModes[root.trigModeIndex]
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
         }
         Canvas {
             id: chevTrig
@@ -369,7 +368,7 @@ Item {
         x: 20; y: 304; width: 144; horizontalAlignment: Text.AlignRight
         text: "Max. # of Iterations:"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
     Rectangle {
         x: 169; y: 298; width: 50; height: 26; radius: 6
@@ -379,7 +378,7 @@ Item {
             verticalAlignment: TextInput.AlignVCenter
             text: root.miscMaxIter; color: root.ink
             font.family: Theme.uiFont; font.pixelSize: 13; clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
             onTextEdited: root.miscMaxIter = text
         }
     }
@@ -387,7 +386,7 @@ Item {
         x: 170; y: 330
         text: "For the evaluation of special functions"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: font.pixelSize }); renderType: Text.NativeRendering
     }
 
     onDkChanged: {

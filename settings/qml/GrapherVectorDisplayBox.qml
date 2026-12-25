@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Group box card
@@ -27,17 +27,19 @@ Item {
         width: 260
         height: 42
         radius: 11
-        color: root.dark ? "#2b2929" : "#f7f7f7"
+        color: root.dark ? "#252525" : "#eeeeee"
     }
 
     Text {
         x: 31
-        y: 10
+        y: 8.5
+        z: 2
         text: "Display"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#e3e2e2" : "#212121"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     // Vector checkbox inside group box
@@ -52,8 +54,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.showVector
-                   ? (root.dark ? "#484646" : "#d5d5d5")
-                   : (root.dark ? "#3f3e3e" : "#dfdfdf")
+                   ? (root.dark ? "#434343" : "#cdcdcd")
+                   : (root.dark ? "#3a3a3a" : "#d7d7d7")
 
             Canvas {
                 id: vecCheck
@@ -63,7 +65,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.clearRect(0, 0, width, height)
-                    ctx.strokeStyle = root.dark ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = root.dark ? "#dedede" : "#242424"
                     ctx.lineWidth = 1.8
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -82,8 +84,9 @@ Item {
             text: "Vector"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e3e2e2" : "#212121"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dedede" : "#242424"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
