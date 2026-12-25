@@ -35,13 +35,14 @@ Item {
         text: "File Format:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 303; y: 11; width: 250; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             x: 11; width: parent.width - 28
@@ -50,8 +51,9 @@ Item {
             text: root.formats[root.formatIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -123,8 +125,9 @@ Item {
             text: "Keep changes in original document"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -140,15 +143,16 @@ Item {
         y: 333
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent

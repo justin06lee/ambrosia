@@ -64,8 +64,9 @@ Rectangle {
             text: root.sectionTitle
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e3e2e2" : "#212121"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

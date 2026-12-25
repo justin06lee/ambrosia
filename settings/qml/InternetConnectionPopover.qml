@@ -24,106 +24,115 @@ Item {
 
         Text {
             x: 127
-            y: 22
+            y: 20
             text: "Internet"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e5e5e5" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // Right-aligned label column ending at x=112
         Text {
             x: 4
-            y: 45
+            y: 43.5
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "connection"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#d5d5d5" : "#424242"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Text {
             x: 120
-            y: 45
+            y: 43.5
             width: 164
             elide: Text.ElideRight
             text: root.connectionValue
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 4
-            y: 59
+            y: 57.5
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "router address"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#d5d5d5" : "#424242"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Text {
             x: 120
-            y: 59
+            y: 57.5
             width: 164
             elide: Text.ElideRight
             text: root.routerAddress
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 4
-            y: 81
+            y: 79.5
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "DNS servers"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#d5d5d5" : "#424242"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Text {
             x: 120
-            y: 81
+            y: 79.5
             width: 164
             wrapMode: Text.Wrap
             text: root.dnsServers
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
             x: 4
-            y: 117
+            y: 115.5
             width: 108
             horizontalAlignment: Text.AlignRight
             text: "domain name"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#d5d5d5" : "#424242"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Text {
             x: 120
-            y: 117
+            y: 115.5
             width: 164
             elide: Text.ElideRight
             text: root.domainName
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 }
