@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property bool pointEqualsPixel: true
     property bool startOnLastViewed: true
     property string defaultViewMode: "Continuous Scroll"
@@ -25,8 +26,8 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color offFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color onFill: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color onInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color onFill: activeControls ? Theme.accent.bg : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color onInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
     component PdfRadio: Item {
         property bool selected: false
@@ -41,7 +42,7 @@ Rectangle {
             Rectangle {
                 visible: parent.parent.selected
                 anchors.centerIn: parent
-                width: 5; height: 5; radius: 2.5
+                width: 6; height: 6; radius: 3
                 color: root.onInk
             }
         }
