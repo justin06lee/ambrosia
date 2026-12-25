@@ -27,7 +27,7 @@ Rectangle {
 
     // Encrypted status header
     Text { x: 20; y: 20.5; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 103; y: 20.5; width: root.dark ? 168 : 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
+    Text { x: 103; y: 20.5; width: 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
 
     // Separator 1 (20,66.5 284×1)
     Rectangle { x: 20; y: 66.5; width: 284; height: 1; color: root.sepColor }
@@ -37,7 +37,7 @@ Rectangle {
     Rectangle {
         x: 107.5; y: 83; width: 47.5; height: 24; radius: 7
         color: root.canEdit ? (root.dark ? "#3b3a3a" : "#efefef") : root.disFill
-        Text { anchors.centerIn: parent; text: "Edit"; color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Edit"; color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canEdit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
     }
 
@@ -54,12 +54,14 @@ Rectangle {
         ]
         Item {
             x: 0; y: modelData.y; width: root.width; height: 16
-            Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Canvas {
-                x: Math.max(modelData.ix, Math.round(permLbl.x + permLbl.implicitWidth + 7.5)); y: 0.5; width: 15; height: 15
+                x: Math.max(modelData.ix, Math.round(permLbl.x + permLbl.implicitWidth + 7.5)); y: 0; width: 15; height: 15
+                property color ink: root.checkBlue
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                    ctx.strokeStyle = root.checkBlue; ctx.lineWidth = 1.05; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.strokeStyle = ink; ctx.lineWidth = 1.05; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.arc(7.5, 7.5, 5.8, 0, Math.PI * 2); ctx.stroke()
                     ctx.beginPath(); ctx.moveTo(4.8, 7.7); ctx.lineTo(6.6, 9.6); ctx.lineTo(10.2, 5.4); ctx.stroke()
                 }
@@ -73,8 +75,8 @@ Rectangle {
     // Unlock as Owner footer
     Text { x: 20; y: 322.5; width: 130; height: 16; text: "Unlock as Owner"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Text {
-        x: 20; y: 346.5; width: root.dark ? 292 : 278; height: 48
+        x: 20; y: 346.5; width: 278; height: 48
         text: "To enable full permissions for this document, or to edit the permissions, you must enter the owner password"
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
     }
 }

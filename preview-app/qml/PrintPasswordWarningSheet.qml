@@ -83,17 +83,17 @@ Item {
             color: sheet.headingInk
         }
 
-        // Body (101, 76.5, 290×42 pt, 11pt Regular/Dark Medium).
+        // Body (101, 76.5, 290×42 pt, 11pt Regular).
         Text {
             x: 101
             y: 76.5
-            width: sheet.dark ? 302 : 290
+            width: 290
             text: "In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -112,11 +112,12 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk
