@@ -23,7 +23,7 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
-    readonly property color accentBlue: "#007aff"
+    readonly property color accentBlue: "#017aff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"

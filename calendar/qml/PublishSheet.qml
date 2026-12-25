@@ -10,7 +10,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 531
@@ -210,7 +210,7 @@ Item {
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
             Text {
                 visible: nameInput.text.length === 0
-                x: 8; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 text: "Calendar name"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -219,9 +219,11 @@ Item {
             }
             TextInput {
                 id: nameInput
-                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
@@ -256,7 +258,7 @@ Item {
             border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
             Text {
                 visible: urlInput.text.length === 0
-                x: 8; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 text: "https://www.example.com/folder/"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -265,9 +267,11 @@ Item {
             }
             TextInput {
                 id: urlInput
-                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
@@ -302,9 +306,11 @@ Item {
             border.color: loginInput.activeFocus ? "#017aff" : sheet.fieldRim
             TextInput {
                 id: loginInput
-                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true
@@ -339,11 +345,13 @@ Item {
             border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
             TextInput {
                 id: pwInput
-                anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
                 font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
                 color: sheet.headingInk
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
                 selectByMouse: true

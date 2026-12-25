@@ -29,7 +29,7 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color dividerColor: dark ? "#474646" : "#eaeaea"
-    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color boxBorder: dark ? "#3a3a3a" : "#eaeaea"
     readonly property color trackFill: dark ? "#403f3f" : "#ffffff"
     readonly property color accentBlue: "#017aff"
 
@@ -65,10 +65,10 @@ Rectangle {
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(2.8, 5.2); ctx.lineTo(5.5, 2.5); ctx.lineTo(8.2, 5.2)
+                ctx.moveTo(3.0, 5.4); ctx.lineTo(5.5, 3.0); ctx.lineTo(8.0, 5.4)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(2.8, 8.8); ctx.lineTo(5.5, 11.5); ctx.lineTo(8.2, 8.8)
+                ctx.moveTo(3.0, 8.6); ctx.lineTo(5.5, 11.0); ctx.lineTo(8.0, 8.6)
                 ctx.stroke()
             }
         }
@@ -148,13 +148,13 @@ Rectangle {
     Rectangle { x: 495.5; y: 12; width: 1; height: 486; color: root.dividerColor }
 
     // Right inspector column
-    Text { x: 514; y: 19.5; width: 40.5; height: 14; text: "View:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 514; y: 20; width: 40.5; height: 14; text: "View:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     SmallPopup { x: 558.5; y: 17; label: root.viewLabel }
 
     Text { x: 514; y: 47; width: 40.5; height: 14; text: "Paper:"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     SmallPopup { x: 558.5; y: 44; label: root.paperLabel }
 
-    Text { x: 514; y: 77.5; width: 66.5; height: 14; text: "Time range"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 514; y: 78; width: 66.5; height: 14; text: "Time range"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
     Rectangle { x: 583.5; y: 87.5; width: 193.5; height: 1; color: root.dividerColor }
 
     Text { x: 514; y: 155; width: 267; height: 14; text: root.summaryText; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); verticalAlignment: Text.AlignVCenter }
@@ -167,6 +167,12 @@ Rectangle {
         color: root.listFill
         border.width: 1
         border.color: root.boxBorder
+
+        Rectangle {
+            visible: root.dark
+            x: parent.width - 14; y: 1; width: 13; height: parent.height - 2
+            color: "#1e1e1e"
+        }
 
         ListView {
             anchors.fill: parent
