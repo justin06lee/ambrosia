@@ -11,7 +11,7 @@ Item {
     implicitHeight: 68
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
 
