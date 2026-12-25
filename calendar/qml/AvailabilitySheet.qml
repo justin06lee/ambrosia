@@ -52,7 +52,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.25
+                ctx.lineWidth = 1.55
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -66,12 +66,12 @@ Rectangle {
     }
 
     Text {
-        x: 20; y: 20
+        x: 20; y: 20.5
         text: "Availability:"
         color: root.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
@@ -104,11 +104,12 @@ Rectangle {
                 }
             }
             Text {
-                x: 19; y: 0; height: 14
+                x: 18; y: 0; height: 14
                 text: root.dayLabels[index] || ""
                 color: root.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 11 })
                 verticalAlignment: Text.AlignVCenter
                 renderType: Text.NativeRendering
@@ -128,9 +129,9 @@ Rectangle {
                 border.width: root.dark ? 0 : 1
                 border.color: root.fieldBorder
                 Text {
-                    anchors.fill: parent; anchors.rightMargin: 2
+                    anchors.fill: parent; anchors.rightMargin: 4
                     text: root.startTime; color: root.labelInk
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 })
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     renderType: Text.NativeRendering
                 }
@@ -138,8 +139,8 @@ Rectangle {
             TimeStepper { visible: root.showSteppers; x: 59.5; y: 0.5 }
 
             Text {
-                x: 86; y: 0; height: 21; text: "to"; color: root.headingInk
-                font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+                x: 86.5; y: -0.5; height: 21; text: "to"; color: root.headingInk
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 })
                 verticalAlignment: Text.AlignVCenter
                 renderType: Text.NativeRendering
             }
@@ -150,9 +151,9 @@ Rectangle {
                 border.width: root.dark ? 0 : 1
                 border.color: root.fieldBorder
                 Text {
-                    anchors.fill: parent; anchors.rightMargin: 2
+                    anchors.fill: parent; anchors.rightMargin: 4
                     text: root.endTime; color: root.labelInk
-                    font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 })
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     renderType: Text.NativeRendering
                 }
@@ -167,7 +168,7 @@ Rectangle {
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
@@ -178,7 +179,7 @@ Rectangle {
         color: root.activeControls ? root.accentBlue : root.ctrlFill
         Text {
             anchors.centerIn: parent; text: "OK"; color: root.activeControls ? "#ffffff" : root.ctrlInk
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: (root.activeControls || root.dark) ? Font.Medium : Font.Normal
             font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }

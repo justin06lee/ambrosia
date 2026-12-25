@@ -50,6 +50,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -64,7 +65,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.45
+                ctx.lineWidth = 1.75
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -111,11 +112,12 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.cbInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -124,7 +126,7 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
     }
 
-    Text { x: 110; y: 24; width: 90; height: 16; text: "Account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 111; y: 24.5; width: 90; height: 16; text: "Account:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     CalPopup { x: 209; y: 20; label: root.accountLabel }
 
     // Default alerts card (x=20, y=64, w=497, h=134, r=10)
@@ -132,10 +134,10 @@ Rectangle {
         x: 20; y: 64; width: 497; height: 134; radius: 10
         color: root.cardFill
 
-        Text { x: 80; y: 24; width: 118; height: 16; text: "Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 81; y: 24.5; width: 118; height: 16; text: "Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         CalPopup { x: 207; y: 20; inCard: true; label: root.eventsAlert }
 
-        Text { x: 80; y: 58; width: 118; height: 16; text: "All Day Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+        Text { x: 81; y: 58.5; width: 118; height: 16; text: "All Day Events:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         CalPopup { x: 207; y: 54; inCard: true; label: root.allDayAlert }
 
         CalCheck {
@@ -146,17 +148,17 @@ Rectangle {
         }
     }
 
-    Text { x: 100; y: 222; width: 118; height: 16; text: "Birthdays:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 101; y: 222.5; width: 118; height: 16; text: "Birthdays:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     CalPopup { x: 227; y: 218; label: root.birthdaysAlert }
 
     CalCheck { x: 36; y: 254; width: 150; checked: root.timeToLeave; label: "Time to Leave"; onToggled: root.timeToLeave = !root.timeToLeave }
     Text {
-        x: 36; y: 275; width: 469
+        x: 36; y: 275.5; width: root.dark ? 485 : 469
         text: "Calendar uses your location, locations of upcoming events, and traffic conditions to tell\nyou when you need to leave to arrive on time at your destination. You will not receive\nalerts for events with destinations that take more than three hours to reach."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
         lineHeight: 14
@@ -170,7 +172,7 @@ Rectangle {
     Rectangle {
         x: 493; y: 347; width: 24; height: 24; radius: 12
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 }

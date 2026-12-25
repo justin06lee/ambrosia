@@ -166,7 +166,7 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Subtitle message (x=104.5, y=40.5, 11 pt Regular)
+        // Subtitle message (x=104.5, y=40.5, 11 pt Regular/Dark Medium)
         Text {
             x: 104.5; y: 40.5; width: 326
             elide: Text.ElideRight
@@ -174,20 +174,20 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // "Login:" label right-aligned to x=165 (y=70)
+        // "Login:" label right-aligned to x=166 (y=70.5)
         Text {
-            x: 98; y: 70; width: 67
+            x: 99; y: 70.5; width: 67
             horizontalAlignment: Text.AlignRight
             text: "Login:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -227,14 +227,14 @@ Item {
             }
         }
 
-        // "Password:" label right-aligned to x=165 (y=102)
+        // "Password:" label right-aligned to x=166 (y=102.5)
         Text {
-            x: 98; y: 102; width: 67
+            x: 99; y: 102.5; width: 67
             horizontalAlignment: Text.AlignRight
             text: "Password:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -285,7 +285,7 @@ Item {
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -304,7 +304,7 @@ Item {
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && (sheet.matchNib || sheet.canConfirm)) ? Font.Medium : Font.Normal
+                font.weight: (sheet.dark || (sheet.activeControls && (sheet.matchNib || sheet.canConfirm))) ? Font.Medium : Font.Normal
                 font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : (sheet.matchNib || sheet.canConfirm) ? "#ffffff" : sheet.disabledInk

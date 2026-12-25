@@ -128,16 +128,17 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // "Region:" label (x=20, y=46, h=16)
+        // "Region:" label (x=20, y=46.5, h=16)
         Text {
             x: 20
-            y: 46
+            y: 46.5
             width: 50
             height: 16
             text: "Region:"
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -168,6 +169,7 @@ Item {
                 selectByMouse: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 verticalAlignment: TextInput.AlignVCenter
@@ -216,7 +218,7 @@ Item {
                         if (!c) return;
                         c.clearRect(0, 0, width, height);
                         c.strokeStyle = ink;
-                        c.lineWidth = 1.45;
+                        c.lineWidth = 1.75;
                         c.lineCap = "round";
                         c.lineJoin = "round";
                         c.beginPath();
@@ -298,6 +300,7 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
@@ -324,7 +327,7 @@ Item {
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.weight: (sheet.activeControls || sheet.dark) ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
