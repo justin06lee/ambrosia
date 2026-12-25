@@ -9,7 +9,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     signal cancelled()
     signal saved()
@@ -22,16 +22,17 @@ Rectangle {
         height: 24
         radius: 6
         color: btnMa.pressed
-            ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#404040" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

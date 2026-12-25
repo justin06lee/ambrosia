@@ -22,7 +22,7 @@ Item {
     signal okClicked()
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
-    readonly property color mutedHeading: dk ? "#737373" : "#666666"
+    readonly property color mutedHeading: "#686868"
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
     readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
@@ -42,10 +42,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 18
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 18 })
         color: root.mutedHeading
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Circular ? help button (20, 356, 24x24)
@@ -62,9 +63,9 @@ Item {
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -89,8 +90,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string selectedFilter: ""
@@ -33,9 +33,9 @@ Rectangle {
         text: "Showing:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Small popup pill: x=56..118 (w=62), y=6..26 (h=20), r=5
@@ -46,8 +46,8 @@ Rectangle {
         height: 20
         radius: 5
         color: filtMa.pressed
-            ? (root.dark ? "#434141" : "#dbdbdb")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#404040" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             visible: root.selectedFilter.length > 0
@@ -58,8 +58,9 @@ Rectangle {
             text: root.selectedFilter
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -72,7 +73,7 @@ Rectangle {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.dark ? "#dfdfdf" : "#232323"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -106,8 +107,9 @@ Rectangle {
         text: root.loadingText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 16x16 8-spoke spinner at x=606..622, y=8..24
