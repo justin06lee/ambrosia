@@ -10,12 +10,13 @@ Item {
     height: implicitHeight
 
     property bool dk: Theme.dark
+    property alias dark: root.dk
     property string statusText: "Analyzing archive"
     property bool active: true
     property int frame: 0
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color ink: dk ? "#e5e5e5" : "#262626"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dk ? "#fbfbfb" : "#050505"
 
     Rectangle {
         anchors.fill: parent
@@ -29,7 +30,8 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // 8-spoke small activity spinner (128..140, y=21.5..33.5 -> center 134, 27.5)

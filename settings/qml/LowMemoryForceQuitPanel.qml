@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -26,20 +26,24 @@ Item {
         text: root.heading
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        lineHeight: 1.18
+        font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
+        lineHeight: 16
+        lineHeightMode: Text.FixedHeight
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
-        x: 92; y: 59; width: 280
+        x: 92; y: 58; width: 280
         text: root.subtitle
         font.family: Theme.uiFont
         font.pixelSize: 10
-        lineHeight: 1.22
+        font.variableAxes: ({ opsz: 10 })
+        lineHeight: 13
+        lineHeightMode: Text.FixedHeight
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Running applications well
@@ -67,8 +71,9 @@ Item {
                     text: typeof parent.modelData === "string" ? parent.modelData : (parent.modelData.name || "")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: root.selectedIndex === parent.index ? "#ffffff" : (root.dark ? "#fbfbfb" : "#050505")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -82,15 +87,16 @@ Item {
     // Capsule Resume button
     Rectangle {
         x: 185; y: 382; width: 91.5; height: 28; radius: 14
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Resume"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -103,15 +109,16 @@ Item {
     // Capsule Force Quit button
     Rectangle {
         x: 284.5; y: 382; width: 91.5; height: 28; radius: 14
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Force Quit"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

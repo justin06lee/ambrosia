@@ -11,6 +11,7 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
+    property bool matchNib: false
     property bool pauseResumeEnabled: true
     property string pauseResumeBinding: "Unassigned"
     property bool recalibrateEnabled: true
@@ -23,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component ActionBlock: Item {
@@ -40,8 +41,8 @@ Item {
         Rectangle {
             x: 0; y: 4; width: 16; height: 16; radius: 4
             color: ab.checked
-                   ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   ? (root.matchNib ? (root.dark ? "#434141" : "#dbdbdb") : "#017aff")
+                   : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: hpTick
@@ -53,7 +54,7 @@ Item {
                     var ctx = getContext("2d")
                     if (!ctx) return
                     ctx.reset()
-                    ctx.strokeStyle = dk ? "#e3e2e2" : "#212121"
+                    ctx.strokeStyle = root.matchNib ? (dk ? "#e3e2e2" : "#212121") : "#ffffff"
                     ctx.lineWidth = 1.7
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
@@ -76,8 +77,9 @@ Item {
             text: ab.title
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e3e2e2" : "#212121"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
 
             MouseArea {
                 anchors.fill: parent
@@ -91,9 +93,11 @@ Item {
             y: 28
             text: ab.bindingLabel
             font.family: Theme.uiFont
-            font.pixelSize: 12
-            color: root.dark ? "#e3e2e2" : "#212121"
-            renderType: Text.QtRendering
+            font.pixelSize: 11
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 11 })
+            color: root.dark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -102,15 +106,16 @@ Item {
             width: 75
             height: 24
             radius: 6
-            color: root.dark ? "#353333" : "#ebebeb"
+            color: root.dark ? "#363636" : "#efefef"
 
             Text {
                 anchors.centerIn: parent
                 text: "Assign..."
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
