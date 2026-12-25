@@ -44,7 +44,7 @@ Window {
     property color strip: dark ? "#312e2c" : "#ffffff"
     property color ground: dark ? "#272423" : "#ffffff"
     property color hairline: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#393837" : "#e8e8e8")
-    property color accent: Theme.accent.bg
+    property color accent: Theme.accentName === "blue" ? (dark ? "#0d87ff" : "#0170f5") : Theme.accent.bg
     property bool tabPill: true
     readonly property color titleInk: looksActive ? (dark ? "#a6a4a2" : "#565656")
                                                   : (dark ? "#6d6b69" : "#b0b0b0")
@@ -215,7 +215,7 @@ Window {
                         readonly property var shape: typeof modelData.glyph === "string"
                             ? (Object.prototype.hasOwnProperty.call(prefs.glyphs, modelData.glyph) ? prefs.glyphs[modelData.glyph] : ({}))
                             : (modelData.glyph ?? ({}))
-                        readonly property color ink: chosen ? (prefs.looksActive ? (Theme.accentName === "blue" ? (prefs.dark ? "#0d87ff" : "#0170f5") : prefs.accent) : prefs.colors.label.primary)
+                        readonly property color ink: chosen ? (prefs.looksActive ? prefs.accent : prefs.colors.label.primary)
                             : (prefs.dark ? "#959493" : "#737373")
 
                         width: Math.max(56, Math.ceil(name.implicitWidth) + 12)
