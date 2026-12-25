@@ -119,7 +119,7 @@ Item {
         text: "Type a name for the style:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: 400
+        font.weight: root.dk ? 500 : 400
         font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
@@ -161,7 +161,7 @@ Item {
                 onTextEdited: root.styleName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: root.dk ? 500 : 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 selectionColor: Theme.textHighlight
@@ -247,7 +247,7 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
@@ -291,7 +291,7 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             renderType: Text.NativeRendering
@@ -321,7 +321,7 @@ Item {
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             color: root.canAdd ? root.textControl : root.disabledInk
             renderType: Text.NativeRendering

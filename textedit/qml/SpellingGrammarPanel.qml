@@ -15,7 +15,8 @@ Item {
     property alias dk: root.dark
 
     property string wordText: ""
-    property string selectedLanguage: "Automatic"
+    property string grammarDetail: ""
+    property string selectedLanguage: "Automatic by Language"
     property bool checkGrammar: false
 
     signal changeClicked()
@@ -26,14 +27,16 @@ Item {
     signal guessClicked()
     signal languageClicked()
 
-    readonly property color bgColor: dk ? "#242222" : "#ffffff"
+    readonly property color bgColor: dk ? "#242323" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color textControl: dk ? "#e6e5e5" : "#242424"
+    readonly property color disabledFill: dk ? "#2e2d2d" : "#f6f6f6"
+    readonly property color disabledInk: dk ? "#6e6c6c" : "#c3c3c3"
     readonly property color fieldRim: dk ? "#383636" : "#d9d9d9"
     readonly property color fieldFill: dk ? "#171717" : "#ffffff"
     readonly property color wellBorder: dk ? "#353535" : "#e5e5e5"
     readonly property color wellFill: dk ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dk ? "#383737" : "#efefef"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
     readonly property color cbOff: dk ? "#393838" : "#e6e6e6"
     readonly property color cbOn: dk ? "#434141" : "#dbdbdb"
@@ -76,8 +79,9 @@ Item {
         }
     }
 
-    // Grammar detail text view well (20, 42, 275.5x60)
+    // Grammar detail text view well (shown only when a grammar issue is active)
     Rectangle {
+        visible: root.grammarDetail.length > 0
         x: 20
         y: 42
         width: 275.5
@@ -124,6 +128,7 @@ Item {
             text: root.selectedLanguage
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             color: root.textControl
             elide: Text.ElideRight
@@ -169,37 +174,41 @@ Item {
 
     component ActionButton: Rectangle {
         property string label: ""
+        property bool active: true
         signal triggered()
         x: 309.5
         width: 101.5
         height: 20
         radius: 5
-        color: ma.pressed ? root.ctrlPressed : root.ctrlFill
+        color: !active ? root.disabledFill : (ma.pressed ? root.ctrlPressed : root.ctrlFill)
 
         Text {
             anchors.centerIn: parent
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
-            color: root.textControl
+            color: parent.active ? root.textControl : root.disabledInk
             renderType: Text.NativeRendering
         }
 
         MouseArea {
             id: ma
             anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
+            enabled: parent.active
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
             onClicked: parent.triggered()
         }
     }
 
+    readonly property bool hasWord: root.wordText.trim().length > 0
     ActionButton { y: 13; label: "Change"; onTriggered: root.changeClicked() }
     ActionButton { y: 43; label: "Find Next"; onTriggered: root.findNextClicked() }
-    ActionButton { y: 111; label: "Ignore"; onTriggered: root.ignoreClicked() }
-    ActionButton { y: 141; label: "Learn"; onTriggered: root.learnClicked() }
-    ActionButton { y: 171; label: "Define"; onTriggered: root.defineClicked() }
-    ActionButton { y: 201; label: "Guess"; onTriggered: root.guessClicked() }
+    ActionButton { y: 111; label: "Ignore"; active: root.hasWord; onTriggered: root.ignoreClicked() }
+    ActionButton { y: 141; label: "Learn"; active: root.hasWord; onTriggered: root.learnClicked() }
+    ActionButton { y: 171; label: "Define"; active: root.hasWord; onTriggered: root.defineClicked() }
+    ActionButton { y: 201; label: "Guess"; active: root.hasWord; onTriggered: root.guessClicked() }
 
     // Check grammar checkbox (309.5, 232)
     Item {
@@ -245,6 +254,7 @@ Item {
             text: "Check grammar"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: root.dk ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             color: root.dk ? "#e3e3e3" : "#343434"
             verticalAlignment: Text.AlignVCenter
