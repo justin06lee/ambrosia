@@ -53,7 +53,7 @@ Rectangle {
     Text {
         x: 101; y: 15.5; width: 308; height: 16
         text: root.descriptionText; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
@@ -77,14 +77,14 @@ Rectangle {
     Text {
         x: 101; y: 101; width: 230; height: 14
         text: root.statusText; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 
     Rectangle {
         x: 338; y: 95; width: 70; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Stop"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Stop"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.stopClicked() }
     }
 }

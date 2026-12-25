@@ -64,17 +64,17 @@ Rectangle {
         }
     }
 
-    // Burn Disc In label (101,16 81×16 right-aligned)
+    // Burn Disc In label (101,16.5 78.5×16 right-aligned)
     Text {
-        x: 101; y: 16.5; width: 81; height: 16
+        x: 101; y: 16.5; width: 78.5; height: 16
         text: "Burn Disc In:"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
 
     Text {
-        x: 194; y: 18.5; width: 245; height: 16
+        x: 195; y: 18.5; width: 245; height: 16
         text: root.deviceName; color: root.cbInk
         font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
@@ -87,29 +87,30 @@ Rectangle {
         Canvas {
             id: burnDisclChev
             anchors.centerIn: parent; width: 14; height: 14
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                ctx.strokeStyle = root.ctrlInk; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
-                ctx.beginPath(); ctx.moveTo(2.5, 4.5); ctx.lineTo(7, 9.5); ctx.lineTo(11.5, 4.5); ctx.stroke()
+                ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.beginPath(); ctx.moveTo(2.5, 5.0); ctx.lineTo(7, 9.5); ctx.lineTo(11.5, 5.0); ctx.stroke()
             }
-            Connections { target: root; function onDarkChanged() { burnDisclChev.requestPaint() } }
         }
     }
 
-    // Status text (106,49 379×28)
+    // Status text (108,49 375×28)
     Text {
         x: 108; y: 49; width: 375; height: 28
         text: root.statusText; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11
         font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         lineHeightMode: Text.FixedHeight; lineHeight: 14
     }
 
-    // Burn Options section header + separator (101,94 + 193,101 292×1)
+    // Burn Options section header + separator (103,94.5 + 193,101 289×1)
     Text {
-        x: 103; y: 94; width: 90; height: 16
+        x: 103; y: 94.5; width: 90; height: 16
         text: "Burn Options"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
@@ -119,7 +120,7 @@ Rectangle {
     Text {
         x: 113; y: 122; width: 46.5; height: 16
         text: "Speed:"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
     }
@@ -128,14 +129,15 @@ Rectangle {
         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.burnSpeed; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Canvas {
             id: speedChev
-            x: parent.width - 18; y: 6; width: 12; height: 12
+            x: parent.width - 19.5; y: 6.5; width: 12; height: 12
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#262626"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                ctx.strokeStyle = ink; ctx.lineWidth = 1.45; ctx.lineCap = "round"; ctx.lineJoin = "round"
                 ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
                 ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
             }
-            Connections { target: root; function onDarkChanged() { speedChev.requestPaint() } }
         }
     }
 
@@ -147,9 +149,11 @@ Rectangle {
             color: root.eraseBeforeBurning ? root.chkOn : root.chkOff
             Canvas {
                 visible: root.eraseBeforeBurning; anchors.fill: parent
+                property color ink: root.chkGlyph
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                    ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
                 }
             }
@@ -166,9 +170,11 @@ Rectangle {
             color: root.leaveAppendable ? root.chkOn : root.chkOff
             Canvas {
                 visible: root.leaveAppendable; anchors.fill: parent
+                property color ink: root.chkGlyph
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                    ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
                 }
             }
@@ -177,11 +183,11 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.leaveAppendable = !root.leaveAppendable }
     }
 
-    // After Burning section header + separator (101,204 + 193.5,211 291.5×1)
+    // After Burning section header + separator (103,204.5 + 193.5,211 288.5×1)
     Text {
-        x: 103; y: 204; width: 90; height: 16
+        x: 103; y: 204.5; width: 90; height: 16
         text: "After Burning"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
@@ -195,9 +201,11 @@ Rectangle {
             color: root.verifyBurnedData ? root.chkOn : root.chkOff
             Canvas {
                 visible: root.verifyBurnedData; anchors.fill: parent
+                property color ink: root.chkGlyph
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                    ctx.strokeStyle = root.chkGlyph; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
+                    ctx.strokeStyle = ink; ctx.lineWidth = 1.8; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     ctx.beginPath(); ctx.moveTo(4.0, 8.4); ctx.lineTo(6.8, 11.4); ctx.lineTo(12.2, 4.6); ctx.stroke()
                 }
             }
@@ -212,7 +220,7 @@ Rectangle {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: root.afterBurning === 0 ? root.chkOn : root.chkOff
-            Rectangle { visible: root.afterBurning === 0; anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.radioDot }
+            Rectangle { visible: root.afterBurning === 0; anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: root.radioDot }
         }
         Text { x: 22; y: 0; height: 16; text: "Eject disc"; color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.afterBurning = 0 }
@@ -224,7 +232,7 @@ Rectangle {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: root.afterBurning === 1 ? root.chkOn : root.chkOff
-            Rectangle { visible: root.afterBurning === 1; anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.radioDot }
+            Rectangle { visible: root.afterBurning === 1; anchors.centerIn: parent; width: 5; height: 5; radius: 2.5; color: root.radioDot }
         }
         Text { x: 22; y: 0; height: 16; text: "Mount on Desktop"; color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.afterBurning = 1 }
@@ -237,17 +245,17 @@ Rectangle {
     Rectangle {
         x: 103; y: 304; width: 70; height: 24; radius: 7
         color: root.canEject ? root.ctrlFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Eject"; color: root.canEject ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Eject"; color: root.canEject ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canEject; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.ejectClicked() }
     }
     Rectangle {
         x: 336; y: 304; width: 66; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
         x: 414; y: 304; width: 66; height: 24; radius: 7; color: root.canBurn ? root.ctrlFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Burn"; color: root.canBurn ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Burn"; color: root.canBurn ? root.ctrlInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canBurn; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.burnClicked() }
     }
 }
