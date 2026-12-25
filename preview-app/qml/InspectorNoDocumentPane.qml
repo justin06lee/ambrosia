@@ -15,7 +15,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     Text {
-        x: 0; y: 0; width: root.width; height: 14
+        x: -0.5; y: 0; width: root.width; height: 14
         text: "No document"
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
