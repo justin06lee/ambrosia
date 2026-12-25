@@ -12,7 +12,7 @@ Item {
     property var window: null
     property bool dark: Theme.dark
     property bool matchNib: false
-    property bool activeControls: false
+    property bool activeControls: true
     property bool useAppIcon: !matchNib
     property bool showRows: !matchNib
     property alias cardItem: card

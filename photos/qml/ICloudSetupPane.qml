@@ -77,7 +77,7 @@ Rectangle {
     }
 
     Text {
-        x: Math.round((root.width - 434) / 2); y: 259.5; width: 434; height: 80
+        x: Math.round((root.width - 426) / 2); y: 259.5; width: 426; height: 80
         horizontalAlignment: Text.AlignHCenter
         text: root.body
         color: root.labelInk
@@ -91,7 +91,7 @@ Rectangle {
     }
 
     Text {
-        x: Math.round((root.width - 100) / 2); y: 347; width: 100; height: 16
+        x: Math.round((root.width - 100) / 2); y: 347.5; width: 100; height: 16
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.learnMoreLabel
@@ -102,13 +102,14 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.learnMoreClicked() }
     }
 
-    // Primary "Use iCloud Photos" button (x=392, y=468, w=268, h=24, r=6)
+    // Primary "Use iCloud Photos" button (x=392, y=468, w=268, h=24, r=7)
     Rectangle {
-        x: Math.round((root.width - 268) / 2); y: 468; width: 268; height: 24; radius: 6
+        x: Math.round((root.width - 268) / 2); y: 468; width: 268; height: 24; radius: 7
         color: root.activeControls ? "#017aff" : root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.primaryLabel
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.activeControls ? Font.Medium : Font.Normal
@@ -120,7 +121,7 @@ Rectangle {
     }
 
     Text {
-        x: Math.round((root.width - 80) / 2); y: 521; width: 80; height: 16
+        x: Math.round((root.width - 80) / 2); y: 521.5; width: 80; height: 16
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.secondaryLabel
@@ -132,7 +133,7 @@ Rectangle {
     }
 
     Text {
-        x: Math.round((root.width - 604) / 2); y: 621; width: 604; height: 11
+        x: Math.round((root.width - 604) / 2); y: 621.5; width: 604; height: 11
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.footerNote
