@@ -13,7 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property string defaultApp: "Calendar"
     property string daysPerWeek: "7"
     property string startWeekOn: "Sunday"
@@ -63,22 +63,20 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color ink: parent.active ? root.ctrlInk : root.disCtrlInk
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d")
                 if (!ctx) return
-                ctx.reset()
+                ctx.clearRect(0, 0, width, height)
                 ctx.strokeStyle = ink
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
-                ctx.stroke()
-                ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0)
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4)
                 ctx.stroke()
             }
         }
@@ -187,6 +185,7 @@ Rectangle {
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "?"
             color: root.ctrlInk
             font.family: Theme.uiFont
