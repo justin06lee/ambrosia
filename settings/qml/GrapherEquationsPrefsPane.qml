@@ -16,13 +16,13 @@ Item {
     property int limitLevel: 1
     property bool variablesInItalic: false
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color cardBg: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackLeft: dark ? "#5a5959" : "#c0c0c0"
-    readonly property color trackRight: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color cardBg: dark ? "#252525" : "#eeeeee"
+    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color trackLeft: dark ? "#555555" : "#b9b9b9"
+    readonly property color trackRight: dark ? "#3a3a3a" : "#d7d7d7"
     readonly property color tickCol: dark ? "#5e5d5d" : "#b8b8b8"
-    readonly property color cbOff: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color cbOff: dark ? "#3a3a3a" : "#d7d7d7"
     readonly property color cbOn: dark ? "#484646" : "#d5d5d5"
     readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
 
@@ -33,25 +33,25 @@ Item {
 
     // Card 1: Default Font & Size (20, 22, 457x120)
     Text {
-        x: 31; y: 10
+        x: 31; y: 8.5; z: 2
         text: "Default Font & Size"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
     Rectangle {
         x: 20; y: 22; width: 457; height: 120; radius: 10
         color: root.cardBg
     }
 
-    // Card 2: Relative Sizes (489, 22, 229x120)
+    // Card 2: Relative Sizes (489, 22, 214.5x120)
     Text {
-        x: 500; y: 10
+        x: 500; y: 8.5; z: 2
         text: "Relative Sizes"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
     Rectangle {
-        x: 489; y: 22; width: 229; height: 120; radius: 10
+        x: 489; y: 22; width: 214.5; height: 120; radius: 10
         color: root.cardBg
 
         Repeater {
@@ -66,14 +66,14 @@ Item {
                 id: rowItem
                 x: 0
                 y: 4 + index * 31
-                width: 229
+                width: 214.5
                 height: 22
 
                 readonly property int lvl: root[modelData.prop]
-                readonly property real knobX: 85 + 4 + lvl * 24 - 5
+                readonly property real knobX: 71 + 4 + lvl * 24 - 5
 
                 Text {
-                    x: 18
+                    x: 4
                     y: 4
                     width: 60
                     horizontalAlignment: Text.AlignRight
@@ -81,24 +81,25 @@ Item {
                     color: root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 10
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 10 })
+                    renderType: Text.NativeRendering
                 }
 
-                // Track (card x=85 -> pane x=574, w=130, h=4, y=7.5 -> pane y=33.5)
+                // Track (card x=71 -> pane x=560, w=130, h=4, y=7.5 -> pane y=33.5)
                 Rectangle {
-                    x: 85; y: 7.5; width: 130; height: 4; radius: 2
+                    x: 71; y: 7.5; width: 130; height: 4; radius: 2
                     color: root.trackRight
                 }
                 Rectangle {
-                    x: 85; y: 7.5; width: Math.max(4, (rowItem.knobX - 85) + 5); height: 4; radius: 2
+                    x: 71; y: 7.5; width: Math.max(4, (rowItem.knobX - 71) + 5); height: 4; radius: 2
                     color: root.trackLeft
                 }
 
-                // 6 ticks at card x = 89, 113, 137, 161, 185, 209
+                // 6 ticks at card x = 75, 99, 123, 147, 171, 195
                 Repeater {
                     model: 6
                     Rectangle {
-                        x: 88 + index * 24
+                        x: 74 + index * 24
                         y: 15
                         width: 2
                         height: 2
@@ -115,12 +116,10 @@ Item {
                     height: 18
                     radius: 5
                     color: "#ffffff"
-                    border.width: root.dark ? 0 : 0.5
-                    border.color: "#d4d4d4"
                 }
 
                 MouseArea {
-                    x: 85; y: 0; width: 130; height: 22
+                    x: 71; y: 0; width: 130; height: 22
                     cursorShape: Qt.PointingHandCursor
                     function setFromX(mx) {
                         var idx = Math.max(0, Math.min(5, Math.round((mx - 4) / 24.0)))
@@ -133,15 +132,15 @@ Item {
         }
     }
 
-    // Card 3: Miscellaneous (20, 164, 698x56)
+    // Card 3: Miscellaneous (20, 164, 683.5x56)
     Text {
-        x: 31; y: 152
+        x: 31; y: 150.5; z: 2
         text: "Miscellaneous"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
     Rectangle {
-        x: 20; y: 164; width: 698; height: 56; radius: 10
+        x: 20; y: 164; width: 683.5; height: 56; radius: 10
         color: root.cardBg
 
         Item {
@@ -161,8 +160,8 @@ Item {
             Text {
                 x: 23; y: 0; height: 16; verticalAlignment: Text.AlignVCenter
                 text: "Variables in Italic"
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-                renderType: Text.QtRendering
+                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
             }
             MouseArea {
                 anchors.fill: parent; cursorShape: Qt.PointingHandCursor

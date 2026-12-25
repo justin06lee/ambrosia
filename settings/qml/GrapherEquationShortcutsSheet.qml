@@ -13,11 +13,11 @@ Item {
     property bool useShortcutsWhenTyping: false
     signal shortcutsToggled(bool enabled)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color panelBg: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color panelBorder: dark ? "#454343" : "#ececec"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color panelBg: dark ? "#252525" : "#eeeeee"
+    readonly property color panelBorder: dark ? "#404040" : "#e4e4e4"
+    readonly property color ink: dark ? "#dddddd" : "#262626"
+    readonly property color cbOff: dark ? "#343434" : "#dedede"
     readonly property color cbOn: dark ? "#434141" : "#dbdbdb"
     readonly property color cbTick: dark ? "#e3e2e2" : "#212121"
 
@@ -43,7 +43,7 @@ Item {
             radius: 5.5
             color: root.panelBg
             border.width: 0.5
-            border.color: root.dark ? "#363434" : "#f4f4f4"
+            border.color: root.dark ? "#313131" : "#ebebeb"
         }
     }
 
@@ -100,7 +100,8 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

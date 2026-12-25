@@ -23,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Group box card
@@ -33,7 +33,7 @@ Item {
         width: 260
         height: 143
         radius: 11
-        color: root.dark ? "#2b2929" : "#f7f7f7"
+        color: root.dark ? "#252525" : "#eeeeee"
     }
 
     Text {
@@ -43,7 +43,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#e7e7e7" : "#2c2c2c"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Row 0
@@ -54,7 +55,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#e7e7e7" : "#2c2c2c"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -63,9 +65,9 @@ Item {
         width: 107.5
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
+        border.color: root.dark ? "#393939" : "#cacaca"
 
         TextInput {
             anchors.fill: parent
@@ -78,7 +80,8 @@ Item {
             font.pixelSize: 13
             color: root.dark ? "#ffffff" : "#000000"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         }
     }
 
@@ -103,7 +106,7 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dark ? "#3b3939" : "#e4e4e4"
+                ctx.fillStyle = root.dark ? "#363636" : "#dcdcdc"
                 ctx.fillRect(0, 0, width, height)
                 ctx.fillStyle = root.dark ? "#575555" : "#c4c4c4"
                 ctx.fillRect(0, 11.5, width, 1)
@@ -134,7 +137,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#e7e7e7" : "#2c2c2c"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -143,9 +147,9 @@ Item {
         width: 107.5
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
+        border.color: root.dark ? "#393939" : "#cacaca"
 
         TextInput {
             anchors.fill: parent
@@ -158,7 +162,8 @@ Item {
             font.pixelSize: 13
             color: root.dark ? "#ffffff" : "#000000"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         }
     }
 
@@ -183,7 +188,7 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dark ? "#3b3939" : "#e4e4e4"
+                ctx.fillStyle = root.dark ? "#363636" : "#dcdcdc"
                 ctx.fillRect(0, 0, width, height)
                 ctx.fillStyle = root.dark ? "#575555" : "#c4c4c4"
                 ctx.fillRect(0, 11.5, width, 1)
@@ -214,7 +219,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.dark ? "#e7e7e7" : "#2c2c2c"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -223,9 +229,9 @@ Item {
         width: 107.5
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3f3d3d" : "#d2d2d2"
+        border.color: root.dark ? "#393939" : "#cacaca"
 
         TextInput {
             anchors.fill: parent
@@ -238,7 +244,8 @@ Item {
             font.pixelSize: 13
             color: root.dark ? "#ffffff" : "#000000"
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
         }
     }
 
@@ -263,7 +270,7 @@ Item {
                 ctx.lineTo(r, height); ctx.arcTo(0, height, 0, height - r, r)
                 ctx.lineTo(0, r); ctx.arcTo(0, 0, r, 0, r); ctx.closePath()
                 ctx.clip()
-                ctx.fillStyle = root.dark ? "#3b3939" : "#e4e4e4"
+                ctx.fillStyle = root.dark ? "#363636" : "#dcdcdc"
                 ctx.fillRect(0, 0, width, height)
                 ctx.fillStyle = root.dark ? "#575555" : "#c4c4c4"
                 ctx.fillRect(0, 11.5, width, 1)

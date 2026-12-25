@@ -32,8 +32,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 12 })
                 color: root.isDark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -43,8 +44,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 12 })
                 color: root.isDark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Repeater {
@@ -73,7 +75,7 @@ Item {
             y: 28
             width: 298
             height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#383838" : "#e5e5e5"
         }
 
         // Zebra body + column gridlines
@@ -97,7 +99,7 @@ Item {
                            ? Theme.accent.bg
                            : (index % 2 === 0
                               ? (root.dark ? "#1e1e1e" : "#ffffff")
-                              : (root.dark ? "#2c2c2c" : "#f4f5f5"))
+                              : (root.dark ? "#292929" : "#f4f5f5"))
 
                     Rectangle {
                         visible: index === 0 && root.selectedIndex !== 0
@@ -117,8 +119,8 @@ Item {
                             width: 1
                             height: 16
                             color: rowRect.index % 2 === 0
-                                   ? (root.dark ? "#404040" : "#e8e8e8")
-                                   : (root.dark ? "#4a4a4a" : "#dedfdf")
+                                   ? (root.dark ? "#353535" : "#e5e5e5")
+                                   : (root.dark ? "#393939" : "#dbdcdc")
                         }
                     }
 
