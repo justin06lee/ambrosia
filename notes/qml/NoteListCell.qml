@@ -24,7 +24,7 @@ Rectangle {
     readonly property color secondaryInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
-        x: 19; y: 12; width: root.width - 44; height: 16
+        x: 19; y: 12.5; width: root.width - 44; height: 16
         text: root.noteTitle
         color: root.primaryInk
         font.family: Theme.uiFont
@@ -37,7 +37,7 @@ Rectangle {
     }
 
     Text {
-        x: 19; y: 28; width: 88; height: 15
+        x: 19; y: 28.5; width: 88; height: 15
         text: root.dateText
         color: root.primaryInk
         font.family: Theme.uiFont
@@ -49,7 +49,7 @@ Rectangle {
     }
 
     Text {
-        x: 111; y: 28; width: root.width - 139; height: 15
+        x: 111; y: 28.5; width: root.width - 139; height: 15
         text: root.snippetText
         color: root.secondaryInk
         font.family: Theme.uiFont

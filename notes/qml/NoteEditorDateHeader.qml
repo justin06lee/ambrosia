@@ -18,7 +18,7 @@ Rectangle {
     readonly property color dateInk: dark ? "#fbfbfb" : "#050505"
 
     Text {
-        x: 0; y: 0; width: root.width; height: 16
+        x: 0; y: 0.5; width: root.width; height: 16
         text: root.dateText
         color: root.dateInk
         font.family: Theme.uiFont
