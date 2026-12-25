@@ -184,8 +184,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
-                font.variableAxes: ({ opsz: 13 })
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
@@ -223,9 +223,10 @@ Item {
                 visible: searchInput.text.length === 0
                 x: 25
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Search"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
-                font.variableAxes: ({ opsz: 13 })
+                font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                font.variableAxes: ({ opsz: 12 })
                 color: sheet.placeholderInk
                 renderType: Text.NativeRendering
             }
@@ -236,8 +237,8 @@ Item {
                 anchors.leftMargin: 25
                 anchors.rightMargin: 10
                 verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13
-                font.variableAxes: ({ opsz: 13 })
+                font.family: Theme.uiFont; font.pixelSize: 12
+                font.variableAxes: ({ opsz: 12 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
                 selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink
@@ -275,35 +276,38 @@ Item {
 
             Rectangle { x: 27; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
             Text {
-                x: 33; width: 115; elide: Text.ElideRight
+                x: 33; width: 112; elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Name"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
-            Rectangle { x: 152; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Rectangle { x: 149; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
             Text {
-                x: 158; width: 86; elide: Text.ElideRight
+                x: 155; width: 82; elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Email"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
-            Rectangle { x: 247; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Rectangle { x: 241; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
             Text {
-                x: 253; width: 140; elide: Text.ElideRight
+                x: 247; width: 138; elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Last Used"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
-            Rectangle { x: 397.5; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Rectangle { x: 389; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
         }
 
         // Header bottom hairline (y=62..63 + 0.5pt sub)
@@ -384,14 +388,15 @@ Item {
             }
         }
 
-        // Remove From List button (x=20, y=296, w=132.5, h=24, r=6)
+        // Remove From List button (x=20, y=296, w=132.5, h=24, r=7)
         Rectangle {
-            x: 20; y: 296; width: 132.5; height: 24; radius: 6
+            x: 20; y: 296; width: 132.5; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : remMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Remove From List"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -407,14 +412,15 @@ Item {
             }
         }
 
-        // Add to Contacts button (x=265.5, y=296, w=122.5, h=24, r=6)
+        // Add to Contacts button (x=265.5, y=296, w=122.5, h=24, r=7)
         Rectangle {
-            x: 265.5; y: 296; width: 122.5; height: 24; radius: 6
+            x: 265.5; y: 296; width: 122.5; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : addMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Add to Contacts"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })

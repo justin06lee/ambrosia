@@ -8,7 +8,7 @@ import Mail
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property bool activeControls: true
     property string title: "Remind Me"
     property string subtitle: "Set a reminder for when Mail should remind you to reply to this message."
@@ -32,12 +32,13 @@ Item {
     implicitHeight: 327
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldBg: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#2e2c2c" : "#ebebeb")
-    readonly property color calBg: dark ? "#2d2d2d" : "#ffffff"
+        : (dark ? "#323131" : "#efefef")
+    readonly property color calBg: dark ? "#2f2f2f" : "#ffffff"
     readonly property color calTopRim: dark ? "#414040" : "#e9e9e9"
     readonly property color calBotRim: dark ? "#5d5b5b" : "#c8c8c8"
     readonly property color calHeaderInk: dark ? "#e5e5e5" : "#303030"
@@ -46,11 +47,11 @@ Item {
     readonly property color calSelFill: dark ? "#464646" : "#dcdcdc"
     readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
     readonly property color primaryBtnBg: activeControls ? "#0175e3" : btnBg
-    readonly property color primaryBtnInk: activeControls ? "#ffffff" : ink
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color primaryBtnInk: activeControls ? "#ffffff" : btnInk
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color stepDiv: dark ? "#514f4f" : "#cbcbcb"
-    readonly property color stepArrow: dark ? "#a2a2a2" : "#6d6d6d"
+    readonly property color stepArrow: dark ? "#e5e5e5" : "#262626"
 
     readonly property var monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     readonly property var weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
@@ -167,18 +168,20 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
         // Subtitle
         Text {
-            x: 36; y: 47
-            width: 305
+            x: 36; y: 47.5
+            width: 295
             wrapMode: Text.WordWrap
             text: root.subtitle
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 12
+            font.variableAxes: ({ opsz: 12 })
             renderType: Text.NativeRendering
         }
 
@@ -197,10 +200,12 @@ Item {
             }
             Text {
                 anchors.centerIn: parent
-                text: root.month + "/  " + root.selectedDay + "/" + root.year
-                color: root.ink
+                anchors.verticalCenterOffset: 0.5
+                text: root.month + (root.selectedDay < 10 ? "/   " : "/") + root.selectedDay + "/" + root.year
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
         }
@@ -225,10 +230,12 @@ Item {
             }
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.hour12 + ":" + root.pad2Zero(root.minute) + (root.isPM ? " PM" : " AM")
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
         }
@@ -264,6 +271,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 700
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
 
@@ -311,6 +319,7 @@ Item {
                             font.family: Theme.uiFont
                             font.pixelSize: 10
                             font.weight: 700
+                            font.variableAxes: ({ opsz: 10 })
                             renderType: Text.NativeRendering
                         }
                     }
@@ -352,10 +361,11 @@ Item {
                             anchors.rightMargin: 3
                             anchors.verticalCenter: parent.verticalCenter
                             text: modelData.day
-                            color: isToday ? root.accentBlue : (modelData.inMonth ? root.ink : root.calDimInk)
+                            color: isToday ? root.accentBlue : (modelData.inMonth ? root.btnInk : root.calDimInk)
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.weight: isToday ? 600 : 400
+                            font.variableAxes: ({ opsz: 11 })
                             renderType: Text.NativeRendering
                         }
 
@@ -416,19 +426,19 @@ Item {
                     // Hour hand
                     var hAng = (((hVal % 12) + mVal / 60.0) * 30 - 90) * Math.PI / 180;
                     ctx.strokeStyle = "#000000";
-                    ctx.lineWidth = 2.6;
+                    ctx.lineWidth = 2.8;
                     ctx.lineCap = "round";
                     ctx.beginPath();
                     ctx.moveTo(cx, cy);
-                    ctx.lineTo(cx + Math.cos(hAng) * 30, cy + Math.sin(hAng) * 30);
+                    ctx.lineTo(cx + Math.cos(hAng) * 32, cy + Math.sin(hAng) * 32);
                     ctx.stroke();
 
                     // Minute hand
                     var mAng = (mVal * 6 - 90) * Math.PI / 180;
-                    ctx.lineWidth = 2.4;
+                    ctx.lineWidth = 2.6;
                     ctx.beginPath();
                     ctx.moveTo(cx, cy);
-                    ctx.lineTo(cx + Math.cos(mAng) * 44, cy + Math.sin(mAng) * 44);
+                    ctx.lineTo(cx + Math.cos(mAng) * 47.5, cy + Math.sin(mAng) * 47.5);
                     ctx.stroke();
 
                     // Center pin
@@ -451,6 +461,7 @@ Item {
                     color: "#1c1c1c"
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     renderType: Text.NativeRendering
                 }
             }
@@ -462,6 +473,7 @@ Item {
                 color: "#9a9a9a"
                 font.family: Theme.uiFont
                 font.pixelSize: 12
+                font.variableAxes: ({ opsz: 12 })
                 renderType: Text.NativeRendering
                 MouseArea {
                     anchors.fill: parent
@@ -483,10 +495,12 @@ Item {
             border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Remove"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -506,10 +520,12 @@ Item {
             border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -529,11 +545,13 @@ Item {
             border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.confirmLabel
                 color: root.primaryBtnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {

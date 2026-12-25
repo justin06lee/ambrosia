@@ -24,13 +24,13 @@ Item {
     signal added(string mailboxName)
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open() {
         const list = ["All Inboxes", "All Sent", "All Drafts", "Flagged", "Unread", "VIP", "Today", "Trash", "Archive", "Junk"];
@@ -140,31 +140,34 @@ Item {
             }
         }
 
-        // Title: Add Favorite (x=108, y=20)
+        // Title: Add Favorite (x=109.5, y=20)
         Text {
-            x: 108; y: 20; width: 290
+            x: 109.5; y: 20; width: 290
             text: "Add Favorite"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
 
-        // Subtitle: Select a mailbox to add to your favorites. (x=108, y=49)
+        // Subtitle: Select a mailbox to add to your favorites. (x=109.5, y=49.5)
         Text {
-            x: 108; y: 49; width: 292
+            x: 109.5; y: 49.5; width: 292
             text: "Select a mailbox to add to your favorites."
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
 
         // Row: Mailbox to Add: + popup
         Text {
-            x: 14; y: 86; width: 87; height: 24
+            x: 14; y: 86.5; width: 87.5; height: 24
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Mailbox to Add:"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -176,15 +179,17 @@ Item {
 
             Text {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 width: parent.width - 32; elide: Text.ElideRight
                 text: sheet.selectedMailbox
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
+                font.variableAxes: ({ opsz: 12 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
             Canvas {
-                x: parent.width - 18.5; y: 5; width: 12; height: 14
+                x: parent.width - 20; y: 5; width: 12; height: 14
                 property color chevInk: sheet.bodyInk
                 onChevInkChanged: requestPaint()
                 onPaint: {
@@ -192,7 +197,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = chevInk;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -211,7 +216,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -224,8 +230,10 @@ Item {
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -239,8 +247,10 @@ Item {
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }
