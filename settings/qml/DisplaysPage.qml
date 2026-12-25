@@ -213,8 +213,8 @@ Page {
                     x: scales.width / 2 - (scales.choices.length - 1) * scales.pitch / 2 + 46
                     y: 80
                     width: Math.max(0, (scales.choices.length - 1) * scales.pitch - 92)
-                    height: 0.5
-                    color: Look.hairline
+                    height: 1
+                    color: Look.dark ? "#605f5d" : "#cacaca"
                 }
                 Repeater {
                     model: scales.choices
@@ -255,7 +255,7 @@ Page {
                             text: choice.index === 0 ? qsTr("Larger Text")
                                 : choice.index === scales.choices.length - 1 ? qsTr("More Space")
                                 : (choice.isDefault && Math.abs(page.display.scale - choice.modelData.scale) < 0.01) ? qsTr("Default") : ""
-                            font.weight: choice.isDefault ? 600 : 400
+                            font.weight: choice.isDefault ? 600 : 500
                         }
                         MouseArea {
                             anchors.fill: parent
