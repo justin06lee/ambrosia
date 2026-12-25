@@ -179,8 +179,8 @@ Page {
             x: parent.width - Look.chevronRight - width + 3
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronRight"
-            size: 12
-            color: Theme.color.label.tertiary
+            size: 14
+            color: Look.dark ? "#7d7b7a" : "#9c9c9c"
         }
         MouseArea {
             anchors.fill: parent
@@ -206,7 +206,7 @@ Page {
         FocusRow {
             name: qsTr("Sleep")
             glyph: "bed"
-            tint: "teal"
+            tint: "mint"
             badge: page.badgeFor("sleep")
             onClicked: focusSheet.openFor("sleep", qsTr("Sleep"), qsTr("Silences notifications overnight during your Sleep schedule."), false)
         }
@@ -299,8 +299,8 @@ Page {
                 x: parent.width - Look.chevronRight - width + 3
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronRight"
-                size: 12
-                color: Theme.color.label.tertiary
+                size: 14
+                color: Look.dark ? "#7d7b7a" : "#9c9c9c"
             }
             MouseArea {
                 anchors.fill: parent

@@ -203,6 +203,7 @@ QtObject {
         indigo: ["#6a5eff", "#5f54f0"],
         purple: ["#bf47e5", "#9d25d1"],
         teal: ["#1ec8f1", "#03bbe3"],
+        mint: ["#1fd6bf", "#06c8b4"],
         white: ["#f8f8f8", "#ececec"],
     })
 }
