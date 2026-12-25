@@ -69,6 +69,7 @@ Rectangle {
             color: root.cancelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
@@ -91,6 +92,7 @@ Rectangle {
             color: root.chooseEnabled ? (root.activeControls ? "#ffffff" : root.cancelInk) : (root.dark ? "#6e6e6e" : "#c3c3c3")
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
