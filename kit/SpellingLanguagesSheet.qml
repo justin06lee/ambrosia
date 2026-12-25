@@ -43,7 +43,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
@@ -87,7 +87,7 @@ Rectangle {
                         color: root.labelInk
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: Font.Normal
+                        font.weight: root.dark ? 500 : 400
                         font.variableAxes: ({ "opsz": 13 })
                         renderType: Text.NativeRendering
                     }
@@ -97,12 +97,12 @@ Rectangle {
     }
 
     Text {
-        x: 20; y: 308.5; width: 306; height: 50
+        x: 20; y: 308.5; width: 316; height: 50
         text: "To add an additional spelling dictionary, copy the dictionary files (.aff and .dic) to the Spelling folder in your Library folder."
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
@@ -137,7 +137,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -171,7 +171,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
