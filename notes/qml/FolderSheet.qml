@@ -92,9 +92,9 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Heading: x=20, y=20, 13 pt Bold
+        // Heading: x=20, y=20.5, 13 pt Bold
         Text {
-            x: 20; y: 20; width: 360
+            x: 20; y: 20.5; width: 360
             text: sheet.heading
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -104,13 +104,13 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // "Name:" label: x=20, y=56, 13 pt Regular
+        // "Name:" label: x=20, y=56.5, 13 pt Regular/Dark Medium
         Text {
-            x: 20; y: 56
+            x: 20; y: 56.5
             text: "Name:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 400
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -126,11 +126,13 @@ Item {
             TextInput {
                 id: nameInput
                 anchors.fill: parent
-                anchors.leftMargin: 6
-                anchors.rightMargin: 6
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
+                anchors.topMargin: 1
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.ink
@@ -178,6 +180,7 @@ Item {
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -198,7 +201,7 @@ Item {
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.activeControls && !sheet.matchNib && sheet.canSave) ? 500 : 400
+                font.weight: (sheet.dark || (sheet.activeControls && !sheet.matchNib && sheet.canSave)) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: (!sheet.activeControls || sheet.matchNib) ? sheet.bodyInk
                     : sheet.canSave ? "#ffffff" : sheet.disabledInk
