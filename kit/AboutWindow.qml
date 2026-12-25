@@ -48,11 +48,11 @@ Window {
     title: name ? "About " + name : "About"
     flags: Qt.Window | Qt.FramelessWindowHint
     width: 284
-    height: 204
+    height: 206
     minimumWidth: 284
     maximumWidth: 284
-    minimumHeight: 204
-    maximumHeight: 204
+    minimumHeight: 206
+    maximumHeight: 206
     color: "transparent"
 
     Rectangle {
@@ -183,13 +183,13 @@ Window {
                 blurMax: 16
             }
         }
-        Line { line: 126.5; text: about.name; px: 15; font.weight: Font.Bold }
+        Line { line: 125.5; text: about.name; px: 14; font.weight: Font.Bold }
         Line {
-            line: 147.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 11
+            line: 147.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 10
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
-        Line { line: 169.0; text: "Part of Ambrosia."; px: 11; font.weight: 400; color: about.ink }
-        Line { line: 182.0; text: "Released under the MIT License."; px: 11; font.weight: 400; color: about.ink }
+        Line { line: 169.5; text: "Part of Ambrosia."; px: 12; font.weight: 450; color: about.dark ? "#ffffff" : "#000000" }
+        Line { line: 182.5; text: "Released under the MIT License."; px: 12; font.weight: 450; color: about.dark ? "#ffffff" : "#000000" }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
