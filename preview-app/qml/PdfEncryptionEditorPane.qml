@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property bool requireOpenPassword: true
     property string openPassword: ""
     property string openVerify: ""
@@ -34,13 +35,15 @@ Rectangle {
     readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
     readonly property color sepColor: dark ? "#474646" : "#eaeaea"
     readonly property color cbOff: dark ? "#403f3f" : "#ebebeb"
-    readonly property color cbOn: dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color cbMark: dark ? "#e5e5e5" : "#262626"
+    readonly property color cbOn: activeControls ? Theme.accent.bg : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color cbMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
+    readonly property color applyFill: canApply ? (activeControls ? "#007aff" : btnFill) : disFill
+    readonly property color applyInk: canApply ? (activeControls ? "#ffffff" : bodyInk) : disInk
 
     component PermCheck: Item {
         id: pc
@@ -72,12 +75,30 @@ Rectangle {
     Text { x: 16; y: 32.5; width: 66; height: 16; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 27; width: 222; height: 26; radius: 7; color: root.fieldBorder
-        Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
+        Rectangle {
+            x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                echoMode: TextInput.Password; Accessible.passwordEdit: true
+                text: root.openPassword; onTextEdited: root.openPassword = text
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; clip: true
+            }
+        }
     }
     Text { x: 39; y: 64.5; width: 43; height: 16; text: "Verify:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 59; width: 222; height: 26; radius: 7; color: root.fieldBorder
-        Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
+        Rectangle {
+            x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                echoMode: TextInput.Password; Accessible.passwordEdit: true
+                text: root.openVerify; onTextEdited: root.openVerify = text
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; clip: true
+            }
+        }
     }
 
     // Separator 1 (12,106.5 315×1)
@@ -105,12 +126,30 @@ Rectangle {
     Text { x: 16; y: 345.5; width: 66; height: 16; text: "Password:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 340; width: 222; height: 26; radius: 7; color: root.fieldBorder
-        Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
+        Rectangle {
+            x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                echoMode: TextInput.Password; Accessible.passwordEdit: true
+                text: root.ownerPassword; onTextEdited: root.ownerPassword = text
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; clip: true
+            }
+        }
     }
     Text { x: 39; y: 377.5; width: 43; height: 16; text: "Verify:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         x: 89; y: 372; width: 222; height: 26; radius: 7; color: root.fieldBorder
-        Rectangle { x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg }
+        Rectangle {
+            x: 1; y: 1; width: 220; height: 24; radius: 6; color: root.fieldBg
+            TextInput {
+                anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                echoMode: TextInput.Password; Accessible.passwordEdit: true
+                text: root.ownerVerify; onTextEdited: root.ownerVerify = text
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering; verticalAlignment: TextInput.AlignVCenter; clip: true
+            }
+        }
     }
 
     // Bottom buttons: Reset (111.5,427 58.5×24), Cancel (182,427 66×24), Apply (260,427 59×24)
@@ -126,8 +165,8 @@ Rectangle {
     }
     Rectangle {
         x: 260; y: 427; width: 59; height: 24; radius: 7
-        color: root.canApply ? root.btnFill : root.disFill
-        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Apply"; color: root.canApply ? root.bodyInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        color: root.applyFill
+        Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -1; anchors.verticalCenterOffset: 0.5; text: "Apply"; color: root.applyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canApply; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.applyClicked() }
     }
 }
