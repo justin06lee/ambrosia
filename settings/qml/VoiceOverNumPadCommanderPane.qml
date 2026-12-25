@@ -18,7 +18,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Enable NumPad Commander
@@ -29,7 +29,7 @@ Item {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.enabledCommander
                 ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: enChk
@@ -58,8 +58,9 @@ Item {
             text: "Enable NumPad Commander"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -75,7 +76,7 @@ Item {
     // Modifier popup
     Rectangle {
         x: 403.5; y: 16; width: 130.5; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             x: 12; width: parent.width - 30
@@ -84,8 +85,9 @@ Item {
             text: root.modifierOptions[root.modifierIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e4e4e4" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -123,7 +125,7 @@ Item {
         x: 20; y: 48; width: 514; height: 280
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
@@ -134,8 +136,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -149,14 +152,15 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Item {
@@ -175,7 +179,7 @@ Item {
                         color: root.selectedIndex === index
                             ? Theme.accent.bg
                             : (index % 2 === 1
-                                ? (root.dark ? "#2c2c2c" : "#f4f5f5")
+                                ? (root.dark ? "#2d2d2d" : "#f4f5f5")
                                 : (root.dark ? "#1e1e1e" : "#ffffff"))
 
                         Rectangle {
@@ -197,8 +201,9 @@ Item {
                             elide: Text.ElideRight
                             text: index < root.bindings.length ? (root.bindings[index].key || "") : ""
                             font.family: Theme.uiFont; font.pixelSize: 12
-                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
-                            renderType: Text.QtRendering
+                            font.variableAxes: ({ opsz: 12 })
+                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e4e4e4" : "#303030")
+                            renderType: Text.NativeRendering
                         }
 
                         Text {
@@ -207,8 +212,9 @@ Item {
                             elide: Text.ElideRight
                             text: index < root.bindings.length ? (root.bindings[index].command || "") : ""
                             font.family: Theme.uiFont; font.pixelSize: 12
-                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
-                            renderType: Text.QtRendering
+                            font.variableAxes: ({ opsz: 12 })
+                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e4e4e4" : "#303030")
+                            renderType: Text.NativeRendering
                         }
 
                         MouseArea {

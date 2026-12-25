@@ -14,7 +14,7 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     Text {
         x: 0
@@ -22,11 +22,12 @@ Rectangle {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: root.headingText
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -38,10 +39,11 @@ Rectangle {
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         text: root.messageText
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 }

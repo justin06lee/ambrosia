@@ -1,11 +1,11 @@
-// macOS 27.3 VoiceOver Utility Commanders Keyboard tab pane (Commanders-KeyboardTab.nib, 546×381).
+// macOS 27.3 VoiceOver Utility Commanders Keyboard tab pane (Commanders-KeyboardTab.nib, 546×376).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 546
-    implicitHeight: 381
+    implicitHeight: 376
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
@@ -20,18 +20,18 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Enable Keyboard Commander checkbox
     Item {
-        x: 20; y: 20; width: 215; height: 16
+        x: 20; y: 15; width: 215; height: 16
 
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.enabledCommander
                 ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: enChk
@@ -60,8 +60,9 @@ Item {
             text: "Enable Keyboard Commander"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -76,18 +77,19 @@ Item {
 
     // Use: popup
     Text {
-        x: 310; y: 20.5; width: 56.5
+        x: 310; y: 15.5; width: 56.5
         horizontalAlignment: Text.AlignRight
         text: "Use:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
-        x: 373.5; y: 16; width: 152.5; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        x: 373.5; y: 11; width: 152.5; height: 24; radius: 6
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             x: 12; width: parent.width - 30
@@ -96,8 +98,9 @@ Item {
             text: root.modifierOptions[root.modifierIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e4e4e4" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -133,10 +136,10 @@ Item {
     // Striped 2-column table
     Rectangle {
         id: tableBox
-        x: 20; y: 48; width: 506; height: 258
+        x: 20; y: 43; width: 506; height: 258
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         // Header
         Item {
@@ -148,8 +151,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -163,14 +167,15 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Item {
@@ -189,7 +194,7 @@ Item {
                         color: root.selectedIndex === index
                             ? Theme.accent.bg
                             : (index % 2 === 1
-                                ? (root.dark ? "#2c2c2c" : "#f4f5f5")
+                                ? (root.dark ? "#2d2d2d" : "#f4f5f5")
                                 : (root.dark ? "#1e1e1e" : "#ffffff"))
 
                         Rectangle {
@@ -211,8 +216,9 @@ Item {
                             elide: Text.ElideRight
                             text: index < root.bindings.length ? (root.bindings[index].key || "") : ""
                             font.family: Theme.uiFont; font.pixelSize: 12
-                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
-                            renderType: Text.QtRendering
+                            font.variableAxes: ({ opsz: 12 })
+                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e4e4e4" : "#303030")
+                            renderType: Text.NativeRendering
                         }
 
                         Text {
@@ -221,8 +227,9 @@ Item {
                             elide: Text.ElideRight
                             text: index < root.bindings.length ? (root.bindings[index].command || "") : ""
                             font.family: Theme.uiFont; font.pixelSize: 12
-                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e0e0e0" : "#242424")
-                            renderType: Text.QtRendering
+                            font.variableAxes: ({ opsz: 12 })
+                            color: root.selectedIndex === index ? "#ffffff" : (root.dark ? "#e4e4e4" : "#303030")
+                            renderType: Text.NativeRendering
                         }
 
                         MouseArea {
@@ -237,8 +244,8 @@ Item {
 
     // Bottom + | - segmented control
     Rectangle {
-        x: 20; y: 314; width: 48; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        x: 20; y: 309; width: 48; height: 24; radius: 6
+        color: root.dark ? "#363636" : "#efefef"
 
         Rectangle {
             x: 23.5; y: 5; width: 1; height: 14
