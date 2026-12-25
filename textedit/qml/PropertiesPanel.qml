@@ -27,10 +27,10 @@ Window {
     property bool dark: Theme.dark
     property bool forceActive: false
     // Sampled in true sRGB from live active macOS 27.3 Golden Gate TextEdit Document Properties panel (Dark & Light).
-    readonly property color ground: dark ? "#292624" : "#ffffff"
-    readonly property color ink: dark ? "#dddddd" : "#272727"
+    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color ink: dark ? "#e3e3e3" : "#272727"
     readonly property color faint: dark ? "#979797" : "#858585"
-    readonly property color field: dark ? "#191918" : "#ffffff"
+    readonly property color field: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858484" : "#8c8c8c") : (dark ? "#313030" : "#eeeeee")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
@@ -85,6 +85,7 @@ Window {
         verticalAlignment: Text.AlignVCenter
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: panel.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 11 })
         color: panel.ink
         renderType: Text.NativeRendering
@@ -177,7 +178,7 @@ Window {
             dark: panel.dark
             zoomable: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#32302e" : "#ffffff"
+            band: panel.dark ? "#2f2c2b" : "#ffffff"
             line: panel.dark ? "#3a3838" : "#e8e8e8"
         }
 
@@ -344,6 +345,7 @@ Window {
         text: "Document properties are not saved in plain text documents."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: panel.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 11 })
         font.wordSpacing: 0.3
         color: panel.ink

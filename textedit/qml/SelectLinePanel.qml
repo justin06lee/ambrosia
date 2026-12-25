@@ -57,8 +57,8 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        radius: 14
-        color: panel.dark ? "#272626" : "#ffffff"
+        radius: 16
+        color: panel.dark ? "#242322" : "#ffffff"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: panel.dark ? "#9a9a9a" : "#444444"
         clip: true
@@ -69,7 +69,7 @@ Window {
             dark: panel.dark
             standard: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#31302e" : "#ffffff"
+            band: panel.dark ? "#2f2c2c" : "#ffffff"
             line: panel.dark ? "#3f3d3d" : "#e5e5e5"
         }
 
@@ -89,23 +89,14 @@ Window {
                 readonly property bool lit: (input.activeFocus && panel.active) || panel.forceActive
                 color: panel.dark ? "#181818" : "#ffffff"
                 border.width: 1
-                border.color: lit ? (panel.dark ? "#2c709f" : "#8daef2") : ((Theme.increaseContrast || Theme.showBorders) ? (panel.dark ? "#9a9a9a" : "#444444") : (panel.dark ? "#383636" : "#d9d9d9"))
+                border.color: lit ? (panel.dark ? "#256b9a" : "#97b7fb") : ((Theme.increaseContrast || Theme.showBorders) ? (panel.dark ? "#9a9a9a" : "#444444") : (panel.dark ? "#383636" : "#d9d9d9"))
                 Rectangle {
                     anchors.fill: parent
-                    anchors.margins: -2
-                    radius: parent.radius + 2
+                    anchors.margins: -2.5
+                    radius: parent.radius + 2.5
                     color: "transparent"
-                    border.width: 2
-                    border.color: Theme.accentName === "blue" ? (panel.dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.55 : 0.42)
-                    visible: parent.lit
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 1
-                    radius: parent.radius - 1
-                    color: "transparent"
-                    border.width: 0.5
-                    border.color: Theme.accentName === "blue" ? (panel.dark ? "#1e6796" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.48 : 0.42)
+                    border.width: 3
+                    border.color: Theme.accentName === "blue" ? (panel.dark ? "#256b9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.55 : 0.42)
                     visible: parent.lit
                 }
                 Text {
@@ -113,7 +104,10 @@ Window {
                     verticalAlignment: Text.AlignVCenter
                     visible: input.text === ""
                     text: "Line number"
-                    font: input.font
+                    font.family: input.font.family
+                    font.pixelSize: input.font.pixelSize
+                    font.weight: panel.dark ? 500 : 400
+                    font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#adadad" : "#8a8a8a"
                     renderType: Text.NativeRendering
                 }
