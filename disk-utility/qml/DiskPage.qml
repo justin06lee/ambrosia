@@ -53,6 +53,7 @@ Item {
         elide: Text.ElideRight
         text: page.told?.subtitle ?? ""
         font.pixelSize: 13
+        font.weight: Look.dark ? 500 : 400
         color: Look.note
     }
     Label {
@@ -62,6 +63,7 @@ Item {
         elide: Text.ElideRight
         text: page.told?.third ?? ""
         font.pixelSize: 11
+        font.weight: Look.dark ? 500 : 400
         color: Look.note
     }
 
@@ -80,6 +82,7 @@ Item {
             anchors.centerIn: parent
             text: page.told?.capacity ?? ""
             font.pixelSize: 17
+            font.weight: Look.dark ? 500 : 400
             color: Look.note
         }
     }
@@ -177,7 +180,7 @@ Item {
                 elide: Text.ElideRight
                 text: modelData.name
                 font.pixelSize: 11
-                font.weight: 600
+                font.weight: Look.dark ? 700 : 600
                 color: Look.text
             }
             Label {
@@ -187,6 +190,7 @@ Item {
                 elide: Text.ElideRight
                 text: modelData.text
                 font.pixelSize: 11
+                font.weight: Look.dark ? 500 : 400
                 color: Look.faint
             }
         }
@@ -236,6 +240,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData[0]
                             font.pixelSize: 11
+                            font.weight: Look.dark ? 500 : 400
                             color: Look.text
                         }
                         Label {
@@ -247,6 +252,7 @@ Item {
                             text: row.modelData[1]
                             textFormat: Text.PlainText
                             font.pixelSize: 11
+                            font.weight: Look.dark ? 500 : 400
                             color: Look.text
                         }
                         // The rule under it, short of the edges and of the
