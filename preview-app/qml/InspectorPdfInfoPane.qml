@@ -34,24 +34,24 @@ Item {
         property string valText: "-"
         x: 0; width: 320; height: 14
         Text {
-            x: 16; width: 99
+            x: 16; y: 0.5; width: 99
             horizontalAlignment: Text.AlignRight
             text: parent.keyText
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
         Text {
-            x: 123; width: 181
+            x: 123; y: 0.5; width: 181
             elide: Text.ElideRight
             text: parent.valText
             color: parent.valText === "-" ? root.valInk : root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }

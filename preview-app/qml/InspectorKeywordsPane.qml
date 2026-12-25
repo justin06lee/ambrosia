@@ -19,7 +19,7 @@ Rectangle {
     signal addClicked()
     signal removeClicked()
 
-    readonly property color emptyInk: dark ? "#c8c8c8" : "#3a3a3a"
+    readonly property color emptyInk: dark ? "#dadada" : "#3a3a3a"
     readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
@@ -38,7 +38,7 @@ Rectangle {
                 color: index === root.selectedIndex ? "#ffffff" : root.bodyInk
                 font.family: Theme.uiFont
                 font.pixelSize: 12
-                font.weight: Font.Normal
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 12 })
                 renderType: Text.NativeRendering
             }
@@ -53,7 +53,7 @@ Rectangle {
         color: root.emptyInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignHCenter
