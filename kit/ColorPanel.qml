@@ -599,18 +599,28 @@ Window {
                             height: 11.5
                             radius: 5.75
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#9a9998" : "#eaeaee") : cLight.index === 0 ? (panel.dark ? "#f8b8ae" : "#fbada7") : (panel.dark ? "#9ae8a5" : "#9fe39c") }
-                                GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#545353" : "#c8c8cc") : cLight.index === 0 ? (panel.dark ? "#ee5a50" : "#e0554d") : (panel.dark ? "#28b840" : "#22a732") }
-                                GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#908f8e" : "#e7e7eb") : cLight.index === 0 ? (panel.dark ? "#f8c0b6" : "#f6b2b0") : (panel.dark ? "#96e4a0" : "#9de09a") }
+                                GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#9a9998" : "#dfdfe3") : cLight.index === 0 ? (panel.dark ? "#d4554c" : "#de463c") : (panel.dark ? "#20a836" : "#1fa332") }
+                                GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#545353" : "#d2d1d5") : cLight.index === 0 ? (panel.dark ? "#c94940" : "#d43d34") : (panel.dark ? "#1b9e30" : "#1c982d") }
+                                GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#908f8e" : "#e5e5e9") : cLight.index === 0 ? (panel.dark ? "#f5b0a6" : "#f59d96") : (panel.dark ? "#7de08b" : "#8be294") }
                             }
                             Rectangle {
                                 anchors.fill: parent
                                 anchors.margins: 0.75
                                 radius: width / 2
                                 gradient: Gradient {
-                                    GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#575554" : "#f4f4f8") : cLight.index === 0 ? (panel.dark ? "#f8655a" : "#fe7066") : (panel.dark ? "#35d14c" : "#30ce45") }
-                                    GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#4e4d4c" : "#eff0f1") : cLight.index === 0 ? (panel.dark ? "#f55247" : "#fa7970") : (panel.dark ? "#2bc840" : "#28c93f") }
-                                    GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#4a4948" : "#f6f7f8") : cLight.index === 0 ? (panel.dark ? "#ef675f" : "#f78f8a") : (panel.dark ? "#3ad050" : "#38d14f") }
+                                    GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#575554" : "#f2f2f5") : cLight.index === 0 ? (panel.dark ? "#fa6a5f" : "#ff736a") : (panel.dark ? "#35d14c" : "#34d049") }
+                                    GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#4e4d4c" : "#ededef") : cLight.index === 0 ? (panel.dark ? "#f35d55" : "#fa675f") : (panel.dark ? "#2bc840" : "#28c93f") }
+                                    GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#4a4948" : "#f4f4f6") : cLight.index === 0 ? (panel.dark ? "#ef6b63" : "#f78b84") : (panel.dark ? "#3ad050" : "#3ed355") }
+                                }
+                                Rectangle {
+                                    visible: cLight.lit
+                                    x: 1.75; y: 0.8
+                                    width: parent.width - 3.5; height: 3.8
+                                    radius: 1.9
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: panel.dark ? "#38ffffff" : "#34ffffff" }
+                                        GradientStop { position: 1.0; color: "#00ffffff" }
+                                    }
                                 }
                             }
                             Shape {
@@ -658,8 +668,8 @@ Window {
                     id: way
                     required property string modelData
                     width: 44
-                    height: 29.5
-                    radius: 10
+                    height: 30
+                    radius: 7
                     color: panel.mode === modelData ? panel.chosenFill : "transparent"
                     border.width: panel.mode === modelData ? 0.75 : 0
                     border.color: panel.mode === modelData ? panel.chosenRim : "transparent"
@@ -851,13 +861,19 @@ Window {
                         strokeColor: "transparent"
                         fillGradient: ConicalGradient {
                             centerX: wheel.r; centerY: wheel.r; angle: 0
-                            GradientStop { position: 0; color: "#ff0000" }
+                            GradientStop { position: 0.0; color: "#ff0000" }
+                            GradientStop { position: 0.0833; color: "#ff8000" }
                             GradientStop { position: 0.1667; color: "#ffff00" }
+                            GradientStop { position: 0.25; color: "#80ff00" }
                             GradientStop { position: 0.3333; color: "#00ff00" }
+                            GradientStop { position: 0.4167; color: "#00ff80" }
                             GradientStop { position: 0.5; color: "#00ffff" }
+                            GradientStop { position: 0.5833; color: "#0080ff" }
                             GradientStop { position: 0.6667; color: "#0000ff" }
+                            GradientStop { position: 0.75; color: "#8000ff" }
                             GradientStop { position: 0.8333; color: "#ff00ff" }
-                            GradientStop { position: 1; color: "#ff0000" }
+                            GradientStop { position: 0.9167; color: "#ff0080" }
+                            GradientStop { position: 1.0; color: "#ff0000" }
                         }
                         PathAngleArc { centerX: wheel.r; centerY: wheel.r; radiusX: wheel.r; radiusY: wheel.r; startAngle: 0; sweepAngle: 360 }
                     }
@@ -922,7 +938,7 @@ Window {
                 x: 20
                 y: 226.5
                 width: panel.width - 40
-                height: 22
+                height: 23
                 verticalThumb: false
                 centerTick: false
                 name: "Brightness"
@@ -1483,9 +1499,10 @@ Window {
 
             Words {
                 x: 0
-                y: 0
+                y: 1
                 text: "Opacity"
                 px: 12
+                font.weight: 500
                 color: panel.faint
             }
 
@@ -1524,8 +1541,8 @@ Window {
                         ctx.save();
                         ctx.clip();
                         const sq = height / 3;
-                        const c1 = dark ? "#333333" : "#ffffff";
-                        const c2 = dark ? "#ffffff" : "#e5e5e5";
+                        const c1 = dark ? "#ffffff" : "#e5e5e5";
+                        const c2 = dark ? "#333333" : "#ffffff";
                         for (let row = 0; row < 3; ++row) {
                             for (let col = 0; col * sq < width; ++col) {
                                 ctx.fillStyle = ((col + row) % 2 === 0) ? c1 : c2;
@@ -1548,18 +1565,18 @@ Window {
                     border.color: panel.dark ? "#26ffffff" : "#24000000"
                 }
                 Rectangle {
-                    x: 2 + panel.colorAlpha * (opTrackArea.width - width - 4)
+                    x: 1.5 + panel.colorAlpha * (opTrackArea.width - width - 3)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 18
-                    height: 18
-                    radius: 9
+                    width: 19.5
+                    height: 19.5
+                    radius: 9.75
                     color: "white"
                     border.width: 0.5
                     border.color: "#38000000"
                     Rectangle {
                         anchors.fill: parent
-                        anchors.margins: 2
-                        radius: 7
+                        anchors.margins: 2.25
+                        radius: width / 2
                         color: panel.value
                     }
                 }
@@ -1621,7 +1638,7 @@ Window {
                 x: 20
                 y: 0
                 width: 32
-                height: 28
+                height: 32
                 radius: 6
                 color: panel.value
                 border.width: 1
@@ -1686,12 +1703,12 @@ Window {
                 opacity: 0.92
                 z: 20
             }
-            // The eyedropper: sits right below the color well, matching macOS 26 Colors panel.
+            // The eyedropper: sits right below the color well, matching macOS 27.3 pipette silhouette.
             Item {
                 visible: true
-                opacity: panel.canDrop ? 1.0 : 0.72
+                opacity: panel.canDrop ? 1.0 : 0.78
                 x: 26
-                y: 34
+                y: 38
                 width: 20
                 height: 20
                 Accessible.role: Accessible.Button
@@ -1700,12 +1717,17 @@ Window {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
+                        strokeColor: "transparent"
+                        fillColor: panel.faint
+                        PathSvg { path: "M12.4 4.2a2.2 2.2 0 0 1 3.1 3.1l-1.9 1.9-3.1-3.1z" }
+                    }
+                    ShapePath {
                         strokeColor: panel.faint
-                        strokeWidth: 1.4
+                        strokeWidth: 1.5
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: "M11.2 6.2l2.6 2.6M12.3 7.5L5 14.8l-1.4 2.6 2.6-1.4 7.3-7.3M12.6 4.6a1.9 1.9 0 0 1 2.7 2.7l-1.6 1.6-2.7-2.7z" }
+                        PathSvg { path: "M9.6 5.4l4.7 4.7M12.2 8.0L5.6 14.6l-1.6 2.8 2.8-1.6 6.6-6.6" }
                     }
                 }
                 MouseArea {
