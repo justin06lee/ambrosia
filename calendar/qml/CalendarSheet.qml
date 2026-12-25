@@ -232,10 +232,10 @@ Rectangle {
                 color: sheet.tint
             }
             Canvas {
-                x: 24
-                y: 0
+                x: parent.width - 20
+                y: 4.5
                 width: 12
-                height: 24
+                height: 15
                 property color ink: sheet.dark ? "#e5e5e5" : "#262626"
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -247,8 +247,8 @@ Rectangle {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.5, 10.0); ctx.lineTo(6.0, 6.5); ctx.lineTo(9.5, 10.0);
-                    ctx.moveTo(2.5, 14.0); ctx.lineTo(6.0, 17.5); ctx.lineTo(9.5, 14.0);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -373,7 +373,7 @@ Rectangle {
             }
             Label {
                 x: 22
-                y: -0.5
+                y: 0
                 text: "Ignore alerts"
                 font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 })
