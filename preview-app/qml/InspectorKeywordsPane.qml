@@ -64,7 +64,7 @@ Rectangle {
         x: 10; y: 288; width: 45; height: 24; radius: 7
         color: root.ctrlFill
 
-        // Plus glyph
+        // Plus glyph (Mac 27.3 center (21.5, 299.5) pt, 10.5x10.5 pt stroke)
         Canvas {
             x: 0; y: 0; width: 22.5; height: 24
             property color ink: root.ctrlInk
@@ -74,11 +74,11 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.15
+                ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.beginPath()
-                ctx.moveTo(6.5, 12); ctx.lineTo(16.5, 12)
-                ctx.moveTo(11.5, 7); ctx.lineTo(11.5, 17)
+                ctx.moveTo(7.5, 11.5); ctx.lineTo(16.5, 11.5)
+                ctx.moveTo(12.0, 7.0); ctx.lineTo(12.0, 16.0)
                 ctx.stroke()
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
@@ -86,7 +86,7 @@ Rectangle {
 
         Rectangle { x: 23; y: 4; width: 1; height: 16; color: root.segDiv }
 
-        // Minus glyph
+        // Minus glyph (Mac 27.3 center (44.0, 299.5) pt, 10.5 pt stroke)
         Canvas {
             x: 23.5; y: 0; width: 21.5; height: 24
             property color ink: root.ctrlInk
@@ -96,10 +96,10 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.15
+                ctx.lineWidth = 1.25
                 ctx.lineCap = "round"
                 ctx.beginPath()
-                ctx.moveTo(5.5, 12); ctx.lineTo(15.5, 12)
+                ctx.moveTo(6.5, 11.5); ctx.lineTo(15.5, 11.5)
                 ctx.stroke()
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeClicked() }
