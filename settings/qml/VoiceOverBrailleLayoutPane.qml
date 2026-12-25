@@ -23,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component CheckControl: Item {
@@ -65,8 +65,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -90,13 +91,13 @@ Item {
 
         Rectangle {
             x: 0; y: 5; width: parent.width; height: 6; radius: 3
-            color: root.dark ? "#393838" : "#e6e6e6"
+            color: root.dark ? "#363636" : "#e2e2e2"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.alertDuration + 10))
                 height: 6; radius: 3
-                color: root.dark ? "#565454" : "#c5c5c5"
+                color: root.dark ? "#5d5d5d" : "#d0d0d0"
             }
         }
 
@@ -136,8 +137,9 @@ Item {
         text: "Short"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -146,8 +148,9 @@ Item {
         text: "Long"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     // Ignore Chord Duration
@@ -156,8 +159,9 @@ Item {
         text: "Ignore Chord Duration:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -166,13 +170,13 @@ Item {
 
         Rectangle {
             x: 0; y: 5; width: parent.width; height: 6; radius: 3
-            color: root.dark ? "#393838" : "#e6e6e6"
+            color: root.dark ? "#363636" : "#e2e2e2"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.chordDuration + 10))
                 height: 6; radius: 3
-                color: root.dark ? "#565454" : "#c5c5c5"
+                color: root.dark ? "#5d5d5d" : "#d0d0d0"
             }
         }
 
@@ -212,8 +216,9 @@ Item {
         text: "0 seconds"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -222,8 +227,9 @@ Item {
         text: "1 second"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     // Auto Advance Duration + input + stepper + seconds
@@ -232,8 +238,9 @@ Item {
         text: "Auto Advance Duration:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -249,8 +256,9 @@ Item {
             text: root.autoAdvanceText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.autoAdvanceText = text
                 root.settingsEdited()
@@ -260,7 +268,7 @@ Item {
 
     Rectangle {
         x: 339.5; y: 286; width: 20; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Rectangle {
             x: 3.5; y: 11.5; width: 13; height: 1
@@ -305,23 +313,24 @@ Item {
         text: "seconds"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     // Text Field Labels...
     Rectangle {
         x: 125.5; y: 326; width: 135.5; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Text Field Labels..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e4e4e4" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

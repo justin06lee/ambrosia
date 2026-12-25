@@ -23,7 +23,7 @@ Rectangle {
     implicitHeight: 265
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     onDarkChanged: btPrimaryTick.requestPaint()
     onPrimaryDisplayChanged: btPrimaryTick.requestPaint()
@@ -35,11 +35,12 @@ Rectangle {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: root.displayTitle
-        color: root.dark ? "#fafafa" : "#060606"
+        color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Assign Commands... button (57.5, 44, 147×24, r=6)
@@ -49,16 +50,16 @@ Rectangle {
         width: 147
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: qsTr("Assign Commands...")
-            color: root.dark ? "#e0e0e0" : "#242424"
+            color: root.dark ? "#e4e4e4" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -111,10 +112,11 @@ Rectangle {
         x: 83
         y: 84
         text: qsTr("Primary braille display")
-        color: root.dark ? "#dedddd" : "#272727"
+        color: root.dark ? "#e4e4e4" : "#303030"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -145,29 +147,29 @@ Rectangle {
 
             Text {
                 x: 0
-                y: 0
+                y: 0.5
                 width: 124
                 horizontalAlignment: Text.AlignRight
                 text: modelData.k
                 color: "#7e7e7e"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             Text {
-                x: 131.5
-                y: 0
-                width: root.width - 138
+                x: 130.5
+                y: 0.5
+                width: root.width - 137
                 lineHeight: 14
                 lineHeightMode: Text.FixedHeight
                 text: modelData.v
-                color: root.dark ? "#fafafa" : "#060606"
+                color: root.dark ? "#fbfbfb" : "#050505"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
         }
     }

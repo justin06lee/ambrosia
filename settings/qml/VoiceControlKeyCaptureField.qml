@@ -15,11 +15,11 @@ Item {
     property string placeholderText: "Press keys now"
     signal shortcutEdited(string keys)
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dk ? "#fafafa" : "#060606"
-    readonly property color phInk: dk ? "#9e9e9e" : "#777777"
-    readonly property color fieldBg: dk ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dk ? "#383636" : "#d9d9d9"
+    readonly property color phInk: dk ? "#9e9e9e" : "#767676"
+    readonly property color fieldBg: dk ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dk ? "#333333" : "#d1d1d1"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -29,18 +29,20 @@ Item {
 
         Text {
             visible: root.shortcutText.length === 0
-            x: 7; anchors.verticalCenter: parent.verticalCenter
+            x: 6; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
             text: root.placeholderText
             color: root.phInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         TextInput {
-            anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+            anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
             verticalAlignment: TextInput.AlignVCenter
             text: root.shortcutText
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-            clip: true; renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            clip: true; renderType: Text.NativeRendering
             onTextEdited: { root.shortcutText = text; root.shortcutEdited(text) }
         }
     }
