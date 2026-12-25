@@ -32,9 +32,9 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    // "Plain Text Encoding:" (x=22, y=8, w=122, h=16)
+    // "Plain Text Encoding:" (x=22, y=8.5, w=122, h=16)
     Text {
-        x: 22; y: 8; width: 122; height: 16
+        x: 22; y: 8.5; width: 122; height: 16
         text: "Plain Text Encoding:"
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
@@ -48,7 +48,7 @@ Rectangle {
         color: popA.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
-            x: 12; width: parent.width - 30; height: parent.height
+            x: 12; y: 0.5; width: parent.width - 30; height: parent.height
             text: root.selectedEncoding
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -62,7 +62,7 @@ Rectangle {
             onInkChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                c.strokeStyle = ink; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
+                c.strokeStyle = ink; c.lineWidth = 1.75; c.lineCap = "round"; c.lineJoin = "round";
                 c.beginPath();
                 c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6);
                 c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4);
@@ -97,7 +97,7 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: root.optionLabel
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13

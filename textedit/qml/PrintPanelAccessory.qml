@@ -43,7 +43,7 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Print header and footer"
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -72,7 +72,7 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Rewrap contents to fit page"
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
