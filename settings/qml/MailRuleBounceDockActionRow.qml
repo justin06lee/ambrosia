@@ -16,10 +16,10 @@ Item {
     signal removeRowRequested()
     signal addRowRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color chevCol: dark ? "#dfdfdf" : "#232323"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -29,7 +29,7 @@ Item {
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.actions[root.actionIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.letterSpacing: Theme.trackingFor(11)
         }
         Canvas {
             id: actChev; x: 128.5; y: 2; width: 14; height: 16

@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 506
-    implicitHeight: 30
+    implicitHeight: 26
     width: implicitWidth
     height: implicitHeight
 
@@ -22,21 +22,21 @@ Item {
     signal removeRowRequested()
     signal addRowRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dark ? "#dfdfdf" : "#232323"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color chevCol: dark ? "#dfdfdf" : "#232323"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     // Set Color popup (10, 5, 88.5x20, r=5)
     Rectangle {
-        x: 10; y: 5; width: 88.5; height: 20; radius: 5; color: root.btnBg
+        x: 10; y: 3; width: 88.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.actions[root.actionIndex]
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
         Canvas {
             id: actChev; x: 70; y: 2; width: 14; height: 16
@@ -55,12 +55,12 @@ Item {
 
     // of background popup (106.5, 5, 115.5x20, r=5)
     Rectangle {
-        x: 106.5; y: 5; width: 115.5; height: 20; radius: 5; color: root.btnBg
+        x: 106.5; y: 2; width: 115.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.targets[root.targetIndex]
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
         Canvas {
             id: tgtChev; x: 97; y: 2; width: 14; height: 16
@@ -79,12 +79,12 @@ Item {
 
     // Gray popup (230, 5, 78.5x20, r=5)
     Rectangle {
-        x: 230; y: 5; width: 78.5; height: 20; radius: 5; color: root.btnBg
+        x: 230; y: 3; width: 78.5; height: 20; radius: 5; color: root.btnBg
         Text {
             x: 10; anchors.verticalCenter: parent.verticalCenter
             text: root.colors[root.colorIndex]
             color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(11)
         }
         Canvas {
             id: colChev; x: 60; y: 2; width: 14; height: 16
@@ -103,7 +103,7 @@ Item {
 
     // Round minus (451, 7, 16x16)
     Rectangle {
-        x: 451; y: 7; width: 16; height: 16; radius: 8; color: root.btnBg
+        x: 451; y: 5; width: 16; height: 16; radius: 8; color: root.btnBg
         Canvas {
             id: minusC; anchors.fill: parent
             onPaint: {
@@ -117,7 +117,7 @@ Item {
 
     // Round plus (479, 7, 16x16)
     Rectangle {
-        x: 479; y: 7; width: 16; height: 16; radius: 8; color: root.btnBg
+        x: 479; y: 5; width: 16; height: 16; radius: 8; color: root.btnBg
         Canvas {
             id: plusC; anchors.fill: parent
             onPaint: {
