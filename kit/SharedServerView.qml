@@ -93,7 +93,7 @@ Rectangle {
             color: root.mutedInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter
@@ -116,11 +116,12 @@ Rectangle {
             Rectangle { visible: connectBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: connectBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 1.5
                 text: "Connect As..."
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Normal
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
@@ -142,11 +143,12 @@ Rectangle {
             Rectangle { visible: shareBtn.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: shareBtn.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 1.5
                 text: "Share Screen..."
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.Normal
+                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
