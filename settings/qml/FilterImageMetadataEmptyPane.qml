@@ -20,6 +20,6 @@ Rectangle {
         font.family: Theme.monoFont
         font.pixelSize: 11
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

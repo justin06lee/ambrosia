@@ -24,10 +24,10 @@ Item {
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color textControl: dk ? "#e5e5e5" : "#262626"
     readonly property color wellBorder: dk ? "#353535" : "#e5e5e5"
     readonly property color wellFill: dk ? "#1e1e1e" : "#ffffff"
-    readonly property color ctrlFill: dk ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dk ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dk ? "#444242" : "#dadada"
 
     Rectangle {
@@ -88,9 +88,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -101,10 +102,11 @@ Item {
         text: root.messageText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         lineHeight: 1.05
         wrapMode: Text.WordWrap
         color: root.textPrimary
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bordered stack-trace text well (92, 108, 367x161)
@@ -129,7 +131,7 @@ Item {
                 font.pixelSize: 11
                 wrapMode: Text.WrapAnywhere
                 color: root.textPrimary
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -147,8 +149,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

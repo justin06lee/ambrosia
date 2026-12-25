@@ -23,8 +23,9 @@ Rectangle {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Horizontal progress bar: x=89..294 (w=205), y=47..53 (h=6), r=3

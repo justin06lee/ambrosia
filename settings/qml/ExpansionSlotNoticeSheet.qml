@@ -22,27 +22,30 @@ Item {
     }
 
     Text {
-        x: 20; y: 21.5; width: 323
+        x: 20; y: 21; width: 320
         wrapMode: Text.WordWrap
         text: root.paragraph1 + "\n\n" + root.paragraph2 + "\n\n" + root.paragraph3
         font.family: Theme.uiFont
         font.pixelSize: 11
-        lineHeight: 1.06
+        font.variableAxes: ({ opsz: 11 })
+        lineHeight: 14
+        lineHeightMode: Text.FixedHeight
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 297.5; y: 208; width: 42.5; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#3b3a3a" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
