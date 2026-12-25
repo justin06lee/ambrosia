@@ -16,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Striped 4-column table
@@ -24,7 +24,7 @@ Item {
         x: 20; y: 20; width: 512; height: 298
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         Item {
             x: 1; y: 1; width: parent.width - 2; height: 27
@@ -33,8 +33,9 @@ Item {
                 x: 10; anchors.verticalCenter: parent.verticalCenter
                 text: "Text"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 126; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
@@ -42,8 +43,9 @@ Item {
                 x: 132; anchors.verticalCenter: parent.verticalCenter
                 text: "Substitution"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 285; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
@@ -51,8 +53,9 @@ Item {
                 x: 291; anchors.verticalCenter: parent.verticalCenter
                 text: "Application"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
             Rectangle { x: 419; y: 3; width: 1; height: 21; color: root.dark ? "#494949" : "#e1e1e1" }
 
@@ -60,14 +63,15 @@ Item {
                 x: 425.5; anchors.verticalCenter: parent.verticalCenter
                 text: "Ignore Case"
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
         }
 
         Rectangle {
             x: 1; y: 28; width: parent.width - 2; height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Item {
@@ -86,7 +90,7 @@ Item {
                         color: root.selectedIndex === index
                             ? Theme.accent.bg
                             : (index % 2 === 1
-                                ? (root.dark ? "#2c2c2c" : "#f4f5f5")
+                                ? (root.dark ? "#2d2d2d" : "#f4f5f5")
                                 : (root.dark ? "#1e1e1e" : "#ffffff"))
 
                         Rectangle {
@@ -95,9 +99,9 @@ Item {
                             color: root.dark ? "#323232" : "#e8e8e8"
                         }
 
-                        Rectangle { x: 126; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
-                        Rectangle { x: 285; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
-                        Rectangle { x: 419; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#4a4a4a" : "#dedfdf") : (root.dark ? "#404040" : "#e8e8e8") }
+                        Rectangle { x: 126; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#424242" : "#dfe0e0") : (root.dark ? "#3e3e3e" : "#eaeaea") }
+                        Rectangle { x: 285; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#424242" : "#dfe0e0") : (root.dark ? "#3e3e3e" : "#eaeaea") }
+                        Rectangle { x: 419; y: 0; width: 1; height: parent.height; color: index % 2 === 1 ? (root.dark ? "#424242" : "#dfe0e0") : (root.dark ? "#3e3e3e" : "#eaeaea") }
 
                         MouseArea {
                             anchors.fill: parent
@@ -112,7 +116,7 @@ Item {
     // Bottom + | - segmented control
     Rectangle {
         x: 20; y: 326; width: 48; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Rectangle {
             x: 23.5; y: 5; width: 1; height: 14

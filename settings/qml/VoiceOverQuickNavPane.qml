@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component CheckOpt: Item {
@@ -36,7 +36,7 @@ Item {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: co.checked
                    ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: qnTick
@@ -65,8 +65,9 @@ Item {
             text: co.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -82,7 +83,7 @@ Item {
         signal triggered()
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             x: 11
@@ -92,8 +93,9 @@ Item {
             text: pb.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e4e4e4" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -152,7 +154,7 @@ Item {
         y: 67.5
         width: 567
         height: 1
-        color: root.dark ? "#3f3d3d" : "#e5e5e5"
+        color: root.dark ? "#424242" : "#eaeaea"
     }
 
     CheckOpt {
@@ -173,8 +175,9 @@ Item {
         text: "When left and right arrow keys are pressed:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     PopupBtn {
@@ -194,8 +197,9 @@ Item {
         text: "When toggling Quick Nav:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     PopupBtn {
@@ -213,15 +217,16 @@ Item {
         width: 147
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Text {
             anchors.centerIn: parent
             text: "Assign Commands..."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e4e4e4" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
