@@ -62,16 +62,16 @@ Item {
             visible: root.headingText.length > 0
             x: 98; y: 16; width: 350
             text: root.headingText; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Text {
             visible: root.subtitleText.length > 0
             x: 98; y: 40; width: 350
             text: root.subtitleText; color: root.ink
-            font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering
+            font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         }
 
-        Text { x: 96; y: 70.5; width: 106; horizontalAlignment: Text.AlignRight; text: "Old Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 96; y: 70.5; width: 107; horizontalAlignment: Text.AlignRight; text: "Old Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 213; y: 65; width: 237; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
@@ -83,7 +83,7 @@ Item {
             }
         }
 
-        Text { x: 96; y: 106.5; width: 106; horizontalAlignment: Text.AlignRight; text: "Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 96; y: 106.5; width: 107; horizontalAlignment: Text.AlignRight; text: "Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 213; y: 101; width: 237; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
@@ -95,7 +95,7 @@ Item {
             }
         }
 
-        Text { x: 96; y: 142.5; width: 106; horizontalAlignment: Text.AlignRight; text: "Verify Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 96; y: 142.5; width: 107; horizontalAlignment: Text.AlignRight; text: "Verify Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 213; y: 137; width: 237; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
@@ -122,14 +122,14 @@ Item {
                     }
                 }
             }
-            Text { visible: root.rememberLabel.length > 0; x: 22; y: 0; text: root.rememberLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { visible: root.rememberLabel.length > 0; x: 22; y: 0.5; text: root.rememberLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { anchors.fill: parent; onClicked: root.rememberChecked = !root.rememberChecked }
         }
 
         Rectangle {
-            x: 20; y: 210.5; width: 24; height: 24; radius: 12
+            x: 18.5; y: 210.5; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "?"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "?"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
             MouseArea { id: helpMa; anchors.fill: parent; onClicked: root.helpRequested() }
         }
 
@@ -141,7 +141,7 @@ Item {
         }
 
         Rectangle {
-            x: 239.5; y: 209; width: 66; height: 24; radius: 7
+            x: 229.5; y: 209; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }

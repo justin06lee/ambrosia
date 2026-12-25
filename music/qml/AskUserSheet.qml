@@ -28,11 +28,11 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color chkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     // Hand-drawn 64x64 Music note app badge (20, 20)
@@ -69,23 +69,25 @@ Rectangle {
 
     Text {
         x: 92
-        y: 22
+        y: 22.5
         width: 378
         text: root.primaryText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
     Text {
         x: 92
-        y: 48
+        y: 48.5
         width: 378
         text: root.explanationText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
     }
 
@@ -98,7 +100,7 @@ Rectangle {
         Rectangle {
             width: 16
             height: 16
-            radius: 4
+            radius: 4.5
             color: root.checked ? root.chkOnFill : root.chkOffFill
             Canvas {
                 visible: root.checked
@@ -125,11 +127,12 @@ Rectangle {
         Text {
             visible: root.checkLabel.length > 0
             x: 22
-            y: 0
+            y: 0.5
             text: root.checkLabel
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -141,12 +144,13 @@ Rectangle {
 
     Text {
         x: 92
-        y: 98
+        y: 98.5
         width: 378
         text: root.timeoutText
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         renderType: Text.NativeRendering
     }
 
@@ -160,10 +164,13 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "?"
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
 
@@ -175,15 +182,17 @@ Rectangle {
         y: 134
         width: 58.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.otherLabel
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -195,15 +204,17 @@ Rectangle {
         y: 134
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.cancelLabel
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -215,15 +226,17 @@ Rectangle {
         y: 134
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.okLabel
-            color: root.inkPrimary
+            color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 

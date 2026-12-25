@@ -101,7 +101,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Canvas {
-            x: parent.width - 18.5; y: 5; width: 12; height: 14
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color chevInk: sheet.labelInk
             onChevInkChanged: requestPaint()
             onPaint: {
@@ -113,8 +113,8 @@ Item {
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(3.2, 5.2); ctx.lineTo(6.0, 2.3); ctx.lineTo(8.8, 5.2);
-                ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.7); ctx.lineTo(8.8, 8.8);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
         }
@@ -332,7 +332,8 @@ Item {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
