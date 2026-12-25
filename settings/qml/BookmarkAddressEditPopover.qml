@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 36
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string addressText: ""
@@ -21,9 +21,9 @@ Rectangle {
         width: 280
         height: 26
         radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -34,7 +34,9 @@ Rectangle {
             text: root.addressText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fafafa" : "#060606"
+            renderType: Text.NativeRendering
             onTextEdited: root.addressText = text
             onAccepted: root.doneClicked(root.addressText)
         }
@@ -49,16 +51,17 @@ Rectangle {
         height: 24
         radius: 6
         color: doneMa.pressed
-            ? (root.dark ? "#434141" : "#dbdbdb")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#404040" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

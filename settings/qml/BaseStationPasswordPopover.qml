@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 130
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string promptText: "Enter the password to view more information\nabout this base station."
@@ -23,18 +23,19 @@ Rectangle {
         height: 20
         radius: 5
         color: passMa.pressed
-            ? (root.dark ? "#2f2d2d" : "#ebebeb")
-            : (root.dark ? "#242222" : "#ffffff")
+            ? (root.dark ? "#292929" : "#e5e5e5")
+            : (root.dark ? "#1e1e1e" : "#f6f6f6")
         border.width: 1
-        border.color: root.dark ? "#2f2d2d" : "#f2f2f2"
+        border.color: root.dark ? "#292929" : "#e9e9e9"
 
         Text {
             anchors.centerIn: parent
             text: "Enter Password"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.dark ? "#bab9b9" : "#4d4d4d"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            color: root.dark ? "#c7c7c7" : "#323232"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -52,9 +53,10 @@ Rectangle {
         text: root.promptText
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

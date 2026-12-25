@@ -9,11 +9,12 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string message: "A trackpad or camera is\nrequired to create a\nsignature."
 
-    readonly property color bg: dk ? "#242222" : "#ffffff"
-    readonly property color subInk: dk ? "#9e9e9e" : "#6e6e6e"
+    readonly property color bg: dk ? "#1e1e1e" : "#f6f6f6"
+    readonly property color subInk: dk ? "#d1d1d1" : "#3e3e3e"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
@@ -24,8 +25,9 @@ Item {
         color: root.subInk
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 16
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
