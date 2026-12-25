@@ -100,7 +100,7 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: 600
+            font.weight: 700
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -138,7 +138,7 @@ Item {
                 onTextEdited: sheet.scaleText = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
@@ -195,7 +195,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
@@ -223,7 +223,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
