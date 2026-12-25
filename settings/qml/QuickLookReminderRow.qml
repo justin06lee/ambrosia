@@ -52,8 +52,9 @@ Item {
         text: root.title
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -64,7 +65,8 @@ Item {
         text: root.dueDate
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#dad9d9" : "#515151"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

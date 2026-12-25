@@ -22,8 +22,9 @@ Rectangle {
         text: root.messageText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Stop button: x=626.5..679.0 (w=52.5), y=14..38 (h=24), r=6
@@ -36,15 +37,16 @@ Rectangle {
         radius: 6
         color: stopMa.pressed
             ? (root.dark ? "#444242" : "#dadada")
-            : (root.dark ? "#353333" : "#ebebeb")
+            : (root.dark ? "#3b3a3a" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Stop"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

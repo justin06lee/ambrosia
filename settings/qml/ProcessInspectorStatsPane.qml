@@ -39,8 +39,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -50,8 +51,9 @@ Item {
             text: parent.value
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
