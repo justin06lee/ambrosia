@@ -17,11 +17,11 @@ Item {
     signal addRequested()
     signal removeRequested(int index)
 
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
     readonly property color wellFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color wellBorder: dark ? "#3a3a3a" : "#e8e8e8"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
     readonly property color segDivider: dark ? "#646363" : "#b4b4b4"
 
@@ -55,7 +55,9 @@ Item {
                     text: modelData
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     color: index === root.selectedIndex ? "#ffffff" : root.primaryText
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -119,7 +121,8 @@ Item {
         text: "Drag languages in the order you prefer"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.primaryText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

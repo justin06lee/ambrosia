@@ -9,14 +9,14 @@ Rectangle {
     implicitHeight: 128
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property int selectedMode: -1  // 0 = Wi-Fi, 1 = Ethernet, 2 = No internet
 
     readonly property color btnText: dark ? "#e3e3e3" : "#343434"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
+    readonly property color checkFill: dark ? "#343434" : "#dedede"
+    readonly property color checkActiveFill: dark ? "#3e3e3e" : "#d4d4d4"
     readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
 
     component RadioItem: Item {
@@ -33,7 +33,7 @@ Rectangle {
             color: r.checked ? root.checkActiveFill : root.checkFill
             Rectangle { visible: r.checked; x: 5; y: 5; width: 6; height: 6; radius: 3; color: root.checkGlyph }
         }
-        Text { x: 22; y: 0; text: r.label; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText; renderType: Text.QtRendering }
+        Text { x: 22; y: 0; text: r.label; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.btnText; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: r.picked() }
     }
 

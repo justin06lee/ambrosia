@@ -18,12 +18,12 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
-    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackLeft: dark ? "#515151" : "#bfbfbf"
+    readonly property color trackRight: dark ? "#343434" : "#dedede"
     readonly property color tickFill: dark ? "#5a5959" : "#bdbdbd"
 
     onDarkChanged: colorChev.requestPaint()
@@ -40,8 +40,9 @@ Item {
         text: "Color:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -58,8 +59,9 @@ Item {
             text: root.colorOptions[root.colorIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -112,8 +114,9 @@ Item {
             text: srow.title
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Item {
@@ -169,6 +172,8 @@ Item {
                 height: 15
                 radius: 7.5
                 color: "#ffffff"
+                border.width: root.dark ? 0 : 0.5
+                border.color: "#d4d4d4"
             }
 
             MouseArea {
@@ -189,8 +194,9 @@ Item {
             text: srow.minLabel
             font.family: Theme.uiFont
             font.pixelSize: 10
+            font.variableAxes: ({ opsz: 10 })
             color: root.labelInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -199,8 +205,9 @@ Item {
             text: srow.maxLabel
             font.family: Theme.uiFont
             font.pixelSize: 10
+            font.variableAxes: ({ opsz: 10 })
             color: root.labelInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -245,8 +252,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -269,8 +277,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
