@@ -15,12 +15,12 @@ Item {
     signal showInFinderRequested()
     signal accepted()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color boxBorder: dark ? "#353535" : "#dddddd"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -34,8 +34,9 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Bold
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -45,8 +46,9 @@ Item {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // File list box (20, 113, 504x129)
@@ -75,7 +77,8 @@ Item {
                     color: index === root.selectedIndex ? "#ffffff" : root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -92,7 +95,7 @@ Item {
             anchors.centerIn: parent
             text: "Show in Finder"
             color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -107,7 +110,7 @@ Item {
             anchors.centerIn: parent
             text: "OK"
             color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor

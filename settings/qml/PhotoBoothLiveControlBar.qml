@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     // Left 3-segment capture mode control
@@ -30,7 +30,7 @@ Item {
         width: 92
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#363636" : "#efefef"
 
         Rectangle {
             x: root.captureMode === 0 ? 0 : (root.captureMode === 1 ? 32 : 62)
@@ -38,7 +38,7 @@ Item {
             width: root.captureMode === 0 ? 32 : 30
             height: 24
             radius: 6
-            color: root.dark ? "#4f4d4d" : "#cdcdcd"
+            color: root.dark ? "#565656" : "#d6d6d6"
         }
 
         Repeater {
@@ -68,15 +68,16 @@ Item {
         width: 96
         height: 24
         radius: 6
-        color: effMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#353333" : "#ebebeb")
+        color: effMa.pressed ? (root.dark ? "#444242" : "#dadada") : (root.dark ? "#363636" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "Effects"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e4e4e4" : "#303030"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

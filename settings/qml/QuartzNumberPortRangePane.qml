@@ -16,19 +16,20 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
         x: 6
-        y: 23
+        y: 23.5
         width: 86
         horizontalAlignment: Text.AlignRight
         text: "Minimal Value:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -37,9 +38,9 @@ Item {
         width: 77
         height: 21
         radius: 5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -49,10 +50,11 @@ Item {
             text: root.minimalValue
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.minimalValue = text
                 root.rangeEdited(root.minimalValue, root.maximalValue)
@@ -62,14 +64,15 @@ Item {
 
     Text {
         x: 6
-        y: 48
+        y: 48.5
         width: 86
         horizontalAlignment: Text.AlignRight
         text: "Maximal Value:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -78,9 +81,9 @@ Item {
         width: 77
         height: 21
         radius: 5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -90,10 +93,11 @@ Item {
             text: root.maximalValue
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#050505"
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.maximalValue = text
                 root.rangeEdited(root.minimalValue, root.maximalValue)
@@ -106,19 +110,20 @@ Item {
         y: 71.5
         width: 238
         height: 1
-        color: root.dark ? "#3f3d3d" : "#e5e5e5"
+        color: root.dark ? "#424242" : "#eaeaea"
     }
 
     Text {
         x: 4
-        y: 82.5
+        y: 81.5
         width: 240
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         text: "In the case of numerical types, if you do not\nwant to specify a minimal or maximal\nacceptable value, enter \"NaN\"."
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
