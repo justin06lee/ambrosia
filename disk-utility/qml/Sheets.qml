@@ -443,7 +443,7 @@ Rectangle {
             id: formTitle
             visible: !card.narrow && !card.saving && sheets.mode !== "sizeOptions"
             x: sheets.mode === "progress" ? 92 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
-            y: sheets.mode === "erase" ? 22 : sheets.mode === "progress" ? 20 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
+            y: sheets.mode === "erase" ? 19 : sheets.mode === "progress" ? 20 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
             width: card.width - x - 18
             elide: Text.ElideRight
             text: sheets.title
@@ -452,9 +452,11 @@ Rectangle {
         Label {
             visible: sheets.mode === "erase" || sheets.mode === "restore" || sheets.mode === "addVolume"
             x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
-            y: sheets.mode === "erase" ? 46 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 44 : 43
-            width: card.width - x - 18
+            y: sheets.mode === "erase" ? 43.5 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 44 : 43
+            width: sheets.mode === "erase" ? 358 : card.width - x - 18
             wrapMode: Text.Wrap
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
             text: sheets.detail
             style: Theme.text.footnote
         }

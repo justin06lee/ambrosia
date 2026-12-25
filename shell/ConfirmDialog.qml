@@ -127,8 +127,8 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 26
-        tint: Theme.dark ? "#464646" : "#f2f2f2"
-        rimColor: Theme.dark ? "#797979" : "#ffffff"
+        tint: Theme.dark ? "#3b3a39" : "#e8e8e8"
+        rimColor: Theme.dark ? "#555454" : "#ffffff"
         edgeColor: Theme.dark ? "#282828" : "#c8c8c8"
         shadow: Theme.color.shadow.popover
         ring: true
@@ -158,36 +158,24 @@ Item {
                 width: 64
                 height: 64
                 preferredRendererType: Shape.CurveRenderer
-                // macOS 27.3 enclosed power.circle outer ring (55pt OD, center 30.0, 31.5, 5pt stroke)
+                // macOS 27.3 open-top power symbol (55×55.5 pt, center 30.0, 32.5, 4.4 pt stroke)
                 ShapePath {
-                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
-                    strokeWidth: 5.0
+                    strokeColor: Theme.dark ? "#a5a4a3" : "#7c7c7c"
+                    strokeWidth: 4.4
                     fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    startX: 30.0; startY: 5.5
+                    PathLine { x: 30.0; y: 31.5 }
+                }
+                ShapePath {
+                    strokeColor: Theme.dark ? "#a5a4a3" : "#7c7c7c"
+                    strokeWidth: 4.4
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
                     PathAngleArc {
-                        centerX: 30.0; centerY: 31.5
+                        centerX: 30.0; centerY: 32.5
                         radiusX: 25.0; radiusY: 25.0
-                        startAngle: 0; sweepAngle: 360
-                    }
-                }
-                // Inner power stem
-                ShapePath {
-                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
-                    strokeWidth: 3.8
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    startX: 30.0; startY: 16.5
-                    PathLine { x: 30.0; y: 31.0 }
-                }
-                // Inner power open-top arc
-                ShapePath {
-                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
-                    strokeWidth: 3.8
-                    fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    PathAngleArc {
-                        centerX: 30.0; centerY: 31.5
-                        radiusX: 12.1; radiusY: 12.1
-                        startAngle: -54; sweepAngle: 288
+                        startAngle: -56; sweepAngle: 292
                     }
                 }
             }
