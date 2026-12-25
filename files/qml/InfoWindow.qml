@@ -153,10 +153,10 @@ Window {
         width: parent ? parent.width : 0
         height: Math.max(14, valLbl.lineCount * 14)
         Label {
-            x: 66.5 - width
+            x: 67.5 - width
             y: 0
             font.pixelSize: 11
-            font.weight: 600
+            font.weight: 500
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.label
@@ -167,7 +167,7 @@ Window {
             y: 0
             width: field.width - x - 10
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.value
@@ -226,12 +226,12 @@ Window {
             }
         }
         Label {
-            x: 75
+            x: 73.5
             y: 0
             height: 14
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
             text: chk.text
         }
         TapHandler { onTapped: chk.toggled() }
@@ -394,7 +394,7 @@ Window {
                         tint: info.tint
                     }
                     Label {
-                        x: 48
+                        x: 49.5
                         y: 54 - win.titleBar - baselineOffset
                         width: sizeLabel.x - x - 8
                         font.pixelSize: 13
@@ -405,7 +405,7 @@ Window {
                     }
                     Label {
                         id: sizeLabel
-                        x: parent.width - 9 - width
+                        x: parent.width - 8 - width
                         y: 54 - win.titleBar - baselineOffset
                         font.pixelSize: 13
                         font.weight: 500
@@ -413,11 +413,11 @@ Window {
                         text: info.size
                     }
                     Label {
-                        x: 48
-                        y: 70 - win.titleBar - baselineOffset
+                        x: 50
+                        y: 71 - win.titleBar - baselineOffset
                         width: parent.width - x - 9
                         font.pixelSize: 11
-                        font.weight: 500
+                        font.weight: 400
                         text: "Modified: " + (info.modifiedShort !== undefined && info.modifiedShort !== "" ? info.modifiedShort : info.modified)
                         color: Theme.dark ? "#a6a5a5" : "#8b8b8b"
                         elide: Text.ElideRight
