@@ -22,9 +22,9 @@ Rectangle {
     readonly property color sepColor: dark ? "#474646" : "#eaeaea"
     readonly property color checkedFill: activeControls
         ? (dark ? "#067eff" : "#0078f9")
-        : (dark ? "#434141" : "#dbdbdb")
-    readonly property color uncheckedFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+        : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color uncheckedFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
 
     // Horizontal NSBox separator (y=3.5, 1 pt)
@@ -69,8 +69,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            font.letterSpacing: -0.15
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter

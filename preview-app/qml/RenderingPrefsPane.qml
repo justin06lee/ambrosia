@@ -68,7 +68,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.55
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
@@ -165,17 +165,17 @@ Rectangle {
 
         Rectangle {
             x: root.stereoComfort * (parent.width - width)
-            y: 1; width: 22; height: 18; radius: 9
+            y: 2; width: 20; height: 16; radius: 8
             color: "#ffffff"
             border.width: root.dark ? 0 : 0.5
-            border.color: root.dark ? "transparent" : "#ececec"
+            border.color: root.dark ? "transparent" : "#f4f4f4"
         }
 
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             function setAt(mx) {
-                var v = Math.max(0, Math.min(1, (mx - 11) / (parent.width - 22)))
+                var v = Math.max(0, Math.min(1, (mx - 10) / (parent.width - 20)))
                 root.stereoComfort = Math.round(v * 8) / 8
             }
             onPressed: function(e) { setAt(e.x) }
