@@ -39,10 +39,10 @@ Rectangle {
                 color: rowArea.containsMouse && !popover.matchNib ? popover.hoverBg : "transparent"
             }
 
-            // Checkmark (x=5, y=1, 14×13)
+            // Checkmark (x=5.5, y=1.5, 14×13)
             Canvas {
-                x: 5
-                y: 1
+                x: 5.5
+                y: 1.5
                 width: 14
                 height: 13
                 visible: popover.matchNib || popover.mode === index
@@ -59,16 +59,16 @@ Rectangle {
                     c.lineJoin = "round";
                     c.beginPath();
                     c.moveTo(2.0, 7.2);
-                    c.lineTo(5.5, 11.2);
+                    c.lineTo(5.5, 11.7);
                     c.lineTo(11.8, 2.2);
                     c.stroke();
                 }
             }
 
-            // Option label (x=21, y=0, w=91, h=16, 13pt)
+            // Option label (x=21, y=0.5, w=91, h=16, 13pt)
             Text {
                 x: 21
-                y: 0
+                y: 0.5
                 width: parent.width - 25
                 height: 16
                 text: modelData

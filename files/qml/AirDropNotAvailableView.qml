@@ -38,7 +38,7 @@ Rectangle {
             const c = getContext("2d");
             if (!c) return;
             c.clearRect(0, 0, width, height);
-            const cx = 64.5;
+            const cx = 63.5;
             const cy = 58.5;
             c.fillStyle = ink;
             c.beginPath();
@@ -49,7 +49,7 @@ Rectangle {
             c.lineWidth = 6.2;
             c.lineCap = "round";
             const radii = [22.5, 37.5, 52.5];
-            const gap = Math.PI * 0.21;
+            const gap = Math.PI * 0.16;
             for (let i = 0; i < radii.length; i++) {
                 c.beginPath();
                 c.arc(cx, cy, radii[i], Math.PI * 0.5 + gap, Math.PI * 2.5 - gap, false);
@@ -58,10 +58,11 @@ Rectangle {
         }
     }
 
-    // 20pt heading "AirDrop" (y=164, h=24)
+    // 20pt heading "AirDrop" (y=163.5, h=24)
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 164
+        anchors.horizontalCenterOffset: -1
+        y: 163.5
         height: 24
         text: view.headingText
         color: view.headingInk
@@ -92,6 +93,7 @@ Rectangle {
     // Action button (centered, y=224, 108×24 for "Turn On Wi-Fi", 34×24 empty, r=7)
     Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: -0.5
         y: 224
         width: view.buttonText === "" ? 34 : Math.max(108, btnLabel.implicitWidth + 24)
         height: 24
