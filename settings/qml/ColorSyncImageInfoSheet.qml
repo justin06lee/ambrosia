@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -28,9 +28,10 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -42,8 +43,9 @@ Item {
         text: root.imageSize
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -54,9 +56,10 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -68,8 +71,9 @@ Item {
         text: root.imageDpi
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -80,9 +84,10 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -94,8 +99,9 @@ Item {
         text: root.colorModel
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -106,9 +112,10 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         font.weight: Font.Normal
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -120,8 +127,9 @@ Item {
         text: root.colorSyncProfile
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -130,15 +138,16 @@ Item {
         width: 70
         height: 24
         radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

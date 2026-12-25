@@ -51,9 +51,10 @@ Item {
             text: root.paletteName
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {

@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -29,8 +29,9 @@ Item {
         text: "Graph input curves of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -41,7 +42,7 @@ Item {
         radius: 6
         color: ma.pressed
             ? (root.dk ? "#444242" : "#dadada")
-            : (root.dk ? "#353333" : "#ebebeb")
+            : (root.dk ? "#363636" : "#efefef")
 
         Text {
             x: 12
@@ -50,9 +51,10 @@ Item {
             text: root.channels[root.currentIndex] || "channel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#e4e4e4" : "#303030"
             elide: Text.ElideRight
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -65,7 +67,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dk ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = root.dk ? "#e4e4e4" : "#303030"
                 ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"

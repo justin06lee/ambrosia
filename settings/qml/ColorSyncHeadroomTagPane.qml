@@ -50,9 +50,10 @@ Item {
         text: "Headroom:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -73,8 +74,10 @@ Item {
             text: root.headroomText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             clip: true
+            renderType: Text.NativeRendering
             onTextEdited: root.headroomText = text
         }
     }
