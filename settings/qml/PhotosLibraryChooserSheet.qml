@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -27,8 +27,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 14
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 14 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -39,10 +40,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -52,7 +54,7 @@ Item {
         height: 167
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3939" : "#e5e5e5"
+        border.color: root.dark ? "#353535" : "#dddddd"
 
         // Column header texts
         Text {
@@ -62,8 +64,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#262626"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -81,8 +84,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fbfbfb" : "#262626"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -132,8 +136,9 @@ Item {
                     text: modelData.name || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     color: index === root.selectedIndex ? "#ffffff" : (root.isDark ? "#fafafa" : "#060606")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 Text {
@@ -144,8 +149,9 @@ Item {
                     text: modelData.modified || ""
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     color: index === root.selectedIndex ? "#ffffff" : (root.isDark ? "#a0a0a0" : "#555555")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -162,15 +168,16 @@ Item {
         width: 114
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Other Library..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -186,15 +193,16 @@ Item {
         width: 104.5
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Create New..."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -211,18 +219,19 @@ Item {
         height: 24
         radius: 6
         color: root.selectedIndex >= 0
-            ? (root.dark ? "#353333" : "#ebebeb")
-            : (root.dark ? "#2d2b2b" : "#f5f5f5")
+            ? (root.dark ? "#303030" : "#e3e3e3")
+            : (root.dark ? "#262626" : "#ececec")
 
         Text {
             anchors.centerIn: parent
             text: "Choose Library"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.selectedIndex >= 0
                 ? (root.dark ? "#e0e0e0" : "#242424")
                 : (root.dark ? "#616060" : "#b8b8b8")
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

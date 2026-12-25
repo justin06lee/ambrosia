@@ -14,38 +14,40 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
-        x: 167
-        y: 20
-        width: 260.5
+        x: 0
+        y: 19
+        width: 256
         horizontalAlignment: Text.AlignHCenter
         text: "iCloud features for Photos are only\navailable in the System Photo Library"
         lineHeightMode: Text.FixedHeight
-        lineHeight: 20
+        lineHeight: 19
         font.family: Theme.uiFont
         font.pixelSize: 15
+        font.variableAxes: ({ opsz: 15 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
-        x: 258.5
+        x: 89.5
         y: 79
         width: 92.5
         height: 24
         radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Learn More"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -13,7 +13,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -24,7 +24,8 @@ Item {
         text: root.locationText
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.dark ? "#d2d2d2" : "#404040"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
