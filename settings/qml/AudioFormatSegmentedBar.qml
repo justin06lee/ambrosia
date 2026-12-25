@@ -26,7 +26,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Rectangle {
@@ -36,7 +36,7 @@ Item {
         width: 240
         height: 20
         radius: 5
-        color: root.dk ? "#353333" : "#ebebeb"
+        color: root.dk ? "#303030" : "#e3e3e3"
 
         // Vertical dividers between unselected adjacent segments
         Rectangle {
@@ -71,7 +71,7 @@ Item {
             width: root.segs[root.selectedIndex].w
             height: 20
             radius: 5
-            color: root.dk ? "#4f4d4d" : "#cdcdcd"
+            color: root.dk ? "#4a4a4a" : "#c7c7c7"
         }
 
         Repeater {
@@ -89,8 +89,9 @@ Item {
                     text: modelData.label
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
                     color: root.dk ? "#e5e5e5" : "#303030"
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {

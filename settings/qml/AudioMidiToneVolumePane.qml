@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -28,8 +28,9 @@ Item {
         text: "Speaker configuration test tone volume"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fbfbfb" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Low volume speaker icon
@@ -71,7 +72,7 @@ Item {
             width: parent.width
             height: 6
             radius: 3
-            color: root.isDark ? "#393838" : "#e6e6e6"
+            color: root.isDark ? "#3d3d3d" : "#ebebeb"
 
             Rectangle {
                 x: 0
@@ -79,7 +80,7 @@ Item {
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.testToneVolume + 10))
                 height: 6
                 radius: 3
-                color: root.isDark ? "#565454" : "#c5c5c5"
+                color: root.isDark ? "#5d5d5d" : "#d0d0d0"
             }
         }
 
@@ -154,8 +155,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: root.allowSeparateLayouts
-                   ? (root.isDark ? "#434141" : "#dbdbdb")
-                   : (root.isDark ? "#393838" : "#e6e6e6")
+                   ? (root.isDark ? "#484848" : "#e2e2e2")
+                   : (root.isDark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: sepTick
@@ -184,8 +185,9 @@ Item {
             text: "Allow separate configuration of stereo and multichannel layouts"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -27,7 +27,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Title
@@ -37,8 +37,9 @@ Item {
         text: "Keyboard Shortcuts"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#808080" : "#8b8b8b"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Section 1: Audition and peaks
@@ -48,8 +49,9 @@ Item {
         text: "Audition and peaks"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#dfdfdf" : "#232323"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -59,8 +61,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -68,7 +71,7 @@ Item {
         y: 78
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -77,9 +80,10 @@ Item {
             text: root.monitorSourceKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.monitorSourceKey = text
         }
     }
@@ -91,8 +95,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -100,7 +105,7 @@ Item {
         y: 78
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -109,9 +114,10 @@ Item {
             text: root.codecKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.codecKey = text
         }
     }
@@ -123,8 +129,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -132,7 +139,7 @@ Item {
         y: 104
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 2
@@ -141,9 +148,10 @@ Item {
             text: root.clearClipKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.clearClipKey = text
         }
     }
@@ -154,7 +162,7 @@ Item {
         y: 130.5
         width: 309
         height: 1
-        color: root.dk ? "#3f3d3d" : "#e5e5e5"
+        color: root.dk ? "#393939" : "#dddddd"
     }
 
     // Section 2: Listening Test
@@ -164,8 +172,9 @@ Item {
         text: "Listening Test"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#dfdfdf" : "#232323"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -175,8 +184,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -184,7 +194,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -193,9 +203,10 @@ Item {
             text: root.testSourceKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.testSourceKey = text
         }
     }
@@ -207,8 +218,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -216,7 +228,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -225,9 +237,10 @@ Item {
             text: root.testAKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.testAKey = text
         }
     }
@@ -239,8 +252,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -248,7 +262,7 @@ Item {
         y: 167
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -257,9 +271,10 @@ Item {
             text: root.testBKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.testBKey = text
         }
     }
@@ -271,8 +286,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -280,7 +296,7 @@ Item {
         y: 191
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -289,9 +305,10 @@ Item {
             text: root.chooseAKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.chooseAKey = text
         }
     }
@@ -303,8 +320,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -312,7 +330,7 @@ Item {
         y: 191
         width: 42
         height: 16
-        color: root.dk ? "#4c4c4c" : "#ffffff"
+        color: root.dk ? "#484848" : "#ffffff"
         TextInput {
             anchors.fill: parent
             anchors.leftMargin: 3
@@ -321,9 +339,10 @@ Item {
             text: root.chooseBKey
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#d2d2d2" : "#666666"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.chooseBKey = text
         }
     }
@@ -334,15 +353,16 @@ Item {
         y: 227
         width: 66
         height: 24
-        radius: 7
-        color: cancelMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
+        radius: 6
+        color: cancelMa.pressed ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: cancelMa
@@ -356,15 +376,16 @@ Item {
         y: 227
         width: 66
         height: 24
-        radius: 7
-        color: okMa.pressed ? (root.dk ? "#464646" : "#e0e0e0") : (root.dk ? "#353333" : "#ebebeb")
+        radius: 6
+        color: okMa.pressed ? (root.dk ? "#3e3e3e" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: okMa

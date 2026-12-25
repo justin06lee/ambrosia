@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 28
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string manufacturer: "Manufacturer"
@@ -24,8 +24,9 @@ Rectangle {
             text: root.manufacturer
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
@@ -33,16 +34,18 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Text {
             text: root.versionText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 }

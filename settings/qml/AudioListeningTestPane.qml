@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -34,8 +34,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 13 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Source / A / B toggle buttons
@@ -53,16 +54,17 @@ Item {
             height: 20
             radius: 5
             color: (root.activeMonitor === modelData.id || btnMa.pressed)
-                ? (root.dk ? "#2f2d2d" : "#f2f2f2")
-                : (root.dk ? "#2f2d2d" : "#f2f2f2")
+                ? (root.dk ? "#2f2f2f" : "#f5f5f5")
+                : (root.dk ? "#2f2f2f" : "#f5f5f5")
 
             Text {
                 anchors.centerIn: parent
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dk ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -90,8 +92,8 @@ Item {
             height: 16
             radius: 8
             color: root.selectedSourceGuess === 0
-                ? (root.dk ? "#424141" : "#dbdbdb")
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? (root.dk ? "#484848" : "#e2e2e2")
+                : (root.dk ? "#3d3d3d" : "#ebebeb")
 
             Rectangle {
                 visible: root.selectedSourceGuess === 0
@@ -109,8 +111,9 @@ Item {
             text: "A is Source"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -133,8 +136,8 @@ Item {
             height: 16
             radius: 8
             color: root.selectedSourceGuess === 1
-                ? (root.dk ? "#424141" : "#dbdbdb")
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? (root.dk ? "#484848" : "#e2e2e2")
+                : (root.dk ? "#3d3d3d" : "#ebebeb")
 
             Rectangle {
                 visible: root.selectedSourceGuess === 1
@@ -152,8 +155,9 @@ Item {
             text: "B is Source"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -176,8 +180,8 @@ Item {
             height: 16
             radius: 5
             color: root.trainingMode
-                ? (root.dk ? "#424141" : "#dbdbdb")
-                : (root.dk ? "#393838" : "#e6e6e6")
+                ? (root.dk ? "#484848" : "#e2e2e2")
+                : (root.dk ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: trainTick
@@ -210,8 +214,9 @@ Item {
             text: "Training Mode"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#dfdfdf" : "#232323"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -229,15 +234,16 @@ Item {
         radius: 6
         color: endMa.pressed
             ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#353333" : "#ebebeb")
+            : (root.dk ? "#363636" : "#efefef")
 
         Text {
             anchors.centerIn: parent
             text: "End Test and Show Results"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -256,7 +262,7 @@ Item {
         radius: 12
         color: helpMa.pressed
             ? (root.dk ? "#444444" : "#e0e0e0")
-            : (root.dk ? "#353333" : "#ebebeb")
+            : (root.dk ? "#363636" : "#efefef")
 
         Text {
             anchors.centerIn: parent
@@ -264,8 +270,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
             color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
