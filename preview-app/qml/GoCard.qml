@@ -59,8 +59,8 @@ Rectangle {
         anchors.centerIn: parent
         width: 184
         height: 92
-        radius: 18
-        color: Theme.dark ? "#312d2b" : "#ffffff"
+        radius: 22
+        color: Theme.dark ? "#2c2725" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -76,6 +76,7 @@ Rectangle {
             anchors.verticalCenter: pageBox.verticalCenter
             text: "Go to page:"
             style: Theme.text.caption
+            font.weight: Theme.dark ? 500 : 450
             color: Theme.dark ? "#e4e4e4" : "#262626"
         }
 
@@ -87,7 +88,7 @@ Rectangle {
             width: 74.5
             height: 22
             radius: 6
-            color: Theme.dark ? "#1a1919" : "#ffffff"
+            color: Theme.dark ? "#191818" : "#ffffff"
             border.width: 1
             border.color: focused ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888685" : "#8c8c8c") : (Theme.dark ? "#353332" : "#dcdcdc"))
             Accessible.role: Accessible.EditableText
@@ -110,7 +111,7 @@ Rectangle {
                 horizontalAlignment: TextInput.AlignLeft
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: Theme.dark ? 500 : 450
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 color: Theme.dark ? "#e4e4e4" : "#262626"
@@ -160,7 +161,7 @@ Rectangle {
             width: 66
             height: 24
             radius: 5.5
-            face: Theme.dark ? "#44403d" : "#efefef"
+            face: Theme.dark ? "#3f3a38" : "#efefef"
             text: "Cancel"
             onClicked: sheet.done(false)
         }

@@ -76,6 +76,7 @@ Item {
     readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
     readonly property color titleInk: activeControls ? ink : (dark ? "#767574" : "#b8b8b8")
     readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property int labelWeight: dark ? 500 : 450
 
     function open() {
         openPopup = "";
@@ -194,7 +195,7 @@ Item {
             anchors.verticalCenter: box.verticalCenter
             text: mc.label
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: sheet.labelWeight
             color: mc.checkEnabled ? sheet.bodyInk : sheet.disabledInk
         }
 
@@ -234,7 +235,7 @@ Item {
             anchors.verticalCenter: ring.verticalCenter
             text: mr.label
             font.pixelSize: 11
-            font.weight: 400
+            font.weight: sheet.labelWeight
             color: sheet.bodyInk
         }
 
@@ -277,14 +278,14 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 6.5
                 anchors.verticalCenter: parent.verticalCenter
-                property color inkColor: sheet.ink
+                property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
                     const ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.6;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -423,7 +424,7 @@ Item {
 
         Rectangle {
             id: card
-            x: sheet.matchNib ? 0 : (parent.width - width - 20)
+            x: sheet.matchNib ? 0 : Math.max(0, parent.width - width - 20)
             y: sheet.matchNib ? 0 : Math.round((parent.height - height) / 2)
             width: 236
             height: sheet.titleBarHeight + sheet.bodyHeight
@@ -498,7 +499,7 @@ Item {
                 elide: Text.ElideMiddle
                 text: sheet.finder ? sheet.finder.placeName : "Files"
                 font.pixelSize: 12
-                font.weight: 400
+                font.weight: 500
                 color: sheet.titleInk
             }
 
@@ -538,7 +539,7 @@ Item {
             Label {
                 x: 20; y: 68
                 text: "Group By:"
-                font.pixelSize: 11; font.weight: 400
+                font.pixelSize: 11; font.weight: sheet.labelWeight
                 color: sheet.ink
             }
             MiniPopUp {
@@ -552,7 +553,7 @@ Item {
             Label {
                 x: 20; y: 96
                 text: "Sort By:"
-                font.pixelSize: 11; font.weight: 400
+                font.pixelSize: 11; font.weight: sheet.labelWeight
                 color: sheet.ink
             }
             MiniPopUp {
@@ -572,14 +573,14 @@ Item {
                 Label {
                     x: 20; y: 130
                     text: "Icon size:"
-                    font.pixelSize: 11; font.weight: 400
+                    font.pixelSize: 11; font.weight: sheet.labelWeight
                     color: sheet.ink
                 }
                 Label {
-                    x: 81; y: 130
+                    x: 78; y: 130
                     readonly property int sz: sheet.finder ? sheet.finder.iconSize : 64
                     text: sz + "×" + sz
-                    font.pixelSize: 11; font.weight: 400
+                    font.pixelSize: 11; font.weight: sheet.labelWeight
                     color: sheet.ink
                 }
 
@@ -852,10 +853,10 @@ Item {
                 visible: sheet.mode === "list"
                 anchors.fill: parent
 
-                Label { x: 20; y: 148; text: "Icon size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
+                Label { x: 20; y: 148; text: "Icon size:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
                 MiniRadio { x: 95; y: 170; label: ""; checked: !sheet.listLargeIcon; onSelected: sheet.listLargeIcon = false }
                 MiniRadio { x: 140; y: 170; label: ""; checked: sheet.listLargeIcon; onSelected: sheet.listLargeIcon = true }
-                Label { x: 20; y: 197; text: "Text size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
+                Label { x: 20; y: 197; text: "Text size:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
                 MiniPopUp {
                     popupId: "listTextSize"
                     x: 77.5; y: 194; width: 64
@@ -867,7 +868,7 @@ Item {
                         if (sheet.finder) sheet.finder.viewTextSize = sz;
                     }
                 }
-                Label { x: 20; y: 222; text: "Show Columns:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
+                Label { x: 20; y: 222; text: "Show Columns:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
                 MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: sheet.finder ? sheet.finder.listShowDate : true; onToggled: { if (sheet.finder) sheet.finder.listShowDate = !sheet.finder.listShowDate; } }
                 MiniCheck { x: 20; y: 260; label: "Date Created"; checked: false }
                 MiniCheck { x: 20; y: 280; label: "Date Last Opened"; checked: false }
@@ -895,7 +896,7 @@ Item {
                 visible: sheet.mode === "column"
                 anchors.fill: parent
 
-                Label { x: 20; y: 133; text: "Text size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
+                Label { x: 20; y: 133; text: "Text size:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
                 MiniPopUp {
                     popupId: "colTextSize"
                     x: 77.5; y: 130; width: 64
@@ -940,7 +941,7 @@ Item {
                 visible: sheet.mode === "gallery"
                 anchors.fill: parent
 
-                Label { x: 20; y: 130; text: "Thumbnail size:"; font.pixelSize: 11; font.weight: 400; color: sheet.ink }
+                Label { x: 20; y: 130; text: "Thumbnail size:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
                 MiniRadio { x: 29; y: 212; label: "Small"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 0; onSelected: { sheet.galleryThumbSize = 0; if (sheet.finder) sheet.finder.galleryThumbSize = 0; } }
                 MiniRadio { x: 95; y: 212; label: "Medium"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 1; onSelected: { sheet.galleryThumbSize = 1; if (sheet.finder) sheet.finder.galleryThumbSize = 1; } }
                 MiniRadio { x: 165; y: 212; label: "Large"; checked: (sheet.finder ? sheet.finder.galleryThumbSize : sheet.galleryThumbSize) === 2; onSelected: { sheet.galleryThumbSize = 2; if (sheet.finder) sheet.finder.galleryThumbSize = 2; } }
@@ -982,7 +983,7 @@ Item {
                 Label {
                     anchors.centerIn: parent
                     text: "Use as Defaults"
-                    font.pixelSize: 11; font.weight: 400
+                    font.pixelSize: 11; font.weight: sheet.labelWeight
                     color: sheet.bodyInk
                 }
 
