@@ -101,7 +101,7 @@ Flickable {
                             width: 12
                             height: 12
                             radius: 6
-                            color: row.modelData.color ? (Theme.color.palette[row.modelData.color] ?? "transparent") : "transparent"
+                            color: row.modelData.color ? (Theme.color.palette[row.modelData.color] ?? row.modelData.color) : "transparent"
                         }
                         Label {
                             id: title
