@@ -33,13 +33,12 @@ Rectangle {
     readonly property color checkOnTick: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 20; y: 20; width: 327; height: 16
+        x: 20; y: 20.5; width: 327; height: 16
         text: root.promptText
         textFormat: Text.PlainText
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -47,12 +46,11 @@ Rectangle {
     }
 
     Text {
-        x: 20; y: 48; width: 64; height: 16
+        x: 20; y: 48.5; width: 64; height: 16
         text: "Password:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -75,7 +73,6 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
@@ -107,12 +104,11 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Store Password in Keychain"
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -123,14 +119,14 @@ Rectangle {
     Rectangle {
         x: 208; y: 112; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 281; y: 112; width: 66; height: 24; radius: 7
         color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked(root.password, root.storeInKeychain) }
     }
 }

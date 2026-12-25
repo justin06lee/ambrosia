@@ -37,19 +37,18 @@ Rectangle {
         height: 24; radius: 7
         color: root.ctrlFill
         Text {
-            x: 11; y: 0; width: parent.width - 28; height: 24
+            x: 12; y: 0.5; width: parent.width - 28; height: 24
             text: pu.value
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 18.5; y: 6; width: 12; height: 12
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -57,14 +56,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(3.0, 4.5); ctx.lineTo(6.0, 1.5); ctx.lineTo(9.0, 4.5)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(3.0, 7.5); ctx.lineTo(6.0, 10.5); ctx.lineTo(9.0, 7.5)
                 ctx.stroke()
             }
         }
@@ -98,12 +97,11 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: cb.label
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -111,10 +109,10 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: cb.checked = !cb.checked }
     }
 
-    Text { x: 18; y: 24; width: 127; height: 16; text: "Save expanded files:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 24.5; width: 127; height: 16; text: "Save expanded files:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PopUp { x: 153; y: 20; width: 229.5; value: root.saveExpanded }
 
-    Text { x: 18; y: 58; width: 127; height: 16; text: "After expanding:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 58.5; width: 127; height: 16; text: "After expanding:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PopUp { x: 153; y: 54; width: 180.5; value: root.afterExpanding }
 
     CheckBox { x: 153; y: 86; width: 227.5; label: "Reveal expanded item(s) in Finder"; checked: root.revealExpanded; onCheckedChanged: root.revealExpanded = checked }
@@ -122,13 +120,13 @@ Rectangle {
 
     Rectangle { x: 0; y: 131.5; width: 476; height: 1; color: root.dividerColor }
 
-    Text { x: 18; y: 157; width: 127; height: 16; text: "Save archives:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 157.5; width: 127; height: 16; text: "Save archives:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PopUp { x: 153; y: 153; width: 303; value: root.saveArchives }
 
-    Text { x: 18; y: 191; width: 127; height: 16; text: "Use archive format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 191.5; width: 127; height: 16; text: "Use archive format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PopUp { x: 153; y: 187; width: 197; value: root.archiveFormat }
 
-    Text { x: 18; y: 225; width: 127; height: 16; text: "After archiving:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { x: 18; y: 225.5; width: 127; height: 16; text: "After archiving:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     PopUp { x: 153; y: 221; width: 169.5; value: root.afterArchiving }
 
     CheckBox { x: 153; y: 253; width: 165.5; label: "Reveal archive in Finder"; checked: root.revealArchive; onCheckedChanged: root.revealArchive = checked }
