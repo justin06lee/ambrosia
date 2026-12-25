@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     component CheckControl: Item {
@@ -34,8 +34,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 4.5
             color: parent.checked
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: chk
@@ -64,8 +64,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -84,8 +85,8 @@ Item {
         Rectangle {
             x: 0; y: 0; width: 16; height: 16; radius: 8
             color: parent.selected
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                : (root.dark ? "#343434" : "#dedede")
 
             Rectangle {
                 visible: parent.parent.selected
@@ -101,8 +102,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -113,14 +115,14 @@ Item {
     }
 
     CheckControl {
-        x: 15; y: 22
+        x: 15; y: 24
         label: "Auto Rotate"
         checked: root.autoRotate
         onToggled: { root.autoRotate = !root.autoRotate; root.optionsChanged() }
     }
 
     CheckControl {
-        x: 224; y: 20
+        x: 224; y: 24
         label: "Show Notes"
         checked: root.showNotes
         onToggled: { root.showNotes = !root.showNotes; root.optionsChanged() }
@@ -141,10 +143,10 @@ Item {
     }
 
     Rectangle {
-        x: 223; y: 47; width: 71; height: 26; radius: 6
-        color: root.dark ? "#171717" : "#ffffff"
+        x: 223; y: 51; width: 71; height: 26; radius: 6
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -153,21 +155,22 @@ Item {
             text: root.scalePercent
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: { root.scalePercent = text; root.optionsChanged() }
         }
     }
 
     RadioControl {
-        x: 224; y: 77
+        x: 224; y: 81
         label: "Print Entire Image"
         selected: root.fitMode === 0
         onPicked: { root.fitMode = 0; root.optionsChanged() }
     }
 
     RadioControl {
-        x: 224; y: 95
+        x: 224; y: 99
         label: "Fill Entire Paper"
         selected: root.fitMode === 1
         onPicked: { root.fitMode = 1; root.optionsChanged() }
@@ -178,13 +181,14 @@ Item {
         text: "Copies per page:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 224; y: 122; width: 124; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             x: 12; width: parent.width - 30
@@ -193,8 +197,9 @@ Item {
             text: root.copiesOptions[root.copiesIndex] || ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {

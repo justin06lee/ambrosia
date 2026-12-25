@@ -12,9 +12,9 @@ Item {
     property int accountIndex: 1
     property int languageIndex: 1
     property bool hipsterEnabled: false
-    property real foldersVal: 0.045
-    property real maxDepthVal: 0.245
-    property real minWordsVal: 0.435
+    property real foldersVal: 0.046
+    property real maxDepthVal: 0.250
+    property real minWordsVal: 0.445
     property real maxWordsVal: 0.445
     property int foldersCount: 0
     property int maxDepthCount: 0
@@ -25,7 +25,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Section 1: General
@@ -34,13 +34,14 @@ Item {
         text: "General"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#e0e0e0" : "#242424"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         x: 20; y: 32; width: 344; height: 96; radius: 12
-        color: root.dark ? "#2b2929" : "#f7f7f7"
+        color: root.dark ? "#252525" : "#eeeeee"
 
         Text {
             x: 8; y: 9.5; width: 64
@@ -48,14 +49,15 @@ Item {
             text: "Accounts"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // Accounts segmented control
         Rectangle {
             x: 80; y: 8; width: 114.5; height: 24; radius: 6
-            color: root.dark ? "#3b3939" : "#e4e4e4"
+            color: root.dark ? "#363636" : "#dcdcdc"
 
             Rectangle {
                 x: root.accountIndex === 0 ? 0 : 60.5
@@ -63,7 +65,7 @@ Item {
                 width: root.accountIndex === 0 ? 60.5 : 54
                 height: 24
                 radius: 6
-                color: root.dark ? "#535252" : "#c8c8c8"
+                color: root.dark ? "#505050" : "#c0c0c0"
             }
 
             Text {
@@ -73,8 +75,9 @@ Item {
                 text: "iCloud"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -84,8 +87,9 @@ Item {
                 text: "Local"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -101,19 +105,20 @@ Item {
             text: "Language"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         // Language segmented control
         Rectangle {
             x: 80; y: 40; width: 188; height: 24; radius: 6
-            color: root.dark ? "#3b3939" : "#e4e4e4"
+            color: root.dark ? "#363636" : "#dcdcdc"
 
             Rectangle {
                 x: root.languageIndex === 0 ? 0 : 94
                 y: 0; width: 94; height: 24; radius: 6
-                color: root.dark ? "#535252" : "#c8c8c8"
+                color: root.dark ? "#505050" : "#c0c0c0"
             }
 
             Text {
@@ -123,8 +128,9 @@ Item {
                 text: "English"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -134,8 +140,9 @@ Item {
                 text: "International"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             MouseArea {
@@ -148,7 +155,7 @@ Item {
         // Hipster checkbox
         Rectangle {
             x: 80; y: 72; width: 16; height: 16; radius: 4
-            color: root.dark ? "#3f3e3e" : "#dfdfdf"
+            color: root.dark ? "#3a3a3a" : "#d7d7d7"
 
             Canvas {
                 id: hipChk
@@ -182,8 +189,9 @@ Item {
             text: "Hipster"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -193,8 +201,9 @@ Item {
         text: "Folder Generator"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#e0e0e0" : "#242424"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component GenSliderRow: Item {
@@ -215,8 +224,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -225,14 +235,14 @@ Item {
             width: parent.trackW
             height: 6
             radius: 3
-            color: root.dark ? "#3f3e3e" : "#dfdfdf"
+            color: root.dark ? "#3a3a3a" : "#d7d7d7"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.round(parent.parent.value * (parent.width - 20)) + 10)
                 height: parent.height
                 radius: 3
-                color: root.dark ? "#5a5959" : "#c0c0c0"
+                color: root.dark ? "#555555" : "#b9b9b9"
             }
         }
 
@@ -262,8 +272,9 @@ Item {
             text: String(parent.countText)
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -280,7 +291,7 @@ Item {
 
     Rectangle {
         x: 20; y: 148; width: 344; height: 124; radius: 12
-        color: root.dark ? "#2b2929" : "#f7f7f7"
+        color: root.dark ? "#252525" : "#eeeeee"
 
         GenSliderRow {
             x: 0; y: 4
@@ -327,8 +338,9 @@ Item {
         text: "Load Defaults"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.dark ? "#616060" : "#b8b8b8"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -340,11 +352,11 @@ Item {
     // Generate Folders button
     Rectangle {
         x: 128; y: 268; width: 128.5; height: 24; radius: 6
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Rectangle {
             x: 4; y: 0; width: parent.width - 8; height: 4
-            color: root.dark ? "#3b3939" : "#e4e4e4"
+            color: root.dark ? "#363636" : "#dcdcdc"
         }
 
         Text {
@@ -353,8 +365,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
