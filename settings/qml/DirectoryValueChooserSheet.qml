@@ -1,11 +1,11 @@
-// macOS 27.3 Directory Utility value chooser sheet (choose-win-447x277).
+// macOS 27.3 Directory Utility value chooser sheet (choose-win-447x275).
 import QtQuick
 import Ambrosia
 
 Item {
     id: root
     implicitWidth: 447
-    implicitHeight: 277
+    implicitHeight: 275
 
     property bool dark: Theme.dark
     readonly property bool isDark: dark
@@ -21,12 +21,12 @@ Item {
 
     Rectangle {
         x: 20
-        y: 32
+        y: 30
         width: 407
         height: 198
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         // Header
         Item {
@@ -40,7 +40,15 @@ Item {
                 y: 6
                 width: 1
                 height: 16
-                color: root.dark ? "#444444" : "#e5e5e5"
+                color: root.dark ? "#414141" : "#e5e5e5"
+            }
+
+            Rectangle {
+                x: 387
+                y: 6
+                width: 1
+                height: 16
+                color: root.dark ? "#414141" : "#e5e5e5"
             }
 
             Text {
@@ -48,10 +56,10 @@ Item {
                 y: 6.5
                 text: "Value"
                 font.family: Theme.uiFont
-                font.pixelSize: 12
+                font.pixelSize: 11
                 font.weight: Font.Medium
                 color: root.dark ? "#ffffff" : "#2c2c2c"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
 
@@ -61,7 +69,7 @@ Item {
             y: 28
             width: 405
             height: 1
-            color: root.dark ? "#3d3d3d" : "#e5e5e5"
+            color: root.dark ? "#393939" : "#e5e5e5"
         }
 
         Rectangle {
@@ -69,14 +77,14 @@ Item {
             y: 29
             width: 405
             height: 0.5
-            color: root.dark ? "#323232" : "#e8e8e8"
+            color: root.dark ? "#343434" : "#e8e8e8"
         }
 
-        // Zebra body
+        // Zebra body (388pt column width; right 17pt stays clean scrollbar gutter)
         Item {
             x: 1
             y: 29.5
-            width: 405
+            width: 388
             height: 167.5
             clip: true
 
@@ -86,11 +94,11 @@ Item {
                     required property int index
                     x: 0
                     y: index === 0 ? 0 : (15.5 + (index - 1) * 16)
-                    width: 405
+                    width: 388
                     height: index === 0 ? 15.5 : 16
                     color: index % 2 === 0
                            ? (root.dark ? "#1e1e1e" : "#ffffff")
-                           : (root.dark ? "#2c2c2c" : "#f4f5f5")
+                           : (root.dark ? "#2d2d2d" : "#f4f5f5")
                 }
             }
         }
@@ -106,13 +114,13 @@ Item {
         Rectangle {
             required property var modelData
             x: modelData.bx
-            y: 238
+            y: 236
             width: modelData.bw
             height: 20
             radius: 5
             color: bma.pressed
                    ? (root.dark ? "#444242" : "#dadada")
-                   : (root.dark ? "#353333" : "#ebebeb")
+                   : (root.dark ? "#3b3a3a" : "#efefef")
 
             Text {
                 anchors.centerIn: parent
@@ -120,8 +128,8 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 12
                 font.weight: Font.Normal
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                color: root.dark ? "#e5e5e5" : "#303030"
+                renderType: Text.NativeRendering
             }
 
             MouseArea {

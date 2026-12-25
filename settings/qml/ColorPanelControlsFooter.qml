@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     // HDR Boost label
@@ -32,7 +32,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.isDark ? "#d1d1d1" : "#262626"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // HDR Boost slider track + ticks + thumb
@@ -41,27 +41,25 @@ Item {
 
         Rectangle {
             x: 0; y: 10; width: parent.width; height: 4; radius: 2
-            color: root.isDark ? "#393838" : "#e6e6e6"
+            color: root.isDark ? "#343434" : "#dedede"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.round(root.hdrBoost * (parent.width - 10)) + 5
                 height: parent.height
                 radius: 2
-                color: root.isDark ? "#484646" : "#d5d5d5"
+                color: root.isDark ? "#434343" : "#cecece"
             }
         }
 
-        Rectangle { x: 4; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#5a5959" : "#bdbdbd" }
-        Rectangle { x: parent.width - 5.5; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#5a5959" : "#bdbdbd" }
+        Rectangle { x: 4; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#565656" : "#b6b6b6" }
+        Rectangle { x: parent.width - 5.5; y: 17.5; width: 1.5; height: 1.5; radius: 0.75; color: root.isDark ? "#565656" : "#b6b6b6" }
 
         Rectangle {
             x: Math.round(root.hdrBoost * (parent.width - width))
             y: 3
             width: 10; height: 18; radius: 5
             color: "#ffffff"
-            border.width: root.isDark ? 0 : 1
-            border.color: "#d4d4d4"
         }
 
         MouseArea {
@@ -78,9 +76,9 @@ Item {
     // HDR Boost percentage box
     Rectangle {
         x: 383; y: 290; width: 52; height: 24; radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.isDark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#383636" : "#d9d9d9"
+        border.color: root.isDark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -91,7 +89,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 12
             color: root.isDark ? "#575757" : "#b8b8b8"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.hdrPercent = text
         }
     }
@@ -103,7 +101,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.isDark ? "#d1d1d1" : "#262626"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Opacity checkerboard capsule slider
@@ -195,9 +193,9 @@ Item {
     // Opacity percentage box
     Rectangle {
         x: 383; y: 336; width: 52; height: 24; radius: 6
-        color: root.isDark ? "#171717" : "#ffffff"
+        color: root.isDark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.isDark ? "#383636" : "#d9d9d9"
+        border.color: root.isDark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -208,7 +206,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 12
             color: root.isDark ? "#e5e5e5" : "#262626"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.opacityPercent = text
         }
     }
@@ -216,7 +214,7 @@ Item {
     // Horizontal divider
     Rectangle {
         x: 20; y: 370.5; width: 414; height: 1
-        color: root.isDark ? "#3f3d3d" : "#e5e5e5"
+        color: root.isDark ? "#393939" : "#dddddd"
     }
 
     // Active color well
@@ -282,7 +280,7 @@ Item {
             width: 17; height: 17; radius: 4
             color: "transparent"
             border.width: 1
-            border.color: root.selectedSwatch === index ? Theme.accent.bg : (root.isDark ? "#5a5959" : "#bdbdbd")
+            border.color: root.selectedSwatch === index ? Theme.accent.bg : (root.isDark ? "#565656" : "#b6b6b6")
 
             MouseArea {
                 anchors.fill: parent
@@ -298,16 +296,15 @@ Item {
     // Cancel & OK buttons
     Rectangle {
         x: 290; y: 446; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.isDark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -319,16 +316,15 @@ Item {
 
     Rectangle {
         x: 368; y: 446; width: 66; height: 24; radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            color: root.isDark ? "#e5e5e5" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
