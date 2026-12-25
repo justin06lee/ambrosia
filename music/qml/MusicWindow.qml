@@ -798,9 +798,9 @@ Window {
                     Glyph {
                         anchors.centerIn: parent
                         name: "filter"
-                        width: 18; height: 18
-                        strokeWidth: 1.4
-                        color: win.looksActive ? Look.ink : Look.secondary
+                        width: 19; height: 19
+                        strokeWidth: 1.55
+                        color: win.looksActive ? Look.ink : (Look.dark ? "#7a7978" : "#aeaeae")
                     }
                     MouseArea { id: topFilterMouse; anchors.fill: parent; hoverEnabled: true; onClicked: topFilterMenu.open() }
                     Platform.Menu {
@@ -827,14 +827,15 @@ Window {
                     border.color: topSearchInput.activeFocus ? Theme.accent.bg : Look.pillRim
 
                     Glyph {
-                        x: 12; anchors.verticalCenter: parent.verticalCenter
-                        name: "search"; width: 15; height: 15; strokeWidth: 1.5
-                        color: Look.secondary
+                        x: 11.5; anchors.verticalCenter: parent.verticalCenter
+                        name: "search"; width: 16; height: 16; strokeWidth: 1.85
+                        color: Look.dark ? "#b0b0af" : "#838383"
                     }
                     TextInput {
                         id: topSearchInput
-                        anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                        font.family: Theme.uiFont; font.pixelSize: 13
+                        anchors { left: parent.left; leftMargin: 33.5; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Look.dark ? Font.DemiBold : Font.Medium
+                        font.variableAxes: ({ "opsz": 13 })
                         color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink
                         selectByMouse: true; clip: true
                         text: win.searchQuery
@@ -850,8 +851,9 @@ Window {
                             visible: topSearchInput.text === ""
                             text: "Find in " + pageTitle.text
                             textFormat: Text.PlainText
-                            font.family: Theme.uiFont; font.pixelSize: 13
-                            color: Look.secondary
+                            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Look.dark ? Font.DemiBold : Font.Medium
+                            font.variableAxes: ({ "opsz": 13 })
+                            color: Look.dark ? "#a7a7a6" : "#848484"
                             elide: Text.ElideRight
                             width: parent.width
                             renderType: Text.NativeRendering

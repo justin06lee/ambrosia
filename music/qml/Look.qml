@@ -31,18 +31,18 @@ QtObject {
 
     readonly property color canvas: dark ? "#1e1e1e" : "#ffffff"
     readonly property color toolbarFill: dark ? "#2e2d2c" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#2d2b29" : "#f5f4f4"
-    readonly property color sidebarRim: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8a") : (dark ? "#444240" : "#e2e2e2")
+    readonly property color sidebarFill: dark ? "#2d2b29" : "#f6f5f3"
+    readonly property color sidebarRim: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8a") : (dark ? "#4b4948" : "#e0dfde")
     readonly property color selectedRow: dark ? "#464646" : "#dedede"
     readonly property color hoverRow: dark ? "#333333" : "#e5e5e5"
     readonly property color cardFill: dark ? "#282828" : "#f4f4f5"
-    readonly property color pillFill: dark ? "#434241" : "#f2f2f2"
-    readonly property color pillRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#9c9c9c" : "#66000000") : (dark ? "#585755" : "#d8d8d8")
+    readonly property color pillFill: dark ? "#454342" : "#f2f2f2"
+    readonly property color pillRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#9c9c9c" : "#66000000") : (dark ? "#262524" : "#d8d8d8")
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#828282" : "#9c9c9c") : (dark ? "#424242" : "#e8e8e8")
 
     readonly property color playerFill: Theme.reduceTransparency ? (dark ? "#2e2e2e" : "#f4f4f4") : (dark ? "#eb3d3c3a" : "#f4f1f1f1")
-    readonly property color playerRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#78ffffff" : "#66000000") : (dark ? "#575654" : "#d4d4d4")
-    readonly property color playerInnerRim: dark ? "#1cffffff" : "#90ffffff"
+    readonly property color playerRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#78ffffff" : "#66000000") : (dark ? "#51504e" : "#d4d4d4")
+    readonly property color playerInnerRim: dark ? "#10ffffff" : "#90ffffff"
 
     readonly property color ink: dark ? "#f5f5f7" : "#1d1d1f"
     readonly property color secondary: dark ? "#98989d" : "#6e6e73"
