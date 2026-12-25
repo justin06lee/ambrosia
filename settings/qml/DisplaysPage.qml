@@ -129,7 +129,7 @@ Page {
                         y: 124.5
                         text: slot.modelData.name
                         textFormat: Text.PlainText
-                        font.weight: slot.index === page.chosen ? 600 : 400
+                        font.weight: slot.index === page.chosen ? 700 : 400
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -145,7 +145,7 @@ Page {
             width: 60
             height: Look.popupHeight
             radius: Look.pushRadius
-            color: addDisplayMouse.pressed ? Look.facePressed : Look.windowFace
+            color: addDisplayMouse.pressed ? Look.facePressed : (Look.dark ? "#41403f" : "#e7e7e7")
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Add Display")
@@ -161,17 +161,17 @@ Page {
                 radius: Look.pushRadius + 2; color: "transparent"; border.width: 2; border.color: Look.focusRing
             }
             Glyph {
-                x: 13
+                x: 12
                 anchors.verticalCenter: parent.verticalCenter
                 name: "plus"
-                size: 13
+                size: 15
                 color: Theme.color.label.primary
             }
             Glyph {
-                x: 39
+                x: 38
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronDown"
-                size: 11
+                size: 13
                 color: Theme.color.label.primary
             }
             MouseArea {
