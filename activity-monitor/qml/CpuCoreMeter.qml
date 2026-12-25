@@ -14,14 +14,14 @@ Rectangle {
 
     width: 30
     height: 89
-    color: dark ? "#313030" : "#eeeceb"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     Rectangle {
         anchors.fill: parent
         radius: 5
-        color: "#090808"
+        color: root.dark ? "#080808" : "#3e3e3e"
         border.width: 1
-        border.color: root.dark ? "#0b0b0b" : "#222222"
+        border.color: root.dark ? "#0b0b0b" : "#383838"
 
         Canvas {
             id: segCanvas

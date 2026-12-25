@@ -52,7 +52,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: 400
+        font.weight: 500
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -64,7 +64,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: 400
+        font.weight: 500
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -88,7 +88,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: 400
+        font.weight: 500
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -134,7 +134,7 @@ Rectangle {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 400
+            font.weight: 500
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             renderType: Text.NativeRendering

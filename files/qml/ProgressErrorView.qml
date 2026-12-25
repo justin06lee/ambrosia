@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 79
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string message: ""
@@ -24,10 +24,10 @@ Rectangle {
     signal buttonClicked(int index)
 
     readonly property color checkFill: applyToAll
-        ? (dark ? "#4c4b4b" : "#e2e2e2")
-        : (dark ? "#403f3f" : "#ebebeb")
+        ? (dark ? "#4c4b4b" : "#d0d0d0")
+        : (dark ? "#343434" : "#dedede")
     readonly property color checkInk: dark ? "#e5e5e5" : "#262626"
-    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
@@ -50,9 +50,9 @@ Rectangle {
         elide: Text.ElideRight
     }
 
-    // Small checkbox "Apply to All" (x=12, y=56, 14×14, r=4)
+    // Small checkbox "Apply to All" (x=12, y=height-23, 14×14, r=4)
     Item {
-        x: 12; y: 56; width: 88; height: 14
+        x: 12; y: root.height - 23; width: 88; height: 14
         visible: root.showApplyToAll
 
         Rectangle {
@@ -97,16 +97,16 @@ Rectangle {
         }
     }
 
-    // Three small action buttons (x=113, 207, 301; y=47; 86×20; r=5)
+    // Three small action buttons (86×20, r=5, right-aligned to match macOS 27.3)
     Repeater {
         model: [
-            { x: 113, label: root.button1Label, idx: 0 },
-            { x: 207, label: root.button2Label, idx: 1 },
-            { x: 301, label: root.button3Label, idx: 2 }
+            { xOff: 286, label: root.button1Label, idx: 0 },
+            { xOff: 192, label: root.button2Label, idx: 1 },
+            { xOff: 98, label: root.button3Label, idx: 2 }
         ]
         delegate: Rectangle {
             required property var modelData
-            x: modelData.x; y: 47; width: 86; height: 20; radius: 5
+            x: root.width - modelData.xOff; y: root.height - 32; width: 86; height: 20; radius: 5
             color: root.btnFill
 
             Text {

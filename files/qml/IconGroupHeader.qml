@@ -10,7 +10,7 @@ Rectangle {
     implicitHeight: 32
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string title: "Group Title"
@@ -66,7 +66,7 @@ Rectangle {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 15
-        font.weight: Font.Normal
+        font.weight: Font.Medium
         font.variableAxes: ({ opsz: 15 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -74,7 +74,7 @@ Rectangle {
 
     Text {
         id: toggleLabel
-        x: Math.max(titleLabel.x + titleLabel.implicitWidth + 10, root.width - 74.5)
+        x: Math.max(titleLabel.x + titleLabel.implicitWidth + 6, root.width - 74.5)
         y: 8
         height: 16
         visible: root.showToggle
@@ -82,7 +82,7 @@ Rectangle {
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 12
-        font.weight: Font.Normal
+        font.weight: Font.Medium
         font.variableAxes: ({ opsz: 12 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
