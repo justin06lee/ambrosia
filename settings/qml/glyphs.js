@@ -295,7 +295,10 @@ var glyphs = {
         width: 2,
     },
     storage: { stroke: rect(2.8, 8.5, 18.4, 9.5, 2.8) + "M6.5 14.6h4", fill: circle(17, 14.6, 1.1), width: 1.8 },
-    datetime: { stroke: circle(12, 12, 8.5) + "M12 7v5.2l3.4 2.1", width: 1.9 },
+    datetime: {
+        evenOddFill: circle(12, 12, 9.0) +
+            "M11.1 5.6a.9 .9 0 0 1 1.8 0v6.3a.9 .9 0 0 1-.9 .9H7.2a.9 .9 0 1 1 0-1.8h3.9V5.6z",
+    },
     language: {
         stroke: circle(12, 12, 8.5) +
             "M3.5 12h17M12 3.5c2.4 2.5 3.5 5.5 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.5-3.5-8.5s1.1-6 3.5-8.5z",

@@ -119,6 +119,7 @@ Page {
             Slider {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
+                trackWidth: 204
                 enabled: Sound.hasAlerts
                 minGlyph: "volumeLow"
                 maxGlyph: "volumeHigh"
