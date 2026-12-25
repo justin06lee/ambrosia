@@ -42,8 +42,8 @@ Window {
     readonly property color chosenFace: dark ? "#464646" : "#dcdcdc"
     readonly property color field: dark ? "#181818" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858682" : "#8c8c8c") : (dark ? "#3a3937" : "#d8d8d8")
-    readonly property color capsule: dark ? "#424241" : "#fafafa"
-    readonly property color ink: colors.label.primary
+    readonly property color capsule: dark ? "#464643" : "#fcfcfc"
+    readonly property color ink: dark ? "#ebebea" : "#141414"
     readonly property color quiet: dark ? "#ecebeb" : "#1d1d1f"
     readonly property color faint: dark ? "#868584" : "#9c9c9e"
 
@@ -328,8 +328,8 @@ Window {
                         onActiveChanged: if (active) panel.startSystemMove()
                     }
                     Row {
-                        x: 11.5
-                        y: 14
+                        x: 11
+                        y: 13.5
                         spacing: 7.5
                         HoverHandler { id: fontLightsHover }
                         Repeater {
@@ -341,20 +341,29 @@ Window {
                                 width: 10.5
                                 height: 10.5
                                 radius: 5.25
-                                gradient: Gradient {
-                                    GradientStop { position: 0.0; color: !fLight.lit ? (panel.dark ? "#9a9998" : "#eaeaee") : fLight.index === 0 ? (panel.dark ? "#f8b8ae" : "#fbada7") : (panel.dark ? "#9ae8a5" : "#9fe39c") }
-                                    GradientStop { position: 0.5; color: !fLight.lit ? (panel.dark ? "#545353" : "#c8c8cc") : fLight.index === 0 ? (panel.dark ? "#ee5a50" : "#e0554d") : (panel.dark ? "#28b840" : "#22a732") }
-                                    GradientStop { position: 1.0; color: !fLight.lit ? (panel.dark ? "#908f8e" : "#e7e7eb") : fLight.index === 0 ? (panel.dark ? "#f8c0b6" : "#f6b2b0") : (panel.dark ? "#96e4a0" : "#9de09a") }
-                                }
+                                color: !fLight.lit ? (panel.dark ? "#575655" : "#e7e7ea")
+                                     : fLight.index === 0 ? (panel.dark ? "#d4554c" : "#de463c")
+                                     : (panel.dark ? "#22a732" : "#25ad36")
                                 Rectangle {
                                     anchors.fill: parent
                                     anchors.margins: 0.75
                                     radius: width / 2
                                     gradient: Gradient {
-                                        GradientStop { position: 0.0; color: !fLight.lit ? (panel.dark ? "#575554" : "#f4f4f8") : fLight.index === 0 ? (panel.dark ? "#f8655a" : "#fe7066") : (panel.dark ? "#35d14c" : "#30ce45") }
-                                        GradientStop { position: 0.5; color: !fLight.lit ? (panel.dark ? "#4e4d4c" : "#eff0f1") : fLight.index === 0 ? (panel.dark ? "#f55247" : "#fa7970") : (panel.dark ? "#2bc840" : "#28c93f") }
-                                        GradientStop { position: 1.0; color: !fLight.lit ? (panel.dark ? "#4a4948" : "#f6f7f8") : fLight.index === 0 ? (panel.dark ? "#ef675f" : "#f78f8a") : (panel.dark ? "#3ad050" : "#38d14f") }
+                                        GradientStop { position: 0.0; color: !fLight.lit ? (panel.dark ? "#5c5b5a" : "#ececef") : fLight.index === 0 ? (panel.dark ? "#fa6a5f" : "#ff736a") : (panel.dark ? "#38cf4d" : "#61d84e") }
+                                        GradientStop { position: 0.55; color: !fLight.lit ? (panel.dark ? "#555453" : "#e5e5e8") : fLight.index === 0 ? (panel.dark ? "#f56057" : "#fb746e") : (panel.dark ? "#27c100" : "#55cc41") }
+                                        GradientStop { position: 1.0; color: !fLight.lit ? (panel.dark ? "#525150" : "#e1e1e5") : fLight.index === 0 ? (panel.dark ? "#ee655c" : "#f78a83") : (panel.dark ? "#2ec92e" : "#71d243") }
                                     }
+                                    border.width: !fLight.lit && !panel.dark ? 0.5 : 0
+                                    border.color: "#d2d1d5"
+                                }
+                                Rectangle {
+                                    visible: fLight.lit
+                                    x: 2.0
+                                    y: 1.3
+                                    width: parent.width - 4.0
+                                    height: 2.2
+                                    radius: 1.1
+                                    color: panel.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.30)
                                 }
                                 Shape {
                                     anchors.fill: parent
@@ -467,9 +476,9 @@ Window {
                     }
                     Rectangle {
                         visible: row.chosen
-                        x: 9
+                        x: 10
                         y: 1
-                        width: parent.width - 27
+                        width: parent.width - 37
                         height: 30
                         radius: 10
                         color: panel.active ? panel.chosenFamilyActive : panel.chosenFamily
@@ -490,6 +499,7 @@ Window {
                             font.family: row.heading ? Theme.uiFont : row.modelData.family
                             font.pixelSize: 13
                             color: row.chosen ? Theme.accent.bg : panel.ink
+                            renderType: Text.NativeRendering
                         }
                     }
                     Words {
@@ -740,16 +750,16 @@ Window {
                 Accessible.name: "Font Actions"
                 Shape {
                     anchors.centerIn: parent
-                    width: 13
+                    width: 14
                     height: 12
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: panel.ink
-                        strokeWidth: 1.35
+                        strokeWidth: 1.45
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: "M2.0 2.0L6.0 6.0L2.0 10.0M6.8 2.0L10.8 6.0L6.8 10.0" }
+                        PathSvg { path: "M2.0 1.8L6.2 6.0L2.0 10.2M7.2 1.8L11.4 6.0L7.2 10.2" }
                     }
                 }
                 MouseArea {
@@ -957,16 +967,18 @@ Window {
                 Accessible.name: modelData
                 Rectangle {
                     visible: faceRow.chosen
-                    x: 10.5
-                    width: parent.width - 10.5 - 27.5
-                    height: parent.height
+                    x: 10
+                    y: 0
+                    width: parent.width - 34
+                    height: 28
                     radius: 8
                     color: panel.chosenFace
                 }
                 Text {
                     x: 21
-                    width: parent.width - 21 - 56
+                    width: parent.width - 21 - 62
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -1
                     elide: Text.ElideRight
                     text: faceRow.modelData
                     textFormat: Text.PlainText
@@ -974,6 +986,7 @@ Window {
                     font.styleName: faceRow.modelData
                     font.pixelSize: 13
                     color: panel.ink
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     id: faceMouse
@@ -984,23 +997,24 @@ Window {
                 // macOS 27.3 favorite star on the selected or hovered typeface row.
                 Item {
                     visible: faceRow.chosen || faceMouse.containsMouse || starMouse.containsMouse
-                    x: parent.width - 58
+                    x: parent.width - 56
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -1
                     width: 20
                     height: 20
                     Accessible.role: Accessible.Button
                     Accessible.name: faceRow.isFav ? "Remove from Favorites" : "Add to Favorites"
                     Shape {
                         anchors.centerIn: parent
-                        width: 14
-                        height: 14
+                        width: 15
+                        height: 15
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeColor: faceRow.isFav ? Theme.accent.bg : (panel.dark ? "#b8b7b6" : "#6c6c6e")
-                            strokeWidth: 1.25
+                            strokeWidth: 1.35
                             fillColor: faceRow.isFav ? Theme.accent.bg : "transparent"
                             joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: "M7 1.4L8.65 4.75L12.35 5.28L9.67 7.89L10.3 11.58L7 9.84L3.7 11.58L4.33 7.89L1.65 5.28L5.35 4.75Z" }
+                            PathSvg { path: "M7.5 1.5L9.27 5.09L13.23 5.66L10.36 8.45L11.04 12.41L7.5 10.54L3.96 12.41L4.64 8.45L1.77 5.66L5.73 5.09Z" }
                         }
                     }
                     MouseArea {
