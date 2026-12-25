@@ -10,7 +10,7 @@ Rectangle {
     property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
-    property string dateText: "1/  1/2001"
+    property string dateText: matchNib ? "1/   1/2001" : "1/  1/2001"
 
     signal showDate(string value)
     signal cancelled()
@@ -24,7 +24,7 @@ Rectangle {
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
-    readonly property color accentBlue: "#0078fb"
+    readonly property color accentBlue: "#017aff"
 
     // Hand-drawn 64x64 folder/calendar badge (24, 15)
     Canvas {

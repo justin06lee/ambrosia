@@ -10,7 +10,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 230
@@ -166,9 +166,9 @@ Item {
 
             TextInput {
                 id: cityInput
-                x: 6
-                y: 0
-                width: parent.width - 32
+                x: 7
+                y: -0.5
+                width: parent.width - 33
                 height: parent.height
                 text: sheet.cityText
                 onTextEdited: {
@@ -232,9 +232,9 @@ Item {
                         c.lineCap = "round";
                         c.lineJoin = "round";
                         c.beginPath();
-                        c.moveTo(2.0, 3.5);
-                        c.lineTo(5.0, 6.8);
-                        c.lineTo(8.0, 3.5);
+                        c.moveTo(2.0, 3.3);
+                        c.lineTo(5.0, 6.4);
+                        c.lineTo(8.0, 3.3);
                         c.stroke();
                     }
                 }
@@ -251,10 +251,10 @@ Item {
             }
         }
 
-        // Resolved timezone caption (20, 61, 190×14, 11pt)
+        // Resolved timezone caption (20, 60.5, 190×14, 11pt)
         Text {
             x: 20
-            y: 61
+            y: 60.5
             width: 190
             height: 14
             text: sheet.resolvedZone
@@ -305,12 +305,13 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 0.5
+                anchors.horizontalCenterOffset: 0.5
+                anchors.verticalCenterOffset: 0
                 text: "OK"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.weight: sheet.activeControls ? Font.DemiBold : Font.Normal
                 font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
