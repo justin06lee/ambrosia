@@ -29,13 +29,14 @@ Item {
     }
 
     Text {
-        x: 96.5 - implicitWidth
+        x: 97.5 - implicitWidth
         y: 13.5
         text: "SQL Commands:"
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -58,7 +59,8 @@ Item {
             wrapMode: TextEdit.Wrap
             selectByMouse: true
             clip: true
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             onTextChanged: root.sqlCommands = text
         }
     }
@@ -70,7 +72,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         color: root.labelInk
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -88,7 +91,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: root.popInk
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {

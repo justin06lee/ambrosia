@@ -24,12 +24,13 @@ Item {
 
     Text {
         x: 10
-        y: 15
+        y: 16.5
         text: root.label
         color: root.dark ? "#fafafa" : "#060606"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ "opsz": 11 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -43,15 +44,17 @@ Item {
                : (root.dark ? "#353333" : "#ebebeb")
 
         Text {
-            x: 11
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             width: parent.width - 30
             elide: Text.ElideRight
             text: root.modes[root.currentIndex] || ""
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {
