@@ -33,6 +33,8 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 224.5; y: 16; width: 201; height: 24; radius: 7
@@ -42,6 +44,8 @@ Rectangle {
             text: root.accountName
             color: root.ctrlInk
             font.family: Theme.uiFont; font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         Canvas {
             x: parent.width - 20; y: 5; width: 14; height: 14

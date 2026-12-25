@@ -45,6 +45,8 @@ Item {
             font.pixelSize: 11
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
         Canvas {
             x: parent.width - 17; y: 4; width: 10; height: 12
@@ -93,6 +95,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     SmallPopUp {
