@@ -24,7 +24,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -33,8 +33,9 @@ Item {
         text: "Display Font Sizes as:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Checkboxes (unchecked in default reference state, interactive)
@@ -49,8 +50,8 @@ Item {
             height: 16
             radius: 4
             color: root.fixedList
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: chkFixed
@@ -79,8 +80,9 @@ Item {
             text: "Fixed List"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -101,8 +103,8 @@ Item {
             height: 16
             radius: 4
             color: root.adjustableSlider
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: chkSlider
@@ -131,8 +133,9 @@ Item {
             text: "Adjustable Slider"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -150,7 +153,7 @@ Item {
         height: 82
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3a3a" : "#e8e8e8"
+        border.color: root.dark ? "#353535" : "#e5e5e5"
 
         ListView {
             anchors.fill: parent
@@ -166,8 +169,9 @@ Item {
                     text: String(modelData)
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.variableAxes: ({ opsz: 11 })
                     color: index === root.selectedIndex ? "#ffffff" : (root.isDark ? "#fafafa" : "#060606")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -185,8 +189,9 @@ Item {
         horizontalAlignment: Text.AlignRight
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -195,9 +200,9 @@ Item {
         width: 48
         height: 27
         radius: 6.5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -208,7 +213,9 @@ Item {
             text: root.newSizeText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#fafafa" : "#060606"
+            renderType: Text.NativeRendering
             onTextEdited: root.newSizeText = text
         }
     }
@@ -220,9 +227,9 @@ Item {
         width: 22
         height: 20
         radius: 5
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
         border.width: 1
-        border.color: root.dark ? "#2f2d2d" : "#f2f2f2"
+        border.color: root.dark ? "#292929" : "#e9e9e9"
 
         Canvas {
             id: plusCanvas
@@ -233,8 +240,8 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#1862b3" : "#7cabf9"
-                ctx.lineWidth = 1.4
+                ctx.strokeStyle = root.dark ? "#0d87ff" : "#0070f5"
+                ctx.lineWidth = 1.35
                 ctx.beginPath()
                 ctx.moveTo(6.0, 9.5); ctx.lineTo(16.0, 9.5)
                 ctx.moveTo(11.0, 4.5); ctx.lineTo(11.0, 14.5)
@@ -256,9 +263,9 @@ Item {
         width: 22
         height: 20
         radius: 5
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
         border.width: 1
-        border.color: root.dark ? "#2f2d2d" : "#f2f2f2"
+        border.color: root.dark ? "#292929" : "#e9e9e9"
 
         Canvas {
             id: minusCanvas
@@ -269,8 +276,8 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#1862b3" : "#7cabf9"
-                ctx.lineWidth = 1.4
+                ctx.strokeStyle = root.dark ? "#0d87ff" : "#0070f5"
+                ctx.lineWidth = 1.35
                 ctx.beginPath()
                 ctx.moveTo(6.0, 9.5); ctx.lineTo(16.0, 9.5)
                 ctx.stroke()
@@ -300,8 +307,9 @@ Item {
             horizontalAlignment: Text.AlignRight
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -310,9 +318,9 @@ Item {
             width: 47
             height: 27
             radius: 6.5
-            color: root.dark ? "#181818" : "#ffffff"
+            color: root.dark ? "#161616" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#383636" : "#d9d9d9"
+            border.color: root.dark ? "#333333" : "#d1d1d1"
 
             TextInput {
                 anchors.fill: parent
@@ -321,7 +329,9 @@ Item {
                 text: root.maxSizeText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#fafafa" : "#060606"
+                renderType: Text.NativeRendering
                 onTextEdited: root.maxSizeText = text
             }
         }
@@ -340,7 +350,7 @@ Item {
                 width: 6
                 height: parent.height
                 radius: 3
-                color: root.dark ? "#393838" : "#e6e6e6"
+                color: root.dark ? "#343434" : "#dedede"
             }
 
             Rectangle {
@@ -349,7 +359,7 @@ Item {
                 width: 6
                 height: Math.max(0, parent.height - y)
                 radius: 3
-                color: root.dark ? "#565454" : "#c5c5c5"
+                color: root.dark ? "#515151" : "#bdbdbd"
             }
 
             Rectangle {
@@ -381,8 +391,9 @@ Item {
             horizontalAlignment: Text.AlignRight
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
@@ -391,9 +402,9 @@ Item {
             width: 47
             height: 27
             radius: 6.5
-            color: root.dark ? "#181818" : "#ffffff"
+            color: root.dark ? "#161616" : "#ffffff"
             border.width: 1
-            border.color: root.dark ? "#383636" : "#d9d9d9"
+            border.color: root.dark ? "#333333" : "#d1d1d1"
 
             TextInput {
                 anchors.fill: parent
@@ -402,7 +413,9 @@ Item {
                 text: root.minSizeText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.dark ? "#fafafa" : "#060606"
+                renderType: Text.NativeRendering
                 onTextEdited: root.minSizeText = text
             }
         }
@@ -415,15 +428,16 @@ Item {
         width: 82
         height: 20
         radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Reset Sizes"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -439,15 +453,16 @@ Item {
         width: 74
         height: 20
         radius: 5
-        color: root.dark ? "#353333" : "#ebebeb"
+        color: root.dark ? "#303030" : "#e3e3e3"
 
         Text {
             anchors.centerIn: parent
             text: "Done"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ opsz: 11 })
             color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
