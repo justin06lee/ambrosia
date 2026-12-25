@@ -18,7 +18,7 @@ Rectangle {
     signal overflowClicked()
 
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color pillFill: dark ? "#3f3e3e" : "#dfdfdf"
+    readonly property color pillFill: dark ? "#474646" : "#e5e5e5"
     readonly property color pillText: dark ? "#e2e2e2" : "#222222"
     readonly property color chevColor: dark ? "#e0e0e0" : "#242424"
 
@@ -41,12 +41,13 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "All"
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
-            font.pixelSize: 11
+            font.pixelSize: 12
             font.weight: Font.Normal
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: ({ "opsz": 12 })
             color: root.pillText
         }
         MouseArea {
@@ -74,8 +75,8 @@ Rectangle {
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
             ctx.beginPath();
-            ctx.moveTo(3.2, 2.3); ctx.lineTo(8.0, 7.2); ctx.lineTo(3.2, 12.1);
-            ctx.moveTo(8.8, 2.3); ctx.lineTo(13.6, 7.2); ctx.lineTo(8.8, 12.1);
+            ctx.moveTo(3.2, 2.6); ctx.lineTo(8.0, 7.3); ctx.lineTo(3.2, 12.0);
+            ctx.moveTo(8.8, 2.6); ctx.lineTo(13.6, 7.3); ctx.lineTo(8.8, 12.0);
             ctx.stroke();
         }
         Connections {
