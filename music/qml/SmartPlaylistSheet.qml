@@ -44,7 +44,7 @@ Item {
         : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color chkUnchecked: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkChecked: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
+        ? "#017aff"
         : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkTick: activeControls
         ? "#ffffff"
@@ -236,7 +236,7 @@ Item {
             }
 
             Text {
-                x: 22.5
+                x: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: parent.label
@@ -279,10 +279,8 @@ Item {
             }
 
             Canvas {
-                width: 10; height: 14
-                anchors.right: parent.right
-                anchors.rightMargin: 9
-                anchors.verticalCenter: parent.verticalCenter
+                x: parent.width - 20; y: 4.5
+                width: 12; height: 15
                 property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
@@ -294,12 +292,12 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 5.2);
-                    ctx.lineTo(5.0, 2.2);
-                    ctx.lineTo(8.0, 5.2);
-                    ctx.moveTo(2.0, 8.8);
-                    ctx.lineTo(5.0, 11.8);
-                    ctx.lineTo(8.0, 8.8);
+                    ctx.moveTo(2.8, 6.0);
+                    ctx.lineTo(6.0, 2.8);
+                    ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4);
+                    ctx.lineTo(6.0, 12.6);
+                    ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -636,7 +634,7 @@ Item {
         Rectangle {
             x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
-                : okMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
+                : okMa.pressed ? "#0066d6" : "#017aff"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Text {

@@ -144,9 +144,9 @@ Item {
             }
         }
 
-        // Message heading (x=104, y=20, w=398, h=16)
+        // Message heading (x=104, y=20.5, w=398, h=16)
         Text {
-            x: 104; y: 20; width: 398; height: 16
+            x: 104; y: 20.5; width: 398; height: 16
             text: sheet.headingText
             textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.headingInk
@@ -157,9 +157,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Explanation (x=104, y=47, w=398, h=14)
+        // Explanation (x=104, y=47.5, w=398, h=14)
         Text {
-            x: 104; y: 47; width: 398; height: 14
+            x: 104; y: 47.5; width: 398; height: 14
             text: sheet.explanationText
             textFormat: Text.PlainText
             color: sheet.mutedInk
@@ -170,9 +170,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Error line (x=104, y=72, w=398, h=14)
+        // Error line (x=104, y=72.5, w=398, h=14)
         Text {
-            x: 104; y: 72; width: 398; height: 14
+            x: 104; y: 72.5; width: 398; height: 14
             text: sheet.errorText
             textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : "#ff453a"
@@ -183,9 +183,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Apple Account label (x=104, y=97) + outer-rim field (103, 114, 191, 26)
+        // Apple Account label (x=104, y=97.5) + outer-rim field (103, 114, 191, 26)
         Text {
-            x: 104; y: 97; width: 189; height: 16
+            x: 104; y: 97.5; width: 189; height: 16
             text: "Apple Account"
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -215,9 +215,9 @@ Item {
             }
         }
 
-        // Password label (x=313, y=97) + outer-rim field (312, 114, 191, 26)
+        // Password label (x=313, y=97.5) + outer-rim field (312, 114, 191, 26)
         Text {
-            x: 313; y: 97; width: 189; height: 16
+            x: 313; y: 97.5; width: 189; height: 16
             text: "Password"
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -280,7 +280,7 @@ Item {
         Rectangle {
             x: 20; y: 186; width: 24; height: 24; radius: 12
             color: helpA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "?"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 14; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "?"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: helpA; anchors.fill: parent
                 Accessible.role: Accessible.Button; Accessible.name: "Help"
@@ -290,9 +290,9 @@ Item {
 
         // Other button (104, 186, 58.5×24)
         Rectangle {
-            x: 104; y: 186; width: 58.5; height: 24; radius: 6
+            x: 104; y: 186; width: 58.5; height: 24; radius: 7
             color: otherA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Other"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Other"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: otherA; anchors.fill: parent
                 Accessible.role: Accessible.Button; Accessible.name: "Other"
@@ -302,25 +302,25 @@ Item {
 
         // Create Apple Account button (162.5, 186, 156.5×24)
         Rectangle {
-            x: 162.5; y: 186; width: 156.5; height: 24; radius: 6
+            x: 162.5; y: 186; width: 156.5; height: 24; radius: 7
             color: createA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Create Apple Account"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Create Apple Account"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: createA; anchors.fill: parent; onClicked: { if (sheet.onCreateAccount) sheet.onCreateAccount(); } }
         }
 
         // Cancel button (350, 186, 70×24)
         Rectangle {
-            x: 350; y: 186; width: 70; height: 24; radius: 6
+            x: 350; y: 186; width: 70; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // OK button (432, 186, 70×24)
         Rectangle {
-            x: 432; y: 186; width: 70; height: 24; radius: 6
+            x: 432; y: 186; width: 70; height: 24; radius: 7
             color: okA.pressed ? sheet.accentPressed : (sheet.activeControls ? sheet.accentBlue : sheet.ctrlFill)
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.activeControls ? "#ffffff" : sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.submit() }
         }
     }

@@ -23,13 +23,13 @@ Rectangle {
     height: 219
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color accentBlue: "#017aff"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
+    readonly property color chkOn: activeControls ? "#017aff" : (dark ? "#434141" : "#dbdbdb")
     readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
@@ -43,23 +43,24 @@ Rectangle {
             if (!c) return;
             c.clearRect(0, 0, width, height);
             c.fillStyle = "#48b6ee";
-            c.beginPath(); c.roundedRect(3, 8, 22, 11, 3, 3); c.fill();
-            c.beginPath(); c.roundedRect(3, 12, 58, 42, 4, 4); c.fill();
-            const g = c.createLinearGradient(0, 17, 0, 56);
+            c.beginPath(); c.roundedRect(0.5, 7.5, 24, 12, 3.5, 3.5); c.fill();
+            c.beginPath(); c.roundedRect(0.5, 11.5, 63, 47, 5, 5); c.fill();
+            const g = c.createLinearGradient(0, 16.5, 0, 58.5);
             g.addColorStop(0, "#6ed2fb");
             g.addColorStop(1, "#3baee9");
             c.fillStyle = g;
-            c.beginPath(); c.roundedRect(3, 17, 58, 39, 4, 4); c.fill();
+            c.beginPath(); c.roundedRect(0.5, 16.5, 63, 42, 5, 5); c.fill();
         }
     }
 
     Text {
-        x: 203.5 - implicitWidth
+        x: 202.5 - implicitWidth
         y: 73
         text: "Password:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -68,7 +69,7 @@ Rectangle {
         y: 68
         width: 241.5
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -85,18 +86,20 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
     }
 
     Text {
-        x: 203.5 - implicitWidth
+        x: 202.5 - implicitWidth
         y: 109
         text: "Verify Password:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -105,7 +108,7 @@ Rectangle {
         y: 104
         width: 241.5
         height: 26
-        radius: 6
+        radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -122,6 +125,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -166,10 +170,13 @@ Rectangle {
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "?"
             color: root.btnInk
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 15 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.helpClicked() }
@@ -180,32 +187,36 @@ Rectangle {
         y: 175
         width: 58.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Other"
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.otherClicked() }
     }
 
     Rectangle {
-        x: 242.5
+        x: 229.5
         y: 175
         width: 66
         height: 24
-        radius: 6
+        radius: 7
         color: root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.cancelled() }
@@ -216,14 +227,17 @@ Rectangle {
         y: 175
         width: 132.5
         height: 24
-        radius: 6
+        radius: 7
         color: root.activeControls ? root.accentBlue : root.ctrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Change Password"
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.activeControls ? Font.Medium : Font.Normal
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.accepted(root.password, root.verifyPassword) }

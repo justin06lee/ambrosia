@@ -38,7 +38,6 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 26
-        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 26 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -50,7 +49,6 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -66,7 +64,7 @@ Rectangle {
                 Column {
                     width: 450; spacing: 2
                     Text { text: modelData.title || ""; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-                    Text { text: modelData.body || ""; width: 450; wrapMode: Text.WordWrap; color: root.dark ? "#b0b0b0" : "#555555"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { text: modelData.body || ""; width: 450; wrapMode: Text.WordWrap; color: root.dark ? "#b0b0b0" : "#555555"; font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
                 }
             }
         }
@@ -79,11 +77,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.buttonLabel
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
