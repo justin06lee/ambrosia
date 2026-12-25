@@ -16,7 +16,7 @@ import "emoji.js" as Emoji
 Item {
     id: panel
 
-    readonly property Region blurArea: Region { item: panel; radius: 22 }
+    readonly property Region blurArea: Region { item: panel; radius: 20 }
     readonly property var size: Theme.size.emoji
     property alias query: field.text
     // The chosen item, as its place in `flat`.
@@ -387,6 +387,10 @@ Item {
         if (first) current = first.cells[0].index;
     }
 
+    Component.onCompleted: {
+        if (visible) load();
+    }
+
     onVisibleChanged: {
         if (!visible) {
             tonePopup = null;
@@ -412,7 +416,7 @@ Item {
     Glass {
         anchors.fill: parent
         material: "clear"
-        radius: 22
+        radius: 20
         tint: Theme.dark ? "#464646" : "#f2f2f2"
         rimColor: Theme.dark ? "#797979" : "#ffffff"
         edgeColor: Theme.dark ? "#282828" : Qt.rgba(0, 0, 0, 0.16)
@@ -441,7 +445,7 @@ Item {
             id: well
             anchors.fill: parent
             radius: height / 2
-            color: Theme.dark ? "#737373" : "#eeeeee"
+            color: Theme.dark ? "#777777" : "#eeeeee"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
             border.color: (field.activeFocus || panel.visible)
                 ? "transparent"
@@ -929,7 +933,7 @@ Item {
                     height: 24
                     radius: 12
                     color: tab.here
-                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.11))
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.14))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
                     border.width: tab.here
                         ? ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
