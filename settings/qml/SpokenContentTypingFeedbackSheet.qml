@@ -69,13 +69,15 @@ Item {
         }
 
         Text {
-            x: 23
+            x: 22
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: rowItem.label
             color: root.dark ? "#dedddd" : "#272727"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -135,7 +137,8 @@ Item {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -161,7 +164,8 @@ Item {
             color: root.dark ? "#e0e0e0" : "#242424"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

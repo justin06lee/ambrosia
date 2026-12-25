@@ -23,7 +23,7 @@ Item {
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
 
     Rectangle { anchors.fill: parent; color: root.windowBg }
 
@@ -32,8 +32,9 @@ Item {
         text: "Choose a language to add:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -54,7 +55,7 @@ Item {
                     text: String(modelData)
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: index === root.selectedIndex ? "#ffffff" : root.labelText
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
             }
@@ -69,7 +70,7 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.btnText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelClicked() }
     }
@@ -82,7 +83,7 @@ Item {
             text: "Add"
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.btnText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { id: addMa; anchors.fill: parent; onClicked: root.addClicked(root.selectedIndex) }
     }

@@ -25,8 +25,8 @@ Rectangle {
     signal optionsClicked(string feature)
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctrlInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color ctrlInk: dark ? "#dedddd" : "#272727"
+    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color cbOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color cbOnFill: dark ? "#434141" : "#dbdbdb"
@@ -71,20 +71,20 @@ Rectangle {
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.ctrlInk
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: sc.toggled() }
     }
 
     // Row 1: System Voice popup + Play
     Text {
-        x: 18; y: 20; width: 95; height: 16
+        x: 18; y: 20; width: 92; height: 16
         text: "System Voice:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Rectangle {
         x: 119; y: 16; width: 205; height: 24; radius: 6
@@ -95,7 +95,7 @@ Rectangle {
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.btnInk
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         Canvas {
             id: voiceChev
@@ -121,21 +121,21 @@ Rectangle {
         color: root.btnFill
         Text {
             anchors.centerIn: parent; text: "Play"
-            font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnInk
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.btnInk
+            renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: root.playClicked() }
     }
 
     // Row 2: Speaking Rate slider + tortoise/hare glyphs
     Text {
-        x: 18; y: 59; width: 95; height: 16
+        x: 18; y: 59; width: 92; height: 16
         text: "Speaking Rate:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Canvas {
         id: tortoiseIc
@@ -220,13 +220,13 @@ Rectangle {
 
     // Row 3: Volume slider + speaker glyphs
     Text {
-        x: 18; y: 83; width: 95; height: 16
+        x: 18; y: 83; width: 92; height: 16
         text: "Volume:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.labelInk
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Canvas {
         id: volMinIc
@@ -316,7 +316,7 @@ Rectangle {
     }
     Rectangle {
         x: 330; y: 144; width: 82; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnInk; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.btnInk; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.optionsClicked("announcements") }
     }
 
@@ -328,7 +328,7 @@ Rectangle {
     }
     Rectangle {
         x: 330; y: 180; width: 82; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnInk; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.btnInk; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.optionsClicked("selection") }
     }
 
@@ -340,7 +340,7 @@ Rectangle {
     }
     Rectangle {
         x: 330; y: 216; width: 82; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnInk; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.btnInk; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.optionsClicked("pointer") }
     }
 
@@ -352,7 +352,7 @@ Rectangle {
     }
     Rectangle {
         x: 330; y: 252; width: 82; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnInk; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Options…"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.btnInk; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.optionsClicked("typing") }
     }
 }
