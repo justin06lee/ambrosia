@@ -58,6 +58,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: Math.max(1, Math.round(icon.size * 0.17))
         font.weight: 500
+        font.variableAxes: ({ "opsz": font.pixelSize })
+        renderType: Text.NativeRendering
         color: "#b3b3b3"
     }
 }

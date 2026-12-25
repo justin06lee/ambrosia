@@ -18,7 +18,7 @@ Rectangle {
 
     signal accepted(string query)
 
-    readonly property color headingInk: dark ? "#d9d8d8" : "#383838"
+    readonly property color headingInk: dark ? "#dadada" : "#515151"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color inputInk: dark ? "#fafafa" : "#060606"
@@ -29,6 +29,8 @@ Rectangle {
         color: root.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ "opsz": 12 })
+        renderType: Text.NativeRendering
         font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
     }
@@ -50,6 +52,8 @@ Rectangle {
             color: root.inputInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
             onAccepted: root.accepted(text)

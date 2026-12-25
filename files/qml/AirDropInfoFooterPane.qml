@@ -57,7 +57,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         text: root.tagline
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; font.weight: Font.Medium
     }
 
     // Bottom horizontal control row (y=112..136)
@@ -66,12 +66,12 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         text: root.searchingText
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; font.weight: Font.Medium
     }
     Rectangle {
         x: 238; y: 112; width: 66; height: 24; radius: 7
         color: canMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
         MouseArea { id: canMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelSearchClicked() }
     }
     Text {
@@ -79,7 +79,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
         text: root.discoverabilityText
         color: root.linkBlue
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; font.weight: Font.Medium
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.discoverabilityClicked() }
     }
     Text {
@@ -87,7 +87,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
         text: root.helpLinkText
         color: root.linkBlue
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; font.weight: Font.Medium
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 }
