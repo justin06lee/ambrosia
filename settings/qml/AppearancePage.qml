@@ -256,30 +256,46 @@ Page {
 
                     // Bottom caption bar (matches macOS 27.3 Light/Dark Liquid Glass card footer)
                     Rectangle {
-                        x: 0; y: parent.height - (Look.dark ? 48 : 30); width: parent.width; height: Look.dark ? 48 : 30
-                        color: Look.dark ? "#181716" : "#eceae7"
+                        x: 0; y: parent.height - (Look.dark ? 78 : 34); width: parent.width; height: Look.dark ? 78 : 34
+                        color: Look.dark ? "#14120f" : "#e9e5df"
                         Column {
                             x: 14
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 2
-                            Label {
+                            y: Look.dark ? 11 : 12
+                            spacing: Look.dark ? 4 : 2
+                            Text {
                                 text: qsTr("Welcome to Ambrosia")
-                                font.pixelSize: 13
-                                font.weight: 600
+                                font.family: Theme.uiFont
+                                font.pixelSize: Look.dark ? 15 : 14
+                                font.weight: 700
                                 color: Look.dark ? "#ffffff" : "#1d1d1f"
+                                renderType: Text.NativeRendering
+                                font.variableAxes: ({ "opsz": 15 })
                             }
-                            Label {
+                            Text {
                                 visible: Look.dark
                                 text: qsTr("Open-source desktop")
-                                font.pixelSize: 11
-                                color: "#a09f9d"
+                                font.family: Theme.uiFont
+                                font.pixelSize: 13
+                                color: "#9e9d9b"
+                                renderType: Text.NativeRendering
+                                font.variableAxes: ({ "opsz": 13 })
+                            }
+                            Text {
+                                visible: Look.dark
+                                text: qsTr("Built on Arch Linux with Liquid Glass")
+                                font.family: Theme.uiFont
+                                font.pixelSize: 12
+                                color: "#d4d3d1"
+                                topPadding: 5
+                                renderType: Text.NativeRendering
+                                font.variableAxes: ({ "opsz": 12 })
                             }
                         }
                     }
 
                     // Miniature right-edge scroll bar matching macOS 27.3 preview card
                     Rectangle {
-                        x: parent.width - 10; y: 48; width: 5; height: Look.dark ? 78 : 96; radius: 2.5
+                        x: parent.width - 9; y: 46; width: 5; height: Look.dark ? 82 : 96; radius: 2.5
                         color: Look.dark ? "#20ffffff" : "#18000000"
                         Rectangle {
                             width: parent.width; height: 22; radius: 2.5
@@ -291,22 +307,22 @@ Page {
                 // Miniature Liquid Glass toolbar pills sampling the live blurred scene
                 Row {
                     id: previewToolbar
-                    x: 10
-                    y: 10
-                    spacing: 8
-                    readonly property real frost: Look.dark ? (0.28 + page.glassTint * 0.44) : (0.34 + page.glassTint * 0.48)
+                    x: 8
+                    y: 8
+                    spacing: 6
+                    readonly property real frost: Look.dark ? (0.24 + page.glassTint * 0.40) : (0.34 + page.glassTint * 0.46)
                     readonly property color pillTint: Look.dark
-                        ? Qt.rgba(0.14, 0.14, 0.16, frost)
+                        ? Qt.rgba(0.32, 0.34, 0.38, frost)
                         : Qt.rgba(0.98, 0.99, 1.0, frost)
-                    readonly property color pillRim: Look.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.84)
-                    readonly property color pillEdge: Look.dark ? Qt.rgba(0, 0, 0, 0.36) : Qt.rgba(0, 0, 0, 0.10)
+                    readonly property color pillRim: Look.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.88)
+                    readonly property color pillEdge: Look.dark ? Qt.rgba(0, 0, 0, 0.32) : Qt.rgba(0, 0, 0, 0.09)
                     readonly property color pillInk: Look.dark ? "#f5f5f7" : "#1d1d1f"
 
                     // Share + More glass pill
                     Item {
                         id: sharePill
-                        width: 68; height: 32
-                        Rectangle { id: shareMask; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true }
+                        width: 74; height: 36
+                        Rectangle { id: shareMask; anchors.fill: parent; radius: 18; visible: false; layer.enabled: true }
                         ShaderEffectSource {
                             anchors.fill: parent
                             sourceItem: blurredScene
@@ -318,42 +334,38 @@ Page {
                             }
                         }
                         Rectangle {
-                            anchors.fill: parent; radius: 16
+                            anchors.fill: parent; radius: 18
                             color: previewToolbar.pillTint
-                            border.width: 0.75; border.color: previewToolbar.pillEdge
-                            Rectangle {
-                                anchors.fill: parent; anchors.margins: 0.75; radius: 15.25
-                                color: "transparent"; border.width: 0.75; border.color: previewToolbar.pillRim
-                            }
+                            border.width: 0.85; border.color: previewToolbar.pillRim
                         }
                         Row {
                             anchors.centerIn: parent
                             spacing: 16
                             // Share box-with-up-arrow vector glyph
                             Shape {
-                                width: 12; height: 14; anchors.verticalCenter: parent.verticalCenter
+                                width: 14; height: 16; anchors.verticalCenter: parent.verticalCenter
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
-                                    strokeColor: previewToolbar.pillInk; strokeWidth: 1.35; fillColor: "transparent"
+                                    strokeColor: previewToolbar.pillInk; strokeWidth: 1.5; fillColor: "transparent"
                                     capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
-                                    startX: 6; startY: 8.5
-                                    PathLine { x: 6; y: 1.5 }
-                                    PathMove { x: 3.5; y: 4 }
-                                    PathLine { x: 6; y: 1.5 }
-                                    PathLine { x: 8.5; y: 4 }
-                                    PathMove { x: 3.5; y: 5.5 }
-                                    PathLine { x: 2; y: 5.5 }
-                                    PathLine { x: 2; y: 12.5 }
-                                    PathLine { x: 10; y: 12.5 }
-                                    PathLine { x: 10; y: 5.5 }
-                                    PathLine { x: 8.5; y: 5.5 }
+                                    startX: 7; startY: 9.5
+                                    PathLine { x: 7; y: 1.5 }
+                                    PathMove { x: 4; y: 4.5 }
+                                    PathLine { x: 7; y: 1.5 }
+                                    PathLine { x: 10; y: 4.5 }
+                                    PathMove { x: 4; y: 6.5 }
+                                    PathLine { x: 2; y: 6.5 }
+                                    PathLine { x: 2; y: 14.5 }
+                                    PathLine { x: 12; y: 14.5 }
+                                    PathLine { x: 12; y: 6.5 }
+                                    PathLine { x: 10; y: 6.5 }
                                 }
                             }
                             Row {
-                                spacing: 2.5; anchors.verticalCenter: parent.verticalCenter
+                                spacing: 3; anchors.verticalCenter: parent.verticalCenter
                                 Repeater {
                                     model: 3
-                                    Rectangle { width: 2.5; height: 2.5; radius: 1.25; color: previewToolbar.pillInk }
+                                    Rectangle { width: 3; height: 3; radius: 1.5; color: previewToolbar.pillInk }
                                 }
                             }
                         }
@@ -362,8 +374,8 @@ Page {
                     // Tabs glass circle
                     Item {
                         id: tabsPill
-                        width: 32; height: 32
-                        Rectangle { id: tabsMask; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true }
+                        width: 36; height: 36
+                        Rectangle { id: tabsMask; anchors.fill: parent; radius: 18; visible: false; layer.enabled: true }
                         ShaderEffectSource {
                             anchors.fill: parent
                             sourceItem: blurredScene
@@ -375,27 +387,23 @@ Page {
                             }
                         }
                         Rectangle {
-                            anchors.fill: parent; radius: 16
+                            anchors.fill: parent; radius: 18
                             color: previewToolbar.pillTint
-                            border.width: 0.75; border.color: previewToolbar.pillEdge
-                            Rectangle {
-                                anchors.fill: parent; anchors.margins: 0.75; radius: 15.25
-                                color: "transparent"; border.width: 0.75; border.color: previewToolbar.pillRim
-                            }
+                            border.width: 0.85; border.color: previewToolbar.pillRim
                         }
                         // Overlapping tabs glyph
                         Item {
-                            anchors.centerIn: parent; width: 13; height: 13
-                            Rectangle { x: 0; y: 3; width: 9; height: 9; radius: 2; color: "transparent"; border.width: 1.35; border.color: previewToolbar.pillInk }
-                            Rectangle { x: 4; y: 0; width: 9; height: 9; radius: 2; color: "transparent"; border.width: 1.35; border.color: previewToolbar.pillInk; opacity: 0.78 }
+                            anchors.centerIn: parent; width: 15; height: 15
+                            Rectangle { x: 0; y: 3.5; width: 10.5; height: 10.5; radius: 2.5; color: "transparent"; border.width: 1.5; border.color: previewToolbar.pillInk }
+                            Rectangle { x: 4.5; y: 0; width: 10.5; height: 10.5; radius: 2.5; color: "transparent"; border.width: 1.5; border.color: previewToolbar.pillInk; opacity: 0.82 }
                         }
                     }
 
                     // Search glass pill
                     Item {
                         id: searchPill
-                        width: 140; height: 32
-                        Rectangle { id: searchMask; anchors.fill: parent; radius: 16; visible: false; layer.enabled: true }
+                        width: 142; height: 36
+                        Rectangle { id: searchMask; anchors.fill: parent; radius: 18; visible: false; layer.enabled: true }
                         ShaderEffectSource {
                             anchors.fill: parent
                             sourceItem: blurredScene
@@ -407,20 +415,26 @@ Page {
                             }
                         }
                         Rectangle {
-                            anchors.fill: parent; radius: 16
+                            anchors.fill: parent; radius: 18
                             color: previewToolbar.pillTint
-                            border.width: 0.75; border.color: previewToolbar.pillEdge
-                            Rectangle {
-                                anchors.fill: parent; anchors.margins: 0.75; radius: 15.25
-                                color: "transparent"; border.width: 0.75; border.color: previewToolbar.pillRim
-                            }
+                            border.width: 0.85; border.color: previewToolbar.pillRim
                         }
                         Row {
-                            x: 12
+                            x: 13
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 6
-                            Glyph { name: "search"; size: 12; color: previewToolbar.pillInk; anchors.verticalCenter: parent.verticalCenter }
-                            Label { text: qsTr("Search"); font.pixelSize: 13; color: previewToolbar.pillInk; opacity: 0.76; anchors.verticalCenter: parent.verticalCenter }
+                            spacing: 7
+                            Glyph { name: "search"; size: 14; color: previewToolbar.pillInk; anchors.verticalCenter: parent.verticalCenter }
+                            Text {
+                                text: qsTr("Search")
+                                font.family: Theme.uiFont
+                                font.pixelSize: 14
+                                font.weight: 500
+                                color: previewToolbar.pillInk
+                                opacity: 0.80
+                                anchors.verticalCenter: parent.verticalCenter
+                                renderType: Text.NativeRendering
+                                font.variableAxes: ({ "opsz": 14 })
+                            }
                         }
                     }
                 }
@@ -443,15 +457,15 @@ Page {
 
             // Clear-to-Tinted Liquid Glass slider
             Slider {
-                x: 186
+                x: 182
                 y: 202
                 trackWidth: 234
                 ticks: 2
                 minGlyph: "glassClear"
                 maxGlyph: "glassTinted"
-                minSize: 14
-                maxSize: 14
-                lead: 20
+                minSize: 18
+                maxSize: 18
+                lead: 24
                 maxGap: 8
                 value: page.glassTint
                 onMoved: (v) => Preferences.set("glassTint", Math.round(v * 100) / 100)
@@ -518,23 +532,43 @@ Page {
                             radius: 12
                             color: swatch.modelData.color
                         }
-                        // Multicolor rainbow wheel swatch
+                        // Multicolor smooth continuous rainbow wheel swatch
                         Item {
                             visible: swatch.isMulti
                             x: 2
                             y: 4
                             width: 24
                             height: 24
-                            Shape {
+                            Canvas {
                                 anchors.fill: parent
-                                preferredRendererType: Shape.CurveRenderer
-                                ShapePath { strokeWidth: -1; fillColor: "#007aff"; startX: 12; startY: 12; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11.5; radiusY: 11.5; startAngle: -90; sweepAngle: 54 } PathLine { x: 12; y: 12 } }
-                                ShapePath { strokeWidth: -1; fillColor: "#a550a7"; startX: 12; startY: 12; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11.5; radiusY: 11.5; startAngle: -38; sweepAngle: 54 } PathLine { x: 12; y: 12 } }
-                                ShapePath { strokeWidth: -1; fillColor: "#f74f9e"; startX: 12; startY: 12; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11.5; radiusY: 11.5; startAngle: 14; sweepAngle: 54 } PathLine { x: 12; y: 12 } }
-                                ShapePath { strokeWidth: -1; fillColor: "#ff5257"; startX: 12; startY: 12; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11.5; radiusY: 11.5; startAngle: 66; sweepAngle: 54 } PathLine { x: 12; y: 12 } }
-                                ShapePath { strokeWidth: -1; fillColor: "#f7821a"; startX: 12; startY: 12; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11.5; radiusY: 11.5; startAngle: 118; sweepAngle: 54 } PathLine { x: 12; y: 12 } }
-                                ShapePath { strokeWidth: -1; fillColor: "#ffc600"; startX: 12; startY: 12; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11.5; radiusY: 11.5; startAngle: 170; sweepAngle: 54 } PathLine { x: 12; y: 12 } }
-                                ShapePath { strokeWidth: -1; fillColor: "#62ba45"; startX: 12; startY: 12; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11.5; radiusY: 11.5; startAngle: 222; sweepAngle: 52 } PathLine { x: 12; y: 12 } }
+                                renderStrategy: Canvas.Cooperative
+                                onPaint: {
+                                    var ctx = getContext("2d");
+                                    if (!ctx) return;
+                                    ctx.clearRect(0, 0, width, height);
+                                    var cx = width / 2, cy = height / 2, r = 11.2;
+                                    var steps = 90;
+                                    for (var i = 0; i < steps; i++) {
+                                        var a0 = (i / steps) * Math.PI * 2;
+                                        var a1 = ((i + 1.5) / steps) * Math.PI * 2;
+                                        // Match macOS 27.3 hue orientation: red right, orange/yellow bottom-right, green bottom, cyan/blue left, purple/pink top
+                                        var hue = (i / steps) * 360;
+                                        ctx.beginPath();
+                                        ctx.moveTo(cx, cy);
+                                        ctx.arc(cx, cy, r, a0, a1, false);
+                                        ctx.closePath();
+                                        ctx.fillStyle = "hsl(" + hue + ", 92%, 54%)";
+                                        ctx.fill();
+                                    }
+                                    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+                                    g.addColorStop(0.0, "rgba(255,255,255,0.22)");
+                                    g.addColorStop(0.45, "rgba(255,255,255,0.0)");
+                                    g.addColorStop(1.0, "rgba(0,0,0,0.06)");
+                                    ctx.beginPath();
+                                    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                                    ctx.fillStyle = g;
+                                    ctx.fill();
+                                }
                             }
                             Rectangle {
                                 anchors.centerIn: parent
@@ -586,10 +620,18 @@ Page {
                 spacing: 8
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 14
-                    radius: 7
-                    color: page.highlightDotColor()
+                    width: 16
+                    height: 16
+                    radius: 8
+                    color: (page.highlightColor === "auto" && page.isMulticolor) ? "transparent" : page.highlightDotColor()
+                    gradient: (page.highlightColor === "auto" && page.isMulticolor) ? autoHighlightGrad : null
+                    Gradient {
+                        id: autoHighlightGrad
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0.0; color: "#ac99d6" }
+                        GradientStop { position: 0.5; color: "#d69bb8" }
+                        GradientStop { position: 1.0; color: "#ffa099" }
+                    }
                 }
                 PopUpButton {
                     anchors.verticalCenter: parent.verticalCenter
@@ -612,7 +654,7 @@ Page {
                 text: qsTr("Icon & widget style")
             }
             Row {
-                x: 263
+                x: 260
                 y: 5
                 spacing: 4
                 Repeater {
@@ -674,15 +716,26 @@ Page {
                             }
                             border.width: 0.5
                             border.color: styleTile.modelData.id === "clear" ? "#66ffffff" : "#22ffffff"
-                            // Sun disc + cloud silhouette
+                            // Sun disc + layered cumulus cloud silhouette
                             Rectangle {
-                                x: 11; y: 5; width: 11; height: 11; radius: 5.5
-                                color: styleTile.modelData.sun
+                                x: 13.5; y: 5.5; width: 10.5; height: 10.5; radius: 5.25
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Qt.lighter(styleTile.modelData.sun, 1.12) }
+                                    GradientStop { position: 1.0; color: Qt.darker(styleTile.modelData.sun, 1.10) }
+                                }
                             }
                             Rectangle {
-                                x: 5; y: 12; width: 16; height: 10; radius: 5
+                                x: 8.5; y: 9.5; width: 11; height: 11; radius: 5.5
                                 color: styleTile.modelData.fg
                                 opacity: styleTile.modelData.id === "clear" ? 0.78 : 0.96
+                            }
+                            Rectangle {
+                                x: 4.5; y: 12.5; width: 18; height: 9.5; radius: 4.75
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: styleTile.modelData.fg }
+                                    GradientStop { position: 1.0; color: Qt.darker(styleTile.modelData.fg, 1.18) }
+                                }
+                                opacity: styleTile.modelData.id === "clear" ? 0.80 : 0.98
                             }
                         }
                         Label {

@@ -131,8 +131,8 @@ var glyphs = {
         width: 1.8,
     },
     appearance: { stroke: circle(12, 12, 8.5), fill: "M12 3.5v17a8.5 8.5 0 0 0 0-17z", width: 2 },
-    glassClear: { stroke: rect(3.5, 4.5, 13, 11, 2.5) + rect(8.5, 8.5, 12, 11, 2.5), width: 1.6 },
-    glassTinted: { stroke: rect(3.5, 4.5, 13, 11, 2.5), fill: rect(8.2, 8.2, 12.6, 11.6, 2.5), width: 1.6 },
+    glassClear: { stroke: rect(1.5, 4.5, 16, 10, 4.2) + rect(6.5, 9.5, 16, 10, 4.2), width: 1.65 },
+    glassTinted: { stroke: rect(1.5, 4.5, 16, 10, 4.2), fill: rect(6.2, 9.2, 16.6, 10.6, 4.5), width: 1.65 },
     dock: { stroke: rect(3, 4.5, 18, 15, 3), fill: rect(6, 14.5, 12, 2.6, 1.3), width: 1.8 },
     displays: {
         stroke: circle(12, 12, 3.6) +
