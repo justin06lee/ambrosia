@@ -583,13 +583,15 @@ Window {
                     wheel.accepted = true;
                 }
             }
-            // macOS 27 Quick Look Copy Subject & Live Text (OCR) pill buttons on raster images
+            // macOS 27 Quick Look Copy Subject & Live Text (OCR) pill buttons appear on hover/feedback
+            HoverHandler { id: qlImageHover }
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 onTapped: qlContextMenu.open()
             }
             Row {
                 visible: look.picture && shown.status === Image.Ready && !/\.pdf$/i.test(info.name)
+                    && (qlImageHover.hovered || qlSubjectPill.feedback !== "" || qlLiveTextPill.feedback !== "")
                 anchors { right: parent.right; bottom: parent.bottom; margins: 12 }
                 spacing: 8
 
