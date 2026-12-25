@@ -161,17 +161,17 @@ Item {
             color: sheet.headingInk
         }
 
-        // Warning paragraph (103, 60, 390×70 pt, 11pt Regular).
+        // Warning paragraph (103, 60, 390×70 pt, 11pt Regular; wider box in Dark 500 preserves exact 3-line wrap).
         Text {
             x: 103
             y: 60
-            width: 390
+            width: sheet.dark ? 406 : 390
             text: "Warning: Only data saved after encryption is protected. If you forget this password, you won’t be able to retrieve any data saved after encryption. Data saved before encryption may still be accessible with recovery tools.\n\nFor help creating a good password, click the key."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             lineHeightMode: Text.FixedHeight
@@ -191,7 +191,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -219,6 +219,7 @@ Item {
                 onTextEdited: { sheet.password = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -274,6 +275,7 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
             color: sheet.errorInk
@@ -292,7 +294,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -320,6 +322,7 @@ Item {
                 onTextEdited: { sheet.verifyPassword = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -350,7 +353,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             color: sheet.labelInk
@@ -376,6 +379,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.placeholderInk
@@ -392,6 +396,7 @@ Item {
                 onTextEdited: { sheet.passwordHint = text; sheet.errorText = ""; }
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.labelInk
@@ -424,9 +429,9 @@ Item {
                 text: "?"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
-                font.pixelSize: 14
-                font.weight: Font.Normal
-                font.variableAxes: ({ opsz: 14 })
+                font.pixelSize: 15
+                font.weight: 500
+                font.variableAxes: ({ opsz: 15 })
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
             }
@@ -453,7 +458,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
@@ -481,7 +486,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk
