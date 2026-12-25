@@ -56,8 +56,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: Font.Medium
+            font.variableAxes: ({ opsz: 14 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -78,9 +79,10 @@ Item {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Continue button (929.5, 614, 78.5x24)
@@ -97,8 +99,9 @@ Item {
             text: root.continueLabel
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

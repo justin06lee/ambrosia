@@ -51,9 +51,10 @@ Item {
         text: root.promptText
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.textPrimary
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dk ? "#d1d1d1" : "#404040"
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -65,10 +66,11 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.linkBlue
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
 
         MouseArea {
             anchors.fill: parent
@@ -108,9 +110,10 @@ Item {
             text: "Yes, it's resolved"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -150,9 +153,10 @@ Item {
             text: "No, it's not resolved"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -181,10 +185,11 @@ Item {
         onTextChanged: root.responseText = text
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         wrapMode: TextEdit.Wrap
         selectByMouse: true
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Bottom action bar: Add Attachments capsule popup (20, 821, 160.5x28, r=14)
@@ -204,9 +209,10 @@ Item {
             text: "Add Attachments"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -250,9 +256,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Cancel (511, 823, 66x24)
@@ -269,8 +276,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -295,8 +303,9 @@ Item {
             text: "Send"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.canSend ? root.textControl : root.textDisabled
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

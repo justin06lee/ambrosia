@@ -22,7 +22,7 @@ Item {
 
     readonly property color bgColor: dk ? "#242222" : "#ffffff"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
-    readonly property color textSecondary: dk ? "#d6d6d6" : "#444444"
+    readonly property color textSecondary: dk ? "#d2d2d2" : "#404040"
     readonly property color ruleColor: dk ? "#393838" : "#e6e6e6"
     readonly property color unreadBlue: "#007aff"
 
@@ -87,9 +87,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 16
         font.weight: Font.DemiBold
+        font.variableAxes: ({ opsz: 16 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Timestamp & Optional Subtitle (13pt)
@@ -101,9 +102,10 @@ Item {
         text: root.timestampText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textSecondary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -114,9 +116,10 @@ Item {
         text: root.optionalSubtitle
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textSecondary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Feedback Status line (y=59)
@@ -128,9 +131,10 @@ Item {
         text: root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Horizontal rule (24, 120, 996x1)
