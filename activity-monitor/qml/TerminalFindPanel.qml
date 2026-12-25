@@ -34,14 +34,14 @@ Rectangle {
     readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 18
-        y: 22
+        x: 16
+        y: 20.5
         width: 34
         horizontalAlignment: Text.AlignRight
         text: "Find:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         color: root.labelText
@@ -68,7 +68,7 @@ Rectangle {
             onTextEdited: root.queryText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.labelText
@@ -86,11 +86,13 @@ Rectangle {
 
             Canvas {
                 anchors.fill: parent
+                property color ink: root.comboChevron
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.reset();
-                    ctx.strokeStyle = root.comboChevron;
+                    ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -99,10 +101,6 @@ Rectangle {
                     ctx.lineTo(11.75, 10.5);
                     ctx.lineTo(15.0, 7.0);
                     ctx.stroke();
-                }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
                 }
             }
             MouseArea { anchors.fill: parent; onClicked: root.historyMenuClicked() }
@@ -125,11 +123,13 @@ Rectangle {
             Canvas {
                 visible: root.ignoreCase
                 anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.reset();
-                    ctx.strokeStyle = root.checkGlyph;
+                    ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.9;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -139,19 +139,15 @@ Rectangle {
                     ctx.lineTo(12.2, 4.6);
                     ctx.stroke();
                 }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
-                }
             }
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Ignore Case"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
@@ -175,11 +171,13 @@ Rectangle {
             Canvas {
                 visible: root.wrapAround
                 anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
                     if (!ctx) return;
                     ctx.reset();
-                    ctx.strokeStyle = root.checkGlyph;
+                    ctx.strokeStyle = ink;
                     ctx.lineWidth = 1.9;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
@@ -189,19 +187,15 @@ Rectangle {
                     ctx.lineTo(12.2, 4.6);
                     ctx.stroke();
                 }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
-                }
             }
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Wrap Around"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
@@ -216,7 +210,7 @@ Rectangle {
         text: "Not found"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         color: root.labelText
@@ -233,10 +227,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Previous"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
@@ -255,10 +250,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Next"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText

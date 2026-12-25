@@ -34,12 +34,12 @@ Rectangle {
     Text {
         x: 60
         y: 24.5
-        width: 91.5
+        width: 92
         horizontalAlignment: Text.AlignRight
         text: "Service Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -61,7 +61,7 @@ Rectangle {
             text: "Secure Shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.placeholderText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -75,7 +75,7 @@ Rectangle {
             onTextEdited: root.serviceName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -87,12 +87,12 @@ Rectangle {
     Text {
         x: 58.5
         y: 58.5
-        width: 93
+        width: 93.5
         horizontalAlignment: Text.AlignRight
         text: "Bonjour Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -114,7 +114,7 @@ Rectangle {
             text: "_ssh._tcp."
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.placeholderText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -128,7 +128,7 @@ Rectangle {
             onTextEdited: root.bonjourName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -140,12 +140,12 @@ Rectangle {
     Text {
         x: 15.5
         y: 92.5
-        width: 136
+        width: 137
         horizontalAlignment: Text.AlignRight
         text: "Command to execute:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -167,7 +167,7 @@ Rectangle {
             text: "/usr/bin/ssh"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.placeholderText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -181,7 +181,7 @@ Rectangle {
             onTextEdited: root.commandPath = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -215,11 +215,11 @@ Rectangle {
         }
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Include user name in command"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -244,7 +244,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -266,10 +266,11 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
