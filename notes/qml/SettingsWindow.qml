@@ -13,12 +13,12 @@ PreferencesWindow {
 
     wide: 548
     title: "Notes Settings"
-    strip: dark ? "#312e2d" : "#ffffff"
-    ground: dark ? "#292623" : "#ffffff"
+    strip: dark ? "#2d2d2c" : "#ffffff"
+    ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     readonly property color ruleColor: dark ? "#474643" : "#e8e8e8"
-    readonly property color ctrlFill: dark ? "#3b3938" : "#efefef"
-    readonly property color offFill: dark ? "#41403d" : "#e9e9e9"
+    readonly property color ctrlFill: dark ? "#383737" : "#efefef"
+    readonly property color offFill: dark ? "#3c3b3a" : "#e9e9e9"
     readonly property color amber: dark ? "#fcba30" : "#f7b526"
     readonly property real darkExtra: dark ? 24 : 0
     tabs: [{ title: "General", glyph: "gear", page: general }]
@@ -31,15 +31,19 @@ PreferencesWindow {
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: settings.dark ? 500 : 450
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
     component Hint: Text {
         x: 177
-        width: 358
+        width: 354
         wrapMode: Text.WordWrap
         color: settings.colors.label.secondary
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: settings.dark ? 500 : 400
+        font.variableAxes: ({ "opsz": 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         renderType: Text.NativeRendering
@@ -86,6 +90,8 @@ PreferencesWindow {
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: settings.dark ? 500 : 400
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
 
@@ -278,6 +284,8 @@ PreferencesWindow {
                     text: "Change Password…"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
+                    font.weight: settings.dark ? 500 : 450
+                    font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 MouseArea {

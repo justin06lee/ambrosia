@@ -110,10 +110,10 @@ Item {
     readonly property color bg: Look.dark ? "#302b27" : "#f0efee"
     readonly property color leftRule: Theme.increaseContrast ? (Look.dark ? "#8a8581" : "#8c8b8a") : (Look.dark ? "#4e4945" : "#dbdad9")
     readonly property color topRule: Theme.increaseContrast ? (Look.dark ? "#827d7a" : "#8c8b8a") : (Look.dark ? "#413c39" : "#dbdad9")
-    readonly property color segTrack: Look.dark ? "#4e4946" : "#e0e0e0"
+    readonly property color segTrack: Look.dark ? "#4e4945" : "#e1e0e0"
     readonly property color segActive: Look.dark ? "#107fff" : "#0074fb"
     readonly property color segDivider: Look.dark ? "#6a6561" : "#c9c8c7"
-    readonly property color cardFill: Look.dark ? "#37332f" : "#e9e9e9"
+    readonly property color cardFill: Look.dark ? "#37322e" : "#eae9e8"
     readonly property color rowRule: Theme.increaseContrast ? (Look.dark ? "#888480" : "#969696") : (Look.dark ? "#4e4a46" : "#e0e0e0")
     readonly property color labelInk: Look.dark ? "#ffffff" : "#000000"
     readonly property color valueInk: Look.dark ? "#898481" : "#8c8b8a"
@@ -236,6 +236,7 @@ Item {
                                     id: valueMetrics
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
+                                    font.weight: 500
                                     font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.value
                                 }
@@ -255,7 +256,7 @@ Item {
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: 500
+                                    font.weight: Look.dark ? 550 : 500
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     color: panel.labelInk
@@ -271,7 +272,7 @@ Item {
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Font.Normal
+                                    font.weight: 500
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk

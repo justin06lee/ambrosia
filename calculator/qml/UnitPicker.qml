@@ -185,7 +185,8 @@ Window {
                 selectedTextColor: "white"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 400
+                font.weight: 500
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 onTextEdited: picker.query = text
