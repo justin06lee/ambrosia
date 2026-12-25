@@ -52,6 +52,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -72,6 +74,8 @@ Rectangle {
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Use window group when Terminal starts (20, 94)
@@ -106,6 +110,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent

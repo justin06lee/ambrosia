@@ -154,6 +154,8 @@ Window {
                 color: win.looksActive
                     ? (Theme.dark ? "#a6a4a2" : "#565656")
                     : (Theme.dark ? "#666564" : "#b0b0b0")
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 13 })
             }
 
             Rectangle {

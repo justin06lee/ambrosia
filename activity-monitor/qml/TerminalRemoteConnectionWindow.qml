@@ -53,6 +53,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Text {
         x: 211
@@ -61,6 +63,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // Two-column Service / Server browser area (20, 44, 382x196)
@@ -89,6 +93,8 @@ Rectangle {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: index === root.selectedService ? "#ffffff" : root.labelText
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 13 })
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.selectedService = index }
             }
@@ -111,6 +117,8 @@ Rectangle {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: index === root.selectedServer ? "#ffffff" : root.labelText
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 13 })
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.selectedServer = index }
             }
@@ -194,6 +202,8 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 59.5
@@ -216,6 +226,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -235,6 +247,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.protocolEnabled ? root.btnText : root.disPopupText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         Canvas {
@@ -292,6 +306,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         Rectangle {
@@ -342,6 +358,8 @@ Rectangle {
             font.pixelSize: 13
             font.weight: Font.Medium
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent

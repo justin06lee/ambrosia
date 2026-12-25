@@ -31,6 +31,8 @@ Rectangle {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // TextField (outer bezel 130.5, 19, 280.5x26)
@@ -55,6 +57,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -73,6 +77,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -95,6 +101,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
