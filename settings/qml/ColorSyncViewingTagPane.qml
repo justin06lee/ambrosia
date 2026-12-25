@@ -45,10 +45,11 @@ Item {
             text: modelData.text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textColor
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -71,10 +72,11 @@ Item {
                 text: modelData.axis
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.textColor
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -85,9 +87,10 @@ Item {
                 text: root[modelData.key]
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: root.textColor
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -100,8 +103,9 @@ Item {
         text: root.illuminantType
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#ffffff"
     }
 
     Text {
@@ -30,8 +30,9 @@ Item {
         text: "Graph output values of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -40,7 +41,7 @@ Item {
         width: 95
         height: 24
         radius: 6
-        color: root.isDark ? "#353333" : "#ebebeb"
+        color: root.isDark ? "#363636" : "#efefef"
 
         Text {
             x: 11.5
@@ -48,8 +49,9 @@ Item {
             text: root.outputChannels[root.outputChannelIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -65,7 +67,7 @@ Item {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = dk ? "#e0e0e0" : "#242424"
+                ctx.strokeStyle = dk ? "#e3e3e3" : "#343434"
                 ctx.lineWidth = 1.35
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -92,8 +94,9 @@ Item {
         text: "For input values of:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -115,7 +118,7 @@ Item {
                 radius: 8
                 color: root.selectedChannel === chanRow.index
                        ? (root.isDark ? "#434141" : "#dbdbdb")
-                       : (root.isDark ? "#393838" : "#e6e6e6")
+                       : (root.isDark ? "#3d3d3d" : "#ebebeb")
 
                 Rectangle {
                     visible: root.selectedChannel === chanRow.index
@@ -142,8 +145,9 @@ Item {
                 text: "Channel " + (chanRow.index + 1)
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.isDark ? "#dedddd" : "#272727"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                color: root.isDark ? "#e3e3e3" : "#343434"
+                renderType: Text.NativeRendering
 
                 MouseArea {
                     anchors.fill: parent
@@ -163,8 +167,9 @@ Item {
                 text: String(root.channelValues[chanRow.index])
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.isDark ? "#fafafa" : "#060606"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                color: root.isDark ? "#fbfbfb" : "#050505"
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -174,8 +179,8 @@ Item {
                 height: 24
                 radius: 6
                 color: chanRow.stepEnabled
-                       ? (root.isDark ? "#353333" : "#ebebeb")
-                       : (root.isDark ? "#2d2b2b" : "#f5f5f5")
+                       ? (root.isDark ? "#363636" : "#efefef")
+                       : (root.isDark ? "#292929" : "#f7f7f7")
 
                 Rectangle {
                     x: 3.5

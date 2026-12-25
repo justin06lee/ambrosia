@@ -51,10 +51,11 @@ Item {
         text: root.typeLabel
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textColor
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -65,9 +66,10 @@ Item {
         text: root.formulaLine1
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -78,9 +80,10 @@ Item {
         text: root.formulaLine2
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -91,9 +94,10 @@ Item {
         text: root.formulaLine3
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textColor
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Repeater {
@@ -116,10 +120,11 @@ Item {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 12
+                font.variableAxes: ({ opsz: 12 })
                 color: root.textColor
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             TextInput {
@@ -130,9 +135,11 @@ Item {
                 text: root[modelData.key]
                 font.family: Theme.uiFont
                 font.pixelSize: 12
+                font.variableAxes: ({ opsz: 12 })
                 color: root.textColor
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
+                renderType: Text.NativeRendering
                 onTextEdited: root[modelData.key] = text
             }
         }
