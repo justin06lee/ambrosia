@@ -13,6 +13,8 @@ Item {
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
+    implicitWidth: 488
+    implicitHeight: 261
 
     property string folderName: "Burn Folder"
     property string headingText: "Are you sure you want to burn the contents of “" + folderName + "” to a disc?"
@@ -190,15 +192,15 @@ Item {
                 verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
             }
             Canvas {
-                x: parent.width - 18.5; y: 6.5; width: 10; height: 11
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(2.2, 4.0); c.lineTo(5.0, 1.4); c.lineTo(7.8, 4.0);
-                    c.moveTo(2.2, 7.0); c.lineTo(5.0, 9.6); c.lineTo(7.8, 7.0);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
