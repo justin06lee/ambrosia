@@ -38,7 +38,7 @@ Item {
         visible: root.titleText.length > 0
         text: root.titleText
         color: root.inkPrimary
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering; font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
     }
 
@@ -47,7 +47,7 @@ Item {
         visible: root.detailText.length > 0
         text: root.detailText
         color: root.inkPrimary
-        font.family: Theme.uiFont; font.pixelSize: 11
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
 
@@ -58,7 +58,7 @@ Item {
         color: root.btnFill
         Text {
             anchors.fill: parent; text: root.buttonCText; color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.buttonCClicked() }
@@ -70,7 +70,7 @@ Item {
         color: root.btnFill
         Text {
             anchors.fill: parent; text: root.buttonBText; color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.buttonBClicked() }
@@ -82,7 +82,7 @@ Item {
         color: root.btnFill
         Text {
             anchors.fill: parent; text: root.buttonAText; color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.buttonAClicked() }
@@ -94,7 +94,7 @@ Item {
         color: root.btnFill
         Text {
             anchors.fill: parent; text: "?"; color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 15
+            font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ "opsz": 15 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
@@ -106,7 +106,7 @@ Item {
         visible: root.matchNib || root.tryingToEject
         text: root.statusText
         color: root.inkPrimary
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
     }
 }

@@ -44,7 +44,7 @@ Rectangle {
             x: 22; y: 0; height: 16
             text: "Always Open With"
             color: root.ctrlInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.alwaysOpenWith = !root.alwaysOpenWith }
@@ -73,7 +73,7 @@ Rectangle {
         x: 122.5; y: 25; width: 100.5; height: 16
         text: root.noteText
         color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
+        font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering; font.weight: Font.Medium
         verticalAlignment: Text.AlignVCenter
     }
 }

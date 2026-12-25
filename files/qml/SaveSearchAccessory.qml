@@ -2,12 +2,12 @@ import QtQuick
 import Ambrosia
 
 // Finder Save Smart Folder accessory view, pixel-matched to macOS 27.3
-// Finder's NavSaveSearch.nib (135×32 pt).
+// Finder's NavSaveSearch.nib (131×30 pt).
 Rectangle {
     id: root
 
-    implicitWidth: 135
-    implicitHeight: 32
+    implicitWidth: 131
+    implicitHeight: 30
     width: implicitWidth
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
@@ -15,13 +15,13 @@ Rectangle {
     property bool dark: Theme.dark
     property bool addToSidebar: true
 
-    readonly property color labelInk: dark ? "#fafafa" : "#060606"
-    readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color checkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
     readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
 
     Item {
-        x: 10.5; y: 8; width: 118; height: 16
+        x: 10; y: 6; width: 118; height: 16
 
         Rectangle {
             width: 16; height: 16; radius: 4.5
@@ -48,11 +48,15 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0; height: 16
+            x: 21.5; y: 0.5; height: 16
             text: "Add To Sidebar"
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
+            font.letterSpacing: -0.1
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
 

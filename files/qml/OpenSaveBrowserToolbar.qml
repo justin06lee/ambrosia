@@ -30,7 +30,8 @@ Item {
     readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
     readonly property color ruleColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color primaryText: dark ? "#fbfbfb" : "#050505"
-    readonly property color controlText: dark ? "#e5e5e5" : "#303030"
+    readonly property color whereInk: dark ? "#d2d2d2" : "#404040"
+    readonly property color controlText: dark ? "#e0e0e0" : "#242424"
     readonly property color glyphColor: dark ? "#dcdcdc" : "#404040"
     readonly property color placeholderText: dark ? "#adadad" : "#8a8a8a"
 
@@ -205,7 +206,9 @@ Item {
         verticalAlignment: Text.AlignVCenter
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.primaryText
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
+        color: root.whereInk
     }
 
     // Location popup (311, 20, 198, 24)
@@ -218,7 +221,7 @@ Item {
         color: locMa.pressed ? root.btnPressedBg : root.btnBg
 
         Text {
-            x: 11
+            x: 12
             y: 0
             width: parent.width - 28
             height: parent.height
@@ -227,6 +230,9 @@ Item {
             elide: Text.ElideRight
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.controlText
         }
 
@@ -372,6 +378,8 @@ Item {
         text: root.searchQuery
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.primaryText
         clip: true
         onTextEdited: root.searchQuery = text
@@ -381,6 +389,8 @@ Item {
             text: "Search"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.placeholderText
             visible: root.searchQuery.length === 0
         }

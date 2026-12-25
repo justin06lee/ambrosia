@@ -19,7 +19,7 @@ Item {
     height: implicitHeight
 
     readonly property color windowBg: dark ? "#242222" : "#ffffff"
-    readonly property color primaryInk: dark ? "#ebebeb" : "#212121"
+    readonly property color primaryInk: dark ? "#fafafa" : "#060606"
     readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
     readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
     readonly property color barFill: matchNib ? "#aaaaaa" : (dark ? "#0a84ff" : "#007aff")
@@ -88,13 +88,16 @@ Item {
 
     Text {
         x: 88
-        y: 23
+        y: 23.5
         width: 220
         height: 18
         text: root.matchNib ? "[Retrieving…]" : root.statusText
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Normal
+        font.letterSpacing: -0.25
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
+        font.weight: Font.Medium
         color: root.primaryInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

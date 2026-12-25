@@ -86,7 +86,7 @@ Item {
         visible: root.messageText.length > 0
         text: root.messageText
         color: root.inkPrimary
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         wrapMode: Text.WordWrap
     }
 
@@ -95,7 +95,7 @@ Item {
         color: root.btnFill
         Text {
             anchors.fill: parent; text: root.okText; color: root.btnInk
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.okClicked() }
