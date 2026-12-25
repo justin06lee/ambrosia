@@ -82,9 +82,9 @@ Rectangle {
         }
     }
 
-    // Segmented + | - control (x=19, y=227, w=48, h=24, r=6)
+    // Segmented + | - control (x=19, y=227, w=48, h=24, r=7)
     Rectangle {
-        x: 19; y: 227; width: 48; height: 24; radius: 6
+        x: 19; y: 227; width: 48; height: 24; radius: 7
         color: root.btnFill
 
         Item {
@@ -119,7 +119,8 @@ Rectangle {
             for (var i = 0; i < 8; i++) {
                 ctx.save()
                 ctx.rotate(i * Math.PI / 4)
-                ctx.globalAlpha = 0.25 + 0.75 * (i / 7.0)
+                var t = ((8 - i) % 8) / 7.0
+                ctx.globalAlpha = 0.25 + 0.75 * (1.0 - t)
                 ctx.strokeStyle = ink
                 ctx.beginPath()
                 ctx.moveTo(0, -3.5); ctx.lineTo(0, -6.8)
@@ -148,6 +149,7 @@ Rectangle {
         color: root.activeControls ? root.accentBlue : root.btnFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Done"
             color: root.activeControls ? "#ffffff" : root.btnInk
             renderType: Text.NativeRendering

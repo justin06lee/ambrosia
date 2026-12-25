@@ -128,9 +128,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Reason body (x=20, y=76)
+        // Reason body (x=20, y=76.5)
         Text {
-            x: 20; y: 76; width: 391
+            x: 20; y: 76.5; width: 391
             wrapMode: Text.WordWrap
             text: sheet.reasonText
             textFormat: Text.PlainText
@@ -141,9 +141,9 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Secure password field (x=19, y=139, w=393, h=26, r=6)
+        // Secure password field (x=19, y=139, w=393, h=26, r=7)
         Rectangle {
-            x: 19; y: 139; width: 393; height: 26; radius: 6
+            x: 19; y: 139; width: 393; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -206,7 +206,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0; height: 16
+                x: 22; y: 0.5; height: 16
                 verticalAlignment: Text.AlignVCenter
                 text: "Remember this password in my keychain"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -218,10 +218,11 @@ Item {
 
         // Bottom buttons: Cancel & OK
         Rectangle {
-            x: 255; y: 203; width: 72; height: 24; radius: 6
+            x: 255; y: 203; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
@@ -231,12 +232,13 @@ Item {
         }
 
         Rectangle {
-            x: 339; y: 203; width: 72; height: 24; radius: 6
+            x: 339; y: 203; width: 72; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk

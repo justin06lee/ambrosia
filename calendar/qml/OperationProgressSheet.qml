@@ -141,17 +141,18 @@ Item {
             }
         }
 
-        // Cancel button (443, 114, 72×24, r=6)
+        // Cancel button (443, 114, 72×24, r=7)
         Rectangle {
             x: 443
             y: 114
             width: 72
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
