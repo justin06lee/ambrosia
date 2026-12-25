@@ -31,7 +31,7 @@ Item {
         color: root.ground
 
         Text {
-            x: 20; y: 20
+            x: 20; y: 20.5
             width: 280
             text: root.headingText
             color: root.ink
@@ -43,7 +43,7 @@ Item {
         }
 
         Text {
-            x: 20; y: 46
+            x: 20; y: 46.5
             width: 280
             elide: Text.ElideRight
             text: "Name of new folder inside \u201c" + root.parentFolderName + "\u201d:"
@@ -83,7 +83,7 @@ Item {
         Text {
             visible: root.errorText.length > 0
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 104
+            y: 104.5
             text: root.errorText
             color: root.ink
             font.family: Theme.uiFont
@@ -96,14 +96,14 @@ Item {
         Rectangle {
             x: 161.5; y: 138; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
             x: 235.5; y: 138; width: 64.5; height: 24; radius: 7
             color: createMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Create"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Create"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: createMa; anchors.fill: parent; onClicked: root.accepted(root.folderName) }
         }
     }

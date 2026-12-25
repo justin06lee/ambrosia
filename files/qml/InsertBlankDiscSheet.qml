@@ -50,7 +50,7 @@ Item {
         }
 
         Text {
-            x: 94; y: 20; width: 350
+            x: 94; y: 20.5; width: 350
             text: root.headingText
             color: root.headingInk
             font.family: Theme.uiFont
@@ -61,7 +61,7 @@ Item {
         }
 
         Text {
-            x: 94; y: 44; width: 350
+            x: 94; y: 44.5; width: 350
             wrapMode: Text.WordWrap
             text: "This disc will be burned with the contents of \u201c" + root.folderName + "\u201d. You need a disc with a capacity of at least " + root.requiredCapacity + "."
             color: root.ink
@@ -77,7 +77,7 @@ Item {
         Rectangle {
             x: 378; y: 80; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
     }
