@@ -96,8 +96,9 @@ Item {
         border.color: key.activeFocus ? Theme.accent.bg : ((Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(1, 1, 1, 0.42) : "transparent")
     }
 
-    readonly property bool isRootGlyph: glyph === "root2" || glyph === "root3" || glyph === "rooty"
-    readonly property string rootIdx: glyph === "root2" ? "2" : glyph === "root3" ? "3" : glyph === "rooty" ? "y" : ""
+    readonly property bool isRootGlyph: glyph === "root2" || glyph === "root3" || glyph === "rooty" || glyph === "rootx"
+    readonly property string rootIdx: glyph === "root2" ? "2" : glyph === "root3" ? "3" : glyph === "rooty" ? "y" : glyph === "rootx" ? "x" : ""
+    readonly property string rootArg: glyph === "rootx" ? "y" : "x"
 
     Text {
         readonly property int _px: key.textSize > 0 ? Math.round(key.textSize)
@@ -112,8 +113,8 @@ Item {
         color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
         font.family: Theme.uiFont
         font.pixelSize: _px
-        font.weight: key.kind === "science" ? 500 : key.label === "%" ? 500 : key.label.length > 1 ? 540 : 540
-        font.letterSpacing: (key.kind !== "science" && key.label.length > 1) ? -0.8 : 0
+        font.weight: key.kind === "science" ? 540 : key.label === "%" ? 500 : 540
+        font.letterSpacing: (key.kind !== "science" && key.label.length > 1 && key.label !== "enter") ? -0.8 : 0
         font.variableAxes: ({ "opsz": _px })
         renderType: Text.NativeRendering
     }
@@ -150,7 +151,7 @@ Item {
         Text {
             x: 15.4
             y: 4.5
-            text: "x"
+            text: key.rootArg
             color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
             font.family: Theme.uiFont
             font.pixelSize: 15

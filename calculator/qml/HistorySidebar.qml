@@ -197,13 +197,14 @@ Rectangle {
                 visible: row.heading
                 x: 16
                 y: 1
-                height: 14
+                height: 15
                 verticalAlignment: Text.AlignVCenter
                 text: row.modelData.heading ?? ""
                 color: "#847e7a"
                 font.family: Theme.uiFont
-                font.pixelSize: 11
+                font.pixelSize: 12
                 font.weight: 700
+                font.variableAxes: ({ "opsz": 12 })
                 renderType: Text.NativeRendering
             }
             Rectangle {
@@ -239,6 +240,8 @@ Rectangle {
                 color: row.chosen ? "#b0b0b0" : "#a9a7a5"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.weight: 600
+                font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
             Text {
@@ -253,6 +256,8 @@ Rectangle {
                 color: row.chosen ? "#eeeeee" : "#ececeb"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.weight: 600
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -324,6 +329,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 17
             font.weight: 600
+            font.variableAxes: ({ "opsz": 17 })
+            renderType: Text.NativeRendering
         }
     }
 }
