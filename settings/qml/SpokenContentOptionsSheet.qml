@@ -27,7 +27,7 @@ Rectangle {
         text: "Voice:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Text {
         x: 0; y: 48; width: 69
@@ -35,7 +35,7 @@ Rectangle {
         text: "Phrase:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Text {
         x: 0; y: 76; width: 69
@@ -43,7 +43,7 @@ Rectangle {
         text: "Delay:"
         font.family: Theme.uiFont; font.pixelSize: 13
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component PopupPill: Rectangle {
@@ -63,8 +63,9 @@ Rectangle {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -77,7 +78,7 @@ Rectangle {
                 var ctx = getContext("2d")
                 if (!ctx) return
                 ctx.reset()
-                ctx.strokeStyle = root.dark ? "#e5e5e5" : "#303030"
+                ctx.strokeStyle = root.dark ? "#e0e0e0" : "#242424"
                 ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
@@ -188,8 +189,9 @@ Rectangle {
             text: modelData.t
             font.family: Theme.uiFont
             font.pixelSize: 10
+            font.variableAxes: ({ opsz: 10 })
             color: root.dark ? "#fbfbfb" : "#050505"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -199,8 +201,9 @@ Rectangle {
         text: "Seconds"
         font.family: Theme.uiFont
         font.pixelSize: 10
+        font.variableAxes: ({ opsz: 10 })
         color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     component SheetBtn: Rectangle {
@@ -219,8 +222,9 @@ Rectangle {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e0e0e0" : "#242424"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -22,7 +22,7 @@ Rectangle {
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
     readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnText: dark ? "#e0e0e0" : "#242424"
     readonly property color btnDisFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color btnDisText: dark ? "#6d6d6d" : "#c3c3c3"
     readonly property color searchFill: dark ? "#181818" : "#ffffff"
@@ -36,9 +36,9 @@ Rectangle {
     Text {
         x: 20; y: 22; width: 130
         text: "Select languages:"
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); font.weight: Font.Bold
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -66,16 +66,16 @@ Rectangle {
             x: 25; width: parent.width - 33; anchors.verticalCenter: parent.verticalCenter
             text: root.searchQuery
             onTextChanged: root.searchQuery = text
-            font.family: Theme.uiFont; font.pixelSize: 12; color: root.labelText
-            renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); color: root.labelText
+            renderType: Text.NativeRendering
             clip: true
             Text {
                 anchors.fill: parent
                 verticalAlignment: Text.AlignVCenter
                 visible: parent.text.length === 0
                 text: "Search"
-                font.family: Theme.uiFont; font.pixelSize: 12; color: root.placeholderColor
-                renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); color: root.placeholderColor
+                renderType: Text.NativeRendering
             }
         }
     }
@@ -96,7 +96,7 @@ Rectangle {
                 text: "No Results Found"
                 font.family: Theme.uiFont; font.pixelSize: 13
                 color: root.emptyColor
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             ListView {
@@ -109,8 +109,8 @@ Rectangle {
                     Text {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
                         text: typeof modelData === "string" ? modelData : (modelData.name || "")
-                        font.family: Theme.uiFont; font.pixelSize: 13; color: root.labelText
-                        renderType: Text.QtRendering
+                        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.labelText
+                        renderType: Text.NativeRendering
                     }
                 }
             }
@@ -120,7 +120,7 @@ Rectangle {
     Rectangle {
         x: 248; y: 359; width: 70; height: 24; radius: 6
         color: cancelMa.pressed ? root.btnPressedFill : root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.btnText; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); color: root.btnText; renderType: Text.NativeRendering }
         MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelClicked() }
     }
 
@@ -131,7 +131,7 @@ Rectangle {
             anchors.centerIn: parent; text: "OK"
             font.family: Theme.uiFont; font.pixelSize: 13
             color: root.canConfirm ? root.btnText : root.btnDisText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: okMa

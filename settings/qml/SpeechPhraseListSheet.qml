@@ -20,7 +20,7 @@ Item {
     signal accepted()
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
-    readonly property color textColor: dark ? "#e5e5e5" : "#303030"
+    readonly property color textColor: dark ? "#e0e0e0" : "#242424"
     readonly property color listBorder: dark ? "#3a3a3a" : "#e8e8e8"
     readonly property color listFill: dark ? "#1e1e1e" : "#ffffff"
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
@@ -59,7 +59,8 @@ Item {
                     color: index === root.selectedIndex ? "#ffffff" : root.textColor
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -83,7 +84,8 @@ Item {
             color: root.textColor
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: actMa
