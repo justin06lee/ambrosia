@@ -11,14 +11,14 @@ Item {
 
     property bool dark: Theme.dark
     property alias isDark: root.dark
-    property bool showMostRecentAtTop: true
+    property bool showMostRecentAtTop: false
     signal changeLanguageClicked()
     signal resetWarningsClicked()
     signal showMostRecentToggled(bool checked)
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -30,8 +30,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -42,7 +43,7 @@ Item {
         radius: 6
         color: langMa.pressed
                ? (root.dark ? "#444242" : "#dadada")
-               : (root.dark ? "#353333" : "#ebebeb")
+               : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -50,8 +51,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -71,8 +73,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.isDark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -89,7 +92,7 @@ Item {
             radius: 4.5
             color: root.showMostRecentAtTop
                    ? (root.dark ? "#434141" : "#dbdbdb")
-                   : (root.dark ? "#393838" : "#e6e6e6")
+                   : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: cbCheck
@@ -122,8 +125,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.isDark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.isDark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -141,7 +145,7 @@ Item {
         y: 84.5
         width: 481
         height: 1
-        color: root.dark ? "#3f3d3d" : "#e5e5e5"
+        color: root.dark ? "#393939" : "#dddddd"
     }
 
     Text {
@@ -153,8 +157,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -165,7 +170,7 @@ Item {
         radius: 6
         color: resetMa.pressed
                ? (root.dark ? "#444242" : "#dadada")
-               : (root.dark ? "#353333" : "#ebebeb")
+               : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -173,8 +178,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

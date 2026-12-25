@@ -78,21 +78,22 @@ Item {
     Text {
         x: 20
         y: 1.5
-        width: 103
+        width: 105
         height: 15
         text: root.filename
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.variableAxes: ({ opsz: 12 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
-    // Original Ambrosia cloud-download button (125, 3, 15x14)
+    // Original Ambrosia cloud-download button (125, 2.5, 15x14)
     Item {
         x: 125
-        y: 3
+        y: 2.5
         width: 15
         height: 14
         visible: root.downloadable

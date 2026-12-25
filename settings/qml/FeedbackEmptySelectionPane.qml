@@ -17,7 +17,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -29,8 +29,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 18
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 18 })
         color: root.dark ? "#808080" : "#8b8b8b"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -41,7 +42,7 @@ Item {
         radius: 6
         color: btnMa.pressed
                ? (root.dark ? "#444242" : "#dadada")
-               : (root.dark ? "#353333" : "#ebebeb")
+               : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
@@ -49,8 +50,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
