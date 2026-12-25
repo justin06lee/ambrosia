@@ -57,7 +57,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: 0.5
+            anchors.horizontalCenterOffset: 0.5
             text: "Search Rank"
             color: banner.btnInk
             font.family: Theme.uiFont
@@ -88,7 +88,6 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: 0.5
             text: "Page Order"
             color: banner.btnInk
             font.family: Theme.uiFont
@@ -199,9 +198,9 @@ Rectangle {
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(5.0, 1.5);
-                    c.lineTo(9.2, 6.0);
-                    c.lineTo(5.0, 10.5);
+                    c.moveTo(4.5, 1.5);
+                    c.lineTo(8.7, 6.0);
+                    c.lineTo(4.5, 10.5);
                     c.stroke();
                 }
             }

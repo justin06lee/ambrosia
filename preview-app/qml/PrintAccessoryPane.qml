@@ -13,7 +13,7 @@ Item {
     property string scalePercent: ""
     property bool fillEntirePaper: false
     property string copiesPerPage: "16"
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
 
     implicitWidth: 470
@@ -49,7 +49,7 @@ Item {
             Rectangle {
                 visible: rb.checked
                 anchors.centerIn: parent
-                width: 5; height: 5; radius: 2.5
+                width: 6; height: 6; radius: 3
                 color: rb.rowEnabled ? root.ctrlDot : root.disDot
             }
         }
@@ -182,14 +182,14 @@ Item {
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             Canvas {
-                x: parent.width - 18; y: 6; width: 9; height: 12
-                property color s: root.ctrlDot; onSChanged: requestPaint()
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
+                property color s: root.ink; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.7, 4.6); c.lineTo(4.5, 1.9); c.lineTo(7.3, 4.6);
-                    c.moveTo(1.7, 8.0); c.lineTo(4.5, 10.7); c.lineTo(7.3, 8.0);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
