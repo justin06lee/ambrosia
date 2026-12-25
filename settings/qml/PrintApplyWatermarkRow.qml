@@ -13,18 +13,18 @@ Item {
     property bool applyWatermark: false
     signal applyWatermarkToggled(bool enabled)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color swOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color swOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color swOff: dark ? "#343434" : "#dedede"
+    readonly property color swOn: dark ? "#3e3e3e" : "#d4d4d4"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
         x: 12; y: 7
         text: "Apply Watermark"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // macOS 26 Small NSSwitch (430, 7, 36x16, r=8; knob 21x13 r=6.5)
