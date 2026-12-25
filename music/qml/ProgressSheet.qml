@@ -125,17 +125,18 @@ Item {
             }
         }
 
-        // Stop button (250, 29, 70×24, r=6)
+        // Stop button (250, 29, 70×24, r=7)
         Rectangle {
             x: 250
             y: 29
             width: 70
             height: 24
-            radius: 6
+            radius: 7
             color: stopArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Stop"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -151,10 +152,10 @@ Item {
             }
         }
 
-        // Time remaining label (20, 63, 300×16)
+        // Time remaining label (20, 63.5, 300×16)
         Text {
             x: 20
-            y: 63
+            y: 63.5
             width: 300
             height: 16
             text: sheet.timeRemaining !== "" ? sheet.timeRemaining : "time remaining"

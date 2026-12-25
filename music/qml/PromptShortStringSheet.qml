@@ -114,13 +114,13 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Outer-rim text field (19, 28, 322×24, r=6)
+        // Outer-rim text field (19, 28, 322×24, r=7)
         Rectangle {
             x: 19
             y: 28
             width: 322
             height: 24
-            radius: 6
+            radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: sheet.fieldRim
@@ -167,17 +167,18 @@ Item {
             }
         }
 
-        // Cancel button (182, 59, 66×24, r=6)
+        // Cancel button (182, 59, 66×24, r=7)
         Rectangle {
             x: 182
             y: 59
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -193,19 +194,20 @@ Item {
             }
         }
 
-        // OK button (256, 59, 84×24, r=6)
+        // OK button (256, 59, 84×24, r=7)
         Rectangle {
             x: 256
             y: 59
             width: 84
             height: 24
-            radius: 6
+            radius: 7
             color: !sheet.activeControls
                 ? (okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
                 : (okArea.pressed ? sheet.accentPressed : sheet.accentBlue)
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
