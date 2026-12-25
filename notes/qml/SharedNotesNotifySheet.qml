@@ -268,10 +268,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // 13pt centered subtitle (x=20, y=354, w=440, h=16)
+        // 13pt centered subtitle (x=20, y=354.5, w=440, h=16)
         Text {
             x: 20
-            y: 354
+            y: 354.5
             width: 440
             height: 16
             text: "Get notified when others make changes in your shared notes."
@@ -305,6 +305,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Continue"
                 color: sheet.btnInk
                 renderType: Text.NativeRendering

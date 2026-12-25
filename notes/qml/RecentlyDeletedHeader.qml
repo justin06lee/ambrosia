@@ -18,7 +18,7 @@ Rectangle {
     readonly property color messageInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
-        x: 0; y: 7; width: root.width; height: 15
+        x: 0; y: 7.5; width: root.width; height: 15
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: root.message

@@ -19,7 +19,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#e3e3e3" : "#343434"
-    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg) : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
@@ -43,7 +43,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: cr.label
             color: root.ink
             font.family: Theme.uiFont
