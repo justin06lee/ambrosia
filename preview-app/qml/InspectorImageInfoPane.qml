@@ -36,7 +36,7 @@ Item {
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
@@ -47,7 +47,7 @@ Item {
             color: parent.valText === "-" ? root.valInk : root.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }

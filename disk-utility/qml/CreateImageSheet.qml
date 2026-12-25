@@ -38,7 +38,7 @@ Item {
         : (dark ? "#3f3d3c" : "#d9d9d9")
     readonly property color sepColor: Theme.increaseContrast
         ? (dark ? "#7a7878" : "#8c8c8c")
-        : (dark ? "#464342" : "#e5e5e5")
+        : (dark ? "#464342" : "#e8e8e8")
     readonly property color labelInk: dark ? "#ecebeb" : "#262626"
     readonly property color btnInk: dark ? "#ecebeb" : "#262626"
 
@@ -134,7 +134,7 @@ Item {
             Text {
                 x: 0
                 y: 24
-                width: 112
+                width: 112.5
                 height: 14
                 text: "Name:"
                 color: sheet.labelInk
@@ -158,8 +158,8 @@ Item {
                 TextInput {
                     id: nameInput
                     anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
+                    anchors.leftMargin: 6.5
+                    anchors.rightMargin: 6.5
                     text: sheet.imageName
                     onTextChanged: sheet.imageName = text
                     color: sheet.labelInk
@@ -204,8 +204,8 @@ Item {
             // Size:
             Text {
                 x: 0
-                y: 51
-                width: 112
+                y: 50
+                width: 112.5
                 height: 14
                 text: "Size:"
                 color: sheet.labelInk
@@ -230,8 +230,8 @@ Item {
                 TextInput {
                     id: sizeInput
                     anchors.fill: parent
-                    anchors.leftMargin: 6
-                    anchors.rightMargin: 6
+                    anchors.leftMargin: 6.5
+                    anchors.rightMargin: 6.5
                     text: sheet.sizeText
                     onTextChanged: sheet.sizeText = text
                     color: sheet.labelInk
@@ -277,7 +277,7 @@ Item {
             Text {
                 x: 0
                 y: 77
-                width: 112
+                width: 112.5
                 height: 14
                 text: "Format:"
                 color: sheet.labelInk
@@ -312,7 +312,7 @@ Item {
             Text {
                 x: 0
                 y: 112
-                width: 112
+                width: 112.5
                 height: 14
                 text: "Encryption:"
                 color: sheet.labelInk
@@ -338,7 +338,7 @@ Item {
             Text {
                 x: 0
                 y: 139
-                width: 112
+                width: 112.5
                 height: 14
                 text: "Partitions:"
                 color: sheet.labelInk
@@ -364,7 +364,7 @@ Item {
             Text {
                 x: 0
                 y: 166
-                width: 112
+                width: 112.5
                 height: 14
                 text: "Image Format:"
                 color: sheet.labelInk
@@ -453,7 +453,7 @@ Item {
         color: area.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
         Text {
-            x: 10
+            x: 9.5
             width: parent.width - 26
             height: parent.height
             text: pop.value
@@ -467,10 +467,10 @@ Item {
         }
 
         Canvas {
-            x: parent.width - 14.5
-            y: 5.5
-            width: 6
-            height: 9
+            x: parent.width - 15.5
+            y: 5
+            width: 8
+            height: 10
             property color ink: sheet.btnInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -478,16 +478,16 @@ Item {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink;
-                c.lineWidth = 1.15;
+                c.lineWidth = 1.35;
                 c.lineCap = "round";
                 c.lineJoin = "round";
                 c.beginPath();
-                c.moveTo(0.8, 3.2);
-                c.lineTo(3.0, 0.9);
-                c.lineTo(5.2, 3.2);
-                c.moveTo(0.8, 5.8);
-                c.lineTo(3.0, 8.1);
-                c.lineTo(5.2, 5.8);
+                c.moveTo(1.7, 3.6);
+                c.lineTo(4.0, 1.3);
+                c.lineTo(6.3, 3.6);
+                c.moveTo(1.7, 6.4);
+                c.lineTo(4.0, 8.7);
+                c.lineTo(6.3, 6.4);
                 c.stroke();
             }
         }

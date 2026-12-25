@@ -20,7 +20,7 @@ Rectangle {
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
     readonly property color radioOffFill: dark ? "#3e3d3b" : "#e9e9e9"
     readonly property color radioOnFill: activeControls
-        ? (dark ? "#157dff" : "#0077fa")
+        ? (dark ? "#147eff" : "#0077fa")
         : (dark ? "#434141" : "#dbdbdb")
     readonly property color radioOnDot: activeControls
         ? "#ffffff"
@@ -50,7 +50,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -69,7 +69,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -85,7 +85,7 @@ Rectangle {
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
