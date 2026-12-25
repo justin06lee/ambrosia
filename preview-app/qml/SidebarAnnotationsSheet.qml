@@ -122,7 +122,7 @@ Item {
 
             Text {
                 x: 22
-                y: 0
+                y: 0.5
                 height: 16
                 text: "Show"
                 color: sheet.btnInk
@@ -191,10 +191,10 @@ Item {
             }
         }
 
-        // "lines of note content" (NSTextField x=125.5 + 2pt = 127.5, y=16)
+        // "lines of note content" (NSTextField x=125.5 + 2pt = 127.5, y=16.5)
         Text {
             x: 127.5
-            y: 16
+            y: 16.5
             height: 16
             text: "lines of note content"
             color: sheet.labelInk

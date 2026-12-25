@@ -35,17 +35,17 @@ Rectangle {
             if (!ctx) return
             ctx.reset()
             ctx.strokeStyle = ink
-            ctx.lineWidth = 1.7
+            ctx.lineWidth = 1.55
             ctx.lineCap = "round"
             ctx.lineJoin = "round"
             ctx.beginPath()
-            ctx.moveTo(4.5, 2.5); ctx.lineTo(8.5, 6.5); ctx.lineTo(4.5, 10.5)
+            ctx.moveTo(5.3, 3.0); ctx.lineTo(8.5, 6.2); ctx.lineTo(5.3, 9.4)
             ctx.stroke()
         }
     }
 
     Text {
-        x: 29.5; y: 7.5; width: root.width - 37.5; height: 14
+        x: 28.5; y: 7.5; width: root.width - 36.5; height: 14
         text: root.title
         color: root.labelInk
         font.family: Theme.uiFont

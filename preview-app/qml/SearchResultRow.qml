@@ -35,7 +35,7 @@ Rectangle {
     }
 
     Text {
-        x: root.width - 69.5; y: 6; width: 65.5; height: 14
+        x: root.width - 71.5; y: 6; width: 65.5; height: 14
         text: root.matchCount
         color: root.countInk
         font.family: Theme.uiFont

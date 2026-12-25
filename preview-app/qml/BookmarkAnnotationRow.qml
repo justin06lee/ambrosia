@@ -20,7 +20,7 @@ Rectangle {
 
     Text {
         x: 0
-        y: 6
+        y: 6.5
         width: root.width
         elide: Text.ElideRight
         text: root.pageLabel
@@ -34,7 +34,7 @@ Rectangle {
 
     Text {
         x: 0
-        y: 23
+        y: 23.5
         width: root.width
         elide: Text.ElideRight
         text: root.contentText
