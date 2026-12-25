@@ -20,7 +20,7 @@ Rectangle {
 
     readonly property color headingInk: dark ? "#dadada" : "#515151"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color inputInk: dark ? "#fafafa" : "#060606"
 
     Text {
