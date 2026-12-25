@@ -21,10 +21,10 @@ Rectangle {
     signal midiOutEdited(int count)
 
     implicitWidth: 545
-    implicitHeight: 255
+    implicitHeight: 266
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#ffffff"
 
     onDarkChanged: {
         inStepperCanvas.requestPaint()
@@ -33,18 +33,18 @@ Rectangle {
         minusCanvas.requestPaint()
     }
 
-    // Left Ports table (25, 20, 254×151)
+    // Left Ports table (25, 31, 254×151)
     Rectangle {
         id: tableBox
         x: 25
-        y: 20
+        y: 31
         width: 254
         height: 151
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
         border.color: root.dark ? "#353535" : "#e5e5e5"
 
-        // Table header (height 28 inside border -> bottom line at y=28 -> global y=59)
+        // Table header (height 28 inside border)
         Item {
             id: headerBar
             x: 1
@@ -60,7 +60,8 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
 
             // Column divider inside header (global x=237 -> local x=211)
@@ -116,7 +117,8 @@ Rectangle {
                     color: index === root.selectedIndex ? "#ffffff" : (root.dk ? "#dfdfdf" : "#262626")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    renderType: Text.QtRendering
+                    font.variableAxes: ({ opsz: 12 })
+                    renderType: Text.NativeRendering
                 }
 
                 MouseArea {
@@ -130,10 +132,10 @@ Rectangle {
         }
     }
 
-    // Center vertical divider (x=297.5, y=20, h=151)
+    // Center vertical divider (x=297.5, y=31, h=151)
     Rectangle {
         x: 297.5
-        y: 20
+        y: 31
         width: 1
         height: 151
         color: root.dark ? "#3f3d3d" : "#e5e5e5"
@@ -142,37 +144,39 @@ Rectangle {
     // Right column heading: "Connectors for:"
     Text {
         x: 314
-        y: 25
+        y: 36
         text: root.portName.length > 0 ? qsTr("Connectors for: %1").arg(root.portName) : qsTr("Connectors for:")
         color: root.dark ? "#e0e0e0" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // MIDI In row
     Text {
         x: 325
-        y: 82
+        y: 93
         text: qsTr("MIDI In:")
         color: root.dark ? "#e0e0e0" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         id: inFieldBox
         x: 378
-        y: 76
+        y: 87
         width: 42
         height: 26
         radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -184,7 +188,8 @@ Rectangle {
             color: root.dk ? "#dfdfdf" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             onEditingFinished: {
                 var n = parseInt(text, 10)
                 if (!isNaN(n) && n >= 0) {
@@ -196,11 +201,11 @@ Rectangle {
         }
     }
 
-    // MIDI In Stepper (427, 77, 20×24)
+    // MIDI In Stepper (427, 88, 20×24)
     Item {
         id: inStepper
         x: 427
-        y: 77
+        y: 88
         width: 20
         height: 24
 
@@ -212,7 +217,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 var dk = root.dark
-                ctx.fillStyle = dk ? "#353333" : "#ebebeb"
+                ctx.fillStyle = dk ? "#363636" : "#efefef"
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, 6, 6)
                 ctx.fill()
@@ -268,25 +273,26 @@ Rectangle {
     // MIDI Out row
     Text {
         x: 314
-        y: 114
+        y: 125
         text: qsTr("MIDI Out:")
         color: root.dark ? "#e0e0e0" : "#242424"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
         id: outFieldBox
         x: 378
-        y: 108.5
+        y: 119.5
         width: 42
         height: 25
         radius: 6
         color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3a3a3a" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -298,7 +304,8 @@ Rectangle {
             color: root.dk ? "#dfdfdf" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             onEditingFinished: {
                 var n = parseInt(text, 10)
                 if (!isNaN(n) && n >= 0) {
@@ -310,11 +317,11 @@ Rectangle {
         }
     }
 
-    // MIDI Out Stepper (427, 109, 20×24)
+    // MIDI Out Stepper (427, 120, 20×24)
     Item {
         id: outStepper
         x: 427
-        y: 109
+        y: 120
         width: 20
         height: 24
 
@@ -326,7 +333,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.clearRect(0, 0, width, height)
                 var dk = root.dark
-                ctx.fillStyle = dk ? "#353333" : "#ebebeb"
+                ctx.fillStyle = dk ? "#363636" : "#efefef"
                 ctx.beginPath()
                 ctx.roundedRect(0, 0, width, height, 6, 6)
                 ctx.fill()
@@ -378,7 +385,7 @@ Rectangle {
     // Bottom toolbar: +, -, "Add and Remove Ports"
     Item {
         x: 28
-        y: 180
+        y: 191
         width: 20
         height: 20
 
@@ -408,7 +415,7 @@ Rectangle {
 
     Item {
         x: 50
-        y: 180
+        y: 191
         width: 20
         height: 20
 
@@ -439,18 +446,19 @@ Rectangle {
 
     Text {
         x: 79
-        y: 184
+        y: 195
         text: qsTr("Add and Remove Ports")
         color: root.dark ? "#8e8e8e" : "#a5a5a5"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     // Description footer (2 lines)
     Text {
         x: 25
-        y: 208
+        y: 219
         width: 515
         lineHeight: 13
         lineHeightMode: Text.FixedHeight
@@ -459,6 +467,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 }

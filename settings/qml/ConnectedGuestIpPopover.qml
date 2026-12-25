@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 158
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string titleText: "guest"
@@ -25,8 +25,9 @@ Rectangle {
         text: root.titleText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#ffffff" : "#000000"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // 6 right-aligned detail rows ending at x=131.5
@@ -53,8 +54,9 @@ Rectangle {
                 text: modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dark ? "#dad9d9" : "#515151"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -64,8 +66,9 @@ Rectangle {
                 text: modelData.val
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dark ? "#fbfbfb" : "#050505"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
     }
