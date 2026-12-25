@@ -40,7 +40,7 @@ Rectangle {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: list.heading
-                font.weight: 600
+                font.weight: 700
             }
             Rectangle {
                 y: parent.height - 1
@@ -143,9 +143,11 @@ Rectangle {
                     height: parent.height
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Add")
-                    Label {
+                    Glyph {
                         anchors.centerIn: parent
-                        text: "+"
+                        name: "plus"
+                        size: 13
+                        color: Theme.color.label.primary
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -164,9 +166,10 @@ Rectangle {
                     height: parent.height
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Remove")
-                    Label {
+                    Glyph {
                         anchors.centerIn: parent
-                        text: "−"
+                        name: "minus"
+                        size: 13
                         color: parent.usable ? Theme.color.label.primary : Theme.color.label.tertiary
                     }
                     MouseArea {

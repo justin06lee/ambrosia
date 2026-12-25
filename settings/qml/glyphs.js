@@ -183,6 +183,7 @@ var glyphs = {
     info: { stroke: circle(12, 12, 10.9), fill: circle(12, 7.3, 1.45) + rect(10.95, 10.2, 2.1, 8.2, 1.05), width: 1.41 },
     more: { stroke: circle(12, 12, 10.9), fill: circle(7.4, 12, 1.5) + circle(12, 12, 1.5) + circle(16.6, 12, 1.5), width: 1.41 },
     plus: { stroke: "M12 5v14M5 12h14", width: 2.2 },
+    minus: { stroke: "M5 12h14", width: 2.2 },
     addPhoto: {
         stroke: "M19 10.5V6a2.2 2.2 0 0 0-2.2-2.2H4.2A2.2 2.2 0 0 0 2 6v10a2.2 2.2 0 0 0 2.2 2.2h6.3",
         fill: "M4 16.2l4.6-5.6 3.2 3.6 2.4-2 1.3 1.3a6 6 0 0 0-4 2.7z" + circle(14.2, 7.8, 1.5),
