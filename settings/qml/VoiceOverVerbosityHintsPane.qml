@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#ffffff"
     }
 
     component CheckControl: Item {
@@ -35,7 +35,7 @@ Item {
             x: 0; y: 0; width: 16; height: 16; radius: 4
             color: parent.checked
                 ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                : (root.dark ? "#3d3d3d" : "#ebebeb")
 
             Canvas {
                 id: chk
@@ -64,8 +64,9 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#e3e3e3" : "#343434"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -89,13 +90,14 @@ Item {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#fbfbfb" : "#050505"
+            renderType: Text.NativeRendering
         }
 
         Rectangle {
             x: 272; y: 0; width: 218; height: 24; radius: 6
-            color: root.dark ? "#353333" : "#ebebeb"
+            color: root.dark ? "#363636" : "#efefef"
 
             Text {
                 x: 12; width: parent.width - 30
@@ -104,8 +106,9 @@ Item {
                 text: parent.parent.items[parent.parent.currentIndex] || ""
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                color: root.dark ? "#e0e0e0" : "#242424"
-                renderType: Text.QtRendering
+                font.variableAxes: ({ opsz: 13 })
+                color: root.dark ? "#e4e4e4" : "#303030"
+                renderType: Text.NativeRendering
             }
 
             Canvas {
@@ -153,8 +156,9 @@ Item {
         text: "Speak hints after delay:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Item {
@@ -163,13 +167,13 @@ Item {
 
         Rectangle {
             x: 0; y: 5; width: parent.width; height: 6; radius: 3
-            color: root.dark ? "#393838" : "#e6e6e6"
+            color: root.dark ? "#3d3d3d" : "#ebebeb"
 
             Rectangle {
                 x: 0; y: 0
                 width: Math.max(6, Math.min(parent.width, (parent.width - 20) * root.hintDelay + 10))
                 height: 6; radius: 3
-                color: root.dark ? "#565454" : "#c5c5c5"
+                color: root.dark ? "#5d5d5d" : "#d0d0d0"
             }
         }
 
@@ -209,8 +213,9 @@ Item {
         text: "Short"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -219,8 +224,9 @@ Item {
         text: "Long"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dark ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     CheckControl {
