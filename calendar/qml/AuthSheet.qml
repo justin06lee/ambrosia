@@ -166,7 +166,7 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Subtitle message (x=104.5, y=40.5, 11 pt Regular/Dark Medium)
+        // Subtitle message (x=104.5, y=40.5, 11 pt Regular)
         Text {
             x: 104.5; y: 40.5; width: 326
             elide: Text.ElideRight
@@ -174,7 +174,7 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.ink
             renderType: Text.NativeRendering
@@ -187,15 +187,15 @@ Item {
             text: "Login:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Login field (x=173, y=65, w=177, h=26, r=6)
+        // Login field (x=173, y=65, w=177, h=26, r=7)
         Rectangle {
-            x: 173; y: 65; width: 177; height: 26; radius: 6
+            x: 173; y: 65; width: 177; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: loginInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -234,15 +234,15 @@ Item {
             text: "Password:"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Password field (x=173, y=97, w=177, h=26, r=6)
+        // Password field (x=173, y=97, w=177, h=26, r=7)
         Rectangle {
-            x: 173; y: 97; width: 177; height: 26; radius: 6
+            x: 173; y: 97; width: 177; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: passInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -276,16 +276,17 @@ Item {
             }
         }
 
-        // Cancel button (x=272, y=132, w=72, h=24, r=6)
+        // Cancel button (x=272, y=132, w=72, h=24, r=7)
         Rectangle {
-            x: 272; y: 132; width: 72; height: 24; radius: 6
+            x: 272; y: 132; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: Font.Normal
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -293,18 +294,19 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=356, y=132, w=72, h=24, r=6)
+        // OK button (x=356, y=132, w=72, h=24, r=7)
         Rectangle {
-            x: 356; y: 132; width: 72; height: 24; radius: 6
+            x: 356; y: 132; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.matchNib && !sheet.canConfirm) ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: (sheet.dark || (sheet.activeControls && (sheet.matchNib || sheet.canConfirm))) ? Font.Medium : Font.Normal
+                font.weight: (sheet.activeControls && (sheet.matchNib || sheet.canConfirm)) ? Font.Medium : Font.Normal
                 font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : (sheet.matchNib || sheet.canConfirm) ? "#ffffff" : sheet.disabledInk

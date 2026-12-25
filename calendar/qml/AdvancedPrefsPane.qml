@@ -72,7 +72,7 @@ Rectangle {
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -101,11 +101,12 @@ Rectangle {
         color: root.canRemoveRecents ? root.ctrlFill : root.disCtrlFill
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Remove all recent locations and attendees"
             color: root.canRemoveRecents ? root.ctrlInk : root.disCtrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
