@@ -35,8 +35,8 @@ Rectangle {
     readonly property color comboPillFill: dark ? "#2c2c2c" : "#e9e9e9"
     readonly property color comboChevron: dark ? "#e5e5e5" : "#303030"
     readonly property color ruleColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
     readonly property color disPopupFill: dark ? "#2d2b2b" : "#f5f5f5"
     readonly property color disPopupText: dark ? "#686868" : "#b2b2b2"
     readonly property color sqBorder: dark ? "#5b5959" : "#b4b4b4"
@@ -52,6 +52,7 @@ Rectangle {
         text: "Service"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -62,6 +63,7 @@ Rectangle {
         text: "Server"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -98,6 +100,15 @@ Rectangle {
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.selectedService = index }
             }
+        }
+
+        Rectangle {
+            visible: !root.dark
+            x: 190
+            y: 0
+            width: 1
+            height: 196
+            color: "#eaeaea"
         }
 
         ListView {
@@ -201,6 +212,7 @@ Rectangle {
         text: "User:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -224,6 +236,7 @@ Rectangle {
             onTextEdited: root.username = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -246,6 +259,7 @@ Rectangle {
             text: root.protocols[root.protocolIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.protocolEnabled ? root.btnText : root.disPopupText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -261,7 +275,7 @@ Rectangle {
                 if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.protocolEnabled ? root.btnText : root.disPopupText;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.75;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
@@ -304,6 +318,7 @@ Rectangle {
             onTextEdited: root.commandLine = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -325,7 +340,7 @@ Rectangle {
                     if (!ctx) return;
                     ctx.reset();
                     ctx.strokeStyle = root.comboChevron;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -356,7 +371,7 @@ Rectangle {
             text: "Connect"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })

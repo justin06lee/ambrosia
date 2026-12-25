@@ -17,13 +17,13 @@ Item {
     signal cancelled()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
+    readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
+    readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
     readonly property color barFill: (activeControls && progress > 0) ? "#007aff" : "#aaaaaa"
     readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     anchors.fill: parent
     visible: false
@@ -68,7 +68,8 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: sheet.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
             color: sheet.titleInk
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -118,7 +119,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Font.Normal
+                font.weight: sheet.dark ? 500 : 400
+                font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }

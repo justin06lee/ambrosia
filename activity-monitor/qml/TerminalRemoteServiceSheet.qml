@@ -22,25 +22,24 @@ Rectangle {
     signal accepted()
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
-    readonly property color placeholderText: dark ? "#7a7a7a" : "#999999"
+    readonly property color placeholderText: dark ? "#adadad" : "#898989"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
-    readonly property color checkActiveFill: activeControls ? "#007aff" : (dark ? "#434141" : "#dbdbdb")
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
+    readonly property color checkActiveFill: activeControls ? "#007aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     // Service Name
     Text {
-        x: 62.5
-        y: 24
-        width: 92
+        x: 60
+        y: 24.5
+        width: 91.5
         horizontalAlignment: Text.AlignRight
         text: "Service Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        font.letterSpacing: -0.15
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -62,6 +61,7 @@ Rectangle {
             text: "Secure Shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.placeholderText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -75,6 +75,7 @@ Rectangle {
             onTextEdited: root.serviceName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -84,15 +85,14 @@ Rectangle {
 
     // Bonjour Name
     Text {
-        x: 61
-        y: 58
-        width: 93.5
+        x: 58.5
+        y: 58.5
+        width: 93
         horizontalAlignment: Text.AlignRight
         text: "Bonjour Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        font.letterSpacing: -0.15
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -114,6 +114,7 @@ Rectangle {
             text: "_ssh._tcp."
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.placeholderText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -127,6 +128,7 @@ Rectangle {
             onTextEdited: root.bonjourName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -136,15 +138,14 @@ Rectangle {
 
     // Command to execute
     Text {
-        x: 18
-        y: 92
-        width: 136.5
+        x: 15.5
+        y: 92.5
+        width: 136
         horizontalAlignment: Text.AlignRight
         text: "Command to execute:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: Font.Medium
-        font.letterSpacing: -0.15
+        font.weight: root.dark ? 500 : 400
         color: root.labelText
         renderType: Text.NativeRendering
         font.variableAxes: ({ "opsz": 13 })
@@ -166,6 +167,7 @@ Rectangle {
             text: "/usr/bin/ssh"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.placeholderText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -179,6 +181,7 @@ Rectangle {
             onTextEdited: root.commandPath = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
             color: root.labelText
             clip: true
             renderType: Text.NativeRendering
@@ -216,8 +219,7 @@ Rectangle {
             text: "Include user name in command"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
-            font.letterSpacing: -0.15
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -242,7 +244,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
@@ -267,7 +269,7 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Medium
+            font.weight: root.dark ? 500 : 400
             color: root.btnText
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 13 })
