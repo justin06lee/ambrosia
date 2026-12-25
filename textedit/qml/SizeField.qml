@@ -55,6 +55,8 @@ Rectangle {
         text: field.show(field.size)
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Look.dark ? 500 : 400
+        font.variableAxes: ({ "opsz": 11 })
         color: Look.controlText
         selectionColor: Theme.textHighlight
         selectedTextColor: Look.controlText

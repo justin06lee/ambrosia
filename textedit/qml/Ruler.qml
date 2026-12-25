@@ -81,6 +81,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 9
                 font.weight: 500
+                font.variableAxes: ({ "opsz": 9 })
                 color: Look.rulerNumber
                 renderType: Text.NativeRendering
             }
