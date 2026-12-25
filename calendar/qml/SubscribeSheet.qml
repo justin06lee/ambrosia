@@ -12,7 +12,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 539
@@ -208,7 +208,7 @@ Item {
             font.pixelSize: 13
             font.weight: 400
             font.variableAxes: ({ opsz: 13 })
-            color: sheet.bodyInk
+            color: sheet.ink
             renderType: Text.NativeRendering
         }
 
@@ -321,7 +321,7 @@ Item {
                 text: "Subscribe"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.activeControls ? 500 : 400
+                font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering

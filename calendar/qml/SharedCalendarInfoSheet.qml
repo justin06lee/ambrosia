@@ -14,7 +14,7 @@ Item {
     property string calendarDescription: ""
     property bool ignoreAlerts: true
     property bool affectsAvailability: true
-    property bool activeControls: false
+    property bool activeControls: true
 
     signal accountInfoRequested()
     signal accepted(string name, string description, bool ignoreAlerts, bool affectsAvailability)
@@ -104,6 +104,7 @@ Item {
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.calendarName; onTextEdited: root.calendarName = text
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering; clip: true
             }
         }
@@ -111,14 +112,14 @@ Item {
         Rectangle {
             x: 464; y: 45; width: 41; height: 24; radius: 7; color: root.btnBg
             Canvas {
-                x: 24; y: 6; width: 9; height: 12
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color s: root.btnInk; onSChanged: requestPaint()
                 onPaint: {
-                    var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
+                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
-                    c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
@@ -149,6 +150,7 @@ Item {
                 text: root.calendarDescription
                 onTextChanged: if (text !== root.calendarDescription) root.calendarDescription = text
                 color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 wrapMode: TextEdit.Wrap; renderType: Text.NativeRendering; clip: true
             }
         }
