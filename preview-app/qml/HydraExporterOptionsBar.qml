@@ -34,6 +34,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Rectangle {
@@ -48,6 +50,8 @@ Item {
             font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         Canvas {
             x: parent.width - 19; y: 5; width: 11; height: 14

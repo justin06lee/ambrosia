@@ -59,6 +59,8 @@ Item {
             font.pixelSize: 13
             font.weight: Font.Normal
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         Canvas {
@@ -129,6 +131,8 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -226,6 +230,8 @@ Item {
                     font.bold: index === 0
                     font.italic: index === 1
                     font.underline: index === 2
+                    renderType: Text.NativeRendering
+                    font.variableAxes: ({ "opsz": 12 })
                 }
                 MouseArea {
                     anchors.fill: parent

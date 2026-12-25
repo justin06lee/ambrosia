@@ -19,7 +19,9 @@ Rectangle {
     property bool flattenTransparency: true
     property bool trapped: true
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
@@ -46,7 +48,7 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: parent.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0.5; height: 16; text: parent.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.15; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
     }
 
@@ -60,10 +62,12 @@ Rectangle {
         ]
         Item {
             Text {
-                x: 34; y: modelData.ly; width: 167.5; height: 16
-                text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+                x: 34; y: modelData.ly + 0.5; width: 167.5; height: 16
+                text: modelData.label; color: root.primaryInk
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.2
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 13 })
             }
             Rectangle {
                 x: 208.5; y: modelData.fy; width: 292.5; height: 26; radius: 7
@@ -74,14 +78,16 @@ Rectangle {
 
     // Destination Profile popup row (y=118)
     Text {
-        x: 34; y: 122; width: 167.5; height: 16
-        text: "Destination Profile:"; color: root.labelInk
-        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+        x: 34; y: 122.5; width: 167.5; height: 16
+        text: "Destination Profile:"; color: root.primaryInk
+        font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.2
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 209.5; y: 118; width: 290.5; height: 24; radius: 7; color: root.ctrlFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.destinationProfile; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.destinationProfile; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
             property color ink: root.labelInk

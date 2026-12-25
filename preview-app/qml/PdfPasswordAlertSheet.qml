@@ -131,6 +131,8 @@ Item {
         font.weight: Font.Bold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -144,6 +146,8 @@ Item {
         font.pixelSize: 11
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Secure text field (outer border at x=39..221, y=149..175)
@@ -173,6 +177,8 @@ Item {
             onTextChanged: root.password = text
             onAccepted: root.unlocked(root.password)
             Keys.onEscapePressed: root.cancelled()
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -192,6 +198,8 @@ Item {
             color: root.buttonText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {
@@ -217,6 +225,8 @@ Item {
             color: root.buttonText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         MouseArea {

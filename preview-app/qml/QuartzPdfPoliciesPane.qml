@@ -16,7 +16,8 @@ Rectangle {
     property bool dontManageSpotColors: true
     property string policyMode: "Don't Change"
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
@@ -38,13 +39,13 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: "Don't Manage Spot Colors and Separations"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0.5; height: 16; text: "Don't Manage Spot Colors and Separations"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.15; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.dontManageSpotColors = !root.dontManageSpotColors }
     }
 
     Rectangle {
         x: 6; y: 42; width: 138; height: 24; radius: 7; color: root.ctrlFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.policyMode; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.policyMode; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
             property color ink: root.labelInk

@@ -120,6 +120,8 @@ Item {
         visible: false
         font.family: Theme.uiFont
         wrapMode: Text.Wrap
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // The words being typed: where their mark is, as it will be drawn.

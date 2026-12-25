@@ -18,7 +18,9 @@ Rectangle {
     property bool setResolution: true
     property bool constrainSize: true
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
     readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
     readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
     readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
@@ -27,14 +29,16 @@ Rectangle {
     readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
 
     Text {
-        x: 178.5; y: 14; width: 48.5; height: 16
-        text: "Quality:"; color: root.labelInk
+        x: 178.5; y: 14.5; width: 48.5; height: 16
+        text: "Quality:"; color: root.primaryInk
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 235; y: 10; width: 96; height: 24; radius: 7; color: root.ctrlFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.quality; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.quality; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         Canvas {
             x: parent.width - 18; y: 6; width: 12; height: 12
             property color ink: root.labelInk
@@ -65,11 +69,11 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: "Set Scale"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0.5; height: 16; text: "Set Scale"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.15; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setScale = !root.setScale }
     }
     Rectangle { x: 234; y: 45; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
-    Text { x: 293; y: 50; height: 16; text: "%"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+    Text { x: 293; y: 50.5; height: 16; text: "%"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     // Set Resolution row
     Item {
@@ -88,11 +92,11 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: "Set Resolution"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0.5; height: 16; text: "Set Resolution"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.15; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.setResolution = !root.setResolution }
     }
     Rectangle { x: 234; y: 79; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
-    Text { x: 293; y: 84; height: 16; text: "Pixels / Inch"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+    Text { x: 293; y: 84.5; height: 16; text: "Pixels / Inch"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     // Constrain Size row
     Item {
@@ -111,12 +115,12 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: "Constrain Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0.5; height: 16; text: "Constrain Size"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.15; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.constrainSize = !root.constrainSize }
     }
     Rectangle { x: 234; y: 111; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
-    Text { x: 235; y: 140; width: 50; height: 11; text: "Min"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+    Text { x: 235; y: 140; width: 50; height: 11; text: "Min"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 9 }) }
     Rectangle { x: 292; y: 111; width: 52; height: 26; radius: 7; color: root.fieldFill; border.width: 1; border.color: root.fieldBorder }
-    Text { x: 293; y: 140; width: 50; height: 11; text: "Max"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-    Text { x: 351; y: 116; height: 16; text: "Pixels"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter }
+    Text { x: 293; y: 140; width: 50; height: 11; text: "Max"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 9 }) }
+    Text { x: 351; y: 116.5; height: 16; text: "Pixels"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 }

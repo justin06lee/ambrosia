@@ -13,7 +13,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color ctlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctlInk: dark ? "#e5e5e5" : "#303030"
     readonly property color fieldBg: dark ? "#181818" : "#ffffff"
     readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
     readonly property color btnFill: dark ? "#353333" : "#ebebeb"
@@ -28,13 +28,16 @@ Item {
     }
 
     Text {
-        x: 18; y: 24; width: 65.5; height: 14
+        x: 16; y: 23.5; width: 65.5; height: 14
         text: "Go to page:"
         color: root.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.weight: Font.Medium
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Rectangle {
@@ -53,20 +56,22 @@ Item {
             selectByMouse: true
             onTextEdited: root.pageText = text
             onAccepted: root.accepted(root.pageText)
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
     }
 
     Rectangle {
         x: 20; y: 48; width: 66; height: 24; radius: 6
         color: cancelMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { id: cancelMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
     Rectangle {
         x: 98; y: 48; width: 66; height: 24; radius: 6
         color: okMa.pressed ? root.btnPressed : root.btnFill
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { id: okMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted(root.pageText) }
     }
 }

@@ -66,6 +66,8 @@ Item {
                         color: root.ctlInk
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        renderType: Text.NativeRendering
+                        font.variableAxes: ({ "opsz": 11 })
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -87,8 +89,8 @@ Item {
             required property var modelData
             width: ListView.view.width
             height: 20
-            Text { x: 0; y: 0; width: 128; height: 20; text: parent.modelData.key || ""; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-            Text { x: 136; y: 0; width: parent.width - 136; height: 20; text: parent.modelData.value || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+            Text { x: 0; y: 0; width: 128; height: 20; text: parent.modelData.key || ""; color: root.ctlInk; font.family: Theme.uiFont; font.pixelSize: 11; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
+            Text { x: 136; y: 0; width: parent.width - 136; height: 20; text: parent.modelData.value || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 11 }) }
         }
     }
 }
