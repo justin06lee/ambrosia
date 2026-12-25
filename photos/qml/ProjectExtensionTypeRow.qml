@@ -36,6 +36,8 @@ Item {
         color: root.titleInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -45,6 +47,8 @@ Item {
         color: root.descInk
         wrapMode: Text.WordWrap
         lineHeight: 16; lineHeightMode: Text.FixedHeight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     MouseArea { anchors.fill: parent; onClicked: root.activated() }

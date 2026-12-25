@@ -18,7 +18,7 @@ Item {
 
     readonly property color bgColor: root.dark ? "#242222" : "#ffffff"
     readonly property color primaryInk: root.dark ? "#fbfbfb" : "#050505"
-    readonly property color secondaryInk: root.dark ? "#b5b5b5" : "#616161"
+    readonly property color secondaryInk: root.dark ? "#c9c8c8" : "#404040"
     readonly property color iconInk: root.dark ? "#9c9b9b" : "#808080"
 
     Rectangle {
@@ -64,6 +64,10 @@ Item {
         color: root.primaryInk
         font.family: Theme.uiFont
         font.pixelSize: 12
+        font.weight: Font.Medium
+        font.letterSpacing: -0.25
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 12 })
     }
 
     Text {
@@ -76,5 +80,7 @@ Item {
         color: root.secondaryInk
         font.family: Theme.uiFont
         font.pixelSize: 11
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 }

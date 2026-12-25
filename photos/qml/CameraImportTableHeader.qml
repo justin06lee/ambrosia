@@ -70,6 +70,8 @@ Item {
                 horizontalAlignment: modelData.align
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
 
             MouseArea {

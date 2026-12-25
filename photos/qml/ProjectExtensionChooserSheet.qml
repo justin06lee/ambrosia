@@ -39,6 +39,8 @@ Item {
         color: root.titleInk
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 14 })
     }
 
     // Extension types list container slot (0, 60, 600x647)
@@ -52,7 +54,7 @@ Item {
         visible: root.showPrevious
         x: 431; y: 722; width: 76.5; height: 24; radius: 6
         color: prevMa.pressed ? root.ctrlPress : root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Previous"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk }
+        Text { anchors.centerIn: parent; text: "Previous"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { id: prevMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.previousClicked() }
     }
 
@@ -60,14 +62,14 @@ Item {
         visible: !root.showPrevious
         x: 441.5; y: 722; width: 66; height: 24; radius: 6
         color: canMa.pressed ? root.ctrlPress : root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk }
+        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { id: canMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 515.5; y: 722; width: 64.5; height: 24; radius: 6
         color: crMa.pressed ? root.ctrlPress : root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Create"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk }
+        Text { anchors.centerIn: parent; text: "Create"; font.family: Theme.uiFont; font.pixelSize: 13; color: root.ctrlInk; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { id: crMa; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.createClicked() }
     }
 }
