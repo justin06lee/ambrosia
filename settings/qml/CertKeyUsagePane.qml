@@ -33,6 +33,7 @@ Item {
     readonly property color boxFill: dk ? "#2b2929" : "#f7f7f7"
     readonly property color textPrimary: dk ? "#fbfbfb" : "#050505"
     readonly property color textControl: dk ? "#e0e0e0" : "#242424"
+    readonly property color textCheck: dk ? "#dedede" : "#262626"
     readonly property color chkOff: dk ? "#393838" : "#e6e6e6"
     readonly property color chkOn: dk ? "#434141" : "#dbdbdb"
     readonly property color boxChkOff: dk ? "#3f3e3e" : "#dfdfdf"
@@ -53,9 +54,10 @@ Item {
         text: root.introText
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Include Key Usage Extension (regular 16x16 checkbox)
@@ -104,9 +106,10 @@ Item {
             text: "Include Key Usage Extension"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -155,16 +158,17 @@ Item {
         }
 
         Text {
-            x: 19
+            x: 18
             y: 0
             width: 141
             height: 14
             text: "This extension is critical"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ opsz: 11 })
+            color: root.textCheck
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -176,17 +180,18 @@ Item {
 
     // Capabilities box title
     Text {
-        x: 44
+        x: 46
         y: 119
         width: 71
         height: 14
         text: "Capabilities:"
         font.family: Theme.uiFont
         font.pixelSize: 11
+        font.variableAxes: ({ opsz: 11 })
         font.weight: Font.DemiBold
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Capabilities NSBox (35, 131, 363x135, r=10, #2b2929 / #f7f7f7)
@@ -237,16 +242,17 @@ Item {
         }
 
         Text {
-            x: 19
+            x: 18
             y: 0
             width: parent.width - 19
             height: 14
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 11
-            color: root.textPrimary
+            font.variableAxes: ({ opsz: 11 })
+            color: root.textCheck
             verticalAlignment: Text.AlignVCenter
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -283,8 +289,9 @@ Item {
             text: "Learn More…"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.textControl
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
