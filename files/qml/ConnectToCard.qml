@@ -170,50 +170,48 @@ Item {
                 spacing: 9
                 Rectangle {
                     width: 14; height: 14; radius: 7
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: sheet.dark ? "#f8b8ae" : "#fbada7" }
-                        GradientStop { position: 0.5; color: sheet.dark ? "#ee5a50" : "#e0554d" }
-                        GradientStop { position: 1.0; color: sheet.dark ? "#f8c0b6" : "#f6b2b0" }
-                    }
+                    color: sheet.dark ? "#d4554c" : "#de463c"
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: sheet.dark ? "#f8655a" : "#fe7066" }
-                            GradientStop { position: 0.5; color: sheet.dark ? "#f55247" : "#fa7970" }
-                            GradientStop { position: 1.0; color: sheet.dark ? "#ef675f" : "#f78f8a" }
+                            GradientStop { position: 0.0; color: sheet.dark ? "#fa6a5f" : "#ff736a" }
+                            GradientStop { position: 0.55; color: sheet.dark ? "#f55a50" : "#fb746e" }
+                            GradientStop { position: 1.0; color: sheet.dark ? "#ef6b63" : "#f78b84" }
                         }
+                    }
+                    Rectangle {
+                        x: 2.5; y: 1.6; width: parent.width - 5.0; height: 2.8; radius: 1.4
+                        color: sheet.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
                     }
                     MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                 }
                 Rectangle {
                     width: 14; height: 14; radius: 7
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: sheet.dark ? "#fae0a4" : "#f9dca0" }
-                        GradientStop { position: 0.5; color: sheet.dark ? "#dba024" : "#d59a22" }
-                        GradientStop { position: 1.0; color: sheet.dark ? "#fae3ac" : "#f7dda6" }
-                    }
+                    color: sheet.dark ? "#d39118" : "#d99616"
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: sheet.dark ? "#ffd04d" : "#ffcf48" }
-                            GradientStop { position: 0.5; color: sheet.dark ? "#febc2e" : "#fec032" }
-                            GradientStop { position: 1.0; color: sheet.dark ? "#f9c956" : "#fad060" }
+                            GradientStop { position: 0.0; color: sheet.dark ? "#ffd252" : "#ffd34d" }
+                            GradientStop { position: 0.55; color: sheet.dark ? "#febe2e" : "#fec331" }
+                            GradientStop { position: 1.0; color: sheet.dark ? "#f6c64d" : "#fbd05c" }
                         }
+                    }
+                    Rectangle {
+                        x: 2.5; y: 1.6; width: parent.width - 5.0; height: 2.8; radius: 1.4
+                        color: sheet.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.34)
                     }
                 }
                 Rectangle {
                     width: 14; height: 14; radius: 7
-                    gradient: Gradient {
-                        GradientStop { position: 0.0; color: sheet.dark ? "#b4b4b4" : "#eaeaee" }
-                        GradientStop { position: 0.5; color: sheet.dark ? "#545353" : "#c8c8cc" }
-                        GradientStop { position: 1.0; color: sheet.dark ? "#aeaeae" : "#e7e7eb" }
-                    }
+                    color: sheet.dark ? "#575655" : "#f0f0f2"
+                    border.width: sheet.dark ? 0.5 : 0.75
+                    border.color: sheet.dark ? "#6b6a69" : "#d4d3d7"
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: sheet.dark ? "#545353" : "#f4f4f8" }
-                            GradientStop { position: 0.5; color: sheet.dark ? "#4b4b4b" : "#eff0f1" }
-                            GradientStop { position: 1.0; color: sheet.dark ? "#484747" : "#f6f7f8" }
+                            GradientStop { position: 0.0; color: sheet.dark ? "#5c5b5a" : "#f5f5f7" }
+                            GradientStop { position: 0.55; color: sheet.dark ? "#555453" : "#efeff1" }
+                            GradientStop { position: 1.0; color: sheet.dark ? "#525150" : "#ebecef" }
                         }
                     }
                 }
