@@ -75,7 +75,7 @@ QtObject {
     readonly property int iconLeft: 10
 
     // The column view (measured live at 2x Retina on macOS 27.3 Finder)
-    readonly property int columnWidth: 245
+    readonly property int columnWidth: 242
     readonly property int columnMin: 120
     readonly property int columnTop: 52      // the dividers' top, under the toolbar
     readonly property int columnRowsTop: 58
