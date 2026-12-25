@@ -62,6 +62,8 @@ Rectangle {
         text: "Show all messages?"
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     Text {
@@ -69,6 +71,8 @@ Rectangle {
         text: "A small number of processes account for a high volume of messages. To optimize performance, messages from these high-volume loggers are hidden. Showing all messages in this archive may adversely affect system performance."
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
         wrapMode: Text.WordWrap
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // High-volume loggers table (20,120 482×160)
@@ -85,6 +89,8 @@ Rectangle {
                 x: 10; y: 0; height: 27; text: "Process"
                 color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
             Rectangle { x: 231; y: 6; width: 1; height: 15; color: root.headerSep }
             Text {
@@ -92,6 +98,8 @@ Rectangle {
                 color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
             Rectangle { x: 414; y: 6; width: 1; height: 15; color: root.headerSep }
             Text {
@@ -99,6 +107,8 @@ Rectangle {
                 color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignVCenter
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
             Rectangle { x: 450; y: 6; width: 1; height: 15; color: root.headerSep }
         }
@@ -108,13 +118,13 @@ Rectangle {
 
     Rectangle {
         x: 282.5; y: 300; width: 66; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
 
     Rectangle {
         x: 360.5; y: 300; width: 140.5; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Show All Messages"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13 }
+        Text { anchors.centerIn: parent; text: "Show All Messages"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.showAllClicked() }
     }
 }

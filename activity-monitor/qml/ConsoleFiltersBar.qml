@@ -57,6 +57,8 @@ Rectangle {
             text: "Save"
             color: root.dark ? "#d0d0d0" : "#444444"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveClicked() }
     }

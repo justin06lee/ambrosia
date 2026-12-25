@@ -26,6 +26,8 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 18; font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 18 })
     }
 
     Text {
@@ -35,6 +37,8 @@ Rectangle {
         font.family: Theme.uiFont; font.pixelSize: 11
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     Item {
@@ -65,6 +69,8 @@ Rectangle {
             color: root.bodyInk
             font.family: Theme.uiFont; font.pixelSize: 13
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.startStreamingClicked() }
     }

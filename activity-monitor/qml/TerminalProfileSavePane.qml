@@ -16,7 +16,7 @@ Rectangle {
     property bool useAtStartup: false
     property bool runCommand: false
     property string commandText: ""
-    property bool runInsideShell: false
+    property bool runInsideShell: true
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color btnText: dark ? "#e5e5e5" : "#303030"
@@ -37,6 +37,8 @@ Rectangle {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // I create a new shell (38, 44)
@@ -59,6 +61,8 @@ Rectangle {
                 font.pixelSize: 11
                 font.weight: Font.Bold
                 color: root.checkGlyph
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
         }
         Text {
@@ -68,6 +72,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -95,6 +101,8 @@ Rectangle {
                 font.pixelSize: 11
                 font.weight: Font.Bold
                 color: root.checkGlyph
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
         }
         Text {
@@ -104,6 +112,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -131,6 +141,8 @@ Rectangle {
                 font.pixelSize: 11
                 font.weight: Font.Bold
                 color: root.checkGlyph
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
         }
         Text {
@@ -140,6 +152,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -156,6 +170,8 @@ Rectangle {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 111
@@ -179,6 +195,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.runCommand ? root.labelText : root.disText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -228,7 +246,9 @@ Rectangle {
             text: "Run inside shell"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.btnText
+            color: root.runCommand ? root.btnText : root.disText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent

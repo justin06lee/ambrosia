@@ -35,7 +35,7 @@ Rectangle {
         : (dark ? "#e3e2e2" : "#212121")
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color statusInk: dark ? "#909090" : (matchNib ? "#ffffff" : "#767676")
+    readonly property color statusInk: dark ? "#909090" : "#767676"
     readonly property color wellBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color wellInnerBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color wellEven: dark ? "#1e1e1e" : "#ffffff"
@@ -60,6 +60,8 @@ Rectangle {
         font.weight: Font.Medium
         color: root.labelInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Display mode popup ("Sample Text" / "Call Tree", 69, 9, 144×20 pt).
@@ -85,6 +87,8 @@ Rectangle {
             color: root.btnInk
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         Canvas {
@@ -138,6 +142,8 @@ Rectangle {
             font.pixelSize: 11
             font.weight: Font.Normal
             color: root.btnInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -195,6 +201,8 @@ Rectangle {
             font.weight: Font.Medium
             color: root.labelInk
             verticalAlignment: Text.AlignVCenter
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -220,6 +228,8 @@ Rectangle {
             font.pixelSize: 11
             font.weight: Font.Normal
             color: root.btnInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -245,6 +255,8 @@ Rectangle {
             font.pixelSize: 11
             font.weight: Font.Normal
             color: root.btnInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -270,6 +282,8 @@ Rectangle {
             font.pixelSize: 11
             font.weight: Font.Normal
             color: root.btnInk
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 11 })
         }
 
         MouseArea {
@@ -291,6 +305,8 @@ Rectangle {
         font.weight: Font.Normal
         color: root.statusInk
         verticalAlignment: Text.AlignVCenter
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 11 })
     }
 
     // Bordered scrollable trace / call-tree outline view (y = 56..height, 1 pt border + 19 pt alternating stripes).
@@ -318,7 +334,7 @@ Rectangle {
             x: 1
             y: 1
             width: parent.width - 2
-            visible: root.sampleText === "" || root.displayMode === "Call Tree"
+            visible: root.displayMode === "Call Tree"
             Repeater {
                 model: Math.ceil((traceWell.height - 2) / 19)
                 Rectangle {
@@ -358,6 +374,8 @@ Rectangle {
                 color: root.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: root.labelInk
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
         }
     }

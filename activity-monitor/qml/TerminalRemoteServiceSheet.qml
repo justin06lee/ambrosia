@@ -39,7 +39,11 @@ Rectangle {
         text: "Service Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
+        font.letterSpacing: -0.15
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 159.5
@@ -59,6 +63,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.placeholderText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         TextInput {
             anchors.fill: parent
@@ -71,6 +77,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -83,7 +91,11 @@ Rectangle {
         text: "Bonjour Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
+        font.letterSpacing: -0.15
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 159.5
@@ -103,6 +115,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.placeholderText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         TextInput {
             anchors.fill: parent
@@ -115,6 +129,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -127,7 +143,11 @@ Rectangle {
         text: "Command to execute:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
+        font.letterSpacing: -0.15
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
     Rectangle {
         x: 159.5
@@ -147,6 +167,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.placeholderText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         TextInput {
             anchors.fill: parent
@@ -159,6 +181,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
     }
 
@@ -182,6 +206,8 @@ Rectangle {
                 font.pixelSize: 11
                 font.weight: Font.Bold
                 color: root.dark ? "#e1e1e1" : "#202020"
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
         }
         Text {
@@ -190,7 +216,11 @@ Rectangle {
             text: "Include user name in command"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: Font.Medium
+            font.letterSpacing: -0.15
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -214,6 +244,8 @@ Rectangle {
             font.pixelSize: 13
             font.weight: Font.Medium
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -237,6 +269,8 @@ Rectangle {
             font.pixelSize: 13
             font.weight: Font.Medium
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent

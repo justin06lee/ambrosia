@@ -39,6 +39,8 @@ Rectangle {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         color: root.labelText
+        renderType: Text.NativeRendering
+        font.variableAxes: ({ "opsz": 13 })
     }
 
     // NSComboBox (outer bezel 93, 17, 387x26)
@@ -64,6 +66,8 @@ Rectangle {
             font.pixelSize: 13
             color: root.labelText
             clip: true
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
 
         // Inner dropdown chevron pill (abs 451.5, 21, 23.5x17.5 -> local 358.5, 4)
@@ -125,6 +129,8 @@ Rectangle {
                 font.pixelSize: 11
                 font.weight: Font.Bold
                 color: root.dark ? "#e5e5e5" : "#262626"
+                renderType: Text.NativeRendering
+                font.variableAxes: ({ "opsz": 11 })
             }
         }
         Text {
@@ -134,6 +140,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -156,6 +164,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
@@ -178,6 +188,8 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: root.btnText
+            renderType: Text.NativeRendering
+            font.variableAxes: ({ "opsz": 13 })
         }
         MouseArea {
             anchors.fill: parent
