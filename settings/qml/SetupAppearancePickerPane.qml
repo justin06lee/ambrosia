@@ -13,7 +13,7 @@ Item {
     property bool dark: Theme.dark
     property int selectedMode: 0
 
-    readonly property color windowBg: dark ? "#242222" : "#ffffff"
+    readonly property color windowBg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color mutedText: dark ? "#dad9d9" : "#515151"
 
@@ -26,22 +26,22 @@ Item {
     Text {
         x: 86.5; y: 191
         text: "Light"
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Text {
         x: 301; y: 191
         text: "Dark"
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
         color: root.mutedText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     Text {
         x: 514; y: 191
         text: "Auto"
-        font.family: Theme.uiFont; font.pixelSize: 13
+        font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }

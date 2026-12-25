@@ -14,10 +14,10 @@ Item {
     property var items: [] // [{name, kind}]
     property int selectedIndex: -1
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#ffffff" : "#272727"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color fieldFill: dark ? "#161616" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#333333" : "#d1d1d1"
     readonly property color placeholderInk: dark ? "#9e9e9e" : "#777777"
     readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
     readonly property color headerRule1: dark ? "#383838" : "#e5e5e5"
@@ -74,8 +74,9 @@ Item {
             visible: root.query.length === 0
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.placeholderInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         TextInput {
@@ -86,10 +87,11 @@ Item {
             text: root.query
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.labelInk
             clip: true
             selectByMouse: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             onTextEdited: root.query = text
         }
     }
@@ -117,8 +119,9 @@ Item {
                 text: "Name"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.labelInk
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -135,8 +138,9 @@ Item {
                 text: "Kind"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.variableAxes: ({ opsz: 11 })
                 color: root.labelInk
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Rectangle {
@@ -189,10 +193,11 @@ Item {
                         text: index < root.items.length ? root.items[index].name : ""
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.variableAxes: ({ opsz: 11 })
                         color: root.labelInk
                         elide: Text.ElideRight
                         width: 285
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
 
                     Text {
@@ -201,10 +206,11 @@ Item {
                         text: index < root.items.length ? root.items[index].kind : ""
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.variableAxes: ({ opsz: 11 })
                         color: root.labelInk
                         elide: Text.ElideRight
                         width: 100
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
 
                     MouseArea {
