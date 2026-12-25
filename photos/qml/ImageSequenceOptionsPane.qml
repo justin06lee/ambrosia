@@ -36,7 +36,7 @@ Rectangle {
         Item {
             x: 0; y: modelData.y; width: root.width; height: 24
             Text {
-                x: 10.5; y: 4.5; width: 77; height: 16
+                x: 11; y: 4.5; width: 77; height: 16
                 text: modelData.label; color: root.labelInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 })
@@ -44,23 +44,26 @@ Rectangle {
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             Rectangle {
-                x: 98; y: 0; width: 177; height: 24; radius: 6; color: root.ctrlFill
+                x: 98; y: 0; width: 177; height: 24; radius: 7; color: root.ctrlFill
                 Text {
                     x: 12; anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: modelData.val; color: root.btnInk
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 Canvas {
-                    x: parent.width - 18; y: 6; width: 12; height: 12
+                    x: parent.width - 20; y: 4.5; width: 12; height: 15
                     property bool darkMode: root.dark
                     onDarkModeChanged: requestPaint()
                     onPaint: {
-                        var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
-                        ctx.strokeStyle = darkMode ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.lineJoin = "round"
-                        ctx.beginPath(); ctx.moveTo(3, 4.5); ctx.lineTo(6, 1.5); ctx.lineTo(9, 4.5); ctx.stroke()
-                        ctx.beginPath(); ctx.moveTo(3, 7.5); ctx.lineTo(6, 10.5); ctx.lineTo(9, 7.5); ctx.stroke()
+                        const ctx = getContext("2d"); if (!ctx) return; ctx.reset();
+                        ctx.strokeStyle = darkMode ? "#d8d8d8" : "#222222"; ctx.lineWidth = 1.45; ctx.lineCap = "round"; ctx.lineJoin = "round";
+                        ctx.beginPath();
+                        ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                        ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
+                        ctx.stroke();
                     }
                 }
             }
@@ -68,9 +71,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 133; y: 105; width: 66; height: 24; radius: 6; color: root.ctrlFill
+        x: 133; y: 105; width: 66; height: 24; radius: 7; color: root.ctrlFill
         Text {
-            anchors.centerIn: parent; text: "Cancel"; color: root.btnInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
@@ -78,9 +81,9 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 209; y: 105; width: 66; height: 24; radius: 6; color: root.primaryFill
+        x: 209; y: 105; width: 66; height: 24; radius: 7; color: root.primaryFill
         Text {
-            anchors.centerIn: parent; text: "Open"; color: root.primaryInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Open"; color: root.primaryInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.weight: root.activeControls ? Font.Medium : Font.Normal
             font.variableAxes: ({ "opsz": 13 })
