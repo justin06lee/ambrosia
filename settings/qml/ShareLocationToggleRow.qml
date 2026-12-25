@@ -16,7 +16,7 @@ Item {
 
     signal toggled(bool included)
 
-    readonly property color bgColor: dark ? "#242222" : "#ffffff"
+    readonly property color bgColor: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color fgColor: dark ? "#d2d2d2" : "#3f3f3f"
     readonly property color arrowFill: dark ? "#1a1a1a" : "#d4d4d4"
     readonly property color arrowStroke: dark ? "#9a9a9a" : "#929292"
@@ -37,10 +37,10 @@ Item {
             if (!ctx) return
             ctx.reset()
             ctx.beginPath()
-            ctx.moveTo(2.0, 10.5)
-            ctx.lineTo(14.5, 4.0)
-            ctx.lineTo(8.5, 16.5)
-            ctx.lineTo(8.2, 10.8)
+            ctx.moveTo(1.2, 10.2)
+            ctx.lineTo(13.8, 3.8)
+            ctx.lineTo(7.8, 16.2)
+            ctx.lineTo(7.4, 10.5)
             ctx.closePath()
             ctx.fillStyle = root.includeLocation ? "#0a84ff" : root.arrowFill
             ctx.fill()
@@ -52,13 +52,14 @@ Item {
 
     Text {
         x: 18
-        y: 4
+        y: 3.5
         text: root.labelText
         color: root.fgColor
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        renderType: Text.NativeRendering
     }
 
     MouseArea {

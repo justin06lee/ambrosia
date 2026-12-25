@@ -16,7 +16,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.isDark ? "#242222" : "#ffffff"
+        color: root.isDark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -28,8 +28,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        color: root.isDark ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.isDark ? "#fbfbfb" : "#050505"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -38,8 +39,8 @@ Item {
         y: 4
         width: 228
         height: 24
-        radius: 7
-        color: root.isDark ? "#353333" : "#ebebeb"
+        radius: 6
+        color: root.isDark ? "#303030" : "#e3e3e3"
 
         Text {
             visible: root.currentIndex >= 0 && root.currentIndex < root.stations.length
@@ -50,8 +51,9 @@ Item {
             text: (root.currentIndex >= 0 && root.currentIndex < root.stations.length) ? root.stations[root.currentIndex] : ""
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.isDark ? "#e5e5e5" : "#303030"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {

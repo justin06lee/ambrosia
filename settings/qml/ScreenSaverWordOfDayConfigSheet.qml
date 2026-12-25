@@ -4,7 +4,7 @@ import Ambrosia
 Item {
     id: root
     implicitWidth: 400
-    implicitHeight: 92
+    implicitHeight: 110
     width: implicitWidth
     height: implicitHeight
 
@@ -15,9 +15,9 @@ Item {
     signal canceled()
     signal accepted()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
 
     onDarkChanged: dictChev.requestPaint()
@@ -33,8 +33,9 @@ Item {
         text: "Dictionary:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -51,8 +52,9 @@ Item {
             text: root.dictionaries[root.dictionaryIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         Canvas {
@@ -89,7 +91,7 @@ Item {
 
     Rectangle {
         x: 259.5
-        y: 48
+        y: 66
         width: 66
         height: 24
         radius: 6
@@ -100,8 +102,9 @@ Item {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -113,7 +116,7 @@ Item {
 
     Rectangle {
         x: 337.5
-        y: 48
+        y: 66
         width: 42.5
         height: 24
         radius: 6
@@ -124,8 +127,9 @@ Item {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.btnInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

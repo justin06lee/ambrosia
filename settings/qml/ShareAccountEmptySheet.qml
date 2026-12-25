@@ -9,7 +9,7 @@ Rectangle {
     implicitHeight: 166
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property string message: "No account is configured"
@@ -18,18 +18,19 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressedFill: dark ? "#4c4b4b" : "#dedede"
+    readonly property color btnFill: dark ? "#303030" : "#e3e3e3"
+    readonly property color btnPressedFill: dark ? "#3e3e3e" : "#d4d4d4"
 
     Text {
         x: 10; y: 86; width: 308; height: 20
         text: root.message
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignTop
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -40,8 +41,9 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: cancelMa
@@ -58,8 +60,9 @@ Rectangle {
             text: "Add Account\u2026"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.ctrlInk
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea {
             id: addMa
