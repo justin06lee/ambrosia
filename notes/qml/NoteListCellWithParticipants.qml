@@ -23,7 +23,7 @@ Rectangle {
     readonly property color mutedInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
-        x: 19; y: 8; width: 245; height: 16
+        x: 19; y: 8.5; width: 245; height: 16
         text: root.title
         color: root.titleInk
         font.family: Theme.uiFont
@@ -36,7 +36,7 @@ Rectangle {
     }
 
     Text {
-        x: 19; y: 27; width: 84; height: 15
+        x: 19; y: 27.5; width: 84; height: 15
         text: root.dateText
         color: root.dateInk
         font.family: Theme.uiFont
@@ -48,7 +48,7 @@ Rectangle {
     }
 
     Text {
-        x: 111; y: 27; width: 156; height: 15
+        x: 111; y: 27.5; width: 156; height: 15
         text: root.snippet
         color: root.mutedInk
         font.family: Theme.uiFont
@@ -60,7 +60,7 @@ Rectangle {
     }
 
     Text {
-        x: 19; y: 45; width: 245; height: 15
+        x: 19; y: 45.5; width: 245; height: 15
         text: root.participantsText
         color: root.mutedInk
         font.family: Theme.uiFont

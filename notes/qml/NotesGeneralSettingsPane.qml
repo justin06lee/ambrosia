@@ -39,10 +39,10 @@ Rectangle {
     readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
     readonly property color helperInk: dark ? "#dadada" : "#515151"
     readonly property color sepColor: dark ? "#474646" : "#eaeaea"
-    readonly property color accentBlue: Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg
+    readonly property color accentBlue: Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg
     readonly property color checkOnFill: activeControls ? accentBlue : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
-    readonly property color sliderFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
+    readonly property color sliderFill: activeControls ? "#017aff" : (dark ? "#565454" : "#c5c5c5")
     readonly property color trackGray: dark ? "#403f3f" : "#ebebeb"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
@@ -54,7 +54,7 @@ Rectangle {
         color: root.btnFill
 
         Text {
-            x: 12; width: parent.width - 30; height: parent.height
+            x: 12; y: 0.5; width: parent.width - 30; height: parent.height
             text: parent.label
             visible: parent.label.length > 0
             color: root.btnInk
@@ -64,11 +64,11 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 20; y: 4; width: 14; height: 16
+            x: parent.width - 20; y: 4.5; width: 12; height: 15
             property color ink: root.btnInk
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d");
+                const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = ink;
@@ -76,8 +76,8 @@ Rectangle {
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(4.0, 6.2); ctx.lineTo(7.0, 3.4); ctx.lineTo(10.0, 6.2);
-                ctx.moveTo(4.0, 9.8); ctx.lineTo(7.0, 12.6); ctx.lineTo(10.0, 9.8);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
         }
@@ -116,7 +116,7 @@ Rectangle {
         }
 
         Text {
-            x: 22.5; y: 0.5; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.checkInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -163,7 +163,7 @@ Rectangle {
     // Section 2: Default text size slider + dark backgrounds
     Text { x: 18; y: 484.5; width: 131; height: 16; text: "Default text size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
 
-    Text { x: 158; y: 471.5; text: "A"; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Normal; font.variableAxes: ({ opsz: 9 }); renderType: Text.NativeRendering }
+    Text { x: 158.5; y: 472; text: "A"; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 9; font.weight: Font.Normal; font.variableAxes: ({ opsz: 9 }); renderType: Text.NativeRendering }
     Text { x: 518; y: 469.5; text: "A"; color: root.helperInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // 7-tick macOS 27.3 slider (x=157, y=487, w=371, track h=6, knob 20×16 r=8)

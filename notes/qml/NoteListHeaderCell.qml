@@ -18,7 +18,7 @@ Rectangle {
     readonly property color headerInk: dark ? "#d9d9d9" : "#4e4e4e"
 
     Text {
-        x: 0; y: 2.5; width: root.width; height: 16
+        x: 0; y: 3; width: root.width; height: 16
         text: root.headerText
         color: root.headerInk
         renderType: Text.NativeRendering

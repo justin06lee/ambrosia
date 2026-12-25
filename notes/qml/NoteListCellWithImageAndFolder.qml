@@ -26,7 +26,7 @@ Rectangle {
     readonly property color iconInk: dark ? "#a7a7a7" : "#8d8d8d"
 
     Text {
-        x: 19; y: 8; width: 218; height: 16
+        x: 19; y: 8.5; width: 218; height: 16
         text: root.title
         color: root.titleInk
         font.family: Theme.uiFont
@@ -39,7 +39,7 @@ Rectangle {
     }
 
     Text {
-        x: 19; y: 27; width: 88; height: 15
+        x: 19; y: 27.5; width: 88; height: 15
         text: root.dateText
         color: root.dateInk
         font.family: Theme.uiFont
@@ -51,7 +51,7 @@ Rectangle {
     }
 
     Text {
-        x: 111; y: 27; width: 122; height: 15
+        x: 110; y: 27.5; width: 122; height: 15
         text: root.snippet
         color: root.snippetInk
         font.family: Theme.uiFont
@@ -64,38 +64,38 @@ Rectangle {
 
     // Folder outline icon
     Canvas {
-        x: 19; y: 45.5; width: 15; height: 13
+        x: 19; y: 45.5; width: 16; height: 13
         property color ink: root.iconInk
         onInkChanged: requestPaint()
         onPaint: {
-            var ctx = getContext("2d")
-            if (!ctx) return
-            ctx.reset()
-            ctx.strokeStyle = ink
-            ctx.lineWidth = 1.2
-            ctx.lineJoin = "round"
-            ctx.beginPath()
-            ctx.moveTo(1.5, 3.0)
-            ctx.lineTo(1.5, 2.0)
-            ctx.quadraticCurveTo(1.5, 1.0, 2.5, 1.0)
-            ctx.lineTo(5.8, 1.0)
-            ctx.lineTo(7.3, 2.6)
-            ctx.lineTo(12.5, 2.6)
-            ctx.quadraticCurveTo(13.5, 2.6, 13.5, 3.6)
-            ctx.lineTo(13.5, 10.8)
-            ctx.quadraticCurveTo(13.5, 11.8, 12.5, 11.8)
-            ctx.lineTo(2.5, 11.8)
-            ctx.quadraticCurveTo(1.5, 11.8, 1.5, 10.8)
-            ctx.closePath()
-            ctx.stroke()
-            ctx.beginPath()
-            ctx.moveTo(1.5, 4.2); ctx.lineTo(13.5, 4.2)
-            ctx.stroke()
+            const ctx = getContext("2d");
+            if (!ctx) return;
+            ctx.reset();
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 1.15;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(1.2, 3.0);
+            ctx.quadraticCurveTo(1.2, 1.2, 3.0, 1.2);
+            ctx.lineTo(5.6, 1.2);
+            ctx.lineTo(7.1, 2.8);
+            ctx.lineTo(12.5, 2.8);
+            ctx.quadraticCurveTo(14.0, 2.8, 14.0, 4.3);
+            ctx.lineTo(14.0, 10.3);
+            ctx.quadraticCurveTo(14.0, 11.8, 12.5, 11.8);
+            ctx.lineTo(2.7, 11.8);
+            ctx.quadraticCurveTo(1.2, 11.8, 1.2, 10.3);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(1.5, 4.5); ctx.lineTo(13.7, 4.5);
+            ctx.stroke();
         }
     }
 
     Text {
-        x: 38; y: 45; width: 198; height: 15
+        x: 38; y: 45.5; width: 198; height: 15
         text: root.folderName
         color: root.folderInk
         font.family: Theme.uiFont
