@@ -71,7 +71,7 @@ Page {
             x: Look.boxPadding
             y: 20
             text: qsTr("Notification Center")
-            font.weight: 600
+            font.weight: 700
         }
         Label {
             x: Look.boxPadding
@@ -198,8 +198,8 @@ Page {
                 x: parent.width - Look.chevronRight - width + 3
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronRight"
-                size: 12
-                color: Theme.color.label.tertiary
+                size: 14
+                color: Look.dark ? "#7d7b7a" : "#9c9c9c"
             }
             MouseArea {
                 anchors.fill: parent
