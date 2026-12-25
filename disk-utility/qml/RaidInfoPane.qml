@@ -43,7 +43,7 @@ Item {
             color: root.titleInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
@@ -57,11 +57,11 @@ Item {
             border.color: root.tableRim
 
             // Column headers
-            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: 151; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: 217; y: 8; text: "Type"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: 284; y: 8; text: "Media"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: 432; y: 8; text: "Status"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 151; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 217; y: 8; text: "Type"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 284; y: 8; text: "Media"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 432; y: 8; text: "Status"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             // Column divider ticks (145, 211, 278, 426)
             Repeater {
@@ -84,11 +84,11 @@ Item {
                 delegate: Item {
                     required property var modelData
                     width: ListView.view.width; height: 22
-                    Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: 150; anchors.verticalCenter: parent.verticalCenter; text: modelData.size || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: 216; anchors.verticalCenter: parent.verticalCenter; text: modelData.type || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: 283; anchors.verticalCenter: parent.verticalCenter; text: modelData.media || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: 431; anchors.verticalCenter: parent.verticalCenter; text: modelData.status || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: 150; anchors.verticalCenter: parent.verticalCenter; text: modelData.size || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: 216; anchors.verticalCenter: parent.verticalCenter; text: modelData.type || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: 283; anchors.verticalCenter: parent.verticalCenter; text: modelData.media || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: 431; anchors.verticalCenter: parent.verticalCenter; text: modelData.status || ""; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
                 }
             }
         }
@@ -119,6 +119,7 @@ Item {
             color: repMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Repair..."
                 color: root.ink
                 font.family: Theme.uiFont
@@ -135,6 +136,7 @@ Item {
             color: root.canDelete ? (delMa.pressed ? root.btnPressed : root.btnBg) : root.disBtnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Delete RAID..."
                 color: root.canDelete ? root.ink : root.disBtnInk
                 font.family: Theme.uiFont
