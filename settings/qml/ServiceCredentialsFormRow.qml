@@ -32,8 +32,9 @@ Item {
         text: "Name:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.primaryText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -55,8 +56,9 @@ Item {
             onTextChanged: root.userName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.primaryText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
         }
     }
@@ -69,8 +71,9 @@ Item {
         text: "Password:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.primaryText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -94,8 +97,9 @@ Item {
             onTextChanged: root.password = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.primaryText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
             clip: true
         }
     }

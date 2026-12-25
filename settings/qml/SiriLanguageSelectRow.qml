@@ -28,7 +28,8 @@ Rectangle {
         color: root.isDark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -53,7 +54,8 @@ Rectangle {
             color: root.isDark ? "#e5e5e5" : "#303030"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         Canvas {

@@ -20,8 +20,9 @@ Rectangle {
         text: root.label
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.dark ? "#d2d2d2" : "#3f3f3f"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     MouseArea {

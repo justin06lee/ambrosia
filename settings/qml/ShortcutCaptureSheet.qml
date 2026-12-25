@@ -29,8 +29,9 @@ Item {
         text: "Press the desired keyboard shortcut now\u2026"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         color: root.labelText
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Canvas {
@@ -69,9 +70,9 @@ Item {
         Text {
             anchors.centerIn: parent
             text: "Cancel (Esc)"
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: root.btnText
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
         MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelClicked() }
     }
