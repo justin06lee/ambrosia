@@ -20,7 +20,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     // Port text field (top slightly clipped in slice view)
@@ -30,9 +30,9 @@ Item {
         width: 61
         height: 24
         radius: 6
-        color: root.dk ? "#171717" : "#ffffff"
+        color: root.dk ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dk ? "#383636" : "#d9d9d9"
+        border.color: root.dk ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -43,9 +43,9 @@ Item {
             onTextChanged: root.portText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
             color: root.dk ? "#ffffff" : "#000000"
             clip: true
-            renderType: Text.QtRendering
         }
     }
 
@@ -61,8 +61,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.useSsl
-                   ? (root.dk ? "#434141" : "#dbdbdb")
-                   : (root.dk ? "#393838" : "#e6e6e6")
+                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+                   : (root.dk ? "#343434" : "#dedede")
 
             Canvas {
                 id: sslCheck
@@ -91,8 +91,8 @@ Item {
             text: "Use SSL"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
+            color: root.dk ? "#dfdfdf" : "#232323"
         }
 
         MouseArea {
@@ -117,8 +117,8 @@ Item {
             height: 16
             radius: 4.5
             color: root.useKerberos
-                   ? (root.dk ? "#434141" : "#dbdbdb")
-                   : (root.dk ? "#393838" : "#e6e6e6")
+                   ? (root.dk ? "#3e3e3e" : "#d4d4d4")
+                   : (root.dk ? "#343434" : "#dedede")
 
             Canvas {
                 id: krbCheck
@@ -147,8 +147,8 @@ Item {
             text: "Use Kerberos v5 for authentication"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.letterSpacing: Theme.trackingFor(13)
+            color: root.dk ? "#dfdfdf" : "#232323"
         }
 
         MouseArea {
