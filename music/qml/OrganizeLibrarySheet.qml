@@ -125,13 +125,13 @@ Item {
                 }
             }
             Text {
-                x: 22.5
+                x: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: parent.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -155,7 +155,7 @@ Item {
             text: sheet.consolidateDesc
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -176,7 +176,7 @@ Item {
             text: sheet.reorganizeDesc
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: sheet.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -184,14 +184,15 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Cancel button (x=288, y=181, w=70, h=24, r=6.5)
+        // Cancel button (x=288, y=181, w=70, h=24, r=7)
         Rectangle {
-            x: 288; y: 181; width: 70; height: 24; radius: 6.5
+            x: 288; y: 181; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.dark ? 500 : 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -199,17 +200,18 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=370, y=181, w=70, h=24, r=6.5)
+        // OK button (x=370, y=181, w=70, h=24, r=7)
         Rectangle {
-            x: 370; y: 181; width: 70; height: 24; radius: 6.5
+            x: 370; y: 181; width: 70; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.canConfirm && !sheet.matchNib) ? sheet.btnDisabled
-                : okMa.pressed ? "#0066d6" : (sheet.dark ? "#0d7eff" : "#0078fb")
+                : okMa.pressed ? "#0066d6" : "#017aff"
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: (sheet.dark || (sheet.activeControls && (sheet.canConfirm || sheet.matchNib))) ? 500 : 400
+                font.weight: (sheet.activeControls && (sheet.canConfirm || sheet.matchNib)) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : (sheet.canConfirm || sheet.matchNib) ? "#ffffff" : sheet.disabledInk

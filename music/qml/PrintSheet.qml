@@ -25,7 +25,7 @@ Item {
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
     readonly property color radioOffFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color accentBlue: "#017aff"
     readonly property color primaryFill: activeControls ? accentBlue : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color boxFill: dark ? "#2b2929" : "#f9f9f9"
@@ -78,9 +78,9 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // "Print:" label (x=18, y=20.5, w=47.5, AlignRight)
+        // "Print:" label (x=18, y=20.5, w=47, AlignRight)
         Text {
-            x: 18; y: 20.5; width: 47.5; height: 16
+            x: 18; y: 20.5; width: 47; height: 16
             text: "Print:"
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
@@ -134,15 +134,15 @@ Item {
                 verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
             }
             Canvas {
-                x: parent.width - 17.5; y: 7; width: 8; height: 10
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                     c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6);
-                    c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
@@ -204,7 +204,7 @@ Item {
         Rectangle {
             x: 532; y: 260; width: 70; height: 24; radius: 7
             color: printA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Print..." : "Print…"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Print..." : "Print…"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: printA; anchors.fill: parent
                 onClicked: {
