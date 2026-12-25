@@ -26,12 +26,12 @@ Rectangle {
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
 
     Text {
-        x: 0.5; y: 15; width: 72; height: 16
+        x: 0; y: 15.5; width: 72; height: 16
         text: "Paper Size:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignLeft
@@ -54,19 +54,19 @@ Rectangle {
         Keys.onDownPressed: event => { root.paperSizeClicked(); event.accepted = true; }
         Rectangle { visible: paperPop.activeFocus; anchors.fill: parent; anchors.margins: -3; radius: paperPop.radius + 3; color: "transparent"; border.width: 2.5; border.color: root.focusRing }
         Text {
-            x: 11; y: 0; width: parent.width - 28; height: 24
+            x: 10.5; y: 0.5; width: parent.width - 28; height: 24
             text: root.paperSize
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
         }
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 19.5; y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -74,14 +74,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(3.2, 6.0); ctx.lineTo(6.0, 3.3); ctx.lineTo(8.8, 6.0)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(3.2, 9.4); ctx.lineTo(6.0, 12.1); ctx.lineTo(8.8, 9.4)
                 ctx.stroke()
             }
         }
@@ -89,12 +89,12 @@ Rectangle {
     }
 
     Text {
-        x: 0.5; y: 48.5; width: 73; height: 16
+        x: 0; y: 49; width: 73; height: 16
         text: "Orientation:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: root.dark ? 500 : 400
+        font.weight: Font.Normal
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignLeft
@@ -133,24 +133,24 @@ Rectangle {
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.fillStyle = ink
-                ctx.lineWidth = 1.25
+                ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 // Up arrow
                 ctx.beginPath()
-                ctx.moveTo(10.0, 14.5); ctx.lineTo(10.0, 9.0)
-                ctx.moveTo(8.2, 10.8); ctx.lineTo(10.0, 9.0); ctx.lineTo(11.8, 10.8)
+                ctx.moveTo(10.2, 14.2); ctx.lineTo(10.2, 9.2)
+                ctx.moveTo(8.5, 10.9); ctx.lineTo(10.2, 9.2); ctx.lineTo(11.9, 10.9)
                 ctx.stroke()
                 // Page rect
                 ctx.beginPath()
-                ctx.roundedRect(14.5, 5.5, 9.5, 13.0, 1.5, 1.5)
+                ctx.roundedRect(14.5, 5.5, 9.0, 12.0, 1.5, 1.5)
                 ctx.stroke()
                 // Person head + shoulders
                 ctx.beginPath()
-                ctx.arc(19.25, 10.2, 1.6, 0, Math.PI * 2)
+                ctx.arc(19.0, 9.8, 1.45, 0, Math.PI * 2)
                 ctx.fill()
                 ctx.beginPath()
-                ctx.arc(19.25, 16.0, 3.2, Math.PI * 1.15, Math.PI * 1.85)
+                ctx.arc(19.0, 15.2, 3.0, Math.PI * 1.15, Math.PI * 1.85)
                 ctx.fill()
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.orientation = 0 }
@@ -167,24 +167,24 @@ Rectangle {
                 ctx.reset()
                 ctx.strokeStyle = ink
                 ctx.fillStyle = ink
-                ctx.lineWidth = 1.25
+                ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 // Up arrow
                 ctx.beginPath()
-                ctx.moveTo(10.0, 14.5); ctx.lineTo(10.0, 9.0)
-                ctx.moveTo(8.2, 10.8); ctx.lineTo(10.0, 9.0); ctx.lineTo(11.8, 10.8)
+                ctx.moveTo(10.2, 14.2); ctx.lineTo(10.2, 9.2)
+                ctx.moveTo(8.5, 10.9); ctx.lineTo(10.2, 9.2); ctx.lineTo(11.9, 10.9)
                 ctx.stroke()
                 // Page rect
                 ctx.beginPath()
-                ctx.roundedRect(14.5, 5.5, 9.5, 13.0, 1.5, 1.5)
+                ctx.roundedRect(14.5, 5.5, 9.0, 12.0, 1.5, 1.5)
                 ctx.stroke()
                 // Sideways person (head left, shoulders right)
                 ctx.beginPath()
-                ctx.arc(17.8, 12.0, 1.6, 0, Math.PI * 2)
+                ctx.arc(17.6, 11.5, 1.45, 0, Math.PI * 2)
                 ctx.fill()
                 ctx.beginPath()
-                ctx.arc(23.2, 12.0, 3.2, Math.PI * 0.65, Math.PI * 1.35)
+                ctx.arc(22.4, 11.5, 3.0, Math.PI * 0.65, Math.PI * 1.35)
                 ctx.fill()
             }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.orientation = 1 }
