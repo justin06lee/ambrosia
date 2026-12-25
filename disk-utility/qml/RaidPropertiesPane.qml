@@ -35,20 +35,20 @@ Item {
         color: root.ground
 
         Text {
-            x: 20; y: 20.5; width: root.dark ? 436 : 420
+            x: 20; y: 20.5; width: 420
             wrapMode: Text.WordWrap
             text: "Choose a name, filesystem format, and chunk (block) size, for the RAID volume."
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             renderType: Text.NativeRendering
         }
 
-        Text { x: 73.5; y: 82; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 82.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Name:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 153; y: 77; width: 258; height: 26; radius: 6
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
@@ -56,47 +56,47 @@ Item {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.volumeName; onTextEdited: root.volumeName = text
-                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
+                color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
             }
         }
 
-        Text { x: 73.5; y: 114; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 114.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Format:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 154; y: 110; width: 256; height: 24; radius: 7; color: root.btnBg
-            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.formatLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.formatLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             Canvas {
-                x: parent.width - 17; y: 6; width: 9; height: 12
+                x: parent.width - 18; y: 6; width: 9; height: 12
                 property color s: root.ink; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.75; c.lineCap = "round"; c.lineJoin = "round";
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
-                    c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
+                    c.moveTo(1.7, 4.6); c.lineTo(4.5, 1.9); c.lineTo(7.3, 4.6);
+                    c.moveTo(1.7, 8.0); c.lineTo(4.5, 10.7); c.lineTo(7.3, 8.0);
                     c.stroke();
                 }
             }
         }
 
-        Text { x: 73.5; y: 142.5; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-        Text { x: 154; y: 142.5; text: root.raidTypeLabel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 142.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 154; y: 142.5; text: root.raidTypeLabel; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-        Text { x: 73.5; y: 166.5; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
-        Text { x: 154; y: 166.5; text: root.capacityLabel; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 166.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 154; y: 166.5; text: root.capacityLabel; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-        Text { x: 73.5; y: 194; width: 72.5; horizontalAlignment: Text.AlignRight; text: "Chunk size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 194.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Chunk size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
             x: 154; y: 190; width: 74; height: 24; radius: 7; color: root.btnBg
-            Text { x: 11; anchors.verticalCenter: parent.verticalCenter; text: root.chunkSizeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.chunkSizeLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             Canvas {
-                x: parent.width - 17; y: 6; width: 9; height: 12
+                x: parent.width - 18; y: 6; width: 9; height: 12
                 property color s: root.ink; onSChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.75; c.lineCap = "round"; c.lineJoin = "round";
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
-                    c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
+                    c.moveTo(1.7, 4.6); c.lineTo(4.5, 1.9); c.lineTo(7.3, 4.6);
+                    c.moveTo(1.7, 8.0); c.lineTo(4.5, 10.7); c.lineTo(7.3, 8.0);
                     c.stroke();
                 }
             }
@@ -118,18 +118,18 @@ Item {
                     }
                 }
             }
-            Text { x: 22; y: 0; text: "Automatically rebuild"; color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { x: 22; y: 0.5; text: "Automatically rebuild"; color: root.cbInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { anchors.fill: parent; onClicked: root.autoRebuild = !root.autoRebuild }
         }
 
         Text {
-            x: 20; y: 263.5; width: root.dark ? 464 : 448
+            x: 20; y: 263.5; width: 448
             wrapMode: Text.WordWrap
             text: "For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks."
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14

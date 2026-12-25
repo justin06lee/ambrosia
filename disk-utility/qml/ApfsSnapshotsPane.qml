@@ -40,7 +40,7 @@ Item {
             color: root.titleInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
@@ -59,11 +59,11 @@ Item {
             readonly property real cKind: Math.round(width * 0.7694)
             readonly property real cEnd: Math.round(width * 0.9393)
 
-            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cDate + 9; y: 8; text: "Date Created"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cTide + 9; y: 8; text: "Tidemark"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cSize + 9; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cKind + 9; y: 8; text: "Kind"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cDate + 9; y: 8; text: "Date Created"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cTide + 9; y: 8; text: "Tidemark"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cSize + 9; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cKind + 9; y: 8; text: "Kind"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             Repeater {
                 model: [tableBox.cDate, tableBox.cTide, tableBox.cSize, tableBox.cKind, tableBox.cEnd]
@@ -87,11 +87,11 @@ Item {
                     readonly property bool sel: root.selectedIndex === index
                     width: ListView.view.width; height: 20
                     color: sel ? Theme.accent.bg : "transparent"
-                    Text { x: 10; width: tableBox.cDate - 16; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: tableBox.cDate + 8; width: tableBox.cTide - tableBox.cDate - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.date || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: tableBox.cTide + 8; width: tableBox.cSize - tableBox.cTide - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.tidemark || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: tableBox.cSize + 8; width: tableBox.cKind - tableBox.cSize - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.size || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
-                    Text { x: tableBox.cKind + 8; width: parent.width - tableBox.cKind - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.kind || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: root.dark ? 500 : 400; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: 10; width: tableBox.cDate - 16; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.name || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: tableBox.cDate + 8; width: tableBox.cTide - tableBox.cDate - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.date || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: tableBox.cTide + 8; width: tableBox.cSize - tableBox.cTide - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.tidemark || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: tableBox.cSize + 8; width: tableBox.cKind - tableBox.cSize - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.size || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
+                    Text { x: tableBox.cKind + 8; width: parent.width - tableBox.cKind - 14; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; text: modelData.kind || ""; textFormat: Text.PlainText; color: sel ? "#ffffff" : root.ink; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Normal; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering }
                     MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
                 }
             }
@@ -148,15 +148,16 @@ Item {
             MouseArea { id: actMa; anchors.fill: parent; onClicked: root.actionMenuRequested() }
         }
 
-        // Centered status text (y=131, 11pt)
+        // Centered status text (y=131.5, 11pt)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 131
+            y: 131.5
             text: root.statusText
+            textFormat: Text.PlainText
             color: root.titleInk
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: root.dark ? 500 : 400
+            font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             renderType: Text.NativeRendering
         }
