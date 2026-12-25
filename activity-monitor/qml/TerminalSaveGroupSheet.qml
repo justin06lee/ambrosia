@@ -23,8 +23,8 @@ Rectangle {
     readonly property color comboPillFill: dark ? "#2c2c2c" : "#e9e9e9"
     readonly property color comboChevron: dark ? "#e5e5e5" : "#303030"
     readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 20
@@ -32,6 +32,9 @@ Rectangle {
         text: "Save As:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -56,6 +59,9 @@ Rectangle {
             onTextEdited: root.saveName = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -76,7 +82,7 @@ Rectangle {
                     if (!ctx) return;
                     ctx.reset();
                     ctx.strokeStyle = root.comboChevron;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -117,7 +123,8 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
         }
@@ -138,7 +145,8 @@ Rectangle {
             text: "Save"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
         }

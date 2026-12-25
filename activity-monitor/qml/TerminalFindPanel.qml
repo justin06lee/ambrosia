@@ -30,8 +30,8 @@ Rectangle {
     readonly property color checkFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkActiveFill: activeControls ? "#007aff" : (dark ? "#434141" : "#dbdbdb")
     readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color btnFill: dark ? "#353333" : "#ebebeb"
-    readonly property color btnText: dark ? "#e5e5e5" : "#303030"
+    readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     Text {
         x: 18
@@ -41,6 +41,9 @@ Rectangle {
         text: "Find:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -65,6 +68,9 @@ Rectangle {
             onTextEdited: root.queryText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -85,7 +91,7 @@ Rectangle {
                     if (!ctx) return;
                     ctx.reset();
                     ctx.strokeStyle = root.comboChevron;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.75;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -145,6 +151,9 @@ Rectangle {
             text: "Ignore Case"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.ignoreCase = !root.ignoreCase }
@@ -192,6 +201,9 @@ Rectangle {
             text: "Wrap Around"
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
+            renderType: Text.NativeRendering
             color: root.btnText
         }
         MouseArea { anchors.fill: parent; onClicked: root.wrapAround = !root.wrapAround }
@@ -204,6 +216,9 @@ Rectangle {
         text: "Not found"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: root.dark ? 500 : 400
+        font.variableAxes: ({ "opsz": 13 })
+        renderType: Text.NativeRendering
         color: root.labelText
     }
 
@@ -221,7 +236,8 @@ Rectangle {
             text: "Previous"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
         }
@@ -242,7 +258,8 @@ Rectangle {
             text: "Next"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Font.Normal
+            font.weight: root.dark ? 500 : 400
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             color: root.btnText
         }
