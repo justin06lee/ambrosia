@@ -88,11 +88,11 @@ Item {
         property string value: ""
         signal triggered()
         height: 24
-        radius: 6.5
+        radius: 7
         color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
         Text {
-            x: 12; anchors.verticalCenter: parent.verticalCenter
+            x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
             width: parent.width - 32; elide: Text.ElideRight
             text: pop.value
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -109,7 +109,7 @@ Item {
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = chevInk;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
@@ -138,7 +138,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: rb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -176,7 +176,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -214,7 +214,7 @@ Item {
 
         // Row 1: Disc Burner
         Text {
-            x: 10; y: 19; width: 150.5
+            x: 10; y: 19.5; width: 150.5
             horizontalAlignment: Text.AlignRight
             text: "Disc Burner:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -233,7 +233,7 @@ Item {
 
         // Row 2: Preferred Speed
         Text {
-            x: 10; y: 51; width: 150.5; height: 24
+            x: 10; y: 51.5; width: 150.5; height: 24
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Preferred Speed:"
@@ -251,7 +251,7 @@ Item {
 
         // Row 3: Disc Format + Audio CD
         Text {
-            x: 10; y: 90; width: 150.5; height: 16
+            x: 10; y: 90.5; width: 150.5; height: 16
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Disc Format:"
@@ -269,7 +269,7 @@ Item {
 
         // Audio CD sub-options: Gap Between Songs, Use Sound Check, Include CD Text
         Text {
-            x: 186; y: 104; width: 130; height: 24
+            x: 186; y: 104.5; width: 130; height: 24
             verticalAlignment: Text.AlignVCenter
             text: "Gap Between Songs:"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -310,7 +310,7 @@ Item {
             onPicked: sheet.discFormat = 2
         }
         Text {
-            x: 186; y: 224; width: 248
+            x: 186; y: 223.5; width: 248
             wrapMode: Text.WordWrap
             text: "Data discs include all files in the playlist. These discs may not play in some players."
             font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400
@@ -330,6 +330,7 @@ Item {
             color: helpMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "?"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 color: sheet.btnInk
@@ -340,10 +341,11 @@ Item {
 
         // Bottom-right Cancel & Burn
         Rectangle {
-            x: 384; y: 286; width: 66; height: 24; radius: 6.5
+            x: 384; y: 286; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -354,12 +356,13 @@ Item {
         }
 
         Rectangle {
-            x: 458; y: 286; width: 66; height: 24; radius: 6.5
+            x: 458; y: 286; width: 66; height: 24; radius: 7
             color: burnMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Burn"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
                 font.variableAxes: ({ opsz: 13 })

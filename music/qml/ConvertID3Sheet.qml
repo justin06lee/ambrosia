@@ -105,7 +105,7 @@ Item {
         }
         Text {
             x: 22
-            y: cb.boxY
+            y: cb.boxY + 0.5
             height: 16
             verticalAlignment: Text.AlignVCenter
             text: cb.label
@@ -138,7 +138,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: rb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -187,11 +187,11 @@ Item {
 
         Rectangle {
             id: versionPop
-            x: 145.5; y: 20; width: 214.5; height: 24; radius: 6.5
+            x: 145.5; y: 20; width: 214.5; height: 24; radius: 7
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
+                x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 width: parent.width - 34; elide: Text.ElideRight
                 text: sheet.selectedVersion
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -210,7 +210,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = chevInk;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -246,10 +246,10 @@ Item {
             onPicked: { sheet.translateChars = true; sheet.translateMode = 0; }
         }
         Text {
-            x: 55; y: 96; width: 315
+            x: 55; y: 95.5; width: 315
             wrapMode: Text.WordWrap
             text: "Translates song information from other MP3 applications that do not support ISO Latin-1 characters."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -265,10 +265,10 @@ Item {
             onPicked: { sheet.translateChars = true; sheet.translateMode = 1; }
         }
         Text {
-            x: 55; y: 151; width: 315
+            x: 55; y: 150.5; width: 315
             wrapMode: Text.WordWrap
             text: "Translates song information for use with other MP3 applications that do not support ISO Latin-1 characters."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -284,10 +284,10 @@ Item {
             onPicked: { sheet.translateChars = true; sheet.translateMode = 2; }
         }
         Text {
-            x: 55; y: 206; width: 315
+            x: 55; y: 205.5; width: 315
             wrapMode: Text.WordWrap
             text: "Correct song information that may have been stored as Unicode in an incorrect format."
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -297,10 +297,11 @@ Item {
 
         // Bottom buttons: Cancel and OK
         Rectangle {
-            x: 208.5; y: 241; width: 69; height: 24; radius: 6.5
+            x: 208.5; y: 241; width: 69; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -311,12 +312,13 @@ Item {
         }
 
         Rectangle {
-            x: 290.5; y: 241; width: 69; height: 24; radius: 6.5
+            x: 290.5; y: 241; width: 69; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : 400
                 font.variableAxes: ({ opsz: 13 })

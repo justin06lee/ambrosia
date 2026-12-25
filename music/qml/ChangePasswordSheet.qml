@@ -28,12 +28,12 @@ Item {
     height: implicitHeight
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldRim: dark ? "#383636" : "#d9d9d9"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color primaryBg: activeControls ? "#017aff" : btnBg
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
@@ -71,39 +71,39 @@ Item {
             font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering
         }
 
-        Text { x: 98; y: 70; width: 105; horizontalAlignment: Text.AlignRight; text: "Old Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 96; y: 70.5; width: 106; horizontalAlignment: Text.AlignRight; text: "Old Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
-            x: 213; y: 65; width: 237; height: 26; radius: 6
+            x: 213; y: 65; width: 237; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 text: root.oldPassword; onTextEdited: root.oldPassword = text
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
+                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
             }
         }
 
-        Text { x: 98; y: 106; width: 105; horizontalAlignment: Text.AlignRight; text: "Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 96; y: 106.5; width: 106; horizontalAlignment: Text.AlignRight; text: "Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
-            x: 213; y: 101; width: 237; height: 26; radius: 6
+            x: 213; y: 101; width: 237; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 text: root.newPassword; onTextEdited: root.newPassword = text
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
+                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
             }
         }
 
-        Text { x: 98; y: 142; width: 105; horizontalAlignment: Text.AlignRight; text: "Verify Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+        Text { x: 96; y: 142.5; width: 106; horizontalAlignment: Text.AlignRight; text: "Verify Password:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Rectangle {
-            x: 213; y: 137; width: 237; height: 26; radius: 6
+            x: 213; y: 137; width: 237; height: 26; radius: 7
             color: root.fieldBg; border.width: 1; border.color: root.fieldRim
             TextInput {
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter; echoMode: TextInput.Password; Accessible.passwordEdit: true
                 text: root.verifyPassword; onTextEdited: root.verifyPassword = text
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering; clip: true
+                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; clip: true
             }
         }
 
@@ -129,28 +129,28 @@ Item {
         Rectangle {
             x: 20; y: 210.5; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "?"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: 500; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "?"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium; font.variableAxes: ({ opsz: 14 }); renderType: Text.NativeRendering }
             MouseArea { id: helpMa; anchors.fill: parent; onClicked: root.helpRequested() }
         }
 
         Rectangle {
-            x: 100; y: 209; width: 58.5; height: 24; radius: 6
+            x: 100; y: 209; width: 58.5; height: 24; radius: 7
             color: othMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: root.otherLabel; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: root.otherLabel; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: othMa; anchors.fill: parent; onClicked: root.otherRequested() }
         }
 
         Rectangle {
-            x: 239.5; y: 209; width: 66; height: 24; radius: 6
+            x: 239.5; y: 209; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
         Rectangle {
-            x: 317.5; y: 209; width: 132.5; height: 24; radius: 6
+            x: 317.5; y: 209; width: 132.5; height: 24; radius: 7
             color: okMa.pressed ? (root.activeControls ? "#0066d6" : root.btnPressed) : root.primaryBg
-            Text { anchors.centerIn: parent; text: "Change Password"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Change Password"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okMa; anchors.fill: parent; onClicked: root.accepted(root.oldPassword, root.newPassword, root.verifyPassword, root.rememberChecked) }
         }
     }
