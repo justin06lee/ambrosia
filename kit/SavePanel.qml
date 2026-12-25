@@ -331,11 +331,12 @@ Window {
     }
 
     component Words: Text {
+        property int px: 13
         color: panel.ink
         font.family: Theme.uiFont
-        font.pixelSize: 13
+        font.pixelSize: px
         font.weight: 400
-        font.variableAxes: ({ "opsz": Math.round(font.pixelSize) })
+        font.variableAxes: ({ "opsz": px })
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
     }
@@ -364,7 +365,7 @@ Window {
         Words {
             anchors.centerIn: parent
             text: button.text
-            font.weight: button.lit ? Font.DemiBold : Font.Normal
+            font.weight: button.lit ? Font.DemiBold : Font.Medium
             color: button.lit ? Theme.accent.fg : panel.ink
             opacity: button.enabled ? 1 : 0.35
         }
@@ -392,8 +393,7 @@ Window {
                 x: 19
                 anchors.verticalCenter: parent.verticalCenter
                 text: panel.title
-                font.pixelSize: 13
-                font.weight: Font.Bold
+                font.weight: Font.DemiBold
                 color: panel.looksActive ? panel.titleInk : panel.quiet
             }
             DragHandler { target: null; onActiveChanged: if (active) panel.startSystemMove() }
@@ -415,12 +415,12 @@ Window {
             Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
             Keys.onPressed: (event) => panel.typed(event)
 
-            Words { x: 92 - implicitWidth; y: 47 + (26 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
+            Words { x: 93 - implicitWidth; y: 48 + (24 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
             Item {
-                x: 99
-                y: 47
-                width: 232
-                height: 26
+                x: 100
+                y: 48
+                width: 230
+                height: 24
                 Rectangle {
                     visible: input.activeFocus && panel.looksActive
                     anchors.fill: parent
@@ -464,12 +464,12 @@ Window {
                     }
                 }
             }
-            Words { x: 92 - implicitWidth; y: 83 + (26 - height) / 2; text: "Tags:"; color: panel.quiet }
+            Words { x: 93 - implicitWidth; y: 84 + (24 - height) / 2; text: "Tags:"; color: panel.quiet }
             Item {
-                x: 99
-                y: 83
-                width: 232
-                height: 26
+                x: 100
+                y: 84
+                width: 230
+                height: 24
                 Rectangle {
                     visible: tagsInput.activeFocus && panel.looksActive
                     anchors.fill: parent
@@ -669,16 +669,16 @@ Window {
                 }
                 Shape {
                     anchors.centerIn: parent
-                    width: 12
-                    height: 12
+                    width: 14
+                    height: 14
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: panel.ink
-                        strokeWidth: 1.6
+                        strokeWidth: 1.5
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: "M2.4 4.3L6 7.9l3.6-3.6" }
+                        PathSvg { path: "M2.5 4.8L7 9.3l4.5-4.5" }
                     }
                 }
                 MouseArea { id: more; anchors.fill: parent; onClicked: panel.browse() }
@@ -805,8 +805,8 @@ Window {
                                 onPressed: (mouse) => put(mouse)
                                 onPositionChanged: (mouse) => put(mouse)
                             }
-                            Words { x: 0; y: 17; font.pixelSize: 11; text: line.row.least ?? "" }
-                            Words { x: parent.width - implicitWidth; y: 17; font.pixelSize: 11; text: line.row.most ?? "" }
+                            Words { x: 0; y: 17; px: 11; text: line.row.least ?? "" }
+                            Words { x: parent.width - implicitWidth; y: 17; px: 11; text: line.row.most ?? "" }
                         }
                         PrefCheck {
                             id: check
@@ -978,7 +978,7 @@ Window {
                 Words {
                     width: parent.width
                     wrapMode: Text.Wrap
-                    font.pixelSize: 11
+                    px: 11
                     text: panel.takenFolder ? "Choose another name."
                         : "A file or folder with the same name already exists in the folder " + Places.name(panel.folder) + ". Replacing it will overwrite its current contents."
                 }
