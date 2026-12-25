@@ -127,14 +127,14 @@ Rectangle {
     color: "#33000000"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
-    readonly property color sheetBg: Theme.dark ? "#2a2726" : "#ffffff"
-    readonly property color cardBg: Theme.dark ? "#32302e" : "#f8f8f8"
-    readonly property color popupBg: Theme.dark ? "#454241" : "#e7e7e7"
+    readonly property color sheetBg: Theme.dark ? "#302b27" : "#ffffff"
+    readonly property color cardBg: Theme.dark ? "#37332f" : "#f8f8f8"
+    readonly property color popupBg: Theme.dark ? "#494642" : "#e7e7e7"
     readonly property color fieldBg: Theme.dark ? "#1a1a1a" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (Theme.dark ? "#8e8c8a" : "#707070")
         : (Theme.dark ? "#44413e" : "#d9d9d9")
-    readonly property color cancelBg: Theme.dark ? "#3d3a39" : "#efefef"
+    readonly property color cancelBg: Theme.dark ? "#433d3a" : "#efefef"
     readonly property color ink: Theme.dark ? "#e8e7e6" : "#242424"
     readonly property color headingInk: Theme.dark ? "#e8e7e6" : "#242424"
 
@@ -171,6 +171,7 @@ Rectangle {
             horizontalAlignment: TextInput.AlignLeft
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             selectionColor: Theme.textHighlight
@@ -410,7 +411,7 @@ Rectangle {
                 x: 88
                 y: 131
                 name: "Resolution"
-                input.text: "144"
+                input.text: String(Math.round(sheet.dpi))
                 input.KeyNavigation.tab: wide.input
                 input.KeyNavigation.backtab: tall.input
                 onTyped: {

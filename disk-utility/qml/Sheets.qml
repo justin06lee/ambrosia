@@ -307,7 +307,7 @@ Rectangle {
         }
         Label {
             visible: fbox.placeholder !== "" && input.text === ""
-            x: fbox.small ? 6 : 7
+            x: 7
             anchors.verticalCenter: parent.verticalCenter
             text: fbox.placeholder
             font.pixelSize: fbox.small ? 11 : 13
@@ -315,7 +315,7 @@ Rectangle {
         }
         TextInput {
             id: input
-            x: fbox.small ? 6 : 7
+            x: 7
             width: parent.width - x * 2
             anchors.verticalCenter: parent.verticalCenter
             clip: true
@@ -323,6 +323,8 @@ Rectangle {
             Accessible.passwordEdit: input.echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: fbox.small ? 11 : 13
+            font.letterSpacing: Theme.trackingFor(fbox.small ? 11 : 13)
+            font.variableAxes: ({ "opsz": fbox.small ? 11 : 13 })
             color: Theme.color.label.primary
             selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
@@ -399,7 +401,7 @@ Rectangle {
         DiskIcon {
             visible: !card.saving && sheets.mode !== "sizeOptions"
             x: 19
-            y: 19
+            y: card.narrow ? 20.5 : 19
             kind: sheets.icon
         }
         // macOS 27.3 First Aid completion badge on bottom-right corner of the disk icon.
@@ -902,7 +904,7 @@ Rectangle {
             visible: card.narrow
             x: 23
             width: card.width - 46
-            topPadding: 99
+            topPadding: 100.5
             bottomPadding: 16
             spacing: 10
             Label {
