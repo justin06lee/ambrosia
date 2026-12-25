@@ -30,7 +30,7 @@ Rectangle {
     }
 
     Text {
-        x: 0; y: 99; width: root.width; height: 16
+        x: 0; y: 99.5; width: root.width; height: 16
         text: root.dateHeading
         color: root.labelInk
         renderType: Text.NativeRendering

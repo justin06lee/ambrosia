@@ -19,7 +19,7 @@ Rectangle {
     Text {
         x: 0; y: 7; width: root.width; height: 16
         text: root.message
-        color: root.dark ? "#b5b4b4" : "#4e4e4e"
+        color: root.dark ? "#d9d9d9" : "#4e4e4e"
         renderType: Text.NativeRendering
         font.family: Theme.uiFont
         font.pixelSize: 11
