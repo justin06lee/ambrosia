@@ -21,11 +21,11 @@ Rectangle {
     height: Look.control + 1
     radius: Look.controlRadius
     color: none ? Look.page : shown
-    border.width: well.activeFocus ? 2 : 1
+    border.width: well.activeFocus ? 2 : (well.marker || Theme.increaseContrast || Theme.showBorders ? 1 : 0)
     border.color: well.activeFocus ? Theme.accent.bg
         : (Theme.increaseContrast || Theme.showBorders)
             ? (Look.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.32))
-            : (well.marker ? (Look.dark ? "#404040" : "#e8e8e8") : (Look.dark ? "#4f4c4b" : "#e8e8e8"))
+            : (Look.dark ? "#404040" : "#e8e8e8")
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: well.marker ? "Highlight Color" : "Text Color"

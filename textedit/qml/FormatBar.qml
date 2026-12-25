@@ -54,8 +54,8 @@ Item {
         x: 123
         y: Look.controlY - 0.5
         marker: true
-        shown: bar.editor.highlight.valid ? bar.editor.highlight : "transparent"
-        current: bar.editor.highlight.valid ? bar.editor.storedName(bar.editor.highlight) : ""
+        shown: (bar.editor.highlight.valid && bar.editor.highlight.a > 0) ? bar.editor.highlight : "transparent"
+        current: (bar.editor.highlight.valid && bar.editor.highlight.a > 0) ? bar.editor.storedName(bar.editor.highlight) : ""
         colors: Look.highlights
         onChosen: (color) => bar.editor.setHighlight(color)
     }
@@ -151,12 +151,12 @@ Item {
         width: 47.5
         visible: bar.width >= 636
         segments: [
-            { key: "highlight", glyph: "highlighter", on: !bar.held && bar.editor.highlight.valid },
+            { key: "highlight", glyph: "highlighter", on: !bar.held && bar.editor.highlight.valid && bar.editor.highlight.a > 0 },
             { key: "styles", glyph: "stylesRing", on: false },
         ]
         onTapped: (key) => {
             if (key === "highlight")
-                bar.editor.setHighlight(bar.editor.highlight.valid ? "" : "#fff59d");
+                bar.editor.setHighlight((bar.editor.highlight.valid && bar.editor.highlight.a > 0) ? "" : "#fff59d");
             else if (key === "styles")
                 bar.window.showStyles();
         }

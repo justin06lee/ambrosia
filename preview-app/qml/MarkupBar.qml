@@ -324,34 +324,26 @@ Item {
         Tool {
             id: colorTool
             x: 383
-            width: 34
+            width: 38
             menu: true
             name: "Border Color"
             lit: borderColors.visible
             onClicked: borderColors.openUnder(colorTool)
             Rectangle {
-                anchors.centerIn: parent
-                width: 15
-                height: 15
-                radius: 4
-                color: "transparent"
-                border.width: 3
-                border.color: bar.style.color
+                x: 2
+                anchors.verticalCenter: parent.verticalCenter
+                width: 16
+                height: 16
+                radius: 4.5
+                color: Look.dark ? "#969594" : "#808080"
                 opacity: bar.ready ? 1 : 0.4
                 Rectangle {
                     anchors.fill: parent
-                    radius: 4
-                    color: "transparent"
-                    border.width: 1
-                    border.color: Look.dark ? "#b4b3b1" : "#5e5e5e"
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    radius: 1.5
-                    color: "transparent"
-                    border.width: 0.75
-                    border.color: Look.dark ? "#b4b3b1" : "#5e5e5e"
+                    anchors.margins: 2
+                    radius: 2.5
+                    color: "#ffffff"
+                    border.width: 1.25
+                    border.color: bar.style.color === "#4d4c4b" ? "#141414" : bar.style.color
                 }
             }
         }
@@ -397,8 +389,8 @@ Item {
             Label {
                 anchors.centerIn: parent
                 text: "Aa"
-                font.pixelSize: 13
-                font.weight: 500
+                font.pixelSize: 14
+                font.weight: 400
                 color: bar.ink
             }
         }
