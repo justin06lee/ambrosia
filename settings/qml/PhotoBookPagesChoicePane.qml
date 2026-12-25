@@ -13,10 +13,11 @@ Item {
     property int choiceIndex: 0
     signal choiceSelected(int index)
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color radioOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color radioOn: dark ? "#434141" : "#dbdbdb"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
+    readonly property color ink: dark ? "#dddddd" : "#262626"
+    readonly property color capInk: dark ? "#fafafa" : "#060606"
+    readonly property color radioOff: dark ? "#343434" : "#dedede"
+    readonly property color radioOn: dark ? "#3e3e3e" : "#d4d4d4"
     readonly property color dotCol: dark ? "#e3e2e2" : "#212121"
 
     Rectangle { anchors.fill: parent; color: root.bg }
@@ -27,15 +28,15 @@ Item {
         color: root.choiceIndex === 0 ? root.radioOn : root.radioOff
         Rectangle {
             visible: root.choiceIndex === 0
-            anchors.centerIn: parent; width: 5.5; height: 5.5; radius: 2.75
+            anchors.centerIn: parent; width: 4.5; height: 4.5; radius: 2.25
             color: root.dotCol
         }
     }
     Text {
-        x: 21; y: 1
+        x: 22; y: 0
         text: "Add enough pages to fit all the photos"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     MouseArea {
         x: 0; y: 0; width: 260; height: 17; cursorShape: Qt.PointingHandCursor
@@ -48,15 +49,15 @@ Item {
         color: root.choiceIndex === 1 ? root.radioOn : root.radioOff
         Rectangle {
             visible: root.choiceIndex === 1
-            anchors.centerIn: parent; width: 5.5; height: 5.5; radius: 2.75
+            anchors.centerIn: parent; width: 4.5; height: 4.5; radius: 2.25
             color: root.dotCol
         }
     }
     Text {
-        x: 21; y: 19
+        x: 22; y: 18
         text: "Create an empty book"
         color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
     MouseArea {
         x: 0; y: 18; width: 180; height: 17; cursorShape: Qt.PointingHandCursor
@@ -65,9 +66,9 @@ Item {
 
     // Helper caption
     Text {
-        x: 20; y: 35
+        x: 20; y: 34
         text: "You can add photos and pages as you wish"
-        color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11
-        renderType: Text.QtRendering
+        color: root.capInk; font.family: Theme.uiFont; font.pixelSize: 11
+        renderType: Text.NativeRendering
     }
 }

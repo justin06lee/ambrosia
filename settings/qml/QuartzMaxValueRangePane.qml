@@ -29,8 +29,9 @@ Rectangle {
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        font.weight: Font.Normal
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -39,9 +40,9 @@ Rectangle {
         width: 116
         height: 21
         radius: 5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -52,7 +53,8 @@ Rectangle {
             color: root.dark ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.maximumValue = text
                 root.valuesEdited(root.maximumValue, root.minimumValue)
@@ -70,8 +72,9 @@ Rectangle {
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        font.weight: Font.Normal
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -80,9 +83,9 @@ Rectangle {
         width: 116
         height: 21
         radius: 5
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#1a1a1a" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -93,7 +96,8 @@ Rectangle {
             color: root.dark ? "#fbfbfb" : "#050505"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 11 })
+            renderType: Text.NativeRendering
             onTextEdited: {
                 root.minimumValue = text
                 root.valuesEdited(root.maximumValue, root.minimumValue)

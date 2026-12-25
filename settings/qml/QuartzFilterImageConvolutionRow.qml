@@ -18,15 +18,15 @@ Item {
 
     readonly property color bg: dark ? "#242222" : "#ffffff"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color chevCol: dark ? "#e0e0e0" : "#242424"
-    readonly property color trackLeft: dark ? "#565454" : "#c5c5c5"
-    readonly property color trackRight: dark ? "#393838" : "#e6e6e6"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color chevCol: dark ? "#e5e5e5" : "#303030"
+    readonly property color trackLeft: dark ? "#626161" : "#d0d0d0"
+    readonly property color trackRight: dark ? "#403f3f" : "#ebebeb"
     readonly property color tickCol: dark ? "#5a5959" : "#bdbdbd"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
-    Text { x: 5; y: 11; text: "Type:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+    Text { x: 5; y: 11; text: "Type:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // Type popup (47.5, 6, 98.5x24, r=6)
     Rectangle {
@@ -34,7 +34,7 @@ Item {
         Text {
             x: 11; anchors.verticalCenter: parent.verticalCenter
             text: root.types[root.typeIndex]
-            color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering
+            color: root.chevCol; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
         }
         Canvas {
             id: typeChev; x: 77.5; y: 4; width: 14; height: 16
@@ -51,7 +51,7 @@ Item {
         }
     }
 
-    Text { x: 266; y: 11; text: "Radius:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+    Text { x: 266; y: 11; text: "Radius:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
     // Radius ticked slider (track x=318.5, y=15, w=124, h=6, r=3; 5 ticks at 26pt pitch)
     Item {
