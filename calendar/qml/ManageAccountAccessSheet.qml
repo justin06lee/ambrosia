@@ -38,7 +38,7 @@ Rectangle {
     readonly property color accentBlue: "#017aff"
 
     Text {
-        x: 20; y: 20; width: 342; height: 15
+        x: 19.5; y: 19.5; width: 342; height: 15
         text: root.sheetTitle
         color: root.labelInk
         renderType: Text.NativeRendering
@@ -149,7 +149,6 @@ Rectangle {
         color: root.activeControls ? root.accentBlue : root.btnFill
         Text {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: 0.5
             text: "Done"
             color: root.activeControls ? "#ffffff" : root.btnInk
             renderType: Text.NativeRendering
