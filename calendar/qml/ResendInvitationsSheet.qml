@@ -172,7 +172,7 @@ Item {
                         width: 16
                         height: 16
                         radius: 4
-                        color: modelData.checked ? (sheet.dark ? "#0d7eff" : "#0078fb") : (sheet.dark ? "#393838" : "#e6e6e6")
+                        color: modelData.checked ? "#017aff" : (sheet.dark ? "#393838" : "#e6e6e6")
                     }
 
                     Text {
@@ -213,6 +213,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
                 text: sheet.matchNib ? "Sharing Settings..." : "Sharing Settings…"
                 color: sheet.btnInk
