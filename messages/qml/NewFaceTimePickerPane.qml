@@ -23,7 +23,7 @@ Rectangle {
 
     Text {
         x: 143
-        y: 20
+        y: 20.5
         width: 97
         horizontalAlignment: Text.AlignHCenter
         text: "New FaceTime"
@@ -37,7 +37,7 @@ Rectangle {
 
     Text {
         x: 20
-        y: 60
+        y: 60.5
         width: 22.5
         text: "To:"
         font.family: Theme.uiFont
@@ -49,7 +49,7 @@ Rectangle {
 
     TextInput {
         x: 46.5
-        y: 60
+        y: 60.5
         width: 319.5
         height: 16
         text: root.recipients
@@ -72,7 +72,7 @@ Rectangle {
 
     Text {
         x: 20
-        y: 95
+        y: 95.5
         width: 74
         text: "Suggested"
         font.family: Theme.uiFont
