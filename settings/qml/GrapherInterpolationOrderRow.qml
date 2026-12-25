@@ -15,7 +15,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -24,8 +24,9 @@ Item {
         text: "Order:"
         font.family: Theme.uiFont
         font.pixelSize: 13
-        color: root.dark ? "#fbfbfb" : "#050505"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        color: root.dark ? "#fafafa" : "#060606"
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -34,9 +35,9 @@ Item {
         width: 80
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#161616" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#333333" : "#d1d1d1"
 
         TextInput {
             anchors.fill: parent
@@ -47,9 +48,10 @@ Item {
             onTextChanged: root.orderText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#e7e7e7" : "#2c2c2c"
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#fafafa" : "#060606"
             clip: true
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 }
