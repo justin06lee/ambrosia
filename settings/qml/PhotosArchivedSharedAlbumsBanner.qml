@@ -12,10 +12,10 @@ Item {
     property alias dk: root.dark
     signal viewRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
 
     Rectangle {
         anchors.fill: parent
@@ -30,7 +30,8 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -42,9 +43,10 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
+        font.variableAxes: ({ opsz: 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Rectangle {
@@ -61,7 +63,8 @@ Item {
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

@@ -18,10 +18,10 @@ Item {
     signal assignShortcutRequested(int index)
     signal doneRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
     readonly property color tableBg: dark ? "#1e1e1e" : "#ffffff"
     readonly property color stripeBg: dark ? "#292929" : "#f4f5f5"
     readonly property color tableBorder: dark ? "#353535" : "#e5e5e5"
@@ -46,8 +46,9 @@ Item {
             Text {
                 x: 10; y: 7
                 text: "Keyword"
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
-                renderType: Text.QtRendering
+                color: root.dark ? "#fbfbfb" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
             Rectangle {
                 x: 401; y: 6.5; width: 1; height: 15
@@ -56,8 +57,9 @@ Item {
             Text {
                 x: 407; y: 7
                 text: "Shortcut"
-                color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
-                renderType: Text.QtRendering
+                color: root.dark ? "#fbfbfb" : "#262626"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
+                renderType: Text.NativeRendering
             }
         }
         Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: root.hdrRule }
@@ -90,13 +92,13 @@ Item {
                     x: 10; anchors.verticalCenter: parent.verticalCenter
                     text: modelData.name || ""
                     color: root.selectedIndex === index ? "#ffffff" : root.ink
-                    font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 }
                 Text {
                     x: 407; anchors.verticalCenter: parent.verticalCenter
                     text: modelData.shortcut || ""
                     color: root.selectedIndex === index ? "#ffffff" : root.ink
-                    font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.QtRendering
+                    font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 }
                 MouseArea { anchors.fill: parent; onClicked: root.selectedIndex = index }
             }
@@ -124,21 +126,21 @@ Item {
     // Rename button (84, 265, 73x24, r=6)
     Rectangle {
         x: 84; y: 265; width: 73; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "Rename"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Rename"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.renameKeywordRequested(root.selectedIndex) }
     }
 
     // Shortcut button (163, 265, 76.5x24, r=6)
     Rectangle {
         x: 163; y: 265; width: 76.5; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Shortcut"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.assignShortcutRequested(root.selectedIndex) }
     }
 
     // OK button (421, 265, 66x24, r=6)
     Rectangle {
         x: 421; y: 265; width: 66; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "OK"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doneRequested() }
     }
 
