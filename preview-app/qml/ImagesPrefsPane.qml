@@ -45,12 +45,12 @@ Rectangle {
         }
 
         Text {
-            x: 22.5; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: parent.label
             color: root.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 400
+            font.weight: root.dark ? 500 : 400
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -64,12 +64,12 @@ Rectangle {
     }
 
     Text {
-        x: 13.5; y: 20; width: 138; height: 16
+        x: 15; y: 20.5; width: 138; height: 16
         text: "When opening files:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: 400
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -80,12 +80,12 @@ Rectangle {
     ImgRadio { y: 38; width: 260; selected: root.openEachInOwnWindow; label: "Open each file in its own window"; onClicked: root.openEachInOwnWindow = true }
 
     Text {
-        x: 13.5; y: 74; width: 138; height: 16
+        x: 15; y: 74.5; width: 138; height: 16
         text: "Define 100% scale as:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: 400
+        font.weight: root.dark ? 500 : 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
