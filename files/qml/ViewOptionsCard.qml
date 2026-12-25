@@ -190,7 +190,7 @@ Item {
         }
 
         Label {
-            x: 18
+            x: 20
             anchors.verticalCenter: box.verticalCenter
             text: mc.label
             font.pixelSize: 11
@@ -392,14 +392,23 @@ Item {
             }
         }
 
-        // macOS 27.3 vertical capsule thumb
+        // macOS 27.3 vertical capsule thumb (borderless raised white glass pill)
         Rectangle {
             x: Math.round(ts.thumbX * 2) / 2
             y: -1
             width: ts.thumbW; height: ts.thumbH; radius: ts.thumbW / 2
             color: "#ffffff"
             border.width: Theme.dark ? 0 : 0.5
-            border.color: Theme.dark ? "transparent" : "#e4e4e4"
+            border.color: Theme.dark ? "transparent" : "#14000000"
+            layer.enabled: !Theme.dark
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "#000000"
+                shadowOpacity: 0.16
+                shadowBlur: 0.25
+                shadowVerticalOffset: 1.0
+                blurMax: 4
+            }
         }
 
         MouseArea {
@@ -415,11 +424,8 @@ Item {
 
         Rectangle {
             id: card
-            anchors.right: sheet.matchNib ? undefined : parent.right
-            anchors.rightMargin: sheet.matchNib ? 0 : 20
-            anchors.verticalCenter: sheet.matchNib ? undefined : parent.verticalCenter
-            x: sheet.matchNib ? 0 : undefined
-            y: sheet.matchNib ? 0 : undefined
+            x: sheet.matchNib ? 0 : (parent.width - width - 20)
+            y: sheet.matchNib ? 0 : Math.round((parent.height - height) / 2)
             width: 236
             height: sheet.titleBarHeight + sheet.bodyHeight
             radius: sheet.matchNib ? 0 : 17
@@ -465,20 +471,23 @@ Item {
                 x: 8
                 y: 7
                 width: 10; height: 10; radius: 5
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: sheet.activeControls ? (sheet.dark ? "#f8b8ae" : "#fbada7") : (sheet.dark ? "#9a9a99" : "#e6e6ea") }
-                    GradientStop { position: 0.5; color: sheet.activeControls ? (sheet.dark ? "#ee5a50" : "#e0554d") : (sheet.dark ? "#545353" : "#c8c8cc") }
-                    GradientStop { position: 1.0; color: sheet.activeControls ? (sheet.dark ? "#f8c0b6" : "#f6b2b0") : (sheet.dark ? "#8e8e8d" : "#e2e2e6") }
-                }
+                color: sheet.activeControls ? (sheet.dark ? "#d4554c" : "#de463c") : (sheet.dark ? "#575655" : "#f0f0f2")
+                border.width: !sheet.activeControls ? (sheet.dark ? 0.5 : 0.75) : 0
+                border.color: sheet.dark ? "#6b6a69" : "#d4d3d7"
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: sheet.activeControls ? (sheet.dark ? "#f8655a" : "#fe7066") : (sheet.dark ? "#585757" : "#f4f4f8") }
-                        GradientStop { position: 0.5; color: sheet.activeControls ? (sheet.dark ? "#f55247" : "#fa7970") : (sheet.dark ? "#4b4a4a" : "#efeff2") }
-                        GradientStop { position: 1.0; color: sheet.activeControls ? (sheet.dark ? "#ef675f" : "#f78f8a") : (sheet.dark ? "#464545" : "#f6f6f8") }
+                        GradientStop { position: 0.0; color: sheet.activeControls ? (sheet.dark ? "#fa6a5f" : "#ff736a") : (sheet.dark ? "#5c5b5a" : "#f5f5f7") }
+                        GradientStop { position: 0.55; color: sheet.activeControls ? (sheet.dark ? "#f55a50" : "#fb746e") : (sheet.dark ? "#555453" : "#efeff1") }
+                        GradientStop { position: 1.0; color: sheet.activeControls ? (sheet.dark ? "#ef6b63" : "#f78b84") : (sheet.dark ? "#525150" : "#ebecef") }
                     }
+                }
+                Rectangle {
+                    visible: sheet.activeControls
+                    x: 2.0; y: 1.3; width: parent.width - 4.0; height: 2.2; radius: 1.1
+                    color: sheet.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
                 }
                 MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
             }
@@ -568,7 +577,7 @@ Item {
                     color: sheet.ink
                 }
                 Label {
-                    x: 78; y: 130
+                    x: 81; y: 130
                     readonly property int sz: sheet.finder ? sheet.finder.iconSize : 64
                     text: sz + "×" + sz
                     font.pixelSize: 11; font.weight: 400
