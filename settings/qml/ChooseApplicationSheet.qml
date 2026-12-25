@@ -23,7 +23,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -32,9 +32,9 @@ Item {
         text: "Select an application:"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Font.Medium
+        font.variableAxes: ({ opsz: 11 })
         color: root.dk ? "#fafafa" : "#060606"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     // Applications table
@@ -58,29 +58,29 @@ Item {
             Rectangle { x: 47; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 53.5; y: 7; text: "Name"
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ opsz: 11 })
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.NativeRendering
             }
 
             Rectangle { x: 244; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 250.5; y: 7; text: "Kind"
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ opsz: 11 })
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.NativeRendering
             }
 
             Rectangle { x: 350; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 356.5; y: 7; text: "Version"
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ opsz: 11 })
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.NativeRendering
             }
 
             Rectangle { x: 411; y: 6; width: 1; height: 15; color: root.dk ? "#424242" : "#e5e5e5" }
             Text {
                 x: 417.5; y: 7; text: "Path"
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
-                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.QtRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium; font.variableAxes: ({ opsz: 11 })
+                color: root.dk ? "#ffffff" : "#272727"; renderType: Text.NativeRendering
             }
         }
 
@@ -108,31 +108,31 @@ Item {
                 Text {
                     x: 53.5; anchors.verticalCenter: parent.verticalCenter
                     text: modelData.name || ""
-                    font.family: Theme.uiFont; font.pixelSize: 12
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 Text {
                     x: 250.5; anchors.verticalCenter: parent.verticalCenter
                     text: modelData.kind || ""
-                    font.family: Theme.uiFont; font.pixelSize: 12
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#aaaaaa" : "#555555")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 Text {
                     x: 356.5; anchors.verticalCenter: parent.verticalCenter
                     text: modelData.version || ""
-                    font.family: Theme.uiFont; font.pixelSize: 12
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#aaaaaa" : "#555555")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 Text {
                     x: 417.5; width: parent.width - 425; elide: Text.ElideMiddle
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData.path || ""
-                    font.family: Theme.uiFont; font.pixelSize: 12
+                    font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 })
                     color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#aaaaaa" : "#555555")
-                    renderType: Text.QtRendering
+                    renderType: Text.NativeRendering
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -146,11 +146,11 @@ Item {
     // Browse... button
     Rectangle {
         x: 20; y: 401; width: 80; height: 24; radius: 6
-        color: brMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
+        color: brMa.pressed ? (root.dk ? "#404040" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent; text: "Browse..."
-            font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#dfdfdf" : "#232323"; renderType: Text.NativeRendering
         }
         MouseArea { id: brMa; anchors.fill: parent; onClicked: root.browseRequested() }
     }
@@ -158,11 +158,11 @@ Item {
     // Cancel button
     Rectangle {
         x: 507; y: 401; width: 70.5; height: 24; radius: 6
-        color: canMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb")
+        color: canMa.pressed ? (root.dk ? "#404040" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3")
         Text {
             anchors.centerIn: parent; text: "Cancel"
-            font.family: Theme.uiFont; font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"; renderType: Text.QtRendering
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#dfdfdf" : "#232323"; renderType: Text.NativeRendering
         }
         MouseArea { id: canMa; anchors.fill: parent; onClicked: root.cancelled() }
     }
@@ -172,15 +172,15 @@ Item {
         x: 589.5; y: 401; width: 70.5; height: 24; radius: 6
         readonly property bool canChoose: root.chooseEnabled || root.selectedIndex >= 0
         color: !canChoose
-            ? (root.dk ? "#2d2b2b" : "#f5f5f5")
-            : (chMa.pressed ? (root.dk ? "#434141" : "#dbdbdb") : (root.dk ? "#353333" : "#ebebeb"))
+            ? (root.dk ? "#262626" : "#ececec")
+            : (chMa.pressed ? (root.dk ? "#404040" : "#d4d4d4") : (root.dk ? "#303030" : "#e3e3e3"))
         Text {
             anchors.centerIn: parent; text: "Choose"
-            font.family: Theme.uiFont; font.pixelSize: 13
+            font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
             color: parent.canChoose
-                ? (root.dk ? "#e0e0e0" : "#242424")
-                : (root.dk ? "#5a5959" : "#bdbdbd")
-            renderType: Text.QtRendering
+                ? (root.dk ? "#dfdfdf" : "#232323")
+                : (root.dk ? "#5c5c5c" : "#afafaf")
+            renderType: Text.NativeRendering
         }
         MouseArea { id: chMa; anchors.fill: parent; enabled: parent.canChoose; onClicked: root.applicationChosen(root.selectedIndex) }
     }

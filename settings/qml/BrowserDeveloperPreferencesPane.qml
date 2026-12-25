@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 296
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property bool allowRemoteAutomation: false
@@ -40,8 +40,9 @@ Rectangle {
             text: modelData.text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#fafafa" : "#060606"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 
@@ -60,8 +61,8 @@ Rectangle {
             height: 16
             radius: 4
             color: parent.checked
-                ? (root.dark ? "#434141" : "#dbdbdb")
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.dark ? "#3e3e3e" : "#d4d4d4")
+                : (root.dark ? "#343434" : "#dedede")
 
             Canvas {
                 id: chkCanvas
@@ -95,8 +96,9 @@ Rectangle {
             text: parent.label
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dark ? "#dedddd" : "#272727"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dark ? "#dddddd" : "#262626"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {
@@ -124,16 +126,17 @@ Rectangle {
         height: 24
         radius: 12
         color: helpMa.pressed
-            ? (root.dark ? "#434141" : "#dbdbdb")
-            : (root.dark ? "#353333" : "#ebebeb")
+            ? (root.dark ? "#404040" : "#d4d4d4")
+            : (root.dark ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
             font.pixelSize: 14
-            color: root.dark ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 14 })
+            color: root.dark ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

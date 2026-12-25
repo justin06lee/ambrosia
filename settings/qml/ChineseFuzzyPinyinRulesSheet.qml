@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     // 3-column bordered zebra table with column gridlines
@@ -54,8 +54,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Repeater {
@@ -89,8 +90,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
 
             Text {
@@ -102,8 +104,9 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 11 })
                 color: root.dk ? "#ffffff" : "#272727"
-                renderType: Text.QtRendering
+                renderType: Text.NativeRendering
             }
         }
 
@@ -197,8 +200,9 @@ Item {
                             text: index < root.rules.length ? (root.rules[index].equate || "") : ""
                             font.family: Theme.uiFont
                             font.pixelSize: 12
+                            font.variableAxes: ({ opsz: 12 })
                             color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
-                            renderType: Text.QtRendering
+                            renderType: Text.NativeRendering
                         }
 
                         Text {
@@ -209,8 +213,9 @@ Item {
                             text: index < root.rules.length ? (root.rules[index].with || "") : ""
                             font.family: Theme.uiFont
                             font.pixelSize: 12
+                            font.variableAxes: ({ opsz: 12 })
                             color: root.selectedIndex === index ? "#ffffff" : (root.dk ? "#dfdfdf" : "#232323")
-                            renderType: Text.QtRendering
+                            renderType: Text.NativeRendering
                         }
                     }
 
@@ -235,16 +240,17 @@ Item {
         height: 24
         radius: 6
         color: okMa.pressed
-            ? (root.dk ? "#434141" : "#dbdbdb")
-            : (root.dk ? "#353333" : "#ebebeb")
+            ? (root.dk ? "#404040" : "#d4d4d4")
+            : (root.dk ? "#303030" : "#e3e3e3")
 
         Text {
             anchors.centerIn: parent
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            color: root.dk ? "#e0e0e0" : "#242424"
-            renderType: Text.QtRendering
+            font.variableAxes: ({ opsz: 13 })
+            color: root.dk ? "#dfdfdf" : "#232323"
+            renderType: Text.NativeRendering
         }
 
         MouseArea {

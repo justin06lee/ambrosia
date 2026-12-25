@@ -11,13 +11,14 @@ Item {
     height: implicitHeight
     clip: true
 
-    property bool dk: Theme.dark
+    property bool dark: Theme.dark
+    property alias dk: root.dark
     property string unicodeCodePoint: ""
     property string utf8Bytes: ""
 
     Rectangle {
         anchors.fill: parent
-        color: root.dk ? "#242222" : "#ffffff"
+        color: root.dk ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
@@ -29,8 +30,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dk ? "#d1d1d1" : "#3e3e3e"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -40,9 +42,10 @@ Item {
         text: root.unicodeCodePoint
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#e5e5e5" : "#262626"
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dk ? "#d1d1d1" : "#3e3e3e"
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -54,8 +57,9 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Bold
-        color: root.dk ? "#e5e5e5" : "#262626"
-        renderType: Text.QtRendering
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dk ? "#d1d1d1" : "#3e3e3e"
+        renderType: Text.NativeRendering
     }
 
     Text {
@@ -65,8 +69,9 @@ Item {
         text: root.utf8Bytes
         font.family: Theme.uiFont
         font.pixelSize: 11
-        color: root.dk ? "#e5e5e5" : "#262626"
+        font.variableAxes: ({ opsz: 11 })
+        color: root.dk ? "#d1d1d1" : "#3e3e3e"
         elide: Text.ElideRight
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 }
