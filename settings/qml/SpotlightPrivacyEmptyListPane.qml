@@ -8,7 +8,7 @@ Rectangle {
     implicitHeight: 199
     width: implicitWidth
     height: implicitHeight
-    color: dark ? "#242222" : "#ffffff"
+    color: dark ? "#1e1e1e" : "#f6f6f6"
 
     property bool dark: Theme.dark
     property var locations: []
@@ -47,8 +47,9 @@ Rectangle {
                         text: index < root.locations.length ? root.locations[index] : ""
                         font.family: Theme.uiFont
                         font.pixelSize: 13
+                        font.variableAxes: ({ opsz: 13 })
                         color: root.dark ? "#fafafa" : "#060606"
-                        renderType: Text.QtRendering
+                        renderType: Text.NativeRendering
                     }
                 }
             }
@@ -70,8 +71,9 @@ Rectangle {
             text: root.emptyText
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             color: root.dark ? "#d3d3d3" : "#3d3e3e"
-            renderType: Text.QtRendering
+            renderType: Text.NativeRendering
         }
     }
 }

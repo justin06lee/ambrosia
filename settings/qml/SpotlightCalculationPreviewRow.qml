@@ -14,19 +14,20 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.dark ? "#242222" : "#ffffff"
+        color: root.dark ? "#1e1e1e" : "#f6f6f6"
     }
 
     Text {
         x: 3.5; y: -1
         width: parent.width - 7
-        horizontalAlignment: Text.AlignHCenter
+        horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: root.resultText
         font.family: Theme.uiFont
         font.pixelSize: 21
+        font.variableAxes: ({ opsz: 21 })
         color: root.dark ? "#d2d2d2" : "#404040"
-        renderType: Text.QtRendering
+        renderType: Text.NativeRendering
     }
 
     MouseArea {

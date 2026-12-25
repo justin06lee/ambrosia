@@ -14,20 +14,20 @@ Item {
     property real progress: 0.0
     signal cancelRequested()
 
-    readonly property color bg: dark ? "#242222" : "#ffffff"
+    readonly property color bg: dark ? "#1e1e1e" : "#f6f6f6"
     readonly property color labelInk: dark ? "#fafafa" : "#060606"
     readonly property color ink: dark ? "#e0e0e0" : "#242424"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color barBg: dark ? "#353333" : "#f0f0f0"
-    readonly property color barBorder: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color btnBg: dark ? "#303030" : "#e3e3e3"
+    readonly property color barBg: dark ? "#303030" : "#e8e8e8"
+    readonly property color barBorder: dark ? "#383838" : "#d6d6d6"
 
     Rectangle { anchors.fill: parent; color: root.bg }
 
     Text {
         x: 20; y: 21
         text: root.statusText
-        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13
-        renderType: Text.QtRendering
+        color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
+        renderType: Text.NativeRendering
     }
 
     // Progress bar (20, 51, 282x8, r=4)
@@ -50,7 +50,7 @@ Item {
     // Cancel button (308, 43, 71x24, r=6)
     Rectangle {
         x: 308; y: 43; width: 71; height: 24; radius: 6; color: root.btnBg
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.QtRendering }
+        Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelRequested() }
     }
 }
