@@ -75,8 +75,8 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(vo).toContain("Prefs.setFolderView(sheet.finder.url, sheet.mode");
         expect(vo).toContain("Prefs.clearFolderView(sheet.finder.url)");
         expect(vo).toContain("checkEnabled: alwaysOpenCheck.checked");
-        expect(vo).toContain("sheet.finder.iconLabelRight = true");
-        expect(vo).toContain('sheet.finder.iconBackgroundMode = "picture"');
+        expect(vo).toContain('sheet.setIconOpt("iconLabelRight", true)');
+        expect(vo).toContain('sheet.setIconOpt("iconBackgroundMode", "picture")');
         expect(vo).toContain("iconBackgroundPicture");
         expect(vo).toContain("Platform.FileDialog");
 
@@ -84,13 +84,15 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(ip).toContain("finder.iconLabelRight");
         expect(ip).toContain('iconBackgroundMode === "picture"');
         expect(ip).toContain("iconBackgroundPicture");
+        expect(ip).toContain("needsLabelPill");
 
         const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
         expect(fw).toContain("property bool iconLabelRight: false");
         expect(fw).toContain('property string iconBackgroundPicture: ""');
-        expect(fw).toContain("Prefs.effectiveViewFor(target)");
+        expect(fw).toContain("Prefs.resolveFolderView(target)");
         expect(fw).toContain("applyFolderView(target)");
-        expect(fw).toContain("applyFolderView(url)");
+        expect(fw).toContain("loadFolderOptions(target)");
+        expect(fw).toContain("setFolderOption(key, value)");
     });
 
     test("per-folder Always open in / Browse in and viewDefaults survive restart via production FolderViewPrefs", () => {
@@ -174,6 +176,46 @@ int main(int argc, char **argv) {
         check(FolderViewPrefs::effectiveView(s, uPhotos).isEmpty(), "Cleared Photos returns empty");
         check(FolderViewPrefs::effectiveView(s, uSummer).isEmpty(), "Summer no longer inherits cleared ancestor");
         check(FolderViewPrefs::effectiveView(s, uSub) == "column", "2026 entry remains intact");
+    }
+
+    // 4. Plain folder after visiting "Always open in list" (browseIn=false):
+    //    verify resolve() returns empty view so FinderWindow reverts to browseView,
+    //    forward and on Back.
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        FolderViewPrefs::set(s, uPhotos, "list", false);
+        QString browseView = "icon";
+        auto nav = [&](const QUrl &u) -> QString {
+            const auto res = FolderViewPrefs::resolve(s, u);
+            const QString v = res.value("view").toString();
+            if (!v.isEmpty()) {
+                if (res.value("browseIn").toBool()) browseView = v;
+                return v;
+            }
+            return browseView;
+        };
+        check(nav(uDocs) == "icon", "start in plain Docs -> icon");
+        check(nav(uPhotos) == "list", "enter always-list Photos -> list");
+        check(nav(uDocs) == "icon", "forward to plain Docs -> reverts to icon");
+        check(nav(uPhotos) == "list", "Back to always-list Photos -> list");
+        check(nav(uDocs) == "icon", "Back to plain Docs -> reverts to icon");
+    }
+
+    // 5. Per-folder Icon View options (label position & background picture) stay scoped to one folder across restart
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        FolderViewPrefs::setOption(s, uPhotos, "iconLabelRight", true);
+        FolderViewPrefs::setOption(s, uPhotos, "iconBackgroundMode", "picture");
+        FolderViewPrefs::setOption(s, uPhotos, "iconBackgroundPicture", "file:///tmp/sky.png");
+    }
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        const auto pOpts = FolderViewPrefs::getOptions(s, uPhotos);
+        const auto dOpts = FolderViewPrefs::getOptions(s, uDocs);
+        check(pOpts.value("iconLabelRight").toBool() == true, "Photos keeps labelRight across restart");
+        check(pOpts.value("iconBackgroundMode").toString() == "picture", "Photos keeps background picture mode");
+        check(pOpts.value("iconBackgroundPicture").toString() == "file:///tmp/sky.png", "Photos keeps picture URL");
+        check(dOpts.isEmpty(), "Docs has no per-folder icon options (uses defaults)");
     }
 
     std::printf("FOLDERVIEW_PREFS_OK\\n");

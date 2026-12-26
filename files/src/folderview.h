@@ -31,9 +31,9 @@ inline QString normalizeKey(const QUrl &url)
     return url.toString();
 }
 
-inline QJsonObject loadMap(QSettings &settings)
+inline QJsonObject loadJsonObject(QSettings &settings, const QString &settingsKey)
 {
-    const QByteArray raw = settings.value(QStringLiteral("folderViewsJson")).toString().toUtf8();
+    const QByteArray raw = settings.value(settingsKey).toString().toUtf8();
     if (raw.isEmpty())
         return {};
     QJsonParseError err;
@@ -41,14 +41,24 @@ inline QJsonObject loadMap(QSettings &settings)
     return (err.error == QJsonParseError::NoError && doc.isObject()) ? doc.object() : QJsonObject{};
 }
 
-inline void saveMap(QSettings &settings, const QJsonObject &map)
+inline void saveJsonObject(QSettings &settings, const QString &settingsKey, const QJsonObject &map)
 {
     if (map.isEmpty())
-        settings.remove(QStringLiteral("folderViewsJson"));
+        settings.remove(settingsKey);
     else
-        settings.setValue(QStringLiteral("folderViewsJson"),
+        settings.setValue(settingsKey,
                           QString::fromUtf8(QJsonDocument(map).toJson(QJsonDocument::Compact)));
     settings.sync();
+}
+
+inline QJsonObject loadMap(QSettings &settings)
+{
+    return loadJsonObject(settings, QStringLiteral("folderViewsJson"));
+}
+
+inline void saveMap(QSettings &settings, const QJsonObject &map)
+{
+    saveJsonObject(settings, QStringLiteral("folderViewsJson"), map);
 }
 
 inline QVariantMap get(QSettings &settings, const QUrl &url)
@@ -89,25 +99,27 @@ inline void clear(QSettings &settings, const QUrl &url)
     saveMap(settings, map);
 }
 
-// Effective view for navigating to `url`:
-// 1. If `url` itself has "Always open in <view>", return that view.
+// Resolve effective view + browseIn flag for navigating to `url`:
+// 1. If `url` itself has "Always open in <view>", return { view, browseIn }.
 // 2. Otherwise walk ancestor directories; the nearest ancestor with
-//    "Browse in <view>" enabled wins.
-// 3. Otherwise return "" (keep the window's current view).
-inline QString effectiveView(QSettings &settings, const QUrl &url)
+//    "Browse in <view>" enabled returns { view: ancView, browseIn: true }.
+// 3. Otherwise return { view: "", browseIn: false } so the caller reverts
+//    to the window's browsing view (matching macOS 27.3 Finder).
+inline QVariantMap resolve(QSettings &settings, const QUrl &url)
 {
+    const QVariantMap empty{{QStringLiteral("view"), QString{}}, {QStringLiteral("browseIn"), false}};
     const QString key = normalizeKey(url);
     if (key.isEmpty())
-        return {};
+        return empty;
     const QJsonObject map = loadMap(settings);
     if (map.isEmpty())
-        return {};
+        return empty;
     const QJsonObject direct = map.value(key).toObject();
     const QString directView = direct.value(QStringLiteral("view")).toString();
     if (isValidView(directView))
-        return directView;
+        return {{QStringLiteral("view"), directView}, {QStringLiteral("browseIn"), direct.value(QStringLiteral("browseIn")).toBool(false)}};
     if (!url.isLocalFile())
-        return {};
+        return empty;
     QString cur = key;
     for (;;) {
         const int slash = cur.lastIndexOf(QLatin1Char('/'));
@@ -120,9 +132,50 @@ inline QString effectiveView(QSettings &settings, const QUrl &url)
         const QJsonObject anc = map.value(cur).toObject();
         const QString ancView = anc.value(QStringLiteral("view")).toString();
         if (isValidView(ancView) && anc.value(QStringLiteral("browseIn")).toBool(false))
-            return ancView;
+            return {{QStringLiteral("view"), ancView}, {QStringLiteral("browseIn"), true}};
     }
-    return {};
+    return empty;
+}
+
+inline QString effectiveView(QSettings &settings, const QUrl &url)
+{
+    return resolve(settings, url).value(QStringLiteral("view")).toString();
+}
+
+// Per-folder Icon View options (label position, background mode/color/picture,
+// icon size, grid spacing, text size, item info, icon preview) stored in
+// folderOptionsJson until "Use as Defaults" promotes them globally.
+inline QVariantMap getOptions(QSettings &settings, const QUrl &url)
+{
+    const QString key = normalizeKey(url);
+    if (key.isEmpty())
+        return {};
+    const QJsonObject obj = loadJsonObject(settings, QStringLiteral("folderOptionsJson")).value(key).toObject();
+    return obj.toVariantMap();
+}
+
+inline void setOption(QSettings &settings, const QUrl &url, const QString &optKey, const QVariant &value)
+{
+    const QString key = normalizeKey(url);
+    if (key.isEmpty() || optKey.isEmpty())
+        return;
+    QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"));
+    QJsonObject entry = map.value(key).toObject();
+    entry.insert(optKey, QJsonValue::fromVariant(value));
+    map.insert(key, entry);
+    saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
+}
+
+inline void clearOptions(QSettings &settings, const QUrl &url)
+{
+    const QString key = normalizeKey(url);
+    if (key.isEmpty())
+        return;
+    QJsonObject map = loadJsonObject(settings, QStringLiteral("folderOptionsJson"));
+    if (!map.contains(key))
+        return;
+    map.remove(key);
+    saveJsonObject(settings, QStringLiteral("folderOptionsJson"), map);
 }
 
 } // namespace FolderViewPrefs

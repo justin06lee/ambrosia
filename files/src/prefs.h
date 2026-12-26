@@ -150,9 +150,15 @@ public:
     // Per-folder "Always open in <view>" and "Browse in <view>" (View Options ⌘J),
     // stored in files.conf as folderViewsJson and surviving restarts.
     Q_INVOKABLE QVariantMap folderView(const QUrl &url) const;
+    Q_INVOKABLE QVariantMap resolveFolderView(const QUrl &url) const;
     Q_INVOKABLE QString effectiveViewFor(const QUrl &url) const;
     Q_INVOKABLE void setFolderView(const QUrl &url, const QString &view, bool browseIn);
     Q_INVOKABLE void clearFolderView(const QUrl &url);
+    // Per-folder Icon View options (label position, background, icon size, etc.)
+    // kept per folder until "Use as Defaults" writes viewDefaultsJson.
+    Q_INVOKABLE QVariantMap folderOptions(const QUrl &url) const;
+    Q_INVOKABLE void setFolderOption(const QUrl &url, const QString &key, const QVariant &value);
+    Q_INVOKABLE void clearFolderOptions(const QUrl &url);
 
     // Days a trashed item is kept while trashExpires.
     static constexpr int trashDays = 30;

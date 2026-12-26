@@ -415,6 +415,11 @@ QVariantMap Prefs::folderView(const QUrl &url) const
     return FolderViewPrefs::get(m_settings, url);
 }
 
+QVariantMap Prefs::resolveFolderView(const QUrl &url) const
+{
+    return FolderViewPrefs::resolve(m_settings, url);
+}
+
 QString Prefs::effectiveViewFor(const QUrl &url) const
 {
     return FolderViewPrefs::effectiveView(m_settings, url);
@@ -430,6 +435,25 @@ void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
 void Prefs::clearFolderView(const QUrl &url)
 {
     FolderViewPrefs::clear(m_settings, url);
+    Q_EMIT folderViewsChanged();
+    Q_EMIT changed();
+}
+
+QVariantMap Prefs::folderOptions(const QUrl &url) const
+{
+    return FolderViewPrefs::getOptions(m_settings, url);
+}
+
+void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant &value)
+{
+    FolderViewPrefs::setOption(m_settings, url, key, value);
+    Q_EMIT folderViewsChanged();
+    Q_EMIT changed();
+}
+
+void Prefs::clearFolderOptions(const QUrl &url)
+{
+    FolderViewPrefs::clearOptions(m_settings, url);
     Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }

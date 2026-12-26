@@ -121,6 +121,14 @@ Item {
         else finder.sortBy("name");
     }
 
+    function setIconOpt(key, value) {
+        if (!finder) return;
+        if (typeof finder.setFolderOption === "function")
+            finder.setFolderOption(key, value);
+        else
+            finder[key] = value;
+    }
+
     function useAsDefaults() {
         if (!finder) return;
         Prefs.saveViewDefaults({
@@ -144,6 +152,8 @@ Item {
             galleryShowFilename: finder.galleryShowFilename,
             groupBy: finder.model ? finder.model.groupBy : "none",
         });
+        if (finder.url && typeof Prefs.clearFolderOptions === "function")
+            Prefs.clearFolderOptions(finder.url);
     }
 
     visible: false
@@ -681,7 +691,7 @@ Item {
                     onMoved: (v) => {
                         if (!sheet.finder) return;
                         const root = 4 + Math.max(0, Math.min(1, v)) * (Math.sqrt(512) - 4);
-                        sheet.finder.iconSize = Math.max(16, Math.min(512, Math.round((root * root) / 4) * 4));
+                        sheet.setIconOpt("iconSize", Math.max(16, Math.min(512, Math.round((root * root) / 4) * 4)));
                     }
                 }
 
@@ -756,7 +766,7 @@ Item {
                     onMoved: (v) => {
                         const val = Math.round(v);
                         sheet.gridSpacing = val;
-                        if (sheet.finder) sheet.finder.iconGridSpacing = val;
+                        sheet.setIconOpt("iconGridSpacing", val);
                     }
                 }
 
@@ -799,7 +809,7 @@ Item {
                     onPicked: (v) => {
                         const sz = parseInt(v, 10);
                         sheet.textSize = sz;
-                        if (sheet.finder) sheet.finder.viewTextSize = sz;
+                        sheet.setIconOpt("viewTextSize", sz);
                     }
                 }
 
@@ -816,7 +826,7 @@ Item {
                     checked: !(sheet.finder ? sheet.finder.iconLabelRight : sheet.labelRight)
                     onSelected: {
                         sheet.labelRight = false;
-                        if (sheet.finder) sheet.finder.iconLabelRight = false;
+                        sheet.setIconOpt("iconLabelRight", false);
                     }
                 }
                 MiniRadio {
@@ -825,7 +835,7 @@ Item {
                     checked: sheet.finder ? sheet.finder.iconLabelRight : sheet.labelRight
                     onSelected: {
                         sheet.labelRight = true;
-                        if (sheet.finder) sheet.finder.iconLabelRight = true;
+                        sheet.setIconOpt("iconLabelRight", true);
                     }
                 }
 
@@ -838,7 +848,7 @@ Item {
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.iconShowItemInfo : sheet.showItemInfo);
                         sheet.showItemInfo = next;
-                        if (sheet.finder) sheet.finder.iconShowItemInfo = next;
+                        sheet.setIconOpt("iconShowItemInfo", next);
                     }
                 }
                 MiniCheck {
@@ -848,7 +858,7 @@ Item {
                     onToggled: {
                         const next = !(sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview);
                         sheet.showIconPreview = next;
-                        if (sheet.finder) sheet.finder.showIconPreview = next;
+                        sheet.setIconOpt("showIconPreview", next);
                     }
                 }
 
@@ -867,7 +877,7 @@ Item {
                     checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "default"
                     onSelected: {
                         sheet.backgroundMode = "default";
-                        if (sheet.finder) sheet.finder.iconBackgroundMode = "default";
+                        sheet.setIconOpt("iconBackgroundMode", "default");
                     }
                 }
                 MiniRadio {
@@ -876,7 +886,7 @@ Item {
                     checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "color"
                     onSelected: {
                         sheet.backgroundMode = "color";
-                        if (sheet.finder) sheet.finder.iconBackgroundMode = "color";
+                        sheet.setIconOpt("iconBackgroundMode", "color");
                     }
                 }
                 MiniRadio {
@@ -885,7 +895,7 @@ Item {
                     checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "picture"
                     onSelected: {
                         sheet.backgroundMode = "picture";
-                        if (sheet.finder) sheet.finder.iconBackgroundMode = "picture";
+                        sheet.setIconOpt("iconBackgroundMode", "picture");
                     }
                 }
 
@@ -930,7 +940,7 @@ Item {
                             if (drop.hasUrls && drop.urls.length > 0) {
                                 const u = drop.urls[0].toString();
                                 sheet.backgroundPicture = u;
-                                if (sheet.finder) sheet.finder.iconBackgroundPicture = u;
+                                sheet.setIconOpt("iconBackgroundPicture", u);
                                 drop.accept(Qt.CopyAction);
                             }
                         }
@@ -948,7 +958,7 @@ Item {
                         onAccepted: {
                             const u = pictureDialog.file.toString();
                             sheet.backgroundPicture = u;
-                            if (sheet.finder) sheet.finder.iconBackgroundPicture = u;
+                            sheet.setIconOpt("iconBackgroundPicture", u);
                         }
                     }
                 }
@@ -969,7 +979,7 @@ Item {
                             const idx = parent.swatches.indexOf(cur);
                             const next = parent.swatches[(idx + 1) % parent.swatches.length];
                             sheet.backgroundColor = next;
-                            if (sheet.finder) sheet.finder.iconBackgroundColor = next;
+                            sheet.setIconOpt("iconBackgroundColor", next);
                         }
                     }
                 }
