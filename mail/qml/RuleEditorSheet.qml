@@ -125,7 +125,6 @@ Item {
             Text {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
                 text: root.matchMode
                 color: root.btnInk
                 font.family: Theme.uiFont
@@ -144,7 +143,7 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = strokeColor;
-                    ctx.lineWidth = 1.5;
+                    ctx.lineWidth = 1.25;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
@@ -232,6 +231,7 @@ Item {
             border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: root.btnInk
                 font.family: Theme.uiFont
@@ -256,7 +256,6 @@ Item {
             border.color: root.fieldRim
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: root.btnInk
                 font.family: Theme.uiFont

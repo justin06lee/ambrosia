@@ -32,7 +32,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.35
+                ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.beginPath()
                 ctx.moveTo(4.2, 8); ctx.lineTo(11.8, 8)
@@ -54,7 +54,7 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.35
+                ctx.lineWidth = 1.15
                 ctx.lineCap = "round"
                 ctx.beginPath()
                 ctx.moveTo(4.2, 8); ctx.lineTo(11.8, 8)
