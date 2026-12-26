@@ -36,11 +36,13 @@ Window {
     property bool canDrop: false
 
     property bool dark: Theme.dark
+    property int swatchRows: 3
+    property bool forceOpacityFocus: false
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#262322" : "#ffffff"
+    readonly property color ground: dark ? "#292623" : "#ffffff"
     readonly property color raised: dark ? "#373737" : "#ececec"
-    readonly property color chosenFill: dark ? "#464544" : "#fafafa"
-    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#4b4b4b" : "#e2e2e2")
+    readonly property color chosenFill: dark ? "#4c4946" : "#fcfcfc"
+    readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#635e5c" : "#ededed")
     readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#3c3c3c" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858383" : "#8c8c8c") : (dark ? "#3e3c3b" : "#e5e5e5")
@@ -83,7 +85,7 @@ Window {
     onListChanged: kept.list = list
     onPaletteImageChanged: kept.paletteImage = paletteImage
     function keep(index, value) {
-        if (index < 0 || index >= 30)
+        if (index < 0 || index >= 40)
             return;
         const hex = String(value ?? "");
         if (hex !== "" && !/^#[0-9a-f]{6}$/i.test(hex))
@@ -220,11 +222,13 @@ Window {
             take(parsed, true);
     }
 
-    // The page of each way is this tall (macOS 27.3 exact 266x476 pt layout + Opacity slider + 4x10 swatch grid).
+    // The page of each way is this tall (macOS 27.3 exact 266x454 pt with 3 swatch rows, 266x476 pt with 4).
     readonly property real titleBar: 22
     readonly property real pageHeight: mode === "wheel" ? 256 : mode === "palettes" ? 248 : 238
     readonly property real opacityHeight: showsAlpha ? 50 : 0
-    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 74 + 23
+    readonly property real swatchHeight: Math.max(1, swatchRows) * 19 - 2
+    readonly property real bottomPad: swatchRows <= 3 ? 20 : 23
+    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + swatchHeight + bottomPad
     title: "Colors"
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 266
@@ -343,11 +347,11 @@ Window {
             color: panel.dark ? "#d0ffffff" : "#b0000000"
         }
         Rectangle {
-            readonly property real pad: bar.verticalThumb ? 0 : 2
+            readonly property real pad: bar.verticalThumb ? 0 : 1.5
             x: pad + bar.value * (bar.width - width - 2 * pad)
             anchors.verticalCenter: parent.verticalCenter
-            width: bar.verticalThumb ? 10 : Math.max(12, bar.height - 4)
-            height: bar.verticalThumb ? 20 : Math.max(12, bar.height - 4)
+            width: bar.verticalThumb ? 10 : Math.max(12, bar.height - 3.5)
+            height: bar.verticalThumb ? 20 : Math.max(12, bar.height - 3.5)
             radius: bar.verticalThumb ? 5 : height / 2
             color: "white"
             border.width: bar.verticalThumb ? 0.5 : 0
@@ -355,7 +359,7 @@ Window {
             Rectangle {
                 visible: !bar.verticalThumb
                 anchors.fill: parent
-                anchors.margins: 2
+                anchors.margins: 2.25
                 radius: height / 2
                 color: bar.knob
             }
@@ -396,8 +400,15 @@ Window {
             anchors.margins: -2.5
             radius: parent.radius + 2.5
             color: "transparent"
-            border.width: 2.5
-            border.color: Theme.accentName === "blue" ? (panel.dark ? "#2c6f9d" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.55 : 0.42)
+            border.width: 2.75
+            border.color: Theme.accentName === "blue" ? (panel.dark ? "#2a6e9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, panel.dark ? 0.55 : 0.42)
+        }
+        Rectangle {
+            visible: figure.forceFocus && !input.activeFocus
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 10, Math.max(24, input.contentWidth + 2))
+            height: Math.min(parent.height - 6, figure.textSize + 4)
+            color: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
         }
         Accessible.role: Accessible.EditableText
         Accessible.name: name
@@ -414,7 +425,7 @@ Window {
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: figure.textSize
-            font.weight: 400
+            font.weight: 500
             font.letterSpacing: Theme.trackingFor(figure.textSize)
             font.variableAxes: Theme.axesFor(figure.textSize, panel.dark)
             color: panel.ink
@@ -600,32 +611,79 @@ Window {
                             id: cLight
                             required property int index
                             readonly property bool lit: (index === 0 || index === 2) && (panel.active || colorLightsHover.hovered)
+                            readonly property color _litTop: cLight.index === 0 ? (panel.dark ? "#f8645a" : "#fd6860") : (panel.dark ? "#44c316" : "#59c923")
+                            readonly property color _litMid: cLight.index === 0 ? (panel.dark ? "#f65246" : "#fc726a") : (panel.dark ? "#02bc00" : "#6bd241")
+                            readonly property color _litBot: cLight.index === 0 ? (panel.dark ? "#ef6a61" : "#f7928c") : (panel.dark ? "#4fc33a" : "#9ee082")
+                            readonly property color _litRimLight: cLight.index === 0 ? "#dc5047" : "#44ac20"
+                            readonly property color _litSpecDark: cLight.index === 0 ? "#f7c4bb" : "#b0f690"
+                            readonly property color _litSideDark: cLight.index === 0 ? "#c93d33" : "#209400"
                             width: 10
                             height: 10
                             radius: 5
-                            gradient: Gradient {
-                                GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#9a9998" : "#dfdfe3") : cLight.index === 0 ? (panel.dark ? "#d4554c" : "#de463c") : (panel.dark ? "#20a836" : "#1fa332") }
-                                GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#545353" : "#d2d1d5") : cLight.index === 0 ? (panel.dark ? "#c94940" : "#d43d34") : (panel.dark ? "#1b9e30" : "#1c982d") }
-                                GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#908f8e" : "#e5e5e9") : cLight.index === 0 ? (panel.dark ? "#f5b0a6" : "#f59d96") : (panel.dark ? "#7de08b" : "#8be294") }
-                            }
+                            color: "transparent"
                             Rectangle {
+                                visible: cLight.lit && panel.dark
                                 anchors.fill: parent
-                                anchors.margins: 0.75
                                 radius: width / 2
                                 gradient: Gradient {
-                                    GradientStop { position: 0.0; color: !cLight.lit ? (panel.dark ? "#575554" : "#f2f2f5") : cLight.index === 0 ? (panel.dark ? "#fa6a5f" : "#ff736a") : (panel.dark ? "#35d14c" : "#34d049") }
-                                    GradientStop { position: 0.5; color: !cLight.lit ? (panel.dark ? "#4e4d4c" : "#ededef") : cLight.index === 0 ? (panel.dark ? "#f35d55" : "#fa675f") : (panel.dark ? "#2bc840" : "#28c93f") }
-                                    GradientStop { position: 1.0; color: !cLight.lit ? (panel.dark ? "#4a4948" : "#f4f4f6") : cLight.index === 0 ? (panel.dark ? "#ef6b63" : "#f78b84") : (panel.dark ? "#3ad050" : "#3ed355") }
+                                    GradientStop { position: 0.0; color: cLight._litSpecDark }
+                                    GradientStop { position: 0.26; color: cLight._litSideDark }
+                                    GradientStop { position: 0.74; color: cLight._litSideDark }
+                                    GradientStop { position: 1.0; color: cLight._litSpecDark }
                                 }
                                 Rectangle {
-                                    visible: cLight.lit
-                                    x: 1.75; y: 0.8
-                                    width: parent.width - 3.5; height: 3.8
-                                    radius: 1.9
+                                    anchors.fill: parent
+                                    anchors.margins: 0.85
+                                    radius: width / 2
                                     gradient: Gradient {
-                                        GradientStop { position: 0.0; color: panel.dark ? "#38ffffff" : "#34ffffff" }
-                                        GradientStop { position: 1.0; color: "#00ffffff" }
+                                        GradientStop { position: 0.0; color: cLight._litTop }
+                                        GradientStop { position: 0.45; color: cLight._litMid }
+                                        GradientStop { position: 1.0; color: cLight._litBot }
                                     }
+                                }
+                            }
+                            Rectangle {
+                                visible: cLight.lit && !panel.dark
+                                anchors.fill: parent
+                                radius: width / 2
+                                border.width: 0.75
+                                border.color: cLight._litRimLight
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: cLight._litTop }
+                                    GradientStop { position: 0.48; color: cLight._litMid }
+                                    GradientStop { position: 1.0; color: cLight._litBot }
+                                }
+                            }
+                            Rectangle {
+                                visible: !cLight.lit && panel.dark
+                                anchors.fill: parent
+                                radius: width / 2
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: "#b2b2b1" }
+                                    GradientStop { position: 0.28; color: "#555451" }
+                                    GradientStop { position: 0.72; color: "#52514e" }
+                                    GradientStop { position: 1.0; color: "#aeaead" }
+                                }
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: 0.85
+                                    radius: width / 2
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: "#5b5a58" }
+                                        GradientStop { position: 1.0; color: "#504f4c" }
+                                    }
+                                }
+                            }
+                            Rectangle {
+                                visible: !cLight.lit && !panel.dark
+                                anchors.fill: parent
+                                radius: width / 2
+                                border.width: 0.75
+                                border.color: "#d2d1d5"
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: "#efeff0" }
+                                    GradientStop { position: 0.55; color: "#ebebee" }
+                                    GradientStop { position: 1.0; color: "#ececf1" }
                                 }
                             }
                             Shape {
@@ -659,11 +717,11 @@ Window {
                 width: parent.width
                 height: parent.height - panel.titleBar
 
-                // The strip: the five macOS 27.3 ways to choose (44 pt pitch, y=23.5..53.0 pt).
+                // The strip: the five macOS 27.3 ways to choose (44 pt pitch, y=24..53.5 pt).
                 Row {
                     id: strip
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 1.5
+                    y: 2
             spacing: 0
 
             Repeater {
@@ -672,14 +730,36 @@ Window {
                 Rectangle {
                     id: way
                     required property string modelData
+                    readonly property bool selected: panel.mode === modelData
                     width: 44
-                    height: 30
-                    radius: 7
-                    color: panel.mode === modelData ? panel.chosenFill : "transparent"
-                    border.width: panel.mode === modelData ? 0.75 : 0
-                    border.color: panel.mode === modelData ? panel.chosenRim : "transparent"
+                    height: 29.5
+                    radius: 7.5
+                    color: "transparent"
                     Accessible.role: Accessible.PageTab
                     Accessible.name: ({ wheel: "Color Wheel", sliders: "Color Sliders", palettes: "Color Palettes", spectrum: "Image Palettes", pencils: "Pencils" })[modelData]
+
+                    // macOS 27.3 selected mode-tab vertical specular glass rim.
+                    Rectangle {
+                        visible: way.selected
+                        anchors.fill: parent
+                        radius: way.radius
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: panel.dark ? "#635e5c" : "#f2f2f2" }
+                            GradientStop { position: 0.16; color: panel.dark ? "#55534e" : "#eeeeee" }
+                            GradientStop { position: 0.84; color: panel.dark ? "#54524e" : "#eeeeee" }
+                            GradientStop { position: 1.0; color: panel.dark ? "#625e5b" : "#e8e8e8" }
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: Math.max(0, way.radius - 1)
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: panel.dark ? "#4f4b49" : "#fefefe" }
+                                GradientStop { position: 0.5; color: panel.dark ? "#4a4844" : "#fcfcfc" }
+                                GradientStop { position: 1.0; color: panel.dark ? "#4f4c4a" : "#fcfcfc" }
+                            }
+                        }
+                    }
 
                     // The wheel, small (vivid rainbow matching macOS 27.3 NSColorPanel).
                     Item {
@@ -849,7 +929,8 @@ Window {
 
             // The wheel: hue round it from three o'clock against the clock,
             // saturation out from its middle; brightness on the bar under it,
-            // full at its left.
+            // full at its left. 48-stop cubic smoothstep across each 60° HSV
+            // sector (matching macOS 27.3 NSColorPanel, eliminating spokes).
             Item {
                 id: wheel
                 visible: panel.mode === "wheel"
@@ -866,19 +947,61 @@ Window {
                         strokeColor: "transparent"
                         fillGradient: ConicalGradient {
                             centerX: wheel.r; centerY: wheel.r; angle: 0
-                            GradientStop { position: 0.0; color: "#ff0000" }
-                            GradientStop { position: 0.0833; color: "#ff8000" }
-                            GradientStop { position: 0.1667; color: "#ffff00" }
-                            GradientStop { position: 0.25; color: "#80ff00" }
-                            GradientStop { position: 0.3333; color: "#00ff00" }
-                            GradientStop { position: 0.4167; color: "#00ff80" }
-                            GradientStop { position: 0.5; color: "#00ffff" }
-                            GradientStop { position: 0.5833; color: "#0080ff" }
-                            GradientStop { position: 0.6667; color: "#0000ff" }
-                            GradientStop { position: 0.75; color: "#8000ff" }
-                            GradientStop { position: 0.8333; color: "#ff00ff" }
-                            GradientStop { position: 0.9167; color: "#ff0080" }
-                            GradientStop { position: 1.0; color: "#ff0000" }
+                            // Sector 0: Red -> Yellow (0..60 deg, cubic smoothstep f = t^2*(3-2t))
+                            GradientStop { position: 0.00000; color: "#ff0000" }
+                            GradientStop { position: 0.02083; color: "#ff0b00" }
+                            GradientStop { position: 0.04167; color: "#ff2800" }
+                            GradientStop { position: 0.06250; color: "#ff5100" }
+                            GradientStop { position: 0.08333; color: "#ff8000" }
+                            GradientStop { position: 0.10417; color: "#ffae00" }
+                            GradientStop { position: 0.12500; color: "#ffd700" }
+                            GradientStop { position: 0.14583; color: "#fff400" }
+                            // Sector 1: Yellow -> Green (60..120 deg)
+                            GradientStop { position: 0.16667; color: "#ffff00" }
+                            GradientStop { position: 0.18750; color: "#f4ff00" }
+                            GradientStop { position: 0.20833; color: "#d7ff00" }
+                            GradientStop { position: 0.22917; color: "#aeff00" }
+                            GradientStop { position: 0.25000; color: "#80ff00" }
+                            GradientStop { position: 0.27083; color: "#51ff00" }
+                            GradientStop { position: 0.29167; color: "#28ff00" }
+                            GradientStop { position: 0.31250; color: "#0bff00" }
+                            // Sector 2: Green -> Cyan (120..180 deg)
+                            GradientStop { position: 0.33333; color: "#00ff00" }
+                            GradientStop { position: 0.35417; color: "#00ff0b" }
+                            GradientStop { position: 0.37500; color: "#00ff28" }
+                            GradientStop { position: 0.39583; color: "#00ff51" }
+                            GradientStop { position: 0.41667; color: "#00ff80" }
+                            GradientStop { position: 0.43750; color: "#00ffae" }
+                            GradientStop { position: 0.45833; color: "#00ffd7" }
+                            GradientStop { position: 0.47917; color: "#00fff4" }
+                            // Sector 3: Cyan -> Blue (180..240 deg)
+                            GradientStop { position: 0.50000; color: "#00ffff" }
+                            GradientStop { position: 0.52083; color: "#00f4ff" }
+                            GradientStop { position: 0.54167; color: "#00d7ff" }
+                            GradientStop { position: 0.56250; color: "#00aeff" }
+                            GradientStop { position: 0.58333; color: "#0080ff" }
+                            GradientStop { position: 0.60417; color: "#0051ff" }
+                            GradientStop { position: 0.62500; color: "#0028ff" }
+                            GradientStop { position: 0.64583; color: "#000bff" }
+                            // Sector 4: Blue -> Magenta (240..300 deg)
+                            GradientStop { position: 0.66667; color: "#0000ff" }
+                            GradientStop { position: 0.68750; color: "#0b00ff" }
+                            GradientStop { position: 0.70833; color: "#2800ff" }
+                            GradientStop { position: 0.72917; color: "#5100ff" }
+                            GradientStop { position: 0.75000; color: "#8000ff" }
+                            GradientStop { position: 0.77083; color: "#ae00ff" }
+                            GradientStop { position: 0.79167; color: "#d700ff" }
+                            GradientStop { position: 0.81250; color: "#f400ff" }
+                            // Sector 5: Magenta -> Red (300..360 deg)
+                            GradientStop { position: 0.83333; color: "#ff00ff" }
+                            GradientStop { position: 0.85417; color: "#ff00f4" }
+                            GradientStop { position: 0.87500; color: "#ff00d7" }
+                            GradientStop { position: 0.89583; color: "#ff00ae" }
+                            GradientStop { position: 0.91667; color: "#ff0080" }
+                            GradientStop { position: 0.93750; color: "#ff0051" }
+                            GradientStop { position: 0.95833; color: "#ff0028" }
+                            GradientStop { position: 0.97917; color: "#ff000b" }
+                            GradientStop { position: 1.00000; color: "#ff0000" }
                         }
                         PathAngleArc { centerX: wheel.r; centerY: wheel.r; radiusX: wheel.r; radiusY: wheel.r; startAngle: 0; sweepAngle: 360 }
                     }
@@ -892,7 +1015,6 @@ Window {
                         PathAngleArc { centerX: wheel.r; centerY: wheel.r; radiusX: wheel.r; radiusY: wheel.r; startAngle: 0; sweepAngle: 360 }
                     }
                 }
-                // Brightness darkens the whole of it + subtle macOS hairline rim.
                 Rectangle {
                     anchors.fill: parent
                     radius: wheel.r
@@ -906,15 +1028,16 @@ Window {
                     border.width: 0.5
                     border.color: panel.dark ? "#28ffffff" : "#22000000"
                 }
-                // Where the color is.
+                // Where the color is (macOS 27.3 navy crosshair).
                 Item {
-                    x: wheel.r + panel.saturation * wheel.r * Math.cos(panel.hue * 2 * Math.PI) - 7
-                    y: wheel.r - panel.saturation * wheel.r * Math.sin(panel.hue * 2 * Math.PI) - 7
-                    width: 14
-                    height: 14
-                    Rectangle { anchors.centerIn: parent; width: 9; height: 9; radius: 4.5; color: "transparent"; border.width: 1; border.color: "#555555" }
-                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 1; height: 14; color: "#555555" }
-                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 1; color: "#555555" }
+                    x: wheel.r + panel.saturation * wheel.r * Math.cos(panel.hue * 2 * Math.PI) - 7.5
+                    y: wheel.r - panel.saturation * wheel.r * Math.sin(panel.hue * 2 * Math.PI) - 7.5
+                    width: 15
+                    height: 15
+                    readonly property color ink: "#000a64"
+                    Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: "transparent"; border.width: 1; border.color: parent.ink }
+                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 1; height: 15; color: parent.ink }
+                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 15; height: 1; color: parent.ink }
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -1504,9 +1627,9 @@ Window {
 
             Words {
                 x: 0
-                y: 3.5
+                y: 3
                 text: "Opacity"
-                px: 12
+                px: 11
                 font.weight: 400
                 color: panel.faint
             }
@@ -1603,6 +1726,7 @@ Window {
                 radius: 7
                 textSize: 12
                 name: "Opacity"
+                forceFocus: panel.forceOpacityFocus
                 value: Math.round(panel.colorAlpha * 100) + "%"
                 onEntered: (text) => {
                     const n = parseFloat(text.replace("%", ""));
@@ -1620,12 +1744,12 @@ Window {
             color: panel.rule
         }
 
-        // The color itself (32x32 rounded well) + eyedropper beneath it + 4x10 rounded swatch grid.
+        // The color itself (32x28 rounded well) + eyedropper beneath it + swatchRows x 10 rounded swatch grid.
         Item {
             id: bottom
             y: 38 + panel.pageHeight + panel.opacityHeight + 13
             width: parent.width
-            height: 74
+            height: panel.swatchHeight
 
             property bool draggingWell: false
             property int dropSwatchIndex: -1
@@ -1634,7 +1758,7 @@ Window {
             function swatchAt(px, py) {
                 const col = Math.floor((px - 57) / 19);
                 const row = Math.floor(py / 19);
-                if (col < 0 || col >= 10 || row < 0 || row >= 4)
+                if (col < 0 || col >= 10 || row < 0 || row >= panel.swatchRows)
                     return -1;
                 return row * 10 + col;
             }
@@ -1744,7 +1868,7 @@ Window {
                 }
             }
             Repeater {
-                model: panel.swatches
+                model: panel.swatches.slice(0, panel.swatchRows * 10)
                 Rectangle {
                     id: cell
                     required property string modelData
