@@ -1257,6 +1257,15 @@ def _recover_rename_journal(root: Path, entries: dict[str, Any] | None = None) -
             remaining.reverse()
             atomic_write_text(journal_path, json.dumps(remaining, indent=2) + "\n", mode=0o600)
 
+    # Clean up any stale atomic temp files left behind if writing the rename journal was interrupted.
+    if root.is_dir():
+        for jtmp in sorted(root.glob(f".{_RENAME_JOURNAL_NAME}.*.tmp")):
+            if jtmp.is_file() and not jtmp.is_symlink():
+                try:
+                    jtmp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
     # Also recover any unjournaled orphan .ambrosia-rename-*.tmp whose hash matches a missing entry.
     if entries is not None and root.is_dir():
         for cand in sorted(root.glob(".ambrosia-rename-*.tmp")):
@@ -1457,7 +1466,14 @@ def _sync_file_safely(
                 entries[key] = prev
                 return "skipped_deleted"
         # Skip downloading when the server gave a non-empty rev that matches our last synced rev.
+        # If a prior rename/swap moved the file into place before state was saved, reconcile
+        # prev["name"] when dest already holds this entry's exact hash.
         if prev is not None and remote_rev and prev.get("rev") == remote_rev and (prev.get("hash") or prev.get("conflictHash")):
+            if old_name != dest.name and prev.get("hash"):
+                dest_bytes = _read_regular_bytes(dest)
+                if dest_bytes is not None and _sha256_bytes(dest_bytes) == prev.get("hash"):
+                    prev["name"] = dest.name
+                    entries[key] = prev
             return "unchanged_rev"
 
     remote_bytes = fetch_bytes()
