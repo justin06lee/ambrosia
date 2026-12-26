@@ -31,7 +31,7 @@ Item {
         anchors.fill: parent
         visible: !icon.showsThumb
         source: icon.kind === "folder" && icon.tint !== "" && Prefs.tintFolders ? "image://folder/" + icon.tint
-            : "qrc:/qt/qml/Files/art/" + (icon.kind === "folder" ? "folder" : icon.audio ? "audio" : icon.size <= 32 ? "document-small" : "document") + ".svg"
+            : "qrc:/qt/qml/Files/art/" + (icon.kind === "folder" ? "folder" : icon.audio ? "audio" : icon.kind === "image" ? "image-doc" : icon.size <= 32 ? "document-small" : "document") + ".svg"
         sourceSize: Qt.size(icon.size * 2, icon.size * 2)
         smooth: true
         mipmap: true
