@@ -529,7 +529,7 @@ Window {
                     width: 11.5
                     height: parent.height - 8
                     policy: Controls.ScrollBar.AlwaysOn
-                    minimumSize: 0.14
+                    minimumSize: Math.min(1, 20 / Math.max(1, height))
                     background: Rectangle {
                         radius: width / 2
                         color: panel.dark ? "#433b35" : "#dedddc"
@@ -537,8 +537,8 @@ Window {
                     contentItem: Rectangle {
                         implicitWidth: 7.5
                         radius: 3.75
-                        color: panel.dark ? "#8b837c" : "#a8a7a6"
-                        opacity: thumb.active ? 1 : 0.88
+                        color: panel.dark ? "#6c655f" : "#a8a7a6"
+                        opacity: thumb.active ? 1 : 0.92
                     }
                 }
                 delegate: Item {
@@ -547,14 +547,14 @@ Window {
                     readonly property bool heading: modelData.family === ""
                     readonly property bool chosen: !heading && modelData.family === panel.family
                     width: names.width
-                    height: heading ? 46 : 32
+                    height: heading ? 44 : 32
                     Accessible.role: heading ? Accessible.Heading : Accessible.ListItem
                     Accessible.name: heading ? modelData.letter : modelData.family
 
                     Words {
                         visible: row.heading
                         x: 14
-                        y: 22.5
+                        y: 22
                         text: row.modelData.letter
                         px: 11
                         font.weight: 700
@@ -571,7 +571,7 @@ Window {
                     }
                     Rectangle {
                         visible: !row.heading
-                        x: 11
+                        x: 13
                         y: 3
                         width: 26
                         height: 26
@@ -1138,7 +1138,7 @@ Window {
                     font.styleName: faceRow.modelData
                     font.weight: faceInfo ? faceInfo.weight : 400
                     font.italic: faceInfo ? Boolean(faceInfo.italic) : false
-                    font.hintingPreference: Font.PreferNoHinting
+                    font.hintingPreference: (faceInfo && faceInfo.weight < 400) ? Font.PreferFullHinting : Font.PreferNoHinting
                     font.pixelSize: 13
                     color: panel.ink
                     renderType: Text.NativeRendering
@@ -1152,7 +1152,7 @@ Window {
                 // macOS 27.3 favorite star on selected, starred, or hovered typeface row.
                 Item {
                     visible: faceRow.chosen || panel.favoriteFaces.includes(faceRow.modelData) || faceMouse.containsMouse || starMouse.containsMouse
-                    x: parent.width - 56.5
+                    x: parent.width - 58.0
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     width: 21

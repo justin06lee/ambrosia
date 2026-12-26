@@ -170,6 +170,7 @@ Window {
             width: field.width - x - 10
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: 0.03
             color: field.secondaryValue ? (Theme.dark ? "#e2e1e1" : "#2c2c2c") : (Theme.dark ? "#ffffff" : "#000000")
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
