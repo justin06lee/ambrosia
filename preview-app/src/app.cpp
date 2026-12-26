@@ -466,6 +466,14 @@ int App::imageDpi(const QUrl &file) const
     return qMax(1, qRound(picture.dotsPerMeterX() * 0.0254));
 }
 
+qint64 App::fileSize(const QUrl &file) const
+{
+    if (!file.isLocalFile())
+        return 0;
+    const QFileInfo fi(file.toLocalFile());
+    return fi.exists() ? fi.size() : 0;
+}
+
 bool App::flip(const QUrl &file, int quarterTurns, bool sideways)
 {
     return change(file, quarterTurns, [&](const QImage &picture) {

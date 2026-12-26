@@ -12,15 +12,13 @@ Item {
     property real cardRadius: 16
     property alias cardItem: card
 
-    property int level: 0 // 0=Fastest, 1=2-pass, 2=3-pass DOE, 3=7-pass DOD
+    property int level: 0 // 0=Fastest (quick erase), 1=Zero-fill (single pass via UDisks2 erase="zero")
     property string detailOverride: ""
     property var onDone: null
 
     readonly property var descriptions: [
         "This option does not securely erase the files on the disk. A disk recovery application may be able to recover the files.",
-        "This option writes a pass of random data and then a single pass of zeros over the entire disk. It erases the information used to access your files and writes over the data 2 times.",
-        "This option is US Department of Energy (DOE) compliant for securely erasing magnetic media. It writes two passes of random data followed by a single pass of known data over the entire disk.",
-        "This option meets the US Department of Defense (DOD) 5220-22 M standard for securely erasing magnetic media. It erases the information used to access your files and write over the data 7 times."
+        "This option writes a single pass of zeros over the entire disk before formatting. Multi-pass random, DOE, and DoD overwrites are not available."
     ]
 
     readonly property color ground: dark ? "#272727" : "#ffffff"
@@ -35,7 +33,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(initialLevel, cb) {
-        level = Math.max(0, Math.min(3, initialLevel || 0));
+        level = Math.max(0, Math.min(1, initialLevel > 0 ? 1 : 0));
         onDone = cb || null;
         visible = true;
     }
@@ -135,9 +133,9 @@ Item {
                 color: sheet.trackFill
             }
 
-            // 4 tick dots below track (y = 14 -> 94pt, 2×2pt circles).
+            // 2 honest stops below track (0 = Fastest, 1 = Zero-fill 1-pass).
             Repeater {
-                model: [10, 123, 236.5, 350.5]
+                model: [10, 350.5]
                 Rectangle {
                     required property real modelData
                     x: modelData
@@ -149,11 +147,11 @@ Item {
                 }
             }
 
-            // Pill knob (20×16 pt, radius 8, moves across 4 discrete stops).
+            // Pill knob (20×16 pt, radius 8, moves across the 2 backed stops).
             Rectangle {
                 id: knob
-                readonly property var stopXs: [0, 113.5, 227.5, 341.5]
-                x: stopXs[sheet.level]
+                readonly property var stopXs: [0, 341.5]
+                x: stopXs[Math.max(0, Math.min(1, sheet.level))]
                 y: 0
                 width: 20
                 height: 16
@@ -167,7 +165,7 @@ Item {
                 anchors.fill: parent
                 function pick(mx) {
                     const t = Math.max(0, Math.min(1, (mx - 10) / (sliderBox.width - 20)));
-                    sheet.level = Math.round(t * 3);
+                    sheet.level = Math.round(t);
                 }
                 onPressed: (mouse) => pick(mouse.x)
                 onPositionChanged: (mouse) => { if (pressed) pick(mouse.x); }
@@ -196,7 +194,7 @@ Item {
             y: 104
             width: 70
             height: 14
-            text: "Most Secure"
+            text: "Zero-fill"
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -213,7 +211,7 @@ Item {
             x: 20
             y: 126.5
             width: 382
-            text: sheet.detailOverride !== "" ? sheet.detailOverride : sheet.descriptions[sheet.level]
+            text: sheet.detailOverride !== "" ? sheet.detailOverride : sheet.descriptions[Math.max(0, Math.min(1, sheet.level))]
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
