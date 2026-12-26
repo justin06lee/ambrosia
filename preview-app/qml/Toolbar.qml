@@ -182,7 +182,6 @@ Item {
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         font.pixelSize: 15
         font.weight: 600
-        font.letterSpacing: -0.25
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
         function openPathPopup() {
             const cur = toolbar.window.activeFile;
