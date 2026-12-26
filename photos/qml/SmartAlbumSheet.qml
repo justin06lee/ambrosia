@@ -40,7 +40,7 @@ Item {
         : (dark ? "#3f3e3e" : "#e0e0e0")
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dfdfdf"
-    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
@@ -395,7 +395,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
                 text: "OK"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
