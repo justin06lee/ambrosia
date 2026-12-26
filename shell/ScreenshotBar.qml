@@ -52,9 +52,9 @@ Item {
         radius: 16
         tint: Theme.dark ? "#414141" : "#e3e3e3"
         rimColor: Theme.dark ? "#5d5d5d" : "#f5f5f5"
-        edgeColor: Theme.dark ? "#181818" : "#b0b0b0"
+        edgeColor: Theme.dark ? "#191919" : "#b2b2b2"
         shadow: Theme.color.shadow.popover
-        ring: true
+        ring: false
     }
 
     // Close circle (⊗) at cx=23.0, cy=25.5
@@ -380,9 +380,10 @@ Item {
             Label {
                 text: "Options"
                 style: Theme.text.body
-                font.weight: Font.Normal
+                font.weight: Font.Medium
                 color: bar.ink
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
             }
             Shape {
                 width: 7.5
@@ -391,7 +392,7 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeColor: bar.ink
-                    strokeWidth: 1.5
+                    strokeWidth: 1.35
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
@@ -424,17 +425,18 @@ Item {
         color: actMouse.pressed
             ? Theme.accent.pressed
             : (Theme.accentName === "blue" && !Theme.increaseContrast
-                ? (Theme.dark ? "#00c0ff" : "#007aff")
+                ? (Theme.dark ? "#00c4ff" : "#007bee")
                 : Theme.accent.bg)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(0, 0, 0, 0.35)
 
         Label {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
             style: Theme.text.body
             font.pixelSize: 13
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
             color: Theme.accent.fg
         }
 

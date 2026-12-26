@@ -43,7 +43,7 @@ Window {
     readonly property color titleBarLine: "transparent"
     readonly property color titleInk: dark ? "#a29c9e" : "#646463"
     readonly property color ground: dark ? "#292623" : "#ffffff"
-    readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a85" : "#8c8c8c") : (dark ? "#42413c" : "#18000000")
+    readonly property color panelRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8c8a85" : "#8c8c8c") : (dark ? "#42413d" : "transparent")
     readonly property color rule: Theme.increaseContrast ? (dark ? "#82807e" : "#969696") : (dark ? "#3f3d3b" : "#e5e5e5")
     readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#858483" : "#8c8c8c") : (dark ? "#333231" : "#eeeeee")
@@ -61,9 +61,10 @@ Window {
         Platform.MenuItem { text: "Select All"; enabled: saveEditMenu.field !== null && saveEditMenu.field.text.length > 0; onTriggered: if (saveEditMenu.field) saveEditMenu.field.selectAll() }
     }
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
+    readonly property color selectionFill: Theme.accentName === "blue" ? (dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
     readonly property color push: dark ? "#3b3937" : "#efefef"
-    readonly property color ink: colors.label.primary
-    readonly property color quiet: dark ? "#a7a5a4" : "#7a7a7a"
+    readonly property color ink: dark ? "#e4e4e3" : "#282828"
+    readonly property color quiet: dark ? "#a6a5a4" : "#8b8b8b"
 
     // Where this app last saved (one file for every app, a part each).
     Settings {
@@ -365,6 +366,7 @@ Window {
         }
         Words {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: button.text
             font.weight: button.lit ? Font.DemiBold : Font.Medium
             color: button.lit ? Theme.accent.fg : panel.ink
@@ -393,8 +395,9 @@ Window {
             Words {
                 x: 19
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: panel.title
-                font.weight: Font.DemiBold
+                font.weight: Font.Bold
                 color: panel.looksActive ? panel.titleInk : panel.quiet
             }
             DragHandler { target: null; onActiveChanged: if (active) panel.startSystemMove() }
@@ -416,7 +419,7 @@ Window {
             Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
             Keys.onPressed: (event) => panel.typed(event)
 
-            Words { x: 93 - implicitWidth; y: 48 + (24 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
+            Words { x: 92 - implicitWidth; y: 48.5 + (24 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
             Item {
                 x: 100
                 y: 48
@@ -449,9 +452,9 @@ Window {
                     font.pixelSize: 13
                     font.weight: 400
                     font.variableAxes: ({ "opsz": 13 })
-                    color: panel.ink
-                    selectionColor: Theme.textHighlight
-                    selectedTextColor: panel.ink
+                    color: panel.dark ? "#ffffff" : "#000000"
+                    selectionColor: panel.selectionFill
+                    selectedTextColor: panel.dark ? "#ffffff" : "#000000"
                     renderType: Text.NativeRendering
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
@@ -497,9 +500,9 @@ Window {
                     font.pixelSize: 13
                     font.weight: 400
                     font.variableAxes: ({ "opsz": 13 })
-                    color: panel.ink
-                    selectionColor: Theme.textHighlight
-                    selectedTextColor: panel.ink
+                    color: panel.dark ? "#ffffff" : "#000000"
+                    selectionColor: panel.selectionFill
+                    selectedTextColor: panel.dark ? "#ffffff" : "#000000"
                     renderType: Text.NativeRendering
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
@@ -613,7 +616,7 @@ Window {
                     }
                 }
             }
-            Words { x: 92 - implicitWidth; y: 121 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
+            Words { x: 92 - implicitWidth; y: 120.5 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
             PrefPopup {
                 id: where
                 x: 100
@@ -622,7 +625,7 @@ Window {
                 height: 24
                 dark: panel.dark
                 color: panel.push
-                textInset: 31
+                textInset: 30
                 // Tab stays in the field, as on a Mac.
                 activeFocusOnTab: false
                 // Where it goes, the places at hand, and any other.
