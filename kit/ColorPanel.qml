@@ -227,10 +227,10 @@ Window {
     readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 55 + 20
     title: "Colors"
     flags: Qt.Tool | Qt.FramelessWindowHint
-    width: 268
+    width: 266
     height: tall
-    minimumWidth: 268
-    maximumWidth: 268
+    minimumWidth: 266
+    maximumWidth: 266
     minimumHeight: tall
     maximumHeight: tall
     color: "transparent"
@@ -251,6 +251,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(px)
         font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
@@ -379,6 +380,7 @@ Window {
         property string value
         property string name
         property bool letters: false
+        property bool forceFocus: false
         signal entered(string text)
         signal stepped(int by)
         width: 48
@@ -386,9 +388,9 @@ Window {
         radius: 6
         color: panel.field
         border.width: 1
-        border.color: input.activeFocus ? "transparent" : panel.fieldRim
+        border.color: (input.activeFocus || figure.forceFocus) ? "transparent" : panel.fieldRim
         Rectangle {
-            visible: input.activeFocus
+            visible: input.activeFocus || figure.forceFocus
             anchors.fill: parent
             anchors.margins: -2.5
             radius: parent.radius + 2.5
@@ -406,15 +408,17 @@ Window {
             anchors.fill: parent
             anchors.leftMargin: 4
             anchors.rightMargin: 4
+            anchors.topMargin: 0.5
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             color: panel.ink
-            selectionColor: Theme.textHighlight
-            selectedTextColor: panel.ink
+            selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+            selectedTextColor: panel.dark ? "#ffffff" : "#000000"
             renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
@@ -641,10 +645,10 @@ Window {
                 }
                 Words {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 1
+                    anchors.verticalCenterOffset: 2
                     text: "Colors"
-                    px: 12
-                    font.weight: Font.Normal
+                    px: 11
+                    font.weight: 500
                     color: panel.active ? (panel.dark ? "#a6a5a4" : "#646464") : (panel.dark ? "#666564" : "#b8b8b8")
                 }
             }
@@ -1499,7 +1503,7 @@ Window {
 
             Words {
                 x: 0
-                y: 0
+                y: 3
                 text: "Opacity"
                 px: 12
                 font.weight: 400
@@ -1638,7 +1642,7 @@ Window {
                 x: 20
                 y: 0
                 width: 32
-                height: 32
+                height: 28
                 radius: 6
                 color: panel.value
                 border.width: 1
@@ -1707,10 +1711,10 @@ Window {
             Item {
                 visible: true
                 opacity: panel.canDrop ? 1.0 : 0.78
-                x: 26
-                y: 38
-                width: 20
-                height: 20
+                x: 25
+                y: 35
+                width: 21
+                height: 21
                 Accessible.role: Accessible.Button
                 Accessible.name: "Pick a color from the screen"
                 Shape {
