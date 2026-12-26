@@ -12,6 +12,8 @@ Page {
     readonly property var off: Preferences.all.searchOff ?? []
     readonly property bool relatedContent: Preferences.all.searchRelatedContent ?? true
     readonly property bool improveSearch: Preferences.all.searchImprove ?? true
+    readonly property bool clipboardSearch: Preferences.all.searchClipboard ?? false
+    readonly property string clipboardDuration: Preferences.all.searchClipboardDuration ?? "8h"
 
     function showPrivacyHelp() {
         page.settings.showHelp(
@@ -62,18 +64,18 @@ Page {
             height: 70.5
             Label {
                 x: Look.boxPadding
-                y: 12
+                y: 10.5
                 text: qsTr("Show Related Content")
             }
             Switch {
                 x: parent.width - Look.boxPadding - width
-                y: 10
+                y: 9
                 checked: page.relatedContent
                 onToggled: Preferences.set("searchRelatedContent", !page.relatedContent)
             }
             Label {
                 x: Look.boxPadding
-                y: 33
+                y: 31.5
                 width: parent.width - 2 * Look.boxPadding
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
@@ -134,7 +136,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 32.5
+            height: 35.5
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -149,10 +151,10 @@ Page {
         }
         Item {
             width: parent.width
-            height: 86
+            height: 83
             Label {
                 x: Look.boxPadding
-                y: 10
+                y: 9
                 width: parent.width - 2 * Look.boxPadding
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
@@ -188,9 +190,10 @@ Page {
         Repeater {
             model: [
                 { kind: "apps", name: qsTr("Apps") },
-                { kind: "clipboard", name: qsTr("Clipboard") },
                 { kind: "files", name: qsTr("Files") },
                 { kind: "folders", name: qsTr("Folders") },
+                { kind: "phoneApps", name: qsTr("Phone Apps") },
+                { kind: "menuItems", name: qsTr("Menu Items") },
             ]
             FormRow {
                 id: kind
@@ -217,46 +220,81 @@ Page {
     }
 
     Box {
-        FormRow {
-            label: qsTr("Results from Apps")
-            description: qsTr("Allows content from apps to appear in Spotlight.")
+        Item {
+            width: parent.width
+            height: 65.5
+            Label {
+                x: Look.boxPadding
+                y: 10.5
+                text: qsTr("Results from Clipboard")
+            }
+            Label {
+                x: Look.boxPadding
+                y: 29
+                width: clipboardSwitch.x - x - 12
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                text: qsTr("Allow Spotlight to search and display items you\u2019ve copied to your clipboard. Personal and sensitive information may appear in search results.")
+            }
+            Switch {
+                id: clipboardSwitch
+                x: parent.width - Look.boxPadding - width
+                y: 25.5
+                checked: page.clipboardSearch
+                onToggled: Preferences.set("searchClipboard", !page.clipboardSearch)
+            }
         }
-        Repeater {
-            model: [
-                { kind: "calculator", name: qsTr("Calculator"), icon: "accessories-calculator" },
-                { kind: "calendar", name: qsTr("Calendar"), icon: "org.ambrosia.calendar" },
-                { kind: "contacts", name: qsTr("Contacts"), icon: "org.ambrosia.mail" },
-                { kind: "mail", name: qsTr("Mail"), icon: "org.ambrosia.mail" },
-                { kind: "music", name: qsTr("Music"), icon: "org.ambrosia.music" },
-                { kind: "notes", name: qsTr("Notes"), icon: "org.ambrosia.notes" },
-                { kind: "reminders", name: qsTr("Reminders"), icon: "org.ambrosia.reminders" },
-                { kind: "settings", name: qsTr("System Settings"), icon: "org.ambrosia.settings" },
-                { kind: "web", name: qsTr("Websites"), icon: "internet-web-browser" },
-            ]
-            Item {
-                id: app
-                required property var modelData
-                width: parent.width
-                height: 41
-                Image {
-                    x: Look.boxPadding
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 20
-                    height: 20
-                    sourceSize: Qt.size(40, 40)
-                    source: "image://icon/" + app.modelData.icon
-                }
-                Label {
-                    x: 38
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: app.modelData.name
-                }
-                Switch {
-                    x: parent.width - Look.boxPadding - width
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: !page.off.includes(app.modelData.kind)
-                    onToggled: page.allow(app.modelData.kind, !checked)
-                }
+        Item {
+            width: parent.width
+            height: 41
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Clipboard history is available in Spotlight")
+            }
+            PopUpButton {
+                enabled: page.clipboardSearch
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                items: [
+                    { text: qsTr("30 minutes"), value: "30m" },
+                    { text: qsTr("8 hours"), value: "8h" },
+                    { text: qsTr("7 days"), value: "7d" },
+                ]
+                current: page.clipboardDuration
+                onChosen: (value) => Preferences.set("searchClipboardDuration", value)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 44.5
+            PushButton {
+                enabled: page.clipboardSearch
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Clear Clipboard History")
+                onClicked: confirmSheet.ask("clipboard", qsTr("Clear Clipboard History?"), qsTr("All recent clipboard entries stored for Spotlight search will be cleared."), qsTr("Clear"))
+            }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 35.5
+        Row {
+            anchors.right: parent.right
+            y: 11.5
+            spacing: 10
+            PushButton {
+                text: qsTr("Search Privacy\u2026")
+                onClicked: page.showPrivacyHelp()
+            }
+            HelpButton {
+                topic: "spotlight"
             }
         }
     }
