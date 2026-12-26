@@ -98,7 +98,7 @@ Item {
         elide: Text.ElideRight
         text: toolbar.settings.title
         style: Theme.text.title3
-        color: toolbar.settings.looksActive ? Theme.color.label.primary : Theme.color.label.tertiary
+        color: toolbar.settings.looksActive ? Look.titleInk : Theme.color.label.tertiary
         opacity: toolbar.showsTitle ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
     }

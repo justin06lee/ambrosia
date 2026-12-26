@@ -118,6 +118,7 @@ QtObject {
 
     // Colors, light and dark (true sRGB calibrated from active macOS 27.3 Golden Gate System Settings).
     readonly property color window: dark ? "#242322" : "#ffffff"
+    readonly property color titleInk: dark ? "#ecebeb" : "#575756"
     readonly property color sidebar: dark ? "#2f2a27" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.

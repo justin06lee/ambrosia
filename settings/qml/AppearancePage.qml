@@ -317,6 +317,7 @@ Page {
                     readonly property color pillRim: Look.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.88)
                     readonly property color pillEdge: Look.dark ? Qt.rgba(0, 0, 0, 0.32) : Qt.rgba(0, 0, 0, 0.09)
                     readonly property color pillInk: Look.dark ? "#f5f5f7" : "#1d1d1f"
+                    readonly property color searchPlaceholderInk: Look.dark ? Qt.rgba(1, 1, 1, 0.58) : Qt.rgba(0, 0, 0, 0.44)
 
                     // Share + More glass pill
                     Item {
@@ -340,32 +341,32 @@ Page {
                         }
                         Row {
                             anchors.centerIn: parent
-                            spacing: 16
+                            spacing: 14
                             // Share box-with-up-arrow vector glyph
                             Shape {
-                                width: 14; height: 16; anchors.verticalCenter: parent.verticalCenter
+                                width: 17; height: 20; anchors.verticalCenter: parent.verticalCenter
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
-                                    strokeColor: previewToolbar.pillInk; strokeWidth: 1.5; fillColor: "transparent"
+                                    strokeColor: previewToolbar.pillInk; strokeWidth: 1.75; fillColor: "transparent"
                                     capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
-                                    startX: 7; startY: 9.5
-                                    PathLine { x: 7; y: 1.5 }
-                                    PathMove { x: 4; y: 4.5 }
-                                    PathLine { x: 7; y: 1.5 }
-                                    PathLine { x: 10; y: 4.5 }
-                                    PathMove { x: 4; y: 6.5 }
-                                    PathLine { x: 2; y: 6.5 }
-                                    PathLine { x: 2; y: 14.5 }
-                                    PathLine { x: 12; y: 14.5 }
-                                    PathLine { x: 12; y: 6.5 }
-                                    PathLine { x: 10; y: 6.5 }
+                                    startX: 8.5; startY: 11.5
+                                    PathLine { x: 8.5; y: 1.5 }
+                                    PathMove { x: 4.8; y: 5.2 }
+                                    PathLine { x: 8.5; y: 1.5 }
+                                    PathLine { x: 12.2; y: 5.2 }
+                                    PathMove { x: 4.8; y: 7.5 }
+                                    PathLine { x: 2.2; y: 7.5 }
+                                    PathLine { x: 2.2; y: 18.2 }
+                                    PathLine { x: 14.8; y: 18.2 }
+                                    PathLine { x: 14.8; y: 7.5 }
+                                    PathLine { x: 12.2; y: 7.5 }
                                 }
                             }
                             Row {
-                                spacing: 3; anchors.verticalCenter: parent.verticalCenter
+                                spacing: 3.5; anchors.verticalCenter: parent.verticalCenter
                                 Repeater {
                                     model: 3
-                                    Rectangle { width: 3; height: 3; radius: 1.5; color: previewToolbar.pillInk }
+                                    Rectangle { width: 3.5; height: 3.5; radius: 1.75; color: previewToolbar.pillInk }
                                 }
                             }
                         }
@@ -393,9 +394,9 @@ Page {
                         }
                         // Overlapping tabs glyph
                         Item {
-                            anchors.centerIn: parent; width: 15; height: 15
-                            Rectangle { x: 0; y: 3.5; width: 10.5; height: 10.5; radius: 2.5; color: "transparent"; border.width: 1.5; border.color: previewToolbar.pillInk }
-                            Rectangle { x: 4.5; y: 0; width: 10.5; height: 10.5; radius: 2.5; color: "transparent"; border.width: 1.5; border.color: previewToolbar.pillInk; opacity: 0.82 }
+                            anchors.centerIn: parent; width: 18; height: 18
+                            Rectangle { x: 0; y: 4.5; width: 13; height: 13; radius: 3; color: "transparent"; border.width: 1.7; border.color: previewToolbar.pillInk }
+                            Rectangle { x: 5; y: 0; width: 13; height: 13; radius: 3; color: "transparent"; border.width: 1.7; border.color: previewToolbar.pillInk; opacity: 0.85 }
                         }
                     }
 
@@ -420,17 +421,16 @@ Page {
                             border.width: 0.85; border.color: previewToolbar.pillRim
                         }
                         Row {
-                            x: 13
+                            x: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 7
-                            Glyph { name: "search"; size: 14; color: previewToolbar.pillInk; anchors.verticalCenter: parent.verticalCenter }
+                            spacing: 6.5
+                            Glyph { name: "search"; size: 16.5; color: previewToolbar.searchPlaceholderInk; anchors.verticalCenter: parent.verticalCenter }
                             Text {
                                 text: qsTr("Search")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 14
                                 font.weight: 500
-                                color: previewToolbar.pillInk
-                                opacity: 0.80
+                                color: previewToolbar.searchPlaceholderInk
                                 anchors.verticalCenter: parent.verticalCenter
                                 renderType: Text.NativeRendering
                                 font.variableAxes: ({ "opsz": 14 })
@@ -547,22 +547,42 @@ Page {
                                     if (!ctx) return;
                                     ctx.clearRect(0, 0, width, height);
                                     var cx = width / 2, cy = height / 2, r = 11.8;
-                                    var steps = 90;
+                                    // Measured macOS 27.3 Multicolor wheel RGB stops every 30° from 0° (3 o'clock) clockwise
+                                    var stops = [
+                                        [253, 31, 43],   // 0° red
+                                        [252, 159, 3],   // 30° orange
+                                        [187, 184, 16],  // 60° warm yellow
+                                        [130, 185, 57],  // 90° leaf green
+                                        [54, 186, 147],  // 120° mint-teal
+                                        [3, 185, 214],   // 150° cyan
+                                        [24, 151, 221],  // 180° sky blue
+                                        [50, 113, 228],  // 210° cobalt blue
+                                        [76, 90, 232],   // 240° indigo
+                                        [121, 68, 223],  // 270° purple
+                                        [169, 50, 211],  // 300° violet
+                                        [253, 52, 142]   // 330° pink
+                                    ];
+                                    var steps = 96;
                                     for (var i = 0; i < steps; i++) {
                                         var a0 = (i / steps) * Math.PI * 2;
                                         var a1 = ((i + 1.5) / steps) * Math.PI * 2;
-                                        // Match macOS 27.3 hue orientation: red right, orange/yellow bottom-right, green bottom, cyan/blue left, purple/pink top
-                                        var hue = (i / steps) * 360;
+                                        var pos = (i / steps) * 12;
+                                        var i0 = Math.floor(pos) % 12;
+                                        var i1 = (i0 + 1) % 12;
+                                        var f = pos - Math.floor(pos);
+                                        var cr = Math.round(stops[i0][0] + (stops[i1][0] - stops[i0][0]) * f);
+                                        var cg = Math.round(stops[i0][1] + (stops[i1][1] - stops[i0][1]) * f);
+                                        var cb = Math.round(stops[i0][2] + (stops[i1][2] - stops[i0][2]) * f);
                                         ctx.beginPath();
                                         ctx.moveTo(cx, cy);
                                         ctx.arc(cx, cy, r, a0, a1, false);
                                         ctx.closePath();
-                                        ctx.fillStyle = "hsl(" + hue + ", 92%, 54%)";
+                                        ctx.fillStyle = "rgb(" + cr + "," + cg + "," + cb + ")";
                                         ctx.fill();
                                     }
                                     var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-                                    g.addColorStop(0.0, "rgba(255,255,255,0.22)");
-                                    g.addColorStop(0.45, "rgba(255,255,255,0.0)");
+                                    g.addColorStop(0.0, "rgba(6,182,214,0.38)");
+                                    g.addColorStop(0.45, "rgba(6,182,214,0.0)");
                                     g.addColorStop(1.0, "rgba(0,0,0,0.06)");
                                     ctx.beginPath();
                                     ctx.arc(cx, cy, r, 0, Math.PI * 2);
