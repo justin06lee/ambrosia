@@ -76,6 +76,7 @@ Item {
             color: Look.track
         }
         Rectangle {
+            visible: slider.value > 0
             y: (parent.height - height) / 2
             width: knob.x + knob.width / 2
             height: Look.sliderTrack
@@ -88,10 +89,10 @@ Item {
                 required property int index
                 x: Look.sliderKnobWidth / 2 + index * (groove.width - Look.sliderKnobWidth) / Math.max(1, slider.ticks - 1) - width / 2
                 y: (groove.height + Look.sliderTrack) / 2 + 2.5
-                width: 1.5
-                height: 1.5
-                radius: 0.75
-                color: Look.dark ? "#6b6968" : "#c4c4c4"
+                width: 2
+                height: 2
+                radius: 1
+                color: Look.dark ? "#7b7a7a" : "#c4c4c4"
             }
         }
         Rectangle {
