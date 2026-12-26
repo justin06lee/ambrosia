@@ -130,6 +130,7 @@ QtObject {
     readonly property real previewNameGap: 43.0
     readonly property int previewKindGap: 20
     readonly property real previewInfoGap: 24.0
+    readonly property int previewColumnWidth: 243
     readonly property int previewColumnMin: 200
     // The quick actions under a preview, in its last 70 points: buttons 76
     // apart, centred, each a glyph and its name.
