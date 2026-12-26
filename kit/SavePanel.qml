@@ -338,6 +338,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(px)
         font.variableAxes: ({ "opsz": px })
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -355,7 +356,7 @@ Window {
         height: 24
         radius: 6
         readonly property bool lit: primary && enabled && panel.looksActive
-        color: lit ? Theme.accent.bg : panel.push
+        color: lit ? (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg) : panel.push
         Accessible.role: Accessible.Button
         Accessible.name: text
         Rectangle {
@@ -368,7 +369,7 @@ Window {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
             text: button.text
-            font.weight: button.lit ? Font.DemiBold : Font.Medium
+            font.weight: button.lit ? 500 : 400
             color: button.lit ? Theme.accent.fg : panel.ink
             opacity: button.enabled ? 1 : 0.35
         }
@@ -446,11 +447,13 @@ Window {
                     x: 7
                     width: parent.width - 14
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     clip: true
                     focus: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#ffffff" : "#000000"
                     selectionColor: panel.selectionFill
@@ -616,7 +619,7 @@ Window {
                     }
                 }
             }
-            Words { x: 92 - implicitWidth; y: 120.5 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
+            Words { x: 92 - implicitWidth; y: 120 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
             PrefPopup {
                 id: where
                 x: 100

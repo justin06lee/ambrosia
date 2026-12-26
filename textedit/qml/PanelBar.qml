@@ -95,17 +95,17 @@ Rectangle {
                     visible: !light.lit
                     anchors.fill: parent
                     radius: bar.lightSize / 2
-                    color: bar.dark ? "#575655" : "#f0f0f2"
-                    border.width: bar.dark ? 0.5 : 0.75
-                    border.color: bar.dark ? "#6b6a69" : "#d4d3d7"
+                    color: bar.dark ? "#585656" : "#efeff3"
+                    border.width: 0.5
+                    border.color: bar.dark ? "#9a9999" : "#d0d0d5"
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: bar.dark ? "#5c5b5a" : "#f5f5f7" }
-                            GradientStop { position: 0.55; color: bar.dark ? "#555453" : "#efeff1" }
-                            GradientStop { position: 1.0; color: bar.dark ? "#525150" : "#ebecef" }
+                            GradientStop { position: 0.0; color: bar.dark ? "#5e5b5a" : "#f5f5f9" }
+                            GradientStop { position: 0.55; color: bar.dark ? "#585656" : "#efeff3" }
+                            GradientStop { position: 1.0; color: bar.dark ? "#545352" : "#f1f2f5" }
                         }
                     }
                 }

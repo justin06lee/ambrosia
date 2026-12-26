@@ -98,6 +98,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 700
+        font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: ({ "opsz": 11 })
         topPadding: 0.5
         color: panel.ink
@@ -134,7 +135,7 @@ Window {
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 7
-            anchors.topMargin: -1
+            anchors.topMargin: -0.5
             verticalAlignment: TextInput.AlignVCenter
             horizontalAlignment: TextInput.AlignRight
             enabled: panel.on
@@ -142,6 +143,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             color: panel.on ? panel.ink : panel.digitsOff
@@ -205,6 +207,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             color: push.able ? panel.ink : panel.faint
             renderType: Text.NativeRendering
@@ -404,6 +407,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             color: panel.on ? panel.ink : panel.faint
             renderType: Text.NativeRendering

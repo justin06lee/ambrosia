@@ -433,11 +433,11 @@ Item {
         }
     }
 
-    // Full-width macOS 27.3 Search capsule directly at top: x=10, y=9.5, w=300, h=28, radius=14
+    // Full-width macOS 27.3 Search capsule directly at top: x=10, y=10, w=300, h=28, radius=14
     Item {
         id: header
         x: 10
-        y: 9.5
+        y: 10
         width: 300
         height: 28
 
@@ -651,11 +651,12 @@ Item {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
+                    anchors.verticalCenterOffset: 1
                     visible: field.text === ""
                     text: panel.symbolsMode ? "Search Symbols" : "Search"
                     font.pixelSize: 14
                     font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(14)
                     font.variableAxes: ({ "opsz": 14 })
                     color: Theme.dark ? "#bcbcbc" : "#808080"
                 }
