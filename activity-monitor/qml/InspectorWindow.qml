@@ -231,7 +231,7 @@ Window {
         return Math.max(least, ...names.map(name => Math.ceil(letters.advanceWidth(name)) + 4));
     }
     readonly property real exeAt: past(["Executable Path:"], 98.5)
-    readonly property real parentAt: past(["Parent Process:"], 79.5)
+    readonly property real parentAt: past(["Parent Process:"], 88)
     readonly property real groupAt: past(["Process Group:"], 88.5)
     readonly property real memoryAt: past(["Virtual Memory Size:", "Private Memory Size:"], 117)
     readonly property real countsAt: past(["Context Switches:"], 101)
@@ -242,11 +242,12 @@ Window {
         property string value
         property real at: 88.5
         height: 22
-        Words { anchors.verticalCenter: parent.verticalCenter; text: parent.label }
+        Words { anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: parent.label }
         Words {
             x: parent.at
             width: parent.width - x
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             elide: Text.ElideRight
             text: parent.value
             font.features: { "tnum": 1 }
@@ -342,11 +343,11 @@ Window {
                 onClicked: App.reveal(win.about.exe)
             }
         }
-        Words { x: 20.5; y: 70; height: 22; verticalAlignment: Text.AlignVCenter; text: "Parent Process:" }
+        Words { x: 20.5; y: 70.5; height: 22; verticalAlignment: Text.AlignVCenter; text: "Parent Process:" }
         Words {
             id: parentLink
             x: 20.5 + win.parentAt
-            y: 70
+            y: 70.5
             height: 22
             verticalAlignment: Text.AlignVCenter
             text: win.about.parent ?? ""
@@ -360,8 +361,8 @@ Window {
             }
         }
         Row {
-            x: Math.max(284.5, parentLink.x + parentLink.width + 24)
-            y: 70
+            x: Math.max(283, parentLink.x + parentLink.width + 24)
+            y: 70.5
             height: 22
             spacing: 6
             Words { anchors.verticalCenter: parent.verticalCenter; text: "User:" }
@@ -384,8 +385,8 @@ Window {
             value: win.gone ? "" : Monitor.percent(win.cpu, 2)
         }
         Row {
-            x: 284.5
-            y: 114
+            x: 283
+            y: 114.5
             height: 22
             spacing: 6
             Words { anchors.verticalCenter: parent.verticalCenter; text: "Recent hangs:" }
@@ -522,7 +523,7 @@ Window {
         Rectangle {
             id: segments
             readonly property var names: ["Memory", "Statistics", "Open Files and Ports"]
-            readonly property var widths: [75.5, 92, 150.5]
+            readonly property var widths: [77, 87, 154]
             anchors.horizontalCenter: box.horizontalCenter
             y: box.y - 11.5
             width: tabsRow.width
@@ -552,12 +553,13 @@ Window {
                         Text {
                             id: word
                             anchors.centerIn: parent
+                            anchors.verticalCenterOffset: 0.5
                             text: segment.modelData
                             font.family: Theme.uiFont
-                            font.pixelSize: 12
-                            font.weight: 500
-                            font.letterSpacing: Theme.trackingFor(12)
-                            font.variableAxes: ({ "opsz": 12 })
+                            font.pixelSize: 13
+                            font.weight: 400
+                            font.letterSpacing: Theme.trackingFor(13)
+                            font.variableAxes: ({ "opsz": 13 })
                             color: Look.inspectorInk
                             renderType: Text.NativeRendering
                         }

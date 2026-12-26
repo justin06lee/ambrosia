@@ -153,21 +153,21 @@ Window {
         width: parent ? parent.width : 0
         height: Math.max(14, valLbl.lineCount * 14)
         Label {
-            x: 67.5 - width
+            x: 68.5 - width
             y: 0
             font.pixelSize: 11
-            font.weight: Theme.dark ? 600 : 500
+            font.weight: 500
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.label
         }
         Label {
             id: valLbl
-            x: 72.5
+            x: 72
             y: 0
             width: field.width - x - 10
             font.pixelSize: 11
-            font.weight: Theme.dark ? 500 : 400
+            font.weight: 400
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.value
@@ -299,6 +299,7 @@ Window {
                 Label {
                     id: titleText
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     width: Math.min(implicitWidth, parent.width - 14 - 3 - (titleChevron.visible ? 13 : 0))
                     elide: Text.ElideMiddle
                     font.pixelSize: 13
@@ -405,7 +406,7 @@ Window {
                     }
                     Label {
                         id: sizeLabel
-                        x: parent.width - 8 - width
+                        x: parent.width - 6.5 - width
                         y: 54 - win.titleBar - baselineOffset
                         font.pixelSize: 13
                         font.weight: 500
@@ -428,10 +429,11 @@ Window {
                         y: 83 - win.titleBar
                         width: parent.width - 8
                         height: 33
+                        inset: 1.5
                         boxRadius: 0
                         ruleColor: Theme.dark ? "#3a3a3a" : "#e8e8e8"
                         placeholderColor: Theme.dark ? "#a6a5a5" : "#8b8b8b"
-                        textTop: 2
+                        textTop: 2.5
                         placeholderSize: 12
                         item: info
                     }

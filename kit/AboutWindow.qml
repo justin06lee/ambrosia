@@ -159,6 +159,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: px
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(px)
             font.variableAxes: ({ "opsz": px })
             textFormat: Text.PlainText
             renderType: Text.NativeRendering

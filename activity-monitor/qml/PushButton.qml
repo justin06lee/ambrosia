@@ -42,6 +42,7 @@ Rectangle {
     Label {
         id: label
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: 0.5
         text: button.text
         font.pixelSize: button.textSize > 0 ? button.textSize : style.size
         font.weight: button.onAlert ? 500 : style.weight
