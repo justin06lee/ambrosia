@@ -14,9 +14,17 @@ let deletedPaths: string[] = [];
 let drivePostBodies: unknown[] = [];
 let driveRoadmapText = "Ambrosia iCloud Drive Sync OK\n";
 let driveRoadmapEtag = "drive-etag-1";
+let driveRoadmapName = "Roadmap";
+let driveRoadmapFail = false;
+let driveDownloadHits = 0;
 let photoSunsetBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+let photoSunsetTag = "photo-tag-1";
+let photoDownloadHits = 0;
+let note1Title = "Packing List";
 let note1Body = "- Charger\n- AirPods";
 let reminder1Title = "Buy espresso, beans; roast\\dark";
+let remindersPayload: Array<Record<string, unknown>> | null = null;
+let remindersContinuation = "";
 
 async function runIcloud(args: string[], stdinText = "") {
   const proc = Bun.spawn(["python3", SCRIPT, ...args], {
@@ -186,7 +194,7 @@ beforeAll(() => {
         return Response.json([
           {
             items: [
-              { type: "FILE", name: "Roadmap", extension: "txt", docwsid: "doc-roadmap", etag: driveRoadmapEtag, downloadUrl: `${baseUrl}/files/roadmap.txt` },
+              { type: "FILE", name: driveRoadmapName, extension: "txt", docwsid: "doc-roadmap", etag: driveRoadmapEtag, downloadUrl: `${baseUrl}/files/roadmap.txt` },
               { type: "FILE", name: "BlockedLocal", extension: "txt", downloadUrl: "file:///etc/passwd" },
               { type: "FILE", name: "BlockedRedirect", extension: "txt", downloadUrl: `${baseUrl}/files/evil-redirect` },
             ],
@@ -197,6 +205,8 @@ beforeAll(() => {
         return new Response("", { status: 302, headers: { Location: "file:///etc/passwd" } });
       }
       if (path === "/files/roadmap.txt") {
+        driveDownloadHits += 1;
+        if (driveRoadmapFail) return new Response("Temporary failure", { status: 503 });
         return new Response(driveRoadmapText);
       }
       if (path === "/ck/database/1/com.apple.photos.cloud/production/private/records/query") {
@@ -204,6 +214,7 @@ beforeAll(() => {
           records: [
             {
               recordName: "IMG_0001",
+              recordChangeTag: photoSunsetTag,
               fields: {
                 filenameEnc: { value: "sunset.jpg" },
                 resOriginalRes: { value: { downloadURL: `${baseUrl}/files/sunset.jpg` } },
@@ -211,6 +222,7 @@ beforeAll(() => {
             },
             {
               recordName: "IMG_0002",
+              recordChangeTag: "photo-tag-2",
               fields: {
                 // Real iCloud CloudKit Photos encodes filenameEnc as Base64 UTF-8 ("IMG_1234.jpg")
                 filenameEnc: { value: "SU1HXzEyMzQuanBn" },
@@ -219,6 +231,7 @@ beforeAll(() => {
             },
             {
               recordName: "IMG_0003",
+              recordChangeTag: "photo-tag-3",
               fields: {
                 // Colliding filename with IMG_0001 must deduplicate rather than overwrite
                 filenameEnc: { value: "sunset.jpg" },
@@ -229,9 +242,11 @@ beforeAll(() => {
         });
       }
       if (path === "/files/sunset.jpg") {
+        photoDownloadHits += 1;
         return new Response(photoSunsetBytes);
       }
       if (path === "/files/sunset2.jpg") {
+        photoDownloadHits += 1;
         return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
       }
       if (path === "/ck/database/1/com.apple.notes/production/private/records/query") {
@@ -239,7 +254,7 @@ beforeAll(() => {
           records: [
             {
               recordName: "note-1",
-              fields: { Title: { value: "Packing List" }, Snippet: { value: note1Body } },
+              fields: { Title: { value: note1Title }, Snippet: { value: note1Body } },
             },
             {
               recordName: "note-2",
@@ -249,17 +264,18 @@ beforeAll(() => {
         });
       }
       if (path === "/reminders/rd/startup") {
-        return Response.json({
-          Reminders: [
-            {
-              guid: "rem-1",
-              title: reminder1Title,
-              description: "Line 1\nLine 2, extra",
-              dueDate: [20261225, 2026, 12, 25, 9, 30, 0],
-              completedDate: null,
-            },
-          ],
-        });
+        const list = remindersPayload ?? [
+          {
+            guid: "rem-1",
+            title: reminder1Title,
+            description: "Line 1\nLine 2, extra",
+            dueDate: [20261225, 2026, 12, 25, 9, 30, 0],
+            completedDate: null,
+          },
+        ];
+        const body: Record<string, unknown> = { Reminders: list };
+        if (remindersContinuation) body.continuationMarker = remindersContinuation;
+        return Response.json(body);
       }
 
       return new Response("Not Found", { status: 404 });
@@ -767,6 +783,7 @@ test("Tier 2 non-destructive safety: Drive, Photos, Notes & Reminders preserve l
   driveRoadmapText = "Cloud Roadmap v2\n";
   driveRoadmapEtag = "drive-etag-v2";
   photoSunsetBytes = new Uint8Array([0xff, 0xd8, 0x02, 0xd9]);
+  photoSunsetTag = "photo-tag-v2";
   note1Body = "- Charger\n- Cloud umbrella";
   reminder1Title = "Buy espresso v2";
 
@@ -817,5 +834,167 @@ test("Tier 2 non-destructive safety: Drive, Photos, Notes & Reminders preserve l
   expect(remAfterDelete).not.toContain("UID:rem-1\r\n");
   expect(remAfterDelete).toContain("UID:local-only-rem");
 
+  await runIcloud(["logout"]);
+});
+
+test("Tier 2 sync edge cases (Round RG): conflict copy once per cloud version, cloud renames, rev-skip downloads + retry, Reminders conflict/delete/semantic hash", async () => {
+  // Clean reset
+  driveRoadmapName = "Roadmap";
+  driveRoadmapText = "Cloud Roadmap v1\n";
+  driveRoadmapEtag = "etag-rg-1";
+  driveRoadmapFail = true; // First sync fails -> must retry on next sync!
+  driveDownloadHits = 0;
+  photoSunsetBytes = new Uint8Array([0xff, 0xd8, 0x10, 0xd9]);
+  photoSunsetTag = "ptag-rg-1";
+  photoDownloadHits = 0;
+  note1Title = "Packing List";
+  note1Body = "- Charger\n- AirPods";
+  remindersPayload = [
+    { guid: "rem-keep", title: "Keep me", description: "Original desc", dueDate: [20261225, 2026, 12, 25, 9, 30, 0], completedDate: null },
+    { guid: "rem-drop", title: "Drop me remotely", description: "", dueDate: null, completedDate: null },
+    { guid: "rem-edit-drop", title: "Edited locally then dropped remotely", description: "", dueDate: null, completedDate: null },
+  ];
+  remindersContinuation = "";
+
+  rmSync(join(tmpRoot, "iCloud Drive"), { recursive: true, force: true });
+  rmSync(join(tmpRoot, "Pictures", "iCloud Photos"), { recursive: true, force: true });
+  rmSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud"), { recursive: true, force: true });
+  rmSync(join(tmpRoot, ".local", "share", "ambrosia", "reminders"), { recursive: true, force: true });
+
+  expect((await runIcloud(["login-web", "--apple-id", "justin@icloud.com"], "my-apple-pw")).code).toBe(0);
+  expect((await runIcloud(["verify-2fa", "--code", "123456"])).code).toBe(0);
+
+  // A. Earlier failed Drive download MUST retry on next sync
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  const driveFile = join(tmpRoot, "iCloud Drive", "Roadmap.txt");
+  expect(existsSync(driveFile)).toBe(false);
+  expect(driveDownloadHits).toBe(1);
+
+  driveRoadmapFail = false;
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(driveFile, "utf8")).toBe("Cloud Roadmap v1\n");
+  expect(driveDownloadHits).toBe(2);
+
+  // B. Unchanged rev skips downloading Drive & Photos completely
+  expect((await runIcloud(["sync", "photos"])).code).toBe(0);
+  const photoHitsAfterFirst = photoDownloadHits;
+  expect(photoHitsAfterFirst).toBe(3);
+
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect((await runIcloud(["sync", "photos"])).code).toBe(0);
+  expect(driveDownloadHits).toBe(2); // ZERO re-downloads!
+  expect(photoDownloadHits).toBe(photoHitsAfterFirst); // ZERO re-downloads!
+
+  // C. Conflict copy is written ONCE per cloud version: deleting or editing it does NOT recreate or make "(iCloud copy 2)"
+  writeFileSync(driveFile, "Local edited Roadmap\n", "utf8");
+  driveRoadmapText = "Cloud Roadmap v2\n";
+  driveRoadmapEtag = "etag-rg-2";
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  const conflict1 = join(tmpRoot, "iCloud Drive", "Roadmap (iCloud copy).txt");
+  const conflict2 = join(tmpRoot, "iCloud Drive", "Roadmap (iCloud copy 2).txt");
+  expect(readFileSync(driveFile, "utf8")).toBe("Local edited Roadmap\n");
+  expect(readFileSync(conflict1, "utf8")).toBe("Cloud Roadmap v2\n");
+
+  // User edits conflict copy -> next sync must NOT create "(iCloud copy 2)"
+  writeFileSync(conflict1, "User merged conflict copy\n", "utf8");
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(conflict1, "utf8")).toBe("User merged conflict copy\n");
+  expect(existsSync(conflict2)).toBe(false);
+
+  // User deletes conflict copy -> next sync must NOT recreate it while cloud is still v2
+  rmSync(conflict1);
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(existsSync(conflict1)).toBe(false);
+  expect(existsSync(conflict2)).toBe(false);
+
+  // D. Cloud rename (Notes retitled on phone, unedited vs edited) must keep syncing instead of marking deletedLocally
+  expect((await runIcloud(["sync", "notes"])).code).toBe(0);
+  const noteOld = join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list.md");
+  expect(readFileSync(noteOld, "utf8")).toContain("# Packing List");
+
+  // Unedited note-1 retitled in cloud -> local file renamed to trip-checklist.md and updated,
+  // while note-2 (whose collision suffix is no longer needed) cleanly renames from packing-list-note-2.md -> packing-list.md!
+  note1Title = "Trip Checklist";
+  note1Body = "- Charger\n- Passport";
+  expect((await runIcloud(["sync", "notes"])).code).toBe(0);
+  const noteRenamed = join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "trip-checklist.md");
+  const note2Old = join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "packing-list-note-2.md");
+  expect(readFileSync(noteRenamed, "utf8")).toContain("# Trip Checklist");
+  expect(readFileSync(noteRenamed, "utf8")).toContain("- Passport");
+  expect(existsSync(note2Old)).toBe(false);
+  expect(readFileSync(noteOld, "utf8")).toContain("- Passport");
+
+  // Locally edited note retitled again in cloud -> keep edited local file AND write cloud version under new name!
+  writeFileSync(noteRenamed, "# Trip Checklist\n\n- My local extra item\n", "utf8");
+  note1Title = "Final Checklist";
+  note1Body = "- Cloud updated item";
+  expect((await runIcloud(["sync", "notes"])).code).toBe(0);
+  const noteFinal = join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "final-checklist.md");
+  expect(readFileSync(noteRenamed, "utf8")).toContain("- My local extra item");
+  expect(readFileSync(noteFinal, "utf8")).toContain("# Final Checklist");
+  expect(readFileSync(noteFinal, "utf8")).toContain("- Cloud updated item");
+
+  // E. Reminders: semantic hash ignores Reminders app DTSTAMP/CREATED/LAST-MODIFIED rewrites,
+  //    conflict copy stays deleted/ticked, remote deletes drop ONLY unedited synced items on complete non-empty lists
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  const remFile = join(tmpRoot, ".local", "share", "ambrosia", "reminders", "icloud-reminders.ics");
+  let remTxt = readFileSync(remFile, "utf8");
+  // Simulate Reminders app rewriting the file with DTSTAMP/CREATED/LAST-MODIFIED on rem-keep & rem-drop,
+  // while user actually edits rem-edit-drop's SUMMARY and adds a local-only reminder.
+  remTxt = remTxt
+    .replace("UID:rem-keep\r\n", "UID:rem-keep\r\nDTSTAMP:20261227T010000Z\r\nCREATED:20261227T010000Z\r\nLAST-MODIFIED:20261227T010000Z\r\n")
+    .replace("UID:rem-drop\r\n", "UID:rem-drop\r\nDTSTAMP:20261227T010000Z\r\nLAST-MODIFIED:20261227T010000Z\r\n")
+    .replace("SUMMARY:Edited locally then dropped remotely", "SUMMARY:My local edited reminder")
+    .replace("END:VCALENDAR", "BEGIN:VTODO\r\nUID:local-never-synced\r\nSUMMARY:Pure local\r\nSTATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR");
+  writeFileSync(remFile, remTxt, "utf8");
+
+  // Remote updates rem-keep (must update cleanly despite DTSTAMP/LAST-MODIFIED rewrite!),
+  // and drops rem-drop (unedited -> must disappear!) and rem-edit-drop (locally edited -> must be KEPT!).
+  remindersPayload = [
+    { guid: "rem-keep", title: "Keep me updated from cloud", description: "Original desc", dueDate: [20261225, 2026, 12, 25, 9, 30, 0], completedDate: null },
+  ];
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  const remAfterDrop = readFileSync(remFile, "utf8");
+  expect(remAfterDrop).toContain("SUMMARY:Keep me updated from cloud");
+  expect(remAfterDrop).not.toContain("(iCloud copy)"); // No false conflict from DTSTAMP rewrite!
+  expect(remAfterDrop).not.toContain("UID:rem-drop"); // Unedited remote deletion propagated!
+  expect(remAfterDrop).toContain("SUMMARY:My local edited reminder"); // Locally edited item kept!
+  expect(remAfterDrop).toContain("UID:local-never-synced"); // Local-only item kept!
+
+  // Empty or truncated remote response MUST NEVER delete anything
+  remindersPayload = [];
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  expect(readFileSync(remFile, "utf8")).toContain("UID:rem-keep");
+
+  remindersPayload = [{ guid: "rem-other", title: "Partial page", description: "", dueDate: null, completedDate: null }];
+  remindersContinuation = "next-page-token";
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  expect(readFileSync(remFile, "utf8")).toContain("UID:rem-keep");
+  remindersContinuation = "";
+
+  // Reminders conflict copy: once created, ticking it off or deleting it sticks!
+  writeFileSync(
+    remFile,
+    readFileSync(remFile, "utf8").replace("SUMMARY:Keep me updated from cloud", "SUMMARY:Local keep edit"),
+    "utf8",
+  );
+  remindersPayload = [
+    { guid: "rem-keep", title: "Keep me cloud v3", description: "Original desc", dueDate: [20261225, 2026, 12, 25, 9, 30, 0], completedDate: null },
+  ];
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  expect(readFileSync(remFile, "utf8")).toContain("UID:rem-keep-icloud-copy");
+
+  // User deletes the conflict copy -> next sync MUST NOT bring it back while cloud is still v3
+  const withoutConflictCopy = readFileSync(remFile, "utf8").replace(/BEGIN:VTODO\r\nUID:rem-keep-icloud-copy[\s\S]*?END:VTODO\r\n/, "");
+  writeFileSync(remFile, withoutConflictCopy, "utf8");
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  expect(readFileSync(remFile, "utf8")).not.toContain("UID:rem-keep-icloud-copy");
+
+  // Restore mock defaults for any later tests
+  driveRoadmapName = "Roadmap";
+  driveRoadmapFail = false;
+  note1Title = "Packing List";
+  remindersPayload = null;
+  remindersContinuation = "";
   await runIcloud(["logout"]);
 });

@@ -1216,13 +1216,60 @@ def _sync_file_safely(
     remote_rev: str = "",
 ) -> str:
     prev = entries.get(key) if isinstance(entries.get(key), dict) else None
+    old_name = str(prev.get("name") or "") if prev is not None else ""
+    old_path = safe_child_path(dest.parent, old_name, fallback="") if (old_name and old_name != dest.name) else None
+
     if prev is not None:
         if prev.get("deletedLocally"):
             return "skipped_deleted"
         if not dest.exists():
+            # Before treating as deleted locally, check if the item was renamed in the cloud
+            # (or changed name due to collision order) while still present under its previous name.
+            if old_path is not None and old_path.exists():
+                old_bytes = _read_regular_bytes(old_path)
+                if old_bytes is None:
+                    return "skipped_unsafe"
+                old_hash = _sha256_bytes(old_bytes)
+                if old_hash == prev.get("hash"):
+                    # Local copy under old name is unedited: rename it (and update if remote changed).
+                    if remote_rev and prev.get("rev") == remote_rev and prev.get("hash"):
+                        os.replace(old_path, dest)
+                        prev["name"] = dest.name
+                        entries[key] = prev
+                        return "renamed"
+                    remote_bytes = fetch_bytes()
+                    if remote_bytes is None:
+                        return "failed"
+                    remote_hash = _sha256_bytes(remote_bytes)
+                    rev = remote_rev or remote_hash
+                    atomic_write_bytes(dest, remote_bytes)
+                    old_path.unlink(missing_ok=True)
+                    entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
+                    return "updated"
+                # Local copy under old name WAS edited: keep old_path untouched and place the
+                # cloud version under dest (at most once per cloud version).
+                if remote_rev and prev.get("rev") == remote_rev and prev.get("conflictHash"):
+                    return "preserved_local"
+                remote_bytes = fetch_bytes()
+                if remote_bytes is None:
+                    return "failed"
+                remote_hash = _sha256_bytes(remote_bytes)
+                rev = remote_rev or remote_hash
+                if prev.get("conflictHash") == remote_hash or prev.get("hash") == remote_hash:
+                    prev["rev"] = rev
+                    entries[key] = prev
+                    return "preserved_local"
+                atomic_write_bytes(dest, remote_bytes)
+                prev["conflictHash"] = remote_hash
+                prev["rev"] = rev
+                entries[key] = prev
+                return "conflict"
             prev["deletedLocally"] = True
             entries[key] = prev
             return "skipped_deleted"
+        # Skip downloading when the server gave a non-empty rev that matches our last synced rev.
+        if remote_rev and prev.get("rev") == remote_rev and (prev.get("hash") or prev.get("conflictHash")):
+            return "unchanged_rev"
 
     remote_bytes = fetch_bytes()
     if remote_bytes is None:
@@ -1250,7 +1297,10 @@ def _sync_file_safely(
         return "updated"
 
     # Local file was edited (or pre-existed with different contents): never overwrite it.
-    if prev is not None and prev.get("hash") == remote_hash:
+    # Deliver at most one conflict copy per distinct cloud version so deleting or editing it sticks.
+    if prev is not None and (prev.get("hash") == remote_hash or prev.get("conflictHash") == remote_hash):
+        prev["rev"] = rev
+        entries[key] = prev
         return "preserved_local"
 
     conflict_path = _conflict_copy_path(dest, remote_hash)
@@ -1263,6 +1313,56 @@ def _sync_file_safely(
     else:
         entries[key] = {"name": dest.name, "hash": "", "rev": rev, "conflictHash": remote_hash, "deletedLocally": False}
     return "conflict"
+
+_VTODO_VOLATILE_PROPS = frozenset({
+    "DTSTAMP", "CREATED", "LAST-MODIFIED", "COMPLETED", "PERCENT-COMPLETE", "SEQUENCE",
+})
+
+def _unescape_ics_text(text: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            nxt = text[i + 1]
+            if nxt in ("n", "N"):
+                out.append("\n")
+            else:
+                out.append(nxt)
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+def _vtodo_semantic_hash(vtodo_block: str) -> str:
+    """Hash semantic VTODO fields, ignoring Reminders/NC timestamp & line-fold rewrites."""
+    fields: list[tuple[str, str]] = []
+    alarm_depth = 0
+    for line in _unfold_ics(vtodo_block):
+        upper = line.upper().strip()
+        if upper in ("BEGIN:VTODO", "END:VTODO", ""):
+            continue
+        if upper == "BEGIN:VALARM":
+            alarm_depth += 1
+            continue
+        if upper == "END:VALARM":
+            if alarm_depth > 0:
+                alarm_depth -= 1
+            continue
+        if alarm_depth > 0 or ":" not in line:
+            continue
+        head, val = line.split(":", 1)
+        prop = head.split(";", 1)[0].strip().upper()
+        if not prop or prop in _VTODO_VOLATILE_PROPS:
+            continue
+        norm_val = _unescape_ics_text(val.strip()) if prop in ("SUMMARY", "DESCRIPTION", "CATEGORIES") else val.strip()
+        if prop == "STATUS" and not norm_val:
+            norm_val = "NEEDS-ACTION"
+        fields.append((prop, norm_val))
+    fields.sort()
+    return _sha256_bytes(json.dumps(fields, separators=(",", ":")).encode("utf-8"))
 
 def _extract_vtodos(ics_text: str) -> dict[str, str]:
     todos: dict[str, str] = {}
@@ -1482,10 +1582,12 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
             fname = f"{base}-{rec_id}.md"
         used_names.add(fname)
         dest = safe_child_path(ndir, fname, fallback="note.md")
-        if _is_locally_locked_note(dest):
+        rec_key = str(rec.get("recordName") or dest.name.lower())
+        prev_note = entries.get(rec_key) if isinstance(entries.get(rec_key), dict) else None
+        old_note = safe_child_path(ndir, str(prev_note.get("name") or ""), fallback="") if (prev_note and prev_note.get("name")) else None
+        if _is_locally_locked_note(dest) or (old_note is not None and _is_locally_locked_note(old_note)):
             continue
         md_bytes = (f"# {title}\n\n{body}\n" if body else f"# {title}\n").encode("utf-8")
-        rec_key = str(rec.get("recordName") or dest.name.lower())
         remote_rev = str(rec.get("recordChangeTag") or "")
         outcome = _sync_file_safely(entries, rec_key, dest, lambda b=md_bytes: b, remote_rev=remote_rev)
         if outcome in ("downloaded", "updated", "unchanged"):
@@ -1548,13 +1650,31 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
 
     merged: dict[str, str] = {}
     conflicts = 0
-    # Preserve every local VTODO that isn't a remote UID (local additions and existing conflict copies).
+    is_complete_list = (
+        code == 200
+        and isinstance(data, dict)
+        and isinstance(raw_items, list)
+        and len(remote_vtodos) > 0
+        and not data.get("continuationMarker")
+    )
+
+    # Local VTODOs not in remote: drop ONLY previously synced, locally unedited items
+    # when the remote response is a complete, non-empty, successful list.
     for luid, lblock in local_vtodos.items():
         if luid not in remote_vtodos:
+            prev_local = entries.get(luid) if isinstance(entries.get(luid), dict) else None
+            if (
+                is_complete_list
+                and prev_local is not None
+                and prev_local.get("hash")
+                and _vtodo_semantic_hash(lblock) == prev_local.get("hash")
+            ):
+                entries.pop(luid, None)
+                continue
             merged[luid] = lblock
 
     for uid, rblock in remote_vtodos.items():
-        rhash = _sha256_bytes(rblock.encode("utf-8"))
+        rhash = _vtodo_semantic_hash(rblock)
         prev = entries.get(uid) if isinstance(entries.get(uid), dict) else None
         if prev is not None and (prev.get("deletedLocally") or (had_local and uid not in local_vtodos)):
             prev["deletedLocally"] = True
@@ -1562,7 +1682,7 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
             continue
         if uid in local_vtodos:
             lblock = local_vtodos[uid]
-            lhash = _sha256_bytes(lblock.encode("utf-8"))
+            lhash = _vtodo_semantic_hash(lblock)
             if lhash == rhash:
                 merged[uid] = lblock
                 entries[uid] = {"hash": rhash, "deletedLocally": False}
@@ -1571,8 +1691,9 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
                 entries[uid] = {"hash": rhash, "deletedLocally": False}
             else:
                 # Locally edited/completed reminder: keep local untouched.
+                # Deliver at most one "(iCloud copy)" per distinct cloud version so deleting or ticking it sticks.
                 merged[uid] = lblock
-                if prev is None or prev.get("hash") != rhash:
+                if prev is None or (prev.get("hash") != rhash and prev.get("conflictHash") != rhash):
                     meta = remote_meta[uid]
                     cuid, cblock = _make_conflict_vtodo(uid, meta["title"], meta["desc"], meta["due"], meta["done"])
                     merged[cuid] = cblock
