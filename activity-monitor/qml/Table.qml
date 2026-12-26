@@ -90,6 +90,9 @@ Item {
                 : heading.side === "center" ? (heading.width - width) / 2
                 : heading.width - width - (heading.sorting ? 26 : Look.headPad)
             width: Math.min(implicitWidth, heading.width - (heading.side === "left" ? heading.lead + (heading.sorting ? 26 : 6) : 13 + (heading.sorting ? 26 : Look.headPad)))
+            horizontalAlignment: heading.side === "left" ? Text.AlignLeft
+                : heading.side === "center" ? Text.AlignHCenter
+                : Text.AlignRight
             elide: Text.ElideRight
             text: heading.title
             font.family: Theme.uiFont
@@ -106,8 +109,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
-            size: 10.5
-            weight: 2.8
+            size: 9
+            weight: 2.6
             color: Look.sortArrow
             rotation: table.window.sort.descending ? 0 : 180
         }

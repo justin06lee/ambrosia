@@ -45,6 +45,7 @@ Item {
         property alias most: drawing.most
         property alias up: drawing.up
         property alias down: drawing.down
+        property alias fillUp: drawing.fillUp
         signal chosen(string value)
 
         Rectangle {
@@ -59,7 +60,8 @@ Item {
         Row {
             id: heading
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 11.75 - height / 2
+            anchors.horizontalCenterOffset: -1.25
+            y: 11.25 - height / 2
             spacing: 16
             activeFocusOnTab: pane.choices.length > 0
             Accessible.role: pane.choices.length > 0 ? Accessible.PopupMenu : Accessible.StaticText
@@ -75,7 +77,7 @@ Item {
                 text: pane.title
                 font.family: Theme.uiFont
                 font.pixelSize: 9
-                font.weight: 600
+                font.weight: 700
                 font.letterSpacing: 0
                 font.variableAxes: ({ "opsz": 9 })
                 color: pane.choices.length > 0 ? Look.statText : Look.graphTitle
@@ -114,8 +116,8 @@ Item {
             id: drawing
             x: 3
             y: 26
-            width: parent.width - 7.5
-            height: parent.height - y - 3
+            width: parent.width - 7
+            height: parent.height - y - 2.5
         }
     }
 
@@ -184,6 +186,9 @@ Item {
             kind: "area"
             most: 1
             up: panel.stats.memory.level === "critical" ? Look.red : panel.stats.memory.level === "warning" ? Look.yellow : Look.green
+            fillUp: panel.stats.memory.level === "critical" ? Qt.rgba(Look.red.r, Look.red.g, Look.red.b, 0.36)
+                : panel.stats.memory.level === "warning" ? Qt.rgba(Look.yellow.r, Look.yellow.g, Look.yellow.b, 0.36)
+                : Look.greenFill
             history: panel.stats.memoryHistory
         }
         Pane {

@@ -17,6 +17,8 @@ Canvas {
     property real most: 100
     property color up: Look.blue
     property color down: Look.red
+    // Optional explicit fill color for "area" graphs (defaults to translucent `up`).
+    property color fillUp: "transparent"
     // How many readings fit across.
     property int across: 60
 
@@ -25,6 +27,7 @@ Canvas {
     onMostChanged: requestPaint()
     onUpChanged: requestPaint()
     onDownChanged: requestPaint()
+    onFillUpChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
@@ -126,9 +129,9 @@ Canvas {
                     ctx.lineTo(Math.min(rightX, x(i)), level(i));
                 ctx.lineTo(rightX, floor);
                 ctx.closePath();
-                ctx.fillStyle = Qt.rgba(up.r, up.g, up.b, Look.dark ? 0.36 : 0.34);
+                ctx.fillStyle = fillUp.a > 0 ? fillUp : Qt.rgba(up.r, up.g, up.b, Look.dark ? 0.36 : 0.34);
                 ctx.fill();
-                ctx.lineWidth = 1;
+                ctx.lineWidth = 0.75;
                 ctx.strokeStyle = up;
                 ctx.stroke();
             }
