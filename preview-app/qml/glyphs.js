@@ -18,12 +18,12 @@ const lens = circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5";
 var glyphs = {
     // A window with its sidebar marked off (3 list rows inside left pane).
     sidebar: { stroke: rect(2.2, 4.5, 19.6, 15, 3.4) + "M8.8 4.5v15M4.8 8.0h1.8M4.8 11.2h1.8M4.8 14.4h1.8", width: 1.55 },
-    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.6 },
+    chevronDown: { stroke: "M5.0 9.0L12 15.8l7.0-6.8", width: 2.35 },
     zoomOut: { stroke: lens + "M7.7 10.5h5.6", width: 1.8 },
     zoomIn: { stroke: lens + "M7.7 10.5h5.6M10.5 7.7v5.6", width: 1.8 },
     // Actual size: a 1 in the lens.
     zoomActual: { stroke: lens + "M9.4 8.9l1.5-1.1v5.6", width: 1.8 },
-    rotateLeft: { stroke: rect(3.4, 8.8, 12.2, 12.0, 2.0) + "M20.0 10.6a4.8 4.8 0 0 0-4.8-4.8h-2.0M15.4 3.4L13.0 5.8l2.4 2.4", width: 1.75 },
+    rotateLeft: { stroke: rect(3.2, 9.6, 12.0, 11.4, 2.0) + "M20.2 9.5a4.6 4.6 0 0 0-4.6-4.6h-2.0M15.9 2.6L13.5 4.9l2.4 2.3", width: 1.75 },
     search: { stroke: lens, width: 1.8 },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
     check: { stroke: "M5.5 12.5l4.2 4.2L18.5 7.5", width: 2.2 },
