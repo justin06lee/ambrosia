@@ -292,7 +292,7 @@ Page {
                 text: qsTr("When you give an app permission, it can share that you have notifications silenced when using Focus.")
             }
             Label {
-                x: statusChevron.x - width - 6
+                x: statusChevron.x - width - 5
                 y: 10.5
                 text: page.focusStatusOn ? qsTr("On") : qsTr("Off")
                 color: Theme.color.label.secondary
