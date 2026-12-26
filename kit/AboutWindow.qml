@@ -27,7 +27,7 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property color ground: dark ? "#272624" : "#ffffff"
-    readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color ink: dark ? "#e9e9e9" : "#2c2c2c"
 
     property bool copiedVersion: false
     Timer {
@@ -105,7 +105,7 @@ Window {
                         width: parent.width - 4.0; height: 4.5
                         radius: 2.25
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: about.dark ? "#38ffffff" : "#34ffffff" }
+                            GradientStop { position: 0.0; color: about.dark ? "#16ffffff" : "#12ffffff" }
                             GradientStop { position: 1.0; color: "#00ffffff" }
                         }
                     }
@@ -184,13 +184,14 @@ Window {
                 blurMax: 16
             }
         }
-        Line { line: 125.5; text: about.name; px: 14; font.weight: Font.Bold }
+        Line { line: 126.0; text: about.name; px: 14; font.weight: Font.Bold }
         Line {
             line: 147.0; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 10
+            font.weight: about.dark ? 500 : 400
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
-        Line { line: 169.5; text: "Part of Ambrosia."; px: 11; font.weight: 400; color: about.ink }
-        Line { line: 182.5; text: "Released under the MIT License."; px: 11; font.weight: 400; color: about.ink }
+        Line { line: 168.5; text: "Part of Ambrosia."; px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
+        Line { line: 182.0; text: "Released under the MIT License."; px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
