@@ -99,7 +99,7 @@ Rectangle {
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
-            border.color: Theme.accentName === "blue" ? (Look.dark ? "#256b9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
+            border.color: Theme.accentName === "blue" ? (bar.dark ? "#256b9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, bar.dark ? 0.55 : 0.42)
         }
         Glyph {
             visible: field.glyph !== ""
@@ -132,9 +132,10 @@ Rectangle {
             x: field.glyph === "search" ? 26 : field.glyph !== "" ? 24 : 8
             width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: bar.dark ? 500 : 450
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             color: bar.dark ? "#fafafa" : "#060606"
             selectionColor: Theme.textHighlight
@@ -173,10 +174,11 @@ Rectangle {
         Label {
             x: entry.x
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             visible: entry.text === ""
             text: field.hint
             font.pixelSize: 11
-            font.weight: bar.dark ? 500 : 400
+            font.weight: 400
             color: bar.dark ? "#9a9999" : "#8b8b8b"
         }
         Label {
@@ -360,9 +362,10 @@ Rectangle {
         }
         Label {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Done"
             font.pixelSize: 11
-            font.weight: bar.dark ? 500 : 450
+            font.weight: 400
             color: bar.btnText
         }
         MouseArea {
@@ -422,7 +425,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "Replace"
             font.pixelSize: 11
-            font.weight: bar.dark ? 500 : 450
+            font.weight: 400
             color: bar.dark ? "#dedddd" : "#272727"
         }
         MouseArea {
@@ -478,9 +481,10 @@ Rectangle {
             }
             Label {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Replace"
                 font.pixelSize: 11
-                font.weight: bar.dark ? 500 : 450
+                font.weight: 400
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }
@@ -521,9 +525,10 @@ Rectangle {
             }
             Label {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "All"
                 font.pixelSize: 11
-                font.weight: bar.dark ? 500 : 450
+                font.weight: 400
                 color: bar.btnText
                 opacity: replaceGroup.canReplace ? 1.0 : 0.45
             }

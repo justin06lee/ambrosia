@@ -76,7 +76,7 @@ Item {
     readonly property color bodyInk: dark ? "#e0e0e0" : "#242424"
     readonly property color titleInk: activeControls ? ink : (dark ? "#767574" : "#b8b8b8")
     readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property int labelWeight: dark ? 500 : 450
+    readonly property int labelWeight: 400
 
     function open() {
         openPopup = "";
@@ -191,8 +191,9 @@ Item {
         }
 
         Label {
-            x: 20
+            x: 18
             anchors.verticalCenter: box.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: mc.label
             font.pixelSize: 11
             font.weight: sheet.labelWeight
@@ -313,9 +314,9 @@ Item {
             width: Math.max(mp.width, 118)
             height: popCol.implicitHeight + 8
             radius: 7
-            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
+            color: sheet.dark ? "#2b2b2b" : "#f8f8f8"
             border.width: 1
-            border.color: Theme.dark ? "#464646" : "#d8d8d8"
+            border.color: sheet.dark ? "#464646" : "#d8d8d8"
 
             Column {
                 id: popCol
@@ -982,6 +983,7 @@ Item {
 
                 Label {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Use as Defaults"
                     font.pixelSize: 11; font.weight: sheet.labelWeight
                     color: sheet.bodyInk
