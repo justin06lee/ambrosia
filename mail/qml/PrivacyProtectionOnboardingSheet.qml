@@ -19,7 +19,7 @@ Item {
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
     readonly property color ink: dark ? "#fbfbfb" : "#050505"
     readonly property color linkInk: dark ? "#d9d9d9" : "#454545"
-    readonly property color accentBlue: dark ? "#0091ff" : "#007aff"
+    readonly property color accentBlue: "#007aff"
     readonly property color disabledBtnBg: dark ? "#2b2b2b" : "#f7f7f7"
     readonly property color disabledBtnInk: dark ? "#6a6a6a" : "#b6b6b6"
 
@@ -75,22 +75,23 @@ Item {
             }
         }
 
-        // Title (y=118.5, 26pt Medium)
+        // Title (y=119, 26pt Medium)
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 118.5
+            y: 119
             text: "Mail Privacy Protection"
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 26
             font.weight: Font.Medium
+            font.letterSpacing: -0.37
             font.variableAxes: ({ opsz: 26 })
             renderType: Text.NativeRendering
         }
 
-        // Centered explanation paragraph (x=54, y=170, w=432, 13pt)
+        // Centered explanation paragraph (x=54, y=170.5, w=432, 13pt)
         Text {
-            x: 54; y: 170
+            x: 54; y: 170.5
             width: 432
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -127,6 +128,7 @@ Item {
             color: root.canContinue ? root.accentBlue : root.disabledBtnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Continue"
                 color: root.canContinue ? "#ffffff" : root.disabledBtnInk
                 font.family: Theme.uiFont

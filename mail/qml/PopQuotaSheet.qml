@@ -32,7 +32,7 @@ Rectangle {
     readonly property color headerBottomSub: dark ? "#323232" : "#e8e8e8"
     readonly property color headerTick: dark ? "#444444" : "#e5e5e5"
     readonly property color rowEven: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color rowOdd: dark ? "#2d2d2d" : "#f5f5f5"
+    readonly property color rowOdd: dark ? "#2d2d2d" : "#f4f5f5"
     readonly property color accentBlue: "#017aff"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color headerInk: dark ? "#e3e3e3" : "#343434"
@@ -178,10 +178,10 @@ Rectangle {
                 color: pane.headerInk
             }
 
-            Text { x: 37.5; y: 0; width: 110; height: 27; text: "From"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Text { x: 158; y: 0; width: 115; height: 27; text: "Subject"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Text { x: 284; y: 0; width: 80; height: 27; text: "Date Received"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Text { x: 372; y: 0; width: 75; height: 27; text: "Size"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+            Text { x: 37; y: 0.5; width: 110; height: 27; text: "From"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 158; y: 0.5; width: 115; height: 27; text: "Subject"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 284; y: 0.5; width: 80; height: 27; text: "Date Received"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 372; y: 0.5; width: 75; height: 27; text: "Size"; color: pane.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         }
 
         // 16pt alternating zebra rows (y=29 .. 269)
@@ -221,6 +221,7 @@ Rectangle {
         width: 320
         height: 14
         text: pane.progressText
+        textFormat: Text.PlainText
         color: pane.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -243,6 +244,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Remove From Server"
             color: pane.canRemove ? pane.btnInk : pane.disabledBtnInk
             font.family: Theme.uiFont

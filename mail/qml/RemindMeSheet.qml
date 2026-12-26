@@ -162,7 +162,7 @@ Item {
 
         // Title
         Text {
-            x: 36; y: 28
+            x: 36; y: 28.5
             text: root.title
             color: root.ink
             font.family: Theme.uiFont
@@ -265,7 +265,7 @@ Item {
 
             // Month header + navigation
             Text {
-                x: 3; y: 2
+                x: 3; y: 1.5
                 text: root.monthNames[root.month - 1] + " " + root.year
                 color: root.calHeaderInk
                 font.family: Theme.uiFont
@@ -306,7 +306,7 @@ Item {
 
             // Weekday row
             Row {
-                x: 4; y: 21
+                x: 4; y: 21.5
                 Repeater {
                     model: root.weekdays
                     delegate: Item {
@@ -335,7 +335,7 @@ Item {
 
             // 6x7 day grid
             Grid {
-                x: 4; y: 38.5
+                x: 4; y: 38
                 columns: 7
                 Repeater {
                     model: root.calendarCells
@@ -343,29 +343,30 @@ Item {
                         required property var modelData
                         readonly property bool isSel: modelData.inMonth && modelData.day === root.selectedDay
                         readonly property bool isToday: modelData.inMonth && root.year === root.todayYear && root.month === root.todayMonth && modelData.day === root.todayDay
-                        width: 18.5; height: 17.5
+                        width: 18.5; height: 18
 
                         Rectangle {
                             visible: isSel
                             anchors.fill: parent
-                            anchors.leftMargin: 0.5
-                            anchors.rightMargin: 0.5
+                            anchors.leftMargin: -0.25
+                            anchors.rightMargin: -0.25
                             anchors.topMargin: 0.5
-                            anchors.bottomMargin: 0.5
+                            anchors.bottomMargin: 1.5
                             radius: 3
                             color: root.calSelFill
                         }
 
                         Text {
                             anchors.right: parent.right
-                            anchors.rightMargin: 3
+                            anchors.rightMargin: 2.5
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: -0.5
                             text: modelData.day
                             color: isToday ? root.accentBlue : (modelData.inMonth ? root.btnInk : root.calDimInk)
                             font.family: Theme.uiFont
-                            font.pixelSize: 11
-                            font.weight: isToday ? 600 : 400
-                            font.variableAxes: ({ opsz: 11 })
+                            font.pixelSize: 10
+                            font.weight: 400
+                            font.variableAxes: ({ opsz: 10 })
                             renderType: Text.NativeRendering
                         }
 
@@ -426,19 +427,19 @@ Item {
                     // Hour hand
                     var hAng = (((hVal % 12) + mVal / 60.0) * 30 - 90) * Math.PI / 180;
                     ctx.strokeStyle = "#000000";
-                    ctx.lineWidth = 2.8;
+                    ctx.lineWidth = 3.2;
                     ctx.lineCap = "round";
                     ctx.beginPath();
                     ctx.moveTo(cx, cy);
-                    ctx.lineTo(cx + Math.cos(hAng) * 32, cy + Math.sin(hAng) * 32);
+                    ctx.lineTo(cx + Math.cos(hAng) * 33, cy + Math.sin(hAng) * 33);
                     ctx.stroke();
 
                     // Minute hand
                     var mAng = (mVal * 6 - 90) * Math.PI / 180;
-                    ctx.lineWidth = 2.6;
+                    ctx.lineWidth = 3.0;
                     ctx.beginPath();
                     ctx.moveTo(cx, cy);
-                    ctx.lineTo(cx + Math.cos(mAng) * 47.5, cy + Math.sin(mAng) * 47.5);
+                    ctx.lineTo(cx + Math.cos(mAng) * 48.5, cy + Math.sin(mAng) * 48.5);
                     ctx.stroke();
 
                     // Center pin
@@ -455,25 +456,26 @@ Item {
                     required property int index
                     readonly property int num: index + 1
                     readonly property real ang: (num * 30 - 90) * Math.PI / 180
-                    x: 60 + Math.cos(ang) * 43 - implicitWidth / 2
-                    y: 60 + Math.sin(ang) * 43 - implicitHeight / 2
+                    x: 60 + Math.cos(ang) * 44.5 - implicitWidth / 2
+                    y: 60 + Math.sin(ang) * 43.5 - implicitHeight / 2
                     text: "" + num
-                    color: "#1c1c1c"
+                    color: "#000000"
                     font.family: Theme.uiFont
-                    font.pixelSize: 12
-                    font.variableAxes: ({ opsz: 12 })
+                    font.pixelSize: 13
+                    font.variableAxes: ({ opsz: 13 })
                     renderType: Text.NativeRendering
                 }
             }
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 71
+                y: 69
                 text: root.isPM ? "PM" : "AM"
                 color: "#9a9a9a"
                 font.family: Theme.uiFont
-                font.pixelSize: 12
-                font.variableAxes: ({ opsz: 12 })
+                font.pixelSize: 13
+                font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
                 MouseArea {
                     anchors.fill: parent

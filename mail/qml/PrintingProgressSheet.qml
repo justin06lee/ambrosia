@@ -120,17 +120,18 @@ Item {
             }
         }
 
-        // Cancel button (224, 44, 66×24, r=6)
+        // Cancel button (224, 44, 66×24, r=7)
         Rectangle {
             x: 224
             y: 44
             width: 66
             height: 24
-            radius: 6
+            radius: 7
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
