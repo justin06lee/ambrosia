@@ -143,7 +143,7 @@ QtObject {
     // Another app's Open or Save panel: measured from live macOS 27.3 NSOpenPanel & expanded NSSavePanel.
     readonly property int panelSidebarWidth: 159
     readonly property int panelBar: 65
-    readonly property int panelName: 102
+    readonly property int panelName: 103
 
     // Search: the toolbar's field (Finder's search button opened), its
     // suggestions, the token a suggestion makes, and the scope bar's two
@@ -218,7 +218,7 @@ QtObject {
     // Window colors, light and dark (true sRGB measured live at 2x Retina on
     // active macOS 27.3 Golden Gate Finder).
     readonly property color content: dark ? "#262423" : "#ffffff"
-    readonly property color sidebar: dark ? "#302c2b" : "#efefef"
+    readonly property color sidebar: dark ? "#2f2a27" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Theme.reduceTransparency ? sidebar : Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)

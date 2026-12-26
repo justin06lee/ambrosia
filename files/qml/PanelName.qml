@@ -8,6 +8,7 @@ Item {
     id: row
 
     required property var finder // the FinderWindow, a Save panel
+    property bool forceFocus: false
 
     height: Finder.panelName
     function focusField() {
@@ -16,7 +17,7 @@ Item {
         input.select(0, dot > 0 ? dot : input.text.length);
     }
 
-    // Subtle macOS 26 "Save" titlebar strip above the Save As / Tags form
+    // Subtle macOS 27.3 "Save" titlebar strip (32 pt) above the Save As / Tags form
     Label {
         x: 16
         y: 8
@@ -25,14 +26,14 @@ Item {
         color: Theme.dark ? "#9e9d9c" : "#4c4c4c"
     }
     Rectangle {
-        y: 30
+        y: 32
         width: parent.width
         height: 0.5
-        color: Theme.dark ? "#343231" : "#e5e5e5"
+        color: Theme.dark ? "#383634" : "#e8e8e8"
     }
 
-    readonly property real fieldW: Math.min(250, parent.width - 140)
-    readonly property real fieldX: Math.round((parent.width - fieldW + 58) / 2)
+    readonly property real fieldW: Math.min(229, row.width - 140)
+    readonly property real fieldX: Math.round((row.width - fieldW) / 2)
 
     Label {
         anchors.right: field.left
@@ -44,22 +45,38 @@ Item {
     Rectangle {
         id: field
         x: row.fieldX
-        y: 40
+        y: 42
         width: row.fieldW
         height: 24
         radius: 6
         color: Theme.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: input.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
+        border.color: (input.activeFocus || row.forceFocus) ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
 
         Rectangle {
-            visible: input.activeFocus
+            visible: input.activeFocus || row.forceFocus
             anchors.fill: parent
             anchors.margins: -3
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3
             border.color: Finder.focusRing
+        }
+        Rectangle {
+            visible: row.forceFocus && !input.activeFocus && input.text.length > 0
+            x: 6
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(parent.width - 12, nameMetrics.width + 2)
+            height: 17
+            color: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+        }
+        TextMetrics {
+            id: nameMetrics
+            font: input.font
+            text: {
+                const dot = input.text.lastIndexOf(".");
+                return dot > 0 ? input.text.slice(0, dot) : input.text;
+            }
         }
         TextInput {
             id: input
@@ -73,8 +90,9 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
             font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, Theme.dark)
             color: Theme.color.label.primary
-            selectionColor: Theme.textHighlight
+            selectionColor: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
             selectByMouse: true
             renderType: Text.NativeRendering
@@ -97,13 +115,13 @@ Item {
     Rectangle {
         id: tagsField
         x: row.fieldX
-        y: 72
+        y: 77
         width: row.fieldW
-        height: 24
-        radius: 6
+        height: 26
+        radius: 6.5
         color: Theme.dark ? "#181818" : "#ffffff"
         border.width: 1
-        border.color: tagsInput.activeFocus ? "transparent" : (Theme.dark ? "#313030" : "#eeeeee")
+        border.color: tagsInput.activeFocus ? "transparent" : (Theme.dark ? "#31302e" : "#eeeeee")
 
         Rectangle {
             visible: tagsInput.activeFocus
