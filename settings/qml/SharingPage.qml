@@ -29,9 +29,9 @@ Page {
         opacity: row.useSystemState ? 1.0 : 0.55
 
         PaneIcon {
-            x: 11.5
+            x: 12.5
             anchors.verticalCenter: parent.verticalCenter
-            size: 29
+            size: Look.largeRowIcon
             glyph: row.glyph
             tint: row.tint
         }
@@ -50,9 +50,9 @@ Page {
         }
         Row {
             visible: row.useSystemState
-            x: parent.width - Look.boxPadding - width
+            x: parent.width - 12 - width
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
+            spacing: 11.5
             Switch {
                 anchors.verticalCenter: parent.verticalCenter
                 checked: row.checked

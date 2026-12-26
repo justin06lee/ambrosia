@@ -335,6 +335,7 @@ Window {
             showsTitle: content.item?.showsTitle ?? true
             backdropSource: content.item?.underToolbar ? content : null
             scrolled: content.item?.scrolled ?? false
+            softScrollEdge: content.item?.softScrollEdge ?? false
         }
 
         Sidebar {

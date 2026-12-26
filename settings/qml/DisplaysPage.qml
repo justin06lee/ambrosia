@@ -504,10 +504,12 @@ Item {
             y: 10
             spacing: Look.footerSpacing
             PushButton {
+                onWindow: true
                 text: qsTr("Advanced…")
                 onClicked: advancedSheet.open = true
             }
             PushButton {
+                onWindow: true
                 text: qsTr("Night Shift…")
                 onClicked: nightSheet.open = true
             }

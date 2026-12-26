@@ -292,6 +292,7 @@ Page {
             y: 11.5
             spacing: 10
             PushButton {
+                onWindow: true
                 text: qsTr("Search Privacy\u2026")
                 onClicked: page.showPrivacyHelp()
             }

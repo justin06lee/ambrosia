@@ -361,10 +361,12 @@ Page {
             y: 11.5
             spacing: Look.footerSpacing
             PushButton {
+                onWindow: true
                 text: qsTr("Menu Bar Controls\u2026")
                 onClicked: page.settings.choose("controls")
             }
             PushButton {
+                onWindow: true
                 text: qsTr("Reset Control Center\u2026")
                 onClicked: {
                     Preferences.set("menuBarOrder", ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"]);

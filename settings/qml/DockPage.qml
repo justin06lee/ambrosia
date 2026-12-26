@@ -12,6 +12,7 @@ import Settings
 // Mission Control's options, Shortcuts… and the help button.
 Page {
     id: page
+    softScrollEdge: true
 
     readonly property var pinnedFolders: Array.from(Preferences.all.dockFolders ?? [])
     function localStdPath(loc) {
@@ -593,10 +594,12 @@ Page {
             y: 10
             spacing: Look.footerSpacing
             PushButton {
+                onWindow: true
                 text: qsTr("Shortcuts\u2026")
                 onClicked: page.settings.choose("keyboard")
             }
             PushButton {
+                onWindow: true
                 text: qsTr("Hot Corners\u2026")
                 onClicked: corners.open = true
             }
