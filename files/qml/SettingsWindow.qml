@@ -22,7 +22,7 @@ PreferencesWindow {
     onCurrentChanged: Prefs.tab = current
     tabs: [
         { title: "General", glyph: "gear", page: general },
-        { title: "Tags", glyph: { stroke: "M4 5.5a1.5 1.5 0 0 1 1.5-1.5h5.9a1.5 1.5 0 0 1 1.06.44l7.1 7.1a1.5 1.5 0 0 1 0 2.12l-5.9 5.9a1.5 1.5 0 0 1-2.12 0l-7.1-7.1A1.5 1.5 0 0 1 4 11.4z", fill: "M7.1 8.4a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" }, page: tags },
+        { title: "Tags", glyph: { width: 1.5, stroke: "M20 5.5a1.5 1.5 0 0 0-1.5-1.5h-5.9a1.5 1.5 0 0 0-1.06.44l-7.1 7.1a1.5 1.5 0 0 0 0 2.12l5.9 5.9a1.5 1.5 0 0 0 2.12 0l7.1-7.1A1.5 1.5 0 0 0 20 11.4z", fill: "M16.9 8.4a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0z" }, page: tags },
         { title: "Sidebar", glyph: "sidebar", page: sidebar },
         { title: "Advanced", glyph: "gears", page: advanced },
     ]
@@ -46,28 +46,28 @@ PreferencesWindow {
 
             Line { x: 30; mid: 24.5; text: "Show these items on the desktop:" }
             PrefCheck {
-                x: 48; y: 40.5; box: 16
+                x: 48; y: 40; box: 16; gap: 5
                 dark: settings.dark; front: settings.looksActive
                 text: "Hard disks"
                 checked: Prefs.desktopHardDisks
                 onToggled: Prefs.desktopHardDisks = !checked
             }
             PrefCheck {
-                x: 48; y: 63; box: 16
+                x: 48; y: 62.5; box: 16; gap: 5
                 dark: settings.dark; front: settings.looksActive
                 text: "External disks"
                 checked: Prefs.desktopExternalDisks
                 onToggled: Prefs.desktopExternalDisks = !checked
             }
             PrefCheck {
-                x: 48; y: 85.5; box: 16
+                x: 48; y: 85; box: 16; gap: 5
                 dark: settings.dark; front: settings.looksActive
                 text: "CDs, DVDs, and iPods"
                 checked: Prefs.desktopOptical
                 onToggled: Prefs.desktopOptical = !checked
             }
             PrefCheck {
-                x: 48; y: 108; box: 16
+                x: 48; y: 107.5; box: 16; gap: 5
                 dark: settings.dark; front: settings.looksActive
                 text: "Connected servers"
                 checked: Prefs.desktopServers
@@ -103,7 +103,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 30; y: 224.5; box: 16
+                x: 30; y: 224; box: 16; gap: 5
                 dark: settings.dark; front: settings.looksActive
                 text: "Sync Desktop & Documents folders"
                 checked: Prefs.syncDesktopDocuments
@@ -122,12 +122,12 @@ PreferencesWindow {
                 font.pixelSize: 10
                 font.weight: 400
                 font.letterSpacing: Theme.trackingFor(10)
-                font.variableAxes: ({ "opsz": 10 })
+                font.variableAxes: Theme.axesFor(10, settings.dark)
                 renderType: Text.NativeRendering
             }
 
             PrefCheck {
-                x: 30; y: 301; box: 16
+                x: 30; y: 300.5; box: 16; gap: 5
                 dark: settings.dark; front: settings.looksActive
                 text: "Open folders in tabs instead of new windows"
                 checked: Prefs.openFoldersInTabs
@@ -135,7 +135,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 30; y: 336.5; box: 16
+                x: 30; y: 336; box: 16; gap: 5
                 dark: settings.dark; front: settings.looksActive
                 text: "Suggest file names"
                 checked: Prefs.suggestFileNames
@@ -154,7 +154,7 @@ PreferencesWindow {
                 font.pixelSize: 10
                 font.weight: 400
                 font.letterSpacing: Theme.trackingFor(10)
-                font.variableAxes: ({ "opsz": 10 })
+                font.variableAxes: Theme.axesFor(10, settings.dark)
                 renderType: Text.NativeRendering
             }
         }

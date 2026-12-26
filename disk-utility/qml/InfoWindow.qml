@@ -144,7 +144,7 @@ Window {
                             width: 233
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: -0.5
-                            font.weight: 450
+                            font.weight: 400
                             elide: Text.ElideRight
                             text: modelData[0]
                             color: Look.infoText
@@ -154,7 +154,7 @@ Window {
                             x: 258
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: -0.5
-                            font.weight: 450
+                            font.weight: 400
                             text: modelData[1]
                             color: Look.infoText
                             onImplicitWidthChanged: {
