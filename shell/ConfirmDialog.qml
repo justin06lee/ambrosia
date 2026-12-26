@@ -11,7 +11,7 @@ Item {
 
     // { title, text, accept: button label, password: bool, action: function },
     // where action is given the password when there is one. Also: `glyph`,
-    // an icon of ours in place of the bowl; `shown`, the answer isn't a
+    // an icon of ours in place of the scoop; `shown`, the answer isn't a
     // secret; `hold`, it stays up after its button is pressed until
     // Popups.finish() or Popups.refused() (which shakes it and asks again);
     // `cancel`, what to do when it is put away unanswered (Popups.qml);
@@ -219,7 +219,7 @@ Item {
                 visible: !parent.isPower && !authAppImg.visible
                 x: 0
                 y: 0
-                name: dialog.confirmation?.glyph ?? "bowl"
+                name: dialog.confirmation?.glyph ?? "scoop"
                 size: 64
                 color: Theme.dark ? "#aeadad" : "#7d7d7d"
             }

@@ -20,18 +20,13 @@ const TRACK = 0.24;
 const FILL = 0.92;
 const FIELD = 0.3;
 
-const circle = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
-/** The Ambrosia mark on its 24-unit grid, as the menu bar draws it
- *  (shell/icons.js, "bowl"): the bowl, three scoops, the spoon. */
+/** The Ambrosia mark ("the scoop") on its 24-unit grid, as shell/icons.js
+ *  ("scoop") draws it: two half circles with a round bite out of the top. */
 const MARK =
-  "M18.6 12.4H2.4A8.1 7.2 0 0 0 18.6 12.4Z" +
-  circle(6.1, 11.4, 2.9) +
-  circle(10.5, 9.5, 3.7) +
-  circle(14.9, 11.3, 2.9) +
-  "M17.25 10.21L22.05 3.51A1.05 1.05 0 0 0 20.35 2.29L15.55 8.99A1.05 1.05 0 0 0 17.25 10.21Z";
+  "M5.388 9.826A0.52 0.52 0 0 1 4.87 9.265A7.152 7.152 0 0 1 14.923 3.299A0.24 0.24 0 0 1 15.058 3.575A3.835 3.835 0 0 0 18.796 8.332A0.24 0.24 0 0 1 19.033 8.529A7.152 7.152 0 0 1 19.13 9.265A0.52 0.52 0 0 1 18.612 9.826ZM2.534 11.326H21.466A0.52 0.52 0 0 1 21.985 11.875A10 10 0 0 1 2.015 11.875A0.52 0.52 0 0 1 2.534 11.326Z";
 /** What of the grid the mark covers: it is centered by its own box, not the
  *  grid's, so it sits in the screen's middle. */
-const MARK_BOX = { x: 2.4, y: 1.85, w: 20.1, h: 17.75 };
+const MARK_BOX = { x: 2, y: 2.674, w: 20, h: 18.652 };
 const markWidth = Math.round((b.mark * MARK_BOX.w) / MARK_BOX.h);
 
 const svg = (w: number, h: number, body: string, viewBox = `0 0 ${w} ${h}`) =>

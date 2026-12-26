@@ -499,7 +499,7 @@ PanelWindow {
     function showHelpTopic(topic) {
         if (!topic) return;
         const opts = {
-            glyph: "bowl",
+            glyph: "scoop",
             title: topic.title,
             text: topic.body,
             accept: topic.settingsPane ? "Open Settings…" : "Done",
@@ -529,7 +529,7 @@ PanelWindow {
             "Font Book": "⌘1 Grid · ⌘2 Samples · ⌘3 List · ⌘O Add Fonts · ⇧⌘E Export Fonts · ⌘I Info Pane · ⌘P Print.",
         };
         Popups.confirm(bar.screen, {
-            glyph: "bowl",
+            glyph: "scoop",
             title: who + " Help",
             text: Object.prototype.hasOwnProperty.call(tips, who)
                 ? tips[who]
@@ -1032,7 +1032,7 @@ PanelWindow {
         Accessible.role: Accessible.MenuBar
         Accessible.name: "Application menu bar"
 
-        MenuBarItem { id: logo; owner: "ambrosia"; icon: "bowl"; iconSize: 18; padding: 9; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
+        MenuBarItem { id: logo; owner: "ambrosia"; icon: "scoop"; iconSize: 18; padding: 9; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
         MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 8; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
         Repeater {
             id: titles

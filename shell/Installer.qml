@@ -408,7 +408,7 @@ PanelWindow {
             Page {
                 name: "intro"
                 centered: true
-                mark: "bowl"
+                mark: "scoop"
                 title: "Install Ambrosia"
                 text: "Ambrosia will be installed on this computer. You’ll choose a disk and set up your account; the rest is automatic."
             }
@@ -650,7 +650,7 @@ PanelWindow {
             Page {
                 name: "installing"
                 centered: true
-                mark: "bowl"
+                mark: "scoop"
                 title: "Installing Ambrosia"
                 text: installer.doing
 

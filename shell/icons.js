@@ -39,12 +39,12 @@ function squircle(x, y, s, ratio, expn) {
 }
 
 var glyphs = {
-    // The Ambrosia mark: a bowl of ambrosia, heaped in three scoops, with a
-    // spoon standing in it.
-    bowl: {
-        fill: "M18.6 12.4H2.4A8.1 7.2 0 0 0 18.6 12.4Z" +
-            circle(6.1, 11.4, 2.9) + circle(10.5, 9.5, 3.7) + circle(14.9, 11.3, 2.9) +
-            "M17.25 10.21L22.05 3.51A1.05 1.05 0 0 0 20.35 2.29L15.55 8.99A1.05 1.05 0 0 0 17.25 10.21Z",
+    // The Ambrosia mark ("the scoop"): two half circles, the smaller one on
+    // top with a round bite out of the top right. `fillSmall` opens the gap
+    // between the halves for 24px and under (the menu bar).
+    scoop: {
+        fill: "M5.388 9.826A0.52 0.52 0 0 1 4.87 9.265A7.152 7.152 0 0 1 14.923 3.299A0.24 0.24 0 0 1 15.058 3.575A3.835 3.835 0 0 0 18.796 8.332A0.24 0.24 0 0 1 19.033 8.529A7.152 7.152 0 0 1 19.13 9.265A0.52 0.52 0 0 1 18.612 9.826ZM2.534 11.326H21.466A0.52 0.52 0 0 1 21.985 11.875A10 10 0 0 1 2.015 11.875A0.52 0.52 0 0 1 2.534 11.326Z",
+        fillSmall: "M5.89 9.326A0.52 0.52 0 0 1 5.372 8.762A6.652 6.652 0 0 1 14.706 3.249A0.24 0.24 0 0 1 14.841 3.525A3.567 3.567 0 0 0 18.308 7.937A0.24 0.24 0 0 1 18.544 8.134A6.652 6.652 0 0 1 18.628 8.762A0.52 0.52 0 0 1 18.11 9.326ZM2.534 11.326H21.466A0.52 0.52 0 0 1 21.985 11.875A10 10 0 0 1 2.015 11.875A0.52 0.52 0 0 1 2.534 11.326Z",
     },
     // macOS 26 measured menu bar glyphs (4x zoomed pixel match on 24-unit grid):
     // Wi-Fi: 2 bold rounded concentric arcs + bold wedge dot (16.0x12.0pt at 18pt).
