@@ -26,7 +26,7 @@ QtObject {
         ],
         [
             { id: "general", name: "General", glyph: "general", tint: "gray", page: "general",
-              description: "Manage your overall setup and preferences for this computer, such as software updates, the date, language and login items.",
+              description: "Manage your overall setup and preferences for this computer, such as software updates, device language, AirDrop, and more.",
               keywords: ["about", "software update", "date", "time", "language", "region", "login items"] },
             { id: "accessibility", name: "Accessibility", glyph: "accessibility", tint: "blue", page: "accessibility",
               keywords: ["zoom", "color filters", "pointer size", "reduce motion", "reduce transparency", "increase contrast", "invert colors", "mono audio", "background sounds", "hearing", "sticky keys", "slow keys", "mouse keys", "flash"] },
@@ -82,13 +82,31 @@ QtObject {
             { id: "storage", name: "Storage", glyph: "storage", tint: "gray", page: "storage", keywords: ["disk", "space"] },
         ],
         [
+            { id: "airdrop", name: "AirDrop & Continuity", glyph: "airdrop", tint: "white", page: "sharing",
+              keywords: ["airdrop", "handoff", "continuity", "sharing"] },
+        ],
+        [
+            { id: "autofill", name: "AutoFill & Passwords", glyph: "key", tint: "gray", page: "password",
+              keywords: ["autofill", "passwords", "passkeys"] },
             { id: "datetime", name: "Date & Time", glyph: "datetime", tint: "blue", page: "datetime",
               keywords: ["clock", "time zone", "24-hour"] },
             { id: "language", name: "Language & Region", glyph: "language", tint: "blue", page: "language",
               keywords: ["language", "region", "formats", "calendar"] },
-            { id: "loginitems", name: "Login Items", glyph: "loginitems", tint: "gray", page: "loginitems",
-              keywords: ["startup", "autostart", "login"] },
+            { id: "loginitems", name: "Login Items & Extensions", glyph: "loginitems", tint: "gray", page: "loginitems",
+              keywords: ["startup", "autostart", "login", "extensions"] },
             { id: "sharing", name: "Sharing", glyph: "users", tint: "gray", page: "sharing", keywords: ["computer name", "remote login", "airdrop", "handoff", "file sharing", "screen sharing"] },
+            { id: "startupdisk", name: "Startup Disk", glyph: "storage", tint: "gray", page: "storage",
+              keywords: ["startup", "boot", "disk"] },
+            { id: "backups", name: "Backups", glyph: "update", tint: "teal", page: "storage",
+              keywords: ["backup", "snapshots", "restore"] },
+        ],
+        [
+            { id: "devicemanagement", name: "Device Management", glyph: "shieldCheck", tint: "gray", page: "privacy",
+              keywords: ["profiles", "device management", "security"] },
+        ],
+        [
+            { id: "transferreset", name: "Transfer or Reset", glyph: "update", tint: "gray", page: "softwareupdate",
+              keywords: ["transfer", "reset", "erase"] },
         ],
     ]
     // The pages a pane holds, by its id, and the pane each page is in.
