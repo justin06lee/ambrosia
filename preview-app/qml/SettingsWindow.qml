@@ -282,15 +282,31 @@ PreferencesWindow {
         id: view3d
         Item {
             implicitHeight: 92
-            Name { text: "3D Objects:"; mid: 34 }
+            Name { text: "3D Objects:"; mid: 34; opacity: 0.5 }
+            // Unavailable: 3D model viewer is not implemented in Ambrosia Preview.
             PrefCheck {
                 x: 161.5
                 y: 26
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Show bounding box"
-                checked: Prefs.show3DBounds
-                onToggled: Prefs.show3DBounds = !Prefs.show3DBounds
+                checked: false
+                enabled: false // Unavailable: 3D object viewer is not implemented
+            }
+            Text {
+                x: 181.5
+                y: 48
+                width: 220
+                wrapMode: Text.WordWrap
+                text: "Not available. 3D object viewing is not supported."
+                color: settings.colors.label.secondary
+                opacity: 0.65
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: 400
+                font.letterSpacing: Theme.trackingFor(11)
+                font.variableAxes: Theme.axesFor(11, settings.dark)
+                renderType: Text.NativeRendering
             }
         }
     }

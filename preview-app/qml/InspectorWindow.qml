@@ -107,16 +107,16 @@ Item {
         return out;
     }
 
-    readonly property color bg: Look.dark ? "#302b28" : "#efefee"
-    readonly property color leftRule: Theme.increaseContrast ? (Look.dark ? "#8a8581" : "#8c8b8a") : (Look.dark ? "#4e4945" : "#dbdad9")
-    readonly property color topRule: Theme.increaseContrast ? (Look.dark ? "#827d7a" : "#8c8b8a") : (Look.dark ? "#433c39" : "#dbdad9")
-    readonly property color segTrack: Look.dark ? "#4e4946" : "#e0e0e0"
+    readonly property color bg: Look.dark ? Theme.tintGround("#2e2e2e") : "#efefee"
+    readonly property color leftRule: Theme.increaseContrast ? (Look.dark ? "#8a8581" : "#8c8b8a") : (Look.dark ? "#4b4b4b" : "#dbdad9")
+    readonly property color topRule: Theme.increaseContrast ? (Look.dark ? "#827d7a" : "#8c8b8a") : (Look.dark ? "#404040" : "#dbdad9")
+    readonly property color segTrack: Look.dark ? Theme.tintGround("#4a4a4a") : "#e0e0e0"
     readonly property color segActive: Look.dark ? "#107fff" : "#0074fb"
     readonly property color segDivider: Look.dark ? "#8c8784" : "#bfbfbf"
-    readonly property color cardFill: Look.dark ? "#37322f" : "#e9e9e8"
-    readonly property color rowRule: Theme.increaseContrast ? (Look.dark ? "#888480" : "#969696") : (Look.dark ? "#4e4946" : "#e0e0e0")
+    readonly property color cardFill: Look.dark ? Theme.tintGround("#363636") : "#e9e9e8"
+    readonly property color rowRule: Theme.increaseContrast ? (Look.dark ? "#888480" : "#969696") : (Look.dark ? "#4b4b4b" : "#e0e0e0")
     readonly property color labelInk: Look.dark ? "#ffffff" : "#000000"
-    readonly property color valueInk: Look.dark ? "#898481" : "#8c8b8a"
+    readonly property color valueInk: Look.dark ? "#8c8c8c" : "#8c8b8a"
 
     width: 270
     clip: true
@@ -182,21 +182,23 @@ Item {
         }
     }
 
-    // General Info: grouped rounded cards (20 pt below segmented pill, 10 pt gap).
+    // General Info: grouped rounded cards (20 pt below segmented pill, 10 pt gap;
+    // Flickable starts at y=48 so macOS 27.3's inspector scroller begins at y=51.5).
     Flickable {
         visible: panel.tab === "general"
         x: 0
-        y: 58
+        y: 48
         width: parent.width
         height: parent.height - y
         contentHeight: cardColumn.height + 16
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: ScrollThumb {}
+        Controls.ScrollBar.vertical: ScrollThumb { inspectorOverlay: true }
 
         Column {
             id: cardColumn
             x: 10
+            y: 10
             width: panel.width - 20
             spacing: 10
 
@@ -228,9 +230,9 @@ Item {
                                     id: labelMetrics
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Look.dark ? 500 : 400
+                                    font.weight: 400
                                     font.letterSpacing: Theme.trackingFor(11)
-                                    font.variableAxes: ({ "opsz": 11 })
+                                    font.variableAxes: Theme.axesFor(11, Look.dark)
                                     text: infoRow.modelData.label
                                 }
                                 TextMetrics {
@@ -239,7 +241,7 @@ Item {
                                     font.pixelSize: 11
                                     font.weight: 400
                                     font.letterSpacing: Theme.trackingFor(11)
-                                    font.variableAxes: ({ "opsz": 11 })
+                                    font.variableAxes: Theme.axesFor(11, Look.dark)
                                     text: infoRow.modelData.value
                                 }
 
@@ -258,9 +260,9 @@ Item {
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Look.dark ? 500 : 400
+                                    font.weight: 400
                                     font.letterSpacing: Theme.trackingFor(11)
-                                    font.variableAxes: ({ "opsz": 11 })
+                                    font.variableAxes: Theme.axesFor(11, Look.dark)
                                     color: panel.labelInk
                                     renderType: Text.NativeRendering
                                 }
@@ -276,7 +278,7 @@ Item {
                                     font.pixelSize: 11
                                     font.weight: 400
                                     font.letterSpacing: Theme.trackingFor(11)
-                                    font.variableAxes: ({ "opsz": 11 })
+                                    font.variableAxes: Theme.axesFor(11, Look.dark)
                                     color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk
                                     renderType: Text.NativeRendering
                                 }
@@ -398,8 +400,9 @@ Item {
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
-                                font.weight: 500
-                                font.variableAxes: ({ "opsz": 11 })
+                                font.weight: 400
+                                font.letterSpacing: Theme.trackingFor(11)
+                                font.variableAxes: Theme.axesFor(11, Look.dark)
                                 color: panel.labelInk
                                 renderType: Text.NativeRendering
                             }
@@ -413,7 +416,8 @@ Item {
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
-                                font.variableAxes: ({ "opsz": 11 })
+                                font.letterSpacing: Theme.trackingFor(11)
+                                font.variableAxes: Theme.axesFor(11, Look.dark)
                                 color: panel.copiedRow === mRow.modelData[0] ? panel.segActive : panel.valueInk
                                 renderType: Text.NativeRendering
                             }

@@ -350,9 +350,9 @@ Item {
                 window: toolbar.window
                 glyph: "markup"
                 glyphSize: 19.5
-                usable: toolbar.ready && (toolbar.window.canMarkup || toolbar.window.pdf)
+                usable: toolbar.ready && toolbar.window.canMarkup
                 activeTint: toolbar.window.markupUp
-                onClicked: if (toolbar.window.canMarkup) toolbar.window.toggleMarkup()
+                onClicked: toolbar.window.toggleMarkup()
                 Rectangle {
                     z: -1
                     anchors.centerIn: parent
