@@ -25,9 +25,24 @@ Page {
             { id: "voicecontrol", name: qsTr("Voice Control"), glyph: "voiceWave", tint: "blue", pref: "a11yVoiceControl", note: qsTr("Navigate and interact with this computer using spoken commands.") },
             { id: "keyboard", name: qsTr("Keyboard"), glyph: "keyboard", tint: "gray", subpage: true },
             { id: "pointer", name: qsTr("Pointer Control"), glyph: "mouse", tint: "blue", subpage: true },
+            { id: "switchcontrol", name: qsTr("Switch Control"), glyph: "accessibility", tint: "blue", pref: "a11ySwitchControl", note: qsTr("Control this computer using adaptive switches and scanning.") },
+            { id: "eyetracking", name: qsTr("Eye Tracking"), glyph: "zoom", tint: "blue", pref: "a11yEyeTracking", note: qsTr("Move the pointer and select items using eye tracking.") },
         ] },
         { name: qsTr("Hearing"), rows: [
             { id: "audio", name: qsTr("Audio"), glyph: "sound", tint: "red", subpage: true },
+            { id: "rtt", name: qsTr("RTT"), glyph: "rttPhone", tint: "green", pref: "a11yRtt", note: qsTr("Enable Real-Time Text (RTT) during voice calls.") },
+            { id: "subtitles", name: qsTr("Subtitles and Captioning"), glyph: "subtitles", tint: "blue", pref: "a11ySubtitles", note: qsTr("Prefer closed captions and SDH subtitles when available in media.") },
+            { id: "livecaptions", name: qsTr("Live Captions"), glyph: "liveCaptions", tint: "blue", pref: "a11yLiveCaptions", note: qsTr("Generate real-time captions for spoken audio on this computer.") },
+            { id: "namerecog", name: qsTr("Name Recognition"), glyph: "nameRecog", tint: "blue", pref: "a11yNameRecognition", note: qsTr("Listen continuously for your name and alert you when it is spoken.") },
+        ] },
+        { name: qsTr("Speech"), rows: [
+            { id: "livespeech", name: qsTr("Live Speech"), glyph: "liveSpeech", tint: "black", pref: "a11yLiveSpeech", note: qsTr("Type phrases to have them spoken aloud during calls or in-person conversations.") },
+            { id: "personalvoice", name: qsTr("Personal Voice"), glyph: "personalVoice", tint: "blue", pref: "a11yPersonalVoice", note: qsTr("Create a synthesized voice stored locally on this computer for Live Speech.") },
+            { id: "vocalshortcuts", name: qsTr("Vocal Shortcuts"), glyph: "vocalShortcuts", tint: "black", pref: "a11yVocalShortcuts", note: qsTr("Assign custom spoken phrases to trigger actions and shortcuts.") },
+        ] },
+        { name: qsTr("General"), rows: [
+            { id: "assistant", name: qsTr("Voice Assistant"), glyph: "sparkles", tint: "purple", pref: "a11yTypeAssistant", note: qsTr("Type requests instead of speaking and configure accessibility feedback.") },
+            { id: "shortcut", name: qsTr("Shortcut"), glyph: "a11yShortcut", tint: "blue", pref: "a11yShortcut", note: qsTr("Choose accessibility features toggled by pressing Option-Command-F5.") },
         ] },
     ]
 
@@ -133,6 +148,16 @@ Page {
                     }
                 }
             }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 34.5
+        HelpButton {
+            anchors.right: parent.right
+            y: 10.5
+            topic: "accessibility"
         }
     }
 

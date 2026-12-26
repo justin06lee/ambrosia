@@ -407,30 +407,6 @@ Page {
         }
     }
 
-    SectionHeading { text: qsTr("Windows") }
-    Box {
-        FormRow {
-            label: qsTr("Drag windows to left or right edge of screen to tile")
-            Switch {
-                checked: Windowing.tileAtEdges
-                onToggled: Windowing.tileAtEdges = !Windowing.tileAtEdges
-            }
-        }
-        FormRow {
-            label: qsTr("Drag windows to menu bar to fill screen")
-            Switch {
-                checked: Windowing.fillAtTop
-                onToggled: Windowing.fillAtTop = !Windowing.fillAtTop
-            }
-        }
-        FormRow {
-            label: qsTr("Tiled windows have margins")
-            Switch {
-                checked: Windowing.tileMargins
-                onToggled: Windowing.tileMargins = !Windowing.tileMargins
-            }
-        }
-    }
     Box {
         Item {
             width: parent.width
@@ -466,14 +442,167 @@ Page {
             }
         }
     }
+
+    SectionHeading { text: qsTr("Windows") }
+    Box {
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: closeWinSwitch.x - x - 12
+                spacing: 2
+                Label { text: qsTr("Close windows when quitting an application") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("When enabled, open documents and windows will not be restored when you re-open an application.")
+                }
+            }
+            Switch {
+                id: closeWinSwitch
+                x: parent.width - Look.boxPadding - width
+                y: 10.5
+                checked: Preferences.all.closeWindowsOnQuit ?? true
+                onToggled: Preferences.set("closeWindowsOnQuit", !checked)
+            }
+        }
+    }
+    Box {
+        FormRow {
+            height: 36.5
+            label: qsTr("Drag windows to left or right edge of screen to tile")
+            Switch {
+                checked: Windowing.tileAtEdges
+                onToggled: Windowing.tileAtEdges = !Windowing.tileAtEdges
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Drag windows to menu bar to fill screen")
+            Switch {
+                checked: Windowing.fillAtTop
+                onToggled: Windowing.fillAtTop = !Windowing.fillAtTop
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Hold \u2325 key while dragging windows to tile")
+            Switch {
+                checked: Preferences.all.holdOptionToTile ?? true
+                onToggled: Preferences.set("holdOptionToTile", !checked)
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Tiled windows have margins")
+            Switch {
+                checked: Windowing.tileMargins
+                onToggled: Windowing.tileMargins = !Windowing.tileMargins
+            }
+        }
+    }
+
+    Column {
+        width: Look.boxWidth
+        topPadding: 19
+        bottomPadding: 0.5
+        spacing: 3
+        Label {
+            x: Look.boxPadding
+            text: qsTr("Mission Control")
+            style: Theme.text.headline
+            font.weight: 600
+        }
+        Label {
+            x: Look.boxPadding
+            width: 440
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 13.5
+            text: qsTr("Mission Control shows an overview of your open windows and thumbnails of full-screen applications, all arranged in a unified view.")
+        }
+    }
+    Box {
+        FormRow {
+            height: 36.5
+            label: qsTr("Automatically rearrange Spaces based on most recent use")
+            Switch {
+                checked: Preferences.all.mcAutoRearrangeSpaces ?? true
+                onToggled: Preferences.set("mcAutoRearrangeSpaces", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 52
+            Label {
+                x: Look.boxPadding
+                y: 10
+                width: mcSwitchSpace.x - x - 12
+                wrapMode: Text.WordWrap
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 16
+                text: qsTr("When switching to an application, switch to a Space with open windows for the application")
+            }
+            Switch {
+                id: mcSwitchSpace
+                x: parent.width - Look.boxPadding - width
+                y: 10.5
+                checked: Preferences.all.mcSwitchToOpenSpace ?? true
+                onToggled: Preferences.set("mcSwitchToOpenSpace", !checked)
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Group windows by application")
+            Switch {
+                checked: Preferences.all.mcGroupByApp ?? false
+                onToggled: Preferences.set("mcGroupByApp", !checked)
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Displays have separate Spaces")
+            Switch {
+                checked: Preferences.all.mcSeparateSpaces ?? true
+                onToggled: Preferences.set("mcSeparateSpaces", !checked)
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Drag windows to top of screen to enter Mission Control")
+            Switch {
+                checked: Preferences.all.mcDragToTop ?? true
+                onToggled: Preferences.set("mcDragToTop", !checked)
+            }
+        }
+    }
+
     Item {
         width: Look.boxWidth
         height: 34
-        PushButton {
-            x: parent.width - width
+        Row {
+            anchors.right: parent.right
             y: 10
-            text: qsTr("Hot Corners…")
-            onClicked: corners.open = true
+            spacing: 10
+            PushButton {
+                text: qsTr("Shortcuts\u2026")
+                onClicked: page.settings.choose("keyboard")
+            }
+            PushButton {
+                text: qsTr("Hot Corners\u2026")
+                onClicked: corners.open = true
+            }
+            HelpButton {
+                topic: "dock"
+            }
         }
     }
 
