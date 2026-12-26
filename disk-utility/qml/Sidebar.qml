@@ -250,7 +250,7 @@ Item {
                                 id: name
                                 visible: !row.renaming
                                 x: Look.sidebarTextX + row.indent
-                                width: parent.width - x - (row.modelData.eject ? 39 : 22)
+                                width: parent.width - x - (row.modelData.eject ? 41.5 : 22)
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: row.modelData.name
