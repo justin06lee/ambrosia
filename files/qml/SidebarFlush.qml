@@ -186,7 +186,7 @@ Item {
         parent: sidebar
         flickable: sbList
         surface: "sidebar"
-        topPad: sidebar.isSavePanel ? 35 : (sidebar.finder.isPanel ? 3 : Finder.sidebarInset + Finder.sidebarFirstRow)
+        topPad: sidebar.isSavePanel ? 35 : (sidebar.finder.isPanel ? 3 : Finder.sidebarInset + Finder.sidebarFirstRow + 3)
         bottomPad: 3
         rightPad: 3
     }

@@ -164,6 +164,7 @@ Item {
                 text: "Aa"
                 font.pixelSize: 17
                 font.weight: 400
+                font.variableAxes: ({ "opsz": 17, "GRAD": 400 })
                 color: !toolbar.window.editable ? Look.glyphOff : toolbar.front ? Look.glyph : Look.glyphInactive
             }
             MouseArea {
