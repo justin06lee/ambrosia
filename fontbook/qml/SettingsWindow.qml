@@ -73,13 +73,15 @@ PreferencesWindow {
                 x: 322.5; y: 85.5
                 width: 119; height: 24
                 radius: 6
-                property bool done: false
-                color: resetTap.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
+                // Font Book currently has no suppressible "don't ask again" dialogs.
+                readonly property bool hasSuppressedWarnings: false
+                color: settings.btnFill
+                opacity: hasSuppressedWarnings ? 1.0 : 0.45
                 Text {
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: -0.5
                     anchors.verticalCenterOffset: 0.5
-                    text: resetWarnBtn.done ? "Warnings Reset" : "Reset Warnings"
+                    text: "Reset Warnings"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -88,16 +90,6 @@ PreferencesWindow {
                     font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
-                MouseArea {
-                    id: resetTap
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        resetWarnBtn.done = true;
-                        resetWarnTimer.restart();
-                    }
-                }
-                Timer { id: resetWarnTimer; interval: 2000; onTriggered: resetWarnBtn.done = false }
             }
 
             Name { text: "Maximum search results:"; mid: 126.5 }
@@ -219,7 +211,7 @@ PreferencesWindow {
         id: advanced
         Item {
             implicitHeight: 110
-            Name { text: "Reset Standard Fonts:"; mid: 42; rightEdge: 260 }
+            Name { text: "Refresh Font Library:"; mid: 42; rightEdge: 260 }
             Rectangle {
                 id: resetFontsBtn
                 x: 270; y: 30; width: 118; height: 24; radius: 6
@@ -228,7 +220,7 @@ PreferencesWindow {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: resetFontsBtn.done ? "Fonts Refreshed" : "Reset Fonts…"
+                    text: resetFontsBtn.done ? "Fonts Refreshed" : "Refresh Fonts"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.weight: 400
