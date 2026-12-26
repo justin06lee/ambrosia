@@ -52,9 +52,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 106; y: 88; width: 72; height: 24; radius: 6; color: root.ctrlFill
+        x: 106; y: 88; width: 72; height: 24; radius: 7; color: root.ctrlFill
         Text {
-            anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ctrlInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
@@ -62,10 +62,10 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 190; y: 88; width: 72; height: 24; radius: 6
+        x: 190; y: 88; width: 72; height: 24; radius: 7
         color: root.labelText.length > 0 ? root.ctrlFill : root.disFill
         Text {
-            anchors.centerIn: parent; text: "OK"
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"
             color: root.labelText.length > 0 ? root.ctrlInk : root.disInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })

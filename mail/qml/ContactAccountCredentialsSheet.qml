@@ -28,7 +28,7 @@ Rectangle {
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 18; y: 24.5; width: 72.5; height: 16
+        x: 19.5; y: 24.5; width: 72.5; height: 16
         text: "Account ID:"; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
@@ -51,7 +51,7 @@ Rectangle {
     }
 
     Text {
-        x: 26.5; y: 56.5; width: 64; height: 16
+        x: 28; y: 56.5; width: 64; height: 16
         text: "Password:"; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
@@ -76,9 +76,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 252; y: 100; width: 84; height: 24; radius: 6; color: root.ctrlFill
+        x: 252; y: 100; width: 84; height: 24; radius: 7; color: root.ctrlFill
         Text {
-            anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ctrlInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
@@ -86,9 +86,9 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 348; y: 100; width: 84; height: 24; radius: 6; color: root.ctrlFill
+        x: 348; y: 100; width: 84; height: 24; radius: 7; color: root.ctrlFill
         Text {
-            anchors.centerIn: parent; text: "OK"; color: root.ctrlInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ctrlInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering

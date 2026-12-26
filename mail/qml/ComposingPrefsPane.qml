@@ -39,8 +39,8 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
-    readonly property color radioOnFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color radioOnFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color radioOnDot: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
