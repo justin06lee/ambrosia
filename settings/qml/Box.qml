@@ -28,9 +28,10 @@ Rectangle {
         Rectangle {
             required property int index
             readonly property real lead: box.shown[index]?.dividerInset ?? Look.boxPadding
+            readonly property real trail: box.shown[index]?.dividerEndInset ?? Look.boxPadding
             x: lead
             y: box.shown[index].y + box.shown[index].height
-            width: box.width - lead - Look.boxPadding
+            width: box.width - lead - trail
             height: 1
             color: Theme.increaseContrast ? (Look.dark ? "#6b6967" : "#8e8e93") : Look.hairline
         }
