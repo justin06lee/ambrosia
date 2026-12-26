@@ -138,11 +138,13 @@ QtObject {
         ? color.accents[highlightName].highlight : accent.highlight
     readonly property QtObject windowControls: color.windowControls
 
-    // Optical-size tracking in logical px: for UI sizes (<= 18 pt), variable font
-    // opsz already supplies Apple's exact optical tracking (matches macOS 27.3
-    // CoreText within ±0.2% across 10-13 pt without double-expanding widths).
+    // Optical-size tracking in logical px: for 12-18 pt, variable font opsz
+    // supplies Apple's exact optical tracking. At <= 11 pt, SFNS.ttf's opsz
+    // clamps at 17 and FreeType native advances run ~0.022 pt/glyph narrower
+    // than macOS 27.3 CoreText on multi-word captions, so add +0.022 pt.
     function trackingFor(size) {
         const s = Number(size) > 0 ? Number(size) : 13;
+        if (s <= 11) return 0.022;
         if (s <= 18) return 0;
         return (-0.0223 + 0.185 * Math.exp(-0.1745 * s)) * s;
     }
