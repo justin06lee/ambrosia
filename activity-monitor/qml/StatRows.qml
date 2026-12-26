@@ -12,7 +12,7 @@ Item {
     property var rows: []
     property int ruled: 0
     // The first row's middle, and from one row to the next.
-    property real first: 14.75
+    property real first: 15.25
     property real pitch: Look.statRow
     property real leftPad: 12.5
     property real rightPad: 10
@@ -49,7 +49,7 @@ Item {
                 font.weight: Look.dark ? 500 : 400
                 font.letterSpacing: Theme.trackingFor(Look.textSize)
                 font.variableAxes: ({ "opsz": Look.textSize })
-                font.features: { "tnum": 1 }
+                font.features: ({ "tnum": 1 })
                 color: row.modelData.color ?? Look.statText
                 renderType: Text.NativeRendering
             }

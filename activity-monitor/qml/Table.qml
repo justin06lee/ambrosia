@@ -85,6 +85,7 @@ Item {
         Text {
             id: words
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 1.5
             x: heading.side === "left" ? heading.lead
                 : heading.side === "center" ? (heading.width - width) / 2
                 : heading.width - width - (heading.sorting ? 26 : Look.headPad)

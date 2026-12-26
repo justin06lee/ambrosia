@@ -21,12 +21,12 @@ QtObject {
     // The toolbar: 52 tall, its capsules 36. From the right: the search,
     // the five tabs (74 each, the chosen one's face 68 by 28), the views'
     // pop-down, and Quit with Inspect in one capsule.
-    readonly property int toolbar: 52
+    readonly property int toolbar: 48
     readonly property int control: 36
     readonly property real gap: 7.5
     readonly property real edge: 8
     readonly property int lightsX: 19
-    readonly property int lightsY: 19
+    readonly property int lightsY: 17
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
     readonly property real titleX: 108.5
@@ -36,11 +36,11 @@ QtObject {
     readonly property real actionsWidth: 75
     readonly property real viewsWidth: 45.5
 
-    // The table: its header 28 under the toolbar, rows 24 with 5 above the
+    // The table: its header 30 under the toolbar (78 total), rows 24 with 5 above the
     // first, every other one a shade lighter all the way down. An icon is
     // 14, at 29; names begin at 54.5. Between two columns, 17: a number
     // ends 10.5 before the next column's rule, its heading 12.5 before.
-    readonly property int header: 28
+    readonly property int header: 30
     readonly property int row: 24
     readonly property int rowsTop: 5
     readonly property int icon: 14
@@ -87,7 +87,7 @@ QtObject {
     readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
     // The chosen row behind other windows; in front it is the accent.
     readonly property color chosenInactive: dark ? "#464646" : "#e0e0e0"
-    readonly property color boxFill: dark ? "#2d2c2c" : "#ffffff"
+    readonly property color boxFill: dark ? "#32302e" : "#ffffff"
     readonly property color boxRule: dark ? "#a6a6a6" : "#c5c5c5"
     readonly property color statText: dark ? "#efefef" : "#1d1d1d"
     readonly property color graphTitle: dark ? "#b6b5b4" : "#8b8b8b"
