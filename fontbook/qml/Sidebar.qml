@@ -149,7 +149,7 @@ Item {
                                 anchors.verticalCenterOffset: 0.5
                                 elide: Text.ElideRight
                                 text: row.modelData.title
-                                weight: row.chosen ? 600 : 500
+                                weight: row.chosen ? 700 : 500
                                 color: row.ink
                             }
                             MouseArea {

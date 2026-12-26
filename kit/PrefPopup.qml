@@ -94,7 +94,7 @@ Rectangle {
         elide: Text.ElideRight
         text: button.text
         color: button.colors.label.primary
-        opacity: button.enabled ? 1 : 0.42
+        opacity: button.enabled ? 1 : (button.dark ? 0.30 : 0.27)
         font.family: Theme.uiFont
         font.pixelSize: button.small ? 11 : 13
         font.weight: 400
@@ -107,7 +107,7 @@ Rectangle {
         y: (button.height - (button.small ? 11 : 12)) / 2
         width: button.small ? 10 : 12
         height: button.small ? 11 : 12
-        opacity: button.enabled ? 1 : 0.42
+        opacity: button.enabled ? 1 : (button.dark ? 0.30 : 0.27)
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: button.colors.label.primary

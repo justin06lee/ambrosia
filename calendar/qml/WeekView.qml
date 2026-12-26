@@ -479,7 +479,12 @@ Item {
                 readonly property var said: index === 23 ? ({ text: App.hour24 ? "24:00" : "12", half: App.hour24 ? "" : "AM" }) : Logic.hourLabel(index + 1, App.hour24)
                 y: Math.round((index + 1) * week.hourHeight * 2) / 2
                 width: flick.width
-                Rectangle { x: Look.gutter; width: Math.max(0, week.gridRight - x); height: 1; color: Look.hourLine }
+                Rectangle {
+                    x: Look.gutter
+                    width: Math.max(0, week.gridRight - x)
+                    height: 1
+                    color: (mark.index + 1) >= Prefs.dayStart && (mark.index + 1) <= Prefs.dayEnd ? Look.hourLine : Look.hourLineOff
+                }
                 Row {
                     // Hide only labels behind the red now-time badge; let Flickable clip top/bottom naturally.
                     visible: (week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18)
