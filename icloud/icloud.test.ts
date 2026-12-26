@@ -25,6 +25,10 @@ let note1Body = "- Charger\n- AirPods";
 let reminder1Title = "Buy espresso, beans; roast\\dark";
 let remindersPayload: Array<Record<string, unknown>> | null = null;
 let remindersContinuation = "";
+let driveCustomItems: Array<Record<string, unknown>> | null = null;
+let driveCustomBodies: Record<string, string> = {};
+let photosPages: Array<{ records: Array<Record<string, unknown>>; continuationMarker?: string }> | null = null;
+let notesPages: Array<{ records: Array<Record<string, unknown>>; continuationMarker?: string }> | null = null;
 
 async function runIcloud(args: string[], stdinText = "") {
   const proc = Bun.spawn(["python3", SCRIPT, ...args], {
@@ -191,6 +195,9 @@ beforeAll(() => {
       if (path === "/drivews/retrieveItemDetailsInFolders") {
         const text = await req.text();
         drivePostBodies.push(text ? JSON.parse(text) : null);
+        if (driveCustomItems !== null) {
+          return Response.json([{ items: driveCustomItems }]);
+        }
         return Response.json([
           {
             items: [
@@ -201,6 +208,11 @@ beforeAll(() => {
           },
         ]);
       }
+      if (path.startsWith("/files/custom/")) {
+        const key = path.slice("/files/custom/".length);
+        if (key in driveCustomBodies) return new Response(driveCustomBodies[key]);
+        return new Response("Not Found", { status: 404 });
+      }
       if (path === "/files/evil-redirect") {
         return new Response("", { status: 302, headers: { Location: "file:///etc/passwd" } });
       }
@@ -210,6 +222,12 @@ beforeAll(() => {
         return new Response(driveRoadmapText);
       }
       if (path === "/ck/database/1/com.apple.photos.cloud/production/private/records/query") {
+        if (photosPages !== null) {
+          const reqBody = (await req.json().catch(() => ({}))) as { continuationMarker?: string };
+          const pageIdx = reqBody.continuationMarker ? Number(reqBody.continuationMarker.replace(/^p/, "")) : 0;
+          const page = photosPages[pageIdx] ?? { records: [] };
+          return Response.json(page);
+        }
         return Response.json({
           records: [
             {
@@ -250,6 +268,12 @@ beforeAll(() => {
         return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
       }
       if (path === "/ck/database/1/com.apple.notes/production/private/records/query") {
+        if (notesPages !== null) {
+          const reqBody = (await req.json().catch(() => ({}))) as { continuationMarker?: string };
+          const pageIdx = reqBody.continuationMarker ? Number(reqBody.continuationMarker.replace(/^n/, "")) : 0;
+          const page = notesPages[pageIdx] ?? { records: [] };
+          return Response.json(page);
+        }
         return Response.json({
           records: [
             {
@@ -994,6 +1018,172 @@ test("Tier 2 sync edge cases (Round RG): conflict copy once per cloud version, c
   driveRoadmapName = "Roadmap";
   driveRoadmapFail = false;
   note1Title = "Packing List";
+  remindersPayload = null;
+  remindersContinuation = "";
+  await runIcloud(["logout"]);
+});
+
+test("Tier 2 sync rename collisions, swaps, edited-rename tracking, VALARM/TZID hash, and CloudKit pagination (Round RJ)", async () => {
+  rmSync(join(tmpRoot, "iCloud Drive"), { recursive: true, force: true });
+  rmSync(join(tmpRoot, "Pictures", "iCloud Photos"), { recursive: true, force: true });
+  rmSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud"), { recursive: true, force: true });
+  rmSync(join(tmpRoot, ".local", "share", "ambrosia", "reminders"), { recursive: true, force: true });
+
+  expect((await runIcloud(["login-web", "--apple-id", "justin@icloud.com"], "my-apple-pw")).code).toBe(0);
+  expect((await runIcloud(["verify-2fa", "--code", "123456"])).code).toBe(0);
+
+  const driveDir = join(tmpRoot, "iCloud Drive");
+
+  // 1. Rename + new file reusing old name (listed BEFORE the renamed file!):
+  //    a.txt (doc-a) is renamed to b.txt while a brand-new file (doc-new) takes a.txt.
+  driveCustomBodies = { "a1": "original-A\n", "new1": "brand-new-A\n" };
+  driveCustomItems = [
+    { type: "FILE", name: "a", extension: "txt", docwsid: "doc-a", etag: "e-a-1", downloadUrl: `${baseUrl}/files/custom/a1` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "a.txt"), "utf8")).toBe("original-A\n");
+
+  // Cloud renames doc-a -> b.txt, AND doc-new takes a.txt and is listed FIRST!
+  driveCustomItems = [
+    { type: "FILE", name: "a", extension: "txt", docwsid: "doc-new", etag: "e-new-1", downloadUrl: `${baseUrl}/files/custom/new1` },
+    { type: "FILE", name: "b", extension: "txt", docwsid: "doc-a", etag: "e-a-2", downloadUrl: `${baseUrl}/files/custom/a1` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "a.txt"), "utf8")).toBe("brand-new-A\n");
+  expect(readFileSync(join(driveDir, "b.txt"), "utf8")).toBe("original-A\n");
+  expect(existsSync(join(driveDir, "a (iCloud copy).txt"))).toBe(false);
+
+  // Next cloud update to doc-new must still update a.txt (not marked deletedLocally!)
+  driveCustomBodies["new2"] = "brand-new-A-v2\n";
+  driveCustomItems = [
+    { type: "FILE", name: "a", extension: "txt", docwsid: "doc-new", etag: "e-new-2", downloadUrl: `${baseUrl}/files/custom/new2` },
+    { type: "FILE", name: "b", extension: "txt", docwsid: "doc-a", etag: "e-a-2", downloadUrl: `${baseUrl}/files/custom/a1` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "a.txt"), "utf8")).toBe("brand-new-A-v2\n");
+
+  // 2. Two files swap names in the cloud (new revs, same contents): must actually swap locally!
+  driveCustomItems = [
+    { type: "FILE", name: "b", extension: "txt", docwsid: "doc-new", etag: "e-new-3", downloadUrl: `${baseUrl}/files/custom/new2` },
+    { type: "FILE", name: "a", extension: "txt", docwsid: "doc-a", etag: "e-a-3", downloadUrl: `${baseUrl}/files/custom/a1` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "a.txt"), "utf8")).toBe("original-A\n");
+  expect(readFileSync(join(driveDir, "b.txt"), "utf8")).toBe("brand-new-A-v2\n");
+  expect(existsSync(join(driveDir, "a (iCloud copy).txt"))).toBe(false);
+  expect(existsSync(join(driveDir, "b (iCloud copy).txt"))).toBe(false);
+
+  // Swap when ONE file is locally edited: edited file must NEVER be overwritten!
+  writeFileSync(join(driveDir, "a.txt"), "MY-LOCAL-EDIT-A\n", "utf8");
+  driveCustomItems = [
+    { type: "FILE", name: "a", extension: "txt", docwsid: "doc-new", etag: "e-new-4", downloadUrl: `${baseUrl}/files/custom/new2` },
+    { type: "FILE", name: "b", extension: "txt", docwsid: "doc-a", etag: "e-a-4", downloadUrl: `${baseUrl}/files/custom/a1` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "a.txt"), "utf8")).toBe("MY-LOCAL-EDIT-A\n");
+  expect(readFileSync(join(driveDir, "b.txt"), "utf8")).toBe("original-A\n");
+  expect(readFileSync(join(driveDir, "a (iCloud copy).txt"), "utf8")).toBe("brand-new-A-v2\n");
+
+  // 3. Edit c.txt locally, cloud renames c.txt -> d.txt with v2, then cloud updates d.txt -> v3:
+  //    d.txt must be tracked and updated cleanly in place (NO "d (iCloud copy).txt" beside untouched d.txt!).
+  driveCustomBodies["c1"] = "C-v1\n";
+  driveCustomBodies["c2"] = "C-v2\n";
+  driveCustomBodies["c3"] = "C-v3\n";
+  driveCustomItems = [
+    { type: "FILE", name: "c", extension: "txt", docwsid: "doc-c", etag: "e-c-1", downloadUrl: `${baseUrl}/files/custom/c1` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  writeFileSync(join(driveDir, "c.txt"), "C-local-edit\n", "utf8");
+
+  driveCustomItems = [
+    { type: "FILE", name: "d", extension: "txt", docwsid: "doc-c", etag: "e-c-2", downloadUrl: `${baseUrl}/files/custom/c2` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "c.txt"), "utf8")).toBe("C-local-edit\n");
+  expect(readFileSync(join(driveDir, "d.txt"), "utf8")).toBe("C-v2\n");
+
+  // Next cloud update to doc-c (d.txt -> v3) must update untouched d.txt directly!
+  driveCustomItems = [
+    { type: "FILE", name: "d", extension: "txt", docwsid: "doc-c", etag: "e-c-3", downloadUrl: `${baseUrl}/files/custom/c3` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "c.txt"), "utf8")).toBe("C-local-edit\n");
+  expect(readFileSync(join(driveDir, "d.txt"), "utf8")).toBe("C-v3\n");
+  expect(existsSync(join(driveDir, "d (iCloud copy).txt"))).toBe(false);
+
+  // 4. Reminders VALARM & TZID/VALUE parameters must be counted by _vtodo_semantic_hash:
+  //    a local reminder where user ONLY added a VALARM or ONLY changed TZID/VALUE counts as edited
+  //    (so cloud update preserves it + creates conflict copy, and cloud delete does NOT drop it!).
+  remindersPayload = [
+    { guid: "rem-alarm", title: "Take medicine", description: "", dueDate: [20261225, 2026, 12, 25, 9, 30, 0], completedDate: null },
+    { guid: "rem-tz", title: "Flight check-in", description: "", dueDate: [20261225, 2026, 12, 25, 9, 30, 0], completedDate: null },
+  ];
+  remindersContinuation = "";
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  const remFile = join(tmpRoot, ".local", "share", "ambrosia", "reminders", "icloud-reminders.ics");
+  let remTxt = readFileSync(remFile, "utf8");
+  // User adds an early-reminder VALARM to rem-alarm, and changes rem-tz DUE to have TZID=America/New_York
+  remTxt = remTxt
+    .replace(
+      "UID:rem-alarm\r\nSUMMARY:Take medicine\r\nDUE:20261225T093000\r\nSTATUS:NEEDS-ACTION\r\nEND:VTODO",
+      "UID:rem-alarm\r\nSUMMARY:Take medicine\r\nDUE:20261225T093000\r\nSTATUS:NEEDS-ACTION\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM\r\nEND:VTODO",
+    )
+    .replace(
+      "UID:rem-tz\r\nSUMMARY:Flight check-in\r\nDUE:20261225T093000",
+      "UID:rem-tz\r\nSUMMARY:Flight check-in\r\nDUE;TZID=America/New_York:20261225T093000",
+    );
+  writeFileSync(remFile, remTxt, "utf8");
+
+  // Cloud updates rem-alarm title AND deletes rem-tz remotely -> BOTH local edits must be preserved!
+  remindersPayload = [
+    { guid: "rem-alarm", title: "Take medicine v2", description: "", dueDate: [20261225, 2026, 12, 25, 9, 30, 0], completedDate: null },
+  ];
+  expect((await runIcloud(["sync", "reminders"])).code).toBe(0);
+  const remAfter = readFileSync(remFile, "utf8");
+  expect(remAfter).toContain("TRIGGER:-PT15M");
+  expect(remAfter).toContain("UID:rem-alarm-icloud-copy");
+  expect(remAfter).toContain("DUE;TZID=America/New_York:20261225T093000");
+
+  // 5. Photos & Notes CloudKit pagination via continuationMarker fetches ALL pages!
+  photosPages = [
+    {
+      records: [
+        { recordName: "P_PAGE_1", recordChangeTag: "t1", fields: { filenameEnc: { value: "page1.jpg" }, resOriginalRes: { value: { downloadURL: `${baseUrl}/files/sunset.jpg` } } } },
+      ],
+      continuationMarker: "p1",
+    },
+    {
+      records: [
+        { recordName: "P_PAGE_2", recordChangeTag: "t2", fields: { filenameEnc: { value: "page2.jpg" }, resOriginalRes: { value: { downloadURL: `${baseUrl}/files/sunset2.jpg` } } } },
+      ],
+    },
+  ];
+  notesPages = [
+    {
+      records: [{ recordName: "n-page-1", fields: { Title: { value: "Page One Note" }, Snippet: { value: "first page" } } }],
+      continuationMarker: "n1",
+    },
+    {
+      records: [{ recordName: "n-page-2", fields: { Title: { value: "Page Two Note" }, Snippet: { value: "second page" } } }],
+    },
+  ];
+  const psync = await runIcloud(["sync", "photos"]);
+  expect(psync.code).toBe(0);
+  expect(psync.json.results.photos.partial).toBe(false);
+  expect(existsSync(join(tmpRoot, "Pictures", "iCloud Photos", "page1.jpg"))).toBe(true);
+  expect(existsSync(join(tmpRoot, "Pictures", "iCloud Photos", "page2.jpg"))).toBe(true);
+
+  const nsync = await runIcloud(["sync", "notes"]);
+  expect(nsync.code).toBe(0);
+  expect(nsync.json.results.notes.partial).toBe(false);
+  expect(existsSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "page-one-note.md"))).toBe(true);
+  expect(existsSync(join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud", "page-two-note.md"))).toBe(true);
+
+  // Restore mock defaults
+  driveCustomItems = null;
+  driveCustomBodies = {};
+  photosPages = null;
+  notesPages = null;
   remindersPayload = null;
   remindersContinuation = "";
   await runIcloud(["logout"]);

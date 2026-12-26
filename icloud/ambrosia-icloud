@@ -1208,6 +1208,79 @@ def _conflict_copy_path(dest: Path, remote_hash: str) -> Path | None:
             return None
     return None
 
+def _stage_cloud_renames(
+    entries: dict[str, Any],
+    root: Path,
+    planned_items: list[tuple[str, Path]],
+    skip_path=None,
+) -> None:
+    """Resolve unedited cloud renames, chains, and swaps via temp paths before downloads.
+
+    Never overwrites a locally edited or untracked file.
+    """
+    movable: list[tuple[str, Path, Path, dict[str, Any]]] = []
+    seen_sources: set[str] = set()
+    for key, dest in planned_items:
+        prev = entries.get(key)
+        if not isinstance(prev, dict) or prev.get("deletedLocally"):
+            continue
+        old_name = str(prev.get("name") or "")
+        prev_hash = str(prev.get("hash") or "")
+        if not old_name or old_name == dest.name or not prev_hash:
+            continue
+        old_path = safe_child_path(root, old_name, fallback="")
+        if not old_path.exists():
+            continue
+        if skip_path is not None and (skip_path(old_path) or skip_path(dest)):
+            continue
+        src_key = old_path.name.lower()
+        if src_key in seen_sources:
+            continue
+        old_bytes = _read_regular_bytes(old_path)
+        if old_bytes is None or _sha256_bytes(old_bytes) != prev_hash:
+            continue
+        seen_sources.add(src_key)
+        movable.append((key, old_path, dest, prev))
+
+    if not movable:
+        return
+
+    staged: list[tuple[str, Path, Path, dict[str, Any], Path]] = []
+    pid = os.getpid()
+    for idx, (key, old_path, dest, prev) in enumerate(movable):
+        tmp = root / f".ambrosia-rename-{pid}-{idx}-{time.monotonic_ns()}.tmp"
+        try:
+            os.replace(old_path, tmp)
+            staged.append((key, old_path, dest, prev, tmp))
+        except OSError:
+            continue
+
+    for key, _old_path, dest, prev, tmp in staged:
+        if not dest.exists():
+            os.replace(tmp, dest)
+            prev["name"] = dest.name
+            entries[key] = prev
+        else:
+            # Destination is held by a locally edited or untracked file: never overwrite it.
+            # Move the staged unedited file beside dest as a conflict copy (at most once per hash)
+            # and clear ownership of dest so deleting dest later frees the slot cleanly.
+            prev_hash = str(prev.get("hash") or "")
+            if prev.get("conflictHash") != prev_hash:
+                cp = _conflict_copy_path(dest, prev_hash)
+                if cp is not None:
+                    os.replace(tmp, cp)
+                else:
+                    tmp.unlink(missing_ok=True)
+            else:
+                tmp.unlink(missing_ok=True)
+            entries[key] = {
+                "name": dest.name,
+                "hash": "",
+                "rev": str(prev.get("rev") or ""),
+                "conflictHash": prev_hash,
+                "deletedLocally": False,
+            }
+
 def _sync_file_safely(
     entries: dict[str, Any],
     key: str,
@@ -1223,9 +1296,12 @@ def _sync_file_safely(
         if prev.get("deletedLocally"):
             return "skipped_deleted"
         if not dest.exists():
-            # Before treating as deleted locally, check if the item was renamed in the cloud
-            # (or changed name due to collision order) while still present under its previous name.
-            if old_path is not None and old_path.exists():
+            # If this entry never owned `dest` (hash == "", it only wrote a conflict copy while
+            # another file occupied `dest`), `dest` disappearing means the name is now free —
+            # do NOT mark this entry deletedLocally; fall through and download into `dest`.
+            if not prev.get("hash"):
+                prev = None
+            elif old_path is not None and old_path.exists():
                 old_bytes = _read_regular_bytes(old_path)
                 if old_bytes is None:
                     return "skipped_unsafe"
@@ -1246,29 +1322,23 @@ def _sync_file_safely(
                     old_path.unlink(missing_ok=True)
                     entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
                     return "updated"
-                # Local copy under old name WAS edited: keep old_path untouched and place the
-                # cloud version under dest (at most once per cloud version).
-                if remote_rev and prev.get("rev") == remote_rev and prev.get("conflictHash"):
-                    return "preserved_local"
+                # Local copy under old name WAS edited: keep old_path untouched as the user's file,
+                # write the cloud version to the new name `dest`, and track `dest` going forward so
+                # future cloud updates cleanly update `dest` while untouched.
                 remote_bytes = fetch_bytes()
                 if remote_bytes is None:
                     return "failed"
                 remote_hash = _sha256_bytes(remote_bytes)
                 rev = remote_rev or remote_hash
-                if prev.get("conflictHash") == remote_hash or prev.get("hash") == remote_hash:
-                    prev["rev"] = rev
-                    entries[key] = prev
-                    return "preserved_local"
                 atomic_write_bytes(dest, remote_bytes)
-                prev["conflictHash"] = remote_hash
-                prev["rev"] = rev
-                entries[key] = prev
+                entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
                 return "conflict"
-            prev["deletedLocally"] = True
-            entries[key] = prev
-            return "skipped_deleted"
+            else:
+                prev["deletedLocally"] = True
+                entries[key] = prev
+                return "skipped_deleted"
         # Skip downloading when the server gave a non-empty rev that matches our last synced rev.
-        if remote_rev and prev.get("rev") == remote_rev and (prev.get("hash") or prev.get("conflictHash")):
+        if prev is not None and remote_rev and prev.get("rev") == remote_rev and (prev.get("hash") or prev.get("conflictHash")):
             return "unchanged_rev"
 
     remote_bytes = fetch_bytes()
@@ -1291,7 +1361,7 @@ def _sync_file_safely(
         entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
         return "unchanged"
 
-    if prev is not None and local_hash == prev.get("hash"):
+    if prev is not None and prev.get("hash") and local_hash == prev.get("hash"):
         atomic_write_bytes(dest, remote_bytes)
         entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
         return "updated"
@@ -1317,6 +1387,51 @@ def _sync_file_safely(
 _VTODO_VOLATILE_PROPS = frozenset({
     "DTSTAMP", "CREATED", "LAST-MODIFIED", "COMPLETED", "PERCENT-COMPLETE", "SEQUENCE",
 })
+_VALARM_VOLATILE_PROPS = frozenset({
+    "UID", "X-WR-ALARMUID", "ACKNOWLEDGED",
+})
+
+def _split_ics_line(line: str) -> tuple[str, list[tuple[str, str]], str] | None:
+    """Split an unfolded ICS property line into (PROP, sorted [(PARAM, VAL)], value), honoring quoted params."""
+    in_quote = False
+    colon_idx = -1
+    for i, ch in enumerate(line):
+        if ch == '"':
+            in_quote = not in_quote
+        elif ch == ":" and not in_quote:
+            colon_idx = i
+            break
+    if colon_idx < 0:
+        return None
+    head, val = line[:colon_idx], line[colon_idx + 1:]
+    parts: list[str] = []
+    cur: list[str] = []
+    in_quote = False
+    for ch in head:
+        if ch == '"':
+            in_quote = not in_quote
+            cur.append(ch)
+        elif ch == ";" and not in_quote:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    parts.append("".join(cur))
+    prop = parts[0].strip().upper()
+    if not prop:
+        return None
+    params: list[tuple[str, str]] = []
+    for raw_p in parts[1:]:
+        if "=" in raw_p:
+            pk, pv = raw_p.split("=", 1)
+            pk_n = pk.strip().upper()
+            pv_n = pv.strip()
+            if len(pv_n) >= 2 and pv_n[0] == '"' and pv_n[-1] == '"':
+                pv_n = pv_n[1:-1]
+            if pk_n:
+                params.append((pk_n, pv_n))
+    params.sort()
+    return prop, params, val.strip()
 
 def _unescape_ics_text(text: str) -> str:
     out: list[str] = []
@@ -1337,32 +1452,85 @@ def _unescape_ics_text(text: str) -> str:
     return "".join(out)
 
 def _vtodo_semantic_hash(vtodo_block: str) -> str:
-    """Hash semantic VTODO fields, ignoring Reminders/NC timestamp & line-fold rewrites."""
-    fields: list[tuple[str, str]] = []
-    alarm_depth = 0
+    """Hash semantic VTODO fields, parameters (TZID/VALUE), and VALARM sub-components,
+    ignoring only Reminders/NC volatile timestamp and line-fold rewrites."""
+    fields: list[Any] = []
+    alarms: list[list[Any]] = []
+    alarm_stack: list[list[Any]] = []
     for line in _unfold_ics(vtodo_block):
         upper = line.upper().strip()
         if upper in ("BEGIN:VTODO", "END:VTODO", ""):
             continue
         if upper == "BEGIN:VALARM":
-            alarm_depth += 1
+            alarm_stack.append([])
             continue
         if upper == "END:VALARM":
-            if alarm_depth > 0:
-                alarm_depth -= 1
+            if alarm_stack:
+                cur_alarm = alarm_stack.pop()
+                cur_alarm.sort()
+                alarms.append(cur_alarm)
             continue
-        if alarm_depth > 0 or ":" not in line:
+        parsed = _split_ics_line(line)
+        if parsed is None:
             continue
-        head, val = line.split(":", 1)
-        prop = head.split(";", 1)[0].strip().upper()
-        if not prop or prop in _VTODO_VOLATILE_PROPS:
+        prop, params, raw_val = parsed
+        if alarm_stack:
+            if prop in _VALARM_VOLATILE_PROPS:
+                continue
+            norm_val = _unescape_ics_text(raw_val) if prop in ("DESCRIPTION", "SUMMARY") else raw_val
+            alarm_stack[-1].append([prop, params, norm_val])
             continue
-        norm_val = _unescape_ics_text(val.strip()) if prop in ("SUMMARY", "DESCRIPTION", "CATEGORIES") else val.strip()
+        if prop in _VTODO_VOLATILE_PROPS:
+            continue
+        norm_val = _unescape_ics_text(raw_val) if prop in ("SUMMARY", "DESCRIPTION", "CATEGORIES") else raw_val
         if prop == "STATUS" and not norm_val:
             norm_val = "NEEDS-ACTION"
-        fields.append((prop, norm_val))
+        fields.append([prop, params, norm_val])
     fields.sort()
-    return _sha256_bytes(json.dumps(fields, separators=(",", ":")).encode("utf-8"))
+    alarms.sort()
+    return _sha256_bytes(json.dumps({"f": fields, "a": alarms}, separators=(",", ":")).encode("utf-8"))
+
+def _cloudkit_query_all(
+    jar: http.cookiejar.CookieJar,
+    url: str,
+    body: dict[str, Any],
+    max_pages: int = 50,
+) -> tuple[list[dict[str, Any]], bool]:
+    """Page through a CloudKit records/query endpoint following continuationMarker.
+
+    Raises RuntimeError if the first page fails; returns (records, partial) where
+    partial is True if pagination hit max_pages or a later page failed.
+    """
+    records: list[dict[str, Any]] = []
+    marker: str | None = None
+    partial = False
+    for page in range(max_pages):
+        req_body = dict(body)
+        if marker:
+            req_body["continuationMarker"] = marker
+        code, _, raw = _web_request(jar, url, "POST", req_body)
+        if code != 200:
+            if page == 0:
+                raise RuntimeError(f"CloudKit query failed (HTTP {code})")
+            partial = True
+            break
+        payload = json.loads(raw.decode("utf-8"))
+        if not isinstance(payload, dict):
+            if page > 0:
+                partial = True
+            break
+        page_recs = payload.get("records")
+        if isinstance(page_recs, list):
+            records.extend(r for r in page_recs if isinstance(r, dict))
+        next_marker = payload.get("continuationMarker")
+        if isinstance(next_marker, str) and next_marker and next_marker != marker:
+            marker = next_marker
+        else:
+            marker = None
+            break
+    if marker:
+        partial = True
+    return records, partial
 
 def _extract_vtodos(ics_text: str) -> dict[str, str]:
     todos: dict[str, str] = {}
@@ -1435,6 +1603,7 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
     downloaded = 0
     conflicts = 0
     used_names: set[str] = set()
+    planned: list[tuple[str, Path, dict[str, Any], str]] = []
     for item in items:
         if not isinstance(item, dict) or item.get("type") != "FILE":
             continue
@@ -1445,13 +1614,17 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
             continue
         dest = safe_child_path(root, fname, fallback="drive-file")
         if dest.name.lower() in used_names:
-            item_hash = hashlib.sha1(str(item.get("docwsid") or item.get("drivewsid") or downloaded).encode("utf-8")).hexdigest()[:8]
+            item_hash = hashlib.sha1(str(item.get("docwsid") or item.get("drivewsid") or len(planned)).encode("utf-8")).hexdigest()[:8]
             stem, suffix = os.path.splitext(dest.name)
             dest = safe_child_path(root, f"{stem}-{item_hash}{suffix}", fallback=f"drive-file-{item_hash}")
         used_names.add(dest.name.lower())
         item_key = str(item.get("docwsid") or item.get("drivewsid") or dest.name.lower())
         remote_rev = str(item.get("etag") or item.get("dateModified") or "")
+        planned.append((item_key, dest, item, remote_rev))
 
+    _stage_cloud_renames(entries, root, [(k, d) for k, d, _, _ in planned])
+
+    for item_key, dest, item, remote_rev in planned:
         def _fetch_drive(it=item) -> bytes | None:
             dl_url = it.get("downloadUrl")
             if not dl_url and docws and it.get("docwsid"):
@@ -1488,18 +1661,17 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
     t2 = _load_tier2_state()
     entries = t2["photos"]
     url = f"{ck.rstrip('/')}/database/1/com.apple.photos.cloud/production/private/records/query"
-    code, _, raw = _web_request(
-        jar, url, "POST",
-        {"query": {"recordType": "CPLAssetAndMasterByAssetDateWithoutHiddenOrDeleted"}, "resultsLimit": 50},
-    )
-    if code != 200:
-        raise RuntimeError(f"iCloud Photos query failed (HTTP {code})")
-    payload = json.loads(raw.decode("utf-8"))
-    records = payload.get("records", []) if isinstance(payload, dict) and isinstance(payload.get("records"), list) else []
+    try:
+        records, partial = _cloudkit_query_all(
+            jar, url, {"query": {"recordType": "CPLAssetAndMasterByAssetDateWithoutHiddenOrDeleted"}, "resultsLimit": 50},
+        )
+    except RuntimeError as e:
+        raise RuntimeError(f"iCloud Photos query failed ({e})")
     downloaded = 0
     conflicts = 0
     used_names: set[str] = set()
     media_exts = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".gif", ".webp", ".mov", ".mp4")
+    planned: list[tuple[str, Path, Any, str]] = []
     for rec in records:
         if not isinstance(rec, dict):
             continue
@@ -1512,13 +1684,17 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
             fname += ".jpg"
         dest = safe_child_path(root, fname, fallback="photo.jpg")
         if dest.name.lower() in used_names:
-            rec_hash = hashlib.sha1(str(rec.get("recordName") or downloaded).encode("utf-8")).hexdigest()[:8]
+            rec_hash = hashlib.sha1(str(rec.get("recordName") or len(planned)).encode("utf-8")).hexdigest()[:8]
             stem, suffix = os.path.splitext(dest.name)
             dest = safe_child_path(root, f"{stem}-{rec_hash}{suffix}", fallback=f"photo-{rec_hash}.jpg")
         used_names.add(dest.name.lower())
         rec_key = str(rec.get("recordName") or dest.name.lower())
         remote_rev = str(rec.get("recordChangeTag") or "")
+        planned.append((rec_key, dest, dl_url, remote_rev))
 
+    _stage_cloud_renames(entries, root, [(k, d) for k, d, _, _ in planned])
+
+    for rec_key, dest, dl_url, remote_rev in planned:
         def _fetch_photo(u=dl_url) -> bytes | None:
             if not _is_http_url(u):
                 return None
@@ -1534,7 +1710,8 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
     count = sum(1 for p in root.iterdir() if p.is_file() and not p.is_symlink() and not p.name.startswith("."))
     state["counts"]["photos"] = count
     state["lastSync"]["photos"] = int(time.time())
-    return {"ok": True, "downloaded": downloaded, "conflicts": conflicts, "photos": count}
+    state.setdefault("partial", {})["photos"] = partial
+    return {"ok": True, "downloaded": downloaded, "conflicts": conflicts, "photos": count, "partial": partial}
 
 def _is_locally_locked_note(path: Path) -> bool:
     if not path.is_file() or path.is_symlink():
@@ -1560,14 +1737,14 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
     t2 = _load_tier2_state()
     entries = t2["notes"]
     url = f"{ck.rstrip('/')}/database/1/com.apple.notes/production/private/records/query"
-    code, _, raw = _web_request(jar, url, "POST", {"query": {"recordType": "Note"}, "resultsLimit": 100})
-    if code != 200:
-        raise RuntimeError(f"iCloud Notes query failed (HTTP {code})")
-    payload = json.loads(raw.decode("utf-8"))
-    records = payload.get("records", []) if isinstance(payload, dict) and isinstance(payload.get("records"), list) else []
+    try:
+        records, partial = _cloudkit_query_all(jar, url, {"query": {"recordType": "Note"}, "resultsLimit": 100})
+    except RuntimeError as e:
+        raise RuntimeError(f"iCloud Notes query failed ({e})")
     synced = 0
     conflicts = 0
     used_names: set[str] = set()
+    planned: list[tuple[str, Path, bytes, str]] = []
     for rec in records:
         if not isinstance(rec, dict):
             continue
@@ -1578,19 +1755,24 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
         base = slugify(title)[:80]
         fname = f"{base}.md"
         if fname in used_names:
-            rec_id = slugify(str(rec.get("recordName") or synced))[:12]
+            rec_id = slugify(str(rec.get("recordName") or len(planned)))[:12]
             fname = f"{base}-{rec_id}.md"
         used_names.add(fname)
         dest = safe_child_path(ndir, fname, fallback="note.md")
         rec_key = str(rec.get("recordName") or dest.name.lower())
+        md_bytes = (f"# {title}\n\n{body}\n" if body else f"# {title}\n").encode("utf-8")
+        remote_rev = str(rec.get("recordChangeTag") or "")
+        planned.append((rec_key, dest, md_bytes, remote_rev))
+
+    _stage_cloud_renames(entries, ndir, [(k, d) for k, d, _, _ in planned], skip_path=_is_locally_locked_note)
+
+    for rec_key, dest, md_bytes, remote_rev in planned:
         prev_note = entries.get(rec_key) if isinstance(entries.get(rec_key), dict) else None
         old_note = safe_child_path(ndir, str(prev_note.get("name") or ""), fallback="") if (prev_note and prev_note.get("name")) else None
         if _is_locally_locked_note(dest) or (old_note is not None and _is_locally_locked_note(old_note)):
             continue
-        md_bytes = (f"# {title}\n\n{body}\n" if body else f"# {title}\n").encode("utf-8")
-        remote_rev = str(rec.get("recordChangeTag") or "")
         outcome = _sync_file_safely(entries, rec_key, dest, lambda b=md_bytes: b, remote_rev=remote_rev)
-        if outcome in ("downloaded", "updated", "unchanged"):
+        if outcome in ("downloaded", "updated", "unchanged", "renamed"):
             synced += 1
         elif outcome == "conflict":
             conflicts += 1
@@ -1598,7 +1780,8 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
     count = sum(1 for p in ndir.glob("*.md") if p.is_file() and not p.is_symlink())
     state["counts"]["notes"] = count
     state["lastSync"]["notes"] = int(time.time())
-    return {"ok": True, "synced": synced, "conflicts": conflicts, "notes": count}
+    state.setdefault("partial", {})["notes"] = partial
+    return {"ok": True, "synced": synced, "conflicts": conflicts, "notes": count, "partial": partial}
 
 def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
     ws = state.get("webservices", {})
