@@ -413,6 +413,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.panelTitle
                 font.family: Theme.uiFont
                 font.pixelSize: 11

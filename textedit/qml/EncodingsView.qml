@@ -222,6 +222,7 @@ Rectangle {
             color: selAllMa.pressed ? view.btnPressed : view.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Select all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -240,6 +241,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -1
+                anchors.verticalCenterOffset: 0.5
                 text: "Clear all"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -257,6 +259,7 @@ Rectangle {
             color: revMa.pressed ? view.btnPressed : view.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Revert to default"
                 font.family: Theme.uiFont
                 font.pixelSize: 11

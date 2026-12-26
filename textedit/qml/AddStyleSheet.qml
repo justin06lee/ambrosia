@@ -113,7 +113,7 @@ Item {
 
     Text {
         x: 20
-        y: 19.5
+        y: 20
         width: 211
         height: 14
         text: "Type a name for the style:"
@@ -161,7 +161,7 @@ Item {
                 onTextEdited: root.styleName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: root.dk ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 11 })
                 color: root.textPrimary
                 selectionColor: Theme.textHighlight
@@ -288,6 +288,7 @@ Item {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -319,6 +320,7 @@ Item {
         Text {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: -0.5
+            anchors.verticalCenterOffset: 0.5
             text: "Add"
             font.family: Theme.uiFont
             font.pixelSize: 11
