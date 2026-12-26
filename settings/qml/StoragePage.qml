@@ -75,7 +75,7 @@ Page {
             anchors.right: sizeLabel.left
             anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 0.5
+            anchors.verticalCenterOffset: 1.0
         }
         Label {
             id: sizeLabel
@@ -91,6 +91,7 @@ Page {
             visible: !catRow.busy
             x: parent.width - 12 - width
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 1.0
             onClicked: {
                 page.shownCategory = catRow.modelData;
                 Storage.loadCategory(catRow.modelData.name);
@@ -316,9 +317,9 @@ Page {
             }
             Column {
                 x: Look.boxPadding + 28 + 10
-                y: 11
+                y: 12.5
                 width: trashBtn.x - x - 8
-                spacing: 2
+                spacing: 3
                 Label { text: qsTr("Empty Trash automatically") }
                 Label {
                     width: parent.width
@@ -333,7 +334,7 @@ Page {
             PushButton {
                 id: trashBtn
                 x: parent.width - Look.boxPadding - width
-                y: 6
+                y: 9.5
                 text: Storage.emptyTrash ? qsTr("Turn Off") : qsTr("Turn On…")
                 onClicked: Storage.emptyTrash = !Storage.emptyTrash
             }

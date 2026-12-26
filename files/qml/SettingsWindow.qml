@@ -80,7 +80,7 @@ PreferencesWindow {
                 x: 48
                 y: 171
                 width: 284
-                textInset: 35
+                textInset: 36
                 items: [
                     { text: "Recents", value: "recents" },
                     {},
@@ -93,19 +93,21 @@ PreferencesWindow {
                 current: Prefs.newWindow
                 onChosen: (value) => Prefs.newWindow = value
 
-                // Filled clock disc for Recents (matches macOS 27.3 popup disc icon);
-                // line glyph for folder/computer targets.
+                // Small pale clock disc with dark hands for Recents (matches macOS 27.3
+                // 13×13 pt popup clock disc in both Light and Dark).
                 Rectangle {
                     visible: Prefs.newWindow === "recents"
-                    x: 13; y: 4.5; width: 15; height: 15; radius: 7.5
-                    color: settings.dark ? "#9d9c9b" : "#969696"
+                    x: 13.5; y: 5.5; width: 13; height: 13; radius: 6.5
+                    color: "#e6e6e6"
+                    border.width: 0.75
+                    border.color: settings.dark ? "#b8b8b8" : "#aeaeae"
                     Rectangle {
-                        x: 6.75; y: 3.0; width: 1.5; height: 5.0; radius: 0.75
-                        color: newWinPop.color
+                        x: 5.9; y: 2.5; width: 1.2; height: 4.4; radius: 0.6
+                        color: "#525252"
                     }
                     Rectangle {
-                        x: 7.0; y: 6.75; width: 4.2; height: 1.5; radius: 0.75
-                        color: newWinPop.color
+                        x: 6.1; y: 5.9; width: 3.6; height: 1.2; radius: 0.6
+                        color: "#525252"
                     }
                 }
                 Glyph {
