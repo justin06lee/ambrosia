@@ -151,8 +151,8 @@ Rectangle {
         ? (Theme.dark ? "#8e8c8a" : "#707070")
         : (Theme.dark ? "#44413e" : "#d9d9d9")
     readonly property color cancelBg: Theme.dark ? "#433d3a" : "#efefef"
-    readonly property color ink: Theme.dark ? "#e8e7e6" : "#242424"
-    readonly property color headingInk: Theme.dark ? "#e8e7e6" : "#242424"
+    readonly property color ink: Theme.dark ? "#e3e3e3" : "#2b2b2b"
+    readonly property color headingInk: Theme.dark ? "#e3e3e3" : "#2b2b2b"
 
     component Field: Rectangle {
         id: field
@@ -291,7 +291,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -319,7 +319,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -334,7 +334,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -359,7 +359,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -384,11 +384,11 @@ Rectangle {
                 Rectangle { x: 10.5; y: 0; width: 2.0; height: 37; color: "#000000" }
                 Rectangle { x: 0; y: 35.0; width: 12.5; height: 2.0; color: "#000000" }
                 Glyph {
-                    x: 14.5
+                    x: 13.5
                     anchors.verticalCenter: parent.verticalCenter
                     name: "lock"
-                    size: 11
-                    color: Theme.dark ? "#9e9c9a" : "#7c7c7c"
+                    size: 13.5
+                    color: Theme.dark ? "#acaaa9" : "#878787"
                 }
             }
 
@@ -425,7 +425,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -550,7 +550,7 @@ Rectangle {
                 font.pixelSize: 13
                 font.weight: 500
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark, 500)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
@@ -575,7 +575,7 @@ Rectangle {
                 font.pixelSize: 13
                 font.weight: 600
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark, 600)
                 color: !sheet.fine ? (Theme.dark ? "#767574" : "#a8a8a8") : "#ffffff"
                 renderType: Text.NativeRendering
             }
