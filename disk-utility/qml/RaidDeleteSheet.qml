@@ -22,7 +22,7 @@ Item {
     readonly property color ground: dark ? "#272727" : "#ffffff"
     readonly property color ctrlFill: dark ? "#3e3e3e" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4c4c4c" : "#dcdcdc"
-    readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
+    readonly property color accentBlue: "#017aff"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
@@ -50,7 +50,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         visible: !sheet.matchNib
         MouseArea {
             anchors.fill: parent
@@ -62,7 +62,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -209,9 +209,9 @@ Item {
             width: 440
             height: 120
             visible: sheet.showDetails
-            color: Theme.dark ? "#161616" : "#ffffff"
+            color: sheet.dark ? "#161616" : "#ffffff"
             border.width: 1
-            border.color: Theme.dark ? "#353535" : "#d8d8d8"
+            border.color: sheet.dark ? "#353535" : "#d8d8d8"
             clip: true
 
             Flickable {

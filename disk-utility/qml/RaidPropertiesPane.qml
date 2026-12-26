@@ -14,7 +14,7 @@ Item {
     property string capacityLabel: matchNib ? "<DNL>" : "0 bytes"
     property string chunkSizeLabel: matchNib ? "DNL" : "32 KB"
     property bool autoRebuild: true
-    property bool activeControls: false
+    property bool activeControls: true
 
     implicitWidth: 485
     implicitHeight: 325
@@ -26,7 +26,7 @@ Item {
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#414141" : "#e0e0e0"
     readonly property color btnBg: dark ? "#3e3e3e" : "#efefef"
-    readonly property color chkOn: activeControls ? (dark ? "#067eff" : "#0078f9") : (dark ? "#4e4e4e" : "#e2e2e2")
+    readonly property color chkOn: activeControls ? "#017aff" : (dark ? "#4e4e4e" : "#e2e2e2")
     readonly property color chkOff: dark ? "#424242" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
@@ -81,7 +81,7 @@ Item {
         Text { x: 73.5; y: 142.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Type:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Text { x: 154; y: 142.5; text: root.raidTypeLabel; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
-        Text { x: 73.5; y: 166.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { x: 73.5; y: 166.5; width: 71; horizontalAlignment: Text.AlignRight; text: "Capacity:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         Text { x: 154; y: 166.5; text: root.capacityLabel; textFormat: Text.PlainText; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
         Text { x: 73.5; y: 194.5; width: 72; horizontalAlignment: Text.AlignRight; text: "Chunk size:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
