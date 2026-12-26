@@ -656,8 +656,8 @@ Window {
         MouseArea { id: area; anchors.fill: parent; onClicked: button.pressed() }
     }
 
-    // Which way up: an arrow for the way the paper goes in, and the page
-    // with someone on it.
+    // Which way up: an arrow for the way the paper goes in, and an upright page
+    // whose figure turns sideways for Landscape (matching macOS 27.3).
     component Upright: Shape {
         property bool sideways: false
         width: 18
@@ -671,15 +671,14 @@ Window {
             joinStyle: ShapePath.RoundJoin
             PathSvg {
                 path: "M2.5 11.5V3M0.6 4.9L2.5 3l1.9 1.9"
-                    + (sideways ? "M7 2.5h9a1.5 1.5 0 0 1 1.5 1.500v6a1.5 1.5 0 0 1-1.5 1.5H7A1.500 1.5 0 0 1 5.5 10V4A1.500 1.5 0 0 1 7 2.5z"
-                                : "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z")
+                    + "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z"
             }
         }
         ShapePath {
             strokeWidth: -1
             fillColor: panel.ink
             PathSvg {
-                path: sideways ? "M8 7a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM15.600 4.300c-1.900 0-3.100 1.100-3.100 2.700s1.200 2.700 3.100 2.700z"
+                path: sideways ? "M7.95 7a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0-2.9 0zM14.2 4.35c-1.75 0-2.85 1.05-2.85 2.65s1.1 2.65 2.85 2.65z"
                                : "M9.500 5a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM8.300 11.100c0-1.900 1.100-3.100 2.700-3.100s2.700 1.200 2.700 3.100z"
             }
         }
@@ -868,7 +867,7 @@ Window {
                 Words { x: 13; y: 24.5 - height / 2; text: "Printer" }
                 Chooser {
                     x: parent.width - 16.5 - width
-                    y: 10.5
+                    y: 11.5
                     name: "Printer"
                     warns: panel.printer === ""
                     text: panel.printer === "" ? (Cups.looked ? "No Printer Selected" : "Looking for Printers…") : panel.printerTitle
@@ -948,6 +947,15 @@ Window {
                 }
             }
 
+            // Full-width hairline separating pinned Printer/Presets header from scrollable Copies form.
+            Rectangle {
+                x: 248
+                y: rightForm.y
+                width: 532
+                height: 0.5
+                color: panel.dark ? "#474443" : "#dedede"
+            }
+
             // Scrollable right form (macOS 27.3 NSPrintPanel: below pinned Printer/Presets card, down to footer).
             Flickable {
                 id: rightForm
@@ -994,9 +1002,9 @@ Window {
                         Words { x: 13; y: 24.5 - height / 2; text: "Copies" }
                         Figure {
                             id: copiesField
-                            x: 377
+                            x: 375
                             y: 11.5
-                            width: 60
+                            width: 61
                             name: "Copies"
                             value: panel.copies
                             onEntered: (value) => panel.copies = value
@@ -1011,7 +1019,7 @@ Window {
                             Accessible.name: "Copies"
                             Rectangle { anchors.fill: parent; radius: 6; color: panel.knobLow; border.width: panel.dark ? 0 : 0.5; border.color: panel.fieldRim }
                             Rectangle { width: parent.width; height: 12; topLeftRadius: 6; topRightRadius: 6; color: panel.knob; visible: panel.dark }
-                            Rectangle { x: 2; y: 12; width: parent.width - 4; height: 0.5; color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10) }
+                            Rectangle { x: 2; y: 11.5; width: parent.width - 4; height: 1; color: panel.dark ? "#545251" : "#cccccc" }
                             Shape {
                                 anchors.fill: parent
                                 preferredRendererType: Shape.CurveRenderer
@@ -1049,7 +1057,7 @@ Window {
                         }
                         PrefRadio {
                             x: 13
-                            y: 108
+                            y: 108.5
                             dark: panel.dark
                             front: panel.looksActive
                             text: "Range from"
@@ -1058,7 +1066,7 @@ Window {
                         }
                         Figure {
                             x: 112
-                            y: 103
+                            y: 104
                             name: "From page"
                             most: Math.max(1, panel.pageCount)
                             value: panel.fromPage
@@ -1069,10 +1077,10 @@ Window {
                                     panel.toPage = value;
                             }
                         }
-                        Words { x: 181; y: 115 - height / 2; text: "to" }
+                        Words { x: 181; y: 116 - height / 2; text: "to" }
                         Figure {
                             x: 200.5
-                            y: 103
+                            y: 104
                             name: "To page"
                             most: Math.max(1, panel.pageCount)
                             value: panel.toPage
