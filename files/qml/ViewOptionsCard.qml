@@ -88,7 +88,7 @@ Item {
     readonly property color iconGlyph: dark ? "#a7a7a7" : "#808080"
     readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color bodyInk: dark ? "#e1e1e1" : "#2c2c2c"
-    readonly property color titleInk: activeControls ? ink : (dark ? "#767574" : "#b8b8b8")
+    readonly property color titleInk: activeControls ? ink : (dark ? "#71706f" : "#bbbbbb")
     readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
     readonly property int labelWeight: 400
 
@@ -536,6 +536,7 @@ Item {
                 style: Theme.text.caption
                 text: sheet.finder ? sheet.finder.placeName : "Files"
                 weight: 400
+                font.variableAxes: sheet.activeControls ? Theme.axesFor(11, sheet.dark, 400) : ({ "opsz": 11, "GRAD": sheet.dark ? 480 : 465 })
                 color: sheet.titleInk
             }
 
@@ -657,26 +658,44 @@ Item {
                         ctx.clearRect(0, 0, width, height);
                         const fold = 4.2;
                         ctx.beginPath();
-                        ctx.moveTo(0.8, 0.8);
-                        ctx.lineTo(width - fold, 0.8);
-                        ctx.lineTo(width - 0.8, fold);
-                        ctx.lineTo(width - 0.8, height - 0.8);
-                        ctx.lineTo(0.8, height - 0.8);
+                        ctx.moveTo(0.6, 0.6);
+                        ctx.lineTo(width - fold, 0.6);
+                        ctx.lineTo(width - 0.6, fold);
+                        ctx.lineTo(width - 0.6, height - 0.6);
+                        ctx.lineTo(0.6, height - 0.6);
                         ctx.closePath();
-                        ctx.fillStyle = "#f4f4f4";
+                        const grad = ctx.createLinearGradient(0, 0.6, 0, height - 0.6);
+                        grad.addColorStop(0, "#eeeeee");
+                        grad.addColorStop(0.5, "#f4f4f4");
+                        grad.addColorStop(1, "#f9f9f9");
+                        ctx.fillStyle = grad;
                         ctx.fill();
                         if (!isDark) {
                             ctx.strokeStyle = "#d4d4d4";
                             ctx.lineWidth = 0.7;
                             ctx.stroke();
                         }
+                        // Fold shadow & turned corner
                         ctx.beginPath();
-                        ctx.moveTo(width - fold, 0.8);
+                        ctx.moveTo(width - fold - 0.8, fold + 0.8);
+                        ctx.lineTo(width - 0.6, fold + 0.8);
+                        ctx.lineTo(width - 0.6, fold);
                         ctx.lineTo(width - fold, fold);
-                        ctx.lineTo(width - 0.8, fold);
                         ctx.closePath();
-                        ctx.fillStyle = isDark ? "#c8c8c8" : "#dadada";
+                        ctx.fillStyle = isDark ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.08)";
                         ctx.fill();
+                        ctx.beginPath();
+                        ctx.moveTo(width - fold, 0.6);
+                        ctx.lineTo(width - fold, fold);
+                        ctx.lineTo(width - 0.6, fold);
+                        ctx.closePath();
+                        ctx.fillStyle = isDark ? "#b6b6b6" : "#fcfcfc";
+                        ctx.fill();
+                        if (!isDark) {
+                            ctx.strokeStyle = "#dcdcdc";
+                            ctx.lineWidth = 0.55;
+                            ctx.stroke();
+                        }
                     }
                 }
 
@@ -704,28 +723,46 @@ Item {
                         const ctx = getContext("2d");
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
-                        const fold = 7.5;
+                        const fold = 7.8;
                         ctx.beginPath();
-                        ctx.moveTo(0.8, 0.8);
-                        ctx.lineTo(width - fold, 0.8);
-                        ctx.lineTo(width - 0.8, fold);
-                        ctx.lineTo(width - 0.8, height - 0.8);
-                        ctx.lineTo(0.8, height - 0.8);
+                        ctx.moveTo(0.6, 0.6);
+                        ctx.lineTo(width - fold, 0.6);
+                        ctx.lineTo(width - 0.6, fold);
+                        ctx.lineTo(width - 0.6, height - 0.6);
+                        ctx.lineTo(0.6, height - 0.6);
                         ctx.closePath();
-                        ctx.fillStyle = "#f4f4f4";
+                        const grad = ctx.createLinearGradient(0, 0.6, 0, height - 0.6);
+                        grad.addColorStop(0, "#eeeeee");
+                        grad.addColorStop(0.5, "#f4f4f4");
+                        grad.addColorStop(1, "#f9f9f9");
+                        ctx.fillStyle = grad;
                         ctx.fill();
                         if (!isDark) {
                             ctx.strokeStyle = "#d4d4d4";
                             ctx.lineWidth = 0.8;
                             ctx.stroke();
                         }
+                        // Soft crease shadow under the turned fold
                         ctx.beginPath();
-                        ctx.moveTo(width - fold, 0.8);
+                        ctx.moveTo(width - fold - 1.2, fold + 1.4);
+                        ctx.lineTo(width - 0.6, fold + 1.4);
+                        ctx.lineTo(width - 0.6, fold);
                         ctx.lineTo(width - fold, fold);
-                        ctx.lineTo(width - 0.8, fold);
                         ctx.closePath();
-                        ctx.fillStyle = isDark ? "#c8c8c8" : "#dadada";
+                        ctx.fillStyle = isDark ? "rgba(0,0,0,0.18)" : "rgba(0,0,0,0.09)";
                         ctx.fill();
+                        ctx.beginPath();
+                        ctx.moveTo(width - fold, 0.6);
+                        ctx.lineTo(width - fold, fold);
+                        ctx.lineTo(width - 0.6, fold);
+                        ctx.closePath();
+                        ctx.fillStyle = isDark ? "#b6b6b6" : "#fcfcfc";
+                        ctx.fill();
+                        if (!isDark) {
+                            ctx.strokeStyle = "#d8d8d8";
+                            ctx.lineWidth = 0.65;
+                            ctx.stroke();
+                        }
                     }
                 }
 
@@ -770,9 +807,9 @@ Item {
                     }
                 }
 
-                // Large 3×3 grid icon (x=187, y=188, 25.5×25.5)
+                // Large 3×3 grid icon (x=187, y=188, 26.5×26.5 -> 25.5×25.5 pt ink)
                 Canvas {
-                    x: 187; y: 188; width: 25.5; height: 25.5
+                    x: 187.0; y: 188.0; width: 26.5; height: 26.5
                     property color stroke: sheet.iconGlyph
                     onStrokeChanged: requestPaint()
                     onPaint: {
@@ -780,12 +817,12 @@ Item {
                         if (!ctx) return;
                         ctx.clearRect(0, 0, width, height);
                         ctx.strokeStyle = stroke;
-                        ctx.lineWidth = 1.75;
-                        const s = 5.6, step = 8.6;
+                        ctx.lineWidth = 1.85;
+                        const s = 5.9, step = 9.0;
                         for (let r = 0; r < 3; r++) {
                             for (let c = 0; c < 3; c++) {
                                 ctx.beginPath();
-                                ctx.roundedRect(1.0 + c * step, 1.0 + r * step, s, s, 1.4, 1.4);
+                                ctx.roundedRect(1.2 + c * step, 1.2 + r * step, s, s, 1.4, 1.4);
                                 ctx.stroke();
                             }
                         }
