@@ -75,16 +75,16 @@ QtObject {
     readonly property int iconLeft: 10
 
     // The column view (measured live at 2x Retina on macOS 27.3 Finder)
-    readonly property int columnWidth: 242
+    readonly property int columnWidth: 245
     readonly property int columnMin: 120
     readonly property int columnTop: 52      // the dividers' top, under the toolbar
     readonly property int columnRowsTop: 58
     readonly property int columnRow: 22
-    readonly property real columnInset: 11.5 // a selection's left/right inset (pill w=208pt)
+    readonly property real columnInset: 13   // a selection's left/right inset (pill w=208pt)
     readonly property int columnIcon: 16
     readonly property int columnIconX: 19
-    readonly property real columnText: 40.5
-    readonly property int columnChevron: 29  // chevron right from column right (inside pill)
+    readonly property real columnText: 40.0
+    readonly property int columnChevron: 27  // chevron right from column right (inside pill)
     readonly property int previewIcon: 128
 
     // The gallery view: the item selected, large, over the filmstrip
@@ -124,12 +124,12 @@ QtObject {
     // top, 3/5 of the height left above the quick actions but no taller than
     // a page; the name's baseline 42 below it, the kind's 20 below that and
     // Information's 24 lower. Narrowed to fit the window, as Finder's.
-    readonly property int previewSlotTop: 67
-    readonly property real previewSlotShare: 0.62
+    readonly property int previewSlotTop: 60
+    readonly property real previewSlotShare: 0.662
     readonly property real previewSlotAspect: 1.32
-    readonly property int previewNameGap: 48
+    readonly property real previewNameGap: 43.0
     readonly property int previewKindGap: 20
-    readonly property int previewInfoGap: 24
+    readonly property real previewInfoGap: 24.0
     readonly property int previewColumnMin: 200
     // The quick actions under a preview, in its last 70 points: buttons 76
     // apart, centred, each a glyph and its name.

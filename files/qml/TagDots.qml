@@ -10,18 +10,18 @@ Item {
     property var colors: []
     property color ring
 
-    implicitWidth: colors.length > 0 ? Finder.tagDot + (colors.length - 1) * Finder.tagStep : 0
+    implicitWidth: (colors && colors.length > 0) ? Finder.tagDot + (colors.length - 1) * Finder.tagStep : 0
     implicitHeight: Finder.tagDot
     width: implicitWidth
     height: implicitHeight
 
     Repeater {
-        model: dots.colors
+        model: dots.colors ?? []
         Rectangle {
             required property int index
             required property string modelData
             readonly property int ringWidth: index > 0 ? 1 : 0
-            x: (dots.colors.length - 1 - index) * Finder.tagStep - ringWidth
+            x: ((dots.colors ? dots.colors.length : 0) - 1 - index) * Finder.tagStep - ringWidth
             y: -ringWidth
             z: index
             width: Finder.tagDot + 2 * ringWidth

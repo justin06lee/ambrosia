@@ -73,6 +73,7 @@ Window {
     property int iconGridSpacing: 54
     property int viewTextSize: 12
     property int listTextSize: 13
+    property int colTextSize: 13
     property bool listLargeIcon: false
     property bool iconShowItemInfo: false
     property bool showIconPreview: true
@@ -92,6 +93,7 @@ Window {
         if (typeof d.iconGridSpacing === "number" && d.iconGridSpacing >= 1 && d.iconGridSpacing <= 100) iconGridSpacing = d.iconGridSpacing;
         if (typeof d.viewTextSize === "number" && d.viewTextSize >= 10 && d.viewTextSize <= 16) viewTextSize = d.viewTextSize;
         if (typeof d.listTextSize === "number" && d.listTextSize >= 10 && d.listTextSize <= 16) listTextSize = d.listTextSize;
+        if (typeof d.colTextSize === "number" && d.colTextSize >= 10 && d.colTextSize <= 16) colTextSize = d.colTextSize;
         if (typeof d.listLargeIcon === "boolean") listLargeIcon = d.listLargeIcon;
         if (typeof d.iconShowItemInfo === "boolean") iconShowItemInfo = d.iconShowItemInfo;
         if (typeof d.showIconPreview === "boolean") showIconPreview = d.showIconPreview;

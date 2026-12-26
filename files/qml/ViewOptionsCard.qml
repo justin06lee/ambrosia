@@ -114,6 +114,7 @@ Item {
             iconGridSpacing: finder.iconGridSpacing,
             viewTextSize: finder.viewTextSize,
             listTextSize: finder.listTextSize,
+            colTextSize: finder.colTextSize,
             listLargeIcon: finder.listLargeIcon,
             iconShowItemInfo: finder.iconShowItemInfo,
             showIconPreview: finder.showIconPreview,
@@ -906,12 +907,12 @@ Item {
                 MiniPopUp {
                     popupId: "colTextSize"
                     x: 77.5; y: 130; width: 64
-                    current: String(sheet.finder ? sheet.finder.viewTextSize : sheet.textSize)
+                    current: String(sheet.finder ? sheet.finder.colTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => {
                         const sz = parseInt(v, 10);
                         sheet.textSize = sz;
-                        if (sheet.finder) sheet.finder.viewTextSize = sz;
+                        if (sheet.finder) sheet.finder.colTextSize = sz;
                     }
                 }
                 MiniCheck {
