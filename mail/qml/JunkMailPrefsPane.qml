@@ -37,7 +37,7 @@ Rectangle {
     readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
     readonly property color disInk: dark ? "#6f6e6e" : "#b8b8b8"
     readonly property color enCheckFill: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
+        ? "#017aff"
         : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color enCheckMark: activeControls
         ? "#ffffff"
@@ -118,7 +118,7 @@ Rectangle {
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 6; height: 6; radius: 3
+                width: 5; height: 5; radius: 2.5
                 visible: parent.parent.selected
                 color: parent.parent.enabledControl ? root.enCheckMark : root.disRadioDot
             }
@@ -293,7 +293,6 @@ Rectangle {
                 text: "Reset..."
                 color: root.controlsEnabled ? root.enBtnInk : root.disInk
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.resetClicked() }
@@ -309,7 +308,6 @@ Rectangle {
                 text: "Advanced..."
                 color: root.controlsEnabled ? root.enBtnInk : root.disInk
                 font.family: Theme.uiFont; font.pixelSize: 13
-                font.weight: root.dark ? 500 : 400
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             }
             MouseArea { anchors.fill: parent; enabled: root.controlsEnabled; onClicked: root.advancedClicked() }
