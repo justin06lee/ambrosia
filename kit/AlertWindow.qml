@@ -36,14 +36,14 @@ Window {
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#3a3939" : "#efefef"
+    readonly property color ground: dark ? "#464646" : "#f2f2f2"
     readonly property color field: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#313030" : "#eeeeee")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#296c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
-    readonly property color push: dark ? "#4c4b4b" : "#e0e0e0"
-    readonly property color ink: dark ? "#ececec" : "#272727"
+    readonly property color push: dark ? "#565656" : "#e2e2e2"
+    readonly property color ink: dark ? "#e4e4e4" : "#272727"
     readonly property bool centered: !secret && headText.lineCount <= 1 && (detail === "" || detailText.lineCount <= 1)
     readonly property var shown: buttons.length > 0 ? buttons : [{ text: "OK", role: "ok", primary: true, cancel: true }]
 
@@ -192,7 +192,7 @@ Window {
                 y: alert.icon !== "" ? 100 : 20
                 width: 216
                 Words { id: headText; text: alert.heading; font.weight: 700 }
-                Item { visible: alert.detail !== ""; width: 1; height: 10 }
+                Item { visible: alert.detail !== ""; width: 1; height: 9.5 }
                 Words { id: detailText; width: 216; visible: alert.detail !== ""; text: alert.detail }
                 Item { visible: alert.secret; width: 1; height: 14 }
                 Rectangle {
