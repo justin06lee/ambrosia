@@ -266,13 +266,13 @@ Item {
 
                 TextInput {
                     id: addressInput
-                    x: 7
-                    width: parent.width - 37
+                    x: 6
+                    width: parent.width - 36
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, sheet.dark)
                     color: sheet.ink
                     selectionColor: Theme.textHighlight
                     selectedTextColor: sheet.ink
@@ -315,9 +315,9 @@ Item {
                 }
                 Label {
                     visible: addressInput.text.length === 0
-                    x: 7
+                    x: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
+                    anchors.verticalCenterOffset: 0
                     text: "Server Address"
                     font.pixelSize: 13
                     font.weight: 400
@@ -510,11 +510,11 @@ Item {
                             ctx.lineCap = "round";
                             ctx.lineJoin = "round";
                             ctx.beginPath();
-                            ctx.arc(12.5, 12, 6.0, 0, Math.PI * 2);
+                            ctx.arc(11.5, 12, 6.0, 0, Math.PI * 2);
                             ctx.stroke();
                             for (const dx of [-2.8, 0, 2.8]) {
                                 ctx.beginPath();
-                                ctx.arc(12.5 + dx, 12, 0.85, 0, Math.PI * 2);
+                                ctx.arc(11.5 + dx, 12, 0.85, 0, Math.PI * 2);
                                 ctx.fill();
                             }
                             ctx.lineWidth = 1.3;

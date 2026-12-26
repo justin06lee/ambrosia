@@ -191,7 +191,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 15
                 font.weight: 400
-                font.variableAxes: ({ "opsz": 15 })
+                font.variableAxes: Theme.axesFor(15)
                 color: Theme.dark ? "#e9e9e8" : "#202020"
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.dark ? "#e9e9e8" : "#202020"
@@ -310,7 +310,7 @@ Item {
             y: 68
             width: parent.width - 20
             height: 22
-            radius: 11
+            radius: 8
             color: sheet.selectedRow === 0 ? Finder.listSelection : "transparent"
             clip: true
 
