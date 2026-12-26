@@ -50,8 +50,9 @@ Window {
     property string wanted: ""
     property bool searching: false
     property bool previewShown: false
-    property string collection: "all" // "all" | "favorites" | "recent" | "mono"
+    property string collection: "all" // "all" | "preferred" | "favorites" | "recent" | "mono"
     property var favoriteFamilies: []
+    property var favoriteFaces: []
     property var recentFamilies: []
     Settings {
         id: fontKept
@@ -104,7 +105,8 @@ Window {
         chooseFamily(only[next]);
         Qt.callLater(reveal);
     }
-    readonly property string collectionTitle: collection === "favorites" ? "Favorites"
+    readonly property string collectionTitle: collection === "preferred" ? "Preferred Languages"
+        : collection === "favorites" ? "Favorites"
         : collection === "recent" ? "Recently Used"
         : collection === "mono" ? "Fixed Width"
         : "All Fonts"
@@ -342,29 +344,78 @@ Window {
                                 width: 10
                                 height: 10
                                 radius: 5
-                                color: !fLight.lit ? (panel.dark ? "#575655" : "#e7e7ea")
-                                     : fLight.index === 0 ? (panel.dark ? "#d4554c" : "#de463c")
-                                     : (panel.dark ? "#22a732" : "#25ad36")
+                                color: "transparent"
+                                readonly property color _litTop: fLight.index === 0 ? (panel.dark ? "#f8645a" : "#fd6860") : (panel.dark ? "#44c316" : "#59c923")
+                                readonly property color _litMid: fLight.index === 0 ? (panel.dark ? "#f65246" : "#fc726a") : (panel.dark ? "#02bc00" : "#6bd241")
+                                readonly property color _litBot: fLight.index === 0 ? (panel.dark ? "#ef6a61" : "#f7928c") : (panel.dark ? "#4fc33a" : "#9ee082")
+                                readonly property color _litSpecDark: fLight.index === 0 ? "#f7c4bb" : "#b0f690"
+                                readonly property color _litSideDark: fLight.index === 0 ? "#c93d33" : "#209400"
+                                readonly property color _litRimLight: fLight.index === 0 ? "#dc5047" : "#44ac20"
+
                                 Rectangle {
+                                    visible: fLight.lit && panel.dark
                                     anchors.fill: parent
-                                    anchors.margins: 0.75
                                     radius: width / 2
                                     gradient: Gradient {
-                                        GradientStop { position: 0.0; color: !fLight.lit ? (panel.dark ? "#5c5b5a" : "#ececef") : fLight.index === 0 ? (panel.dark ? "#fa6a5f" : "#ff736a") : (panel.dark ? "#38cf4d" : "#61d84e") }
-                                        GradientStop { position: 0.55; color: !fLight.lit ? (panel.dark ? "#555453" : "#e5e5e8") : fLight.index === 0 ? (panel.dark ? "#f56057" : "#fb746e") : (panel.dark ? "#27c100" : "#55cc41") }
-                                        GradientStop { position: 1.0; color: !fLight.lit ? (panel.dark ? "#525150" : "#e1e1e5") : fLight.index === 0 ? (panel.dark ? "#ee655c" : "#f78a83") : (panel.dark ? "#2ec92e" : "#71d243") }
+                                        GradientStop { position: 0.0; color: fLight._litSpecDark }
+                                        GradientStop { position: 0.26; color: fLight._litSideDark }
+                                        GradientStop { position: 0.74; color: fLight._litSideDark }
+                                        GradientStop { position: 1.0; color: fLight._litSpecDark }
                                     }
-                                    border.width: !fLight.lit && !panel.dark ? 0.5 : 0
-                                    border.color: "#d2d1d5"
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: 0.85
+                                        radius: width / 2
+                                        gradient: Gradient {
+                                            GradientStop { position: 0.0; color: fLight._litTop }
+                                            GradientStop { position: 0.45; color: fLight._litMid }
+                                            GradientStop { position: 1.0; color: fLight._litBot }
+                                        }
+                                    }
                                 }
                                 Rectangle {
-                                    visible: fLight.lit
-                                    x: 2.0
-                                    y: 1.3
-                                    width: parent.width - 4.0
-                                    height: 2.2
-                                    radius: 1.1
-                                    color: panel.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.30)
+                                    visible: fLight.lit && !panel.dark
+                                    anchors.fill: parent
+                                    radius: width / 2
+                                    border.width: 0.75
+                                    border.color: fLight._litRimLight
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: fLight._litTop }
+                                        GradientStop { position: 0.48; color: fLight._litMid }
+                                        GradientStop { position: 1.0; color: fLight._litBot }
+                                    }
+                                }
+                                Rectangle {
+                                    visible: !fLight.lit && panel.dark
+                                    anchors.fill: parent
+                                    radius: width / 2
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: "#a8a7a5" }
+                                        GradientStop { position: 0.28; color: "#555451" }
+                                        GradientStop { position: 0.72; color: "#52514e" }
+                                        GradientStop { position: 1.0; color: "#a4a3a1" }
+                                    }
+                                    Rectangle {
+                                        anchors.fill: parent
+                                        anchors.margins: 0.85
+                                        radius: width / 2
+                                        gradient: Gradient {
+                                            GradientStop { position: 0.0; color: "#5b5a58" }
+                                            GradientStop { position: 1.0; color: "#504f4c" }
+                                        }
+                                    }
+                                }
+                                Rectangle {
+                                    visible: !fLight.lit && !panel.dark
+                                    anchors.fill: parent
+                                    radius: width / 2
+                                    border.width: 0.75
+                                    border.color: "#d2d1d5"
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: "#efeff0" }
+                                        GradientStop { position: 0.55; color: "#ebebee" }
+                                        GradientStop { position: 1.0; color: "#ececf1" }
+                                    }
                                 }
                                 Shape {
                                     anchors.fill: parent
@@ -385,34 +436,48 @@ Window {
                     Rectangle {
                         x: 71
                         y: 7.5
-                        width: allLabel.implicitWidth + 32
-                        height: 23
-                        radius: 11.5
-                        color: panel.dark ? "#4b4a48" : "#f3f3f2"
-                        border.width: 0.5
-                        border.color: panel.dark ? "#666563" : "#d4d4d4"
+                        width: allLabel.implicitWidth + 24
+                        height: 22.5
+                        radius: height / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: panel.dark ? "#88827b" : "#dedede" }
+                            GradientStop { position: 0.25; color: panel.dark ? "#54504c" : "#d4d4d4" }
+                            GradientStop { position: 0.75; color: panel.dark ? "#54504c" : "#d4d4d4" }
+                            GradientStop { position: 1.0; color: panel.dark ? "#847e77" : "#dcdcdc" }
+                        }
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 0.75
+                            radius: height / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: panel.dark ? "#56514c" : "#f7f7f7" }
+                                GradientStop { position: 0.5; color: panel.dark ? "#4e4944" : "#f4f4f4" }
+                                GradientStop { position: 1.0; color: panel.dark ? "#55504b" : "#f7f7f7" }
+                            }
+                        }
                         Words {
                             id: allLabel
-                            x: 11
+                            x: 9
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 0.5
                             text: panel.collectionTitle
                             px: 12
                             font.weight: 400
                             color: panel.ink
                         }
                         Shape {
-                            x: parent.width - 17.5
+                            x: parent.width - 14
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 10
-                            height: 10
+                            width: 9
+                            height: 9
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {
                                 strokeColor: panel.ink
-                                strokeWidth: 1.5
+                                strokeWidth: 1.45
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin
-                                PathSvg { path: "M2.0 3.6L5 6.6L8.0 3.6" }
+                                PathSvg { path: "M1.8 3.2L4.5 5.9L7.2 3.2" }
                             }
                         }
                         MouseArea {
@@ -423,6 +488,7 @@ Window {
                         Platform.Menu {
                             id: collectionMenu
                             Platform.MenuItem { text: "All Fonts"; checkable: true; checked: panel.collection === "all"; onTriggered: panel.collection = "all" }
+                            Platform.MenuItem { text: "Preferred Languages"; checkable: true; checked: panel.collection === "preferred"; onTriggered: panel.collection = "preferred" }
                             Platform.MenuItem { text: "Favorites"; checkable: true; checked: panel.collection === "favorites"; onTriggered: panel.collection = "favorites" }
                             Platform.MenuItem { text: "Recently Used"; checkable: true; checked: panel.collection === "recent"; onTriggered: panel.collection = "recent" }
                             Platform.MenuItem { text: "Fixed Width"; checkable: true; checked: panel.collection === "mono"; onTriggered: panel.collection = "mono" }
@@ -437,8 +503,8 @@ Window {
                 }
                 ListView {
                     id: names
-                    y: 38
-                    topMargin: 8
+                    y: 35
+                    topMargin: 0
                 width: parent.width
                 height: parent.height - y
                 clip: true
@@ -462,14 +528,14 @@ Window {
                     readonly property bool heading: modelData.family === ""
                     readonly property bool chosen: !heading && modelData.family === panel.family
                     width: names.width
-                    height: heading ? 24 : 32
+                    height: heading ? 46 : 31.5
                     Accessible.role: heading ? Accessible.Heading : Accessible.ListItem
                     Accessible.name: heading ? modelData.letter : modelData.family
 
                     Words {
                         visible: row.heading
                         x: 14
-                        y: 8 - height / 2
+                        y: 25
                         text: row.modelData.letter
                         px: 11
                         font.weight: 700
@@ -477,17 +543,17 @@ Window {
                     }
                     Rectangle {
                         visible: row.chosen
-                        x: 10
-                        y: 1
-                        width: parent.width - 37
-                        height: 30
+                        x: 8
+                        y: 0.5
+                        width: parent.width - 27
+                        height: 30.5
                         radius: 10
                         color: panel.active ? panel.chosenFamilyActive : panel.chosenFamily
                     }
                     Rectangle {
                         visible: !row.heading
-                        x: 13
-                        y: 3
+                        x: 11
+                        y: 2.5
                         width: 26
                         height: 26
                         radius: 6
@@ -505,8 +571,8 @@ Window {
                     }
                     Words {
                         visible: !row.heading
-                        x: 47
-                        width: parent.width - 58
+                        x: 45
+                        width: parent.width - 56
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: row.modelData.family
@@ -720,9 +786,22 @@ Window {
                 width: 24.5
                 height: 22.5
                 radius: height / 2
-                color: panel.previewShown ? panel.chosenFamilyActive : panel.capsule
-                border.width: 0.5
-                border.color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#4b4a49" : "#dcdcdc")
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#7d7976" : "#dedede") }
+                    GradientStop { position: 0.28; color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#524f4c" : "#dcdcdc") }
+                    GradientStop { position: 0.72; color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#524f4c" : "#dcdcdc") }
+                    GradientStop { position: 1.0; color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#7b7672" : "#dcdcdc") }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: height / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#53504d" : "#fcfcfc") }
+                        GradientStop { position: 0.5; color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#494743" : "#fafafa") }
+                        GradientStop { position: 1.0; color: panel.previewShown ? panel.chosenFamilyActive : (panel.dark ? "#524f4b" : "#fcfcfc") }
+                    }
+                }
                 Accessible.role: Accessible.Button
                 Accessible.name: panel.previewShown ? "Hide Preview" : "Show Preview"
                 Words {
@@ -752,9 +831,22 @@ Window {
                 width: 24
                 height: 22
                 radius: height / 2
-                color: panel.capsule
-                border.width: 0.5
-                border.color: panel.dark ? "#4b4a49" : "#dcdcdc"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: panel.dark ? "#7d7976" : "#dedede" }
+                    GradientStop { position: 0.28; color: panel.dark ? "#524f4c" : "#dcdcdc" }
+                    GradientStop { position: 0.72; color: panel.dark ? "#524f4c" : "#dcdcdc" }
+                    GradientStop { position: 1.0; color: panel.dark ? "#7b7672" : "#dcdcdc" }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: height / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: panel.dark ? "#53504d" : "#fcfcfc" }
+                        GradientStop { position: 0.5; color: panel.dark ? "#494743" : "#fafafa" }
+                        GradientStop { position: 1.0; color: panel.dark ? "#524f4b" : "#fcfcfc" }
+                    }
+                }
                 Accessible.role: Accessible.Button
                 Accessible.name: "Font Actions"
                 Shape {
@@ -818,9 +910,22 @@ Window {
                 width: panel.searching ? parent.width - 66 - 22.5 : 22
                 height: 22
                 radius: height / 2
-                color: panel.capsule
-                border.width: 0.5
-                border.color: panel.dark ? "#4b4a49" : "#dcdcdc"
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: panel.dark ? "#7d7976" : "#dedede" }
+                    GradientStop { position: 0.28; color: panel.dark ? "#524f4c" : "#dcdcdc" }
+                    GradientStop { position: 0.72; color: panel.dark ? "#524f4c" : "#dcdcdc" }
+                    GradientStop { position: 1.0; color: panel.dark ? "#7b7672" : "#dcdcdc" }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 0.75
+                    radius: height / 2
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: panel.dark ? "#53504d" : "#fcfcfc" }
+                        GradientStop { position: 0.5; color: panel.dark ? "#494743" : "#fafafa" }
+                        GradientStop { position: 1.0; color: panel.dark ? "#524f4b" : "#fcfcfc" }
+                    }
+                }
                 Accessible.role: panel.searching ? Accessible.EditableText : Accessible.Button
                 Accessible.name: "Search"
                 Shape {
@@ -1003,9 +1108,9 @@ Window {
                     hoverEnabled: true
                     onClicked: panel.chooseFace(faceRow.modelData)
                 }
-                // macOS 27.3 favorite star on the selected or hovered typeface row.
+                // macOS 27.3 favorite star on selected, starred, or hovered typeface row.
                 Item {
-                    visible: faceRow.chosen || faceMouse.containsMouse || starMouse.containsMouse
+                    visible: faceRow.chosen || panel.favoriteFaces.includes(faceRow.modelData) || faceMouse.containsMouse || starMouse.containsMouse
                     x: parent.width - 56
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
