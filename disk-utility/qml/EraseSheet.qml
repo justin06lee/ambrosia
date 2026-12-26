@@ -30,7 +30,7 @@ Item {
     property int securityLevel: 0
     property var onErase: null
 
-    readonly property color ground: dark ? "#2b2827" : "#ffffff"
+    readonly property color ground: dark ? Theme.tintGround("#262525", 0.03, true) : "#ffffff"
     readonly property color ctrlFill: dark ? "#3e3b3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4e4b4a" : "#dfdfdf"
     readonly property color fieldFill: dark ? "#191919" : "#ffffff"
@@ -131,7 +131,8 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark, 700)
             renderType: Text.NativeRendering
             font.weight: Font.Bold
             color: sheet.headingInk
@@ -139,7 +140,7 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Warning paragraph (92, 44.5, 375 pt, 11pt Regular).
+        // Warning paragraph (92, 44.5, 375 pt, 11pt Regular matching macOS 27.3).
         Text {
             x: 92
             y: 44.5
@@ -149,7 +150,8 @@ Item {
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.variableAxes: ({ "opsz": 11 })
+            font.letterSpacing: Theme.trackingFor(11)
+            font.variableAxes: Theme.axesFor(11, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
             lineHeightMode: Text.FixedHeight
@@ -157,9 +159,9 @@ Item {
             color: sheet.labelInk
         }
 
-        // Name: row (y = 106.5).
+        // Name: row (y = 106).
         Text {
-            x: 78
+            x: 78.5
             y: 110.5
             width: 58
             height: 16
@@ -169,7 +171,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
             color: sheet.labelInk
@@ -177,7 +180,7 @@ Item {
 
         Item {
             x: 145
-            y: 106.5
+            y: 106
             width: 256
             height: 24
 
@@ -226,7 +229,8 @@ Item {
                     onTextEdited: sheet.volumeName = text
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.letterSpacing: Theme.trackingFor(13)
+                    font.variableAxes: Theme.axesFor(13, sheet.dark)
                     renderType: Text.NativeRendering
                     color: sheet.labelInk
                     selectionColor: sheet.selectionFill
@@ -266,7 +270,7 @@ Item {
 
         // Format: row (y = 138.5).
         Text {
-            x: 78
+            x: 78.5
             y: 142.5
             width: 58
             height: 16
@@ -276,7 +280,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
             color: sheet.labelInk
@@ -299,7 +304,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
                 verticalAlignment: Text.AlignVCenter
@@ -341,7 +347,7 @@ Item {
         // Scheme: row (y = 168).
         Text {
             visible: sheet.showScheme
-            x: 78
+            x: 78.5
             y: 172
             width: 58
             height: 16
@@ -351,7 +357,8 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(13)
+            font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
             color: sheet.labelInk
@@ -375,7 +382,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 color: sheet.btnInk
                 verticalAlignment: Text.AlignVCenter
@@ -431,7 +439,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 font.weight: Font.Normal
                 color: sheet.btnInk
@@ -462,7 +471,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 font.weight: Font.Normal
                 color: sheet.btnInk
@@ -493,7 +503,8 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
+                font.letterSpacing: Theme.trackingFor(13)
+                font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 font.weight: Font.Normal
                 color: sheet.btnInk

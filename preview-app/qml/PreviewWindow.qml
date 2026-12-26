@@ -496,7 +496,8 @@ Window {
         if (editable)
             sizeCard.ask(Qt.size(view.shown.width, view.shown.height),
                          (width, height, dpi, resample) => view.resize(width, height, dpi, resample),
-                         App.imageDpi(view.source));
+                         App.imageDpi(view.source),
+                         App.fileSize(view.source));
     }
     // View ▸ Scale…
     function askScale() {

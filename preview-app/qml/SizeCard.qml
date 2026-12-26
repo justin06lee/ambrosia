@@ -20,8 +20,23 @@ Rectangle {
     property string unit: "pixels"
     property real dpi: 144
     property string dpiUnit: "ppi"
+    property real originalBytes: 0
     property bool forceFocusWidth: false
     property var then: null
+
+    function formatBytes(bytes) {
+        if (!(bytes > 0)) return "0 bytes";
+        if (bytes < 1000) return Math.round(bytes) + " bytes";
+        if (bytes < 1000000) return Math.max(1, Math.round(bytes / 1000)) + " KB";
+        if (bytes < 1000000000) return (bytes / 1000000).toFixed(1).replace(/\.0$/, "") + " MB";
+        return (bytes / 1000000000).toFixed(2).replace(/\.00$/, "") + " GB";
+    }
+    readonly property real estimatedBytes: {
+        if (!(originalBytes > 0) || !fine || was.width <= 0 || was.height <= 0)
+            return 0;
+        if (!resample) return originalBytes;
+        return Math.max(1, Math.round(originalBytes * (across * down) / (was.width * was.height)));
+    }
 
     readonly property real pxPerUnit: {
         const effDpi = dpiUnit === "ppcm" ? dpi * 2.54 : dpi;
@@ -94,7 +109,7 @@ Rectangle {
         }
     }
 
-    function ask(size, then, initialDpi) {
+    function ask(size, then, initialDpi, initialBytes) {
         was = size;
         locked = true;
         resample = true;
@@ -102,6 +117,7 @@ Rectangle {
         unit = "pixels";
         dpi = (initialDpi && initialDpi > 0) ? initialDpi : 72;
         dpiUnit = "ppi";
+        originalBytes = (initialBytes && initialBytes > 0) ? initialBytes : 0;
         resField.input.text = String(Math.round(dpi));
         syncFieldsFromPixels(size.width, size.height);
         sheet.then = then;
@@ -127,8 +143,8 @@ Rectangle {
     color: "#33000000"
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
-    readonly property color sheetBg: Theme.dark ? "#302b27" : "#ffffff"
-    readonly property color cardBg: Theme.dark ? "#37332f" : "#f8f8f8"
+    readonly property color sheetBg: Theme.dark ? Theme.tintGround("#272625", 0.055, true) : "#ffffff"
+    readonly property color cardBg: Theme.dark ? Theme.tintGround("#2f2e2d", 0.05, true) : "#f8f8f8"
     readonly property color popupBg: Theme.dark ? "#494642" : "#e7e7e7"
     readonly property color fieldBg: Theme.dark ? "#1a1a1a" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
@@ -173,7 +189,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.letterSpacing: Theme.trackingFor(13)
-            font.variableAxes: ({ "opsz": 13 })
+            font.variableAxes: Theme.axesFor(13, Theme.dark)
             color: sheet.ink
             selectionColor: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
             selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
@@ -250,7 +266,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -472,7 +488,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -488,25 +504,27 @@ Rectangle {
 
             Text {
                 x: 16
-                y: 11.5
+                y: 10.5
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
                     : Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))) + " percent"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
             Text {
                 x: 16
-                y: 47.5
+                y: 50.5
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
-                    : sheet.across + " × " + sheet.down + " pixels (was " + sheet.was.width + " × " + sheet.was.height + ")"
+                    : (sheet.originalBytes > 0
+                        ? (sheet.formatBytes(sheet.estimatedBytes) + " (was " + sheet.formatBytes(sheet.originalBytes) + ")")
+                        : (sheet.across + " × " + sheet.down + " pixels (was " + sheet.was.width + " × " + sheet.was.height + ")"))
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }

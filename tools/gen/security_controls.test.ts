@@ -105,4 +105,12 @@ describe("Settings security, privacy, sharing, firewall, update & account contro
         expect(sharingQml).not.toContain("Preferences.set(row.key");
         expect(sharingQml).not.toContain("Preferences.set(infoSheet.prefKey");
     });
+
+    test("Disk Utility EraseSecurityOptionsSheet only advertises backed 1-pass zero-fill (never unimplemented DOE/DoD multi-pass)", () => {
+        const secQml = readFileSync(join(ROOT, "disk-utility/qml/EraseSecurityOptionsSheet.qml"), "utf8");
+        expect(secQml).not.toContain("5220-22 M");
+        expect(secQml).not.toContain("7 times");
+        expect(secQml).not.toContain("US Department of Energy");
+        expect(secQml).toContain("single pass of zeros");
+    });
 });
