@@ -286,10 +286,10 @@ Window {
             }
             Row {
                 id: titleRow
-                x: 82
+                x: 84
                 width: parent.width - x - 4
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 3
+                spacing: 4
                 FileIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     size: 14
@@ -299,8 +299,7 @@ Window {
                 Label {
                     id: titleText
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
-                    width: Math.min(implicitWidth, parent.width - 14 - 3 - (titleChevron.visible ? 13 : 0))
+                    width: Math.min(implicitWidth, parent.width - 14 - 4 - (titleChevron.visible ? 13 : 0))
                     elide: Text.ElideMiddle
                     font.pixelSize: 13
                     font.weight: 700
@@ -442,6 +441,7 @@ Window {
                 InfoSection {
                     id: generalSection
                     title: "General:"
+                    bottomPad: 7.5
                     width: parent.width
                     readonly property url originalUrl: FileOps.aliasTarget(info.url)
                     readonly property string originalPath: {
@@ -462,7 +462,7 @@ Window {
                             copyUrl: modelData[2]
                         }
                     }
-                    Item { width: 1; height: 12.5 }
+                    Item { width: 1; height: 13.5 }
                     CheckRow {
                         visible: !info.isDir
                         text: "Stationery pad"
@@ -697,8 +697,8 @@ Window {
 
                 InfoSection {
                     title: "Preview:"
-                    topPad: 5.5
-                    bottomPad: 8
+                    topPad: 6
+                    bottomPad: 7.5
                     width: parent.width
                     Item {
                         width: parent.width

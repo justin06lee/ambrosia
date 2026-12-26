@@ -139,11 +139,12 @@ Item {
         }
 
         // Main 28x21.5 screen/window/portion glyph aligned to macOS 27.3 exact y=14.5 pt.
+        // Center the 28 pt frame inside the 44 pt pill (record badge overhangs 2.5 pt right, matching macOS).
         Item {
             id: glyphBox
             width: btn.iconW
             height: btn.iconH
-            x: (parent.width - width) / 2
+            x: (parent.width - 28.0) / 2
             y: 7.5
 
             // Solid rounded rectangle frame for Screen & Window (no badge)
@@ -326,10 +327,10 @@ Item {
     // Separator 1 at x=190.5
     Rectangle { x: 190.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
 
-    // 3 Record modes: cx = 229.5, 284.0, 343.5 (measured live macOS 27.3)
-    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 229.5 }
+    // 3 Record modes: 28 pt frame centered at cx = 227.0, 284.0, 341.0 (57 pt pitch; badge overhangs 2.5 pt right)
+    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 227.0 }
     ModeButton { key: "record-window"; kind: "window"; tip: "Record Selected Window"; recordBadge: true; cx: 284.0 }
-    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 343.5 }
+    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 341.0 }
 
     // Hover tooltip above the hovered mode icon (invisible at rest).
     Rectangle {
@@ -414,11 +415,11 @@ Item {
         }
     }
 
-    // Primary Capture / Record button: x=464, y=7.5, 76x36, concentric rounded rect radius=10.5 (macOS 27.3)
+    // Primary Capture / Record button: x=464.5, y=7.0, 76x36, concentric rounded rect radius=10.5 (macOS 27.3)
     Rectangle {
         id: actionBtn
-        x: 464
-        y: 7.5
+        x: 464.5
+        y: 7.0
         width: 76
         height: 36
         radius: 10.5
