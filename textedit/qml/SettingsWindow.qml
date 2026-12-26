@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Qt.labs.platform as Platform
 import Ambrosia
@@ -149,9 +150,9 @@ Window {
             visible: input.activeFocus || field.forcedFocus
             anchors.fill: parent
             anchors.margins: -2.5
-            radius: 7.5
+            radius: 8.5
             color: "transparent"
-            border.width: 2.5
+            border.width: 3.5
             border.color: settings.focusRing
         }
         Rectangle {
@@ -167,9 +168,10 @@ Window {
             anchors.fill: parent
             leftPadding: 7
             rightPadding: 7
+            topPadding: 1
             verticalAlignment: TextInput.AlignVCenter
             text: field.value
-            color: settings.ink
+            color: (input.activeFocus || field.forcedFocus) ? (settings.dark ? "#ffffff" : "#000000") : settings.ink
             selectionColor: Theme.accentName === "blue" ? (settings.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
             selectedTextColor: settings.dark ? "#ffffff" : "#000000"
             font.family: Theme.uiFont
@@ -228,9 +230,9 @@ Window {
             visible: typed.activeFocus
             anchors.fill: parent
             anchors.margins: -2.5
-            radius: 7.5
+            radius: 8.5
             color: "transparent"
-            border.width: 2.5
+            border.width: 3.5
             border.color: settings.focusRing
         }
         TextInput {
@@ -310,7 +312,7 @@ Window {
             id: pushLabel
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: push.big ? -1 : 0
-            anchors.verticalCenterOffset: push.big ? 0.5 : 0
+            anchors.verticalCenterOffset: 0.5
             text: push.text
             color: settings.ink
             font.family: Theme.uiFont
@@ -365,31 +367,54 @@ Window {
         color: settings.dark ? "#3a3837" : "#efefef"
         Repeater {
             model: tabs.names
-            Rectangle {
+            Item {
+                id: segTab
                 required property string modelData
                 required property int index
                 readonly property bool on: settings.tab === index
-                x: index * tabs.width / 2 + 2
-                y: 2
-                width: tabs.width / 2 - 4
-                height: tabs.height - 4
-                radius: 6
-                color: !on ? "transparent" : settings.dark ? "#585755" : "#ffffff"
-                border.width: on ? 0.5 : 0
-                border.color: settings.dark ? "#6e6c6a" : "#dcdcdc"
-                Text {
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 0.5
-                    text: parent.modelData
-                    color: settings.ink
-                    font.family: Theme.uiFont
-                    font.pixelSize: 13
-                    font.weight: on ? 500 : 400
-                    font.letterSpacing: Theme.trackingFor(13)
-                    font.variableAxes: Theme.axesFor(13, settings.dark)
-                    renderType: Text.NativeRendering
+                x: index * tabs.width / 2 + 1.5
+                y: 1.5
+                width: tabs.width / 2 - 3
+                height: tabs.height - 3
+
+                Rectangle {
+                    id: segShadowSrc
+                    visible: false
+                    anchors.fill: parent
+                    radius: 5.5
+                    color: "#ffffff"
                 }
-                MouseArea { anchors.fill: parent; onClicked: settings.tab = parent.index }
+                MultiEffect {
+                    visible: segTab.on && !settings.dark
+                    anchors.fill: parent
+                    source: segShadowSrc
+                    shadowEnabled: true
+                    shadowColor: Qt.rgba(0, 0, 0, 0.14)
+                    shadowBlur: 0.22
+                    shadowVerticalOffset: 1.0
+                    shadowHorizontalOffset: 0
+                    paddingRect: Qt.rect(3, 2, 3, 4)
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 5.5
+                    color: !segTab.on ? "transparent" : settings.dark ? "#585755" : "#ffffff"
+                    border.width: segTab.on ? 0.5 : 0
+                    border.color: settings.dark ? "#858382" : "#dcdcdc"
+                    Text {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 0.5
+                        text: segTab.modelData
+                        color: settings.ink
+                        font.family: Theme.uiFont
+                        font.pixelSize: 13
+                        font.weight: 400
+                        font.letterSpacing: Theme.trackingFor(13)
+                        font.variableAxes: Theme.axesFor(13, settings.dark)
+                        renderType: Text.NativeRendering
+                    }
+                }
+                MouseArea { anchors.fill: parent; onClicked: settings.tab = segTab.index }
             }
         }
     }

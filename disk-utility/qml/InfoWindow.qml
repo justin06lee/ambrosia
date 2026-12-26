@@ -158,11 +158,11 @@ Window {
                             text: modelData[1]
                             color: Look.infoText
                             onImplicitWidthChanged: {
-                                const need = x + implicitWidth + 14;
+                                const need = x + implicitWidth + 18;
                                 if (need > column.maxWidth) column.maxWidth = need;
                             }
                             Component.onCompleted: {
-                                const need = x + implicitWidth + 14;
+                                const need = x + implicitWidth + 18;
                                 if (need > column.maxWidth) column.maxWidth = need;
                             }
                         }
