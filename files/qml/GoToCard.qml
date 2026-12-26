@@ -310,31 +310,33 @@ Item {
             y: 68
             width: parent.width - 20
             height: 22
-            radius: 7
+            radius: 11
             color: sheet.selectedRow === 0 ? Finder.listSelection : "transparent"
             clip: true
 
             Row {
                 id: crumbRow
-                x: 9
+                x: 8
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4
+                spacing: 4.5
                 Repeater {
                     model: sheet.segments
                     Row {
                         required property string modelData
                         required property int index
                         readonly property bool isLast: index === sheet.segments.length - 1
-                        spacing: 4
+                        spacing: 4.5
                         Label {
                             visible: index > 0
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 0.5
                             text: "›"
                             font.pixelSize: 13
                             color: sheet.selectedRow === 0 ? "#cce8ff" : Theme.color.label.secondary
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 0.5
                             text: modelData
                             font.pixelSize: 13
                             font.weight: isLast ? 700 : 400
