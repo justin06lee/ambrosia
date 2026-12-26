@@ -38,6 +38,7 @@ Item {
         readonly property color btnFill: Theme.dark ? "#393837" : "#efefef"
         readonly property color btnHover: Theme.dark ? "#454443" : "#e4e4e4"
         readonly property color btnRule: Theme.dark ? "#535250" : "#d4d4d4"
+        readonly property color btnInk: Theme.dark ? "#e4e3e3" : "#282828"
 
         Rectangle {
             y: parent.height - 1
@@ -71,7 +72,7 @@ Item {
                     visible: pBackBtn.activeFocus
                     anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
                 }
-                Glyph { anchors.centerIn: parent; name: "back"; size: 15; color: Theme.color.label.primary }
+                Glyph { anchors.centerIn: parent; name: "back"; size: 15; color: panelBar.btnInk }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoBack; onClicked: toolbar.finder.back() }
             }
             Rectangle {
@@ -91,7 +92,7 @@ Item {
                     visible: pFwdBtn.activeFocus
                     anchors.fill: parent; radius: 6; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
                 }
-                Glyph { anchors.centerIn: parent; name: "forward"; size: 15; color: Theme.color.label.primary }
+                Glyph { anchors.centerIn: parent; name: "forward"; size: 15; color: panelBar.btnInk }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoForward; onClicked: toolbar.finder.forward() }
             }
         }
@@ -119,13 +120,13 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 name: toolbar.views.find(v => v.value === toolbar.finder.view)?.glyph ?? "viewList"
                 size: 16
-                color: Theme.color.label.primary
+                color: panelBar.btnInk
             }
             Glyph {
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 name: "chevronDown"
                 size: 11
-                color: Theme.color.label.primary
+                color: panelBar.btnInk
             }
             MouseArea {
                 id: pViewMouse
@@ -164,13 +165,14 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "group"
                 size: 16
-                color: Theme.color.label.primary
+                weight: 1.35
+                color: panelBar.btnInk
             }
             Glyph {
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 name: "chevronDown"
                 size: 11
-                color: Theme.color.label.primary
+                color: panelBar.btnInk
             }
             MouseArea {
                 id: pGroupMouse
@@ -227,21 +229,25 @@ Item {
             Keys.onReturnPressed: (event) => { openLocationPopup(); event.accepted = true; }
             Keys.onDownPressed: (event) => { openLocationPopup(); event.accepted = true; }
 
-            // Two-tone macOS blue folder icon (14×12 pt, x=13.5 inside pLoc matching macOS 27.3)
+            // Two-tone macOS cyan folder icon with top paper highlight (14×12 pt, x=13.5 matching macOS 27.3)
             Item {
                 x: 13.5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 14
                 height: 12
                 Rectangle {
-                    x: 0; y: 0; width: 6.0; height: 4; radius: 1.5
-                    color: "#38a3f6"
+                    x: 0; y: 0; width: 5.5; height: 4; radius: 1.5
+                    color: "#69c6f0"
                 }
                 Rectangle {
-                    x: 0; y: 2; width: 14; height: 10; radius: 2
+                    x: 1; y: 1.5; width: 12; height: 2.5; radius: 0.75
+                    color: "#ffffff"
+                }
+                Rectangle {
+                    x: 0; y: 2.5; width: 14; height: 9.5; radius: 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#58bdfc" }
-                        GradientStop { position: 1.0; color: "#2d92ec" }
+                        GradientStop { position: 0.0; color: "#78d1f7" }
+                        GradientStop { position: 1.0; color: "#4fb4e6" }
                     }
                 }
             }
@@ -250,13 +256,13 @@ Item {
                 font.weight: 400
                 text: toolbar.finder.placeName
                 elide: Text.ElideRight
-                color: Theme.color.label.primary
+                color: panelBar.btnInk
             }
             Glyph {
                 anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 name: "chevronUpDown"
                 size: 14
-                color: Theme.color.label.primary
+                color: panelBar.btnInk
             }
             MouseArea {
                 id: pLocMouse
@@ -270,20 +276,20 @@ Item {
             }
         }
 
-        // Always-visible compact Search field (w=194, h=26, r=6.5, rightMargin=19 matching macOS 27.3)
+        // Always-visible compact Search field (w=194, h=26.5, r=6.5, rightMargin=19 matching macOS 27.3)
         Rectangle {
             id: pSearch
             anchors { right: parent.right; rightMargin: 19 }
-            y: 19
+            y: 18.5
             width: Math.max(120, Math.min(194, parent.width - (pGroup.x + pGroup.width + 148)))
-            height: 26
+            height: 26.5
             radius: 6.5
             color: Theme.dark ? "#191818" : "#ffffff"
             border.width: 1
             border.color: panelSearchInput.activeFocus ? "transparent"
                 : ((Theme.increaseContrast || Theme.showBorders)
                     ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.30))
-                    : (Theme.dark ? "#363534" : "#e2e2e2"))
+                    : (Theme.dark ? "#32312f" : "#eeeeee"))
 
             Rectangle {
                 visible: panelSearchInput.activeFocus
