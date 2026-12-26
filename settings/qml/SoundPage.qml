@@ -42,6 +42,7 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1.5
                 text: qsTr("Alert sound")
                 opacity: Sound.themes.length > 0 ? 1 : 0.45
             }
@@ -49,6 +50,7 @@ Page {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1.5
                 spacing: 9
                 enabled: Sound.themes.length > 0
                 PopUpButton {
@@ -119,6 +121,7 @@ Page {
             Slider {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 trackWidth: 204
                 enabled: Sound.hasAlerts
                 minGlyph: "volumeLow"
