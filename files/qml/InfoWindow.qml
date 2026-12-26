@@ -753,7 +753,7 @@ Window {
                                 wrapMode: Text.Wrap
                                 font.family: Theme.monoFont
                                 font.pixelSize: 11
-                                font.weight: 500
+                                font.weight: 400
                                 font.variableAxes: ({ "opsz": 11 })
                                 lineHeightMode: Text.FixedHeight
                                 lineHeight: 14

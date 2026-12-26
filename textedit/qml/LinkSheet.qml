@@ -43,7 +43,7 @@ Rectangle {
 
     visible: matchNib
     radius: matchNib ? 0 : (window ? window.corner : 0)
-    color: matchNib ? (dark ? "#2c2421" : "#ffffff") : (dark ? "#20000000" : "#2d000000")
+    color: matchNib ? (dark ? "#2c2823" : "#ffffff") : (dark ? "#20000000" : "#2d000000")
     // Nothing under the card takes a click while it asks.
     MouseArea { visible: !sheet.matchNib; anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -53,7 +53,7 @@ Rectangle {
         width: 350
         height: 135
         radius: 17
-        color: sheet.dark ? "#2c2421" : "#ffffff"
+        color: sheet.dark ? "#2c2823" : "#ffffff"
         border.width: sheet.matchNib ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#9a9a9a" : "#444444") : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         layer.enabled: !sheet.matchNib
@@ -90,7 +90,7 @@ Rectangle {
                 visible: field.activeFocus || sheet.forceFocus
                 color: "transparent"
                 border.width: 3.5
-                border.color: Theme.accentName === "blue" ? (sheet.dark ? "#2a6c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
+                border.color: Theme.accentName === "blue" ? (sheet.dark ? "#2a6d9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
             }
             MouseArea {
                 anchors.fill: parent
@@ -153,7 +153,7 @@ Rectangle {
             y: 99
             width: 86.5
             small: true
-            face: sheet.dark ? "#3f3835" : "#efefef"
+            face: sheet.dark ? "#423e3a" : "#efefef"
             text: "Remove Link"
             onClicked: sheet.answer("")
         }
@@ -163,7 +163,7 @@ Rectangle {
             y: 99
             width: 56
             small: true
-            face: sheet.dark ? "#3f3835" : "#efefef"
+            face: sheet.dark ? "#423e3a" : "#efefef"
             text: "Cancel"
             onClicked: sheet.answer(null)
         }
@@ -174,7 +174,7 @@ Rectangle {
             width: 56
             small: true
             primary: true
-            face: sheet.dark ? "#3f3835" : "#efefef"
+            face: sheet.dark ? "#423e3a" : "#efefef"
             text: "OK"
             onClicked: sheet.answer(field.text)
         }
