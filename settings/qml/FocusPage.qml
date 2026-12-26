@@ -156,21 +156,23 @@ Page {
         }
 
         PaneIcon {
-            x: 10
+            x: 11.5
             anchors.verticalCenter: parent.verticalCenter
-            size: 28
+            size: 29
             glyph: row.glyph
             tint: row.tint
         }
         Label {
-            x: 48
+            x: 52
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: row.name
         }
         Label {
             visible: row.badge !== ""
             x: rowChevron.x - width - 6
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: row.badge
             color: Theme.color.label.secondary
         }
@@ -179,8 +181,8 @@ Page {
             x: parent.width - Look.chevronRight - width + 3
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronRight"
-            size: 14
-            color: Look.dark ? "#7d7b7a" : "#9c9c9c"
+            size: 14.5
+            color: Look.dark ? "#686767" : "#bfbfbf"
         }
         MouseArea {
             anchors.fill: parent
@@ -241,6 +243,7 @@ Page {
     Box {
         FormRow {
             height: 66
+            contentOffset: 0.5
             firstLine: Look.switchHeight
             label: qsTr("Share across devices")
             description: qsTr("Focus is shared across your devices, and turning one on for this device will turn it on for all of them.")
@@ -274,12 +277,12 @@ Page {
             }
             Label {
                 x: Look.boxPadding
-                y: 11
+                y: 10.5
                 text: qsTr("Focus status")
             }
             Label {
                 x: Look.boxPadding
-                y: 31
+                y: 30.5
                 width: parent.width - 70
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -290,7 +293,7 @@ Page {
             }
             Label {
                 x: statusChevron.x - width - 6
-                y: 11
+                y: 10.5
                 text: page.focusStatusOn ? qsTr("On") : qsTr("Off")
                 color: Theme.color.label.secondary
             }
@@ -299,8 +302,8 @@ Page {
                 x: parent.width - Look.chevronRight - width + 3
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronRight"
-                size: 14
-                color: Look.dark ? "#7d7b7a" : "#9c9c9c"
+                size: 14.5
+                color: Look.dark ? "#686767" : "#bfbfbf"
             }
             MouseArea {
                 anchors.fill: parent

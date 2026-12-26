@@ -30,14 +30,14 @@ Page {
             height: 79.5
             PaneIcon {
                 x: Look.boxPadding
-                y: Look.boxPadding
+                y: 11.5
                 glyph: "spotlight"
                 tint: "blue"
-                size: 28
+                size: 28.5
             }
             Column {
-                x: 48
-                y: Look.boxPadding
+                x: 46
+                y: 10.5
                 width: parent.width - x - Look.boxPadding
                 spacing: 2
                 Label {
@@ -196,6 +196,7 @@ Page {
                 id: kind
                 required property var modelData
                 height: 35
+                contentOffset: 0.5
                 label: modelData.name
                 Row {
                     spacing: 7

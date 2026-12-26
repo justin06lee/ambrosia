@@ -11,7 +11,7 @@ Item {
     property bool checked: false
     signal clicked()
 
-    implicitWidth: 21 + label.implicitWidth
+    implicitWidth: 22 + label.implicitWidth
     implicitHeight: 22.5
     activeFocusOnTab: enabled
     Accessible.role: Accessible.RadioButton
@@ -62,8 +62,9 @@ Item {
     }
     Label {
         id: label
-        x: 21
+        x: 22
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         opacity: row.enabled ? 1 : 0.45
         text: row.text
     }

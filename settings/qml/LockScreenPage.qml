@@ -70,6 +70,7 @@ Page {
         }
         FormRow {
             id: adapterRow
+            height: Power.displayOffAdapter === 0 ? 66.5 : Look.controlRow
             firstLine: Look.popupHeight
             label: Power.hasBattery ? qsTr("Turn display off on power adapter when inactive") : qsTr("Turn display off when inactive")
             description: Power.displayOffAdapter === 0 ? page.warning : ""
@@ -103,7 +104,7 @@ Page {
             height: 52
             Label {
                 x: Look.boxPadding
-                y: 10
+                y: 10.5
                 width: waitPopup.x - x - 16
                 text: qsTr("Require password after screen saver begins or display is turned off")
                 wrapMode: Text.WordWrap
@@ -156,6 +157,7 @@ Page {
         }
         FormRow {
             height: 40
+            contentOffset: -1.5
             label: qsTr("Show message when locked")
             Row {
                 spacing: 10
@@ -195,7 +197,7 @@ Page {
             height: 36.5
             label: qsTr("Login window shows")
             Row {
-                spacing: 19
+                spacing: 14.5
                 RadioRow {
                     text: qsTr("List of users")
                     checked: page.loginWindowMode !== "name"
