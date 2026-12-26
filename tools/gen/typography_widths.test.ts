@@ -27,12 +27,12 @@ describe("macOS 27.3 small-text width & optical-size invariants (10–13 pt)", (
         expect(fn(26)).toBeLessThan(0);
     });
 
-    test("Theme.axesFor applies opsz and Dark-mode GRAD=560 without changing advance width", () => {
+    test("Theme.axesFor applies opsz and Light/Dark GRAD (465/560) without changing advance width", () => {
         const themeQml = readFileSync("dist/qml/Ambrosia/Theme.qml", "utf8");
         const m = themeQml.match(/function axesFor\(size, darkOverride\)\s*\{([\s\S]*?)\n\s*\}/);
         expect(m).not.toBeNull();
         const fn = new Function("size", "darkOverride", "dark", m?.[1] ?? "") as (s: number, d?: boolean, dk?: boolean) => Record<string, number>;
-        expect(fn(13, false, false)).toEqual({ opsz: 13 });
+        expect(fn(13, false, false)).toEqual({ opsz: 13, GRAD: 465 });
         expect(fn(13, true, false)).toEqual({ opsz: 13, GRAD: 560 });
         expect(fn(11, undefined, true)).toEqual({ opsz: 11, GRAD: 560 });
     });

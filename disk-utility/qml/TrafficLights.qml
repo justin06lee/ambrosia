@@ -44,12 +44,12 @@ Row {
 
             // macOS 27.3 active & inactive spherical glass traffic lights (Light & Dark).
             readonly property bool _dark: Theme.dark
-            readonly property color _litTop: light.index === 0 ? (_dark ? "#f8645a" : "#fd6860")
-                : light.index === 1 ? (_dark ? "#fcb402" : "#f8b62c")
-                : (_dark ? "#44c316" : "#59c923")
-            readonly property color _litMid: light.index === 0 ? (_dark ? "#f65246" : "#fc726a")
-                : light.index === 1 ? (_dark ? "#fcb200" : "#fdc02f")
+            readonly property color _litTop: light.index === 0 ? (_dark ? "#f65246" : "#fd7066")
+                : light.index === 1 ? (_dark ? "#fcb200" : "#fdbd2d")
                 : (_dark ? "#02bc00" : "#6bd241")
+            readonly property color _litMid: light.index === 0 ? (_dark ? "#f35e56" : "#fa8078")
+                : light.index === 1 ? (_dark ? "#fdc102" : "#fec93e")
+                : (_dark ? "#34c000" : "#87d865")
             readonly property color _litBot: light.index === 0 ? (_dark ? "#ef6a61" : "#f7928c")
                 : light.index === 1 ? (_dark ? "#fecf31" : "#ffd64e")
                 : (_dark ? "#4fc33a" : "#9ee082")
