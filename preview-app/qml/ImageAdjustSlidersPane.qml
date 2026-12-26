@@ -35,9 +35,9 @@ Rectangle {
         Item {
             Text {
                 visible: root.showLabels
-                x: 16; y: modelData.ly; width: 73; height: 14
+                x: 16; y: modelData.ly; width: 74; height: 14
                 text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             // Left cap glyph (98, sy+0.5 17×17)
@@ -49,20 +49,40 @@ Rectangle {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     var k = modelData.kind
                     if (k === 1) {
-                        ctx.fillStyle = "#080808"; ctx.beginPath(); ctx.arc(8.5, 8.5, 5.5, 0, Math.PI * 2); ctx.fill()
-                        ctx.strokeStyle = "#888888"; ctx.lineWidth = 1; ctx.stroke()
+                        ctx.fillStyle = "#080808"; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.8, 0, Math.PI * 2); ctx.fill()
+                        ctx.strokeStyle = d ? "#b0b0b0" : "#181818"; ctx.lineWidth = 1.0; ctx.stroke()
                     } else if (k === 2) {
-                        ctx.fillStyle = "#806060"; ctx.fillRect(3, 5, 3.7, 7)
-                        ctx.fillStyle = "#688068"; ctx.fillRect(6.7, 5, 3.6, 7)
-                        ctx.fillStyle = "#686888"; ctx.fillRect(10.3, 5, 3.7, 7)
+                        ctx.fillStyle = "#8a7878"; ctx.fillRect(3.5, 4.5, 3.3, 8)
+                        ctx.fillStyle = "#788a78"; ctx.fillRect(6.8, 4.5, 3.4, 8)
+                        ctx.fillStyle = "#78788a"; ctx.fillRect(10.2, 4.5, 3.3, 8)
+                        ctx.strokeStyle = d ? "#080808" : "#101010"; ctx.lineWidth = 1.15
+                        ctx.beginPath(); ctx.roundedRect(3.5, 4.5, 10, 8, 1.2, 1.2); ctx.stroke()
                     } else if (k === 3) {
-                        ctx.fillStyle = "#3ba4e8"; ctx.beginPath(); ctx.arc(8.5, 8.5, 3.2, 0, Math.PI * 2); ctx.fill()
+                        ctx.strokeStyle = d ? "#a8a8a8" : "#808080"; ctx.lineWidth = 1.1; ctx.lineCap = "round"
+                        for (var a = 0; a < 8; a++) {
+                            var ang = a * Math.PI / 4
+                            ctx.beginPath()
+                            ctx.moveTo(8.5 + Math.cos(ang) * 4.0, 8.5 + Math.sin(ang) * 4.0)
+                            ctx.lineTo(8.5 + Math.cos(ang) * 6.0, 8.5 + Math.sin(ang) * 6.0)
+                            ctx.stroke()
+                        }
+                        ctx.fillStyle = "#3ba4e8"; ctx.beginPath(); ctx.arc(8.5, 8.5, 2.5, 0, Math.PI * 2); ctx.fill()
                     } else if (k === 4) {
-                        ctx.fillStyle = "#c04098"; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.8, 0, Math.PI * 2); ctx.fill()
-                        ctx.strokeStyle = "#999999"; ctx.lineWidth = 1; ctx.stroke()
+                        ctx.fillStyle = "#c848a0"; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.6, 0, Math.PI * 2); ctx.fill()
+                        ctx.strokeStyle = d ? "#d0d0d0" : "#101010"; ctx.lineWidth = 1.15; ctx.stroke()
                     } else {
-                        ctx.strokeStyle = d ? "#d0d0d0" : "#404040"; ctx.lineWidth = 1.2
-                        ctx.beginPath(); ctx.arc(8.5, 8.5, 4.5, 0, Math.PI * 2); ctx.stroke()
+                        var fg = d ? "#e6e6e6" : "#101010"
+                        var bg = d ? "#101010" : "#ffffff"
+                        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.6, 0, Math.PI * 2); ctx.fill()
+                        ctx.strokeStyle = bg; ctx.lineWidth = 0.85
+                        for (var b = 0; b < 6; b++) {
+                            var t = b * Math.PI / 3
+                            ctx.beginPath()
+                            ctx.moveTo(8.5 + Math.cos(t) * 1.4, 8.5 + Math.sin(t) * 1.4)
+                            ctx.lineTo(8.5 + Math.cos(t + 0.65) * 4.5, 8.5 + Math.sin(t + 0.65) * 4.5)
+                            ctx.stroke()
+                        }
+                        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(8.5, 8.5, 1.3, 0, Math.PI * 2); ctx.fill()
                     }
                 }
             }
@@ -85,21 +105,41 @@ Rectangle {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     var k = modelData.kind
                     if (k === 1) {
-                        ctx.fillStyle = "#080808"; ctx.beginPath(); ctx.arc(8.5, 8.5, 5.5, 0, Math.PI * 2); ctx.fill()
-                        ctx.fillStyle = "#f2f2f2"; ctx.beginPath(); ctx.arc(8.5, 8.5, 5.5, -Math.PI / 2, Math.PI / 2); ctx.fill()
-                        ctx.strokeStyle = "#888888"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(8.5, 8.5, 5.5, 0, Math.PI * 2); ctx.stroke()
+                        ctx.fillStyle = "#080808"; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.8, 0, Math.PI * 2); ctx.fill()
+                        ctx.fillStyle = "#f4f4f4"; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.8, -Math.PI / 2, Math.PI / 2); ctx.fill()
+                        ctx.strokeStyle = d ? "#b0b0b0" : "#181818"; ctx.lineWidth = 1.0; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.8, 0, Math.PI * 2); ctx.stroke()
                     } else if (k === 2) {
-                        ctx.fillStyle = "#e02020"; ctx.fillRect(3, 5, 3.7, 7)
-                        ctx.fillStyle = "#20c020"; ctx.fillRect(6.7, 5, 3.6, 7)
-                        ctx.fillStyle = "#2050f0"; ctx.fillRect(10.3, 5, 3.7, 7)
+                        ctx.fillStyle = "#e02020"; ctx.fillRect(3.5, 4.5, 3.3, 8)
+                        ctx.fillStyle = "#20c020"; ctx.fillRect(6.8, 4.5, 3.4, 8)
+                        ctx.fillStyle = "#2050f0"; ctx.fillRect(10.2, 4.5, 3.3, 8)
+                        ctx.strokeStyle = d ? "#080808" : "#101010"; ctx.lineWidth = 1.15
+                        ctx.beginPath(); ctx.roundedRect(3.5, 4.5, 10, 8, 1.2, 1.2); ctx.stroke()
                     } else if (k === 3) {
-                        ctx.fillStyle = "#e87840"; ctx.beginPath(); ctx.arc(8.5, 8.5, 3.2, 0, Math.PI * 2); ctx.fill()
+                        ctx.strokeStyle = d ? "#a8a8a8" : "#808080"; ctx.lineWidth = 1.1; ctx.lineCap = "round"
+                        for (var a = 0; a < 8; a++) {
+                            var ang = a * Math.PI / 4
+                            ctx.beginPath()
+                            ctx.moveTo(8.5 + Math.cos(ang) * 4.0, 8.5 + Math.sin(ang) * 4.0)
+                            ctx.lineTo(8.5 + Math.cos(ang) * 6.0, 8.5 + Math.sin(ang) * 6.0)
+                            ctx.stroke()
+                        }
+                        ctx.fillStyle = "#e87840"; ctx.beginPath(); ctx.arc(8.5, 8.5, 2.5, 0, Math.PI * 2); ctx.fill()
                     } else if (k === 4) {
-                        ctx.fillStyle = "#28b860"; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.8, 0, Math.PI * 2); ctx.fill()
-                        ctx.strokeStyle = "#999999"; ctx.lineWidth = 1; ctx.stroke()
+                        ctx.fillStyle = "#28b860"; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.6, 0, Math.PI * 2); ctx.fill()
+                        ctx.strokeStyle = d ? "#d0d0d0" : "#101010"; ctx.lineWidth = 1.15; ctx.stroke()
                     } else {
-                        ctx.fillStyle = d ? "#f0f0f0" : "#303030"
-                        ctx.beginPath(); ctx.arc(8.5, 8.5, 4.5, 0, Math.PI * 2); ctx.fill()
+                        var fg = d ? "#e6e6e6" : "#101010"
+                        var bg = d ? "#242222" : "#ffffff"
+                        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(8.5, 8.5, 4.6, 0, Math.PI * 2); ctx.fill()
+                        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(8.5, 8.5, 2.5, 0, Math.PI * 2); ctx.fill()
+                        ctx.strokeStyle = bg; ctx.lineWidth = 0.85
+                        for (var b = 0; b < 6; b++) {
+                            var t = b * Math.PI / 3
+                            ctx.beginPath()
+                            ctx.moveTo(8.5 + Math.cos(t) * 2.2, 8.5 + Math.sin(t) * 2.2)
+                            ctx.lineTo(8.5 + Math.cos(t + 0.55) * 4.6, 8.5 + Math.sin(t + 0.55) * 4.6)
+                            ctx.stroke()
+                        }
                     }
                 }
             }
@@ -115,22 +155,27 @@ Rectangle {
         Item {
             Text {
                 visible: root.showLabels
-                x: 16; y: modelData.ly; width: 73; height: 14
+                x: 16; y: modelData.ly; width: 74; height: 14
                 text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             Canvas {
                 x: 98; y: modelData.sy - 1.5; width: 17; height: 17
+                property bool d: root.dark
+                onDChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     if (modelData.kind === 5) {
-                        ctx.fillStyle = "#a8a8a8"; ctx.fillRect(3, 5, 11, 7)
+                        ctx.fillStyle = "#b8b8b8"; ctx.fillRect(3.5, 4.5, 5, 8)
+                        ctx.fillStyle = "#8c8c8c"; ctx.fillRect(8.5, 4.5, 5, 8)
                     } else {
-                        var g = ctx.createLinearGradient(3, 0, 14, 0)
+                        var g = ctx.createLinearGradient(3.5, 0, 13.5, 0)
                         g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#000000")
-                        ctx.fillStyle = g; ctx.fillRect(3, 5, 11, 7)
+                        ctx.fillStyle = g; ctx.fillRect(3.5, 4.5, 10, 8)
                     }
+                    ctx.strokeStyle = d ? "#080808" : "#101010"; ctx.lineWidth = 1.15
+                    ctx.beginPath(); ctx.roundedRect(3.5, 4.5, 10, 8, 1.0, 1.0); ctx.stroke()
                 }
             }
             Item {
@@ -144,14 +189,19 @@ Rectangle {
             }
             Canvas {
                 x: 285; y: modelData.sy - 1.5; width: 17; height: 17
+                property bool d: root.dark
+                onDChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
                     if (modelData.kind === 5) {
-                        ctx.fillStyle = "#9a6830"; ctx.fillRect(3, 5, 11, 7)
+                        ctx.fillStyle = "#b8823c"; ctx.fillRect(3.5, 4.5, 5, 8)
+                        ctx.fillStyle = "#84541c"; ctx.fillRect(8.5, 4.5, 5, 8)
                     } else {
-                        ctx.fillStyle = "#ffffff"; ctx.fillRect(3, 5, 5.5, 7)
-                        ctx.fillStyle = "#000000"; ctx.fillRect(8.5, 5, 5.5, 7)
+                        ctx.fillStyle = "#ffffff"; ctx.fillRect(3.5, 4.5, 5, 8)
+                        ctx.fillStyle = "#000000"; ctx.fillRect(8.5, 4.5, 5, 8)
                     }
+                    ctx.strokeStyle = d ? "#080808" : "#101010"; ctx.lineWidth = 1.15
+                    ctx.beginPath(); ctx.roundedRect(3.5, 4.5, 10, 8, 1.0, 1.0); ctx.stroke()
                 }
             }
         }
@@ -166,7 +216,7 @@ Rectangle {
     // Reset All button (94,261.5 130×24)
     Rectangle {
         x: 94; y: 261.5; width: 130; height: 24; radius: 7; color: root.ctrlFill
-        Text { anchors.centerIn: parent; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Reset All"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.resetAllClicked() }
     }
 }

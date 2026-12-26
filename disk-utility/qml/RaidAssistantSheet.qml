@@ -113,7 +113,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -686,9 +686,9 @@ Item {
                     width: 445
                     height: 8
                     radius: 4
-                    color: Theme.dark ? "#303030" : "#dedede"
+                    color: sheet.dark ? "#303030" : "#dedede"
                     border.width: 0.5
-                    border.color: Theme.dark ? "#383838" : "#cecece"
+                    border.color: sheet.dark ? "#383838" : "#cecece"
 
                     Rectangle {
                         x: 0
