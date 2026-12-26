@@ -96,12 +96,12 @@ Sheet {
         width: 22
         height: 20
         radius: 5.5
-        color: chosen ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : "transparent"
+        color: chosen ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg)) : "transparent"
         Glyph {
             anchors.centerIn: parent
             name: sign.glyph
-            size: 14
-            weight: 1.8
+            size: 13.5
+            weight: 1.65
             color: sign.chosen && !sheet.matchNib ? Theme.accent.fg : Theme.color.label.primary
         }
         MouseArea {

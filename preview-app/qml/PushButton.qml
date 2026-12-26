@@ -16,7 +16,7 @@ Rectangle {
     implicitWidth: Math.max(primary ? 64 : 0, label.implicitWidth + 26)
     implicitHeight: 24
     radius: 7
-    color: primary ? (tap.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#0078fb" : Theme.accent.bg))
+    color: primary ? (tap.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg))
                    : (tap.pressed ? (Theme.dark ? "#444343" : "#dcdcdc") : (onAlert ? (Theme.dark ? "#434141" : "#dbdbdb") : face))
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: primary ? (Theme.dark ? "#ffffff" : "#1c1c1e") : (Theme.dark ? "#9a9a9a" : "#444444")
@@ -41,8 +41,9 @@ Rectangle {
     Label {
         id: label
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: 0.5
         text: button.text
-        font.weight: button.primary ? 600 : (Theme.dark || button.onAlert ? 500 : 450)
+        font.weight: button.primary ? 500 : (button.onAlert ? 500 : 400)
         color: button.primary ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {
