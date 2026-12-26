@@ -103,6 +103,7 @@ Rectangle {
         Text {
             id: btnLabel
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: view.buttonText
             color: view.btnInk
             font.family: Theme.uiFont
