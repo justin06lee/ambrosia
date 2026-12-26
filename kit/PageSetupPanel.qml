@@ -130,7 +130,7 @@ Window {
         font.pixelSize: px
         font.weight: 400
         font.letterSpacing: Theme.trackingFor(px)
-        font.variableAxes: ({ "opsz": px })
+        font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -169,17 +169,39 @@ Window {
             width: 16
             height: 16
             preferredRendererType: Shape.CurveRenderer
+            // Top paper sheet
             ShapePath {
-                strokeColor: panel.dark ? "#9e9c9a" : "#6f6f6f"
-                strokeWidth: 1.2
-                fillColor: panel.dark ? "#54514e" : "#d8d8d8"
-                PathSvg { path: "M2 6.5h12a1.2 1.2 0 0 1 1.2 1.2v3.6a1 1 0 0 1-1 1H1.8a1 1 0 0 1-1-1V7.7A1.2 1.2 0 0 1 2 6.5z" }
+                strokeColor: panel.dark ? "#8e8c8a" : "#8a8a8e"
+                strokeWidth: 0.75
+                fillColor: panel.dark ? "#d8d6d4" : "#f5f5f7"
+                PathSvg { path: "M4.3 2.0h7.4v4.5H4.3z" }
             }
+            // Filled grey printer chassis
             ShapePath {
-                strokeColor: panel.dark ? "#b2b0ae" : "#808080"
-                strokeWidth: 1
-                fillColor: panel.dark ? "#dcdad8" : "#ffffff"
-                PathSvg { path: "M4.2 2.2h7.6v4.3H4.2zM4.2 10.5h7.6v3.5H4.2z" }
+                strokeColor: panel.dark ? "#7d7b79" : "#68686c"
+                strokeWidth: 0.75
+                fillColor: panel.dark ? "#969492" : "#808084"
+                PathSvg { path: "M2.1 5.8h11.8a1.4 1.4 0 0 1 1.4 1.4v4.2a1.2 1.2 0 0 1-1.2 1.2H1.9a1.2 1.2 0 0 1-1.2-1.2V7.2a1.4 1.4 0 0 1 1.4-1.4z" }
+            }
+            // Dark recessed output slot
+            ShapePath {
+                strokeWidth: -1
+                fillColor: panel.dark ? "#4c4a48" : "#4e4e52"
+                PathSvg { path: "M3.2 9.4h9.6v2.1H3.2z" }
+            }
+            // Front output paper sheet
+            ShapePath {
+                strokeColor: panel.dark ? "#8a8886" : "#7e7e82"
+                strokeWidth: 0.75
+                fillColor: panel.dark ? "#e2e0de" : "#ffffff"
+                PathSvg { path: "M4.2 10.3h7.6v3.9H4.2z" }
+            }
+            // Paper lines & status dot
+            ShapePath {
+                strokeColor: panel.dark ? "#807e7c" : "#98989c"
+                strokeWidth: 0.7
+                fillColor: "transparent"
+                PathSvg { path: "M5.5 11.7h5.0M5.5 13.0h3.6" }
             }
         }
         Words {
@@ -297,8 +319,8 @@ Window {
         MouseArea { id: area; anchors.fill: parent; onClicked: button.pressed() }
     }
 
-    // Which way up: an arrow for the way the paper goes in, and the page
-    // with someone on it (the Print panel's).
+    // Which way up: an arrow for the way the paper goes in, and an upright page
+    // whose figure turns sideways for Landscape (matching macOS 27.3).
     component Upright: Shape {
         property bool sideways: false
         width: 18
@@ -312,15 +334,14 @@ Window {
             joinStyle: ShapePath.RoundJoin
             PathSvg {
                 path: "M2.5 11.5V3M0.6 4.9L2.5 3l1.9 1.9"
-                    + (sideways ? "M7 2.5h9a1.5 1.5 0 0 1 1.5 1.500v6a1.5 1.5 0 0 1-1.5 1.5H7A1.500 1.5 0 0 1 5.5 10V4A1.500 1.5 0 0 1 7 2.5z"
-                                : "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z")
+                    + "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z"
             }
         }
         ShapePath {
             strokeWidth: -1
             fillColor: panel.ink
             PathSvg {
-                path: sideways ? "M8 7a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM15.600 4.300c-1.900 0-3.100 1.100-3.100 2.700s1.200 2.700 3.100 2.700z"
+                path: sideways ? "M7.95 7a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0-2.9 0zM14.2 4.35c-1.75 0-2.85 1.05-2.85 2.65s1.1 2.65 2.85 2.65z"
                                : "M9.500 5a1.500 1.500 0 1 0 3 0a1.500 1.500 0 1 0-3 0zM8.300 11.100c0-1.900 1.100-3.100 2.700-3.100s2.700 1.200 2.700 3.100z"
             }
         }
@@ -360,10 +381,10 @@ Window {
                     // edge that leaves it last (a Mac's Any Printer).
                     readonly property real edge: 18 * fit
                     readonly property real last: 41 * fit
-                    width: Math.round(panel.turned.width * fit)
+                    width: Math.ceil(panel.turned.width * fit)
                     height: Math.round(panel.turned.height * fit)
-                    x: Math.round((224 - width) / 2 - 0.5)
-                    y: Math.round((261 - height) / 2 - 0.5)
+                    x: Math.floor((224 - width) / 2)
+                    y: Math.floor((261 - height) / 2) - 0.5
                     color: "#ffffff"
                     border.width: panel.dark ? 0 : 1
                     border.color: "#c8c8c8"
@@ -373,11 +394,11 @@ Window {
                         anchors.fill: parent
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
-                            strokeColor: "#a4a4a8"
-                            strokeWidth: 1
+                            strokeColor: "#8f8f8f"
+                            strokeWidth: 1.25
                             fillColor: "transparent"
                             strokeStyle: ShapePath.DashLine
-                            dashPattern: [4, 3]
+                            dashPattern: [4.4, 3.6]
                             startX: leaf.edge
                             startY: leaf.edge
                             PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.edge }
@@ -530,7 +551,7 @@ Window {
                         font.pixelSize: 13
                         font.weight: 400
                         font.letterSpacing: Theme.trackingFor(13)
-                        font.variableAxes: ({ "opsz": 13 })
+                        font.variableAxes: Theme.axesFor(13, panel.dark)
                         color: panel.ink
                         selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
                         selectedTextColor: panel.dark ? "#ffffff" : "#000000"
@@ -594,8 +615,8 @@ Window {
                     Accessible.role: Accessible.SpinBox
                     Accessible.name: "Scaling"
                     Rectangle {
-                        x: 2; y: 12; width: parent.width - 4; height: 0.5
-                        color: panel.dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.10)
+                        x: 2; y: 11.5; width: parent.width - 4; height: 1
+                        color: panel.dark ? "#545251" : "#cccccc"
                     }
                     Shape {
                         anchors.centerIn: parent
