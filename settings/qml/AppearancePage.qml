@@ -295,11 +295,11 @@ Page {
 
                     // Miniature right-edge scroll bar matching macOS 27.3 preview card
                     Rectangle {
-                        x: parent.width - 9; y: 46; width: 5; height: Look.dark ? 82 : 96; radius: 2.5
-                        color: Look.dark ? "#20ffffff" : "#18000000"
+                        x: parent.width - 13; y: 52; width: 10; height: Look.dark ? 86 : 112; radius: 5
+                        color: Look.dark ? "#28ffffff" : "#1c000000"
                         Rectangle {
-                            width: parent.width; height: 22; radius: 2.5
-                            color: Look.dark ? "#78ffffff" : "#66000000"
+                            y: 2; width: parent.width; height: 20; radius: 5
+                            color: Look.dark ? "#88ffffff" : "#6c000000"
                         }
                     }
                 }
@@ -403,7 +403,7 @@ Page {
                     // Search glass pill
                     Item {
                         id: searchPill
-                        width: 142; height: 36
+                        width: 149; height: 36
                         Rectangle { id: searchMask; anchors.fill: parent; radius: 18; visible: false; layer.enabled: true }
                         ShaderEffectSource {
                             anchors.fill: parent
