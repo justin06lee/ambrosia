@@ -69,7 +69,7 @@ Capsule {
                 Label {
                     anchors.centerIn: parent
                     text: tab.modelData.title
-                    font.weight: 500
+                    font.weight: Look.dark ? 600 : 500
                     color: !tabs.window.looksActive ? (tab.chosen ? Qt.lighter(Look.glyphInactive, 1.2) : Look.glyphInactive) : Look.glyph
                 }
                 MouseArea {

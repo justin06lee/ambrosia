@@ -49,9 +49,10 @@ Rectangle {
     }
     TextInput {
         id: input
-        x: 7
-        width: 20
+        x: 6.5
+        width: 20.5
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         text: field.show(field.size)
         font.family: Theme.uiFont
         font.pixelSize: 11

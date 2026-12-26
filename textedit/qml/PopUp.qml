@@ -42,15 +42,15 @@ Rectangle {
     }
     Label {
         visible: button.glyph === ""
-        x: button.alignLeft ? 10 : 8.5
-        width: parent.width - 25
+        x: button.alignLeft ? 10 : 4
+        width: parent.width - (button.alignLeft ? 24 : 20)
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
-        horizontalAlignment: Text.AlignLeft
+        horizontalAlignment: button.alignLeft ? Text.AlignLeft : Text.AlignHCenter
         elide: Text.ElideRight
         text: button.text
         font.pixelSize: 11
-        font.weight: 400
+        font.weight: Look.dark ? 500 : 400
         color: button.alignLeft ? Theme.color.label.primary : Look.controlText
     }
     Glyph {
