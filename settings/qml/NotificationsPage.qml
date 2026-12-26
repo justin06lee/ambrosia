@@ -256,11 +256,11 @@ Page {
                 }
                 Image {
                     id: appIcon
-                    x: 10
+                    x: 7.5
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 28
-                    height: 28
-                    sourceSize: Qt.size(56, 56)
+                    width: 33
+                    height: 33
+                    sourceSize: Qt.size(66, 66)
                     visible: status === Image.Ready && implicitWidth > 0
                     source: {
                         const ic = row.modelData.icon;
@@ -269,9 +269,9 @@ Page {
                     }
                 }
                 PaneIcon {
-                    x: 10
+                    x: 10.5
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 28
+                    size: 27
                     visible: !appIcon.visible
                     glyph: "notifications"
                     tint: "red"
@@ -279,8 +279,8 @@ Page {
                 Column {
                     x: 48
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
-                    spacing: 1.5
+                    anchors.verticalCenterOffset: -0.5
+                    spacing: 2
                     Label { text: row.modelData.name }
                     Label {
                         readonly property bool isAlert: page.alertApps.includes(row.modelData.name)

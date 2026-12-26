@@ -43,6 +43,9 @@ Item {
             sourceRect: Qt.rect(0, 0, parent.width, parent.height + 24)
             live: true
         }
+        // Progressive variable blur matching macOS 27.3 ScrollEdgeEffect:
+        // softer blur near the bottom hairline so scrolled rows stay faintly
+        // legible right above y=52, blending smoothly into stronger blur above.
         MultiEffect {
             visible: toolbar.backdropSource !== null && !Theme.reduceTransparency
             x: 0
@@ -51,9 +54,46 @@ Item {
             height: parent.height + 24
             source: rawUnder
             blurEnabled: true
-            blur: 0.72
-            blurMax: 48
+            blur: 0.42
+            blurMax: 28
             autoPaddingEnabled: false
+        }
+        Item {
+            id: topBlurMask
+            visible: false
+            width: scrollBackdrop.width
+            height: scrollBackdrop.height
+            layer.enabled: true
+            Rectangle {
+                anchors.fill: parent
+                gradient: Gradient {
+                    GradientStop { position: 0.00; color: "#ffffffff" }
+                    GradientStop { position: 0.55; color: "#f0ffffff" }
+                    GradientStop { position: 0.84; color: "#68ffffff" }
+                    GradientStop { position: 1.00; color: "#00ffffff" }
+                }
+            }
+        }
+        Item {
+            visible: toolbar.backdropSource !== null && !Theme.reduceTransparency
+            anchors.fill: parent
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: topBlurMask
+                autoPaddingEnabled: false
+            }
+            MultiEffect {
+                x: 0
+                y: 0
+                width: parent.width
+                height: parent.height + 24
+                source: rawUnder
+                blurEnabled: true
+                blur: 0.86
+                blurMax: 48
+                autoPaddingEnabled: false
+            }
         }
         Rectangle {
             anchors.fill: parent
@@ -61,17 +101,17 @@ Item {
                 GradientStop {
                     position: 0.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#88353331" : "#b2ffffff")
+                         : (Look.dark ? "#b0353331" : "#ceffffff")
                 }
                 GradientStop {
-                    position: 0.60
+                    position: 0.58
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#a6353331" : "#c8ffffff")
+                         : (Look.dark ? "#96353331" : "#b8ffffff")
                 }
                 GradientStop {
                     position: 1.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#c0353331" : "#dcffffff")
+                         : (Look.dark ? "#76353331" : "#9cffffff")
                 }
             }
         }

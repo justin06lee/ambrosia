@@ -18,7 +18,7 @@ Item {
     readonly property real zoom: 0.34 + norm * 0.66
 
     width: 49
-    height: 48
+    height: 49
 
     Rectangle {
         visible: !Theme.dark && !tile.chosen
@@ -45,13 +45,13 @@ Item {
         border.color: Theme.dark ? "#424140" : "#d8d8d8"
         clip: true
 
-        // Uniformly scaled miniature window so traffic lights, titlebar and text
-        // preserve identical line breaks and smooth proportions across all scale steps.
+        // Uniformly scaled miniature window with fixed line breaks so traffic
+        // lights, titlebar and text match the exact wrap & crop across scales.
         Item {
             x: 0
             y: 0
-            width: 132
-            height: 132
+            width: 340
+            height: 170
             transform: Scale {
                 xScale: tile.zoom
                 yScale: tile.zoom
@@ -59,16 +59,16 @@ Item {
 
             Row {
                 id: dots
-                x: 6.5
-                y: 5.0
-                spacing: 7.5
+                x: 8.0
+                y: 4.5
+                spacing: 8.0
                 Repeater {
                     model: [Theme.windowControls.close, Theme.windowControls.minimize, Theme.windowControls.zoom]
                     Rectangle {
                         required property color modelData
-                        width: 13.0
-                        height: 13.0
-                        radius: 6.5
+                        width: 12.0
+                        height: 12.0
+                        radius: 6.0
                         color: modelData
                     }
                 }
@@ -76,23 +76,30 @@ Item {
             Rectangle {
                 id: barRule
                 x: 0
-                y: 23.0
+                y: 20.0
                 width: parent.width
-                height: Math.max(0.5, 0.6 / tile.zoom)
-                color: Look.hairline
+                height: Math.max(1.0, 0.7 / tile.zoom)
+                color: Theme.dark ? "#545352" : "#c8c8c8"
             }
             Text {
-                x: 6.5
-                y: 27.5
-                width: 122
-                wrapMode: Text.WordWrap
-                text: "Here’s to the crazy ones. The troublemakers. The round pegs in the square holes. The ones who see things differently. They’re not fond of rules. And they have no respect for the status quo. You can quote them, disagree with them. About the only thing you can’t do is ignore them. Because they change things."
+                x: 8.0
+                y: 25.5
+                width: 340
+                wrapMode: Text.NoWrap
+                text: "Here\u2019s to the crazy ones. The misfits. The rebels. The\n"
+                    + "troublemakers. The round pegs in the square holes. The\n"
+                    + "ones who see things differently. They\u2019re not fond of\n"
+                    + "rules. And they have no respect for the status quo. You\n"
+                    + "can quote them, disagree with them, glorify or vilify\n"
+                    + "them. About the only thing you can\u2019t do is ignore them.\n"
+                    + "Because they change things. They push the human race"
                 color: Theme.color.label.primary
                 opacity: 0.90
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
-                lineHeight: 1.18
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 15.0
                 renderType: Text.QtRendering
             }
         }

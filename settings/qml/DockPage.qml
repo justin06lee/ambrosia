@@ -510,9 +510,9 @@ Page {
 
     Column {
         width: Look.boxWidth
-        topPadding: 19
-        bottomPadding: 0.5
-        spacing: 3
+        topPadding: 20.5
+        bottomPadding: 0
+        spacing: 2
         Label {
             x: Look.boxPadding
             text: qsTr("Mission Control")
