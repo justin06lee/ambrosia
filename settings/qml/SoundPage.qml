@@ -202,6 +202,7 @@ Page {
     Box {
         visible: page.side === "output" && Sound.outputs.length > 0
         FormRow {
+            height: 61
             label: qsTr("Output volume")
             firstLine: Look.sliderKnobHeight
             Column {
@@ -210,9 +211,12 @@ Page {
                     minGlyph: "volumeLow"
                     maxGlyph: "volumeHigh"
                     ticks: 7
-                    enabled: !Sound.outputMuted
                     value: Sound.outputVolume
-                    onMoved: (value) => Sound.setOutputVolume(value)
+                    onMoved: (value) => {
+                        if (Sound.outputMuted)
+                            Sound.setOutputMuted(false);
+                        Sound.setOutputVolume(value);
+                    }
                 }
                 CheckBox {
                     anchors.right: parent.right
@@ -263,10 +267,10 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: 33.5
+        height: 34
         HelpButton {
             anchors.right: parent.right
-            y: 9.5
+            y: 10
             topic: "sound"
         }
     }
