@@ -17,27 +17,34 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color inkSecondary: dark ? "#dadada" : "#515151"
 
     Text {
         x: 0
-        y: 0
+        y: 0.5
         width: root.width
         text: root.heading
+        textFormat: Text.PlainText
         color: root.inkPrimary
         font.family: Theme.uiFont
-        font.pixelSize: 17
+        font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
     Text {
         x: 0
-        y: 29
+        y: 23
         width: root.width
         wrapMode: Text.WordWrap
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 22
         text: root.detail
-        color: root.inkPrimary
+        textFormat: Text.PlainText
+        color: root.inkSecondary
         font.family: Theme.uiFont
         font.pixelSize: 17
+        font.variableAxes: ({ opsz: 17 })
         renderType: Text.NativeRendering
     }
 }
