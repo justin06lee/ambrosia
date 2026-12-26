@@ -95,10 +95,10 @@ Item {
 
         MouseArea { anchors.fill: parent; onClicked: {} }
 
-        // "Quota:" label (x=14, y=19, w=37, AlignRight)
+        // "Quota:" label (x=14, y=18.5, w=37, AlignRight)
         Text {
             x: 14
-            y: 19
+            y: 18.5
             width: 37
             height: 14
             text: "Quota:"
@@ -252,7 +252,7 @@ Item {
                 z: 2
 
                 Text {
-                    x: 11
+                    x: 10
                     y: 0
                     height: 28
                     text: "Mailbox"
@@ -338,14 +338,14 @@ Item {
                         width: parent.width
                         height: 16
                         color: sheet.selectedRow === index
-                            ? (sheet.dark ? "#067eff" : "#0078f9")
+                            ? "#017aff"
                             : (index % 2 === 0 ? sheet.tableRow0 : sheet.tableRow1)
 
                         readonly property var rowData: index < sheet.mailboxes.length ? sheet.mailboxes[index] : null
 
                         Text {
                             visible: parent.rowData !== null
-                            x: 11
+                            x: 10
                             width: 290
                             height: 16
                             text: parent.rowData ? parent.rowData.name : ""
@@ -353,6 +353,8 @@ Item {
                             color: sheet.selectedRow === index ? "#ffffff" : sheet.labelInk
                             font.family: Theme.uiFont
                             font.pixelSize: 11
+                            font.variableAxes: ({ opsz: 11 })
+                            renderType: Text.NativeRendering
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
                         }
@@ -365,6 +367,8 @@ Item {
                             color: sheet.selectedRow === index ? "#ffffff" : sheet.labelInk
                             font.family: Theme.uiFont
                             font.pixelSize: 11
+                            font.variableAxes: ({ opsz: 11 })
+                            renderType: Text.NativeRendering
                             horizontalAlignment: Text.AlignRight
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -377,6 +381,8 @@ Item {
                             color: sheet.selectedRow === index ? "#ffffff" : sheet.labelInk
                             font.family: Theme.uiFont
                             font.pixelSize: 11
+                            font.variableAxes: ({ opsz: 11 })
+                            renderType: Text.NativeRendering
                             horizontalAlignment: Text.AlignRight
                             verticalAlignment: Text.AlignVCenter
                         }
