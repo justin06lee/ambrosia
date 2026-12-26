@@ -56,33 +56,23 @@ Item {
             Accessible.role: Accessible.ListItem
             Accessible.name: modelData.family
 
-            // Soft floating shadow under Light-mode specimen cards (as macOS 27.3 Font Book).
-            Rectangle {
-                visible: !Look.dark
-                x: -2.5
-                y: 1
-                width: pane.card + 5
-                height: pane.card + 5
-                radius: Look.cardRadius * pane.card / Look.card + 2.5
-                color: "#05000000"
-            }
-            Rectangle {
-                visible: !Look.dark
-                x: -1
-                y: 0.5
-                width: pane.card + 2
-                height: pane.card + 2.5
-                radius: Look.cardRadius * pane.card / Look.card + 1
-                color: "#08000000"
-            }
-            Rectangle {
-                visible: !Look.dark
-                x: -0.5
-                y: -0.5
-                width: pane.card + 1
-                height: pane.card + 1.5
-                radius: Look.cardRadius * pane.card / Look.card + 0.5
-                color: "#08000000"
+            // Soft ambient shadow under Light-mode specimen cards (as macOS 27.3 Font Book).
+            Repeater {
+                model: Look.dark ? [] : [
+                    { pad: 3.5, dy: 0.5, col: "#02000000" },
+                    { pad: 2.5, dy: 0.5, col: "#03000000" },
+                    { pad: 1.5, dy: 0.5, col: "#04000000" },
+                    { pad: 0.75, dy: 0.25, col: "#05000000" },
+                ]
+                Rectangle {
+                    required property var modelData
+                    x: -modelData.pad
+                    y: -modelData.pad + modelData.dy
+                    width: pane.card + modelData.pad * 2
+                    height: pane.card + modelData.pad * 2
+                    radius: Look.cardRadius * pane.card / Look.card + modelData.pad
+                    color: modelData.col
+                }
             }
             Rectangle {
                 id: face
@@ -104,22 +94,36 @@ Item {
                     size: 12
                     color: face.focusedSelection && Look.dark ? "#8da3ba" : Look.cardLock
                 }
-                Text {
-                    width: parent.width - 12
-                    height: parent.height * 0.72
-                    x: 6
-                    y: parent.height * 0.08
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                TextMetrics {
+                    id: sampleMetrics
+                    font: sampleGlyph.font
+                    text: sampleGlyph.text
+                }
+                Item {
+                    anchors.fill: parent
+                    anchors.bottomMargin: 24
                     clip: true
-                    text: Book.sample(cell.modelData)
-                    textFormat: Text.PlainText
-                    font.family: cell.modelData.family
-                    font.styleName: pane.window.plain(cell.modelData).name
-                    font.pixelSize: Math.max(1, Math.round(pane.card * 0.47))
-                    color: pane.window.looksActive ? Look.text : Look.textInactive
-                    opacity: cell.modelData.disabled ? 0.38 : 1.0
-                    renderType: Text.NativeRendering
+                    Text {
+                        id: sampleGlyph
+                        width: parent.width - 12
+                        x: 6
+                        readonly property real tightH: sampleMetrics.tightBoundingRect.height
+                        readonly property real tightMid: sampleMetrics.tightBoundingRect.y + tightH / 2
+                        y: tightH > 0
+                            ? Math.round((pane.card * 0.445 - tightMid + sampleMetrics.boundingRect.y) * 2) / 2
+                            : pane.card * 0.08
+                        height: tightH > 0 ? implicitHeight : pane.card * 0.72
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: tightH > 0 ? Text.AlignTop : Text.AlignVCenter
+                        text: Book.sample(cell.modelData)
+                        textFormat: Text.PlainText
+                        font.family: cell.modelData.family
+                        font.styleName: pane.window.plain(cell.modelData).name
+                        font.pixelSize: Math.max(1, Math.round(pane.card * 0.47))
+                        color: pane.window.looksActive ? Look.text : Look.textInactive
+                        opacity: cell.modelData.disabled ? 0.38 : 1.0
+                        renderType: Text.NativeRendering
+                    }
                 }
                 Rectangle {
                     visible: Boolean(cell.modelData.disabled)

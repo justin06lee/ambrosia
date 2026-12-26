@@ -27,7 +27,7 @@ Item {
     Repeater {
         model: Look.dark
             ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
-            : []
+            : [{ pad: 2.5, dy: 2.0, col: "#04000000" }, { pad: 1.5, dy: 1.0, col: "#06000000" }, { pad: 0.5, dy: 0.5, col: "#09000000" }]
         Rectangle {
             required property var modelData
             x: -modelData.pad
@@ -75,9 +75,15 @@ Item {
         visible: !Look.dark
         anchors.fill: parent
         radius: capsule.cornerRadius
-        color: Look.capsule
-        border.width: 0.75
+        color: "#ffffff"
+        border.width: 0.5
         border.color: Look.capsuleRim
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            radius: Math.max(0, capsule.cornerRadius - 1)
+            color: Look.capsule
+        }
     }
 
     Rectangle {
