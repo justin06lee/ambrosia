@@ -42,8 +42,8 @@ Window {
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8e8c8a" : "#707070") : (dark ? "#383736" : "#d9d9d9")
     readonly property color focusRing: dark ? "#2b6f9e" : "#93b3f7"
     readonly property color knob: dark ? "#424040" : "#e8e8e8"
-    readonly property color push: dark ? "#3d3a3a" : "#efefef"
-    readonly property color ink: colors.label.primary
+    readonly property color push: dark ? "#3b3939" : "#efefef"
+    readonly property color ink: dark ? "#e3e2e2" : "#2b2b2b"
     readonly property color quiet: dark ? "#adacab" : "#757575"
 
     // The papers we name, and the one chosen: "" is a paper of the
@@ -128,7 +128,7 @@ Window {
         property int px: 13
         font.family: Theme.uiFont
         font.pixelSize: px
-        font.weight: panel.dark ? 450 : 420
+        font.weight: 400
         font.letterSpacing: Theme.trackingFor(px)
         font.variableAxes: ({ "opsz": px })
         color: panel.ink
@@ -186,6 +186,7 @@ Window {
             id: said
             x: chooser.iconLead
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: chooser.text
         }
         Words {
@@ -288,6 +289,7 @@ Window {
         }
         Words {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             font.weight: button.primary ? 600 : 500
             text: button.text
             color: button.lit ? Theme.accent.fg : panel.ink
@@ -426,7 +428,7 @@ Window {
                 border.width: 1
                 border.color: panel.boxRim
 
-                Words { x: 13; y: 24 - height / 2; text: "Format For" }
+                Words { x: 13; y: 24.5 - height / 2; text: "Format For" }
                 Chooser {
                     x: parent.width - 13 - width
                     y: 11
@@ -438,7 +440,7 @@ Window {
                 }
                 Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 67 - height / 2; text: "Paper Size" }
+                Words { x: 13; y: 67.5 - height / 2; text: "Paper Size" }
                 Chooser {
                     x: parent.width - 13 - width
                     y: 54
@@ -452,7 +454,7 @@ Window {
                 }
                 Rectangle { x: 13; y: 87.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 110 - height / 2; text: "Orientation" }
+                Words { x: 13; y: 110.5 - height / 2; text: "Orientation" }
                 Row {
                     x: parent.width - 13 - width
                     y: 102
@@ -465,7 +467,7 @@ Window {
                         Accessible.name: "Portrait"
                         implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
                         Upright { x: 22.5; y: 1 }
-                        Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Portrait" }
+                        Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "Portrait" }
                     }
                     PrefRadio {
                         dark: panel.dark
@@ -475,12 +477,12 @@ Window {
                         Accessible.name: "Landscape"
                         implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
                         Upright { x: 22.5; y: 1; sideways: true }
-                        Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: "Landscape" }
+                        Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "Landscape" }
                     }
                 }
                 Rectangle { x: 13; y: 130.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 153 - height / 2; text: "Scaling" }
+                Words { x: 13; y: 153.5 - height / 2; text: "Scaling" }
                 // The scale in percent, 60 by 24, its figures against the
                 // right; the stepper beside it, one percent a press.
                 Rectangle {
@@ -526,15 +528,16 @@ Window {
                         x: 6
                         width: parent.width - 14
                         anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: 0.5
                         horizontalAlignment: TextInput.AlignRight
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: panel.dark ? 450 : 420
+                        font.weight: 400
                         font.letterSpacing: Theme.trackingFor(13)
                         font.variableAxes: ({ "opsz": 13 })
                         color: panel.ink
-                        selectionColor: Theme.textHighlight
-                        selectedTextColor: panel.ink
+                        selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+                        selectedTextColor: panel.dark ? "#ffffff" : "#000000"
                         renderType: Text.NativeRendering
                         selectByMouse: true
                         clip: true

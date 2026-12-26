@@ -324,9 +324,9 @@ Window {
         // Share action beside "Open with …" (or right-aligned on folders), matching macOS 26 Quick Look.
         Item {
             id: shareButton
-            x: (openButton.visible ? openButton.x - 12 : panel.width - 12) - width
+            x: (openButton.visible ? openButton.x - 11.5 : panel.width - 12) - width
             anchors.verticalCenter: parent.top
-            anchors.verticalCenterOffset: look.bar / 2 - 1
+            anchors.verticalCenterOffset: look.bar / 2 - 0.25
             width: 24
             height: 24
             Accessible.role: Accessible.Button
@@ -362,16 +362,16 @@ Window {
         // Mac's: their centers 38.75 and 80.25 points left of Share's.
         Repeater {
             model: !look.full && look.picture ? [
-                { glyph: "rotateLeft", from: 38.75, dy: -1.25, act: () => {
+                { glyph: "rotateLeft", from: 38.75, dy: 0, act: () => {
                     look.finder.rotateLeft([info.url]);
                     turned.restart();
                 } },
-                { glyph: "markup", from: 80.25, dy: -0.25, act: () => {
+                { glyph: "markup", from: 80.25, dy: 0, act: () => {
                     App.markup(info.url);
                     look.finder.closeLook();
                 } }
             ] : (!look.full && info.url.toString().toLowerCase().endsWith(".pdf") ? [
-                { glyph: "markup", from: 38.75, dy: -0.25, act: () => {
+                { glyph: "markup", from: 38.75, dy: 0, act: () => {
                     App.markup(info.url);
                     look.finder.closeLook();
                 } }
@@ -514,8 +514,9 @@ Window {
             Label {
                 id: openText
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 font.pixelSize: 13
-                font.weight: 500
+                font.weight: 400
                 font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 text: "Open with " + info.appName
