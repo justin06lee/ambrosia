@@ -26,7 +26,7 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
-    readonly property color primaryFill: activeControls ? (dark ? "#0d7eff" : "#0078fb") : ctrlFill
+    readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
@@ -140,9 +140,9 @@ Item {
             }
         }
 
-        // Title: Add Favorite (x=109.5, y=20)
+        // Title: Add Favorite (x=109.5, y=20.5)
         Text {
-            x: 109.5; y: 20; width: 290
+            x: 109.5; y: 20.5; width: 290
             text: "Add Favorite"
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -162,7 +162,7 @@ Item {
 
         // Row: Mailbox to Add: + popup
         Text {
-            x: 14; y: 86.5; width: 87.5; height: 24
+            x: 14; y: 87; width: 87.5; height: 24
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: "Mailbox to Add:"
@@ -189,7 +189,7 @@ Item {
                 renderType: Text.NativeRendering
             }
             Canvas {
-                x: parent.width - 20; y: 5; width: 12; height: 14
+                x: parent.width - 19.5; y: 4.5; width: 12; height: 15
                 property color chevInk: sheet.bodyInk
                 onChevInkChanged: requestPaint()
                 onPaint: {
@@ -201,8 +201,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(3.2, 5.2); ctx.lineTo(6.0, 2.3); ctx.lineTo(8.8, 5.2);
-                    ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.7); ctx.lineTo(8.8, 8.8);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }

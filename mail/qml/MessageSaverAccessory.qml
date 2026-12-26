@@ -20,7 +20,7 @@ Rectangle {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color accentBlue: "#017aff"
     readonly property color checkOnFill: activeControls
         ? accentBlue
         : (dark ? "#4c4b4b" : "#e2e2e2")
@@ -76,7 +76,7 @@ Rectangle {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             height: 16
             text: "Include Attachments"
             color: accessory.chkInk
@@ -113,12 +113,12 @@ Rectangle {
         y: 39
         width: 177
         height: 24
-        radius: 6
+        radius: 7
         color: popArea.pressed ? accessory.ctrlPressed : accessory.ctrlFill
 
         Text {
             x: 12
-            y: 0
+            y: 0.5
             width: parent.width - 30
             height: parent.height
             text: accessory.selectedFormat
@@ -132,10 +132,10 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 20
-            y: 6
+            x: parent.width - 19.5
+            y: 4.5
             width: 12
-            height: 12
+            height: 15
             property color ink: accessory.btnInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -143,16 +143,16 @@ Rectangle {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink;
-                c.lineWidth = 1.35;
+                c.lineWidth = 1.45;
                 c.lineCap = "round";
                 c.lineJoin = "round";
                 c.beginPath();
-                c.moveTo(3.2, 4.5);
-                c.lineTo(6.0, 1.8);
-                c.lineTo(8.8, 4.5);
-                c.moveTo(3.2, 7.5);
-                c.lineTo(6.0, 10.2);
-                c.lineTo(8.8, 7.5);
+                c.moveTo(2.8, 6.0);
+                c.lineTo(6.0, 2.8);
+                c.lineTo(9.2, 6.0);
+                c.moveTo(2.8, 9.4);
+                c.lineTo(6.0, 12.6);
+                c.lineTo(9.2, 9.4);
                 c.stroke();
             }
         }

@@ -41,7 +41,7 @@ Item {
 
             // Header label
             Text {
-                x: 10; y: 8
+                x: 10; y: 8.5
                 text: "Header"
                 color: root.ink
                 font.family: Theme.uiFont
@@ -92,11 +92,11 @@ Item {
             }
         }
 
-        // "+" button (20, 187, 37.5x24, r=6)
+        // "+" button (20, 187, 37.5x24, r=7)
         Rectangle {
             x: 20; y: 187
             width: 37.5; height: 24
-            radius: 6
+            radius: 7
             color: addMa.pressed ? root.btnPressed : root.btnBg
 
             Rectangle {
@@ -119,14 +119,15 @@ Item {
             }
         }
 
-        // Cancel button (174, 187, 70x24, r=6)
+        // Cancel button (174, 187, 70x24, r=7)
         Rectangle {
             x: 174; y: 187
             width: 70; height: 24
-            radius: 6
+            radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: root.ink
                 font.family: Theme.uiFont
@@ -141,14 +142,15 @@ Item {
             }
         }
 
-        // OK button (256, 187, 70x24, r=6)
+        // OK button (256, 187, 70x24, r=7)
         Rectangle {
             x: 256; y: 187
             width: 70; height: 24
-            radius: 6
+            radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: root.ink
                 font.family: Theme.uiFont
