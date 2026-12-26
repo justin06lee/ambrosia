@@ -41,8 +41,8 @@ Item {
     property string failureReason: ""
     property var onFinish: null
 
-    readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color boxFill: dark ? Qt.rgba(0.333, 0.333, 0.333, 0.90) : Qt.rgba(1, 1, 1, 0.88)
+    readonly property color ground: dark ? "#242323" : "#ffffff"
+    readonly property color boxFill: dark ? Qt.rgba(0.314, 0.314, 0.314, 0.92) : Qt.rgba(1, 1, 1, 0.88)
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlDisabled: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
@@ -207,19 +207,22 @@ Item {
             // Step 0: SUChooseRAIDTypeController (485×321 pt)
             Rectangle {
                 id: choosePane
-                width: 485
-                height: 321
+                x: 1
+                y: 1
+                width: 483
+                height: 319
                 color: "transparent"
                 visible: !sheet.matchNib && sheet.step === 0
 
                 Text {
                     x: 20
-                    y: 20
+                    y: 20.5
                     width: 418
                     text: "Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance."
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                     lineHeight: 16
@@ -276,12 +279,13 @@ Item {
 
                         Text {
                             x: 22
-                            y: 0
+                            y: 0.5
                             height: 16
                             text: modelData.title
                             color: sheet.btnInk
                             font.family: Theme.uiFont
                             font.pixelSize: 13
+                            font.letterSpacing: Theme.trackingFor(13)
                             font.variableAxes: ({ "opsz": 13 })
                             renderType: Text.NativeRendering
                             font.weight: Font.Bold
@@ -290,12 +294,13 @@ Item {
 
                         Text {
                             x: 20
-                            y: 20
+                            y: 20.5
                             width: 365
                             text: modelData.desc
                             color: sheet.labelInk
                             font.family: Theme.uiFont
                             font.pixelSize: 11
+                            font.letterSpacing: Theme.trackingFor(11)
                             font.variableAxes: ({ "opsz": 11 })
                             renderType: Text.NativeRendering
                             lineHeight: 14
@@ -817,16 +822,18 @@ Item {
             y: 385
             width: 76.5
             height: 24
-            radius: 7
+            radius: 6.5
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
@@ -843,7 +850,7 @@ Item {
             y: 385
             width: 76.5
             height: 24
-            radius: 7
+            radius: 6.5
             color: (!sheet.matchNib && sheet.step === 0) ? sheet.ctrlDisabled : (prevArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
 
             Text {
@@ -853,6 +860,7 @@ Item {
                 color: (!sheet.matchNib && sheet.step === 0) ? sheet.disabledInk : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
@@ -870,7 +878,7 @@ Item {
             y: 385
             width: 76.5
             height: 24
-            radius: 7
+            radius: 6.5
             color: sheet.step === 2 ? sheet.ctrlDisabled
                 : (sheet.activeControls && !sheet.matchNib) ? (nextArea.pressed ? Theme.accent.pressed : Theme.accent.bg)
                 : (nextArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill)
