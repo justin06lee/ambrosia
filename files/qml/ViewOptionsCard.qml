@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import Qt.labs.platform as Platform
 import Ambrosia
 import Files
 
@@ -23,6 +24,7 @@ Item {
     property bool showIconPreview: true
     property string backgroundMode: "default" // "default" | "color" | "picture"
     property color backgroundColor: "#ffffff"
+    property string backgroundPicture: ""
     property bool listLargeIcon: false
     property bool listRelativeDates: true
     property bool listCalcSizes: false
@@ -116,10 +118,12 @@ Item {
             listTextSize: finder.listTextSize,
             colTextSize: finder.colTextSize,
             listLargeIcon: finder.listLargeIcon,
+            iconLabelRight: finder.iconLabelRight,
             iconShowItemInfo: finder.iconShowItemInfo,
             showIconPreview: finder.showIconPreview,
             iconBackgroundMode: finder.iconBackgroundMode,
             iconBackgroundColor: String(finder.iconBackgroundColor),
+            iconBackgroundPicture: String(finder.iconBackgroundPicture ?? ""),
             listShowDate: finder.listShowDate,
             listShowSize: finder.listShowSize,
             listShowKind: finder.listShowKind,
@@ -775,14 +779,20 @@ Item {
                 MiniRadio {
                     x: 20; y: 283
                     label: "Bottom"
-                    checked: true
+                    checked: !(sheet.finder ? sheet.finder.iconLabelRight : sheet.labelRight)
+                    onSelected: {
+                        sheet.labelRight = false;
+                        if (sheet.finder) sheet.finder.iconLabelRight = false;
+                    }
                 }
-                // Unavailable: right-side icon labels are not implemented in IconPane yet.
                 MiniRadio {
                     x: 84.5; y: 283
                     label: "Right"
-                    checked: false
-                    radioEnabled: false
+                    checked: sheet.finder ? sheet.finder.iconLabelRight : sheet.labelRight
+                    onSelected: {
+                        sheet.labelRight = true;
+                        if (sheet.finder) sheet.finder.iconLabelRight = true;
+                    }
                 }
 
                 HSep { y: 304.5 }
@@ -835,12 +845,78 @@ Item {
                         if (sheet.finder) sheet.finder.iconBackgroundMode = "color";
                     }
                 }
-                // Unavailable: custom folder background picture is not implemented in IconPane yet.
                 MiniRadio {
                     x: 20; y: 438
                     label: "Picture"
-                    checked: false
-                    radioEnabled: false
+                    checked: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "picture"
+                    onSelected: {
+                        sheet.backgroundMode = "picture";
+                        if (sheet.finder) sheet.finder.iconBackgroundMode = "picture";
+                    }
+                }
+
+                // Picture drop/choose well shown when Background = Picture
+                Rectangle {
+                    id: pictureWell
+                    visible: (sheet.finder ? sheet.finder.iconBackgroundMode : sheet.backgroundMode) === "picture"
+                    x: 112; y: 400.5; width: 104; height: 50; radius: 6
+                    color: sheet.ctrlFill
+                    border.width: pictureDrop.containsDrag ? 2 : 1
+                    border.color: pictureDrop.containsDrag ? Theme.accent.bg : sheet.sepColor
+                    clip: true
+                    readonly property string currentPicture: sheet.finder ? String(sheet.finder.iconBackgroundPicture ?? "") : sheet.backgroundPicture
+
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        visible: pictureWell.currentPicture !== ""
+                        source: {
+                            const p = pictureWell.currentPicture;
+                            if (!p) return "";
+                            return (p.startsWith("file://") || p.startsWith("qrc:")) ? p : ("file://" + p.split("/").map(encodeURIComponent).join("/"));
+                        }
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                    Label {
+                        visible: pictureWell.currentPicture === ""
+                        anchors.centerIn: parent
+                        width: parent.width - 12
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        style: Theme.text.caption
+                        text: "Drag image here\nor click…"
+                        color: sheet.disabledInk
+                    }
+                    DropArea {
+                        id: pictureDrop
+                        anchors.fill: parent
+                        keys: ["text/uri-list"]
+                        onDropped: (drop) => {
+                            if (drop.hasUrls && drop.urls.length > 0) {
+                                const u = drop.urls[0].toString();
+                                sheet.backgroundPicture = u;
+                                if (sheet.finder) sheet.finder.iconBackgroundPicture = u;
+                                drop.accept(Qt.CopyAction);
+                            }
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: pictureDialog.open()
+                    }
+                    Platform.FileDialog {
+                        id: pictureDialog
+                        title: "Choose Background Picture"
+                        fileMode: Platform.FileDialog.OpenFile
+                        nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.svg *.bmp *.gif)"]
+                        onAccepted: {
+                            const u = pictureDialog.file.toString();
+                            sheet.backgroundPicture = u;
+                            if (sheet.finder) sheet.finder.iconBackgroundPicture = u;
+                        }
+                    }
                 }
 
                 // Color well shown when Background = Color (click cycles macOS canvas swatches)

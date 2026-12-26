@@ -75,10 +75,12 @@ Window {
     property int listTextSize: 13
     property int colTextSize: 13
     property bool listLargeIcon: false
+    property bool iconLabelRight: false
     property bool iconShowItemInfo: false
     property bool showIconPreview: true
     property string iconBackgroundMode: "default"
     property color iconBackgroundColor: "#ffffff"
+    property string iconBackgroundPicture: ""
     property bool listShowDate: true
     property bool listShowSize: true
     property bool listShowKind: true
@@ -95,10 +97,12 @@ Window {
         if (typeof d.listTextSize === "number" && d.listTextSize >= 10 && d.listTextSize <= 16) listTextSize = d.listTextSize;
         if (typeof d.colTextSize === "number" && d.colTextSize >= 10 && d.colTextSize <= 16) colTextSize = d.colTextSize;
         if (typeof d.listLargeIcon === "boolean") listLargeIcon = d.listLargeIcon;
+        if (typeof d.iconLabelRight === "boolean") iconLabelRight = d.iconLabelRight;
         if (typeof d.iconShowItemInfo === "boolean") iconShowItemInfo = d.iconShowItemInfo;
         if (typeof d.showIconPreview === "boolean") showIconPreview = d.showIconPreview;
-        if (d.iconBackgroundMode === "default" || d.iconBackgroundMode === "color") iconBackgroundMode = d.iconBackgroundMode;
+        if (d.iconBackgroundMode === "default" || d.iconBackgroundMode === "color" || d.iconBackgroundMode === "picture") iconBackgroundMode = d.iconBackgroundMode;
         if (typeof d.iconBackgroundColor === "string" && d.iconBackgroundColor !== "") iconBackgroundColor = d.iconBackgroundColor;
+        if (typeof d.iconBackgroundPicture === "string") iconBackgroundPicture = d.iconBackgroundPicture;
         if (typeof d.listShowDate === "boolean") listShowDate = d.listShowDate;
         if (typeof d.listShowSize === "boolean") listShowSize = d.listShowSize;
         if (typeof d.listShowKind === "boolean") listShowKind = d.listShowKind;

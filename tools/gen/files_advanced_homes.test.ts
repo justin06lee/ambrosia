@@ -70,12 +70,23 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(ql).not.toContain("visible: look.picture || qlContextMenu.isPdf");
     });
 
-    test("Files ViewOptionsCard keeps unbacked Icon-view controls honestly disabled", () => {
+    test("Files ViewOptionsCard enables backed Label position Right & Background Picture and keeps unbacked controls disabled", () => {
         const vo = readFileSync("files/qml/ViewOptionsCard.qml", "utf8");
         expect(vo).toContain('label: "Always open in " + sheet.viewLabel\n                checked: false\n                checkEnabled: false');
         expect(vo).toContain('label: "Browse in " + sheet.viewLabel\n                checked: false\n                checkEnabled: false');
-        expect(vo).toContain('label: "Right"\n                    checked: false\n                    radioEnabled: false');
-        expect(vo).toContain('label: "Picture"\n                    checked: false\n                    radioEnabled: false');
+        expect(vo).toContain("sheet.finder.iconLabelRight = true");
+        expect(vo).toContain('sheet.finder.iconBackgroundMode = "picture"');
+        expect(vo).toContain("iconBackgroundPicture");
+        expect(vo).toContain("Platform.FileDialog");
+
+        const ip = readFileSync("files/qml/IconPane.qml", "utf8");
+        expect(ip).toContain("finder.iconLabelRight");
+        expect(ip).toContain('iconBackgroundMode === "picture"');
+        expect(ip).toContain("iconBackgroundPicture");
+
+        const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
+        expect(fw).toContain("property bool iconLabelRight: false");
+        expect(fw).toContain('property string iconBackgroundPicture: ""');
     });
 
     test("saved archive and quickActionsDisabled choices in files.conf round-trip cleanly via QSettings IniFormat", () => {

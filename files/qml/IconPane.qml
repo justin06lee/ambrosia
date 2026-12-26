@@ -10,6 +10,12 @@ FocusScope {
     required property var finder
     readonly property var model: finder.model
     readonly property int topOffset: finder.isPanel ? 78.5 : Finder.iconTop
+    readonly property bool labelRight: finder.iconLabelRight === true
+    readonly property string backgroundPictureSource: {
+        const p = String(finder.iconBackgroundPicture ?? "");
+        if (!p) return "";
+        return (p.startsWith("file://") || p.startsWith("qrc:")) ? p : ("file://" + p.split("/").map(encodeURIComponent).join("/"));
+    }
 
     FontMetrics {
         id: labelMetrics
@@ -152,11 +158,20 @@ FocusScope {
 
     }
 
-    // Optional custom Icon View background color (View Options ▸ Background: Color).
+    // Optional custom Icon View background color or picture (View Options ▸ Background).
     Rectangle {
         visible: pane.finder.iconBackgroundMode === "color"
         anchors.fill: parent
         color: pane.finder.iconBackgroundColor
+    }
+    Image {
+        id: bgPicture
+        visible: pane.finder.iconBackgroundMode === "picture" && pane.backgroundPictureSource !== ""
+        anchors.fill: parent
+        source: visible ? pane.backgroundPictureSource : ""
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: true
+        cache: true
     }
 
     // The icons, from the window's top: they scroll up under the toolbar,
@@ -178,8 +193,14 @@ FocusScope {
             focus: true
             model: pane.model
             reuseItems: true
-            cellWidth: pane.finder.isPanel ? 114 : pane.finder.iconCell
-            cellHeight: pane.finder.iconCell + (pane.finder.iconShowItemInfo ? 16 : 0)
+            cellWidth: pane.finder.isPanel
+                ? 114
+                : pane.labelRight
+                    ? Math.max(180, pane.finder.iconSize + 124 + Math.round((pane.finder.iconGridSpacing - 54) * 0.6))
+                    : pane.finder.iconCell
+            cellHeight: pane.labelRight
+                ? Math.max(pane.finder.iconSize + 20, 48 + (pane.finder.iconShowItemInfo ? 14 : 0))
+                : pane.finder.iconCell + (pane.finder.iconShowItemInfo ? 16 : 0)
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
             acceptedButtons: Qt.NoButton // the mouse drags items, not the grid
@@ -217,8 +238,11 @@ FocusScope {
                 readonly property bool selected: pane.finder.selected[index] === true || (pane.dropCell === index && !pane.finder.springDim)
                 readonly property bool renaming: pane.finder.renaming && pane.finder.editing.toString() === url.toString()
                 function onName(x, y) {
-                    return y >= name.y && y <= name.y + name.paintedHeight
-                        && Math.abs(x - width / 2) <= name.paintedWidth / 2;
+                    if (y < name.y || y > name.y + name.paintedHeight)
+                        return false;
+                    if (pane.labelRight)
+                        return x >= name.x && x <= name.x + name.leftPadding + name.paintedWidth;
+                    return Math.abs(x - width / 2) <= name.paintedWidth / 2;
                 }
 
                 width: grid.cellWidth
@@ -236,8 +260,8 @@ FocusScope {
                 }
                 FileIcon {
                     id: icon
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: 12
+                    x: pane.labelRight ? 12 : Math.round((parent.width - width) / 2)
+                    y: pane.labelRight ? Math.round((parent.height - height) / 2) : 12
                     size: pane.finder.iconSize
                     kind: cell.isDir ? "folder" : "document"
                     badge: cell.badge
@@ -248,14 +272,18 @@ FocusScope {
                 TagDots {
                     id: dots
                     visible: !cell.renaming
-                    x: name.x + name.leftPadding + (name.width - name.leftPadding - name.paintedWidth) / 2 - width - 4
+                    x: pane.labelRight
+                        ? name.x
+                        : (name.x + name.leftPadding + (name.width - name.leftPadding - name.paintedWidth) / 2 - width - 4)
                     y: name.y + name.paintedHeight / Math.max(1, name.lineCount) / 2 - height / 2
                     colors: cell.tags
-                    ring: Finder.content
+                    ring: pane.finder.iconBackgroundMode === "color" ? pane.finder.iconBackgroundColor : Finder.content
                 }
                 Rectangle {
-                    anchors.centerIn: name
-                    anchors.horizontalCenterOffset: name.leftPadding / 2
+                    x: pane.labelRight
+                        ? (name.x + name.leftPadding - 5)
+                        : (name.x + name.leftPadding + (name.width - name.leftPadding - name.paintedWidth) / 2 - 5)
+                    y: name.y - 1.5
                     width: name.paintedWidth + 10
                     height: name.paintedHeight + 3
                     radius: 5
@@ -264,26 +292,28 @@ FocusScope {
                 }
                 Loader {
                     active: cell.renaming
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    x: pane.labelRight ? name.x : Math.round((parent.width - width) / 2)
                     y: name.y - 2
-                    width: Math.min(item ? item.implicitWidth : 0, parent.width - 4)
+                    width: Math.min(item ? item.implicitWidth : 0, pane.labelRight ? name.width : (parent.width - 4))
                     height: name.paintedHeight / Math.max(1, name.lineCount) + 4
                     sourceComponent: RenameField {
                         finder: pane.finder
                         name: cell.name
                         isDir: cell.isDir
                         style: Theme.text.callout
-                        alignment: TextInput.AlignHCenter
+                        alignment: pane.labelRight ? TextInput.AlignLeft : TextInput.AlignHCenter
                     }
                 }
                 Label {
                     id: name
                     visible: !cell.renaming
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    y: icon.y + icon.height + 6
-                    width: parent.width - 8
+                    x: pane.labelRight ? (icon.x + icon.width + 14) : 4
+                    y: pane.labelRight
+                        ? Math.round((parent.height - paintedHeight - (infoLbl.visible ? infoLbl.implicitHeight + 2 : 0)) / 2)
+                        : (icon.y + icon.height + 6)
+                    width: pane.labelRight ? Math.max(40, parent.width - x - 8) : (parent.width - 8)
                     leftPadding: dots.width > 0 ? dots.width + 4 : 0
-                    horizontalAlignment: Text.AlignHCenter
+                    horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere
                     maximumLineCount: 2
                     elide: Text.ElideRight
@@ -293,11 +323,12 @@ FocusScope {
                     color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.primary
                 }
                 Label {
+                    id: infoLbl
                     visible: pane.finder.iconShowItemInfo && !cell.renaming && (!pane.finder.isPanel || cell.isDir)
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    x: name.x
                     y: name.y + name.paintedHeight + 2
-                    width: parent.width - 8
-                    horizontalAlignment: Text.AlignHCenter
+                    width: name.width
+                    horizontalAlignment: pane.labelRight ? Text.AlignLeft : Text.AlignHCenter
                     elide: Text.ElideRight
                     font.pixelSize: 10
                     font.weight: 500
@@ -310,13 +341,16 @@ FocusScope {
 
     // Finder's soft edge: the icons fade out under the toolbar.
     Rectangle {
+        id: topFade
+        visible: pane.finder.iconBackgroundMode !== "picture"
+        readonly property color fadeColor: pane.finder.iconBackgroundMode === "color" ? pane.finder.iconBackgroundColor : Finder.content
         y: Finder.windowRadius
         width: parent.width
         height: Math.max(0, pane.topOffset - y)
         gradient: Gradient {
-            GradientStop { position: 0; color: Finder.content }
-            GradientStop { position: 0.3; color: Qt.alpha(Finder.content, 0.62) }
-            GradientStop { position: 1; color: Qt.alpha(Finder.content, 0) }
+            GradientStop { position: 0; color: topFade.fadeColor }
+            GradientStop { position: 0.3; color: Qt.alpha(topFade.fadeColor, 0.62) }
+            GradientStop { position: 1; color: Qt.alpha(topFade.fadeColor, 0) }
         }
     }
 
