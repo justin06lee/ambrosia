@@ -43,7 +43,7 @@ Window {
         const d = new Date(ms);
         const now = new Date();
         const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-        const tm = Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm AP");
+        const tm = Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
         return sameDay ? tm : (Qt.formatDate(d, "MMM d") + ", " + tm);
     }
     function schedulePreset(kind) {

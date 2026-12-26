@@ -66,7 +66,7 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.color.label.secondary
                     font.features: ({ "tnum": 1 })
-                    text: Qt.formatDateTime(page.now, (Preferences.all.clock24 ?? false) ? "MMM d, yyyy 'at' HH:mm:ss" : "MMM d, yyyy 'at' h:mm:ss AP")
+                    text: Qt.formatDateTime(page.now, (Preferences.all.clock24 ?? false) ? "MMM d, yyyy 'at' HH:mm:ss" : "MMM d, yyyy 'at' h:mm:ss\u202FAP")
                 }
                 PushButton {
                     visible: !DateTime.automatic

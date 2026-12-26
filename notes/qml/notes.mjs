@@ -1102,7 +1102,7 @@ export function clock(when, hour24) {
     if (hour24)
         return String(d.getHours()).padStart(2, "0") + ":" + minutes;
     const hour = d.getHours() % 12;
-    return (hour === 0 ? 12 : hour) + ":" + minutes + (d.getHours() < 12 ? " AM" : " PM");
+    return (hour === 0 ? 12 : hour) + ":" + minutes + (d.getHours() < 12 ? "\u202FAM" : "\u202FPM");
 }
 
 // A row's date: the time today, Yesterday, the weekday within the week,

@@ -218,9 +218,9 @@ const row = (id: string, modified: number, more: object = {}) =>
 
 describe("dates", () => {
     test("a row's date", () => {
-        expect(Notes.rowDate(at(2026, 11, 28, 3, 5), now, false)).toBe("3:05 AM");
-        expect(Notes.rowDate(at(2026, 11, 28, 0, 0), now, false)).toBe("12:00 AM");
-        expect(Notes.rowDate(at(2026, 11, 28, 13, 7), now, false)).toBe("1:07 PM");
+        expect(Notes.rowDate(at(2026, 11, 28, 3, 5), now, false)).toBe("3:05\u202FAM");
+        expect(Notes.rowDate(at(2026, 11, 28, 0, 0), now, false)).toBe("12:00\u202FAM");
+        expect(Notes.rowDate(at(2026, 11, 28, 13, 7), now, false)).toBe("1:07\u202FPM");
         expect(Notes.rowDate(at(2026, 11, 28, 13, 7), now, true)).toBe("13:07");
         expect(Notes.rowDate(at(2026, 11, 27, 23, 59), now, false)).toBe("Yesterday");
         expect(Notes.rowDate(at(2026, 11, 25), now, false)).toBe("Wednesday");
@@ -229,7 +229,7 @@ describe("dates", () => {
         expect(Notes.rowDate(at(2025, 3, 4), now, false)).toBe("3/4/25");
     });
     test("over a note", () => {
-        expect(Notes.longDate(at(2026, 11, 28, 3, 40), false)).toBe("November 28, 2026 at 3:40 AM");
+        expect(Notes.longDate(at(2026, 11, 28, 3, 40), false)).toBe("November 28, 2026 at 3:40\u202FAM");
         expect(Notes.longDate(at(2026, 1, 5, 15, 4), true)).toBe("January 5, 2026 at 15:04");
     });
 });

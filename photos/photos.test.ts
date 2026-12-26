@@ -12,9 +12,9 @@ test("a count is said with its thousands apart", () => {
 
 test("a day and a time are written as a Mac writes them", () => {
   expect(Logic.dayTitle(at(2026, 12, 10))).toBe("December 10, 2026");
-  expect(Logic.timeText(at(2026, 12, 10, 15, 41), false)).toBe("3:41 PM");
-  expect(Logic.timeText(at(2026, 12, 10, 0, 5), false)).toBe("12:05 AM");
-  expect(Logic.timeText(at(2026, 12, 10, 12, 0), false)).toBe("12:00 PM");
+  expect(Logic.timeText(at(2026, 12, 10, 15, 41), false)).toBe("3:41\u202FPM");
+  expect(Logic.timeText(at(2026, 12, 10, 0, 5), false)).toBe("12:05\u202FAM");
+  expect(Logic.timeText(at(2026, 12, 10, 12, 0), false)).toBe("12:00\u202FPM");
   expect(Logic.timeText(at(2026, 12, 10, 15, 41), true)).toBe("15:41");
   expect(Logic.timeText(at(2026, 12, 10, 7, 3), true)).toBe("07:03");
 });

@@ -287,10 +287,10 @@ describe("what shows", () => {
         expect(C.hourLabel(0, false)).toEqual({ text: "12", half: "AM" });
         expect(C.hourLabel(12, false)).toEqual({ text: "Noon", half: "" });
         expect(C.hourLabel(15, true)).toEqual({ text: "15:00", half: "" });
-        expect(C.whenText({ allDay: false, start: { date: "2026-12-10", time: "09:00" }, end: { date: "2026-12-10", time: "10:30" } }, false)).toBe("Dec 10, 2026, 9:00 AM – 10:30 AM");
+        expect(C.whenText({ allDay: false, start: { date: "2026-12-10", time: "09:00" }, end: { date: "2026-12-10", time: "10:30" } }, false)).toBe("Dec 10, 2026, 9:00\u202FAM – 10:30\u202FAM");
         expect(C.whenText({ allDay: true, start: { date: "2026-12-24", time: "" }, end: { date: "2026-12-26", time: "" } }, false)).toBe("Dec 24, 2026 – Dec 26, 2026");
-        expect(C.shortTime("09:00", false)).toBe("9 AM");
-        expect(C.shortTime("21:30", false)).toBe("9:30 PM");
+        expect(C.shortTime("09:00", false)).toBe("9\u202FAM");
+        expect(C.shortTime("21:30", false)).toBe("9:30\u202FPM");
         expect(C.plus({ date: "2026-12-31", time: "23:30" }, 45)).toEqual({ date: "2027-01-01", time: "00:15" });
         expect(C.lastDay({ allDay: false, start: { date: "2026-12-10", time: "22:00" }, end: { date: "2026-12-11", time: "00:00" } })).toBe("2026-12-10");
     });
@@ -467,7 +467,7 @@ describe("alerts", () => {
         expect(found.map(each => [each.title, C.timeOf(each.at)])).toEqual([["Trip, with skis", "09:00"]]);
         expect(C.alertBody(found[0], at(23, 9, 0), false)).toBe("Tomorrow");
         const lunch = C.alertsDue([C.parseCalendar(alarmed(["TRIGGER:-PT15M"], ["LOCATION:Corner"]), "x", now)], at(10, 11, 0), at(10, 11, 45))[0];
-        expect(C.alertBody(lunch, at(10, 11, 45), false)).toBe("Today at 12:00 PM\nCorner");
+        expect(C.alertBody(lunch, at(10, 11, 45), false)).toBe("Today at 12:00\u202FPM\nCorner");
         expect(C.alertBody(lunch, at(9, 11, 45), true)).toBe("Tomorrow at 12:00\nCorner");
     });
 
@@ -598,7 +598,7 @@ describe("reminders among the events", () => {
         expect(C.isReminder("home/b//2026-12-07")).toBe(false);
         expect(C.reminderAt(shown[0].key)).toEqual({ list: "errands", uid: "r1" });
         expect(C.reminderAt("home/b//2026-12-07")).toBe(null);
-        expect(C.whenText(shown[0], false)).toBe("Dec 10, 2026, 2:00 PM");
+        expect(C.whenText(shown[0], false)).toBe("Dec 10, 2026, 2:00\u202FPM");
         expect(C.whenText(shown[1], false)).toBe("Dec 10, 2026");
     });
 

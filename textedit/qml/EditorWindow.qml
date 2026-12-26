@@ -331,7 +331,7 @@ Window {
     function insertDateTime() {
         if (!edit || edit.readOnly)
             return;
-        const stamp = Qt.formatDateTime(new Date(), App.hour24 ? "MMM d, yyyy 'at' HH:mm" : "MMM d, yyyy 'at' h:mm AP");
+        const stamp = Qt.formatDateTime(new Date(), App.hour24 ? "MMM d, yyyy 'at' HH:mm" : "MMM d, yyyy 'at' h:mm\u202FAP");
         edit.remove(edit.selectionStart, edit.selectionEnd);
         edit.insert(edit.cursorPosition, stamp);
     }

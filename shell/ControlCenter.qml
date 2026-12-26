@@ -604,7 +604,7 @@ Item {
             glyph: 21
             title: "Focus"
             detail: !on ? "" : (Settings.dndUntil > Date.now()
-                ? "Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm AP")
+                ? "Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP")
                 : FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList))
             on: Settings.doNotDisturb
             onToggled: {

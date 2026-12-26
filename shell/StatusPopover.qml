@@ -149,7 +149,7 @@ Item {
     function formatUntil(ms) {
         if (!ms || ms <= Date.now())
             return "";
-        return "Until " + Qt.formatTime(new Date(ms), Settings.clock24 ? "HH:mm" : "h:mm AP");
+        return "Until " + Qt.formatTime(new Date(ms), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP");
     }
 
     Process {

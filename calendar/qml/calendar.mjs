@@ -188,7 +188,7 @@ export function shortTime(time, hour24) {
     const [hour, minute] = time.split(":").map(Number);
     if (!Number.isFinite(hour) || !Number.isFinite(minute))
         return "";
-    return (hour % 12 === 0 ? 12 : hour % 12) + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? " AM" : " PM");
+    return (hour % 12 === 0 ? 12 : hour % 12) + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? "\u202FAM" : "\u202FPM");
 }
 
 // "Dec 10, 2026".

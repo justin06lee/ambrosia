@@ -24,9 +24,9 @@ Item {
             return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
-    readonly property color wellFill: Theme.dark ? "#464543" : "#fdfdfd"
-    readonly property color rimTop: Theme.dark ? "#8c8a88" : "#11000000"
-    readonly property color rimBot: Theme.dark ? "#767472" : "#11000000"
+    readonly property color wellFill: Theme.dark ? "#29ffffff" : "#fdfdfd"
+    readonly property color rimTop: Theme.dark ? "#66ffffff" : "#11000000"
+    readonly property color rimBot: Theme.dark ? "#64ffffff" : "#11000000"
 
     Repeater {
         model: Theme.dark
@@ -43,6 +43,8 @@ Item {
         }
     }
 
+    // Dark mode: translucent Liquid Glass specular rim + inner fill that automatically
+    // follows the ground behind the capsule (List raised #302e2c vs Icon #262423).
     Shape {
         visible: Theme.dark && capsule.pillPath !== ""
         anchors.fill: parent
@@ -55,23 +57,13 @@ Item {
                 x2: capsule.width / 2
                 y2: capsule.height
                 GradientStop { position: 0.0; color: capsule.rimTop }
-                GradientStop { position: 0.22; color: capsule.wellFill }
-                GradientStop { position: 0.78; color: capsule.wellFill }
+                GradientStop { position: 0.07; color: "#36ffffff" }
+                GradientStop { position: 0.20; color: "#29ffffff" }
+                GradientStop { position: 0.80; color: "#28ffffff" }
+                GradientStop { position: 0.93; color: "#34ffffff" }
                 GradientStop { position: 1.0; color: capsule.rimBot }
             }
             PathSvg { path: capsule.pillPath }
-        }
-    }
-    Rectangle {
-        visible: Theme.dark
-        anchors.fill: parent
-        anchors.margins: 0.75
-        radius: Math.max(0, capsule.cornerRadius - 0.75)
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: "#4f4e4c" }
-            GradientStop { position: 0.14; color: "#464543" }
-            GradientStop { position: 0.84; color: "#444341" }
-            GradientStop { position: 1.0; color: "#4b4a48" }
         }
     }
 
