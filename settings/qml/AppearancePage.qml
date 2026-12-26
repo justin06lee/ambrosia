@@ -87,7 +87,7 @@ Page {
             // with real blurred backdrop refraction responding live to glassTint.
             Rectangle {
                 id: cardMask
-                width: 280; height: 179; radius: 16
+                width: 283; height: 180; radius: 16
                 visible: false
                 layer.enabled: true
             }
@@ -95,7 +95,7 @@ Page {
             // never expands glassPreview's layer bounds) for authentic Liquid Glass refraction.
             Item {
                 id: blurredScene
-                x: 182; y: 10; width: 280; height: 179
+                x: 182; y: 10; width: 283; height: 180
                 visible: false
                 layer.enabled: true
                 MultiEffect {
@@ -112,8 +112,8 @@ Page {
                 id: glassPreview
                 x: 182
                 y: 10
-                width: 280
-                height: 179
+                width: 283
+                height: 180
 
                 // Original sunlit courtyard & curved-glass pavilion scene
                 Item {
@@ -260,7 +260,7 @@ Page {
                         color: Look.dark ? "#14120f" : "#e9e5df"
                         Column {
                             x: 14
-                            y: Look.dark ? 11 : 12
+                            y: Look.dark ? 15 : 14
                             spacing: Look.dark ? 4 : 2
                             Text {
                                 text: qsTr("Welcome to Ambrosia")
@@ -458,15 +458,15 @@ Page {
             // Clear-to-Tinted Liquid Glass slider
             Slider {
                 x: 191
-                y: 204
-                trackWidth: 221
+                y: 203
+                trackWidth: 219
                 ticks: 2
                 minGlyph: "glassClear"
                 maxGlyph: "glassTinted"
                 minSize: 18
                 maxSize: 18
-                lead: 23
-                maxGap: 8
+                lead: 22
+                maxGap: 6
                 value: page.glassTint
                 onMoved: (v) => Preferences.set("glassTint", Math.round(v * 100) / 100)
             }
@@ -546,7 +546,7 @@ Page {
                                     var ctx = getContext("2d");
                                     if (!ctx) return;
                                     ctx.clearRect(0, 0, width, height);
-                                    var cx = width / 2, cy = height / 2, r = 11.2;
+                                    var cx = width / 2, cy = height / 2, r = 11.8;
                                     var steps = 90;
                                     for (var i = 0; i < steps; i++) {
                                         var a0 = (i / steps) * Math.PI * 2;
@@ -570,30 +570,23 @@ Page {
                                     ctx.fill();
                                 }
                             }
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 24; height: 24; radius: 12
-                                color: "transparent"
-                                border.width: 2
-                                border.color: Look.box
-                            }
                         }
                         // Active selection ring
                         Rectangle {
                             visible: swatch.chosen
-                            x: -1
-                            y: 1
-                            width: 30
-                            height: 30
-                            radius: 15
+                            x: -1.5
+                            y: 0.5
+                            width: 31
+                            height: 31
+                            radius: 15.5
                             color: "transparent"
-                            border.width: 2
+                            border.width: 2.25
                             border.color: swatch.isMulti ? Look.accentBlue : swatch.modelData.color
                         }
                         Label {
                             visible: swatch.chosen
                             x: 14 - width / 2
-                            y: 31
+                            y: 32
                             text: swatch.modelData.name
                             style: Theme.text.caption
                             color: Theme.color.label.secondary
