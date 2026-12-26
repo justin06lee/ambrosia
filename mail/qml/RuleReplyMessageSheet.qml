@@ -7,7 +7,7 @@ import Mail
 Item {
     id: root
 
-    property bool dark: false
+    property bool dark: Theme.dark
     property string replyText: ""
 
     signal accepted(string replyText)
@@ -17,22 +17,24 @@ Item {
     implicitHeight: 249
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
+    readonly property color ink: dark ? "#fbfbfb" : "#050505"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
     readonly property color boxBg: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxRim: dark ? "#3a3939" : "#e5e5e5"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color boxRim: dark ? "#414040" : "#eaeaea"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color btnPressed: dark ? "#4a4949" : "#dcdcdc"
 
     Rectangle {
         anchors.fill: parent
         color: root.ground
 
         Text {
-            x: 19; y: 20
+            x: 19.5; y: 20.5
             text: "Text to include before original message:"
             color: root.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -52,6 +54,7 @@ Item {
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 wrapMode: TextEdit.Wrap
                 renderType: Text.NativeRendering
                 clip: true
@@ -66,10 +69,12 @@ Item {
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -87,10 +92,12 @@ Item {
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
-                color: root.ink
+                color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {

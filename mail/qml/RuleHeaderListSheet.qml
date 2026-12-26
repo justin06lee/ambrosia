@@ -40,7 +40,7 @@ Rectangle {
             x: 1; y: 1; width: 304; height: 27
 
             Text {
-                x: 10; y: 6; width: 240; height: 15
+                x: 10; y: 6.5; width: 240; height: 15
                 text: "Header"
                 color: root.headerInk
                 font.family: Theme.uiFont
@@ -78,9 +78,9 @@ Rectangle {
         }
     }
 
-    // Plus button (x=20, y=187, w=37.5, h=24, r=6)
+    // Plus button (x=20, y=187, w=37.5, h=24, r=7)
     Rectangle {
-        x: 20; y: 187; width: 37.5; height: 24; radius: 6
+        x: 20; y: 187; width: 37.5; height: 24; radius: 7
         color: root.btnFill
 
         Rectangle { anchors.centerIn: parent; width: 10; height: 1.15; radius: 0.55; color: root.btnInk }
@@ -93,13 +93,14 @@ Rectangle {
         }
     }
 
-    // Cancel button (x=174, y=187, w=70, h=24, r=6)
+    // Cancel button (x=174, y=187, w=70, h=24, r=7)
     Rectangle {
-        x: 174; y: 187; width: 70; height: 24; radius: 6
+        x: 174; y: 187; width: 70; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.btnInk
             font.family: Theme.uiFont
@@ -115,13 +116,14 @@ Rectangle {
         }
     }
 
-    // OK button (x=256, y=187, w=70, h=24, r=6)
+    // OK button (x=256, y=187, w=70, h=24, r=7)
     Rectangle {
-        x: 256; y: 187; width: 70; height: 24; radius: 6
+        x: 256; y: 187; width: 70; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             color: root.btnInk
             font.family: Theme.uiFont
