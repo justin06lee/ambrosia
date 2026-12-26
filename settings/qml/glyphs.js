@@ -359,4 +359,38 @@ var glyphs = {
         fill: circle(5.5, 7, 1.4) + circle(5.5, 12, 1.4) + circle(5.5, 17, 1.4),
         width: 2,
     },
+    // Fast User Switching: head & shoulders inside a circular badge.
+    fastUser: {
+        stroke: circle(12, 12, 9.2),
+        fill: circle(12, 9.4, 3.0) + "M6.8 18.2a5.8 5.2 0 0 1 10.4 0a8.6 8.6 0 0 1-10.4 0z",
+        width: 1.7,
+    },
+    // Time Machine / backup clock: counter-clockwise rewind ring + clock hands.
+    timeMachine: {
+        stroke: "M5.3 9.2A7.5 7.5 0 1 1 6.2 16.7M12 7.8V12l3.2 2.0",
+        fill: "M3.2 6.8l4.8 1.2-3.4 3.6z",
+        width: 1.9,
+    },
+    // VPN: compact globe inside a crisp horizontal capsule/frame.
+    vpn: {
+        stroke: circle(12, 12, 7.8) +
+            "M4.6 12h14.8M12 4.2c2.2 2.2 3.2 4.9 3.2 7.8s-1.0 5.6-3.2 7.8c-2.2-2.2-3.2-4.9-3.2-7.8s1.0-5.6 3.2-7.8z",
+        width: 1.65,
+    },
+    // Live Activities — Now Playing: 5 symmetric equalizer bars.
+    nowPlayingWave: {
+        stroke: "M5.0 10.2v3.6M8.5 7.4v9.2M12.0 5.2v13.6M15.5 7.8v8.4M19.0 10.0v4.0",
+        width: 1.9,
+    },
+    // Live Activities — Screenshot: 4 corner viewfinder brackets around a camera body.
+    screenshot: {
+        stroke: "M4.5 8.5V5.5h3.0M16.5 5.5h3.0v3.0M4.5 15.5v3.0h3.0M16.5 18.5h3.0v-3.0",
+        evenOddFill: rect(7.4, 9.2, 9.2, 6.2, 1.4) + "M9.6 9.2l0.8-1.4h3.2l0.8 1.4z" + circle(12, 12.3, 1.7),
+        width: 1.65,
+    },
+    // Inline warning triangle with exclamation mark cutout.
+    warningTri: {
+        evenOddFill: "M12 3.0L21.2 19.6a1.4 1.4 0 0 1-1.2 2.1H4.0a1.4 1.4 0 0 1-1.2-2.1L12 3.0z" +
+            rect(11.1, 8.8, 1.8, 5.4, 0.8) + circle(12, 16.9, 1.05),
+    },
 };

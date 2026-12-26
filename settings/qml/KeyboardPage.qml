@@ -241,18 +241,36 @@ Page {
             }
         }
         Item {
+            readonly property bool noMic: Sound.inputs.length === 0
             width: parent.width
-            height: 37.5
-            Label {
+            height: noMic ? 52.5 : 37.5
+            Column {
                 x: Look.boxPadding
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -0.5
-                text: qsTr("Microphone source")
+                y: parent.noMic ? 9.5 : (parent.height - height) / 2 - 0.5
+                spacing: 2
+                Label {
+                    text: qsTr("Microphone source")
+                }
+                Row {
+                    visible: parent.parent.noMic
+                    spacing: 5
+                    Glyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "warningTri"
+                        size: 13
+                        color: Look.dark ? "#ffd60a" : "#f5b800"
+                    }
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        style: Theme.text.caption
+                        color: Theme.color.label.secondary
+                        text: qsTr("No microphone was found.")
+                    }
+                }
             }
             PopUpButton {
                 x: parent.width - Look.boxPadding - width
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -0.5
+                y: parent.noMic ? 6.5 : (parent.height - height) / 2 - 0.5
                 items: {
                     const out = [{ text: qsTr("Automatic"), value: "auto" }];
                     for (let i = 0; i < Sound.inputs.length; i++) {
@@ -267,6 +285,63 @@ Page {
                     return Sound.inputs.some(d => d.name === saved) ? saved : "auto";
                 }
                 onChosen: (value) => Preferences.set("dictationMicrophone", value)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 40
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
+                text: qsTr("Shortcut")
+            }
+            PopUpButton {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
+                items: [
+                    { text: qsTr("Off"), value: "off" },
+                    { text: qsTr("Press Control Key Twice"), value: "ctrl2" },
+                    { text: qsTr("Press Globe Key Twice"), value: "globe2" },
+                    { text: qsTr("Press Left Command Key Twice"), value: "lcmd2" },
+                    { text: qsTr("Press Right Command Key Twice"), value: "rcmd2" },
+                    { text: qsTr("Press Either Command Key Twice"), value: "cmd2" },
+                ]
+                current: Preferences.all.dictationShortcut ?? "ctrl2"
+                onChosen: (value) => Preferences.set("dictationShortcut", value)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 42
+            PushButton {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("About Dictation & Privacy\u2026")
+                onClicked: page.settings.showHelp("dictation-privacy")
+            }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 35.5
+        Row {
+            anchors.right: parent.right
+            y: 11.5
+            spacing: 10
+            PushButton {
+                text: qsTr("Change Keyboard Type\u2026")
+                onClicked: if (App.hasModule("kcm_keyboard")) App.openModule("kcm_keyboard")
+            }
+            PushButton {
+                text: qsTr("Set Up Keyboard\u2026")
+                onClicked: if (App.hasModule("kcm_keyboard")) App.openModule("kcm_keyboard")
+            }
+            HelpButton {
+                topic: "keyboard"
             }
         }
     }

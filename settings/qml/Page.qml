@@ -37,8 +37,8 @@ Flickable {
         flickable: page
         active: page.moving || page.scrolling
         surface: "content"
-        topPad: 4
-        bottomPad: 4
+        topPad: 3
+        bottomPad: 1
         rightPad: 3
     }
 }
