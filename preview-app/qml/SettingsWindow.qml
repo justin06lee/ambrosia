@@ -31,10 +31,11 @@ PreferencesWindow {
         property real mid
         property real edge: 152
         x: edge - implicitWidth
-        y: mid - height / 2
+        y: mid - height / 2 + 0.5
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
 
@@ -78,10 +79,12 @@ PreferencesWindow {
                 Accessible.name: "Reset"
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Reset"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
@@ -133,6 +136,7 @@ PreferencesWindow {
                     onTextEdited: Prefs.annotationName = text
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.variableAxes: ({ "opsz": 13 })
                     color: settings.colors.label.primary
                     selectionColor: Theme.textHighlight
                     selectedTextColor: settings.colors.label.primary
@@ -164,10 +168,10 @@ PreferencesWindow {
         id: images
         Item {
             implicitHeight: 127.5
-            Name { text: "When opening files:"; mid: 27.5 }
+            Name { text: "When opening files:"; mid: 28 }
             PrefRadio {
                 x: 161.5
-                y: 19.5
+                y: 20
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Open groups of files in the same window"
@@ -176,7 +180,7 @@ PreferencesWindow {
             }
             PrefRadio {
                 x: 161.5
-                y: 37.5
+                y: 38
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Open each file in its own window"
@@ -184,10 +188,10 @@ PreferencesWindow {
                 onPicked: Prefs.separate = true
             }
 
-            Name { text: "Define 100% scale as:"; mid: 81.5 }
+            Name { text: "Define 100% scale as:"; mid: 82 }
             PrefRadio {
                 x: 161.5
-                y: 73.5
+                y: 74
                 dark: settings.dark
                 front: settings.looksActive
                 text: "1 image pixel equals 1 screen point"
@@ -196,7 +200,7 @@ PreferencesWindow {
             }
             PrefRadio {
                 x: 161.5
-                y: 91.5
+                y: 92
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Size on screen equals size on printout"
@@ -246,6 +250,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
             PrefPopup {

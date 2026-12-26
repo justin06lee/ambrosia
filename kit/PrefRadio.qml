@@ -67,8 +67,9 @@ Item {
     }
     Text {
         id: label
-        x: 22.5
+        x: 22
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         text: control.text
         color: control.colors.label.primary
         font.family: Theme.uiFont
