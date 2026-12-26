@@ -215,6 +215,7 @@ Page {
         Control { key: "sound"; text: qsTr("Sound"); glyph: "sound"; tint: "pink"; idles: true }
         Control {
             key: "fastUser"
+            height: 43.5
             text: qsTr("Fast User Switching")
             glyph: "fastUser"
             tint: "gray"
@@ -234,8 +235,8 @@ Page {
 
     Column {
         width: Look.boxWidth
-        topPadding: 18.5
-        bottomPadding: 2
+        topPadding: 22
+        bottomPadding: 0.5
         spacing: 3
         Label {
             x: Look.boxPadding
@@ -250,7 +251,7 @@ Page {
             style: Theme.text.caption
             color: Theme.color.label.secondary
             lineHeightMode: Text.FixedHeight
-            lineHeight: 14.5
+            lineHeight: 13.5
             text: qsTr("Follow ongoing activity with up-to-date information displayed in the Menu Bar. Live Activities can help you track updates and progress for tasks or events such as sports, timers, deliveries, live workouts, and more.")
         }
     }
@@ -354,10 +355,10 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: 36.5
+        height: 35.5
         Row {
             anchors.right: parent.right
-            y: 12.5
+            y: 11.5
             spacing: 8
             PushButton {
                 text: qsTr("Menu Bar Controls\u2026")

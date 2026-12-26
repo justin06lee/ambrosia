@@ -1,17 +1,82 @@
 import QtQuick
+import QtQuick.Effects
 import Ambrosia
 import Settings
 
 // The toolbar over the content: back and forward in a glass capsule, then
-// the pane's name (not while the page's header box shows it). Positions are
-// the window's.
+// the pane's name (not while the page's header box shows it). When the page
+// scrolls under it, blurs and softly fades the content beneath with a 0.5 pt
+// bottom hairline, as macOS 27.3 System Settings does. Positions are the
+// window's.
 Item {
     id: toolbar
 
     required property var settings
     property bool showsTitle: true
+    property Item backdropSource: null
+    property bool scrolled: false
 
     height: Look.toolbar
+
+    // Blurred & faded header backdrop over content scrolled under the toolbar.
+    Item {
+        id: scrollBackdrop
+        visible: toolbar.scrolled
+        x: Look.contentX
+        y: 0
+        width: Math.max(0, parent.width - Look.contentX)
+        height: Look.toolbar
+        clip: true
+
+        ShaderEffectSource {
+            id: rawUnder
+            visible: false
+            width: parent.width
+            height: parent.height
+            sourceItem: toolbar.scrolled ? toolbar.backdropSource : null
+            sourceRect: Qt.rect(0, 0, parent.width, parent.height)
+            live: true
+        }
+        MultiEffect {
+            visible: toolbar.backdropSource !== null && !Theme.reduceTransparency
+            anchors.fill: parent
+            source: rawUnder
+            blurEnabled: true
+            blur: 0.85
+            blurMax: 32
+            autoPaddingEnabled: false
+        }
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop {
+                    position: 0.0
+                    color: Theme.reduceTransparency ? Look.window
+                         : (Look.dark ? "#c4302d2c" : "#c8ffffff")
+                }
+                GradientStop {
+                    position: 0.65
+                    color: Theme.reduceTransparency ? Look.window
+                         : (Look.dark ? "#cf302d2c" : "#daffffff")
+                }
+                GradientStop {
+                    position: 1.0
+                    color: Theme.reduceTransparency ? Look.window
+                         : (Look.dark ? "#d8302d2c" : "#e8ffffff")
+                }
+            }
+        }
+    }
+    Rectangle {
+        visible: toolbar.scrolled
+        x: Look.contentX
+        y: Look.toolbar
+        width: Math.max(0, parent.width - Look.contentX)
+        height: 0.5
+        color: Theme.increaseContrast
+            ? (Look.dark ? "#6b6967" : "#8e8e93")
+            : (Look.dark ? "#16ffffff" : "#18000000")
+    }
 
     TapHandler {
         enabled: !toolbar.settings.underSheet

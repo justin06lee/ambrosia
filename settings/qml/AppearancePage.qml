@@ -828,7 +828,7 @@ Page {
         Column {
             x: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
-            topPadding: 11.5
+            topPadding: 10
             bottomPadding: 6
             Label {
                 height: 21.5
@@ -853,7 +853,7 @@ Page {
         Column {
             x: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
-            topPadding: 11.5
+            topPadding: 10
             bottomPadding: 5.5
             Label {
                 height: 21
@@ -874,10 +874,10 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: 36.5
+        height: 35.5
         Row {
             anchors.right: parent.right
-            y: 12.5
+            y: 11.5
             spacing: 10
             PushButton {
                 text: qsTr("More in Accessibility Settings\u2026")
