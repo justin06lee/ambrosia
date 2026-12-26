@@ -60,6 +60,7 @@ Item {
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.name || ""
+                        textFormat: Text.PlainText
                         color: index === root.selectedIndex ? "#ffffff" : root.ink
                         font.family: Theme.uiFont
                         font.pixelSize: 13
@@ -103,6 +104,7 @@ Item {
                 Text {
                     x: 79; y: 16.5
                     text: root.extensionName
+                    textFormat: Text.PlainText
                     color: root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -117,6 +119,7 @@ Item {
                     width: 424
                     wrapMode: Text.WordWrap
                     text: root.extensionDescription
+                    textFormat: Text.PlainText
                     color: root.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -198,8 +201,8 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18; y: 6
-                width: 9; height: 12
+                x: parent.width - 19.5; y: 4.5
+                width: 12; height: 15
                 property color strokeColor: root.btnInk
                 onStrokeColorChanged: requestPaint()
                 onPaint: {
@@ -211,8 +214,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(1.5, 4.2); ctx.lineTo(4.5, 1.4); ctx.lineTo(7.5, 4.2);
-                    ctx.moveTo(1.5, 7.8); ctx.lineTo(4.5, 10.6); ctx.lineTo(7.5, 7.8);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
