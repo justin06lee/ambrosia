@@ -723,7 +723,7 @@ Window {
                     visible: win.filterShown && win.opened === ""
                     width: parent.width
                     height: visible ? 34 : 0
-                    color: Look.toolbarFill
+                    color: win.view === "list" && win.opened === "" ? Look.toolbarFill : Look.ground
                     z: 2
 
                     Rectangle {
@@ -855,7 +855,7 @@ Window {
                     anchors.bottom: parent.bottom
                     active: used
                     visible: current
-                    sourceComponent: GridPane { window: win }
+                    sourceComponent: GridPane { window: win; gridFocused: !sidebar.sidebarFocused }
                 }
                 Loader {
                     id: samplesPane
@@ -944,7 +944,7 @@ Window {
             height: Look.toolbar
             topLeftRadius: win.sidebarShown ? 0 : win.corner
             topRightRadius: win.corner
-            color: Look.toolbarFill
+            color: win.view === "list" && win.opened === "" ? Look.toolbarFill : Look.ground
 
             // The window moves by its toolbar; two clicks zoom it.
             DragHandler {

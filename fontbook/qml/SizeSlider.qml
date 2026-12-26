@@ -13,8 +13,8 @@ Item {
     property real value: 0.5
     signal moved(real value)
 
-    readonly property real trackX: 25
-    readonly property real trackWidth: 70
+    readonly property real trackX: 26.5
+    readonly property real trackWidth: 68.5
     readonly property real knobWidth: 16
     readonly property color ink: window.looksActive ? Look.subtitle : Look.glyphInactive
 
@@ -41,7 +41,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: "A"
         font.pixelSize: 9
-        font.weight: 500
+        weight: 500
         color: Qt.alpha(slider.ink, 0.78)
         MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: slider.set(slider.value - 0.1) }
     }
@@ -110,7 +110,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: "A"
         font.pixelSize: 13
-        font.weight: 500
+        weight: 500
         color: Qt.alpha(slider.ink, 0.78)
         MouseArea { anchors.fill: parent; anchors.margins: -5; onClicked: slider.set(slider.value + 0.1) }
     }

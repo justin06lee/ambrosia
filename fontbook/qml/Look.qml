@@ -151,6 +151,12 @@ QtObject {
     readonly property color popUpOff: dark ? "#33312f" : "#f6f6f6"
     readonly property color cardSelectedFill: dark ? "#2a2a2a" : "#f4f5f5"
     readonly property color cardSelectedRim: dark ? "#434343" : "transparent"
+    readonly property color cardSelectedFocusedFill: dark
+        ? (Theme.accentName === "blue" ? "#2f425a" : Qt.tint("#242323", Qt.alpha(Theme.accent.bg, 0.30)))
+        : (Theme.accentName === "blue" ? "#dcebfd" : Qt.tint("#ffffff", Qt.alpha(Theme.accent.bg, 0.14)))
+    readonly property color cardSelectedFocusedRim: dark
+        ? (Theme.accentName === "blue" ? "#485b6e" : Qt.tint("#474747", Qt.alpha(Theme.accent.bg, 0.42)))
+        : (Theme.accentName === "blue" ? "#a8ccf7" : Qt.alpha(Theme.accent.bg, 0.35))
     readonly property color sampleSelectedFill: dark ? "#282828" : "#f4f5f5"
 
     function chosen(active) {
