@@ -16,8 +16,8 @@ var glyphs = {
     // About the process: an i in a ring.
     info: { stroke: ring + "M12 11.2v5.3", fill: circle(12, 7.9, 1.05) },
     // Which processes to list: three dots in a ring.
-    more: { stroke: ring, fill: circle(7.9, 12, 1.15) + circle(12, 12, 1.15) + circle(16.1, 12, 1.15), width: 1.45 },
-    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.7 },
+    more: { stroke: ring, fill: circle(7.9, 12, 1.3) + circle(12, 12, 1.3) + circle(16.1, 12, 1.3), width: 1.75 },
+    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 3.1 },
     chevronRight: { stroke: "M8.5 4.5L16 12l-7.5 7.5", width: 2.7 },
     // Beside a graph's name that can be changed.
     chevronUpDown: { stroke: "M6.5 9.0L12 3.5l5.5 5.5M6.5 15.0L12 20.5l5.5-5.5", width: 2.6 },

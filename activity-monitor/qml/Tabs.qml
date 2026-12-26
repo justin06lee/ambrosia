@@ -72,6 +72,7 @@ Capsule {
                     anchors.verticalCenterOffset: 0.5
                     text: tab.modelData.title
                     font.weight: 500
+                    font.letterSpacing: -0.15
                     font.variableAxes: Theme.axesFor(13, undefined, 500)
                     color: !tabs.window.looksActive ? (tab.chosen ? Qt.lighter(Look.glyphInactive, 1.2) : Look.glyphInactive) : Look.glyph
                 }

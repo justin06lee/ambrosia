@@ -99,8 +99,9 @@ Capsule {
         anchors.verticalCenterOffset: 0.5
         visible: input.text === "" && !field.collapsed
         text: "Search"
-        font.weight: Look.dark ? 600 : 500
-        color: field.window.looksActive ? (Look.dark ? "#aaa9a7" : Look.subtitle) : Look.glyphInactive
+        font.weight: 500
+        font.variableAxes: Theme.axesFor(13, undefined, 500)
+        color: field.window.looksActive ? (Look.dark ? "#b5b5b4" : Look.subtitle) : Look.glyphInactive
     }
     Label {
         id: count

@@ -98,7 +98,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: Look.textSize
             font.weight: heading.sorting ? 700 : 500
-            font.letterSpacing: Theme.trackingFor(Look.textSize)
+            font.letterSpacing: -0.10
             font.variableAxes: Theme.axesFor(Look.textSize, undefined, heading.sorting ? 700 : 500)
             color: Look.headText
             renderType: Text.NativeRendering
