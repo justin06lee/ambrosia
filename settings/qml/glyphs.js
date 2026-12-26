@@ -198,13 +198,6 @@ var glyphs = {
         fill: circle(15.8, 11, 1) + circle(17.9, 13, 1),
         width: 1.4,
     },
-    keyboard: {
-        stroke: rect(2, 6.5, 20, 11, 2.2),
-        // Five keys, four under them, and the space bar.
-        fill: [0, 1, 2, 3, 4].map(i => rect(4.6 + i * 3.2, 9, 1.8, 1.7, 0.4)).join("") +
-            [0, 1, 2, 3].map(i => rect(6.2 + i * 3.2, 11.6, 1.8, 1.7, 0.4)).join("") + rect(7.4, 14.2, 9.2, 1.7, 0.6),
-        width: 1.4,
-    },
     mouse: { stroke: "M12 2.8a5.6 5.6 0 0 1 5.6 5.6v7.2a5.6 5.6 0 0 1-11.2 0V8.4A5.6 5.6 0 0 1 12 2.8zM12 6.2v2.6", width: 1.5 },
     phone: { stroke: rect(6.6, 2, 10.8, 20, 2.6), fill: rect(10, 3.7, 4, 1.3, 0.65), width: 1.4 },
     computer: { stroke: rect(4.4, 5, 15.2, 10.6, 1.6) + "M1.8 18.6h20.4", width: 1.5 },
@@ -240,11 +233,13 @@ var glyphs = {
     // Charging, under Battery's chart.
     bolt: { fill: "M13.6 1.8L4.8 13.6H11.2L10.2 22.2L19.2 10H12.8Z" },
     keyboard: {
-        stroke: rect(2.5, 6, 19, 12, 2.5),
-        fill: rect(5, 8.6, 2, 2, 0.5) + rect(8.2, 8.6, 2, 2, 0.5) + rect(11.4, 8.6, 2, 2, 0.5) + rect(14.6, 8.6, 2, 2, 0.5) +
-            rect(17.4, 8.6, 1.8, 2, 0.5) + rect(6.6, 11.6, 2, 2, 0.5) + rect(9.8, 11.6, 2, 2, 0.5) + rect(13, 11.6, 2, 2, 0.5) +
-            rect(16.2, 11.6, 2, 2, 0.5) + rect(7.5, 14.6, 9, 1.6, 0.8),
-        width: 1.8,
+        // Solid rounded keyboard body with 3 rows of cutout keys
+        evenOddFill: rect(1.8, 5.2, 20.4, 13.6, 3.0)
+            + [0, 1, 2, 3, 4, 5].map(i => rect(4.1 + i * 2.75, 7.6, 1.85, 2.1, 0.35)).join("")
+            + [0, 1, 2, 3, 4, 5].map(i => rect(4.1 + i * 2.75, 10.9, 1.85, 2.1, 0.35)).join("")
+            + rect(4.1, 14.2, 1.85, 2.1, 0.35)
+            + rect(6.85, 14.2, 10.3, 2.1, 0.45)
+            + rect(17.85, 14.2, 1.85, 2.1, 0.35),
     },
     mouse: { stroke: rect(7, 3.5, 10, 17, 5) + "M12 7v3", width: 1.9 },
     trackpad: { stroke: rect(4, 5, 16, 14, 2.5) + "M4 14.5h16M12 14.5V19", width: 1.8 },
@@ -284,7 +279,26 @@ var glyphs = {
             + "M8.1 16.1a2.1 2.1 0 0 1 0 3.0l-.7-.7a1.1 1.1 0 0 0 0-1.6z",
         width: 1.65,
     },
-    hoverText: { stroke: circle(12, 12, 8.6) + "M7.8 15.2l2.3-6.4 2.3 6.4M8.5 13.4h3.2M13.8 11.4c.5-.6 1.2-.9 2-.9 1.2 0 2 .7 2 1.9v2.8M17.8 13.2c-.5-.3-1.1-.4-1.8-.4-1.2 0-2 .6-2 1.3 0 .8.7 1.3 1.7 1.3 1 0 1.8-.5 2.1-1.2", width: 1.55 },
+    zoom: {
+        // Magnifying glass with 4 outward directional pan arrowheads inside the lens
+        stroke: circle(10.5, 10.5, 6.2) + "M15.0 15.0l5.2 5.2",
+        fill: "M10.5 6.4l2.0 2.0h-4.0zM10.5 14.6l2.0-2.0h-4.0zM6.4 10.5l2.0-2.0v4.0zM14.6 10.5l-2.0-2.0v4.0z",
+        width: 2.1,
+    },
+    hoverText: {
+        // Magnifying lens enlarging lowercase 'a' over smaller left 'a'
+        stroke: circle(13.8, 12.0, 7.5)
+            + "M10.4 7.7c1.0-.8 2.3-1.2 3.7-1.2 2.0 0 3.2 1.1 3.2 3.1v6.4M17.3 11.4h-3.7c-2.1 0-3.4 1.0-3.4 2.4 0 1.4 1.1 2.2 2.8 2.2 1.8 0 3.4-.8 4.3-2.0"
+            + "M3.4 10.1c.6-.5 1.4-.8 2.3-.8 1.2 0 2.0.7 2.0 1.9v4.2M7.7 12.2H5.4c-1.3 0-2.0.6-2.0 1.5 0 .9.7 1.4 1.7 1.4 1.1 0 2.0-.5 2.6-1.2",
+        width: 1.7,
+    },
+    a11yDisplay: {
+        // Crisp monitor bezel with translucent screen glow and solid pedestal stand
+        stroke: rect(2.6, 4.0, 18.8, 13.0, 2.2),
+        dim: rect(3.6, 5.0, 16.8, 11.0, 1.4),
+        fill: rect(10.0, 17.0, 4.0, 2.4, 0.3) + rect(8.0, 19.0, 8.0, 1.8, 0.8),
+        width: 1.9,
+    },
     motion: {
         // Solid right ring overlapping a dotted left motion-trail ring
         stroke: circle(14.5, 12, 6.7),
