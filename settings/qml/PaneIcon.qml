@@ -42,7 +42,7 @@ Item {
     Glyph {
         anchors.centerIn: parent
         name: icon.glyph
-        size: icon.size * 0.72
+        size: icon.size * 0.80
         color: icon.glyphColor
     }
 }

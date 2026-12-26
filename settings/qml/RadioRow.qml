@@ -33,6 +33,7 @@ Item {
 
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         width: 16
         height: 16
         radius: 8

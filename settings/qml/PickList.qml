@@ -92,6 +92,7 @@ Rectangle {
                     x: Look.boxPadding
                     width: (row.entry && row.entry.sub) ? list.subX - x - 8 : (list.detail !== "" ? 226 : parent.width - 2 * x)
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(text) ? 1.5 : 0.5
                     elide: Text.ElideRight
                     text: row.entry ? row.entry.text : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
@@ -101,6 +102,7 @@ Rectangle {
                     x: list.subX
                     width: parent.width - x - Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     elide: Text.ElideRight
                     text: row.entry && row.entry.sub ? row.entry.sub : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.secondary
@@ -109,6 +111,7 @@ Rectangle {
                     visible: row.entry !== null && list.detail !== ""
                     x: 242
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: list.detail
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
                 }
