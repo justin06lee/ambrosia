@@ -84,7 +84,7 @@ Rectangle {
 
     // Name row
     Text {
-        x: 17; y: root.yShift + 22.5; width: 45.5; height: 16
+        x: 17; y: root.yShift + 23; width: 45.5; height: 16
         text: "Name:"
         color: root.labelInk
         font.family: Theme.uiFont
@@ -168,7 +168,7 @@ Rectangle {
 
     // Tags row
     Text {
-        x: 17; y: root.yShift + 55.5; width: 45.5; height: 16
+        x: 17; y: root.yShift + 56; width: 45.5; height: 16
         text: "Tags:"
         color: root.labelInk
         font.family: Theme.uiFont
@@ -204,7 +204,7 @@ Rectangle {
             selectedTextColor: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: Theme.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
@@ -232,7 +232,7 @@ Rectangle {
 
     // Where row
     Text {
-        x: 17.5; y: root.yShift + 89; width: 45.5; height: 16
+        x: 17.5; y: root.yShift + 89.5; width: 45.5; height: 16
         text: "Where:"
         color: root.labelInk
         font.family: Theme.uiFont
