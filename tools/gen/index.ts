@@ -14,7 +14,7 @@ import { gtk3, gtk4, titlebuttonGlyphs } from "./targets/gtk";
 import { kdecoration } from "./targets/kdecoration";
 import { kde, kdeglobals } from "./targets/kde";
 import { plymouth } from "./targets/plymouth";
-import { qml, qmldir } from "./targets/qml";
+import { qml, qmldir, scrollTrackQml } from "./targets/qml";
 import { qstyle } from "./targets/qstyle";
 import { soundTheme } from "./targets/sounds";
 import { web } from "./targets/web";
@@ -48,6 +48,7 @@ const files: Record<string, string | Uint8Array> = {
   "kde/AmbrosiaDark.colors": kde(r, "dark"),
   "kde/kdeglobals": kdeglobals(r),
   "qml/Ambrosia/Theme.qml": qml(r),
+  "qml/Ambrosia/ScrollTrack.qml": scrollTrackQml,
   "qml/Ambrosia/qmldir": qmldir,
   "kdecoration/tokens.h": kdecoration(r),
   "qstyle/tokens.h": qstyle(r),

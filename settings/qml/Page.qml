@@ -32,16 +32,13 @@ Flickable {
         spacing: Look.boxGap
     }
 
-    Rectangle {
+    ScrollTrack {
         parent: page
-        visible: page.contentHeight > page.height
-        x: page.width - 9
-        y: 3 + page.visibleArea.yPosition * (page.height - 6)
-        width: 6
-        height: page.visibleArea.heightRatio * (page.height - 6)
-        radius: 3
-        color: Theme.dark ? "#73ffffff" : "#59000000"
-        opacity: page.moving || page.scrolling ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+        flickable: page
+        active: page.moving || page.scrolling
+        surface: "content"
+        topPad: 4
+        bottomPad: 4
+        rightPad: 3
     }
 }

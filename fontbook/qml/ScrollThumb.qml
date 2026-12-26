@@ -2,21 +2,33 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import Ambrosia
 
-// A scroll bar as our lists draw it (Files' ListPane): a thin rounded thumb
-// that shows while the view moves or the pointer is on it, on no track.
+// Shared macOS 27.3 scroll bar for Font Book views: always-visible 11 pt
+// capsule track & thumb when Theme.scrollBars !== "whenScrolling", or a thin
+// 6 pt overlay thumb while scrolling.
 Controls.ScrollBar {
     id: bar
 
-    policy: Controls.ScrollBar.AsNeeded
-    padding: 3
+    readonly property bool alwaysVisible: Theme.scrollBars !== "whenScrolling"
+    policy: alwaysVisible ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AsNeeded
+    padding: alwaysVisible ? 3 : 3
+    topPadding: alwaysVisible ? 4 : 3
+    bottomPadding: alwaysVisible ? 4 : 3
+    visible: size > 0 && size < 0.999
     contentItem: Rectangle {
-        implicitWidth: Theme.size.scrollbar.thin
-        implicitHeight: Theme.size.scrollbar.thin
+        implicitWidth: bar.alwaysVisible ? 11 : Theme.size.scrollbar.thin
+        implicitHeight: bar.alwaysVisible ? 11 : Theme.size.scrollbar.thin
         radius: Math.min(width, height) / 2
-        color: Theme.color.label.tertiary
-        // Nothing to scroll, no thumb (the pointer over it would show one).
-        opacity: bar.active && bar.size < 1 ? 1 : 0
+        color: bar.alwaysVisible ? (Theme.dark ? "#aaa9a9" : "#858585") : Theme.color.label.tertiary
+        opacity: bar.alwaysVisible ? (bar.size < 0.999 ? 1 : 0) : (bar.active && bar.size < 1 ? 1 : 0)
         Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
     }
-    background: null
+    background: Rectangle {
+        visible: bar.alwaysVisible && bar.size < 0.999
+        x: bar.leftPadding
+        y: bar.topPadding
+        width: 11
+        height: Math.max(0, bar.height - bar.topPadding - bar.bottomPadding)
+        radius: 5.5
+        color: Theme.dark ? "#32312f" : "#f5f5f5"
+    }
 }

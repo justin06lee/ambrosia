@@ -122,6 +122,7 @@ QtObject {
     property bool showBorders: false
     property bool differentiateWithoutColor: false
     property real glassTint: 0.5
+    property string scrollBars: "always"
 
     readonly property string uiFont: ${JSON.stringify(t.font.uiAlias)}
     readonly property string monoFont: ${JSON.stringify(t.font.mono[0])}
@@ -164,4 +165,91 @@ ${staticProps}
 `;
 }
 
-export const qmldir = `module Ambrosia\nsingleton Theme 1.0 Theme.qml\n`;
+export const scrollTrackQml = `// ${HEADER}
+import QtQuick
+import Ambrosia
+
+// Shared macOS 27.3 vertical scrollbar (always-visible 11 pt legacy track +
+// capsule thumb when Theme.scrollBars !== "whenScrolling", or 6 pt overlay
+// thumb while scrolling). Works with any Flickable or manual position/size.
+Item {
+    id: bar
+
+    property Flickable flickable: null
+    property real position: flickable ? flickable.visibleArea.yPosition : 0
+    property real size: flickable ? flickable.visibleArea.heightRatio : 1
+    property bool active: flickable ? (flickable.moving || dragArea.containsMouse || dragArea.pressed) : false
+    property string surface: "content" // "content" | "sidebar"
+    property real topPad: 4
+    property real bottomPad: 4
+    property real rightPad: 3
+    property bool forceVisible: false
+
+    readonly property bool alwaysVisible: Theme.scrollBars !== "whenScrolling"
+    readonly property bool scrollable: forceVisible || (size > 0 && size < 0.999)
+    readonly property real clampedSize: Math.max(0.05, Math.min(1, size > 0 ? size : 1))
+    readonly property real clampedPos: Math.max(0, Math.min(1 - clampedSize, position))
+    readonly property color trackColor: surface === "sidebar"
+        ? (Theme.dark ? "#3f3937" : "#dfdedd")
+        : (Theme.dark ? "#32312f" : "#f5f5f5")
+    readonly property color thumbColor: surface === "sidebar"
+        ? (Theme.dark ? "#686360" : "#afafae")
+        : (Theme.dark ? "#aaa9a9" : "#858585")
+
+    visible: scrollable
+    anchors.top: parent ? parent.top : undefined
+    anchors.bottom: parent ? parent.bottom : undefined
+    anchors.right: parent ? parent.right : undefined
+    width: alwaysVisible ? (11 + rightPad * 2) : (6 + rightPad * 2)
+    z: 5
+
+    Rectangle {
+        id: track
+        x: parent.width - width - bar.rightPad
+        y: bar.topPad
+        width: bar.alwaysVisible ? 11 : 6
+        height: Math.max(0, parent.height - bar.topPad - bar.bottomPad)
+        radius: width / 2
+        color: bar.alwaysVisible ? bar.trackColor : "transparent"
+
+        Rectangle {
+            id: thumb
+            width: parent.width
+            readonly property real minH: bar.alwaysVisible ? 24 : 20
+            height: Math.max(minH, Math.min(parent.height, bar.clampedSize * parent.height))
+            y: bar.clampedSize >= 0.999 ? 0 : (bar.clampedPos / Math.max(0.0001, 1 - bar.clampedSize)) * (parent.height - height)
+            radius: width / 2
+            color: bar.alwaysVisible ? bar.thumbColor : (Theme.dark ? "#73ffffff" : "#59000000")
+            opacity: bar.alwaysVisible ? 1 : (bar.active ? 1 : 0)
+            Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+        }
+    }
+
+    MouseArea {
+        id: dragArea
+        anchors.fill: track
+        hoverEnabled: true
+        enabled: bar.flickable !== null && bar.scrollable
+        property real pressY: 0
+        property real pressContentY: 0
+        onPressed: (mouse) => {
+            if (!bar.flickable) return;
+            if (mouse.y < thumb.y || mouse.y > thumb.y + thumb.height) {
+                const avail = Math.max(1, track.height - thumb.height);
+                const frac = Math.max(0, Math.min(1, (mouse.y - thumb.height / 2) / avail));
+                bar.flickable.contentY = frac * Math.max(0, bar.flickable.contentHeight - bar.flickable.height);
+            }
+            pressY = mouse.y;
+            pressContentY = bar.flickable.contentY;
+        }
+        onPositionChanged: (mouse) => {
+            if (!pressed || !bar.flickable) return;
+            const avail = Math.max(1, track.height - thumb.height);
+            const maxY = Math.max(0, bar.flickable.contentHeight - bar.flickable.height);
+            bar.flickable.contentY = Math.max(0, Math.min(maxY, pressContentY + ((mouse.y - pressY) / avail) * maxY));
+        }
+    }
+}
+`;
+
+export const qmldir = "module Ambrosia\nsingleton Theme 1.0 Theme.qml\nScrollTrack 1.0 ScrollTrack.qml\n";

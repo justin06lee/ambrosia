@@ -28,7 +28,7 @@ QtObject {
     readonly property int sidebarGap: 12       // between a section and the next title
     readonly property int sidebarIconX: 29     // the glyph's center, from the sidebar's left
     readonly property int sidebarLabelX: 46
-    readonly property int sidebarGlyph: 19
+    readonly property real sidebarGlyph: 21.5
 
     // Traffic lights
     readonly property int lightsX: 19
@@ -201,6 +201,13 @@ QtObject {
                                       blue: "#64acff", purple: "#d86bf0", gray: "#bababe" })
     readonly property var tagRim: ({ red: "#ef5651", orange: "#f39e41", yellow: "#f5ca1b", green: "#68d166",
                                      blue: "#3a94fa", purple: "#cb45e7", gray: "#a2a2a7" })
+    function sidebarTagColor(name) {
+        if (!name) return "transparent";
+        if (name === "red") return dark ? "#ff6e62" : "#f72113";
+        if (name === "orange") return dark ? "#ffc600" : "#f68e00";
+        if (name === "yellow") return dark ? "#fff700" : "#f4c300";
+        return Theme.color.palette[name] ?? name;
+    }
     // A token is its tag's color, darker in dark and lighter in light; a tag
     // without a color is grey.
     function tagToken(name) {

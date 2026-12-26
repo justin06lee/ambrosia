@@ -173,10 +173,21 @@ Item {
     }
 
     SidebarList {
+        id: sbList
         anchors.fill: parent
         anchors.topMargin: sidebar.finder.isPanel ? (sidebar.isSavePanel ? 42 : 10) : Finder.sidebarInset + Finder.sidebarFirstRow
         anchors.rightMargin: 1
         leading: 0
+        showScrollbar: false
         finder: sidebar.finder
+    }
+
+    ScrollTrack {
+        parent: sidebar
+        flickable: sbList
+        surface: "sidebar"
+        topPad: sidebar.isSavePanel ? 35 : (sidebar.finder.isPanel ? 3 : Finder.sidebarInset + Finder.sidebarFirstRow)
+        bottomPad: 3
+        rightPad: 3
     }
 }
