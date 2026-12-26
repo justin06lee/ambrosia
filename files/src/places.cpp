@@ -212,6 +212,7 @@ QVariantList Places::sections() const
             drive.insert(QStringLiteral("url"), QUrl::fromLocalFile(mount));
         locations << drive;
     }
+    place(locations, QStringLiteral("network"), QStringLiteral("Network"), QStringLiteral("network"));
     place(locations, QStringLiteral("trash"), QStringLiteral("Trash"), QStringLiteral("trash"));
     // A tag lists what has it: a search for it.
     QVariantList tags;

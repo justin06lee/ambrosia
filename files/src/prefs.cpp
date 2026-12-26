@@ -21,7 +21,7 @@ namespace {
 // and Pictures out too.
 const QStringList defaultSidebar{u"recents"_s, u"shared"_s, u"applications"_s, u"desktop"_s, u"documents"_s, u"downloads"_s,
                                  u"icloud"_s, u"cloudStorage"_s, u"home"_s, u"disks"_s, u"external"_s, u"optical"_s,
-                                 u"airdrop"_s, u"bonjour"_s, u"servers"_s, u"trash"_s, u"tags"_s};
+                                 u"airdrop"_s, u"bonjour"_s, u"servers"_s, u"network"_s, u"trash"_s, u"tags"_s};
 
 // The home Trash, as KDE's trash names it in ktrashrc.
 QString trashGroup()

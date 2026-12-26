@@ -13,6 +13,7 @@ Flickable {
     // How far the rows sit from the sidebar's left edge, beyond the
     // floating panel's (the flush sidebar starts at the window's edge).
     property real leading: 0
+    property bool showScrollbar: true
     // The disk this window asked for, until it is mounted and shown.
     property string opening: ""
     Connections {
@@ -28,6 +29,17 @@ Flickable {
     contentHeight: sections.implicitHeight + 16
     clip: true
     boundsBehavior: Flickable.StopAtBounds
+    readonly property bool scrollbarReserve: Theme.scrollBars !== "whenScrolling" && contentHeight > height
+
+    ScrollTrack {
+        parent: list
+        flickable: list
+        surface: "sidebar"
+        visible: list.showScrollbar && (alwaysVisible ? scrollable : true)
+        topPad: 3
+        bottomPad: 3
+        rightPad: 3
+    }
 
     Column {
         id: sections
@@ -50,7 +62,7 @@ Flickable {
                     text: section.modelData.title
                     style: Theme.text.caption
                     font.weight: 600
-                    color: Theme.color.label.secondary
+                    color: Theme.dark ? "#837d7b" : "#939291"
                 }
                 Repeater {
                     model: section.modelData.items
@@ -77,7 +89,7 @@ Flickable {
                         Rectangle {
                             anchors.fill: parent
                             anchors.leftMargin: list.leading + 8
-                            anchors.rightMargin: 8
+                            anchors.rightMargin: list.scrollbarReserve ? 20 : 8
                             anchors.topMargin: 2
                             anchors.bottomMargin: 2
                             radius: 10
@@ -103,13 +115,13 @@ Flickable {
                             width: 12
                             height: 12
                             radius: 6
-                            color: row.modelData.color ? (Theme.color.palette[row.modelData.color] ?? row.modelData.color) : "transparent"
+                            color: Finder.sidebarTagColor(row.modelData.color)
                         }
                         Label {
                             id: title
                             visible: !row.renaming
                             x: list.leading + Finder.sidebarLabelX - Finder.sidebarInset + 8
-                            width: parent.width - x - (row.ejectable ? eject.width + 12 : 10)
+                            width: parent.width - x - (row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 37 : 10))
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.name
                             font.weight: row.current ? Font.DemiBold : Font.Medium
