@@ -283,7 +283,7 @@ Window {
         Loader {
             id: content
             x: Look.contentX
-            y: Look.toolbar
+            y: content.item?.underToolbar ? 0 : Look.toolbar
             width: parent.width - x
             height: parent.height - y
             focus: true
@@ -333,6 +333,8 @@ Window {
             enabled: !win.underSheet
             settings: win
             showsTitle: content.item?.showsTitle ?? true
+            backdropSource: content.item?.underToolbar ? content : null
+            scrolled: content.item?.scrolled ?? false
         }
 
         Sidebar {

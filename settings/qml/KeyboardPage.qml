@@ -243,7 +243,7 @@ Page {
         Item {
             readonly property bool noMic: Sound.inputs.length === 0
             width: parent.width
-            height: noMic ? 52.5 : 37.5
+            height: noMic ? 52 : 37.5
             Column {
                 x: Look.boxPadding
                 y: parent.noMic ? 9.5 : (parent.height - height) / 2 - 0.5
@@ -257,7 +257,7 @@ Page {
                     Glyph {
                         anchors.verticalCenter: parent.verticalCenter
                         name: "warningTri"
-                        size: 13
+                        size: 14.5
                         color: Look.dark ? "#ffd60a" : "#f5b800"
                     }
                     Label {
@@ -314,7 +314,7 @@ Page {
         }
         Item {
             width: parent.width
-            height: 42
+            height: 42.5
             PushButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
