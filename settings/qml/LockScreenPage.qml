@@ -78,7 +78,7 @@ Page {
                 parent: adapterRow
                 visible: Power.displayOffAdapter === 0
                 x: Look.boxPadding
-                y: Look.boxPadding + 19.5
+                y: Look.boxPadding + 18.5
                 width: 11.5
                 height: 10.5
                 preferredRendererType: Shape.CurveRenderer
