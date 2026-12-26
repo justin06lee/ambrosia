@@ -143,12 +143,13 @@ Window {
     onVisibleChanged: if (visible) App.decorate(win, Finder.infoRadius)
     Component.onCompleted: if (visible) App.decorate(win, Finder.infoRadius)
 
-    // A row of General: its label right-aligned (SemiBold), its value after it (Medium).
+    // A row of General: its label right-aligned (Medium), its value after it (Regular).
     component Field: Item {
         id: field
         property string label
         property string value
         property bool wrap: false
+        property bool secondaryValue: false
         property url copyUrl: ""
         width: parent ? parent.width : 0
         height: Math.max(14, valLbl.lineCount * 14)
@@ -157,6 +158,7 @@ Window {
             y: 0
             font.pixelSize: 11
             font.weight: 500
+            color: Theme.dark ? "#ffffff" : "#000000"
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.label
@@ -168,6 +170,7 @@ Window {
             width: field.width - x - 10
             font.pixelSize: 11
             font.weight: 400
+            color: field.secondaryValue ? (Theme.dark ? "#e2e1e1" : "#2c2c2c") : (Theme.dark ? "#ffffff" : "#000000")
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.value
@@ -226,12 +229,13 @@ Window {
             }
         }
         Label {
-            x: 73.5
+            x: 73
             y: 0
             height: 14
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: 11
             font.weight: 400
+            color: Theme.dark ? "#e2e1e1" : "#2c2c2c"
             text: chk.text
         }
         TapHandler { onTapped: chk.toggled() }
@@ -293,7 +297,7 @@ Window {
                 FileIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     size: 14
-                    kind: info.isDir ? "folder" : "document"
+                    kind: info.isDir ? "folder" : info.preview === "image" ? "image" : "document"
                     tint: info.tint
                 }
                 Label {
@@ -382,14 +386,11 @@ Window {
                 Item {
                     width: parent.width
                     height: 119.5 - win.titleBar
-                    Thumbnail {
+                    FileIcon {
                         x: 10
                         y: 43 - win.titleBar
-                        width: 32
-                        height: 32
-                        url: info.fileUrl
-                        source: info.thumb
-                        isDir: info.isDir
+                        size: 32
+                        kind: info.isDir ? "folder" : info.preview === "image" ? "image" : "document"
                         badge: info.badge
                         tint: info.tint
                     }
@@ -458,6 +459,7 @@ Window {
                             required property var modelData
                             label: modelData[0]
                             value: modelData[1]
+                            secondaryValue: modelData[0] === "Size:"
                             wrap: modelData[0] === "Where:" || modelData[0] === "Original:"
                             copyUrl: modelData[2]
                         }
@@ -698,7 +700,7 @@ Window {
                 InfoSection {
                     title: "Preview:"
                     topPad: 6
-                    bottomPad: 7.5
+                    bottomPad: 7
                     width: parent.width
                     Item {
                         width: parent.width
@@ -718,7 +720,7 @@ Window {
                             visible: info.preview === "image"
                             x: 16
                             width: parent.width - 32
-                            height: info.pictureSize.width > 0 ? Math.min(480, Math.round(width * info.pictureSize.height / info.pictureSize.width)) : 0
+                            height: info.pictureSize.width > 0 ? Math.min(480, width * info.pictureSize.height / info.pictureSize.width) : 0
                             source: visible ? (info.thumb !== "" ? info.thumb : info.fileUrl) : ""
                             asynchronous: true
                             fillMode: Image.PreserveAspectFit

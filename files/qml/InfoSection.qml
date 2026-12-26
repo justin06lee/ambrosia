@@ -35,6 +35,7 @@ Column {
             anchors.verticalCenterOffset: 1
             font.pixelSize: 11
             font.weight: 400
+            color: Theme.dark ? "#ffffff" : "#000000"
             text: section.title
         }
         TapHandler { onTapped: section.open = !section.open }

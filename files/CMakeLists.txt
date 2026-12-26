@@ -185,6 +185,7 @@ qt_add_qml_module(ambrosia-files
         art/folder.svg
         art/document.svg
         art/document-small.svg
+        art/image-doc.svg
         art/audio.svg
 )
 
