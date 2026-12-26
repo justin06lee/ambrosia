@@ -152,7 +152,7 @@ Item {
                 anchors.margins: -3
                 radius: 9
                 color: "transparent"
-                border.width: 3
+                border.width: 3.5
                 border.color: sheet.focusRing
             }
 
@@ -230,10 +230,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
-                width: 10
-                height: 12
+                x: parent.width - 18.5
+                y: 6.5
+                width: 9.5
+                height: 11
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -245,8 +245,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(1.8, 4.0); ctx.lineTo(4.75, 1.2); ctx.lineTo(7.7, 4.0);
+                    ctx.moveTo(1.8, 7.0); ctx.lineTo(4.75, 9.8); ctx.lineTo(7.7, 7.0);
                     ctx.stroke();
                 }
             }
@@ -369,10 +369,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
-                width: 10
-                height: 12
+                x: parent.width - 18.5
+                y: 6.5
+                width: 9.5
+                height: 11
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -384,8 +384,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(1.8, 4.0); ctx.lineTo(4.75, 1.2); ctx.lineTo(7.7, 4.0);
+                    ctx.moveTo(1.8, 7.0); ctx.lineTo(4.75, 9.8); ctx.lineTo(7.7, 7.0);
                     ctx.stroke();
                 }
             }
@@ -400,23 +400,23 @@ Item {
             }
         }
 
-        // OK primary button (252, 196, 70×24 pt, radius 6).
+        // OK primary button (252, 196, 70×24 pt, radius 6.5).
         Rectangle {
             x: 252
             y: 196
             width: 70
             height: 24
-            radius: 6
+            radius: 6.5
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && !sheet.matchNib) ? Font.Medium : Font.Normal
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 color: sheet.primaryInk
