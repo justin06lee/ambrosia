@@ -36,13 +36,14 @@ Page {
         if (key.includes("book")) return { glyph: "book", tint: "orange" };
         if (key.includes("developer")) return { glyph: "hammer", tint: "gray" };
         if (key.includes("document")) return { glyph: "docIcon", tint: "gray" };
+        if (key.includes("icloud")) return { glyph: "cloud", tint: "white" };
         if (key.includes("mail")) return { glyph: "mailEnvelope", tint: "blue" };
         if (key.includes("message")) return { glyph: "chatBubble", tint: "green" };
         if (key.includes("music")) return { glyph: "musicNote", tint: "white" };
         if (key.includes("photo")) return { glyph: "photosIcon", tint: "white" };
         if (key.includes("trash")) return { glyph: "trashCan", tint: "gray" };
         if (key.includes("other users")) return { glyph: "users", tint: "gray" };
-        if (key.includes("system")) return { glyph: "more", tint: "gray" };
+        if (key.includes("system")) return { glyph: "ellipsis", tint: "gray" };
         return { glyph: "general", tint: "gray" };
     }
 
@@ -59,7 +60,9 @@ Page {
             size: Look.icon
             glyph: catRow.iconInfo.glyph
             tint: catRow.iconInfo.tint
-            glyphColor: catRow.iconInfo.tint === "white" ? (catRow.iconInfo.glyph === "photosIcon" ? "#007aff" : "#1d1d1f") : "white"
+            glyphColor: catRow.iconInfo.tint === "white"
+                ? (catRow.iconInfo.glyph === "cloud" ? "#2e9df7" : catRow.iconInfo.glyph === "photosIcon" ? "#007aff" : "#1d1d1f")
+                : "white"
         }
         Label {
             x: 40
@@ -77,7 +80,7 @@ Page {
         Label {
             id: sizeLabel
             anchors.right: catRow.busy ? parent.right : catInfo.left
-            anchors.rightMargin: catRow.busy ? Look.boxPadding : 8
+            anchors.rightMargin: catRow.busy ? Look.boxPadding : 12
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 1.0
             color: Theme.color.label.secondary
@@ -358,7 +361,7 @@ Page {
         height: 24.5
         HelpButton {
             anchors.right: parent.right
-            y: 3
+            y: 0.5
         }
     }
 
