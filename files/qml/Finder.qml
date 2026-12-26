@@ -263,10 +263,10 @@ QtObject {
     readonly property color lookButton: dark ? "#595959" : "#e7e7e8"
     readonly property color lookButtonText: dark ? "#efefef" : "#4d4d4f"
     readonly property color lookPage: dark ? "#1c1c1c" : "#ffffff"
-    readonly property color infoTitleBar: dark ? "#312e2d" : "#ffffff"
+    readonly property color infoTitleBar: dark ? "#302e2c" : "#ffffff"
     readonly property color infoBarHairline: dark ? "#393837" : "#e8e8e8"
     readonly property color infoRule: hiContrast ? (dark ? "#82817e" : "#9c9c9c") : (dark ? "#464443" : "#e8e8e8")
-    readonly property color infoPage: dark ? "#292623" : "#ffffff"
+    readonly property color infoPage: dark ? "#272423" : "#ffffff"
     readonly property color progressTitleFill: dark ? "#272321" : "#ffffff"
     readonly property color progressTitleRule: "transparent"
     readonly property color progressGround: dark ? "#272321" : "#ffffff"
