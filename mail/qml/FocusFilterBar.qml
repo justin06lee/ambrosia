@@ -63,13 +63,14 @@ Rectangle {
         renderType: Text.NativeRendering
     }
 
-    // Action button (x=width-76.5, y=16, w=64.5, h=24, r=6)
+    // Action button (x=width-76.5, y=16, w=64.5, h=24, r=7)
     Rectangle {
-        x: root.width - 76.5; y: 16; width: 64.5; height: 24; radius: 6
+        x: root.width - 76.5; y: 16; width: 64.5; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.buttonLabel
             color: root.btnInk
             font.family: Theme.uiFont

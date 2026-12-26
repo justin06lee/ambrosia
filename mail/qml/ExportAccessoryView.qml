@@ -14,7 +14,7 @@ Rectangle {
     property bool exportSubfolders: false
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color accentBlue: dark ? "#0d7eff" : "#0078fb"
+    readonly property color accentBlue: "#017aff"
     readonly property color checkOnFill: activeControls
         ? accentBlue
         : (dark ? "#4c4b4b" : "#e2e2e2")
@@ -67,7 +67,7 @@ Rectangle {
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             height: 16
             text: "Export all subfolders"
             color: accessory.labelInk

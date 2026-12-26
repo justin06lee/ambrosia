@@ -66,13 +66,14 @@ Rectangle {
         color: root.divCol
     }
 
-    // Cancel button (x=20, y=343, w=66, h=24, r=6)
+    // Cancel button (x=20, y=343, w=66, h=24, r=7)
     Rectangle {
-        x: 20; y: 343; width: 66; height: 24; radius: 6
+        x: 20; y: 343; width: 66; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.cancelLabel
             color: root.btnInk
             font.family: Theme.uiFont
@@ -88,13 +89,14 @@ Rectangle {
         }
     }
 
-    // Enable button (x=517, y=339, w=65, h=24, r=6)
+    // Enable button (x=517, y=339, w=65, h=24, r=7)
     Rectangle {
-        x: 517; y: 339; width: 65; height: 24; radius: 6
+        x: 517; y: 339; width: 65; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.enableLabel
             color: root.btnInk
             font.family: Theme.uiFont
