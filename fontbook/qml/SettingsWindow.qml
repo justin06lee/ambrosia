@@ -97,7 +97,7 @@ PreferencesWindow {
                 Timer { id: resetWarnTimer; interval: 2000; onTriggered: resetWarnBtn.done = false }
             }
 
-            Name { text: "Maximum search results:"; mid: 127.5 }
+            Name { text: "Maximum search results:"; mid: 126 }
             Rectangle {
                 id: maxBox
                 x: 322; y: 114.5
@@ -114,6 +114,13 @@ PreferencesWindow {
                     color: "transparent"
                     border.width: 3
                     border.color: Theme.accentName === "blue" ? (settings.dark ? "#276d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, settings.dark ? 0.48 : 0.42)
+                }
+                Rectangle {
+                    visible: settings.forceFocus && !maxInput.activeFocus && maxInput.text.length > 0
+                    anchors.centerIn: maxInput
+                    width: Math.min(maxInput.width, maxInput.contentWidth + 2)
+                    height: 16
+                    color: settings.dark ? "#3f638b" : "#b3d7ff"
                 }
                 TextInput {
                     id: maxInput

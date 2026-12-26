@@ -286,7 +286,7 @@ Window {
                 }
                 Label {
                     style: Theme.text.caption
-                    font.weight: Look.dark ? 500 : 400
+                    font.weight: 400
                     color: Theme.color.label.secondary
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14

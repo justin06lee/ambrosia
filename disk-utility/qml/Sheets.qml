@@ -934,7 +934,7 @@ Rectangle {
             }
             Row {
                 x: -7
-                topPadding: 5
+                topPadding: 7
                 spacing: 8
                 Repeater {
                     model: sheets.buttons
