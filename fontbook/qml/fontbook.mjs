@@ -36,7 +36,7 @@ export const scripts = Object.assign(Object.create(null), {
     hiragana: { name: "Hiragana", sample: "あ", line: "いろはにほへと ちりぬるを わかよたれそ" },
     katakana: { name: "Katakana", sample: "ア", line: "イロハニホヘト チリヌルヲ ワカヨタレソ" },
     han: { name: "Han", sample: "漢", line: "天地玄黃 宇宙洪荒 日月盈昃 辰宿列張" },
-    braille: { name: "Braille", sample: "⠿", line: "⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏" },
+    braille: { name: "Braille", sample: "⠝", line: "⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏" },
     emoji: { name: "Emoji", sample: "😀", line: "😀😃😄😁😆😅😂🙂😉😊😍😎" },
     math: { name: "Mathematical Symbols", sample: "∑", line: "∑∏∫∂∆∇√∞≈≠≤≥±×÷" },
 });

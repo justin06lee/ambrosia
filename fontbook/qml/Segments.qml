@@ -80,7 +80,7 @@ Capsule {
                 Glyph {
                     anchors.centerIn: parent
                     name: segment.modelData.glyph
-                    size: 22.5
+                    size: 18.5
                     color: segments.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 MouseArea {

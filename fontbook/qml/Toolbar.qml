@@ -81,7 +81,7 @@ Item {
         width: title.width
         elide: Text.ElideRight
         text: toolbar.page ? Book.stylesText(toolbar.window.openedFamily?.styles.length ?? 0) : Book.typefacesText(toolbar.window.listedFamilies.length)
-        style: Theme.text.footnote
+        font.pixelSize: 11
         weight: 500
         color: toolbar.window.looksActive ? Look.subtitle : Look.titleInactive
     }
@@ -104,7 +104,7 @@ Item {
             ToolButton {
                 window: toolbar.window
                 glyph: "filter"
-                glyphSize: 20
+                glyphSize: 21.5
                 onClicked: filterMenu.open(filterUnder)
             }
         }
@@ -225,7 +225,7 @@ Item {
                 Glyph {
                     anchors.centerIn: parent
                     name: "info"
-                    size: 19
+                    size: 21.5
                     color: toolbar.window.infoShown && toolbar.window.looksActive
                         ? Theme.accent.fg
                         : (toolbar.window.looksActive ? Look.glyph : Look.glyphInactive)
