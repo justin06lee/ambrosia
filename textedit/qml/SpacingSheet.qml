@@ -14,7 +14,7 @@ Sheet {
     cardWidth: 293
     cardHeight: 267
     cardRadius: 16
-    cardColor: dark ? "#322e2a" : "#ffffff"
+    cardColor: dark ? "#2a2727" : "#ffffff"
     cardBorder: true
     // Called with the options when OK is pressed.
     property var then: null
@@ -49,7 +49,8 @@ Sheet {
 
     component Words: Label {
         style: Theme.text.caption
-        font.weight: sheet.dark ? 500 : 400
+        font.weight: 400
+        topPadding: 0.5
     }
     component Row: Item {
         id: row
@@ -120,7 +121,7 @@ Sheet {
         width: 44
         height: 20
         radius: 5.5
-        color: sheet.dark ? "#45413d" : "#efefef"
+        color: sheet.dark ? "#3d3a3a" : "#efefef"
         Sign { glyph: "equal"; chosen: sheet.matchNib || sheet.exact; onTapped: sheet.exact = true }
         Sign { x: 22; glyph: "atLeast"; chosen: !sheet.matchNib && !sheet.exact; onTapped: sheet.exact = false }
     }
@@ -133,7 +134,7 @@ Sheet {
         height: 20
         radius: 5.5
         opacity: sheet.exact ? 0.45 : 1
-        color: sheet.capped && !sheet.exact ? (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (sheet.dark ? "#45413d" : "#efefef")
+        color: sheet.capped && !sheet.exact ? (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (sheet.dark ? "#3d3a3a" : "#efefef")
         Glyph {
             anchors.centerIn: parent
             name: "atMost"
@@ -172,6 +173,7 @@ Sheet {
         y: 231
         width: 58
         small: true
+        face: sheet.dark ? "#3d3a3a" : "#efefef"
         text: "Cancel"
         onClicked: sheet.answer(false)
     }
@@ -181,6 +183,7 @@ Sheet {
         y: 231
         width: 58
         small: true
+        face: sheet.dark ? "#3d3a3a" : "#efefef"
         text: "OK"
         onClicked: sheet.answer(true)
     }

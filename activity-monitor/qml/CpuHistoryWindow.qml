@@ -133,15 +133,16 @@ Window {
 
             Label {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "CPU History"
                 font.pixelSize: 11
-                font.weight: 400
+                font.weight: 500
                 font.variableAxes: ({ "opsz": 11 })
-                color: win.looksActive ? (Look.dark ? "#d8d8d8" : "#4c4c4c") : (Look.dark ? "#757473" : "#b2b2b2")
+                color: win.looksActive ? (Look.dark ? "#d8d8d8" : "#4c4c4c") : (Look.dark ? "#6f6d6c" : "#bfbfbf")
             }
 
             Rectangle {
-                y: parent.height - 0.5
+                y: parent.height
                 width: parent.width
                 height: 0.5
                 color: Look.dark ? "#43413f" : "#d8d8d7"

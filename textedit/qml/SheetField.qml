@@ -80,13 +80,13 @@ Rectangle {
         clip: true
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.caption.size
-        font.weight: field.dark ? 500 : 400
+        font.weight: 400
         font.letterSpacing: Theme.trackingFor(Math.round(Theme.text.caption.size))
         font.variableAxes: ({ "opsz": Math.round(Theme.text.caption.size) })
         color: Theme.color.label.primary
         opacity: field.enabled ? 1 : 0.45
-        selectionColor: Theme.textHighlight
-        selectedTextColor: Theme.color.label.primary
+        selectionColor: Theme.accentName === "blue" ? (field.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+        selectedTextColor: field.dark ? "#ffffff" : "#000000"
         renderType: Text.NativeRendering
         selectByMouse: true
         activeFocusOnTab: true

@@ -306,10 +306,11 @@ Window {
             zoomable: true
         }
         Label {
-            x: 85
+            x: 84
             width: parent.width - x - 16
             height: Look.titleBar
             verticalAlignment: Text.AlignVCenter
+            topPadding: 0.5
             elide: Text.ElideRight
             text: win.title
             style: Theme.text.headline
@@ -319,8 +320,8 @@ Window {
 
         // Who it is.
         Fact {
-            x: 20.5
-            y: 48
+            x: 20
+            y: 48.5
             width: 492
             at: win.exeAt
             label: "Executable Path:"
@@ -409,8 +410,8 @@ Window {
 
             Column {
                 visible: win.tabIndex === 0
-                x: 24
-                y: 28
+                x: 23
+                y: 33
                 Repeater {
                     model: [
                         { label: "Real Memory Size:", value: Monitor.bytes(win.about.rss) },
