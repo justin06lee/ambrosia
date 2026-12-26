@@ -122,9 +122,11 @@ Item {
         Label {
             visible: week.window.chosenEvent === null
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 287
+            y: 286
             text: "No Event Selected"
             font.pixelSize: 20
+            font.letterSpacing: 0
+            font.variableAxes: ({ "opsz": 20 })
             color: Look.faint
         }
         // What is chosen, in words.
@@ -260,7 +262,7 @@ Item {
                         anchors.centerIn: parent
                         text: Number(head.modelData.slice(8))
                         font.pixelSize: 15
-                        font.weight: head.today ? (Look.dark ? 500 : 600) : 400
+                        weight: head.today ? (Look.dark ? 500 : 600) : 400
                         color: head.today ? Look.todayInk : head.weekday === 0 || head.weekday === 6 ? Look.weekend : Look.text
                     }
                 }
@@ -307,7 +309,7 @@ Item {
         y: Look.weekHead + 1 + (Look.allDay - height) / 2
         text: "all-day"
         font.pixelSize: 11
-        font.weight: 500
+        weight: 500
         color: Look.second
     }
     MouseArea {
@@ -434,10 +436,9 @@ Item {
         y: week.hoursTop
         width: week.columnsRight
         height: parent.height - y
-        contentHeight: 24 * week.hourHeight
+        contentHeight: 24 * week.hourHeight + 17
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        Controls.ScrollBar.vertical: ScrollThumb {}
 
         Repeater {
             model: week.days
@@ -464,35 +465,35 @@ Item {
             }
         }
         Repeater {
-            model: 23
+            model: 24
             Item {
                 id: mark
                 required property int index
-                readonly property var said: Logic.hourLabel(index + 1, App.hour24)
+                readonly property var said: index === 23 ? ({ text: App.hour24 ? "24:00" : "12", half: App.hour24 ? "" : "AM" }) : Logic.hourLabel(index + 1, App.hour24)
                 y: Math.round((index + 1) * week.hourHeight * 2) / 2
                 width: flick.width
                 Rectangle { x: Look.gutter; width: parent.width - x; height: 1; color: Look.line }
                 Row {
                     // Hide labels clipped at the viewport's top/bottom edges or behind the red now-time badge.
-                    visible: (mark.y - flick.contentY) >= 8 && (mark.y - flick.contentY) <= flick.height - 8
+                    visible: (mark.y - flick.contentY) >= 8 && (mark.y - flick.contentY) <= flick.height - 6
                              && (week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18)
                     x: Look.gutter - Look.gutterEnd - width
-                    y: -height / 2
-                    spacing: 2
+                    y: -height / 2 + 1
+                    spacing: 3
                     Label {
                         id: hourText
                         text: mark.said.text
-                        font.pixelSize: 11
-                        font.weight: 500
-                        color: week.front ? Look.second : Look.textInactive
+                        font.pixelSize: mark.said.half !== "" ? 14 : 12
+                        weight: 400
+                        color: week.front ? Look.hourDigit : Look.textInactive
                     }
                     Label {
                         visible: text !== ""
                         anchors.baseline: hourText.baseline
                         text: mark.said.half
-                        font.pixelSize: 8
-                        font.weight: 500
-                        color: Look.second
+                        font.pixelSize: 9
+                        weight: 500
+                        color: Look.hourHalf
                     }
                 }
             }
@@ -749,7 +750,7 @@ Item {
                     anchors.centerIn: parent
                     text: Logic.shortTime(Logic.timeOf(week.window.now), App.hour24).replace(/\s*[AP]M$/i, "")
                     font.pixelSize: 10
-                    font.weight: 700
+                    weight: 700
                     color: Look.todayInk
                 }
             }
@@ -776,5 +777,18 @@ Item {
                 color: Look.red
             }
         }
+    }
+
+    ScrollTrack {
+        flickable: flick
+        anchors.top: undefined
+        anchors.bottom: undefined
+        anchors.right: undefined
+        x: week.columnsRight - width
+        y: flick.y
+        height: flick.height
+        topPad: 4
+        bottomPad: 4
+        rightPad: week.single ? 4 : 3
     }
 }

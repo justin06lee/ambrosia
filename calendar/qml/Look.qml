@@ -35,7 +35,7 @@ QtObject {
     readonly property int lightsY: 19
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
-    readonly property real listButtonX: 96
+    readonly property real listButtonX: 92
     readonly property int circle: 36
     readonly property int listCapsule: 78
     readonly property int circleY: 8
@@ -87,7 +87,7 @@ QtObject {
     // panel takes the rest: a small month 7 in and 69 down the window
     // (columns 28, rows 18) and what is chosen.
     readonly property int gutter: 60
-    readonly property int gutterEnd: 5
+    readonly property real gutterEnd: 5.5
     readonly property int weekHead: 41
     readonly property int allDay: 22
     readonly property int allDayBar: 16
@@ -103,7 +103,7 @@ QtObject {
     // from 120 down the window: the month's name in red, the weekdays'
     // letters 36 down, six rows 17.6 apart from 46 down; a month 199.5 wide.
     readonly property real yearX: 28
-    readonly property int yearY: 19
+    readonly property real yearY: 18.5
     readonly property real yearMonth: 198.1
     readonly property real yearPitchX: 227
     readonly property real yearPitchY: 159.5
@@ -124,27 +124,27 @@ QtObject {
     readonly property int miniHeight: 226
 
     // Dark & Light: true-sRGB matched to macOS 27.3 Golden Gate Calendar.
-    readonly property color ground: dark ? "#2e2d2c" : "#ffffff"
-    readonly property color cell: dark ? "#242322" : "#ffffff"
-    readonly property color cellWeekend: dark ? "#2c2b2a" : "#f9f9f9"
-    readonly property color allDayCell: dark ? "#2e2d2c" : "#ffffff"
-    readonly property color allDayWeekend: dark ? "#302e2d" : "#ffffff"
+    readonly property color ground: dark ? Theme.tintGround("#2d2c2c", 0.015, true) : "#ffffff"
+    readonly property color cell: dark ? Theme.tintGround("#242322", 0.02, true) : "#ffffff"
+    readonly property color cellWeekend: dark ? Theme.tintGround("#2b2a2a", 0.02, true) : "#f9f9f9"
+    readonly property color allDayCell: dark ? Theme.tintGround("#2d2c2c", 0.015, true) : "#ffffff"
+    readonly property color allDayWeekend: dark ? Theme.tintGround("#2f2d2d", 0.015, true) : "#ffffff"
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
     readonly property color line: hiContrast ? (dark ? "#787878" : "#9e9e9e") : (dark ? "#404040" : "#e6e6e6")
     readonly property color allDayRuleColor: hiContrast ? (dark ? "#828282" : "#8e8e8e") : (dark ? "#404040" : "#d8d8d8")
     readonly property color headRule: hiContrast ? (dark ? "#8a8a8a" : "#85848a") : (dark ? "#4c4c4c" : "#c7c6cc")
-    readonly property color panel: dark ? "#312b28" : "#efefee"
-    readonly property color sidebarFill: dark ? "#292625" : "#eeedec"
+    readonly property color panel: dark ? Theme.tintGround("#2c2a29", 0.035, true) : "#efefee"
+    readonly property color sidebarFill: dark ? Theme.tintGround("#272625", 0.02, true) : "#eeedec"
     readonly property color sidebarEdge: hiContrast ? (dark ? "#82807f" : "#8a8988") : (dark ? "#383635" : "#d8d7d6")
     readonly property color sidebarChosen: dark ? "#444241" : "#d8d7d6"
     readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color divider: hiContrast ? (dark ? "#787877" : "#9a9a9a") : (dark ? "#363635" : "#e5e5e5")
 
-    readonly property color capsule: dark ? "#51504e" : "#fcfcfc"
+    readonly property color capsule: dark ? "#504f4d" : "#fafafa"
     readonly property color capsuleRim: borders ? (dark ? "#a09e9c" : "#66000000") : (dark ? "#6d6b69" : "#18000000")
     readonly property color capsuleDivider: hiContrast ? (dark ? "#a8a7a4" : "#8a8a8a") : (dark ? "#83827f" : "#cfcfcf")
-    readonly property color pill: dark ? "#666564" : "#ebebeb"
+    readonly property color pill: dark ? "#646362" : "#e8e8e8"
     readonly property color navFill: dark ? "#19ffffff" : "#10000000"
     readonly property color pressed: dark ? "#22ffffff" : "#14000000"
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
@@ -155,12 +155,14 @@ QtObject {
     readonly property color segmentChosenInactive: dark ? "#8e8d8c" : "#9a9a9a"
 
     readonly property color title: dark ? "#ececec" : "#1d1d1d"
-    readonly property color text: dark ? "#e5e5e5" : "#1d1d1d"
+    readonly property color text: dark ? "#e5e5e5" : "#2c2c2c"
     readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
-    readonly property color weekend: dark ? "#a8a7a7" : "#888888"
+    readonly property color weekend: dark ? "#a8a7a7" : "#8b8b8b"
     readonly property color otherMonth: dark ? "#646261" : "#b4b4b4"
-    readonly property color second: dark ? "#a2a2a2" : "#808080"
-    readonly property color faint: dark ? "#797979" : "#aaaaaa"
+    readonly property color second: dark ? "#a9a8a8" : "#8b8b8b"
+    readonly property color hourDigit: dark ? "#bcbcbc" : "#646464"
+    readonly property color hourHalf: dark ? "#636366" : "#aeaeb2"
+    readonly property color faint: dark ? "#6a6664" : "#aaaaaa"
     readonly property color red: dark ? "#ff4245" : "#ff373c"
     readonly property color monthName: "#fd3d38"
     readonly property color todayOff: dark ? "#646261" : "#c4c4c4"

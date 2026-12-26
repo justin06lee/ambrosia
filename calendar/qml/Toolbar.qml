@@ -292,7 +292,7 @@ Item {
     }
     Capsule {
         id: add
-        x: listButton.x + Look.listCapsule + 7.5 + (Look.listButtonEnd + Look.addGap - 7.5) * toolbar.out
+        x: listButton.x + Look.listCapsule + 8 + (Look.listButtonEnd + Look.addGap - 8) * toolbar.out
         y: Look.controlY
         width: Look.control
         Accessible.role: Accessible.Button
@@ -321,9 +321,9 @@ Item {
             height: switcher.height
             Rectangle {
                 x: 3 + switcher.at * Look.segment
-                y: 4
+                y: 3
                 width: Look.segment - 6
-                height: parent.height - 8
+                height: parent.height - 6
                 radius: height / 2
                 color: Look.pill
                 Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
@@ -366,7 +366,7 @@ Item {
                     Label {
                         anchors.centerIn: parent
                         text: part.modelData.name
-                        font.weight: 500
+                        weight: 500
                         color: toolbar.front ? (part.chosen ? Look.glyph : Look.segmentInk) : (part.chosen ? Look.segmentChosenInactive : Look.segmentInkInactive)
                     }
                     MouseArea {

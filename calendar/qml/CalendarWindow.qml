@@ -1222,14 +1222,16 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     text: win.heading.bold
                     font.pixelSize: Look.titleSize
-                    font.weight: 700
+                    weight: 700
+                    font.letterSpacing: 0
                     color: Look.title
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: win.heading.light
                     font.pixelSize: Look.titleSize
-                    font.weight: 300
+                    weight: 300
+                    font.letterSpacing: 0
                     color: Look.title
                 }
             }
@@ -1260,7 +1262,7 @@ Window {
                     visible: nav.words !== ""
                     anchors.centerIn: parent
                     text: nav.words
-                    font.weight: Look.dark ? 500 : 400
+                    weight: Look.dark ? 500 : 400
                     color: win.looksActive ? Look.text : Look.textInactive
                 }
                 MouseArea { id: press; anchors.fill: parent; onClicked: nav.clicked() }

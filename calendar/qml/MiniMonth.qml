@@ -81,7 +81,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: Logic.weekdays[weekday][0]
             font.pixelSize: Math.max(9, mini.size - 2)
-            font.weight: 600
+            weight: 600
             color: Look.weekend
         }
     }
@@ -118,7 +118,7 @@ Item {
                 anchors.centerIn: parent
                 text: Number(cell.day.slice(8))
                 font.pixelSize: mini.size
-                font.weight: cell.here && cell.weekday !== 0 && cell.weekday !== 6 ? mini.weekdayWeight : cell.today && cell.here ? 700 : 400
+                weight: cell.here && cell.weekday !== 0 && cell.weekday !== 6 ? mini.weekdayWeight : cell.today && cell.here ? 700 : 400
                 color: cell.today && cell.here ? Look.todayInk : !cell.here ? Look.otherMonth : cell.weekday === 0 || cell.weekday === 6 ? Look.weekend : Look.text
             }
             MouseArea {

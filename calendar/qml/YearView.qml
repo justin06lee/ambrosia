@@ -27,7 +27,7 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
     Controls.ScrollBar.vertical: ScrollThumb {}
 
-    Rectangle { width: year.width; height: Math.max(year.height, year.contentHeight); color: Look.dark ? "#262322" : Look.cell }
+    Rectangle { width: year.width; height: Math.max(year.height, year.contentHeight); color: Look.cell }
 
     Repeater {
         model: 12
@@ -54,14 +54,14 @@ Flickable {
             }
             MiniMonth {
                 id: small
-                y: 29
+                y: 30.5
                 window: year.window
                 month: parent.first
                 busy: year.busy
                 cellWidth: Look.yearMonth / 7
                 cellHeight: 14.45
                 lettersHeight: 16
-                daysGap: 7
+                daysGap: 7.5
                 size: 9
                 weekdayWeight: 500
                 disc: 17.5
