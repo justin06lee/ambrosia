@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls.Basic as Controls
 import QtQuick.Effects
+import QtQuick.Shapes
 import QtQuick.Window
 import Qt.labs.platform as Platform
 import Ambrosia
@@ -1447,6 +1448,7 @@ Window {
             textFormat: TextEdit.RichText
             font.family: Prefs.richFamily
             font.pointSize: Prefs.richSize
+            font.hintingPreference: Font.PreferNoHinting
             leftPadding: Look.richInset
             rightPadding: Look.richInset
             onContentSizeChanged: win.laid += 1
@@ -1495,6 +1497,7 @@ Window {
             textFormat: TextEdit.PlainText
             font.family: Prefs.plainFont
             font.pointSize: Prefs.plainSize
+            font.hintingPreference: Font.PreferNoHinting
             leftPadding: Look.plainInset
             rightPadding: Look.plainInset
             onContentSizeChanged: win.laid += 1
@@ -2237,23 +2240,53 @@ Window {
             height: 16
             opacity: win.looksActive ? 1 : 0.5
 
-            Rectangle {
+            // Miniature diagonal-folded document sheet with micro-preview lines & inset
+            Shape {
                 anchors.fill: parent
-                radius: 2
-                color: Look.dark ? "#e8e8e6" : "#ffffff"
-                border.width: 0.75
-                border.color: Look.dark ? "#9a9a98" : "#bdbdbd"
-                // Miniature folded top-right dog-ear + text lines
-                Rectangle {
-                    anchors { top: parent.top; right: parent.right }
-                    width: 4; height: 4
-                    color: Look.dark ? "#bdbdbb" : "#e2e2e2"
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    fillColor: Look.dark ? "#ececea" : "#f7f7f7"
+                    strokeColor: Look.dark ? "#8e8e8c" : "#cfcfcf"
+                    strokeWidth: 0.75
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: "M2.2 0.75H9.4L13.25 4.6V14.0A1.25 1.25 0 0 1 12.0 15.25H2.2A1.25 1.25 0 0 1 0.95 14.0V2.0A1.25 1.25 0 0 1 2.2 0.75Z" }
                 }
-                Column {
-                    x: 2.5; y: 5; spacing: 1.5
-                    Rectangle { width: 8; height: 1; color: "#9e9e9e" }
-                    Rectangle { width: 9; height: 1; color: "#9e9e9e" }
-                    Rectangle { width: 6; height: 1; color: "#9e9e9e" }
+                ShapePath {
+                    fillColor: Look.dark ? "#c7c7c5" : "#e3e3e3"
+                    strokeColor: Look.dark ? "#8e8e8c" : "#cfcfcf"
+                    strokeWidth: 0.6
+                    joinStyle: ShapePath.RoundJoin
+                    PathSvg { path: "M9.4 0.75V4.0A0.6 0.6 0 0 0 10.0 4.6H13.25Z" }
+                }
+            }
+            // Miniature header drop-cap + body micro-text rows
+            Rectangle { x: 2.5; y: 2.5; width: 2.5; height: 2.5; radius: 0.4; color: "#4c4c4c"; visible: win.rich }
+            Column {
+                x: 2.5; y: 2.5; spacing: 1.1
+                Row {
+                    spacing: 1
+                    Item { width: win.rich ? 3 : 0; height: 1 }
+                    Column {
+                        spacing: 1.1
+                        Rectangle { width: win.rich ? 3.5 : 6.2; height: 0.75; color: "#a6a6a6" }
+                        Rectangle { width: win.rich ? 3.5 : 6.2; height: 0.75; color: "#b6b6b6" }
+                    }
+                }
+                Rectangle { width: 8.8; height: 0.75; color: "#a8a8a8" }
+                Rectangle { width: 8.2; height: 0.75; color: "#b6b6b6" }
+                Rectangle { width: win.rich ? 4.4 : 8.5; height: 0.75; color: "#a8a8a8" }
+                Rectangle { width: win.rich ? 4.4 : 7.5; height: 0.75; color: "#b6b6b6" }
+                Rectangle { width: win.rich ? 4.4 : 6.0; height: 0.75; color: "#a8a8a8" }
+            }
+            // Tiny warm landscape thumbnail inset on rich-text documents
+            Rectangle {
+                visible: win.rich
+                x: 7.6; y: 8.7; width: 3.9; height: 5.0; radius: 0.5
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#79b4df" }
+                    GradientStop { position: 0.45; color: "#e5963e" }
+                    GradientStop { position: 0.75; color: "#c96f28" }
+                    GradientStop { position: 1.0; color: "#4f7c33" }
                 }
             }
             Image {

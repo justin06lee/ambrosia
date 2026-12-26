@@ -57,7 +57,7 @@ QtObject {
 
     // The text's own margins: rich text starts at the ruler's zero.
     readonly property int richInset: 5
-    readonly property real richTopInset: 1.5
+    readonly property real richTopInset: 0
     readonly property int plainInset: 10
 
     // Live active macOS 27.3 Golden Gate TextEdit true sRGB (Round 791).
