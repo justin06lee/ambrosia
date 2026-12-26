@@ -184,16 +184,17 @@ Item {
 
             TextInput {
                 id: input
-                x: 16
-                width: parent.width - 52
+                x: 15.5
+                width: parent.width - 51.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 font.family: Theme.uiFont
                 font.pixelSize: 15
                 font.weight: 400
                 font.variableAxes: ({ "opsz": 15 })
-                color: Theme.dark ? "#ffffff" : "#000000"
+                color: Theme.dark ? "#e9e9e8" : "#202020"
                 selectionColor: Theme.textHighlight
-                selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
+                selectedTextColor: Theme.dark ? "#e9e9e8" : "#202020"
                 clip: true
                 selectByMouse: true
                 renderType: Text.NativeRendering
@@ -294,8 +295,8 @@ Item {
 
         // "Go to:" section label.
         Label {
-            x: 19
-            y: 49
+            x: 18
+            y: 49.5
             text: "Go to:"
             font.pixelSize: 12
             font.weight: 600

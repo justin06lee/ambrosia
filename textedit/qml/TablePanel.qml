@@ -29,15 +29,15 @@ Window {
     readonly property var table: editor.table
     readonly property bool on: table.rows !== undefined
     // Sampled in true sRGB from live macOS 27.3 Golden Gate TextEdit Table panel (Dark & Light).
-    readonly property color ground: dark ? "#222221" : "#ffffff"
-    readonly property color ink: dark ? "#dddddd" : "#272727"
+    readonly property color ground: dark ? "#292624" : "#ffffff"
+    readonly property color ink: dark ? "#e2e1e1" : "#2c2c2c"
     readonly property color faint: dark ? "#5c5c5c" : "#b6b6b6"
     readonly property color digitsOff: dark ? "#515151" : "#bfbfbf"
-    readonly property color field: dark ? "#181818" : "#ffffff"
+    readonly property color field: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#888685" : "#8c8c8c") : (dark ? "#343231" : "#eeeeee")
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color face: dark ? "#3b3938" : "#efefef"
-    readonly property color faceOff: dark ? "#2c2c2b" : "#f6f6f6"
+    readonly property color faceOff: dark ? "#32302e" : "#f6f6f6"
     // The joined buttons' face, chosen part, parting and marks while off.
     readonly property color groupOff: dark ? "#3b3938" : "#efefef"
     readonly property color chosenOff: dark ? "#4a4846" : "#e1e1e1"
@@ -134,13 +134,16 @@ Window {
             anchors.fill: parent
             anchors.leftMargin: 6
             anchors.rightMargin: 7
+            anchors.topMargin: -1
             verticalAlignment: TextInput.AlignVCenter
             horizontalAlignment: TextInput.AlignRight
             enabled: panel.on
             text: String(number.value)
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
+            renderType: Text.NativeRendering
             color: panel.on ? panel.ink : panel.digitsOff
             selectionColor: Theme.textHighlight
             selectedTextColor: panel.on ? panel.ink : panel.digitsOff
@@ -197,10 +200,11 @@ Window {
         color: !able ? panel.faceOff : tap.pressed ? panel.pressed : panel.face
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: push.text
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: panel.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             color: push.able ? panel.ink : panel.faint
             renderType: Text.NativeRendering
@@ -273,7 +277,7 @@ Window {
         width: 80
         height: 26
         radius: 13
-        color: able ? (panel.dark ? "#3d3d3b" : "#e9e9e9") : (panel.dark ? "#30302e" : "#f4f4f4")
+        color: able ? (panel.dark ? "#41403f" : "#e9e9e9") : (panel.dark ? "#353433" : "#f4f4f4")
         // The color at half strength while off, its rim a little lighter
         // in Dark and a little darker in Light.
         Rectangle {
@@ -304,7 +308,7 @@ Window {
             panel: panel
             title: "Table"
             dark: panel.dark
-            band: panel.dark ? "#2c2b2a" : "#ffffff"
+            band: panel.dark ? "#31302d" : "#ffffff"
             line: panel.dark ? "#3a3838" : "#e8e8e8"
         }
 
@@ -363,11 +367,11 @@ Window {
     Stepper { x: 83; y: 211; onStep: (by) => panel.editor.setCellBorder(Math.max(0, Math.min(100, Math.round(panel.table.border) + by))) }
     Text {
         x: 109
-        y: 216
+        y: 216.5
         text: "px"
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: panel.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 11 })
         color: panel.ink
         renderType: Text.NativeRendering
@@ -395,10 +399,11 @@ Window {
         Text {
             x: 10
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: fillChoice.filled ? "Color Fill" : "None"
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.weight: panel.dark ? 500 : 400
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             color: panel.on ? panel.ink : panel.faint
             renderType: Text.NativeRendering
