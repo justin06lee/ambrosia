@@ -26,7 +26,7 @@ Rectangle {
     Canvas {
         id: bubbles
         x: 106
-        y: 25
+        y: 25.5
         width: 62
         height: 52
         onPaint: {
@@ -85,7 +85,7 @@ Rectangle {
 
     Text {
         x: 65.5
-        y: 94
+        y: 94.5
         width: 142.5
         horizontalAlignment: Text.AlignHCenter
         text: "Message Forwarding"
@@ -99,7 +99,7 @@ Rectangle {
 
     Text {
         x: 18
-        y: 124
+        y: 124.5
         width: 237
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
@@ -124,6 +124,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -144,6 +145,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Turn On"
             font.family: Theme.uiFont
             font.pixelSize: 13
