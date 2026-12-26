@@ -1785,6 +1785,7 @@ Window {
                             item.selectByKeyboard = true;
                             item.wrapMode = TextEdit.Wrap;
                             item.tabStopDistance = 28;
+                            item.topPadding = Qt.binding(() => win.paged ? 0 : Look.richTopInset);
                             item.bottomPadding = Qt.binding(() => win.paged ? 0 : 6);
                             item.color = Qt.binding(() => Look.text);
                             item.selectionColor = Qt.binding(() => win.looksActive ? Look.selection : Look.selectionInactive);
