@@ -35,7 +35,7 @@ Rectangle {
         Item {
             visible: list.heading !== ""
             width: parent.width
-            height: 36
+            height: 37
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -136,10 +136,10 @@ Rectangle {
             bottomRightRadius: Look.boxRadius
             color: Look.dark ? "#3b3a39" : "#f2f2f2"
             Row {
-                x: 1.5
+                x: 2
                 height: parent.height
                 Item {
-                    width: 21
+                    width: 22
                     height: parent.height
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Add")
@@ -147,7 +147,7 @@ Rectangle {
                         anchors.centerIn: parent
                         name: "plus"
                         size: 13
-                        color: Theme.color.label.primary
+                        color: Theme.color.label.secondary
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -162,7 +162,7 @@ Rectangle {
                 }
                 Item {
                     readonly property bool usable: list.chosen !== "" && list.canRemove
-                    width: 21
+                    width: 25
                     height: parent.height
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Remove")
@@ -170,7 +170,7 @@ Rectangle {
                         anchors.centerIn: parent
                         name: "minus"
                         size: 13
-                        color: parent.usable ? Theme.color.label.primary : Theme.color.label.tertiary
+                        color: parent.usable ? Theme.color.label.secondary : Theme.color.label.tertiary
                     }
                     MouseArea {
                         anchors.fill: parent

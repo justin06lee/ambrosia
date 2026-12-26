@@ -17,25 +17,53 @@ Page {
     readonly property string numberFormatPref: Preferences.all.regionNumberFormat ?? (Region.numberFormat || "1,234,567.89")
     readonly property string sortOrderPref: Preferences.all.regionSortOrder ?? "universal"
     readonly property bool liveTextOn: Preferences.all.liveText ?? true
+    readonly property var regionFormats: ({
+        KR: { tz: "GMT+9", currency: "₩", zeroDec: true },
+        JP: { tz: "GMT+9", currency: "¥", zeroDec: true },
+        US: { tz: "GMT-5", currency: "$", zeroDec: false },
+        CA: { tz: "GMT-5", currency: "$", zeroDec: false },
+        GB: { tz: "GMT+0", currency: "£", zeroDec: false },
+        DE: { tz: "GMT+1", currency: "€", zeroDec: false },
+        FR: { tz: "GMT+1", currency: "€", zeroDec: false },
+        AU: { tz: "GMT+10", currency: "$", zeroDec: false },
+        CN: { tz: "GMT+8", currency: "¥", zeroDec: false },
+    })
+    readonly property var activeRegionMeta: regionFormats[Region.region] ?? { tz: "GMT+0", currency: "$", zeroDec: false }
     readonly property string liveSampleLong: {
-        const d = new Date(2026, 7, 19, 9, 41, 0);
+        const d = new Date(2026, 11, 20, 1, 46, 56);
         const h24 = Preferences.all.clock24 ?? false;
-        const timeStr = Qt.formatTime(d, h24 ? "HH:mm" : "h:mm AP");
-        if (calendarKind === "japanese") return "Reiwa 8, August 19 at " + timeStr;
-        if (calendarKind === "buddhist") return "August 19, 2569 BE at " + timeStr;
-        if (calendarKind === "iso8601") return "2026-W34-3 at " + timeStr;
-        return "Wednesday, August 19, 2026 at " + timeStr;
+        const timeStr = Qt.formatTime(d, h24 ? "HH:mm:ss" : "h:mm:ss AP");
+        const tz = activeRegionMeta.tz;
+        if (calendarKind === "japanese") return "Reiwa 8, December 20 at " + timeStr + " " + tz;
+        if (calendarKind === "buddhist") return "December 20, 2569 BE at " + timeStr + " " + tz;
+        if (calendarKind === "iso8601") return "2026-W51-7 at " + timeStr + " " + tz;
+        return "Sunday, December 20, 2026 at " + timeStr + " " + tz;
     }
-    readonly property string liveSampleShort: {
-        const num = numberFormatPref || Region.sampleNumbers || "1,234,567.89";
-        const dt = dateFormatPref || Region.sampleShort || "8/19/26";
-        return dt + "   " + num;
+    readonly property string liveSampleDate: {
+        const h24 = Preferences.all.clock24 ?? false;
+        const d = new Date(2026, 11, 20, 1, 46, 0);
+        const shortTime = Qt.formatTime(d, h24 ? "HH:mm" : "h:mm AP");
+        let dateStr = "12/20/26";
+        if (dateFormatPref === "19/8/26") dateStr = "20/12/26";
+        else if (dateFormatPref === "2026-08-19") dateStr = "2026-12-20";
+        else if (dateFormatPref === "19.08.2026") dateStr = "20.12.2026";
+        return dateStr + ", " + shortTime;
+    }
+    readonly property string liveSampleCurrency: {
+        const grp = numberFormatPref.startsWith("1 ") ? " " : (numberFormatPref.startsWith("1.") ? "." : ",");
+        const dec = numberFormatPref.endsWith(",89") ? "," : ".";
+        return activeRegionMeta.currency + (activeRegionMeta.zeroDec ? ("12" + grp + "346") : ("12" + grp + "345" + dec + "67"));
+    }
+    readonly property string liveSampleNumber: {
+        const grp = numberFormatPref.startsWith("1 ") ? " " : (numberFormatPref.startsWith("1.") ? "." : ",");
+        const dec = numberFormatPref.endsWith(",89") ? "," : ".";
+        return "4" + grp + "567" + dec + "89";
     }
 
     PickList {
         heading: qsTr("Preferred Languages")
         minRows: 2
-        bottomPad: 9
+        bottomPad: 8
         items: Region.languages
         canRemove: Region.languages.length > 1
         onAddRequested: chooser.open = true
@@ -57,12 +85,24 @@ Page {
                     color: Theme.color.label.secondary
                     text: page.liveSampleLong
                 }
-                Label {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    style: Theme.text.caption
-                    color: Theme.color.label.secondary
-                    text: page.liveSampleShort
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 18
+                    Label {
+                        style: Theme.text.caption
+                        color: Theme.color.label.secondary
+                        text: page.liveSampleDate
+                    }
+                    Label {
+                        style: Theme.text.caption
+                        color: Theme.color.label.secondary
+                        text: page.liveSampleCurrency
+                    }
+                    Label {
+                        style: Theme.text.caption
+                        color: Theme.color.label.secondary
+                        text: page.liveSampleNumber
+                    }
                 }
             }
         }
@@ -193,6 +233,8 @@ Page {
             height: 50.5
             contentOffset: 0.5
             firstLine: Look.switchHeight
+            descriptionSize: 10
+            descriptionGap: 1
             label: qsTr("Live Text")
             description: qsTr("Select text in images to copy or take action.")
             Switch {
