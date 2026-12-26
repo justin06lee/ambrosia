@@ -132,7 +132,8 @@ QtObject {
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
     readonly property color line: hiContrast ? (dark ? "#787878" : "#9e9e9e") : (dark ? "#404040" : "#e6e6e6")
-    readonly property color hourLine: hiContrast ? line : (dark ? "#404040" : "#08000000")
+    readonly property color hourLine: hiContrast ? line : (dark ? "#404040" : "#19000000")
+    readonly property color hourLineOff: hiContrast ? line : (dark ? "#333333" : "#08000000")
     readonly property color allDayRuleColor: hiContrast ? (dark ? "#828282" : "#8e8e8e") : (dark ? "#404040" : "#d8d8d8")
     readonly property color headRule: hiContrast ? (dark ? "#8a8a8a" : "#85848a") : (dark ? "#4c4c4c" : "#c7c6cc")
     readonly property color panel: dark ? Theme.tintGround("#2c2a29", 0.035, true) : "#efefee"
@@ -142,8 +143,8 @@ QtObject {
     readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color divider: hiContrast ? (dark ? "#787877" : "#9a9a9a") : (dark ? "#363635" : "#e5e5e5")
 
-    readonly property color capsule: dark ? "#504f4d" : "#fbfbfb"
-    readonly property color capsuleRim: borders ? (dark ? "#a09e9c" : "#66000000") : (dark ? "#6d6b69" : "#12000000")
+    readonly property color capsule: dark ? "#504f4d" : "#fdfdfd"
+    readonly property color capsuleRim: borders ? (dark ? "#a09e9c" : "#66000000") : (dark ? "#6d6b69" : "#11000000")
     readonly property color capsuleDivider: hiContrast ? (dark ? "#a8a7a4" : "#8a8a8a") : (dark ? "#83827f" : "#cfcfcf")
     readonly property color pill: dark ? "#646362" : "#e8e8e8"
     readonly property color navFill: dark ? "#19ffffff" : "#10000000"

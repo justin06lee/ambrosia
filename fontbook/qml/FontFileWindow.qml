@@ -153,7 +153,7 @@ Window {
             Text {
                 visible: win.showing === "sample"
                 x: 18
-                y: 3.5
+                y: 3.0
                 width: parent.width - 36
                 height: parent.height - 10
                 horizontalAlignment: Text.AlignHCenter
@@ -166,7 +166,8 @@ Window {
                 font.family: win.told.loaded
                 font.styleName: win.style?.name ?? ""
                 font.pixelSize: 36
-                font.letterSpacing: -0.45
+                font.letterSpacing: -0.28
+                font.hintingPreference: Font.PreferNoHinting
                 lineHeight: 0.98
                 renderType: Text.NativeRendering
                 color: win.looksActive ? (Look.dark ? "#e2e1e1" : "#2c2c2c") : Look.textInactive
@@ -275,12 +276,12 @@ Window {
             }
             Row {
                 visible: win.alreadyInstalled && win.validationReady && !failed.visible
-                x: 17
+                x: 16.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                spacing: 8
+                spacing: 8.5
                 Glyph {
-                    y: 0
+                    y: 0.5
                     name: "infoRing"
                     size: 12
                     color: Theme.color.label.secondary

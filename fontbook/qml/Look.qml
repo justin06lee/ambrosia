@@ -105,9 +105,9 @@ QtObject {
     readonly property color infoRule: Theme.increaseContrast ? (dark ? "#827d7a" : "#969594") : (dark ? "#46413e" : "#dfdedd")
     readonly property color infoHeading: dark ? "#827d7c" : "#939291"
     readonly property color rim: Theme.increaseContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
-    readonly property color capsule: dark ? "#514f4d" : "#fcfcfc"
-    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#7d7b79" : "#12000000")
-    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#6b6967" : "#12000000")
+    readonly property color capsule: dark ? "#514f4d" : "#fdfdfd"
+    readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#7d7b79" : "#11000000")
+    readonly property color capsuleRimBottom: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a3a3" : "#8c8c8c") : (dark ? "#6b6967" : "#11000000")
     readonly property color capsuleDivider: Theme.increaseContrast ? (dark ? "#adaaa9" : "#8a8a8a") : (dark ? "#81807f" : "#cfcfcf")
     readonly property color segmentChosen: dark ? "#666463" : "#eaeaea"
     readonly property color pressed: dark ? "#22ffffff" : "#12000000"
@@ -131,7 +131,7 @@ QtObject {
     readonly property color pageHeading: dark ? "#a5a5a4" : "#8b8b8b"
     readonly property color sidebarHeading: dark ? "#686561" : "#a5a4a4"
     readonly property color sidebarHeadingInactive: dark ? "#676362" : "#b9b9b9"
-    readonly property color sidebarText: dark ? "#e5e5e5" : "#1d1d1d"
+    readonly property color sidebarText: dark ? "#ffffff" : "#000000"
     readonly property color sidebarTextInactive: dark ? "#7c7776" : "#a4a4a4"
     readonly property color sidebarActive: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color sidebarChosen: dark ? "#504b4b" : "#dddcdc"

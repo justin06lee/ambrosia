@@ -32,6 +32,7 @@ Item {
         x: Look.sidebarButtonX
         y: (Look.toolbar - Look.control) / 2
         width: Look.control
+        faceColor: Look.dark ? Look.capsule : "#f8f8f8"
         ToolButton {
             window: toolbar.window
             glyph: "sidebar"
