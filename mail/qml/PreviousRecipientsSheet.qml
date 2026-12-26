@@ -223,7 +223,7 @@ Item {
                 visible: searchInput.text.length === 0
                 x: 25
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
+                anchors.verticalCenterOffset: 1.5
                 text: "Search"
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
                 font.variableAxes: ({ opsz: 12 })
