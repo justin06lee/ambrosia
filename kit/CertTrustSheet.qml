@@ -106,7 +106,7 @@ Rectangle {
         Text {
             x: 18; y: 0; height: 14
             text: "Always trust these certificates"
-            color: root.labelInk
+            color: root.dark ? "#e3e3e3" : "#343434"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
