@@ -19,10 +19,10 @@ Rectangle {
     readonly property color btnFace: dark ? "#373737" : "#efefef"
     readonly property color btnPressed: dark ? "#444242" : "#dadada"
     readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color cbOnBg: activeControls ? (Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg) : (dark ? "#3e3e3e" : "#dbdbdb")
+    readonly property color cbOnBg: activeControls ? (Theme.accentName === "blue" ? (dark ? "#147eff" : "#0278fa") : Theme.accent.bg) : (dark ? "#3e3e3e" : "#dbdbdb")
     readonly property color cbOnInk: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
-    readonly property color ink: dark ? "#e5e5e5" : "#262626"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
+    readonly property color bodyInk: dark ? "#e1e1e1" : "#2b2b2b"
     readonly property color scrollTrack: dark ? "#303030" : "#f5f5f5"
     readonly property color scrollThumb: dark ? "#a9a9a9" : "#858585"
 
@@ -125,6 +125,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(10)
             font.variableAxes: ({ "opsz": 10 })
             color: view.ink
             renderType: Text.NativeRendering
@@ -164,13 +165,13 @@ Rectangle {
                                 if (!ctx) return;
                                 ctx.clearRect(0, 0, width, height);
                                 ctx.strokeStyle = stroke;
-                                ctx.lineWidth = 1.65;
+                                ctx.lineWidth = 2.0;
                                 ctx.lineCap = "round";
                                 ctx.lineJoin = "round";
                                 ctx.beginPath();
-                                ctx.moveTo(3.4, 7.5);
-                                ctx.lineTo(5.9, 10.4);
-                                ctx.lineTo(10.5, 3.8);
+                                ctx.moveTo(3.2, 7.6);
+                                ctx.lineTo(5.8, 10.2);
+                                ctx.lineTo(10.6, 3.8);
                                 ctx.stroke();
                             }
                         }
@@ -184,6 +185,7 @@ Rectangle {
                         font.family: Theme.uiFont
                         font.pixelSize: 11
                         font.weight: 400
+                        font.letterSpacing: Theme.trackingFor(11)
                         font.variableAxes: ({ "opsz": 11 })
                         color: view.bodyInk
                         renderType: Text.NativeRendering
