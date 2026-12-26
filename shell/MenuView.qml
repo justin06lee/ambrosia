@@ -203,7 +203,9 @@ Item {
     Glass {
         anchors.fill: parent
         material: "regular"
-        tint: Theme.dark ? Qt.rgba(0.32, 0.32, 0.32, 0.80) : Qt.rgba(0.95, 0.95, 0.95, 0.82)
+        // Fallback tint matched to macOS 27.3 Liquid Glass NSMenu (measured over Nectar Day/Night:
+        // Light ~0.34 white mix, Dark translucent glass rather than heavy opaque grey).
+        tint: Theme.dark ? Qt.rgba(0.28, 0.28, 0.30, 0.14) : Qt.rgba(1.0, 1.0, 1.0, 0.44)
         rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.30 : 0.72)
         edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.34 : 0.10)
         radius: 14

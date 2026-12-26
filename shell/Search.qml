@@ -1094,7 +1094,9 @@ PanelWindow {
         Glass {
             anchors.fill: parent
             material: "regular"
-            tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.56) : Qt.rgba(0.98, 0.98, 0.99, 0.68)
+            // Fallback tint matched to macOS 27.3 Spotlight Liquid Glass (measured over Nectar Day/Night:
+            // Light ~0.50 white mix, Dark translucent glass rather than heavy dark charcoal).
+            tint: Theme.dark ? Qt.rgba(0.18, 0.18, 0.21, 0.26) : Qt.rgba(0.99, 0.99, 1.0, 0.50)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.36 : 0.88)
             edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.54) : Qt.rgba(0, 0, 0, 0.12)
             radius: panel.corner
@@ -1661,7 +1663,7 @@ PanelWindow {
             material: "regular"
             tint: sc.active
                 ? Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.86 : 0.90)
-                : (Theme.dark ? Qt.rgba(0.14, 0.14, 0.16, 0.56) : Qt.rgba(0.98, 0.98, 0.99, 0.68))
+                : (Theme.dark ? Qt.rgba(0.18, 0.18, 0.21, 0.26) : Qt.rgba(0.99, 0.99, 1.0, 0.50))
             rimColor: Qt.rgba(1, 1, 1, sc.active ? 0.48 : (Theme.dark ? 0.36 : 0.88))
             edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.50) : Qt.rgba(0, 0, 0, 0.12)
             radius: width / 2
