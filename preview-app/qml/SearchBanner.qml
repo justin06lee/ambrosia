@@ -134,10 +134,10 @@ Rectangle {
 
         // Center divider
         Rectangle {
-            x: 18.5
-            y: 5.5
+            x: 19
+            y: 5
             width: 1
-            height: 13
+            height: 14
             color: banner.segDiv
         }
 
