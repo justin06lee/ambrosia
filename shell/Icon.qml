@@ -12,6 +12,9 @@ Item {
     property real size: Theme.size.menubar.icon
     property color color: Theme.color.label.primary
     readonly property var glyph: Icons.glyphs[name] ?? {}
+    readonly property string fillPath: (icon.size <= 24 && icon.glyph.fillSmall)
+        ? icon.glyph.fillSmall
+        : (icon.glyph.fill ?? "")
     // The stroke, in units of the 24-unit grid.
     property real weight: glyph.width ?? 1.5
 
@@ -35,9 +38,9 @@ Item {
         }
         ShapePath {
             strokeColor: "transparent"
-            fillColor: icon.glyph.fill ? icon.color : "transparent"
+            fillColor: icon.fillPath ? icon.color : "transparent"
             fillRule: ShapePath.WindingFill
-            PathSvg { path: icon.glyph.fill ?? "" }
+            PathSvg { path: icon.fillPath }
         }
         ShapePath {
             strokeColor: "transparent"

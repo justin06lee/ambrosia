@@ -29,12 +29,8 @@
   </g>
 
   <!-- the mark (assets/icon.svg) and the name -->
-  <g transform="translate(288.8 26) scale(2.6)" stroke="#c9763c" stroke-width="0.9" stroke-linejoin="round">
-    <path d="M17.25 10.21L22.05 3.51A1.05 1.05 0 0 0 20.35 2.29L15.55 8.99A1.05 1.05 0 0 0 17.25 10.21Z" fill="#f8ecd8"/>
-    <path id="s" d="M3.2 11.4a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0 -5.8 0zM6.8 9.5a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0 -7.4 0zM12 11.3a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0 -5.8 0z" stroke-width="1.8"/>
-    <use href="#s" fill="url(#honey)" stroke="none"/>
-    <path d="M18.6 12.4H2.4A8.1 7.2 0 0 0 18.6 12.4Z" fill="#f8ecd8"/>
-    <path d="M4.6 14.2c0.6 1.6 1.7 2.8 3.2 3.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>
+  <g transform="translate(287.6 25) scale(2.7)">
+    <path fill="url(#honey)" d="M5.388 9.826A0.52 0.52 0 0 1 4.87 9.265A7.152 7.152 0 0 1 14.923 3.299A0.24 0.24 0 0 1 15.058 3.575A3.835 3.835 0 0 0 18.796 8.332A0.24 0.24 0 0 1 19.033 8.529A7.152 7.152 0 0 1 19.13 9.265A0.52 0.52 0 0 1 18.612 9.826ZM2.534 11.326H21.466A0.52 0.52 0 0 1 21.985 11.875A10 10 0 0 1 2.015 11.875A0.52 0.52 0 0 1 2.534 11.326Z"/>
   </g>
   <text x="320" y="116" text-anchor="middle" fill="#fdf6ec"
     font-family="Inter Variable, Inter, Helvetica, Arial, sans-serif"

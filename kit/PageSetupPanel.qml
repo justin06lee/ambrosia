@@ -10,7 +10,7 @@ import Ambrosia
 // middle of the window it belongs to. Down its left 224 the paper, the way
 // up it is, with the edge a printer leaves bare in dashes and a figure that
 // grows and shrinks with the scale (a Mac has its dogcow there; ours is the
-// bowl). Right of it a box of four rows, 43 apart: Format For (Any Printer,
+// scoop). Right of it a box of four rows, 43 apart: Format For (Any Printer,
 // the only one there is: a paper here is the document's, not a printer's),
 // Paper Size, Orientation and Scaling; Cancel and OK along the foot. The
 // colors are the Print panel's; a Mac's help button is left out.
@@ -386,7 +386,7 @@ Window {
                             PathLine { x: leaf.edge; y: leaf.edge }
                         }
                     }
-                    // The bowl, two thirds of the paper's shorter side at
+                    // The scoop, two thirds of the paper's shorter side at
                     // 100%.
                     Shape {
                         anchors.centerIn: parent
@@ -399,11 +399,7 @@ Window {
                             fillColor: "#000000"
                             fillRule: ShapePath.WindingFill
                             PathSvg {
-                                path: "M18.6 12.4H2.4A8.1 7.2 0 0 0 18.6 12.4Z"
-                                    + "M3.2 11.4a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0Z"
-                                    + "M6.8 9.5a3.7 3.7 0 1 0 7.4 0a3.7 3.7 0 1 0-7.4 0Z"
-                                    + "M12 11.3a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0Z"
-                                    + "M17.25 10.21L22.05 3.51A1.05 1.05 0 0 0 20.35 2.29L15.55 8.99A1.05 1.05 0 0 0 17.25 10.21Z"
+                                path: "M5.388 9.826A0.52 0.52 0 0 1 4.87 9.265A7.152 7.152 0 0 1 14.923 3.299A0.24 0.24 0 0 1 15.058 3.575A3.835 3.835 0 0 0 18.796 8.332A0.24 0.24 0 0 1 19.033 8.529A7.152 7.152 0 0 1 19.13 9.265A0.52 0.52 0 0 1 18.612 9.826ZM2.534 11.326H21.466A0.52 0.52 0 0 1 21.985 11.875A10 10 0 0 1 2.015 11.875A0.52 0.52 0 0 1 2.534 11.326Z"
                             }
                         }
                     }

@@ -250,7 +250,7 @@ PanelWindow {
 
                 Icon {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    name: "bowl"
+                    name: "scoop"
                     size: welcome.size.mark
                     color: Theme.color.label.primary
                 }
