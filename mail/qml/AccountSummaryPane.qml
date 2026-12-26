@@ -48,11 +48,12 @@ Rectangle {
             height: 16
 
             Text {
-                x: 25.5
+                x: 26
                 y: 0.5
                 width: 230
                 height: 16
                 text: modelData.label
+                textFormat: Text.PlainText
                 color: pane.headingInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -69,6 +70,7 @@ Rectangle {
                 width: 230
                 height: 16
                 text: modelData.value
+                textFormat: Text.PlainText
                 color: pane.valueInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
