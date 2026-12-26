@@ -20,6 +20,8 @@ Item {
     // tall) centred on it, and 10 under the control.
     property real firstLine: 0
     property real contentOffset: 0
+    property int descriptionSize: 0
+    property real descriptionGap: 2
     default property alias control: slot.data
 
     readonly property bool fromTop: firstLine > 0
@@ -40,7 +42,7 @@ Item {
         x: row.icon !== "" ? Look.navLabelX : Look.boxPadding
         y: (row.fromTop ? Look.boxPadding : (row.height - height) / 2) + row.contentOffset
         width: slot.x - x - 12
-        spacing: row.description !== "" ? 2 : 0
+        spacing: row.description !== "" ? row.descriptionGap : 0
         Label {
             id: title
             width: parent.width
@@ -55,9 +57,10 @@ Item {
             visible: row.description !== ""
             text: row.description
             style: Theme.text.caption
+            font.pixelSize: row.descriptionSize > 0 ? row.descriptionSize : Theme.text.caption.size
             wrapMode: Text.WordWrap
             lineHeightMode: Text.FixedHeight
-            lineHeight: 14
+            lineHeight: row.descriptionSize > 0 ? row.descriptionSize + 3 : 14
             color: Theme.color.label.secondary
         }
     }

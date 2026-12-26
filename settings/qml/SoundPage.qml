@@ -95,6 +95,7 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Play sound effects through")
                 opacity: Sound.hasAlerts ? 1 : 0.45
             }
@@ -102,6 +103,7 @@ Page {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 enabled: Sound.hasAlerts
                 items: [{ text: qsTr("Selected Sound Output Device"), value: "" }]
                     .concat(Sound.outputs.map(device => ({ text: device.title, value: device.name })))
@@ -115,12 +117,14 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1.5
                 text: qsTr("Alert volume")
                 opacity: Sound.hasAlerts ? 1 : 0.45
             }
             Slider {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 trackWidth: 205
                 enabled: Sound.hasAlerts
                 minGlyph: "volumeLow"
