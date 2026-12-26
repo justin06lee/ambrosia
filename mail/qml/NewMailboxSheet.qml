@@ -144,9 +144,9 @@ Item {
             }
         }
 
-        // Title: "New Mailbox" (x=92, y=20, 13 pt Bold)
+        // Title: "New Mailbox" (x=92, y=20.5, 13 pt Bold)
         Text {
-            x: 92; y: 20
+            x: 92; y: 20.5
             text: "New Mailbox"
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -208,10 +208,8 @@ Item {
             }
 
             Canvas {
-                width: 10; height: 14
-                anchors.right: parent.right
-                anchors.rightMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
+                x: parent.width - 19.5; y: 4.5
+                width: 12; height: 15
                 property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
@@ -219,16 +217,16 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.75;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 5.2);
-                    ctx.lineTo(5.0, 2.2);
-                    ctx.lineTo(8.0, 5.2);
-                    ctx.moveTo(2.0, 8.8);
-                    ctx.lineTo(5.0, 11.8);
-                    ctx.lineTo(8.0, 8.8);
+                    ctx.moveTo(2.8, 6.0);
+                    ctx.lineTo(6.0, 2.8);
+                    ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4);
+                    ctx.lineTo(6.0, 12.6);
+                    ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -407,6 +405,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
