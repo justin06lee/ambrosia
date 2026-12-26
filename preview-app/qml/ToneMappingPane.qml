@@ -14,15 +14,15 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property real kneeHigh: 0.0
-    property real kneeLow: 1.0
+    property real kneeLow: 0.5634
     property real defog: 0.0
     property real exposure: 0.50
 
     signal resetClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: dark ? "#616060" : "#d0d0d0"
     readonly property color tickColor: dark ? "#5a5959" : "#bdbdbd"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
@@ -45,18 +45,18 @@ Rectangle {
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
 
-        // Slider (92.5, 0, 162×16) with 3 tick dots and 19×14 pill thumb
+        // Slider (92.5, 0, 162×16) with 3 tick dots and 20×16 pill thumb
         Item {
             id: sld
             x: 92.5; y: 0; width: 162; height: 16
-            readonly property real thumbX: Math.round((162 - 19) * Math.max(0, Math.min(1, parent.value)) * 2) / 2
+            readonly property real thumbX: Math.round((162 - 20) * Math.max(0, Math.min(1, parent.value)) * 2) / 2
 
             // Track (6pt tall at y=5, radius 3)
             Rectangle {
                 x: 0; y: 5; width: 162; height: 6; radius: 3
                 color: root.trackEmpty
                 Rectangle {
-                    x: 0; y: 0; width: Math.min(162, sld.thumbX + 9.5); height: 6; radius: 3
+                    x: 0; y: 0; width: Math.min(162, sld.thumbX + 10); height: 6; radius: 3
                     color: root.trackFill
                 }
             }
@@ -64,16 +64,16 @@ Rectangle {
             Rectangle { x: 9.5; y: 14.5; width: 1.5; height: 1.5; radius: 0.75; color: root.tickColor }
             Rectangle { x: 80.25; y: 14.5; width: 1.5; height: 1.5; radius: 0.75; color: root.tickColor }
             Rectangle { x: 151.0; y: 14.5; width: 1.5; height: 1.5; radius: 0.75; color: root.tickColor }
-            // Horizontal pill thumb (19×14, radius 7)
+            // Horizontal pill thumb (20×16, radius 8)
             Rectangle {
-                x: sld.thumbX; y: 1; width: 19; height: 14; radius: 7
+                x: sld.thumbX; y: 0; width: 20; height: 16; radius: 8
                 color: "#ffffff"
-                border.width: root.dark ? 0 : 0.5; border.color: "#ebebeb"
+                border.width: root.dark ? 0 : 0.5; border.color: "#f0f0f0"
             }
             MouseArea {
                 anchors.fill: parent
-                onPressed: (m) => { parent.parent.value = Math.max(0, Math.min(1, (m.x - 9.5) / (162 - 19))) }
-                onPositionChanged: (m) => { if (pressed) parent.parent.value = Math.max(0, Math.min(1, (m.x - 9.5) / (162 - 19))) }
+                onPressed: (m) => { parent.parent.value = Math.max(0, Math.min(1, (m.x - 10) / (162 - 20))) }
+                onPositionChanged: (m) => { if (pressed) parent.parent.value = Math.max(0, Math.min(1, (m.x - 10) / (162 - 20))) }
             }
         }
 
@@ -100,7 +100,7 @@ Rectangle {
         Text { anchors.centerIn: parent; text: "Reset Sliders"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-            onClicked: { root.kneeHigh = 0; root.kneeLow = 1.0; root.defog = 0; root.exposure = 0.50; root.resetClicked() }
+            onClicked: { root.kneeHigh = 0; root.kneeLow = 0.5634; root.defog = 0; root.exposure = 0.50; root.resetClicked() }
         }
     }
 }
