@@ -13,11 +13,15 @@ Window {
     required property url startUrl
     property url url: startUrl
     property string view: "list"
+    property string browseView: ""
+    property bool applyingFolderView_: false
     property bool first: false
     // The Columns view's first column. Going somewhere (the sidebar, Back,
     // the path bar) starts the columns there; moving through them doesn't.
     property url columnRoot: startUrl
     onViewChanged: {
+        if (!applyingFolderView_)
+            browseView = view;
         if (view === "column")
             columnRoot = url;
         galleryKeep();
@@ -88,8 +92,7 @@ Window {
     property int galleryThumbSize: 1 // 0 small, 1 medium (default), 2 large
     property bool galleryShowFilename: false
     readonly property int iconCell: Math.max(88, iconSize + 48 + Math.round((iconGridSpacing - 54) * 0.6))
-    function loadViewDefaults() {
-        const d = Prefs.viewDefaults();
+    function applyViewOptionMap(d) {
         if (!d || typeof d !== "object") return;
         if (typeof d.iconSize === "number" && d.iconSize >= 16 && d.iconSize <= 512) iconSize = d.iconSize;
         if (typeof d.iconGridSpacing === "number" && d.iconGridSpacing >= 1 && d.iconGridSpacing <= 100) iconGridSpacing = d.iconGridSpacing;
@@ -110,6 +113,37 @@ Window {
         if (typeof d.galleryThumbSize === "number" && d.galleryThumbSize >= 0 && d.galleryThumbSize <= 2) galleryThumbSize = d.galleryThumbSize;
         if (typeof d.galleryShowFilename === "boolean") galleryShowFilename = d.galleryShowFilename;
         if (typeof d.groupBy === "string" && d.groupBy !== "") setGroupBy(d.groupBy);
+    }
+    function loadViewDefaults() {
+        iconSize = Finder.iconSize;
+        iconGridSpacing = 54;
+        viewTextSize = 12;
+        iconLabelRight = false;
+        iconShowItemInfo = false;
+        showIconPreview = true;
+        iconBackgroundMode = "default";
+        iconBackgroundColor = "#ffffff";
+        iconBackgroundPicture = "";
+        applyViewOptionMap(Prefs.viewDefaults());
+    }
+    function loadFolderOptions(target) {
+        if (isPanel || searching) return;
+        loadViewDefaults();
+        if (typeof Prefs.folderOptions === "function")
+            applyViewOptionMap(Prefs.folderOptions(target));
+    }
+    function setFolderOption(key, value) {
+        if (key === "iconSize") iconSize = value;
+        else if (key === "iconGridSpacing") iconGridSpacing = value;
+        else if (key === "viewTextSize") viewTextSize = value;
+        else if (key === "iconLabelRight") iconLabelRight = value;
+        else if (key === "iconShowItemInfo") iconShowItemInfo = value;
+        else if (key === "showIconPreview") showIconPreview = value;
+        else if (key === "iconBackgroundMode") iconBackgroundMode = value;
+        else if (key === "iconBackgroundColor") iconBackgroundColor = value;
+        else if (key === "iconBackgroundPicture") iconBackgroundPicture = value;
+        if (!isPanel && !searching && typeof Prefs.setFolderOption === "function")
+            Prefs.setFolderOption(url, key, value);
     }
     readonly property int tabStrip: tabBarShown ? Finder.tabStrip : 0
     readonly property var tabNames: tabs.map((each, at) => at === tabAt ? placeName : each.name)
@@ -794,10 +828,23 @@ Window {
     property string reselect: ""
     function applyFolderView(target) {
         if (isPanel || searching) return;
-        if (typeof Prefs.effectiveViewFor !== "function") return;
-        const pref = Prefs.effectiveViewFor(target);
-        if (pref === "icon" || pref === "list" || pref === "column" || pref === "gallery")
-            view = pref;
+        let res = null;
+        if (typeof Prefs.resolveFolderView === "function")
+            res = Prefs.resolveFolderView(target);
+        else if (typeof Prefs.effectiveViewFor === "function")
+            res = { view: Prefs.effectiveViewFor(target), browseIn: false };
+        if (!res) return;
+        let want = browseView !== "" ? browseView : view;
+        if (res.view === "icon" || res.view === "list" || res.view === "column" || res.view === "gallery") {
+            want = res.view;
+            if (res.browseIn)
+                browseView = res.view;
+        }
+        if (want !== view) {
+            applyingFolderView_ = true;
+            view = want;
+            applyingFolderView_ = false;
+        }
     }
     function show_(target, from) {
         searchShown(target);
@@ -807,6 +854,7 @@ Window {
         if (from !== "" && from.toString().startsWith(target.toString()))
             reselect = safeDecode(from.toString().slice(target.toString().replace(/\/+$/, "").length + 1)).split("/")[0];
         applyFolderView(target);
+        loadFolderOptions(target);
         columnRoot = target;
         galleryAt = 0;
         url = target;
@@ -1842,7 +1890,8 @@ Window {
     readonly property bool full: visibility === Window.FullScreen
     onVisibleChanged: if (visible) App.decorate(win, Finder.windowRadius)
     Component.onCompleted: {
-        loadViewDefaults();
+        browseView = view;
+        loadFolderOptions(url);
         if (App.view === "")
             applyFolderView(url);
         tabs = [tabState()];
