@@ -67,7 +67,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -78,7 +78,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -159,7 +159,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        border.color: sheet.dark ? "#3e3e3e" : "#e0e0e0"
         clip: true
 
         // Exact macOS 27.3 ImageDiskImageAccessory.nib view (448×88 pt)
@@ -237,6 +237,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Cancel"
                     color: sheet.btnInk
                     font.family: Theme.uiFont
@@ -262,6 +263,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Save"
                     color: "#ffffff"
                     font.family: Theme.uiFont

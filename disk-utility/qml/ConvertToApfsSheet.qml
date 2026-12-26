@@ -26,8 +26,8 @@ Item {
     readonly property color ctrlPressed: dark ? "#454343" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? Theme.accent.bg : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
-    readonly property color trackFill: dark ? "#353333" : "#f0f0f0"
-    readonly property color trackRim: dark ? "#3d3b3b" : "#dfdfdf"
+    readonly property color trackFill: dark ? "#3e3e3e" : "#f0f0f0"
+    readonly property color trackRim: dark ? "#454545" : "#dfdfdf"
     readonly property color barFill: activeControls ? Theme.accent.bg : "#aaaaaa"
     readonly property color headingInk: dark ? "#fafafa" : "#060606"
     readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
@@ -73,7 +73,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -89,12 +89,12 @@ Item {
         radius: sheet.cardRadius
         color: sheet.ground
         border.width: sheet.cardRadius > 0 ? 1 : 0
-        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        border.color: sheet.dark ? "#3e3e3e" : "#e0e0e0"
         layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -222,9 +222,9 @@ Item {
             width: 440
             height: 128
             radius: 4
-            color: Theme.dark ? "#161616" : "#ffffff"
+            color: sheet.dark ? "#161616" : "#ffffff"
             border.width: 1
-            border.color: Theme.dark ? "#353535" : "#e5e5e5"
+            border.color: sheet.dark ? "#353535" : "#e5e5e5"
             clip: true
 
             ListView {
