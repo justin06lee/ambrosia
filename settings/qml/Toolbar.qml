@@ -28,22 +28,31 @@ Item {
         height: Look.toolbar
         clip: true
 
+        // Opaque backing prevents unblurred Page content on transparent window
+        // ground (such as section headings) from leaking through the blur.
+        Rectangle {
+            anchors.fill: parent
+            color: Look.window
+        }
         ShaderEffectSource {
             id: rawUnder
             visible: false
             width: parent.width
-            height: parent.height
+            height: parent.height + 24
             sourceItem: toolbar.scrolled ? toolbar.backdropSource : null
-            sourceRect: Qt.rect(0, 0, parent.width, parent.height)
+            sourceRect: Qt.rect(0, 0, parent.width, parent.height + 24)
             live: true
         }
         MultiEffect {
             visible: toolbar.backdropSource !== null && !Theme.reduceTransparency
-            anchors.fill: parent
+            x: 0
+            y: 0
+            width: parent.width
+            height: parent.height + 24
             source: rawUnder
             blurEnabled: true
-            blur: 0.85
-            blurMax: 32
+            blur: 0.72
+            blurMax: 48
             autoPaddingEnabled: false
         }
         Rectangle {
@@ -52,17 +61,17 @@ Item {
                 GradientStop {
                     position: 0.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#c4302d2c" : "#c8ffffff")
+                         : (Look.dark ? "#88353331" : "#b2ffffff")
                 }
                 GradientStop {
-                    position: 0.65
+                    position: 0.60
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#cf302d2c" : "#daffffff")
+                         : (Look.dark ? "#a6353331" : "#c8ffffff")
                 }
                 GradientStop {
                     position: 1.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#d8302d2c" : "#e8ffffff")
+                         : (Look.dark ? "#c0353331" : "#dcffffff")
                 }
             }
         }

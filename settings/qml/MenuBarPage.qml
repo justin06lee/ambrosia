@@ -359,7 +359,7 @@ Page {
         Row {
             anchors.right: parent.right
             y: 11.5
-            spacing: 8
+            spacing: Look.footerSpacing
             PushButton {
                 text: qsTr("Menu Bar Controls\u2026")
                 onClicked: page.settings.choose("controls")
