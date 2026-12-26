@@ -230,8 +230,8 @@ Item {
                 TextInput {
                     id: sizeInput
                     anchors.fill: parent
-                    anchors.leftMargin: 6.5
-                    anchors.rightMargin: 6.5
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
                     text: sheet.sizeText
                     onTextChanged: sheet.sizeText = text
                     color: sheet.labelInk
@@ -410,10 +410,12 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
@@ -432,10 +434,12 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Save"
                 color: "#ffffff"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 font.weight: Font.Medium
@@ -453,13 +457,14 @@ Item {
         color: area.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
         Text {
-            x: 9.5
+            x: 10
             width: parent.width - 26
             height: parent.height
             text: pop.value
             color: sheet.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
