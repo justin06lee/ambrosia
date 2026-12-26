@@ -112,6 +112,7 @@ Window {
             Label {
                 x: 84
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 width: parent.width - x - 16
                 elide: Text.ElideRight
                 text: win.told.family
@@ -151,10 +152,10 @@ Window {
             // As large as fits: a font with tall lines is drawn smaller.
             Text {
                 visible: win.showing === "sample"
-                x: 16
-                y: 4
-                width: parent.width - 32
-                height: parent.height - 8
+                x: 18
+                y: 2
+                width: parent.width - 36
+                height: parent.height - 10
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 wrapMode: Text.WrapAnywhere
@@ -165,7 +166,8 @@ Window {
                 font.family: win.told.loaded
                 font.styleName: win.style?.name ?? ""
                 font.pixelSize: 36
-                lineHeight: 0.96
+                font.letterSpacing: -0.4
+                lineHeight: 0.97
                 renderType: Text.NativeRendering
                 color: win.looksActive ? (Look.dark ? "#e2e1e1" : "#2c2c2c") : Look.textInactive
             }
@@ -226,8 +228,9 @@ Window {
                     color: Look.dark ? "#a5a5a4" : "#6e6e6e"
                 }
                 Label {
-                    x: 37.5
+                    x: 37
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     style: Theme.text.caption
                     font.weight: 700
                     color: Theme.color.label.secondary
@@ -271,18 +274,19 @@ Window {
             }
             Row {
                 visible: win.alreadyInstalled && win.validationReady && !failed.visible
-                x: 16
+                x: 17
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 spacing: 8
                 Glyph {
-                    y: 2
+                    y: 1
                     name: "infoRing"
-                    size: 13
+                    size: 12
                     color: Theme.color.label.secondary
                 }
                 Label {
                     style: Theme.text.caption
-                    font.weight: 500
+                    font.weight: Look.dark ? 500 : 400
                     color: Theme.color.label.secondary
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14
@@ -294,21 +298,21 @@ Window {
                 anchors.right: parent.right
                 anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 8.5
+                spacing: 8
                 PushButton {
-                    width: 86
+                    width: 86.5
                     onFooter: true
                     text: qsTr("Keep Both")
                     onClicked: win.install()
                 }
                 PushButton {
-                    width: 50
+                    width: 50.5
                     onFooter: true
                     text: qsTr("Skip")
                     onClicked: win.close()
                 }
                 PushButton {
-                    width: 72
+                    width: 72.5
                     onFooter: true
                     text: qsTr("Replace")
                     enabled: win.canReplace
