@@ -12,12 +12,12 @@ PreferencesWindow {
     wide: 600
     property bool forceFocus: false
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#31302e" : "#ffffff"
-    ground: dark ? "#282726" : "#ffffff"
-    hairline: dark ? "#3a3938" : "#e8e8e8"
-    readonly property color ruleColor: dark ? "#414140" : "#e9e9e9"
-    readonly property color checkOff: dark ? "#414140" : "#e9e9e9"
-    readonly property color btnFill: dark ? "#3b3a39" : "#efefef"
+    strip: dark ? "#2d2d2c" : "#ffffff"
+    ground: dark ? "#242323" : "#ffffff"
+    hairline: dark ? "#383636" : "#e8e8e8"
+    readonly property color ruleColor: dark ? "#3f3d3d" : "#e9e9e9"
+    readonly property color checkOff: dark ? "#3f3e3d" : "#e9e9e9"
+    readonly property color btnFill: dark ? "#383737" : "#efefef"
 
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -28,15 +28,15 @@ PreferencesWindow {
 
     component Name: Text {
         property real mid
-        property real rightEdge: 311.5
+        property real rightEdge: 312
         x: rightEdge - implicitWidth
         y: mid - height / 2 + 0.5
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: settings.dark ? 450 : 400
+        font.weight: 400
         font.letterSpacing: Theme.trackingFor(13)
-        font.variableAxes: ({ "opsz": 13 })
+        font.variableAxes: Theme.axesFor(13, settings.dark)
         renderType: Text.NativeRendering
     }
 
@@ -46,6 +46,8 @@ PreferencesWindow {
             implicitHeight: 160.5
             PrefCheck {
                 x: 102.5; y: 22
+                gap: 5
+                labelOffset: 0
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -55,6 +57,8 @@ PreferencesWindow {
             }
             PrefCheck {
                 x: 102.5; y: 48.5
+                gap: 5
+                labelOffset: 0
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -75,14 +79,15 @@ PreferencesWindow {
                 color: resetTap.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {
                     anchors.centerIn: parent
+                    anchors.horizontalCenterOffset: -0.5
                     anchors.verticalCenterOffset: 0.5
                     text: resetWarnBtn.done ? "Warnings Reset" : "Reset Warnings"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: settings.dark ? 450 : 400
+                    font.weight: 400
                     font.letterSpacing: Theme.trackingFor(13)
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
@@ -97,7 +102,7 @@ PreferencesWindow {
                 Timer { id: resetWarnTimer; interval: 2000; onTriggered: resetWarnBtn.done = false }
             }
 
-            Name { text: "Maximum search results:"; mid: 126 }
+            Name { text: "Maximum search results:"; mid: 126.5 }
             Rectangle {
                 id: maxBox
                 x: 322; y: 114.5
@@ -142,7 +147,7 @@ PreferencesWindow {
                     font.pixelSize: 13
                     font.weight: 400
                     font.letterSpacing: Theme.trackingFor(13)
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     color: settings.colors.label.primary
                     selectionColor: settings.dark ? "#3f638b" : "#b3d7ff"
                     selectedTextColor: settings.colors.label.primary
@@ -230,7 +235,7 @@ PreferencesWindow {
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.weight: 400
                     font.letterSpacing: Theme.trackingFor(13)
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
