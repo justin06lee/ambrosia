@@ -246,8 +246,8 @@ Item {
                 }
             }
             Label {
-                anchors { left: parent.left; leftMargin: 28; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
-                font.weight: 500
+                anchors { left: parent.left; leftMargin: 26; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
+                font.weight: 400
                 text: toolbar.finder.placeName
                 elide: Text.ElideRight
                 color: Theme.color.label.primary
@@ -438,7 +438,8 @@ Item {
         elide: Text.ElideRight
         text: toolbar.finder.placeName
         style: Theme.text.title3
-        font.weight: 700
+        font.weight: 600
+        font.letterSpacing: Theme.text.title3.tracking
         color: toolbar.finder.looksActive ? Finder.toolbarTitleInk : Theme.color.label.tertiary
 
         function openPathPopup() {

@@ -80,7 +80,7 @@ QtObject {
     readonly property int columnTop: 52      // the dividers' top, under the toolbar
     readonly property int columnRowsTop: 58
     readonly property int columnRow: 22
-    readonly property real columnInset: 13   // a selection's left/right inset (pill w=207.5pt)
+    readonly property real columnInset: 11.5 // a selection's left/right inset (pill w=208pt)
     readonly property int columnIcon: 16
     readonly property int columnIconX: 19
     readonly property real columnText: 40.5
