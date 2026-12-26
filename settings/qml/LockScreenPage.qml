@@ -79,18 +79,18 @@ Page {
                 visible: Power.displayOffAdapter === 0
                 x: Look.boxPadding
                 y: Look.boxPadding + 19.5
-                width: 11
-                height: 10
+                width: 11.5
+                height: 10.5
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeWidth: -1
-                    fillColor: Look.dark ? "#ffd60a" : "#f5c400"
-                    PathSvg { path: "M5.5 0.5 L10.7 9.5 Q11 10 10.4 10 L0.6 10 Q0 10 0.3 9.5 Z" }
+                    fillColor: Look.dark ? "#ffd60a" : "#f5c200"
+                    PathSvg { path: "M6.0 0.5 L11.7 10.4 Q12 11 11.3 11 L0.7 11 Q0 11 0.3 10.4 Z" }
                 }
                 ShapePath {
                     strokeWidth: -1
                     fillColor: "#1d1d1d"
-                    PathSvg { path: "M4.9 3.6 h1.2 v3.1 h-1.2 Z M4.9 7.5 h1.2 v1.2 h-1.2 Z" }
+                    PathSvg { path: "M5.35 3.9 h1.3 v3.4 h-1.3 Z M5.35 8.2 h1.3 v1.3 h-1.3 Z" }
                 }
             }
             PopUpButton {

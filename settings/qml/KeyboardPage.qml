@@ -73,12 +73,12 @@ Page {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
-                spacing: 4
+                spacing: 3
                 Label { text: qsTr("Press") }
                 Glyph {
                     anchors.verticalCenter: parent.verticalCenter
                     name: "globeKey"
-                    size: 16
+                    size: 15
                     color: Theme.color.label.primary
                 }
                 Label { text: qsTr("key to") }
@@ -197,13 +197,14 @@ Page {
             Label {
                 x: 38
                 anchors.verticalCenter: parent.verticalCenter
-                width: dictSwitch.x - x - 3
+                width: dictSwitch.x - x - 4
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
+                font.pixelSize: 10
                 color: Theme.color.label.secondary
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 14
-                text: qsTr("Use Dictation wherever you can type text. To start dictation, use the shortcut or select Start Dictation from the Edit menu.")
+                lineHeight: 13
+                text: qsTr("Use Dictation wherever you can type text. To start dictating, use the shortcut or select Start Dictation from the Edit menu.")
             }
             Switch {
                 id: dictSwitch
@@ -245,13 +246,13 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Microphone source")
             }
             PopUpButton {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
+                anchors.verticalCenterOffset: -0.5
                 items: {
                     const out = [{ text: qsTr("Automatic"), value: "auto" }];
                     for (let i = 0; i < Sound.inputs.length; i++) {
