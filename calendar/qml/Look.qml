@@ -96,7 +96,7 @@ QtObject {
     readonly property real hour: 35.1
     readonly property real dayColumn: 0.585
     readonly property int panelMonthX: 7
-    readonly property int panelMonthY: 70
+    readonly property int panelMonthY: 68
     readonly property int dayNameY: 109
 
     // By year: months four across, 227 apart from 27.5 across, 159.5 apart
@@ -132,6 +132,7 @@ QtObject {
     // The day clicked on (where a paste goes): ours.
     readonly property color cellPicked: dark ? "#383533" : "#e9eef6"
     readonly property color line: hiContrast ? (dark ? "#787878" : "#9e9e9e") : (dark ? "#404040" : "#e6e6e6")
+    readonly property color hourLine: hiContrast ? line : (dark ? "#404040" : "#08000000")
     readonly property color allDayRuleColor: hiContrast ? (dark ? "#828282" : "#8e8e8e") : (dark ? "#404040" : "#d8d8d8")
     readonly property color headRule: hiContrast ? (dark ? "#8a8a8a" : "#85848a") : (dark ? "#4c4c4c" : "#c7c6cc")
     readonly property color panel: dark ? Theme.tintGround("#2c2a29", 0.035, true) : "#efefee"

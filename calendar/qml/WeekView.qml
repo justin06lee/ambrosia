@@ -116,9 +116,10 @@ Item {
             month: week.window.day
             cellHeight: 18
             lettersHeight: 17
+            daysGap: 2.0
             size: 11
             lettersSize: 11
-            weekendWeight: 500
+            weekendWeight: 700
             disc: 20
             onPicked: (day) => week.window.goTo(day)
         }
@@ -245,9 +246,10 @@ Item {
             height: Look.weekHead
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
+                anchors.horizontalCenterOffset: head.today ? 3.0 : 1
                 y: 13.5
                 height: 26
-                spacing: head.today ? 6 : 5
+                spacing: 5
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Logic.weekdays[head.weekday].slice(0, 3)
@@ -257,7 +259,7 @@ Item {
                 }
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: head.today ? Math.max(26, number.width + 10) : number.width
+                    width: head.today ? 26 : number.width
                     height: 26
                     radius: 13
                     color: !head.today ? "transparent" : week.front ? Look.red : Look.todayOff
@@ -310,7 +312,7 @@ Item {
         }
     }
     Label {
-        x: Look.gutter - Look.gutterEnd - width
+        x: Look.gutter - 3.5 - width
         y: Look.weekHead + 1 + (Look.allDay - height) / 2
         text: "all-day"
         font.pixelSize: 11
@@ -477,7 +479,7 @@ Item {
                 readonly property var said: index === 23 ? ({ text: App.hour24 ? "24:00" : "12", half: App.hour24 ? "" : "AM" }) : Logic.hourLabel(index + 1, App.hour24)
                 y: Math.round((index + 1) * week.hourHeight * 2) / 2
                 width: flick.width
-                Rectangle { x: Look.gutter; width: Math.max(0, week.gridRight - x); height: 1; color: Look.line }
+                Rectangle { x: Look.gutter; width: Math.max(0, week.gridRight - x); height: 1; color: Look.hourLine }
                 Row {
                     // Hide only labels behind the red now-time badge; let Flickable clip top/bottom naturally.
                     visible: (week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18)
@@ -760,10 +762,11 @@ Item {
             }
             Rectangle {
                 x: Look.gutter
+                y: -0.5
                 width: Math.max(0, week.gridRight - x)
-                height: 1
+                height: 2
                 color: Look.red
-                opacity: 0.35
+                opacity: Look.dark ? 0.24 : 0.085
             }
             Rectangle {
                 x: week.columnX(Math.max(0, week.todayColumn))
