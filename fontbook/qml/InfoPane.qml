@@ -120,6 +120,7 @@ Item {
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: part.title
                 font.pixelSize: 15
                 font.weight: 700
@@ -128,8 +129,9 @@ Item {
             Glyph {
                 x: parent.width - width - 5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 1
                 name: part.isOpen ? "chevronDown" : "chevronRight"
-                size: 12
+                size: 11
                 weight: 2.2
                 color: Look.infoHeading
             }
@@ -217,9 +219,10 @@ Item {
                 text: pane.family?.family ?? ""
                 font.pixelSize: 17
                 font.weight: 700
+                font.letterSpacing: 0
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
-            Item { width: 1; height: 2 }
+            Item { width: 1; height: 2.5 }
             Label {
                 height: pane.onTypefacePage ? 19 : implicitHeight
                 verticalAlignment: Text.AlignVCenter
@@ -227,7 +230,7 @@ Item {
                     ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
                     : Book.stylesText(pane.family?.styles.length ?? 0)
                 font.pixelSize: pane.onTypefacePage ? 15 : 13
-                font.weight: Theme.dark ? 500 : 400
+                font.weight: 400
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
             Item { visible: pane.onTypefacePage; width: 1; height: 2 }

@@ -17,7 +17,7 @@ Rectangle {
     radius: 6
     color: primary ? (tap.pressed ? Theme.accent.pressed : Theme.accent.bg)
                    : alert ? (tap.pressed ? (Theme.dark ? "#5b5959" : "#cecece") : (Theme.dark ? "#504f4f" : "#e0e0e0"))
-                           : (tap.pressed ? (Theme.dark ? "#4e4744" : "#dcdcdc") : (Theme.dark ? "#433d3a" : "#efefef"))
+                           : (tap.pressed ? (Theme.dark ? "#4e4744" : "#dcdcdc") : (Theme.dark ? "#3e3b3a" : "#efefef"))
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: primary ? (Theme.dark ? "#ffffff" : "#1c1c1e") : (Theme.dark ? "#9a9a9a" : "#444444")
     opacity: enabled ? 1 : 0.45
@@ -41,8 +41,9 @@ Rectangle {
     Label {
         id: label
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: 0.5
         text: button.text
-        font.weight: button.primary ? 600 : (button.alert ? 500 : (Theme.dark ? 500 : 400))
+        font.weight: button.primary ? 600 : (button.alert ? 500 : 400)
         color: button.primary ? Theme.accent.fg : button.alert ? (Theme.dark ? "#e7e7e7" : "#242424") : Theme.color.label.primary
     }
     MouseArea {
