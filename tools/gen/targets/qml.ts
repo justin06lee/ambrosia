@@ -151,13 +151,16 @@ QtObject {
         return (-0.0223 + 0.185 * Math.exp(-0.1745 * s)) * s;
     }
 
-    // Variable font axes: optical size + per-mode grade (GRAD=560 in Dark and
-    // GRAD=465 in Light match macOS CoreText stem density with 0 px change to
-    // glyph advance widths; safely ignored on fonts without GRAD).
-    function axesFor(size, darkOverride) {
+    // Variable font axes: optical size + per-mode grade. Regular (weight <= 400)
+    // uses GRAD=560 in Dark and GRAD=465 in Light to match macOS CoreText stem
+    // density with 0 px advance change; Medium/Bold (weight >= 500) uses a
+    // gentler grade (450 Dark / 400 Light) so medium labels don't double-boost.
+    function axesFor(size, darkOverride, weight) {
         const isDark = darkOverride !== undefined ? Boolean(darkOverride) : dark;
         const o = Math.max(8, Math.round(Number(size) > 0 ? Number(size) : 13));
-        return ({ "opsz": o, "GRAD": isDark ? 560 : 465 });
+        const w = weight !== undefined ? Number(weight) : 400;
+        const grad = w >= 500 ? (isDark ? 450 : 400) : (isDark ? 560 : 465);
+        return ({ "opsz": o, "GRAD": grad });
     }
 
     // Resolves a wallpaper setting to a #rrggbb tint color: solid "#rrggbb"

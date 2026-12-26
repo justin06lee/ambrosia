@@ -139,9 +139,9 @@ Window {
         property bool forcedFocus: false
         signal took(int value)
         x: 89
-        y: mid - settings.bar - 12
+        y: mid - settings.bar - 11.5
         width: 40
-        height: 24
+        height: 23
         radius: 6
         color: settings.fieldFill
         border.width: 1
@@ -398,12 +398,11 @@ Window {
                 Rectangle {
                     anchors.fill: parent
                     radius: 5.5
-                    color: !segTab.on ? "transparent" : settings.dark ? "#585755" : "#ffffff"
+                    color: !segTab.on ? "transparent" : settings.dark ? "#585755" : "#f7f7f7"
                     border.width: segTab.on ? 0.5 : 0
-                    border.color: settings.dark ? "#858382" : "#dcdcdc"
+                    border.color: settings.dark ? "#858382" : "#d0d0d0"
                     Text {
                         anchors.centerIn: parent
-                        anchors.verticalCenterOffset: 0.5
                         text: segTab.modelData
                         color: settings.ink
                         font.family: Theme.uiFont
@@ -433,7 +432,7 @@ Window {
 
         Heading { mid: 175; text: "Window Size" }
         Line { x: 43; mid: 198; text: "Width:" }
-        NumberField { mid: 197.5; value: Prefs.columns; least: 20; most: 400; forcedFocus: settings.forceFocus; onTook: (value) => Prefs.columns = value }
+        NumberField { mid: 198; value: Prefs.columns; least: 20; most: 400; forcedFocus: settings.forceFocus; onTook: (value) => Prefs.columns = value }
         Line { x: 137; mid: 198; text: "characters" }
         Line { x: 43; mid: 226; text: "Height:" }
         NumberField { mid: 226; value: Prefs.lines; least: 5; most: 200; onTook: (value) => Prefs.lines = value }

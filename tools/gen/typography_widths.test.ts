@@ -30,14 +30,19 @@ describe("macOS 27.3 small-text width & optical-size invariants (10–13 pt)", (
         expect(fn(26)).toBeLessThan(0);
     });
 
-    test("Theme.axesFor applies opsz and Light/Dark GRAD (465/560) without changing advance width", () => {
+    test("Theme.axesFor applies opsz and weight-aware Light/Dark GRAD (465/560 Regular, 400/450 Medium+)", () => {
         const themeQml = readFileSync("dist/qml/Ambrosia/Theme.qml", "utf8");
-        const m = themeQml.match(/function axesFor\(size, darkOverride\)\s*\{([\s\S]*?)\n\s*\}/);
+        const m = themeQml.match(/function axesFor\(size, darkOverride, weight\)\s*\{([\s\S]*?)\n\s*\}/);
         expect(m).not.toBeNull();
-        const fn = new Function("size", "darkOverride", "dark", m?.[1] ?? "") as (s: number, d?: boolean, dk?: boolean) => Record<string, number>;
-        expect(fn(13, false, false)).toEqual({ opsz: 13, GRAD: 465 });
-        expect(fn(13, true, false)).toEqual({ opsz: 13, GRAD: 560 });
-        expect(fn(11, undefined, true)).toEqual({ opsz: 11, GRAD: 560 });
+        const fn = new Function("size", "darkOverride", "weight", "dark", m?.[1] ?? "") as (s: number, d?: boolean, w?: number, dk?: boolean) => Record<string, number>;
+        expect(fn(13, false, undefined, false)).toEqual({ opsz: 13, GRAD: 465 });
+        expect(fn(13, true, undefined, false)).toEqual({ opsz: 13, GRAD: 560 });
+        expect(fn(11, undefined, undefined, true)).toEqual({ opsz: 11, GRAD: 560 });
+        expect(fn(13, false, 400, false)).toEqual({ opsz: 13, GRAD: 465 });
+        expect(fn(13, true, 400, false)).toEqual({ opsz: 13, GRAD: 560 });
+        expect(fn(13, false, 500, false)).toEqual({ opsz: 13, GRAD: 400 });
+        expect(fn(13, true, 500, false)).toEqual({ opsz: 13, GRAD: 450 });
+        expect(fn(11, undefined, 600, true)).toEqual({ opsz: 11, GRAD: 450 });
     });
 
     test("every Label.qml binds variableAxes opsz and Theme.trackingFor(_opsz) without binding loops", () => {

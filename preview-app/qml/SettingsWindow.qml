@@ -73,7 +73,7 @@ PreferencesWindow {
                 width: 58.5
                 height: 24
                 radius: 7
-                color: reset.pressed ? (settings.dark ? "#444343" : "#dcdcdc") : settings.dark ? "#353333" : "#ebebeb"
+                color: reset.pressed ? (settings.dark ? "#444343" : "#dcdcdc") : settings.dark ? "#383737" : "#ebebeb"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Reset"
                 Text {

@@ -106,9 +106,9 @@ Item {
             onClosed: panel.window.takeKeys()
         }
         Rectangle {
-            x: 10
+            x: 12
             y: 23
-            width: parent.width - 20
+            width: parent.width - 24.5
             height: 1
             color: Look.boxRule
         }
@@ -116,7 +116,7 @@ Item {
             id: drawing
             x: 3
             y: 26
-            width: parent.width - 7
+            width: parent.width - 6
             height: parent.height - y - 2.5
         }
     }

@@ -26,8 +26,8 @@ Item {
 
     Repeater {
         model: Look.dark
-            ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
-            : [{ pad: 1.0, dy: 0.5, col: "#08000000" }, { pad: 0.5, dy: 0.25, col: "#0c000000" }]
+            ? [{ pad: 1.0, dy: 0.5, col: "#0c000000" }]
+            : [{ pad: 0.5, dy: 0.5, col: "#06000000" }]
         Rectangle {
             required property var modelData
             x: -modelData.pad
@@ -50,10 +50,12 @@ Item {
                 y1: 0
                 x2: 0
                 y2: capsule.height
-                GradientStop { position: 0.0; color: Look.capsuleRim }
-                GradientStop { position: 0.34; color: Look.capsule }
-                GradientStop { position: 0.68; color: Look.capsule }
-                GradientStop { position: 1.0; color: Look.capsuleRimBottom }
+                GradientStop { position: 0.0; color: "#7c7b78" }
+                GradientStop { position: 0.12; color: "#545350" }
+                GradientStop { position: 0.28; color: "#3d3c3a" }
+                GradientStop { position: 0.72; color: "#3d3c3a" }
+                GradientStop { position: 0.88; color: "#545350" }
+                GradientStop { position: 1.0; color: "#666462" }
             }
             PathSvg { path: capsule.pillPath }
         }
@@ -61,41 +63,23 @@ Item {
     Rectangle {
         visible: Look.dark
         anchors.fill: parent
-        anchors.margins: 1
-        radius: Math.max(0, capsule.cornerRadius - 1)
+        anchors.margins: 0.75
+        radius: Math.max(0, capsule.cornerRadius - 0.75)
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#5a5a57" }
-            GradientStop { position: 0.14; color: "#52514f" }
-            GradientStop { position: 0.84; color: "#51504d" }
-            GradientStop { position: 1.0; color: "#585655" }
+            GradientStop { position: 0.0; color: "#585755" }
+            GradientStop { position: 0.12; color: "#51504e" }
+            GradientStop { position: 0.86; color: "#504f4d" }
+            GradientStop { position: 1.0; color: "#565553" }
         }
     }
 
-    Shape {
-        visible: !Look.dark && capsule.pillPath !== ""
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeWidth: -1
-            fillGradient: LinearGradient {
-                x1: 0
-                y1: 0
-                x2: 0
-                y2: capsule.height
-                GradientStop { position: 0.0; color: "#ffffff" }
-                GradientStop { position: 0.28; color: "#d4d4d4" }
-                GradientStop { position: 0.72; color: "#d4d4d4" }
-                GradientStop { position: 1.0; color: "#ffffff" }
-            }
-            PathSvg { path: capsule.pillPath }
-        }
-    }
     Rectangle {
         visible: !Look.dark
         anchors.fill: parent
-        anchors.margins: 1
-        radius: Math.max(0, capsule.cornerRadius - 1)
+        radius: capsule.cornerRadius
         color: Look.capsule
+        border.width: 0.5
+        border.color: "#ebebeb"
     }
 
     Rectangle {
