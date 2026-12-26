@@ -111,11 +111,11 @@ Rectangle {
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: button.colors.label.primary
-            strokeWidth: button.small ? 1.35 : 1.5
+            strokeWidth: button.small ? 1.35 : 1.55
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: button.small ? "M2.5 4.2L5.0 1.8l2.5 2.4M2.5 6.8L5.0 9.2l2.5-2.4" : "M3.4 4.8L6 2.2l2.6 2.6M3.4 7.2L6 9.8l2.6-2.6" }
+            PathSvg { path: button.small ? "M2.5 4.2L5.0 1.8l2.5 2.4M2.5 6.8L5.0 9.2l2.5-2.4" : "M3.2 4.5L6 1.7l2.8 2.8M3.2 7.5L6 10.3l2.8-2.8" }
         }
     }
     TapHandler { onTapped: button.open() }

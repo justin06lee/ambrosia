@@ -285,9 +285,11 @@ Rectangle {
             }
             Glyph {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -0.5
+                anchors.verticalCenterOffset: 0.5
                 name: "chevronLeft"
-                size: 11.5
-                weight: 1.55
+                size: 13.5
+                weight: 1.65
                 color: bar.btnText
             }
             MouseArea {
@@ -326,9 +328,11 @@ Rectangle {
             }
             Glyph {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: 0.5
+                anchors.verticalCenterOffset: 0.5
                 name: "chevronRight"
-                size: 11.5
-                weight: 1.55
+                size: 13.5
+                weight: 1.65
                 color: bar.btnText
             }
             MouseArea {

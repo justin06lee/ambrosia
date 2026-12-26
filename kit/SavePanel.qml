@@ -369,7 +369,7 @@ Window {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
             text: button.text
-            font.weight: button.lit ? 500 : 400
+            font.weight: button.lit ? 600 : 400
             color: button.lit ? Theme.accent.fg : panel.ink
             opacity: button.enabled ? 1 : 0.35
         }
@@ -420,7 +420,7 @@ Window {
             Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
             Keys.onPressed: (event) => panel.typed(event)
 
-            Words { x: 92 - implicitWidth; y: 48.5 + (24 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
+            Words { x: 90 - implicitWidth; y: 48.5 + (24 - height) / 2; text: panel.job?.prompt ?? "Save As:"; color: panel.quiet }
             Item {
                 x: 100
                 y: 48
@@ -444,8 +444,8 @@ Window {
                 }
                 TextInput {
                     id: input
-                    x: 7
-                    width: parent.width - 14
+                    x: 6
+                    width: parent.width - 12
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     clip: true
@@ -471,7 +471,7 @@ Window {
                     }
                 }
             }
-            Words { x: 93 - implicitWidth; y: 84 + (24 - height) / 2; text: "Tags:"; color: panel.quiet }
+            Words { x: 90 - implicitWidth; y: 84 + (24 - height) / 2; text: "Tags:"; color: panel.quiet }
             Item {
                 x: 100
                 y: 84
@@ -619,7 +619,7 @@ Window {
                     }
                 }
             }
-            Words { x: 92 - implicitWidth; y: 120 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
+            Words { x: 90 - implicitWidth; y: 120 + (24 - height) / 2; text: "Where:"; color: panel.quiet }
             PrefPopup {
                 id: where
                 x: 100
