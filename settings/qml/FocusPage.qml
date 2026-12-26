@@ -77,7 +77,7 @@ Page {
     function badgeFor(k) {
         if (activeMode === k) {
             if (dndUntil > Date.now()) {
-                const fmt = (Preferences.all.clock24 ?? false) ? "HH:mm" : "h:mm AP";
+                const fmt = (Preferences.all.clock24 ?? false) ? "HH:mm" : "h:mm\u202FAP";
                 return qsTr("Until ") + Qt.formatTime(new Date(dndUntil), fmt);
             }
             return qsTr("On");

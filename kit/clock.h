@@ -106,8 +106,10 @@ inline QString kitFormatTimeShort(const QTime &t, const QLocale &locale = QLocal
     if (pref == 1)
         return locale.toString(t, QStringLiteral("HH:mm"));
     if (pref == 0)
-        return locale.toString(t, QStringLiteral("h:mm AP"));
-    return locale.toString(t, QLocale::ShortFormat);
+        return locale.toString(t, QStringLiteral("h:mm\u202FAP"));
+    QString s = locale.toString(t, QLocale::ShortFormat);
+    static const QRegularExpression ampm(QStringLiteral(" (?=(?:AM|PM|am|pm)$)"));
+    return s.replace(ampm, QStringLiteral("\u202F"));
 }
 
 inline QString kitFormatTimeSeconds(const QTime &t, const QLocale &locale = QLocale())
@@ -116,11 +118,13 @@ inline QString kitFormatTimeSeconds(const QTime &t, const QLocale &locale = QLoc
     if (pref == 1)
         return locale.toString(t, QStringLiteral("HH:mm:ss"));
     if (pref == 0)
-        return locale.toString(t, QStringLiteral("h:mm:ss AP"));
+        return locale.toString(t, QStringLiteral("h:mm:ss\u202FAP"));
     static const QRegularExpression zone(QStringLiteral("\\s*t+\\s*"));
     QString fmt = locale.timeFormat(QLocale::LongFormat);
     fmt.replace(zone, QStringLiteral(" "));
-    return locale.toString(t, fmt.trimmed());
+    QString s = locale.toString(t, fmt.trimmed());
+    static const QRegularExpression ampm(QStringLiteral(" (?=(?:AM|PM|am|pm)$)"));
+    return s.replace(ampm, QStringLiteral("\u202F"));
 }
 
 inline bool kitDayFirst()

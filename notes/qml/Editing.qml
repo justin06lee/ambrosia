@@ -144,7 +144,7 @@ QtObject {
     function insertDateTime() {
         if (window.open === null || !window.editable || !pane.edit)
             return;
-        const stamp = Qt.formatDateTime(new Date(), App.hour24 ? "yyyy-MM-dd HH:mm" : "MMM d, yyyy 'at' h:mm AP");
+        const stamp = Qt.formatDateTime(new Date(), App.hour24 ? "yyyy-MM-dd HH:mm" : "MMM d, yyyy 'at' h:mm\u202FAP");
         pane.edit.remove(pane.edit.selectionStart, pane.edit.selectionEnd);
         pane.edit.insert(pane.edit.cursorPosition, stamp);
     }

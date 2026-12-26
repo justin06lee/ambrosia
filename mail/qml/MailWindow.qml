@@ -427,7 +427,7 @@ Window {
         }]).sort((a, b) => a.sendAt - b.sendAt);
         saveScheduledEmails(next);
         const d = new Date(sendAtMs);
-        remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm AP");
+        remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
         remindToastTimer.restart();
     }
     function sendScheduledEmailNow(id) {
@@ -477,7 +477,7 @@ Window {
         let label = "";
         if (preset === "1h") {
             d.setHours(d.getHours() + 1, d.getMinutes(), 0, 0);
-            label = "in 1 hour (" + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm AP") + ")";
+            label = "in 1 hour (" + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP") + ")";
         } else if (preset === "tonight") {
             if (d.getHours() >= 21) d.setDate(d.getDate() + 1);
             d.setHours(21, 0, 0, 0);
@@ -1977,7 +1977,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property var firstItem: win.scheduledEmails.length > 0 ? win.scheduledEmails[0] : null
                     text: firstItem
-                        ? ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm AP"))
+                        ? ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm\u202FAP"))
                         : ""
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: Look.ink; renderType: Text.NativeRendering

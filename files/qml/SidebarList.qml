@@ -101,11 +101,11 @@ Flickable {
                             x: list.leading + Finder.sidebarIconX - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             name: row.modelData.glyph ?? ""
-                            size: row.modelData.glyph === "shared" ? 23.5 : Finder.sidebarGlyph
+                            size: Finder.sidebarGlyph
                             readonly property bool accentIcon: section.modelData.title === "" || section.modelData.title === "Favorites"
                             color: drop.containsDrag ? Theme.accent.fg
                                 : accentIcon ? Finder.sidebarAccent
-                                : (Theme.dark ? Qt.rgba(1, 1, 1, 0.72) : Qt.rgba(0, 0, 0, 0.56))
+                                : (Theme.dark ? "#bfbdc1" : "#86868c")
                         }
                         Rectangle {
                             // A tag's color dot.
@@ -125,9 +125,9 @@ Flickable {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             text: row.modelData.name
-                            font.weight: row.current ? Font.DemiBold : Font.Medium
+                            font.weight: row.current ? Font.DemiBold : Font.Normal
                             elide: Text.ElideRight
-                            color: drop.containsDrag ? Theme.accent.fg : Theme.color.label.primary
+                            color: drop.containsDrag ? Theme.accent.fg : (Theme.dark ? "#ffffff" : "#000000")
                         }
                         // A tag being renamed (its menu's Rename): a field
                         // over its name. Return or a click elsewhere takes

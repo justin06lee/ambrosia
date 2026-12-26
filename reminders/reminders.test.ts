@@ -141,9 +141,9 @@ describe("days", () => {
     });
     test("a due date in words", () => {
         expect(R.dueText({ date: "2026-12-10", time: "" }, now, false)).toBe("Today");
-        expect(R.dueText({ date: "2026-12-11", time: "09:05" }, now, false)).toBe("Tomorrow, 9:05 AM");
-        expect(R.dueText({ date: "2026-12-09", time: "00:30" }, now, false)).toBe("Yesterday, 12:30 AM");
-        expect(R.dueText({ date: "2026-12-25", time: "17:00" }, now, false)).toBe("12/25/26, 5:00 PM");
+        expect(R.dueText({ date: "2026-12-11", time: "09:05" }, now, false)).toBe("Tomorrow, 9:05\u202FAM");
+        expect(R.dueText({ date: "2026-12-09", time: "00:30" }, now, false)).toBe("Yesterday, 12:30\u202FAM");
+        expect(R.dueText({ date: "2026-12-25", time: "17:00" }, now, false)).toBe("12/25/26, 5:00\u202FPM");
         expect(R.dueText({ date: "2026-12-25", time: "17:00" }, now, true)).toBe("12/25/26, 17:00");
         expect(R.dueText({ date: "2026-12-25", time: "" }, now, false, (day: string) => "25.12." + day.slice(0, 4))).toBe("25.12.2026");
     });
@@ -194,8 +194,8 @@ describe("what is listed", () => {
         expect(titles(parts)).toEqual([["", ["Rent", "Milk"]], ["Morning", ["Standup"]], ["Afternoon", ["Dentist"]], ["Tonight", ["Dinner"]]]);
         expect(parts[0].rows[0].late).toBe(true);
         expect([parts[0].rows[0].note, parts[0].rows[0].info]).toEqual(["", "Home – 12/8/26"]);
-        expect([parts[1].rows[0].info, parts[1].rows[0].late]).toEqual(["Work – Today, 9:00 AM", true]);
-        expect([parts[2].rows[0].note, parts[2].rows[0].info, parts[2].rows[0].late]).toEqual(["Bring the card", "Home – Today, 3:00 PM", false]);
+        expect([parts[1].rows[0].info, parts[1].rows[0].late]).toEqual(["Work – Today, 9:00\u202FAM", true]);
+        expect([parts[2].rows[0].note, parts[2].rows[0].info, parts[2].rows[0].late]).toEqual(["Bring the card", "Home – Today, 3:00\u202FPM", false]);
         // The three stand though nothing is in them.
         expect(titles(R.sections([home()], "today", now, { groupByTime: true })).map(part => part[0])).toEqual(["", "Morning", "Afternoon", "Tonight"]);
         expect(titles(R.sections([list("x", "X", [])], "today", now, { groupByTime: true }))).toEqual([["Morning", []], ["Afternoon", []], ["Tonight", []]]);

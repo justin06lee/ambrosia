@@ -53,7 +53,7 @@ export function timeText(stamp, hour24) {
     if (hour24)
         return String(when.getHours()).padStart(2, "0") + ":" + minutes;
     const hours = when.getHours() % 12 === 0 ? 12 : when.getHours() % 12;
-    return hours + ":" + minutes + (when.getHours() < 12 ? " AM" : " PM");
+    return hours + ":" + minutes + (when.getHours() < 12 ? "\u202FAM" : "\u202FPM");
 }
 
 // The days a view's pictures were taken on, from the first to the last:

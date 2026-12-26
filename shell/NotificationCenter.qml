@@ -918,7 +918,7 @@ Item {
                         text: {
                             const lbl = FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList) || "Do Not Disturb";
                             if (Settings.dndUntil > Date.now())
-                                return lbl + " · Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm AP");
+                                return lbl + " · Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP");
                             return lbl + " On";
                         }
                         font.pixelSize: 12
