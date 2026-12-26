@@ -80,7 +80,7 @@ QtObject {
     readonly property color glyph: dark ? "#ffffff" : "#1d1d1d"
     readonly property color glyphInactive: dark ? "#787776" : "#bcbcbc"
     readonly property color glyphOff: dark ? "#878482" : "#b6b6b6"
-    readonly property color title: dark ? "#ececec" : "#484848"
+    readonly property color title: dark ? "#ececec" : "#5a5a5a"
     readonly property color titleInactive: dark ? "#6a6a68" : "#b1b1b1"
     readonly property color subtitle: dark ? "#9e9e9c" : "#808080"
     readonly property color thumbLabelColor: dark ? "#827e7c" : "#959595"
