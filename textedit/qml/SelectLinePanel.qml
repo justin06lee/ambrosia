@@ -58,7 +58,7 @@ Window {
     Rectangle {
         anchors.fill: parent
         radius: 16
-        color: panel.dark ? "#242322" : "#ffffff"
+        color: panel.dark ? "#272626" : "#ffffff"
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: panel.dark ? "#9a9a9a" : "#444444"
         clip: true
@@ -69,7 +69,7 @@ Window {
             dark: panel.dark
             standard: true
             forceActive: panel.forceActive
-            band: panel.dark ? "#2f2c2c" : "#ffffff"
+            band: panel.dark ? "#31302e" : "#ffffff"
             line: panel.dark ? "#3f3d3d" : "#e5e5e5"
         }
 
@@ -87,7 +87,7 @@ Window {
                 height: 26
                 radius: 8
                 readonly property bool lit: (input.activeFocus && panel.active) || panel.forceActive
-                color: panel.dark ? "#181818" : "#ffffff"
+                color: panel.dark ? "#191919" : "#ffffff"
                 border.width: 1
                 border.color: lit ? (panel.dark ? "#256b9a" : "#97b7fb") : ((Theme.increaseContrast || Theme.showBorders) ? (panel.dark ? "#9a9a9a" : "#444444") : (panel.dark ? "#383636" : "#d9d9d9"))
                 Rectangle {
@@ -101,12 +101,14 @@ Window {
                 }
                 Text {
                     anchors.fill: input
+                    topPadding: 0.5
                     verticalAlignment: Text.AlignVCenter
                     visible: input.text === ""
                     text: "Line number"
                     font.family: input.font.family
                     font.pixelSize: input.font.pixelSize
-                    font.weight: panel.dark ? 500 : 400
+                    font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#adadad" : "#8a8a8a"
                     renderType: Text.NativeRendering
@@ -121,10 +123,12 @@ Window {
                     focus: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#fafafa" : "#060606"
-                    selectionColor: Theme.textHighlight
-                    selectedTextColor: panel.dark ? "#fafafa" : "#060606"
+                    selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+                    selectedTextColor: panel.dark ? "#ffffff" : "#000000"
+                    renderType: Text.NativeRendering
                     selectByMouse: true
                     Accessible.name: "Line"
                     onAccepted: panel.select()
@@ -173,6 +177,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: selectBtn.isPrimary ? Font.DemiBold : Font.Medium
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     color: selectBtn.isPrimary ? "#ffffff" : (panel.dark ? "#e0e0e0" : "#242424")
                     renderType: Text.NativeRendering
