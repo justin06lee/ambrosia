@@ -72,7 +72,7 @@ Item {
             onTextEdited: row.finder.panelName = text
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
-            font.letterSpacing: Theme.text.body.tracking
+            font.letterSpacing: Theme.trackingFor(13)
             color: Theme.color.label.primary
             selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary
@@ -125,7 +125,7 @@ Item {
             onTextEdited: row.finder.panelTags = text
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
-            font.letterSpacing: Theme.text.body.tracking
+            font.letterSpacing: Theme.trackingFor(13)
             color: Theme.color.label.primary
             selectionColor: Theme.textHighlight
             selectedTextColor: Theme.color.label.primary

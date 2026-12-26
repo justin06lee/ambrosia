@@ -210,7 +210,7 @@ Window {
     component Words: Text {
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: 400
+        font.weight: Look.dark ? 500 : 400
         font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: ({ "opsz": 11 })
         color: Look.inspectorInk
@@ -404,7 +404,7 @@ Window {
             y: 150
             width: parent.width - 40
             height: parent.height - y - 48
-            radius: 10
+            radius: 5
             color: Look.inspectorBox
             border.width: 0.5
             border.color: Look.inspectorBoxRim
