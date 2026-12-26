@@ -126,6 +126,7 @@ Page {
             PaneIcon {
                 x: 36.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 size: 22
                 glyph: "datetime"
                 tint: "gray"
@@ -133,11 +134,13 @@ Page {
             Label {
                 x: 63.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Clock")
             }
             PushButton {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 text: qsTr("Clock Options…")
                 onClicked: clock.open = true
             }
