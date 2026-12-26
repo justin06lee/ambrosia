@@ -103,20 +103,20 @@ Rectangle {
         }
         Glyph {
             visible: field.glyph !== ""
-            x: 7
+            x: 6
             anchors.verticalCenter: parent.verticalCenter
             name: field.glyph
             size: 13
-            color: Look.titleNote
+            color: bar.dark ? "#a5a4a4" : "#707070"
         }
         Glyph {
             visible: field.glyph === "search"
-            x: 17.5
+            x: 16.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
             size: 6.5
-            color: Look.titleNote
+            color: bar.dark ? "#a5a4a4" : "#707070"
         }
         // A click anywhere in the field is a click in its text.
         MouseArea {
@@ -129,7 +129,7 @@ Rectangle {
         }
         TextInput {
             id: entry
-            x: field.glyph === "search" ? 26 : field.glyph !== "" ? 24 : 7
+            x: field.glyph === "search" ? 25 : field.glyph !== "" ? 24 : 7
             width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
