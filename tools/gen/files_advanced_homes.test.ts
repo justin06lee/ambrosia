@@ -54,6 +54,22 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(sw).not.toContain("Quick Actions:");
     });
 
+    test("Files Quick Actions and Quick Look do not offer Markup on PDFs (Preview only marks up raster images)", () => {
+        const qa = readFileSync("files/qml/QuickActions.qml", "utf8");
+        expect(qa).toContain("readonly property bool canMarkup: canPictureAct");
+        expect(qa).not.toContain("canPdfAct");
+
+        const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
+        const pdfBlock = fw.match(/else if \(onePdf\) \{[\s\S]*?\n\s*\}/);
+        expect(pdfBlock).not.toBeNull();
+        expect(pdfBlock![0]).not.toContain('text: "Markup"');
+
+        const ql = readFileSync("files/qml/QuickLook.qml", "utf8");
+        expect(ql).not.toContain('endsWith(".pdf") ? [\n                { glyph: "markup"');
+        expect(ql).not.toContain('visible: look.picture || info.url.toString().toLowerCase().endsWith(".pdf")');
+        expect(ql).not.toContain("visible: look.picture || qlContextMenu.isPdf");
+    });
+
     test("saved archive and quickActionsDisabled choices in files.conf round-trip cleanly via QSettings IniFormat", () => {
         const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
         if (pkg.status !== 0) {

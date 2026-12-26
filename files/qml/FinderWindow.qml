@@ -1110,10 +1110,10 @@ Window {
             if (Prefs.quickActionEnabled("convertImage"))
                 rows.push({ text: "Convert Image", run: () => convertImage(urls) });
         } else if (onePdf) {
-            if (Prefs.quickActionEnabled("markup"))
-                rows.push({ text: "Markup", run: () => App.markup(urls[0]) });
             if (Prefs.quickActionEnabled("compress"))
                 rows.push({ text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) });
+            if (Prefs.quickActionEnabled("duplicate"))
+                rows.push({ text: "Duplicate", run: () => run(FileOps.duplicate(urls), { select: true }) });
         } else {
             if (Prefs.quickActionEnabled("compress"))
                 rows.push({ text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) });

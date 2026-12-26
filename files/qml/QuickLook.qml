@@ -358,8 +358,9 @@ Window {
                 shown.source = Qt.binding(() => look.picture ? info.fileUrl : "");
             }
         }
-        // A picture's Rotate and Markup (or a PDF's Markup), left of Share as a
-        // Mac's: their centers 38.75 and 80.25 points left of Share's.
+        // A picture's Rotate and Markup, left of Share as a Mac's: their
+        // centers 38.75 and 80.25 points left of Share's. PDF Markup is not
+        // offered because Preview's Markup toolbar only edits raster images.
         Repeater {
             model: !look.full && look.picture ? [
                 { glyph: "rotateLeft", from: 38.75, dy: 0, act: () => {
@@ -370,12 +371,7 @@ Window {
                     App.markup(info.url);
                     look.finder.closeLook();
                 } }
-            ] : (!look.full && info.url.toString().toLowerCase().endsWith(".pdf") ? [
-                { glyph: "markup", from: 38.75, dy: 0, act: () => {
-                    App.markup(info.url);
-                    look.finder.closeLook();
-                } }
-            ] : [])
+            ] : []
             Item {
                 id: tool
                 required property var modelData
@@ -468,7 +464,7 @@ Window {
                     }
                 }
                 Item {
-                    visible: look.picture || info.url.toString().toLowerCase().endsWith(".pdf")
+                    visible: look.picture
                     width: 28; height: 28
                     Glyph {
                         anchors.centerIn: parent
@@ -712,7 +708,7 @@ Window {
                     qlLiveTextReset.restart();
                 }
             }
-            Platform.MenuSeparator { visible: look.picture || qlContextMenu.isPdf }
+            Platform.MenuSeparator { visible: look.picture }
             Platform.MenuItem {
                 visible: look.picture
                 text: "Rotate Left"
@@ -722,7 +718,7 @@ Window {
                 }
             }
             Platform.MenuItem {
-                visible: look.picture || qlContextMenu.isPdf
+                visible: look.picture
                 text: "Markup"
                 onTriggered: {
                     App.markup(info.url);
