@@ -35,7 +35,7 @@ Page {
     PickList {
         heading: qsTr("Preferred Languages")
         minRows: 2
-        bottomPad: 6
+        bottomPad: 9
         items: Region.languages
         canRemove: Region.languages.length > 1
         onAddRequested: chooser.open = true
