@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QFileSystemWatcher>
 #include <QObject>
 #include <QSettings>
 #include <QStringList>
@@ -165,5 +166,6 @@ private:
     void set(const QString &key, const QVariant &value);
 
     mutable QSettings m_settings;
+    QFileSystemWatcher m_watcher;
     int m_tab = 0;
 };

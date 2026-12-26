@@ -1103,7 +1103,7 @@ Window {
         }
         if (rows.length > 0)
             rows.push({ separator: true });
-        rows.push({ text: "Customize…", run: () => App.openSettings("advanced") });
+        rows.push({ text: "Customize…", run: () => App.openQuickActionsSettings() });
         return rows;
     }
     function quickActionsMenu(item, x, y) {

@@ -259,6 +259,34 @@ void App::openSettings(const QString &tab)
     }
 }
 
+void App::openArchiveSettings()
+{
+    QQmlComponent component(m_engine, QStringLiteral("Files"), QStringLiteral("ArchiveSettingsWindow"));
+    QObject *object = component.create();
+    if (!object) {
+        qWarning().noquote() << component.errorString();
+        return;
+    }
+    auto *window = qobject_cast<QQuickWindow *>(object);
+    if (!window) {
+        object->deleteLater();
+        return;
+    }
+    connect(window, &QQuickWindow::closing, window, &QObject::deleteLater);
+    window->show();
+    if (!m_options.grab.isEmpty()) {
+        QTimer::singleShot(800, window, [this, window] {
+            window->grabWindow().save(m_options.grab);
+            QGuiApplication::quit();
+        });
+    }
+}
+
+void App::openQuickActionsSettings()
+{
+    QProcess::startDetached(QStringLiteral("ambrosia-settings"), {QStringLiteral("loginitems")});
+}
+
 void App::openClipboard()
 {
     if (m_clipboard) {

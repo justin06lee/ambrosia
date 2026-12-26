@@ -24,6 +24,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: "About Files"; onTriggered: About.show("Files", "org.ambrosia.files") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Settings…"; shortcut: "Ctrl+,"; onTriggered: bar.finder.act("settings", () => Preferences.show("Files", "SettingsWindow")) }
+        Platform.MenuItem { text: "Archive Utility Settings…"; onTriggered: bar.finder.act("archiveSettings", () => Preferences.show("Files", "ArchiveSettingsWindow")) }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: "Empty Trash…"; shortcut: "Ctrl+Shift+Backspace"; enabled: !FileOps.trashEmpty; onTriggered: bar.finder.act("emptyTrash", FileOps.emptyTrash) }
     }

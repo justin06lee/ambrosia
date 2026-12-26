@@ -126,6 +126,66 @@ Page {
         }
     }
 
+    Column {
+        width: Look.boxWidth
+        spacing: 2
+        SectionHeading {
+            text: qsTr("Extensions")
+        }
+        Label {
+            x: Look.boxPadding
+            width: parent.width - 2 * Look.boxPadding
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            text: qsTr("Manage Quick Actions shown in Files contextual menus and previews.")
+        }
+    }
+
+    Box {
+        Item {
+            width: parent ? parent.width : Look.boxWidth
+            height: 44
+            PaneIcon {
+                x: 12.5
+                anchors.verticalCenter: parent.verticalCenter
+                size: Look.largeRowIcon
+                glyph: "general"
+                tint: "blue"
+            }
+            Column {
+                x: 48
+                width: qaInfo.x - x - 10
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 1
+                Label {
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: qsTr("Quick Actions")
+                }
+                Label {
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    text: {
+                        const actions = LoginItems.quickActions ?? [];
+                        let n = 0;
+                        for (let i = 0; i < actions.length; ++i)
+                            if (actions[i].enabled) ++n;
+                        return qsTr("%1 of %2 enabled in Files").arg(n).arg(actions.length);
+                    }
+                }
+            }
+            InfoButton {
+                id: qaInfo
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: qaSheet.open = true
+            }
+        }
+    }
+
     ChooserSheet {
         id: chooser
         settings: page.settings
@@ -161,6 +221,45 @@ Page {
                 minimumWidth: 70
                 text: qsTr("Done")
                 onClicked: bgSheet.accepted()
+            }
+        ]
+    }
+
+    Sheet {
+        id: qaSheet
+        settings: page.settings
+        sheetWidth: 360
+        below: 20
+        onAccepted: close()
+        Label {
+            font.weight: 600
+            text: qsTr("Quick Actions")
+        }
+        Box {
+            width: parent.width
+            Repeater {
+                model: LoginItems.quickActions ?? []
+                Item {
+                    id: qaRow
+                    required property var modelData
+                    width: parent ? parent.width : 320
+                    height: 36
+                    CheckBox {
+                        x: Look.boxPadding
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qaRow.modelData.label
+                        checked: qaRow.modelData.enabled === true
+                        onToggled: LoginItems.setQuickActionEnabled(qaRow.modelData.id, !checked)
+                    }
+                }
+            }
+        }
+        trailing: [
+            PushButton {
+                primary: true
+                minimumWidth: 70
+                text: qsTr("Done")
+                onClicked: qaSheet.accepted()
             }
         ]
     }

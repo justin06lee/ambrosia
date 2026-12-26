@@ -66,6 +66,7 @@ qt_add_qml_module(ambrosia-files
         ../kit/PrefPopup.qml
         ../kit/Preferences.qml
         qml/SettingsWindow.qml
+        qml/ArchiveSettingsWindow.qml
         qml/FinderWindow.qml
         qml/Appearance.qml
         qml/QuickLook.qml
