@@ -60,28 +60,28 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: "Enable obfuscation"; color: root.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0.5; height: 16; text: "Enable obfuscation"; color: root.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.enableObfuscation = !root.enableObfuscation }
     }
 
-    // Cancel (x=14, y=123, 82×24, r=6)
+    // Cancel (x=14, y=123, 82×24, r=7)
     Rectangle {
-        x: 14; y: 123; width: 82; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        x: 14; y: 123; width: 82; height: 24; radius: 7; color: root.btnFill
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
 
-    // Save editing data only (x=117, y=123, 174×24, r=6)
+    // Save editing data only (x=117, y=123, 174×24, r=7)
     Rectangle {
-        x: 117; y: 123; width: 174; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Save editing data only"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        x: 117; y: 123; width: 174; height: 24; radius: 7; color: root.btnFill
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Save editing data only"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.saveEditingDataOnly() }
     }
 
-    // Continue (x=291, y=123, 95×24, r=6)
+    // Continue (x=291, y=123, 95×24, r=7)
     Rectangle {
-        x: 291; y: 123; width: 95; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Continue"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        x: 291; y: 123; width: 95; height: 24; radius: 7; color: root.btnFill
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Continue"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.continued() }
     }
 }

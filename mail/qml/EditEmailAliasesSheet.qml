@@ -21,8 +21,8 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Rectangle {
         x: 20
@@ -31,7 +31,7 @@ Rectangle {
         height: 189
         color: root.dark ? "#1e1e1e" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#3a3939" : "#e5e5e5"
+        border.color: root.dark ? "#3e3e3e" : "#eaeaea"
 
         // Table header
         Item {
@@ -43,11 +43,13 @@ Rectangle {
             Text {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Full Name"
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
 
@@ -62,11 +64,13 @@ Rectangle {
             Text {
                 x: 190
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Email Address"
                 color: root.inkPrimary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: Font.DemiBold
+                font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 renderType: Text.NativeRendering
             }
 
@@ -115,9 +119,11 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: modelData.name || ""
+                    textFormat: Text.PlainText
                     color: index === root.selectedIndex ? "#ffffff" : root.inkPrimary
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     renderType: Text.NativeRendering
                 }
 
@@ -127,9 +133,11 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: modelData.email || ""
+                    textFormat: Text.PlainText
                     color: index === root.selectedIndex ? "#ffffff" : root.inkPrimary
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ opsz: 12 })
                     renderType: Text.NativeRendering
                 }
 
@@ -208,10 +216,12 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -228,10 +238,12 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
