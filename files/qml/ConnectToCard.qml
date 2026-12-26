@@ -29,7 +29,7 @@ Item {
     readonly property color titleFill: dark ? "#302e2e" : "#ffffff"
     readonly property color titleSep: dark ? "#393838" : "#e8e8e8"
     readonly property color ground: dark ? "#272624" : "#ffffff"
-    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldFill: dark ? "#191918" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
         : (dark ? "#383636" : "#d9d9d9")
@@ -41,13 +41,13 @@ Item {
     readonly property color stripeOdd: dark ? "#333231" : "#f4f5f5"
     readonly property color btnFace: dark ? "#3a3938" : "#efefef"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color btnDisabled: dark ? "#2d2b2b" : "#f5f5f5"
+    readonly property color btnDisabled: dark ? "#31302e" : "#f6f6f6"
     readonly property color helpFace: dark ? "#3a3938" : "#efefef"
     readonly property color divColor: dark ? "#646363" : "#b4b4b4"
-    readonly property color ink: dark ? "#fafafa" : "#060606"
+    readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color titleInk: dark ? "#a5a4a4" : "#565656"
-    readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color disabledInk: dark ? "#70706f" : "#b8b8b8"
+    readonly property color btnInk: dark ? "#e4e4e3" : "#282828"
+    readonly property color disabledInk: dark ? "#6a6a69" : "#bebebe"
 
     function normalizeUrl(raw) {
         const t = (raw ?? "").trim();
@@ -218,8 +218,9 @@ Item {
                 }
             }
             Label {
-                x: 84.5
+                x: 84
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: "Connect to Server"
                 font.pixelSize: 13
                 font.weight: 700
@@ -266,12 +267,12 @@ Item {
 
                 TextInput {
                     id: addressInput
-                    x: 8
-                    width: parent.width - 38
+                    x: 7
+                    width: parent.width - 37
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: sheet.dark ? 500 : 400
+                    font.weight: 400
                     font.variableAxes: ({ "opsz": 13 })
                     color: sheet.ink
                     selectionColor: Theme.textHighlight
@@ -315,12 +316,13 @@ Item {
                 }
                 Label {
                     visible: addressInput.text.length === 0
-                    x: 8
+                    x: 7
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Server Address"
                     font.pixelSize: 13
-                    font.weight: sheet.dark ? 500 : 400
-                    color: sheet.dark ? "#9a9a9a" : "#9a9a9a"
+                    font.weight: 400
+                    color: sheet.dark ? "#a1a1a0" : "#9a9a9a"
                 }
 
                 // Right inner chevron pill (23×18, r=4.5)
@@ -360,13 +362,13 @@ Item {
                 }
             }
 
-            // "Favorite Servers:" label (x=20, y=58, 11 pt)
+            // "Favorite Servers:" label (x=20, y=56.5, 11 pt)
             Label {
                 x: 20
-                y: 58
+                y: 56.5
                 text: "Favorite Servers:"
                 font.pixelSize: 11
-                font.weight: sheet.dark ? 500 : 400
+                font.weight: 400
                 color: sheet.ink
             }
 
@@ -562,9 +564,10 @@ Item {
                 border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Browse"
                     font.pixelSize: 13
-                    font.weight: sheet.dark ? 500 : 400
+                    font.weight: 400
                     color: sheet.btnInk
                 }
                 MouseArea {
@@ -590,9 +593,10 @@ Item {
                 border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Connect"
                     font.pixelSize: 13
-                    font.weight: sheet.canConnect || sheet.dark ? 500 : 400
+                    font.weight: sheet.canConnect ? 500 : 400
                     color: sheet.canConnect ? "#ffffff" : sheet.disabledInk
                 }
                 MouseArea {

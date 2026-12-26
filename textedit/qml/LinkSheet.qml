@@ -43,7 +43,7 @@ Rectangle {
 
     visible: matchNib
     radius: matchNib ? 0 : (window ? window.corner : 0)
-    color: matchNib ? (dark ? "#312d29" : "#ffffff") : (dark ? "#20000000" : "#2d000000")
+    color: matchNib ? (dark ? "#2c2421" : "#ffffff") : (dark ? "#20000000" : "#2d000000")
     // Nothing under the card takes a click while it asks.
     MouseArea { visible: !sheet.matchNib; anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; onWheel: (wheel) => wheel.accepted = true }
 
@@ -53,7 +53,7 @@ Rectangle {
         width: 350
         height: 135
         radius: 17
-        color: sheet.dark ? "#312d29" : "#ffffff"
+        color: sheet.dark ? "#2c2421" : "#ffffff"
         border.width: sheet.matchNib ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#9a9a9a" : "#444444") : (sheet.dark ? "#3f3d3d" : "#e5e5e5")
         layer.enabled: !sheet.matchNib
@@ -68,28 +68,29 @@ Rectangle {
 
         Label {
             x: 20
-            y: 20
+            y: 20.5
             text: "Link destination:"
             style: Theme.text.caption
+            color: sheet.dark ? "#e2e1e1" : "#2c2c2c"
         }
         Rectangle {
             x: 19
-            y: 41
+            y: 42
             width: 312
-            height: 49
+            height: 47
             radius: 6
-            color: sheet.dark ? "#191919" : "#ffffff"
+            color: sheet.dark ? "#191818" : "#ffffff"
             border.width: 1
             border.color: (field.activeFocus || sheet.forceFocus) ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (sheet.dark ? "#8a8888" : "#8c8c8c") : (sheet.dark ? "#383636" : "#e5e5e5"))
             // The ring a Mac draws round the field that has the keys.
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: -2.5
-                radius: parent.radius + 2.5
+                anchors.margins: -3
+                radius: parent.radius + 3
                 visible: field.activeFocus || sheet.forceFocus
                 color: "transparent"
-                border.width: 2.5
-                border.color: Theme.accentName === "blue" ? (sheet.dark ? "#286d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
+                border.width: 3.5
+                border.color: Theme.accentName === "blue" ? (sheet.dark ? "#2a6c99" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
             }
             MouseArea {
                 anchors.fill: parent
@@ -152,7 +153,7 @@ Rectangle {
             y: 99
             width: 86.5
             small: true
-            face: sheet.dark ? "#3d3a39" : "#ebebeb"
+            face: sheet.dark ? "#3f3835" : "#efefef"
             text: "Remove Link"
             onClicked: sheet.answer("")
         }
@@ -162,7 +163,7 @@ Rectangle {
             y: 99
             width: 56
             small: true
-            face: sheet.dark ? "#3d3a39" : "#ebebeb"
+            face: sheet.dark ? "#3f3835" : "#efefef"
             text: "Cancel"
             onClicked: sheet.answer(null)
         }
@@ -173,7 +174,7 @@ Rectangle {
             width: 56
             small: true
             primary: true
-            face: sheet.dark ? "#3d3a39" : "#ebebeb"
+            face: sheet.dark ? "#3f3835" : "#efefef"
             text: "OK"
             onClicked: sheet.answer(field.text)
         }
