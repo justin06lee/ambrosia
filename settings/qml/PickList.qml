@@ -14,7 +14,7 @@ Rectangle {
     property string column
     // What's on the right of every row (Kind's Application), and x for per-row secondary text (Preferred Languages).
     property string detail
-    property int subX: 171
+    property int subX: 168
     property bool canRemove: true
     property int minRows: 3
     property int bottomPad: 0
@@ -35,7 +35,7 @@ Rectangle {
         Item {
             visible: list.heading !== ""
             width: parent.width
-            height: 37
+            height: 36
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -85,14 +85,13 @@ Rectangle {
                 readonly property var entry: index < list.items.length ? list.items[index] : null
                 readonly property bool isChosen: entry !== null && list.chosen === entry.value
                 width: column.width
-                height: 25
+                height: 24
                 color: isChosen ? Look.accentBlue : (index % 2 === 1 ? Look.tableFill : Look.box)
                 Label {
                     visible: row.entry !== null
                     x: Look.boxPadding
                     width: (row.entry && row.entry.sub) ? list.subX - x - 8 : (list.detail !== "" ? 226 : parent.width - 2 * x)
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
                     elide: Text.ElideRight
                     text: row.entry ? row.entry.text : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
@@ -102,7 +101,6 @@ Rectangle {
                     x: list.subX
                     width: parent.width - x - Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
                     elide: Text.ElideRight
                     text: row.entry && row.entry.sub ? row.entry.sub : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.secondary
@@ -138,7 +136,7 @@ Rectangle {
             bottomRightRadius: Look.boxRadius
             color: Look.dark ? "#3b3a39" : "#f2f2f2"
             Row {
-                x: 5
+                x: 1.5
                 height: parent.height
                 Item {
                     width: 21

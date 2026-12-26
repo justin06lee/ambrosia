@@ -48,10 +48,10 @@ Page {
             }
             Row {
                 anchors.right: parent.right
-                anchors.rightMargin: Look.boxPadding
+                anchors.rightMargin: Look.boxPadding + 1
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1.5
-                spacing: 9
+                spacing: 8
                 enabled: Sound.themes.length > 0
                 PopUpButton {
                     anchors.verticalCenter: parent.verticalCenter
@@ -111,7 +111,7 @@ Page {
         }
         Item {
             width: parent.width
-            height: 38.5
+            height: 39
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -121,8 +121,7 @@ Page {
             Slider {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -0.5
-                trackWidth: 204
+                trackWidth: 205
                 enabled: Sound.hasAlerts
                 minGlyph: "volumeLow"
                 maxGlyph: "volumeHigh"
