@@ -1,4 +1,5 @@
 #include "preferences.h"
+#include "../../kit/highlight.h"
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -194,7 +195,18 @@ void Preferences::setWallpaper(const QString &wallpaper)
 {
     read();
     m_settings.insert(QStringLiteral("wallpaper"), wallpaper);
+    m_settings.insert(QStringLiteral("wallpaperTintColor"), kitWallpaperColorFor(wallpaper, true, wallpaperFolder()));
     write();
+}
+
+QString Preferences::wallpaperColor() const
+{
+    return kitWallpaperColorFor(wallpaper(), true, wallpaperFolder());
+}
+
+QString Preferences::wallpaperColorFor(const QString &spec, bool dark) const
+{
+    return kitWallpaperColorFor(spec, dark, wallpaperFolder());
 }
 
 QString Preferences::wallpaperFit() const
@@ -247,6 +259,7 @@ void Preferences::addWallpaperPicture()
         }
         m_settings.insert(QStringLiteral("wallpaperRecent"), recent);
         m_settings.insert(QStringLiteral("wallpaper"), path);
+        m_settings.insert(QStringLiteral("wallpaperTintColor"), kitWallpaperColorFor(path, true, wallpaperFolder()));
         write();
     });
     present(dialog);

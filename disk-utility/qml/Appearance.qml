@@ -65,4 +65,16 @@ QtObject {
         restoreMode: Binding.RestoreNone
         value: App.reduceTransparency
     }
+    property Binding wallpaperTint: Binding {
+        target: Theme
+        property: "wallpaperTint"
+        restoreMode: Binding.RestoreNone
+        value: App.wallpaperTint
+    }
+    property Binding wallpaperColor: Binding {
+        target: Theme
+        property: "wallpaperColor"
+        restoreMode: Binding.RestoreNone
+        value: App.wallpaperColor
+    }
 }

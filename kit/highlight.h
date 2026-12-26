@@ -4,20 +4,29 @@
 #pragma once
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QEvent>
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
+#include <QHash>
+#include <QImage>
+#include <QImageReader>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QObject>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QString>
+#include <QUrl>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
+#include <cstdint>
 #include <functional>
 #include <memory>
 
@@ -140,6 +149,162 @@ inline QString kitWallpaperSpec(const QJsonObject &obj)
 inline QString kitWallpaperSpec()
 {
     return kitWallpaperSpec(kitAmbrosiaSettings());
+}
+
+inline bool kitIsSixHexColor(const QString &s)
+{
+    if (s.size() != 7 || s[0] != QLatin1Char('#'))
+        return false;
+    for (int i = 1; i < 7; ++i) {
+        const QChar c = s[i];
+        const bool ok = (c >= QLatin1Char('0') && c <= QLatin1Char('9'))
+            || (c >= QLatin1Char('a') && c <= QLatin1Char('f'))
+            || (c >= QLatin1Char('A') && c <= QLatin1Char('F'));
+        if (!ok)
+            return false;
+    }
+    return true;
+}
+
+inline QString kitWallpaperFolder()
+{
+    const QString env = qEnvironmentVariable("AMBROSIA_WALLPAPERS").trimmed();
+    if (!env.isEmpty())
+        return env;
+    const QString sys = QStringLiteral("/usr/share/ambrosia/wallpapers");
+    if (QFileInfo::exists(sys))
+        return sys;
+    const QString data = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                                QStringLiteral("ambrosia/wallpapers"),
+                                                QStandardPaths::LocateDirectory);
+    return data.isEmpty() ? sys : data;
+}
+
+inline QString kitResolveWallpaperPath(const QString &spec, bool dark, const QString &folder = QString())
+{
+    const QString s = spec.trimmed();
+    if (kitIsSixHexColor(s))
+        return {};
+    if (s.startsWith(QStringLiteral("file://")))
+        return QUrl(s).toLocalFile();
+    if (s.startsWith(QLatin1Char('/')))
+        return s;
+    if (s.isEmpty() || s == QStringLiteral("nectar")) {
+        const QString dir = folder.isEmpty() ? kitWallpaperFolder() : folder;
+        const QString base = dark ? QStringLiteral("nectar-night") : QStringLiteral("nectar-day");
+        for (const auto &ext : {QStringLiteral(".png"), QStringLiteral(".jpg"), QStringLiteral(".webp")}) {
+            const QString cand = dir + QLatin1Char('/') + base + ext;
+            if (QFileInfo(cand).isFile())
+                return cand;
+        }
+    }
+    return {};
+}
+
+inline QString kitAverageImageHex(const QImage &img)
+{
+    if (img.isNull() || img.width() <= 0 || img.height() <= 0)
+        return {};
+    const QImage small = (img.width() > 32 || img.height() > 32)
+        ? img.scaled(32, 32, Qt::IgnoreAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_ARGB32)
+        : img.convertToFormat(QImage::Format_ARGB32);
+    if (small.isNull())
+        return {};
+    std::uint64_t sumR = 0, sumG = 0, sumB = 0, sumA = 0;
+    for (int y = 0; y < small.height(); ++y) {
+        const auto *line = reinterpret_cast<const QRgb *>(small.constScanLine(y));
+        for (int x = 0; x < small.width(); ++x) {
+            const QRgb px = line[x];
+            const std::uint64_t a = qAlpha(px);
+            if (a == 0)
+                continue;
+            sumR += static_cast<std::uint64_t>(qRed(px)) * a;
+            sumG += static_cast<std::uint64_t>(qGreen(px)) * a;
+            sumB += static_cast<std::uint64_t>(qBlue(px)) * a;
+            sumA += a;
+        }
+    }
+    if (sumA == 0)
+        return {};
+    const int r = static_cast<int>((sumR + sumA / 2) / sumA);
+    const int g = static_cast<int>((sumG + sumA / 2) / sumA);
+    const int b = static_cast<int>((sumB + sumA / 2) / sumA);
+    return QStringLiteral("#%1%2%3")
+        .arg(std::clamp(r, 0, 255), 2, 16, QLatin1Char('0'))
+        .arg(std::clamp(g, 0, 255), 2, 16, QLatin1Char('0'))
+        .arg(std::clamp(b, 0, 255), 2, 16, QLatin1Char('0'));
+}
+
+struct KitWallpaperColorCache {
+    struct Entry {
+        qint64 mtimeMs = -1;
+        qint64 size = -1;
+        QString hex;
+    };
+    QMutex mutex;
+    QHash<QString, Entry> entries;
+    std::atomic<int> hits{0};
+    std::atomic<int> misses{0};
+
+    static KitWallpaperColorCache &instance()
+    {
+        static KitWallpaperColorCache cache;
+        return cache;
+    }
+};
+
+// Computes the average sRGB #rrggbb color of the active wallpaper image once
+// per (path, mtime, size) and caches it. Returns "" when the image cannot be
+// read so callers stay on the exact neutral Dark ground.
+inline QString kitWallpaperColorFor(const QString &spec, bool dark, const QString &folder = QString())
+{
+    const QString s = spec.trimmed();
+    if (kitIsSixHexColor(s))
+        return s.toLower();
+    const QString path = kitResolveWallpaperPath(s, dark, folder);
+    if (path.isEmpty())
+        return {};
+    const QFileInfo fi(path);
+    if (!fi.isFile() || !fi.isReadable())
+        return {};
+    const qint64 mtimeMs = fi.lastModified().toMSecsSinceEpoch();
+    const qint64 size = fi.size();
+    auto &cache = KitWallpaperColorCache::instance();
+    {
+        QMutexLocker lock(&cache.mutex);
+        const auto it = cache.entries.constFind(path);
+        if (it != cache.entries.constEnd() && it->mtimeMs == mtimeMs && it->size == size) {
+            cache.hits.fetch_add(1, std::memory_order_relaxed);
+            return it->hex;
+        }
+    }
+    cache.misses.fetch_add(1, std::memory_order_relaxed);
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    if (reader.supportsOption(QImageIOHandler::ScaledSize)) {
+        const QSize sz = reader.size();
+        if (sz.isValid() && (sz.width() > 32 || sz.height() > 32))
+            reader.setScaledSize(QSize(32, 32));
+    }
+    const QImage img = reader.read();
+    const QString hex = kitAverageImageHex(img);
+    {
+        QMutexLocker lock(&cache.mutex);
+        if (cache.entries.size() > 64)
+            cache.entries.clear();
+        cache.entries.insert(path, {mtimeMs, size, hex});
+    }
+    return hex;
+}
+
+inline QString kitWallpaperColor(const QJsonObject &obj, bool dark, const QString &folder = QString())
+{
+    return kitWallpaperColorFor(kitWallpaperSpec(obj), dark, folder);
+}
+
+inline QString kitWallpaperColor(bool dark, const QString &folder = QString())
+{
+    return kitWallpaperColor(kitAmbrosiaSettings(), dark, folder);
 }
 
 inline QString kitHighlightColor()

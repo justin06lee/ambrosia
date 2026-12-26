@@ -75,6 +75,6 @@ QtObject {
         target: Theme
         property: "wallpaperColor"
         restoreMode: Binding.RestoreNone
-        value: Theme.wallpaperColorFor(Preferences.wallpaper)
+        value: Preferences.wallpaperColorFor(Preferences.wallpaper, App.dark)
     }
 }
