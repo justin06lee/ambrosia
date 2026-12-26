@@ -29,9 +29,9 @@ Window {
     readonly property bool looksActive: active || App.active
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ink: colors.label.primary
-    // Neutral Dark ground unified with PreferencesWindow (#242323 / #2d2d2c); Light #ffffff.
-    readonly property color ground: dark ? "#242323" : "#ffffff"
-    readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
+    // Neutral Dark base subtly tinted from Theme.wallpaperColor when Theme.wallpaperTint is on.
+    readonly property color ground: dark ? Theme.tintGround("#242323", 0.018, dark) : "#ffffff"
+    readonly property color boxFill: dark ? Theme.tintGround("#2d2d2c", 0.018, dark) : "#f8f8f8"
     readonly property color boxEdge: dark ? "#4a4948" : "#efefef"
     readonly property color face: dark ? "#403f3e" : "#e7e7e7"
     readonly property color restoreFace: dark ? "#383737" : "#efefef"
@@ -338,7 +338,7 @@ Window {
             dark: settings.dark
             standard: true
             forceActive: settings.looksActive
-            band: settings.dark ? "#2d2d2c" : "#ffffff"
+            band: settings.dark ? Theme.tintGround("#2d2d2c", 0.020, settings.dark) : "#ffffff"
             line: settings.dark ? "#383636" : "#e8e8e8"
             topLeftRadius: 16
             topRightRadius: 16

@@ -13,8 +13,6 @@ PreferencesWindow {
 
     dark: App.dark
     forceActive: App.active
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#383636" : "#e8e8e8"
     Binding { target: Theme; property: "dark"; value: App.dark; restoreMode: Binding.RestoreNone }
     title: "Files Settings"

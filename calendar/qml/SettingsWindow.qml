@@ -15,8 +15,6 @@ PreferencesWindow {
 
     wide: tabs[current]?.wide ?? 537
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#383636" : "#e5e5e5"
     accent: Look.red
     iconScale: 0.85

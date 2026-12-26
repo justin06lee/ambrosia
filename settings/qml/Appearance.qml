@@ -65,4 +65,16 @@ QtObject {
         restoreMode: Binding.RestoreNone
         value: Preferences.all.differentiateWithoutColor ?? false
     }
+    property Binding wallpaperTint: Binding {
+        target: Theme
+        property: "wallpaperTint"
+        restoreMode: Binding.RestoreNone
+        value: Preferences.all.wallpaperTint ?? true
+    }
+    property Binding wallpaperColor: Binding {
+        target: Theme
+        property: "wallpaperColor"
+        restoreMode: Binding.RestoreNone
+        value: Theme.wallpaperColorFor(Preferences.wallpaper)
+    }
 }

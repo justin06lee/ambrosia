@@ -42,8 +42,8 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Neutral dark defaults so all PreferencesWindow apps share one consistent ground
     // (real desktop wallpaper tinting is tracked separately in docs/GAPS.md).
-    property color strip: dark ? "#2d2d2c" : "#ffffff"
-    property color ground: dark ? "#242323" : "#ffffff"
+    property color strip: dark ? Theme.tintGround("#2d2d2c", 0.020, dark) : "#ffffff"
+    property color ground: dark ? Theme.tintGround("#242323", 0.022, dark) : "#ffffff"
     property color hairline: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#383636" : "#e5e5e5")
     property color accent: Theme.accentName === "blue" ? (dark ? "#0d87ff" : "#0170f5") : Theme.accent.bg
     property bool tabPill: true

@@ -12,8 +12,6 @@ PreferencesWindow {
     wide: 600
     property bool forceFocus: false
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#383636" : "#e8e8e8"
     readonly property color ruleColor: dark ? "#3f3d3d" : "#e9e9e9"
     readonly property color checkOff: dark ? "#3f3e3d" : "#e9e9e9"
