@@ -114,10 +114,10 @@ Item {
             }
         }
 
-        // Heading ("Cannot Import Items", 107, 20, 506×16 pt, 13pt Bold).
+        // Heading ("Cannot Import Items", 107, 20.5, 506×16 pt, 13pt Bold).
         Text {
             x: 107
-            y: 20
+            y: 20.5
             width: 506
             height: 16
             text: "Cannot Import Items"
@@ -131,10 +131,10 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Subtitle (107, 44, 512×28 pt, 11pt Regular).
+        // Subtitle (107, 44.5, 512×28 pt, 11pt Regular).
         Text {
             x: 107
-            y: 44
+            y: 44.5
             width: 516
             text: "Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data."
             textFormat: Text.PlainText
@@ -166,8 +166,8 @@ Item {
                 height: 27
 
                 Text {
-                    x: 10
-                    y: 0
+                    x: 9.5
+                    y: 0.5
                     width: 230
                     height: 27
                     text: "File Name"
@@ -191,7 +191,7 @@ Item {
 
                 Text {
                     x: 249
-                    y: 0
+                    y: 0.5
                     width: parent.width - 256
                     height: 27
                     text: "Reason"
@@ -244,9 +244,11 @@ Item {
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.variableAxes: ({ opsz: 11 })
                         color: sheet.labelInk
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        renderType: Text.NativeRendering
                     }
                     Text {
                         x: 249
@@ -257,25 +259,28 @@ Item {
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.variableAxes: ({ opsz: 11 })
                         color: sheet.labelInk
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
+                        renderType: Text.NativeRendering
                     }
                 }
             }
         }
 
-        // OK primary button (539, 441, 80×24 pt, radius 6).
+        // OK primary button (539, 441, 80×24 pt, radius 7).
         Rectangle {
             x: 539
             y: 441
             width: 80
             height: 24
-            radius: 6
+            radius: 7
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont

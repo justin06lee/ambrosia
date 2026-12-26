@@ -33,7 +33,7 @@ Item {
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color accentBlue: dark ? "#067eff" : "#0078f9"
+    readonly property color accentBlue: "#017aff"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
@@ -109,9 +109,9 @@ Item {
 
         Canvas {
             x: parent.width - 20
-            y: 6
+            y: 4.5
             width: 12
-            height: 12
+            height: 15
             property color ink: sheet.btnInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -119,16 +119,16 @@ Item {
                 if (!c) return;
                 c.clearRect(0, 0, width, height);
                 c.strokeStyle = ink;
-                c.lineWidth = 1.35;
+                c.lineWidth = 1.45;
                 c.lineCap = "round";
                 c.lineJoin = "round";
                 c.beginPath();
-                c.moveTo(3.2, 4.5);
-                c.lineTo(6.0, 1.8);
-                c.lineTo(8.8, 4.5);
-                c.moveTo(3.2, 7.5);
-                c.lineTo(6.0, 10.2);
-                c.lineTo(8.8, 7.5);
+                c.moveTo(2.8, 6.0);
+                c.lineTo(6.0, 2.8);
+                c.lineTo(9.2, 6.0);
+                c.moveTo(2.8, 9.4);
+                c.lineTo(6.0, 12.6);
+                c.lineTo(9.2, 9.4);
                 c.stroke();
             }
         }
@@ -163,13 +163,14 @@ Item {
             height: 110
             color: sheet.ground
 
-            // Row 1: Orientation (lbl 18.5, 26.5, 71.5×16; popup 97, 26.5, 252×24)
+            // Row 1: Orientation (lbl 20, 27, 71.5×16; popup 97, 26.5, 252×24)
             Text {
-                x: 18.5
-                y: 26.5
+                x: 20
+                y: 27
                 width: 71.5
                 height: 16
                 text: "Orientation:"
+                textFormat: Text.PlainText
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -187,13 +188,14 @@ Item {
                 onPicked: v => sheet.selectedOrientation = v
             }
 
-            // Row 2: Aspect (lbl 18.5, 60, 71.5×16; popup 97, 59.5, 252×24)
+            // Row 2: Aspect (lbl 20, 60, 71.5×16; popup 97, 59.5, 252×24)
             Text {
-                x: 18.5
+                x: 20
                 y: 60
                 width: 71.5
                 height: 16
                 text: "Aspect:"
+                textFormat: Text.PlainText
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -224,11 +226,12 @@ Item {
                 y: 6
                 width: 66
                 height: 24
-                radius: 6
+                radius: 7
                 color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Cancel"
                     color: sheet.btnInk
                     font.family: Theme.uiFont
@@ -248,11 +251,12 @@ Item {
                 y: 6
                 width: 68
                 height: 24
-                radius: 6
+                radius: 7
                 color: expArea.pressed ? Qt.darker(sheet.accentBlue, 1.12) : sheet.accentBlue
 
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Export"
                     color: "#ffffff"
                     font.family: Theme.uiFont
