@@ -1410,3 +1410,77 @@ with tempfile.TemporaryDirectory() as td:
   notesPages = null;
   await runIcloud(["logout"]);
 });
+
+test("Tier 2 sync post-swap pre-save crash updates entry names and cleans stale journal temps (Round RR)", async () => {
+  const pyPostSwap = await new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
+    const proc = Bun.spawn(
+      [
+        "python3",
+        "-c",
+        `
+import importlib.machinery, importlib.util, tempfile, json
+from pathlib import Path
+
+loader = importlib.machinery.SourceFileLoader("amb_icloud", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader("amb_icloud", loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    # Simulate a swap (k1: a.txt -> b.txt, k2: b.txt -> a.txt) where files are ALREADY swapped on disk,
+    # the rename journal is gone, AND the process died before save_state() so entries still hold old names.
+    (root / "a.txt").write_bytes(b"BBB")
+    (root / "b.txt").write_bytes(b"AAA")
+    # Also plant a stale atomic temp file left from a crash while writing the rename journal.
+    stale_jtmp = root / "..ambrosia-rename-journal.json.99999.abcd1234.tmp"
+    stale_jtmp.write_text("partial-json")
+    entries = {
+        "k1": {"name": "a.txt", "hash": mod._sha256_bytes(b"AAA"), "rev": "r1", "deletedLocally": False},
+        "k2": {"name": "b.txt", "hash": mod._sha256_bytes(b"BBB"), "rev": "r2", "deletedLocally": False},
+    }
+
+    # Sync 1 after crash: remote has k1 -> b.txt (rev r1) and k2 -> a.txt (rev r2)
+    mod._stage_cloud_renames(entries, root, [("k1", root / "b.txt"), ("k2", root / "a.txt")])
+    s1 = mod._sync_file_safely(entries, "k1", root / "b.txt", lambda: b"AAA", remote_rev="r1")
+    s2 = mod._sync_file_safely(entries, "k2", root / "a.txt", lambda: b"BBB", remote_rev="r2")
+    stale_exists_after = stale_jtmp.exists()
+    k1_name_after_s1 = entries["k1"]["name"]
+    k2_name_after_s1 = entries["k2"]["name"]
+
+    # Now user deletes b.txt locally; next sync must treat it as deletedLocally, NOT resurrect it!
+    (root / "b.txt").unlink()
+    mod._stage_cloud_renames(entries, root, [("k1", root / "b.txt"), ("k2", root / "a.txt")])
+    s1_del = mod._sync_file_safely(entries, "k1", root / "b.txt", lambda: b"AAA", remote_rev="r1")
+    s2_del = mod._sync_file_safely(entries, "k2", root / "a.txt", lambda: b"BBB", remote_rev="r2")
+
+    print(json.dumps({
+        "s1": s1,
+        "s2": s2,
+        "stale_exists_after": stale_exists_after,
+        "k1_name_after_s1": k1_name_after_s1,
+        "k2_name_after_s1": k2_name_after_s1,
+        "s1_del": s1_del,
+        "s2_del": s2_del,
+        "b_exists_after_del": (root / "b.txt").exists(),
+        "a_content": (root / "a.txt").read_bytes().decode(),
+        "k1_deletedLocally": entries["k1"].get("deletedLocally"),
+    }))
+`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    Promise.all([proc.exited, new Response(proc.stdout).text(), new Response(proc.stderr).text()]).then(([code, stdout, stderr]) =>
+      resolve({ code, stdout, stderr }),
+    );
+  });
+  expect(pyPostSwap.code).toBe(0);
+  const res = JSON.parse(pyPostSwap.stdout);
+  expect(res.stale_exists_after).toBe(false);
+  expect(res.k1_name_after_s1).toBe("b.txt");
+  expect(res.k2_name_after_s1).toBe("a.txt");
+  expect(res.s1_del).toBe("skipped_deleted");
+  expect(res.b_exists_after_del).toBe(false);
+  expect(res.k1_deletedLocally).toBe(true);
+  expect(res.a_content).toBe("BBB");
+});
