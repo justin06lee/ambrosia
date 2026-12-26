@@ -124,10 +124,10 @@ QtObject {
     // top, 3/5 of the height left above the quick actions but no taller than
     // a page; the name's baseline 42 below it, the kind's 20 below that and
     // Information's 24 lower. Narrowed to fit the window, as Finder's.
-    readonly property int previewSlotTop: 60
+    readonly property real previewSlotTop: 62.5
     readonly property real previewSlotShare: 0.662
     readonly property real previewSlotAspect: 1.32
-    readonly property real previewNameGap: 43.0
+    readonly property real previewNameGap: 40.5
     readonly property int previewKindGap: 20
     readonly property real previewInfoGap: 24.0
     readonly property int previewColumnWidth: 243
