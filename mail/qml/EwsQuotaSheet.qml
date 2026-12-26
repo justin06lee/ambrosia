@@ -85,9 +85,9 @@ Rectangle {
                 }
             }
 
-            Text { x: 10; y: 0; width: 290; height: 27; text: "Mailbox"; color: pane.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Text { x: 308; y: 0; width: 78; height: 27; text: "Messages"; color: pane.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-            Text { x: 396; y: 0; width: 78; height: 27; text: "Size"; color: pane.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+            Text { x: 10; y: 0.5; width: 290; height: 27; text: "Mailbox"; color: pane.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Text { x: 308; y: 0.5; width: 78; height: 27; text: "Messages"; color: pane.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+            Text { x: 396; y: 0.5; width: 78; height: 27; text: "Size"; color: pane.dark ? "#e3e3e3" : "#343434"; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         }
 
         // 16pt alternating zebra rows (y=29 .. 294)
@@ -127,6 +127,7 @@ Rectangle {
         width: 342
         height: 14
         text: pane.progressText
+        textFormat: Text.PlainText
         color: pane.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 11

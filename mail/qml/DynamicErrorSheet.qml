@@ -120,10 +120,10 @@ Item {
             }
         }
 
-        // Bold 13pt title (NSTextField x=96 + 2pt = 98, y=20, w=367, h=16)
+        // Bold 13pt title (NSTextField x=96 + 2pt = 98, y=20.5, w=367, h=16)
         Text {
             x: 98
-            y: 20
+            y: 20.5
             width: 367
             height: 16
             text: sheet.matchNib ? "<Do Not Localize>" : sheet.titleText
@@ -196,8 +196,9 @@ Item {
                 text: "?"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
-                font.pixelSize: 14
-                font.variableAxes: ({ opsz: 14 })
+                font.pixelSize: 15
+                font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 renderType: Text.NativeRendering
             }
 
@@ -215,18 +216,20 @@ Item {
             }
         }
 
-        // Secondary button (x=183, y=102, w=136, h=24, radius=6)
+        // Secondary button (x=183, y=102, w=136, h=24, radius=7)
         Rectangle {
             x: 183
             y: 102
             width: 136
             height: 24
-            radius: 6
+            radius: 7
             color: secArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.matchNib ? "<Do Not Localize>" : sheet.secondaryLabel
+                textFormat: Text.PlainText
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -245,18 +248,20 @@ Item {
             }
         }
 
-        // Primary button (x=331, y=102, w=136, h=24, radius=6)
+        // Primary button (x=331, y=102, w=136, h=24, radius=7)
         Rectangle {
             x: 331
             y: 102
             width: 136
             height: 24
-            radius: 6
+            radius: 7
             color: priArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: sheet.matchNib ? "<Do Not Localize>" : sheet.primaryLabel
+                textFormat: Text.PlainText
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
