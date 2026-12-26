@@ -65,7 +65,7 @@ Rectangle {
 
     Text {
         x: 103; y: 31.5; width: 294; height: 32
-        text: root.descriptionText; color: root.labelInk
+        text: root.descriptionText; textFormat: Text.PlainText; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
@@ -74,7 +74,7 @@ Rectangle {
 
     Text {
         x: 103; y: 69.5; width: 294; height: 28
-        text: root.reasonText; color: root.matchNib ? "#000000" : root.labelInk
+        text: root.reasonText; textFormat: Text.PlainText; color: root.matchNib ? "#000000" : root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11
         font.variableAxes: ({ "opsz": 11 })
         renderType: Text.NativeRendering
@@ -113,7 +113,7 @@ Rectangle {
             }
         }
         Text {
-            x: 22; y: 0; height: 16
+            x: 22; y: 0.5; height: 16
             text: "Remember this password in my keychain"; color: root.chkLabelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -124,9 +124,9 @@ Rectangle {
     }
 
     Rectangle {
-        x: 240; y: 184; width: 72; height: 24; radius: 6; color: root.ctrlFill
+        x: 240; y: 184; width: 72; height: 24; radius: 7; color: root.ctrlFill
         Text {
-            anchors.centerIn: parent; text: "Cancel"; color: root.ctrlInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ctrlInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
@@ -134,9 +134,9 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 324; y: 184; width: 72; height: 24; radius: 6; color: root.ctrlFill
+        x: 324; y: 184; width: 72; height: 24; radius: 7; color: root.ctrlFill
         Text {
-            anchors.centerIn: parent; text: "OK"; color: root.ctrlInk
+            anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ctrlInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering

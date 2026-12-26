@@ -174,8 +174,9 @@ Item {
                 x: 1; y: 1; width: parent.width - 2; height: 27
 
                 Text {
-                    x: 13; width: 36; elide: Text.ElideRight
+                    x: 13; width: 31; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Status"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
@@ -187,6 +188,7 @@ Item {
                 Text {
                     x: 57; width: 126; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Account Name"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
@@ -198,6 +200,7 @@ Item {
                 Text {
                     x: 195; width: 104; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Account Type"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
@@ -209,6 +212,7 @@ Item {
                 Text {
                     x: 309.5; width: 350; elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Details"
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                     font.variableAxes: ({ opsz: 11 })
