@@ -42,7 +42,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onPressed: sheet.dismiss()
+        onPressed: (mouse) => mouse.accepted = true
         onWheel: (wheel) => wheel.accepted = true
     }
 

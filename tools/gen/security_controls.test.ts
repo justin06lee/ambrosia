@@ -227,4 +227,36 @@ int main(int argc, char **argv) {
             rmSync(dir, { recursive: true, force: true });
         }
     });
+
+    test("Files Compress With Options opens archive password sheet (not Encrypt Disk), names .tar.zst honestly, and security sheets swallow outside clicks", () => {
+        const finderWin = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        const compressIdx = finderWin.indexOf("function compressWithOptions()");
+        expect(compressIdx).toBeGreaterThan(-1);
+        const compressBody = finderWin.slice(compressIdx, compressIdx + 600);
+        expect(compressBody).toContain("compressPasswordSheet.open(");
+        expect(compressBody).not.toContain("askEncryptDisk(");
+        expect(finderWin).toContain("CompressPasswordSheet {");
+
+        const compressPw = readFileSync(join(ROOT, "files/qml/CompressPasswordSheet.qml"), "utf8");
+        expect(compressPw).toContain('password = ""');
+        expect(compressPw).toContain('verifyPassword = ""');
+        expect(compressPw).toContain("onVisibleChanged:");
+        expect(compressPw).toContain('sequences: ["Esc"');
+
+        const compressOpts = readFileSync(join(ROOT, "files/qml/CompressOptionsSheet.qml"), "utf8");
+        expect(compressOpts).toContain("Zstandard archive (.tar.zst)");
+        expect(compressOpts).not.toContain('"Apple Archive"');
+
+        for (const rel of [
+            "files/qml/EncryptDiskSheet.qml",
+            "files/qml/DecryptDiskSheet.qml",
+            "files/qml/CompressOptionsSheet.qml",
+            "files/qml/CompressPasswordSheet.qml",
+            "notes/qml/LockSheet.qml",
+            "preview-app/qml/PrintPasswordWarningSheet.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).not.toMatch(/onPressed:\s*(?:sheet|root)\.(?:accept|dismiss)\(\)/);
+        }
+    });
 });

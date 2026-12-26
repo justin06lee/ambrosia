@@ -119,7 +119,7 @@ Rectangle {
                     font.pixelSize: 11
                     font.weight: 400
                     font.letterSpacing: Theme.trackingFor(11)
-                    font.variableAxes: ({ "opsz": 11 })
+                    font.variableAxes: Theme.axesFor(11, Theme.dark)
                     color: Finder.progressTitleInk
                     elide: Text.ElideMiddle
                     renderType: Text.NativeRendering
@@ -181,11 +181,11 @@ Rectangle {
                             if (!ctx) return;
                             ctx.clearRect(0, 0, width, height);
                             ctx.strokeStyle = ink;
-                            ctx.lineWidth = 1.4;
+                            ctx.lineWidth = 1.25;
                             ctx.lineCap = "round";
                             ctx.beginPath();
-                            ctx.moveTo(3.4, 3.4); ctx.lineTo(width - 3.4, height - 3.4);
-                            ctx.moveTo(width - 3.4, 3.4); ctx.lineTo(3.4, height - 3.4);
+                            ctx.moveTo(3.75, 3.9); ctx.lineTo(width - 3.75, height - 3.6);
+                            ctx.moveTo(width - 3.75, 3.9); ctx.lineTo(3.75, height - 3.6);
                             ctx.stroke();
                         }
                     }
@@ -205,7 +205,8 @@ Rectangle {
                     font.pixelSize: 11
                     font.weight: 400
                     font.letterSpacing: Theme.trackingFor(11)
-                    font.variableAxes: ({ "opsz": 11 })
+                    font.variableAxes: Theme.axesFor(11, Theme.dark)
+                    font.features: ({ "tnum": 1 })
                     color: Finder.progressDetailInk
                     elide: Text.ElideRight
                     renderType: Text.NativeRendering

@@ -38,6 +38,10 @@ Item {
     }
 
     function dismiss() {
+        password = "";
+        verifyPassword = "";
+        pwInput.text = "";
+        verifyInput.text = "";
         visible = false;
         onConfirm = null;
     }
@@ -47,6 +51,10 @@ Item {
             return;
         const cb = onConfirm;
         const pw = password;
+        password = "";
+        verifyPassword = "";
+        pwInput.text = "";
+        verifyInput.text = "";
         visible = false;
         onConfirm = null;
         if (cb) cb(pw);
@@ -55,6 +63,13 @@ Item {
     anchors.fill: parent
     visible: false
     z: 50
+    onVisibleChanged: if (!visible) { password = ""; verifyPassword = ""; pwInput.text = ""; verifyInput.text = ""; onConfirm = null; }
+
+    Shortcut {
+        sequences: ["Esc", "Ctrl+.", "Meta+."]
+        enabled: sheet.visible && !sheet.matchNib
+        onActivated: sheet.dismiss()
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -64,7 +79,7 @@ Item {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onPressed: sheet.dismiss()
+        onPressed: (mouse) => mouse.accepted = true
         onWheel: (wheel) => wheel.accepted = true
     }
 
