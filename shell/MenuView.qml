@@ -70,10 +70,10 @@ Item {
             Popups.clearHelpPreview();
     }
 
-    // macOS 27.2.1 measured menu geometry: 5pt inset, 24pt row height,
+    // macOS 27.3 measured menu geometry: 5pt inset, 242pt min width, 24pt row height,
     // 11pt separator height, 9pt continuous corner (13.7pt turn-in), 8pt highlight pill.
     readonly property int padding: 5
-    readonly property int minWidth: 236
+    readonly property int minWidth: 242
     readonly property int rowHeight: 24
     readonly property int separatorHeight: 11
     // Reserve a shared leading gutter when rows have checkmarks or marks
@@ -464,7 +464,7 @@ Item {
             && String(modelData.text ?? "").trim() === menu.spotlightText
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator && !heading
         readonly property bool heading: modelData.heading === true
-        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? (menu.search ? 31 : 34) : 12)
+        readonly property int textLeft: heading ? 11 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? (menu.search ? 31 : 34) : 11)
         Accessible.role: separator ? Accessible.Separator : Accessible.MenuItem
         Accessible.name: String(modelData.text ?? "")
         Accessible.checked: checked
@@ -609,9 +609,9 @@ Item {
         Icon {
             visible: row.hasSubmenu
             name: "right"
-            size: 13
-            weight: 1.75
-            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+            size: 15.5
+            weight: 2.3
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
             color: !row.enabled ? Theme.color.label.tertiary
                 : row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.90) : Qt.rgba(0, 0, 0, 0.82))
             opacity: 1
