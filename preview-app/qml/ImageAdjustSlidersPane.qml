@@ -7,7 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool showLabels: false
+    property bool showLabels: true
     implicitWidth: 318
     implicitHeight: 346
     width: implicitWidth
@@ -17,8 +17,8 @@ Rectangle {
     signal resetAllClicked()
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color trackEmpty: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackFill: dark ? "#565454" : "#c5c5c5"
+    readonly property color trackEmpty: dark ? "#403f3f" : "#ebebeb"
+    readonly property color trackFill: dark ? "#616060" : "#d0d0d0"
     readonly property color sepColor: dark ? "#474646" : "#eaeaea"
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
@@ -35,9 +35,9 @@ Rectangle {
         Item {
             Text {
                 visible: root.showLabels
-                x: 18; y: modelData.ly; width: 72; height: 14
+                x: 16; y: modelData.ly; width: 73; height: 14
                 text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             // Left cap glyph (98, sy+0.5 17×17)
@@ -115,9 +115,9 @@ Rectangle {
         Item {
             Text {
                 visible: root.showLabels
-                x: 18; y: modelData.ly; width: 72; height: 14
+                x: 16; y: modelData.ly; width: 73; height: 14
                 text: modelData.label; color: root.labelInk
-                font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
             }
             Canvas {

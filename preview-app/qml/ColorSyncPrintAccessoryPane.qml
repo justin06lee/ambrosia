@@ -57,13 +57,16 @@ Rectangle {
             radius: 4
             color: root.autoRotate ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
                 visible: root.autoRotate
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.checkGlyph
+                anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height)
+                    c.strokeStyle = ink; c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
+                    c.beginPath(); c.moveTo(4.0, 8.2); c.lineTo(6.8, 11.2); c.lineTo(12.2, 4.8); c.stroke()
+                }
             }
         }
         Text {
@@ -141,6 +144,8 @@ Rectangle {
             onTextEdited: root.scaleText = text
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
             color: root.labelText
             clip: true
         }
@@ -268,10 +273,11 @@ Rectangle {
     // Color label + popup (17, 119 / 66.5, 115, 216x24)
     Text {
         x: 17
-        y: 119
+        y: 119.5
         text: "Color:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         color: root.labelText
@@ -301,11 +307,13 @@ Rectangle {
             y: 5
             width: 14
             height: 14
+            property color ink: root.btnText
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.reset();
-                ctx.strokeStyle = root.btnText;
+                ctx.strokeStyle = ink;
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
@@ -313,10 +321,6 @@ Rectangle {
                 ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
                 ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
 
@@ -329,10 +333,11 @@ Rectangle {
     // Intent label + popup (66.5, 151 / 126.5, 147, 195x24)
     Text {
         x: 66.5
-        y: 151
+        y: 151.5
         text: "Intent:"
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.weight: Font.Medium
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         color: root.labelText
@@ -361,11 +366,13 @@ Rectangle {
             y: 5
             width: 14
             height: 14
+            property color ink: root.intentEnabled ? root.btnText : root.disPopupText
+            onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.reset();
-                ctx.strokeStyle = root.intentEnabled ? root.btnText : root.disPopupText;
+                ctx.strokeStyle = ink;
                 ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
@@ -373,11 +380,6 @@ Rectangle {
                 ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
                 ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
-                function onIntentEnabledChanged() { parent.requestPaint(); }
             }
         }
 
@@ -401,13 +403,16 @@ Rectangle {
             radius: 4
             color: root.blackPointEnabled ? (root.blackPointCompensation ? root.checkActiveFill : root.checkFill) : root.disCheckFill
 
-            Text {
+            Canvas {
                 visible: root.blackPointEnabled && root.blackPointCompensation
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.checkGlyph
+                anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height)
+                    c.strokeStyle = ink; c.lineWidth = 1.8; c.lineCap = "round"; c.lineJoin = "round"
+                    c.beginPath(); c.moveTo(4.0, 8.2); c.lineTo(6.8, 11.2); c.lineTo(12.2, 4.8); c.stroke()
+                }
             }
         }
         Text {

@@ -20,6 +20,7 @@ Rectangle {
     property string scaleText: ""
     onScaleTextChanged: if (scaleInput.text !== scaleText) scaleInput.text = scaleText
     property string colorMode: "Hand off to printer"
+    property bool colorTextDimmed: false
     property string intent: "Absolute Colorimetric"
     property bool intentEnabled: true
     property bool blackPointComp: true
@@ -28,17 +29,17 @@ Rectangle {
 
     readonly property color primaryInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
-    readonly property color ctrlInk: dark ? "#e0e0e0" : "#242424"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
     readonly property color disabledInk: dark ? "#6d6d6d" : "#b8b8b8"
-    readonly property color ctrlBg: dark ? "#393838" : "#e6e6e6"
-    readonly property color radOnBg: dark ? "#434141" : "#dbdbdb"
+    readonly property color ctrlBg: dark ? "#403f3f" : "#ebebeb"
+    readonly property color radOnBg: dark ? "#4c4b4b" : "#e2e2e2"
     readonly property color disCtrlBg: dark ? "#2e2d2d" : "#f5f5f5"
     readonly property color disChkBg: dark ? "#302f2f" : "#f5f5f5"
-    readonly property color dotInk: dark ? "#e3e2e2" : "#212121"
-    readonly property color popFill: dark ? "#353333" : "#ebebeb"
-    readonly property color popDisFill: dark ? "#2d2b2b" : "#f5f5f5"
-    readonly property color fieldBg: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color dotInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color popFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color popDisFill: dark ? "#2f2f2f" : "#f7f7f7"
+    readonly property color fieldBg: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     // Auto Rotate checkbox (15,7)
     Rectangle {
@@ -55,7 +56,7 @@ Rectangle {
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.autoRotate = !root.autoRotate }
     }
-    Text { x: 37; y: 7.5; height: 16; text: "Auto Rotate"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.letterSpacing: -0.15; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+    Text { x: 37; y: 7.5; height: 16; text: "Auto Rotate"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     // Scale radio (13,40)
     Rectangle {
@@ -64,7 +65,7 @@ Rectangle {
         Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: !root.scaleToFit }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.scaleToFit = false }
     }
-    Text { x: 35; y: 40.5; height: 16; text: "Scale:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+    Text { x: 35; y: 40.5; height: 16; text: "Scale:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     // Scale field (110,36 71×26 outer)
     Rectangle {
@@ -88,7 +89,7 @@ Rectangle {
         Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: root.scaleToFit }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.scaleToFit = true }
     }
-    Text { x: 35; y: 62.5; height: 16; text: "Scale to Fit:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+    Text { x: 35; y: 62.5; height: 16; text: "Scale to Fit:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     // Sub-radios (111,66 and 111,84)
     Rectangle {
@@ -97,7 +98,7 @@ Rectangle {
         Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: root.subRadiosEnabled && !root.fillPaper }
         MouseArea { anchors.fill: parent; enabled: root.subRadiosEnabled; onClicked: root.fillPaper = false }
     }
-    Text { x: 133; y: 66; height: 16; text: "Print Entire Image"; color: root.subRadiosEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+    Text { x: 133; y: 66.5; height: 16; text: "Print Entire Image"; color: root.subRadiosEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     Rectangle {
         x: 111; y: 84; width: 16; height: 16; radius: 8
@@ -105,17 +106,17 @@ Rectangle {
         Rectangle { anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: root.dotInk; visible: root.subRadiosEnabled && root.fillPaper }
         MouseArea { anchors.fill: parent; enabled: root.subRadiosEnabled; onClicked: root.fillPaper = true }
     }
-    Text { x: 133; y: 84; height: 16; text: "Fill Entire Paper"; color: root.subRadiosEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+    Text { x: 133; y: 84.5; height: 16; text: "Fill Entire Paper"; color: root.subRadiosEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     // Color row (15,119 & popup 66.5,115 216×24)
     Text { x: 17; y: 119.5; width: 38.5; height: 16; text: "Color:"; color: root.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
     Rectangle {
         x: 66.5; y: 115; width: 216; height: 24; radius: 7
         color: root.popFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.colorMode; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.colorMode; color: root.colorTextDimmed ? root.disabledInk : root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         Canvas {
             x: 196; y: 6; width: 12; height: 12
-            property color ink: root.labelInk
+            property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
@@ -131,10 +132,10 @@ Rectangle {
     Rectangle {
         x: 126.5; y: 147; width: 195; height: 24; radius: 7
         color: root.intentEnabled ? root.popFill : root.popDisFill
-        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.intent; color: root.intentEnabled ? root.ctrlInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.intent; color: root.intentEnabled ? root.ctrlInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         Canvas {
             x: 175; y: 6; width: 12; height: 12
-            property color ink: root.intentEnabled ? root.labelInk : root.disabledInk
+            property color ink: root.intentEnabled ? root.ctrlInk : root.disabledInk
             onInkChanged: requestPaint()
             onPaint: {
                 var ctx = getContext("2d"); if (!ctx) return; ctx.reset()
@@ -161,12 +162,12 @@ Rectangle {
         }
         MouseArea { anchors.fill: parent; enabled: root.intentEnabled; onClicked: root.blackPointComp = !root.blackPointComp }
     }
-    Text { x: 88.5; y: 175; height: 16; text: "Use Black Point Compensation"; color: root.intentEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+    Text { x: 88.5; y: 175.5; height: 16; text: "Use Black Point Compensation"; color: root.intentEnabled ? root.labelInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
 
     // Help circle button (356,198 24×24)
     Rectangle {
         x: 356; y: 198; width: 24; height: 24; radius: 12; color: root.popFill
-        Text { anchors.centerIn: parent; text: "?"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Medium; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 14 }) }
+        Text { anchors.centerIn: parent; text: "?"; color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.Normal; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 14 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
 }
