@@ -17,10 +17,10 @@ Rectangle {
     property bool pdfWorkflowsDomain: true
     property bool printingDomain: true
 
-    readonly property color labelInk: dark ? "#e0e0e0" : "#242424"
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
-    readonly property color chkOn: dark ? "#434141" : "#dbdbdb"
-    readonly property color chkGlyph: dark ? "#e3e2e2" : "#212121"
+    readonly property color labelInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
+    readonly property color chkOn: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color chkGlyph: dark ? "#e5e5e5" : "#262626"
 
     component DomCheck: Item {
         property string label: ""
@@ -41,7 +41,7 @@ Rectangle {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: parent.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
+        Text { x: 22; y: 0.5; height: 16; text: parent.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering; font.variableAxes: ({ "opsz": 13 }) }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
     }
 
