@@ -65,7 +65,8 @@ Item {
                         color: panel.ink
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: 500
+                        font.weight: 400
+                        font.letterSpacing: Theme.trackingFor(13)
                         font.variableAxes: ({ "opsz": 13 })
                         renderType: Text.NativeRendering
                     }
@@ -103,7 +104,8 @@ Item {
             color: panel.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 500
+            font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -155,8 +157,8 @@ Item {
         }
         Repeater {
             model: [
-                { text: "63", x: 11.5, y: 15 }, { text: "47", x: 257, y: 15 }, { text: "32", right: 476.5, y: 15 },
-                { text: "31", x: 11.5, y: 48 }, { text: "15", x: 257, y: 48 }, { text: "0", right: 476.5, y: 48 },
+                { text: "63", x: 11, y: 14.5 }, { text: "47", x: 256.5, y: 14.5 }, { text: "32", right: 476.5, y: 14.5 },
+                { text: "31", x: 11, y: 47.5 }, { text: "15", x: 256.5, y: 47.5 }, { text: "0", right: 476.5, y: 47.5 },
             ]
             Text {
                 required property var modelData
@@ -168,7 +170,8 @@ Item {
                 color: "#f0f0f0"
                 font.family: Theme.uiFont
                 font.pixelSize: 10
-                font.weight: 600
+                font.weight: 500
+                font.letterSpacing: Theme.trackingFor(10)
                 font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }
