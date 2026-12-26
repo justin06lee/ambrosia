@@ -14,8 +14,8 @@ Rectangle {
     width: 20
     height: 24
     radius: 6
-    color: !enabled ? (dark ? "#3a3633" : "#f5f5f5")
-         : (tap.pressed ? (dark ? "#524e4a" : "#dcdcdc") : (dark ? "#45413d" : "#efefef"))
+    color: !enabled ? (dark ? "#323030" : "#f5f5f5")
+         : (tap.pressed ? (dark ? "#4c4949" : "#dcdcdc") : (dark ? "#3d3a3a" : "#efefef"))
 
     Item {
         visible: stepper.enabled && !stepper.downEnabled
