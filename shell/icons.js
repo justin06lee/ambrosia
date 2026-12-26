@@ -141,15 +141,24 @@ var glyphs = {
         width: 1.65,
     },
     gear: {
-        stroke: circle(12, 12, 2.7) + circle(12, 12, 6.0) +
-            "M12 4.1v1.8M12 18.1v1.8M4.1 12h1.8M18.1 12h1.8M6.4 6.4l1.3 1.3M16.3 16.3l1.3 1.3M6.4 17.6l1.3-1.3M16.3 7.7l1.3-1.3",
-        width: 1.7,
+        // Crisp 12-tooth spoked gear (our own vector) filling a 16.8x16.8 box (12pt @ size 16).
+        stroke: circle(12, 12, 2.2) + circle(12, 12, 6.4) +
+            "M12 9.8L12 5.6M10.1 13.1L6.5 15.2M13.9 13.1L17.5 15.2" +
+            "M12 3.6v1.9M12 18.5v1.9M3.6 12h1.9M18.5 12h1.9" +
+            "M7.8 4.7l0.95 1.65M15.25 17.65l0.95 1.65" +
+            "M4.7 7.8l1.65 0.95M17.65 15.25l1.65 0.95" +
+            "M4.7 16.2l1.65-0.95M17.65 8.75l1.65-0.95" +
+            "M7.8 19.3l0.95-1.65M15.25 6.35l0.95-1.65",
+        width: 1.35,
     },
-    // Compact desktop computer glyph for "About This Computer" (macOS 26 Apple menu).
+    // Compact desktop computer glyph for "About This Computer" (our own vector, 14x6.4pt @ size 16).
     computer: {
-        evenOddFill: rect(2, 8.2, 20, 7.6, 2.4) + rect(5.5, 11.3, 6.5, 1.4, 0.7) + circle(17.8, 12, 1.05),
+        evenOddFill: rect(1.5, 7.2, 21, 9.6, 2.7) + rect(5.0, 11.1, 7.2, 1.8, 0.9) + circle(18.0, 12.0, 1.25),
     },
-    appstore: { stroke: "M5.2 18.8L11.2 5.4M18.8 18.8L12.8 5.4M6.2 14.8h11.6", width: 1.85 },
+    appstore: {
+        stroke: "M6.5 18.2L12.5 6.0M17.5 18.2L11.5 6.0M4.8 14.8h14.4",
+        width: 1.85,
+    },
     folder: { stroke: "M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" },
     download: { stroke: circle(12, 12, 8.5) + "M12 7.5v8M8.5 12.5 12 16l3.5-3.5" },
     trash: { stroke: "M5 7h14M9.5 7V5h5v2M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6" },
