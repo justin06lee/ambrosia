@@ -17,7 +17,7 @@ Item {
     property real box: 16
     // Its words' size: 13, or a small control's 11.
     property real size: 13
-    property real gap: size < 13 ? 4 : 5
+    property real gap: size < 13 ? 4 : 6
     // The room its words have, where they must end somewhere (0: all they
     // take): words too long for it stand closer, letter by letter, as
     // AppKit tightens a label before it cuts one short (to 0.65 a letter).
@@ -79,7 +79,9 @@ Item {
             visible: control.checked
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: control.front ? control.checkInk : control.dark ? "#e1e1e1" : "#ffffff"
+                strokeColor: !control.enabled ? (control.dark ? "#b6b5b4" : "#717171")
+                    : control.front ? control.checkInk
+                    : control.dark ? "#e1e1e1" : "#ffffff"
                 strokeWidth: 2.15
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
@@ -100,6 +102,7 @@ Item {
         id: label
         x: control.box + control.gap
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         text: control.text
         color: control.colors.label.primary
         font.family: Theme.uiFont
