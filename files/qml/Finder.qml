@@ -226,6 +226,7 @@ QtObject {
     // active macOS 27.3 Golden Gate Finder).
     readonly property color content: dark ? "#262423" : "#ffffff"
     readonly property color sidebar: dark ? "#2f2a27" : "#f0efee"
+    readonly property color sidebarAccent: Theme.accentName === "blue" ? (dark ? "#009bff" : "#0077f8") : Theme.accent.bg
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Theme.reduceTransparency ? sidebar : Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)

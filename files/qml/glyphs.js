@@ -54,7 +54,7 @@ var glyphs = {
     more: { fill: circle(5, 12, 1.7) + circle(12, 12, 1.7) + circle(19, 12, 1.7) },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 2.05 },
     recents: { stroke: circle(12, 12, 9.2) + "M12 6.8v5.4l3.6 2.2", width: 1.7 },
-    shared: { stroke: circle(8.4, 7.8, 3.2) + "M2.0 19.2a6.4 6.4 0 0 1 12.8 0" + circle(16.6, 8.8, 2.7) + "M15.4 13.8a5.4 5.4 0 0 1 6.4 5.4", width: 1.7 },
+    shared: { stroke: circle(8.2, 7.5, 3.4) + "M0.8 19.6a7.4 7.4 0 0 1 14.8 0" + circle(17.4, 8.6, 2.9) + "M15.8 13.7a6.2 6.2 0 0 1 7.4 5.9", width: 1.85 },
     // Applications: an A of three strokes.
     applications: { stroke: "M3.2 20.2L11.1 3.8M20.8 20.2L12.6 2.8M5.4 15.0h13.6", width: 1.85 },
     desktop: { stroke: rect(2.2, 3.8, 19.6, 16.4, 2.8) + "M2.2 15.2h19.6", width: 1.7 },
