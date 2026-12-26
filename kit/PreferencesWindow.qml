@@ -65,7 +65,7 @@ Window {
         pictures: {
             width: 1.5,
             stroke: "M7.2 6.8h13.5a2.3 2.3 0 0 1 2.3 2.3v9.4a2.3 2.3 0 0 1-2.3 2.3H7.2a2.3 2.3 0 0 1-2.3-2.3V9.1a2.3 2.3 0 0 1 2.3-2.3zM4.9 16.8H3.3a2.3 2.3 0 0 1-2.3-2.3V5.1a2.3 2.3 0 0 1 2.3-2.3h13.5a2.3 2.3 0 0 1 2.3 2.3v1.6",
-            fill: "M17.2 11.4a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0-3.1 0zM4.9 17.6l4.8-4.3 3.7 3.2 3.1-2.7 6.5 4.9v0.0a2.3 2.3 0 0 1-2.3 2.1H7.2a2.3 2.3 0 0 1-2.3-2.3z"
+            fill: "M8.6 10.7a1.45 1.45 0 1 0 2.9 0a1.45 1.45 0 1 0-2.9 0zM4.9 18.0l4.2-3.5 2.7 2.2 4.6-4.7 6.6 6.0v0.5a2.3 2.3 0 0 1-2.3 2.3H7.2a2.3 2.3 0 0 1-2.3-2.3z"
         },
         page: { width: 1.5, stroke: "M6.5 2.4h7.3L19.2 7.8v11.6a1.7 1.7 0 0 1-1.7 1.7H6.5a1.7 1.7 0 0 1-1.7-1.7V4.1a1.7 1.7 0 0 1 1.7-1.7zM13.8 2.4v5.4h5.4M8.4 11.8h7.2M8.4 15.2h7.2" },
         accounts: { stroke: "M15.6 14.3a3.6 3.6 0 1 1 0-4.6v4.6a2.3 2.3 0 0 0 4.6-.5V12a8.2 8.2 0 1 0-2.7 6.1" },
@@ -328,7 +328,7 @@ Window {
                             font.pixelSize: 11
                             font.weight: 500
                             font.letterSpacing: Theme.trackingFor(11)
-                            font.variableAxes: Theme.axesFor(11, prefs.dark)
+                            font.variableAxes: Theme.axesFor(11, prefs.dark, 500)
                             renderType: Text.NativeRendering
                         }
                         TapHandler { onTapped: prefs.current = tab.index }

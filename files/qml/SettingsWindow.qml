@@ -104,7 +104,7 @@ PreferencesWindow {
                         color: "#525252"
                     }
                     Rectangle {
-                        x: 6.1; y: 5.9; width: 3.6; height: 1.2; radius: 0.6
+                        x: 3.3; y: 5.9; width: 3.8; height: 1.2; radius: 0.6
                         color: "#525252"
                     }
                 }

@@ -37,12 +37,13 @@ Item {
     Label {
         visible: title.visible
         x: title.x
-        y: 26
+        y: 25.5
         width: title.width
         elide: Text.ElideRight
         text: Monitor.categoryTitle(toolbar.window.category)
-        style: Theme.text.footnote
+        font.pixelSize: 11
         font.weight: 500
+        font.variableAxes: Theme.axesFor(11, undefined, 500)
         color: toolbar.window.looksActive ? Look.subtitle : Look.titleInactive
     }
 
@@ -57,19 +58,20 @@ Item {
 
         Capsule {
             width: Look.actionsWidth
+            Item { width: 2; height: Look.control }
             ToolButton {
                 window: toolbar.window
-                width: Look.actionsWidth / 2
+                width: 35.5
                 glyph: "stop"
-                glyphSize: 20
+                glyphSize: 20.5
                 usable: toolbar.window.canQuit
                 onClicked: toolbar.window.quitSelected()
             }
             ToolButton {
                 window: toolbar.window
-                width: Look.actionsWidth / 2
+                width: 35.5
                 glyph: "info"
-                glyphSize: 20
+                glyphSize: 20.5
                 usable: toolbar.window.selected >= 0
                 onClicked: toolbar.window.inspectSelected()
             }
@@ -114,10 +116,10 @@ Item {
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Glyph {
-                    x: 29.5
+                    x: 29
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
-                    size: 12.5
+                    size: 10
                     color: toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 MouseArea {

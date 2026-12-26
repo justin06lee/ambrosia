@@ -33,10 +33,10 @@ Item {
                 text: row.modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
-                font.weight: row.modelData.bold ? 500 : 400
+                font.weight: 400
                 font.letterSpacing: Theme.trackingFor(Look.textSize)
                 font.variableAxes: Theme.axesFor(Look.textSize)
-                color: Look.statText
+                color: row.modelData.bold ? (Look.dark ? "#ffffff" : "#000000") : Look.statText
                 renderType: Text.NativeRendering
             }
             Text {

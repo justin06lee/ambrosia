@@ -91,11 +91,14 @@ Rectangle {
         color: bar.fieldFill
         border.width: (entry.activeFocus || field.forceFocused) ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (bar.dark ? "#9a9a9a" : "#444444") : bar.fieldRim
-        // macOS 27 outer focus ring around the field (3.5 pt total: 3 pt out + 0.5 pt in).
+        // macOS 27 outer focus ring around the field (3.5 pt total: 2 pt side out, 2.5 pt vertical out).
         Rectangle {
             visible: entry.activeFocus || field.forceFocused
             anchors.fill: parent
-            anchors.margins: -3
+            anchors.leftMargin: -2
+            anchors.rightMargin: -2
+            anchors.topMargin: -3
+            anchors.bottomMargin: -3
             radius: parent.radius + 3
             color: "transparent"
             border.width: 3.5
@@ -106,17 +109,18 @@ Rectangle {
             x: 5.5
             anchors.verticalCenter: parent.verticalCenter
             name: field.glyph
-            size: 14
-            color: bar.dark ? "#a5a4a4" : "#7c7c7c"
+            size: 13.5
+            weight: 1.35
+            color: bar.dark ? "#989898" : "#8a8a8a"
         }
         Glyph {
             visible: field.glyph === "search"
             x: 16.5
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
-            size: 6.5
-            color: bar.dark ? "#a5a4a4" : "#707070"
+            size: 7.5
+            weight: 1.4
+            color: bar.dark ? "#989898" : "#8a8a8a"
         }
         // A click anywhere in the field is a click in its text.
         MouseArea {
@@ -138,7 +142,7 @@ Rectangle {
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: Theme.axesFor(11)
-            color: bar.dark ? "#fafafa" : "#060606"
+            color: bar.dark ? "#dcdcdc" : "#2b2b2b"
             selectionColor: Theme.textHighlight
             selectedTextColor: Look.controlText
             renderType: Text.NativeRendering

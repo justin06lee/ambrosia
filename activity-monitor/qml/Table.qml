@@ -99,7 +99,7 @@ Item {
             font.pixelSize: Look.textSize
             font.weight: heading.sorting ? 700 : 500
             font.letterSpacing: Theme.trackingFor(Look.textSize)
-            font.variableAxes: Theme.axesFor(Look.textSize)
+            font.variableAxes: Theme.axesFor(Look.textSize, undefined, heading.sorting ? 700 : 500)
             color: Look.headText
             renderType: Text.NativeRendering
         }
@@ -107,10 +107,10 @@ Item {
             visible: heading.sorting
             x: heading.width - 16
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 0.5
+            anchors.verticalCenterOffset: 2.5
             name: "chevronDown"
             size: 9
-            weight: 2.6
+            weight: 3.0
             color: Look.sortArrow
             rotation: table.window.sort.descending ? 0 : 180
         }
