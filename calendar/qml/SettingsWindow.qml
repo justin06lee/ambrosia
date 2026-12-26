@@ -19,6 +19,7 @@ PreferencesWindow {
     ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#383636" : "#e5e5e5"
     accent: Look.red
+    iconScale: 0.85
     readonly property color ruleColor: dark ? "#3f3d3d" : "#e5e5e5"
     readonly property color boxFill: dark ? "#2e2d2c" : "#f7f7f7"
     readonly property color groundPopup: dark ? "#383737" : "#ebebeb"
