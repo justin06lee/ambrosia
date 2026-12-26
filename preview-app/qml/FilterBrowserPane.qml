@@ -79,8 +79,8 @@ Rectangle {
             GradientStop { position: 0.83; color: root.sqBot }
             GradientStop { position: 1.0; color: root.sqBot }
         }
-        Rectangle { anchors.centerIn: parent; width: 9; height: 1.5; color: root.sqGlyph }
-        Rectangle { anchors.centerIn: parent; width: 1.5; height: 9; color: root.sqGlyph }
+        Rectangle { anchors.centerIn: parent; width: 8; height: 1; color: root.sqGlyph }
+        Rectangle { anchors.centerIn: parent; width: 1; height: 8; color: root.sqGlyph }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.addClicked() }
     }
     Rectangle {
@@ -92,7 +92,7 @@ Rectangle {
             GradientStop { position: 0.83; color: root.sqBot }
             GradientStop { position: 1.0; color: root.sqBot }
         }
-        Rectangle { anchors.centerIn: parent; width: 9; height: 1.5; color: root.sqGlyph }
+        Rectangle { anchors.centerIn: parent; width: 8; height: 1; color: root.sqGlyph }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.removeClicked() }
     }
 
