@@ -523,7 +523,7 @@ Window {
         Rectangle {
             id: segments
             readonly property var names: ["Memory", "Statistics", "Open Files and Ports"]
-            readonly property var widths: [77, 87, 154]
+            readonly property var widths: [76.5, 86.5, 155]
             anchors.horizontalCenter: box.horizontalCenter
             y: box.y - 11.5
             width: tabsRow.width
@@ -543,21 +543,23 @@ Window {
                         height: 24
                         Rectangle {
                             anchors.fill: parent
-                            anchors.margins: 1.5
-                            radius: 4.5
+                            anchors.margins: 1
+                            radius: 5
                             visible: win.tabIndex === segment.index
-                            color: Look.segmentChosen
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: Look.dark ? "#636261" : "#fbfbfb" }
+                                GradientStop { position: 1.0; color: Look.dark ? "#545352" : "#f5f5f5" }
+                            }
                             border.width: 0.5
                             border.color: Look.segmentChosenRim
                         }
                         Text {
                             id: word
                             anchors.centerIn: parent
-                            anchors.verticalCenterOffset: 0.5
                             text: segment.modelData
                             font.family: Theme.uiFont
                             font.pixelSize: 13
-                            font.weight: 400
+                            font.weight: Look.dark ? 500 : 400
                             font.letterSpacing: Theme.trackingFor(13)
                             font.variableAxes: ({ "opsz": 13 })
                             color: Look.inspectorInk
