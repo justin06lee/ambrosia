@@ -1,0 +1,136 @@
+import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+describe("Files Advanced relocated homes (Archive Utility Settings & System Settings Extensions)", () => {
+    test("ArchiveSettingsWindow exposes only the three backed files.conf keys and is reachable from MenuBar and CLI", () => {
+        const win = readFileSync("files/qml/ArchiveSettingsWindow.qml", "utf8");
+        expect(win).toContain("Prefs.archiveExpandInto");
+        expect(win).toContain("Prefs.archiveAfterExpand");
+        expect(win).toContain("Prefs.archiveRevealExpanded");
+        // Must NOT contain unbacked macOS-only Archive Utility options
+        expect(win).not.toContain("Keep expanding if possible");
+        expect(win).not.toContain("Use archive format");
+        expect(win).not.toContain("Regular archive");
+
+        const menu = readFileSync("files/qml/MenuBar.qml", "utf8");
+        expect(menu).toContain("Archive Utility Settings");
+        expect(menu).toContain("ArchiveSettingsWindow");
+
+        const main = readFileSync("files/src/main.cpp", "utf8");
+        expect(main).toContain("archive-settings");
+        expect(main).toContain("openArchiveSettings");
+
+        const cmake = readFileSync("files/CMakeLists.txt", "utf8");
+        expect(cmake).toContain("qml/ArchiveSettingsWindow.qml");
+    });
+
+    test("System Settings LoginItemsPage exposes Extensions -> Quick Actions and Files Customize… links to it", () => {
+        const page = readFileSync("settings/qml/LoginItemsPage.qml", "utf8");
+        expect(page).toContain('qsTr("Extensions")');
+        expect(page).toContain("LoginItems.quickActions");
+        expect(page).toContain("LoginItems.setQuickActionEnabled");
+
+        const li = readFileSync("settings/src/loginitems.cpp", "utf8");
+        expect(li).toContain("files.conf");
+        expect(li).toContain("quickActionsDisabled");
+        for (const id of ["rotateLeft", "markup", "removeBackground", "createPdf", "convertImage", "compress", "duplicate"]) {
+            expect(li).toContain(`"${id}"`);
+        }
+
+        const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
+        expect(fw).toContain("App.openQuickActionsSettings()");
+
+        const prefsCpp = readFileSync("files/src/prefs.cpp", "utf8");
+        expect(prefsCpp).toContain("m_watcher");
+        expect(prefsCpp).toContain("m_settings.sync()");
+
+        // Step 3: Files Settings Advanced tab ends cleanly after the search popup (304 pt body -> 392 pt window)
+        const sw = readFileSync("files/qml/SettingsWindow.qml", "utf8");
+        expect(sw).toContain("implicitHeight: 304");
+        expect(sw).not.toContain("Save expanded archives:");
+        expect(sw).not.toContain("Quick Actions:");
+    });
+
+    test("saved archive and quickActionsDisabled choices in files.conf round-trip cleanly via QSettings IniFormat", () => {
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+        if (pkg.status !== 0) {
+            throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+        }
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-filesconf-"));
+        try {
+            const cpp = join(dir, "test_conf.cpp");
+            const bin = join(dir, "test_conf");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QSettings>
+#include <QStringList>
+#include <cstdio>
+#include <cstdlib>
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString confPath = QString::fromUtf8(argv[1]) + "/files.conf";
+
+    // Simulate pre-existing user choices saved before trimming Files Advanced
+    {
+        QSettings writer(confPath, QSettings::IniFormat);
+        writer.setValue("archiveExpandInto", "downloads");
+        writer.setValue("archiveAfterExpand", "trash");
+        writer.setValue("archiveRevealExpanded", false);
+        writer.setValue("quickActionsDisabled", QStringList{"markup", "duplicate"});
+        writer.sync();
+    }
+
+    // Both ArchiveSettingsWindow (Prefs) and System Settings (LoginItems) read the same INI file
+    {
+        QSettings reader(confPath, QSettings::IniFormat);
+        check(reader.value("archiveExpandInto", "same").toString() == "downloads", "archiveExpandInto preserved");
+        check(reader.value("archiveAfterExpand", "leave").toString() == "trash", "archiveAfterExpand preserved");
+        check(reader.value("archiveRevealExpanded", true).toBool() == false, "archiveRevealExpanded preserved");
+        const QStringList dis = reader.value("quickActionsDisabled").toStringList();
+        check(dis.contains("markup") && dis.contains("duplicate") && !dis.contains("compress"), "quickActionsDisabled preserved");
+    }
+
+    // Toggle from System Settings side and confirm Files side sees updated value after sync()
+    {
+        QSettings settingsSide(confPath, QSettings::IniFormat);
+        QSettings filesSide(confPath, QSettings::IniFormat);
+        QStringList dis = settingsSide.value("quickActionsDisabled").toStringList();
+        dis.removeAll("markup");
+        dis.append("compress");
+        settingsSide.setValue("quickActionsDisabled", dis);
+        settingsSide.sync();
+
+        filesSide.sync();
+        const QStringList after = filesSide.value("quickActionsDisabled").toStringList();
+        check(!after.contains("markup") && after.contains("duplicate") && after.contains("compress"), "live sync across processes");
+        check(filesSide.value("archiveExpandInto").toString() == "downloads", "archive keys untouched");
+    }
+
+    std::printf("FILES_CONF_ROUNDTRIP_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", cpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0) {
+                throw new Error(`clang++ failed:\n${compile.stderr}`);
+            }
+            const run = spawnSync(bin, [dir], { encoding: "utf8" });
+            expect(run.status).toBe(0);
+            expect(run.stdout).toContain("FILES_CONF_ROUNDTRIP_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+});

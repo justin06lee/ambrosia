@@ -58,6 +58,22 @@ Prefs::Prefs(QObject *parent)
     : QObject(parent)
     , m_settings(filesConfPath(), QSettings::IniFormat)
 {
+    const QString conf = filesConfPath();
+    const QString dir = QFileInfo(conf).absolutePath();
+    if (QFileInfo::exists(dir))
+        m_watcher.addPath(dir);
+    if (QFileInfo::exists(conf))
+        m_watcher.addPath(conf);
+    auto reload = [this, conf, dir] {
+        if (QFileInfo::exists(dir) && !m_watcher.directories().contains(dir))
+            m_watcher.addPath(dir);
+        if (QFileInfo::exists(conf) && !m_watcher.files().contains(conf))
+            m_watcher.addPath(conf);
+        m_settings.sync();
+        Q_EMIT changed();
+    };
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [reload](const QString &) { reload(); });
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [reload](const QString &) { reload(); });
 }
 
 void Prefs::set(const QString &key, const QVariant &value)

@@ -151,6 +151,7 @@ int main(int argc, char *argv[])
                                        QStringLiteral("Expand the archives named beside themselves, with no window (Archive Utility)."));
     const QCommandLineOption panel(QStringLiteral("panel"), QStringLiteral("The first window as another app's panel: open, folder or save (to look it over)."), QStringLiteral("kind"));
     const QCommandLineOption settingsOpt(QStringLiteral("settings"), QStringLiteral("Open Files Settings on general, tags, sidebar or advanced (for grabs)."), QStringLiteral("tab"));
+    const QCommandLineOption archiveSettingsOpt(QStringLiteral("archive-settings"), QStringLiteral("Open Archive Utility Settings."));
     const QCommandLineOption benchSearchOption(QStringLiteral("bench-search"),
                                                QStringLiteral("Time the index and these searches (comma-separated), with no window, then quit."),
                                                QStringLiteral("queries"));
@@ -159,7 +160,7 @@ int main(int argc, char *argv[])
                                                QStringLiteral("folder"));
     const QCommandLineOption lookOpt(QStringLiteral("look"), QStringLiteral("Open Quick Look on the selected item; --grab then saves it (for grabs)."));
     const QCommandLineOption infoOpt(QStringLiteral("info"), QStringLiteral("Open Get Info on this path; --grab then saves it (for grabs)."), QStringLiteral("path"));
-    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, settingsOpt, unarchive, benchSearchOption, benchThumbsOption, lookOpt, infoOpt});
+    parser.addOptions({newWindow, background, appearance, view, size, grab, bench, expand, select, active, sidebar, panel, settingsOpt, archiveSettingsOpt, unarchive, benchSearchOption, benchThumbsOption, lookOpt, infoOpt});
     parser.addPositionalArgument(QStringLiteral("urls"), QStringLiteral("Folders to open."), QStringLiteral("[urls...]"));
     parser.process(app);
 
@@ -188,6 +189,7 @@ int main(int argc, char *argv[])
     options.active = parser.isSet(active);
     options.panel = parser.value(panel);
     options.settings = parser.value(settingsOpt);
+    options.archiveSettings = parser.isSet(archiveSettingsOpt);
     options.info = parser.value(infoOpt);
     options.look = parser.isSet(lookOpt);
     // The sidebar, from the command line or ~/.config/ambrosia/files.conf.
@@ -202,7 +204,7 @@ int main(int argc, char *argv[])
         if (w > 0 && h > 0)
             options.size = QSize(w, h);
     }
-    const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty() || !options.settings.isEmpty() || !options.info.isEmpty();
+    const bool oneShot = options.bench || !options.grab.isEmpty() || !options.panel.isEmpty() || !options.settings.isEmpty() || options.archiveSettings || !options.info.isEmpty();
     const bool expanding = parser.isSet(unarchive);
     const bool quiet = expanding || (parser.isSet(background) && urls.isEmpty());
 
@@ -286,6 +288,8 @@ int main(int argc, char *argv[])
     const int came = oneShot ? 0 : files.restore();
     if (!options.settings.isEmpty())
         files.openSettings(options.settings);
+    else if (options.archiveSettings)
+        files.openArchiveSettings();
     else if (!options.info.isEmpty())
         files.openInfo(QUrl::fromUserInput(options.info, QDir::currentPath(), QUrl::AssumeLocalFile));
     else if (expanding)

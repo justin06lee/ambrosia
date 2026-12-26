@@ -11,6 +11,7 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QVariantMap>
 #include <algorithm>
@@ -30,6 +31,35 @@ QString configBase()
 QString autostartFolder()
 {
     return configBase() + u"/autostart"_s;
+}
+
+QString filesConfPath()
+{
+    return configBase() + u"/ambrosia/files.conf"_s;
+}
+
+struct QuickActionSpec {
+    const char *id;
+    const char *label;
+};
+
+constexpr QuickActionSpec kQuickActions[] = {
+    {"rotateLeft", "Rotate Left"},
+    {"markup", "Markup"},
+    {"removeBackground", "Remove Background"},
+    {"createPdf", "Create PDF"},
+    {"convertImage", "Convert Image"},
+    {"compress", "Compress"},
+    {"duplicate", "Duplicate"},
+};
+
+bool isKnownQuickAction(const QString &id)
+{
+    for (const auto &spec : kQuickActions) {
+        if (id == QLatin1String(spec.id))
+            return true;
+    }
+    return false;
 }
 
 bool isSafeDesktopFile(const QString &file)
@@ -73,6 +103,21 @@ QVariantList entriesIn(const QStringList &folders)
 LoginItems::LoginItems(QObject *parent)
     : QObject(parent)
 {
+    const QString conf = filesConfPath();
+    const QString dir = QFileInfo(conf).absolutePath();
+    if (QFileInfo::exists(dir))
+        m_watcher.addPath(dir);
+    if (QFileInfo::exists(conf))
+        m_watcher.addPath(conf);
+    auto notify = [this, conf, dir] {
+        if (QFileInfo::exists(dir) && !m_watcher.directories().contains(dir))
+            m_watcher.addPath(dir);
+        if (QFileInfo::exists(conf) && !m_watcher.files().contains(conf))
+            m_watcher.addPath(conf);
+        Q_EMIT changed();
+    };
+    connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [notify](const QString &) { notify(); });
+    connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [notify](const QString &) { notify(); });
 }
 
 QVariantList LoginItems::items() const
@@ -228,4 +273,45 @@ void LoginItems::setBackground(const QString &id, bool enabled)
         Q_EMIT changed();
     });
     proc->start(u"systemctl"_s, {u"--user"_s, enabled ? u"enable"_s : u"disable"_s, u"--now"_s, u"--"_s, id});
+}
+
+QVariantList LoginItems::quickActions() const
+{
+    QSettings conf(filesConfPath(), QSettings::IniFormat);
+    const QStringList disabled = conf.value(u"quickActionsDisabled"_s).toStringList();
+    QVariantList list;
+    list.reserve(static_cast<qsizetype>(std::size(kQuickActions)));
+    for (const auto &spec : kQuickActions) {
+        const QString id = QString::fromLatin1(spec.id);
+        list.append(QVariantMap{
+            {u"id"_s, id},
+            {u"label"_s, QString::fromLatin1(spec.label)},
+            {u"enabled"_s, !disabled.contains(id)},
+        });
+    }
+    return list;
+}
+
+void LoginItems::setQuickActionEnabled(const QString &id, bool enabled)
+{
+    if (!isKnownQuickAction(id)) {
+        qWarning("Settings: ignoring unknown quick action %s", qPrintable(id));
+        return;
+    }
+    if (dryRun(qPrintable((enabled ? u"enable quick action "_s : u"disable quick action "_s) + id)))
+        return;
+    QDir().mkpath(QFileInfo(filesConfPath()).absolutePath());
+    QSettings conf(filesConfPath(), QSettings::IniFormat);
+    QStringList disabled = conf.value(u"quickActionsDisabled"_s).toStringList();
+    const bool has = disabled.contains(id);
+    if (enabled && has) {
+        disabled.removeAll(id);
+    } else if (!enabled && !has) {
+        disabled.append(id);
+    } else {
+        return;
+    }
+    conf.setValue(u"quickActionsDisabled"_s, disabled);
+    conf.sync();
+    Q_EMIT changed();
 }

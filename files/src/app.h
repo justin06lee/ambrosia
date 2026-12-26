@@ -61,6 +61,7 @@ public:
         QString sidebar;    // which sidebar windows have
         QString panel;      // the first window as an Open or Save panel: open, folder, save
         QString settings;   // open Files Settings on general, tags, sidebar or advanced (for grabs)
+        bool archiveSettings = false; // open Archive Utility Settings window
         QString info;       // open Get Info on this path (for grabs)
         bool look = false;  // open Quick Look on the selected item and grab it instead (for grabs)
     };
@@ -101,6 +102,8 @@ public:
     Q_INVOKABLE void openWindow(const QUrl &url, const QString &select = QString());
     Q_INVOKABLE void openWindowWithTab(const QString &tabJson);
     Q_INVOKABLE void openSettings(const QString &tab);
+    Q_INVOKABLE void openArchiveSettings();
+    Q_INVOKABLE void openQuickActionsSettings();
     // Edit ▸ Show Clipboard: brings the live Clipboard window forward or opens it.
     Q_INVOKABLE void openClipboard();
     // The windows open, with their tabs, are kept for next time, as
