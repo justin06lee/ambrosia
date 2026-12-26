@@ -96,12 +96,12 @@ Item {
             }
         }
 
-        // View pop-up (54×24, r=6)
+        // View pop-up (65.5×24, r=6)
         Rectangle {
             id: pView
-            x: pNav.x + pNav.width + 8.5
+            x: pNav.x + pNav.width + 8
             y: 20
-            width: 65
+            width: 65.5
             height: 24
             radius: 6
             color: pViewMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
@@ -141,10 +141,10 @@ Item {
             }
         }
 
-        // Group / Sort pop-up (54×24, r=6)
+        // Group / Sort pop-up (64.5×24, r=6)
         Rectangle {
             id: pGroup
-            x: pView.x + pView.width + 8.5
+            x: pView.x + pView.width + 8
             y: 20
             width: 64.5
             height: 24
@@ -227,18 +227,18 @@ Item {
             Keys.onReturnPressed: (event) => { openLocationPopup(); event.accepted = true; }
             Keys.onDownPressed: (event) => { openLocationPopup(); event.accepted = true; }
 
-            // Two-tone macOS blue folder icon (14×12 pt)
+            // Two-tone macOS blue folder icon (14×12 pt, x=13.5 inside pLoc matching macOS 27.3)
             Item {
-                x: 8
+                x: 13.5
                 anchors.verticalCenter: parent.verticalCenter
-                width: 15
+                width: 14
                 height: 12
                 Rectangle {
-                    x: 0; y: 0; width: 6.5; height: 4; radius: 1.5
+                    x: 0; y: 0; width: 6.0; height: 4; radius: 1.5
                     color: "#38a3f6"
                 }
                 Rectangle {
-                    x: 0; y: 2; width: 15; height: 10; radius: 2
+                    x: 0; y: 2; width: 14; height: 10; radius: 2
                     gradient: Gradient {
                         GradientStop { position: 0.0; color: "#58bdfc" }
                         GradientStop { position: 1.0; color: "#2d92ec" }
@@ -246,7 +246,7 @@ Item {
                 }
             }
             Label {
-                anchors { left: parent.left; leftMargin: 26; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
+                anchors { left: parent.left; leftMargin: 31.5; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
                 font.weight: 400
                 text: toolbar.finder.placeName
                 elide: Text.ElideRight
@@ -270,10 +270,10 @@ Item {
             }
         }
 
-        // Always-visible compact Search field (w=172, h=24, r=6, 3pt outer focus ring)
+        // Always-visible compact Search field (w=194, h=26, r=6.5, rightMargin=19 matching macOS 27.3)
         Rectangle {
             id: pSearch
-            anchors { right: parent.right; rightMargin: 20 }
+            anchors { right: parent.right; rightMargin: 19 }
             y: 19
             width: Math.max(120, Math.min(194, parent.width - (pGroup.x + pGroup.width + 148)))
             height: 26
@@ -296,15 +296,15 @@ Item {
             }
 
             Glyph {
-                x: 9
+                x: 8.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 14
+                size: 15
                 color: Theme.dark ? "#929190" : "#8b8b8b"
             }
             TextInput {
                 id: panelSearchInput
-                anchors { left: parent.left; leftMargin: 25; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; leftMargin: 26; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size

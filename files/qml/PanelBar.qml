@@ -22,6 +22,7 @@ Item {
     Row {
         x: 20
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         spacing: 12
         PushButton {
             visible: bar.saving
@@ -43,7 +44,8 @@ Item {
         anchors.right: parent.right
         anchors.rightMargin: 20
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 8.5
+        anchors.verticalCenterOffset: 0.5
+        spacing: 8
         PushButton {
             text: "Cancel"
             width: Math.max(implicitWidth, accept.implicitWidth, 79)
