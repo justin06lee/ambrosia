@@ -13,9 +13,11 @@ Page {
 
     Box {
         FormRow {
+            height: 50
             firstLine: Look.sliderKnobHeight
             label: qsTr("Tracking speed")
             Slider {
+                y: -1
                 trackWidth: 246.5
                 ticks: 10
                 captions: [qsTr("Slow"), qsTr("Fast")]
@@ -33,6 +35,7 @@ Page {
             }
         }
         FormRow {
+            contentOffset: -0.5
             label: qsTr("Secondary click")
             PopUpButton {
                 items: [
@@ -44,9 +47,11 @@ Page {
             }
         }
         FormRow {
+            height: 50
             firstLine: Look.sliderKnobHeight
             label: qsTr("Double-Click Speed")
             Slider {
+                y: -1
                 trackWidth: 246.5
                 ticks: 11
                 captions: [qsTr("Slow"), qsTr("Fast")]
@@ -55,9 +60,11 @@ Page {
             }
         }
         FormRow {
+            height: 50
             firstLine: Look.sliderKnobHeight
             label: qsTr("Scrolling Speed")
             Slider {
+                y: -1
                 trackWidth: 246.5
                 ticks: 8
                 captions: [qsTr("Slow"), qsTr("Fast")]

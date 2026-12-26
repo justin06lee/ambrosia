@@ -21,11 +21,12 @@ Page {
         { id: "calendars", name: qsTr("Calendars"), glyph: "calendarIcon", tint: "white", glyphColor: "#ff3b30", portal: false },
         { id: "contacts", name: qsTr("Contacts"), glyph: "personCard", tint: "gray", glyphColor: "white", portal: false },
         { id: "files", name: qsTr("Files & Folders"), glyph: "folder", tint: "cyan", glyphColor: "white", portal: false },
-        { id: "fulldisk", name: qsTr("Full Disk Access"), glyph: "storage", tint: "gray", glyphColor: "white", portal: false },
         { id: "home", name: qsTr("Home"), glyph: "house", tint: "white", glyphColor: "#ff9500", portal: false },
         { id: "media", name: qsTr("Media & Music"), glyph: "musicNote", tint: "white", glyphColor: "#1d1d1f", portal: false },
         { id: "passkeys", name: qsTr("Passkeys Access for Web Browsers"), glyph: "key", tint: "gray", glyphColor: "white", portal: false },
         { id: "photos", name: qsTr("Photos"), glyph: "photosIcon", tint: "white", glyphColor: "#007aff", portal: false },
+        { id: "reminders", name: qsTr("Reminders"), glyph: "loginitems", tint: "white", glyphColor: "#007aff", portal: false },
+        { id: "fulldisk", name: qsTr("Full Disk Access"), glyph: "storage", tint: "gray", glyphColor: "white", portal: false },
         { id: "camera", name: qsTr("Camera"), glyph: "camera", tint: "gray", glyphColor: "white", portal: true },
         { id: "microphone", name: qsTr("Microphone"), glyph: "microphone", tint: "orange", glyphColor: "white", portal: true },
         { id: "screen", name: qsTr("Screen & System Audio Recording"), glyph: "screenRecording", tint: "red", glyphColor: "white", portal: true },
@@ -48,14 +49,14 @@ Page {
             height: 65.5
             PaneIcon {
                 x: Look.boxPadding
-                y: Look.boxPadding
+                y: 11.5
                 glyph: "privacy"
                 tint: "blue"
                 size: 28
             }
             Column {
                 x: 48
-                y: Look.boxPadding
+                y: 10.5
                 width: parent.width - x - Look.boxPadding
                 spacing: 2
                 Label {
@@ -98,21 +99,23 @@ Page {
                 border.color: Look.focusRing
             }
             PaneIcon {
-                x: Look.navIconX
+                x: 9.5
                 anchors.verticalCenter: parent.verticalCenter
                 size: 22
                 glyph: "locationArrow"
                 tint: "blue"
             }
             Label {
-                x: Look.navLabelX
+                x: 40.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("Location Services")
             }
             Label {
                 anchors.right: locChevron.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
                 text: (Preferences.all.locationServices ?? true) ? "1" : "0"
             }
@@ -121,8 +124,8 @@ Page {
                 x: parent.width - Look.chevronRight - width + 3
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronRight"
-                size: 14
-                color: Look.dark ? "#7d7b7a" : "#9c9c9c"
+                size: 14.5
+                color: Look.dark ? "#686767" : "#bfbfbf"
             }
             MouseArea {
                 anchors.fill: parent
@@ -155,7 +158,7 @@ Page {
                     border.color: Look.focusRing
                 }
                 PaneIcon {
-                    x: Look.navIconX
+                    x: 9.5
                     anchors.verticalCenter: parent.verticalCenter
                     size: 22
                     glyph: row.modelData.glyph
@@ -163,7 +166,7 @@ Page {
                     glyphColor: row.modelData.glyphColor
                 }
                 Column {
-                    x: Look.navLabelX
+                    x: 40.5
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
                     Label { text: row.modelData.name }
@@ -178,8 +181,8 @@ Page {
                     x: row.width - Look.chevronRight - width + 3
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronRight"
-                    size: 14
-                    color: Look.dark ? "#7d7b7a" : "#9c9c9c"
+                    size: 14.5
+                    color: Look.dark ? "#686767" : "#bfbfbf"
                 }
                 MouseArea {
                     anchors.fill: parent
