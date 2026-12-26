@@ -187,7 +187,7 @@ Item {
                 anchors.margins: -3
                 radius: 9
                 color: "transparent"
-                border.width: 3
+                border.width: 3.5
                 border.color: sheet.focusRing
             }
 
@@ -202,7 +202,7 @@ Item {
                 Rectangle {
                     visible: sheet.nameSelected && nameInput.text.length > 0
                     x: 6; y: 4
-                    width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 2)
+                    width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 0.5)
                     height: parent.height - 8
                     color: sheet.selectionFill
                 }
@@ -422,11 +422,13 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
                 text: "Add"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 font.weight: (sheet.activeControls && !sheet.matchNib) ? 500 : 400

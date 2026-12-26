@@ -15,8 +15,8 @@ PreferencesWindow {
     forceActive: App.active
     wide: 500
     tabPill: false
-    strip: dark ? "#2c2b2b" : "#ffffff"
-    ground: dark ? "#242222" : "#ffffff"
+    strip: dark ? "#2c2b2a" : "#ffffff"
+    ground: dark ? "#232221" : "#ffffff"
     hairline: dark ? "#3f3d3d" : "#e5e5e5"
     title: tabs[current].title
     tabs: [
@@ -29,12 +29,13 @@ PreferencesWindow {
     // A row's name, ending where the Mac's does, its middle at `mid`.
     component Name: Text {
         property real mid
-        property real edge: 152
+        property real edge: 152.5
         x: edge - implicitWidth
         y: mid - height / 2 + 0.5
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.letterSpacing: Theme.trackingFor(13)
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
@@ -168,10 +169,10 @@ PreferencesWindow {
         id: images
         Item {
             implicitHeight: 127.5
-            Name { text: "When opening files:"; mid: 28 }
+            Name { text: "When opening files:"; mid: 27.5 }
             PrefRadio {
                 x: 161.5
-                y: 20
+                y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Open groups of files in the same window"
@@ -180,7 +181,7 @@ PreferencesWindow {
             }
             PrefRadio {
                 x: 161.5
-                y: 38
+                y: 37.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Open each file in its own window"
@@ -188,10 +189,10 @@ PreferencesWindow {
                 onPicked: Prefs.separate = true
             }
 
-            Name { text: "Define 100% scale as:"; mid: 82 }
+            Name { text: "Define 100% scale as:"; mid: 81.5 }
             PrefRadio {
                 x: 161.5
-                y: 74
+                y: 73.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "1 image pixel equals 1 screen point"
@@ -200,7 +201,7 @@ PreferencesWindow {
             }
             PrefRadio {
                 x: 161.5
-                y: 92
+                y: 91.5
                 dark: settings.dark
                 front: settings.looksActive
                 text: "Size on screen equals size on printout"

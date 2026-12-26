@@ -60,7 +60,11 @@ Window {
         sidebar: { stroke: "M6 4.5h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3zM9.6 4.5v15M5.4 8.3h1.9M5.4 11h1.9M5.4 13.7h1.9" },
         document: { stroke: "M7 3.5h6.5L18.5 8.5v10.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5zM13.5 3.5V8.5h5" },
         folder: { stroke: "M3.5 7.2a2 2 0 0 1 2-2h3.6l2 2.3h7.4a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" },
-        pictures: { stroke: "M8.5 7.5h10a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 6 17v-7a2.5 2.5 0 0 1 2.5-2.5zM6 16.8l3.6-3.4 2.9 2.6 2.6-2.2 5.6 4.6M5.9 16.2H5.5A2.5 2.5 0 0 1 3 13.7v-7a2.5 2.5 0 0 1 2.5-2.5h10A2.5 2.5 0 0 1 18 6.7v.6", fill: "M15.9 11.6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
+        pictures: {
+            stroke: "M8.0 7.2h11.5a2.3 2.3 0 0 1 2.3 2.3v8.0a2.3 2.3 0 0 1-2.3 2.3H8.0a2.3 2.3 0 0 1-2.3-2.3V9.5a2.3 2.3 0 0 1 2.3-2.3zM5.7 17.0l4.0-3.6 3.1 2.7 2.8-2.4 6.0 4.8M5.6 16.2H4.5a2.3 2.3 0 0 1-2.3-2.3V6.0a2.3 2.3 0 0 1 2.3-2.3h11.5a2.3 2.3 0 0 1 2.3 2.3v1.1",
+            fill: "M16.4 11.4a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0-2.7 0z",
+            activeFill: "M16.4 11.4a1.35 1.35 0 1 0 2.7 0a1.35 1.35 0 1 0-2.7 0zM5.7 17.0l4.0-3.6 3.1 2.7 2.8-2.4 6.2 4.8v-0.7a2.3 2.3 0 0 1-2.3 2.0H8.0a2.3 2.3 0 0 1-2.3-2.3z"
+        },
         page: { stroke: "M7 3.5h6.5L18.5 8.5v10.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5zM13.5 3.5V8.5h5M8.8 12.3h6.4M8.8 15.3h6.4" },
         accounts: { stroke: "M15.6 14.3a3.6 3.6 0 1 1 0-4.6v4.6a2.3 2.3 0 0 0 4.6-.5V12a8.2 8.2 0 1 0-2.7 6.1" },
         cube: { stroke: "M12 2.2L20.4 7.0v10.0L12 21.8L3.6 17.0V7.0zM12 12v9.8M12 12L20.4 7.0M12 12L3.6 7.0" },
@@ -302,9 +306,9 @@ Window {
                             }
                             ShapePath {
                                 strokeColor: "transparent"
-                                fillColor: tab.shape.fill ? tab.ink : "transparent"
+                                fillColor: (tab.chosen && tab.shape.activeFill) || tab.shape.fill ? tab.ink : "transparent"
                                 fillRule: ShapePath.WindingFill
-                                PathSvg { path: tab.shape.fill ?? "" }
+                                PathSvg { path: (tab.chosen && tab.shape.activeFill) ? tab.shape.activeFill : (tab.shape.fill ?? "") }
                             }
                         }
                         Text {
