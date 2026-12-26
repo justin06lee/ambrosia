@@ -104,7 +104,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -122,15 +122,15 @@ Item {
         color: sheet.ground
         border.width: sheet.cardRadius > 0 ? 1 : 0
         border.color: Theme.increaseContrast
-            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (Theme.dark ? "#3e3e3e" : "#e0e0e0")
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3e3e3e" : "#e0e0e0")
         layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
