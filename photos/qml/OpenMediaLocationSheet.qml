@@ -33,7 +33,7 @@ Rectangle {
     readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     Text {
-        x: 18; y: 24; width: 99.5; height: 16
+        x: 16; y: 24.5; width: 99.5; height: 16
         text: "Movie Location:"; color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 13
         font.variableAxes: ({ opsz: 13 })
@@ -81,14 +81,14 @@ Rectangle {
     }
 
     Rectangle {
-        x: 336; y: 57; width: 66; height: 24; radius: 6; color: root.btnFill
-        Text { anchors.centerIn: parent; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        x: 336; y: 57; width: 66; height: 24; radius: 7; color: root.btnFill
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelClicked() }
     }
     Rectangle {
-        x: 414; y: 57; width: 66; height: 24; radius: 6
+        x: 414; y: 57; width: 66; height: 24; radius: 7
         color: root.canOpen ? root.btnFill : root.disFill
-        Text { anchors.centerIn: parent; text: "Open"; color: root.canOpen ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Open"; color: root.canOpen ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canOpen; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openClicked(root.locationUrl) }
     }
 }
