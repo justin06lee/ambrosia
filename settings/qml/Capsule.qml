@@ -24,14 +24,14 @@ Item {
             return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
-    readonly property color wellFill: Theme.dark ? "#494745" : "#fcfcfc"
-    readonly property color rimTop: Theme.dark ? "#6c6a69" : "#0e000000"
-    readonly property color rimBot: Theme.dark ? "#6c6a69" : "#0e000000"
+    readonly property color wellFill: Theme.dark ? "#494745" : "#fbfbfb"
+    readonly property color rimTop: Theme.dark ? "#6c6a69" : "#18000000"
+    readonly property color rimBot: Theme.dark ? "#6c6a69" : "#1f000000"
 
     Repeater {
         model: Theme.dark
             ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
-            : []
+            : [{ pad: 2.5, dy: 1.8, col: "#05000000" }, { pad: 1.2, dy: 1.0, col: "#08000000" }, { pad: 0.4, dy: 0.5, col: "#0b000000" }]
         Rectangle {
             required property var modelData
             x: -modelData.pad
@@ -74,15 +74,19 @@ Item {
         visible: !Theme.dark
         anchors.fill: parent
         radius: capsule.cornerRadius
-        color: capsule.wellFill
-        border.width: 0.5
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#fafafa" }
+            GradientStop { position: 0.65; color: "#fdfdfd" }
+            GradientStop { position: 1.0; color: "#fcfcfc" }
+        }
+        border.width: 0.75
         border.color: capsule.rimTop
         Rectangle {
             anchors.fill: parent
-            anchors.margins: 0.5
-            radius: Math.max(0, capsule.cornerRadius - 0.5)
+            anchors.margins: 0.75
+            radius: Math.max(0, capsule.cornerRadius - 0.75)
             color: "transparent"
-            border.width: 1
+            border.width: 0.75
             border.color: "#f2ffffff"
         }
     }
