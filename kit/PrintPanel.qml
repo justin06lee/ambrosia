@@ -402,7 +402,7 @@ Window {
         font.pixelSize: px
         font.weight: 400
         font.letterSpacing: Theme.trackingFor(px)
-        font.variableAxes: ({ "opsz": px })
+        font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -568,7 +568,7 @@ Window {
             font.pixelSize: 13
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(13)
-            font.variableAxes: ({ "opsz": 13 })
+            font.variableAxes: Theme.axesFor(13, panel.dark)
             color: panel.ink
             selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
             selectedTextColor: panel.dark ? "#ffffff" : "#000000"

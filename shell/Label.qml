@@ -10,7 +10,7 @@ Text {
     font.pixelSize: style.size
     font.weight: style.weight
     font.letterSpacing: Theme.trackingFor(_opsz)
-    font.variableAxes: ({ "opsz": _opsz })
+    font.variableAxes: Theme.axesFor(_opsz)
     color: Theme.color.label.primary
     verticalAlignment: Text.AlignVCenter
     textFormat: Text.PlainText

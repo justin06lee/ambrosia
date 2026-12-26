@@ -146,6 +146,15 @@ QtObject {
         return (-0.0223 + 0.185 * Math.exp(-0.1745 * s)) * s;
     }
 
+    // Variable font axes: optical size + Dark-mode grade (GRAD=560 thickens
+    // white-on-dark SF Pro strokes to match macOS CoreText dilation with 0 px
+    // change to glyph advance widths; safely ignored on fonts without GRAD).
+    function axesFor(size, darkOverride) {
+        const isDark = darkOverride !== undefined ? Boolean(darkOverride) : dark;
+        const o = Math.max(8, Math.round(Number(size) > 0 ? Number(size) : 13));
+        return isDark ? ({ "opsz": o, "GRAD": 560 }) : ({ "opsz": o });
+    }
+
 ${staticProps}
 
     readonly property QtObject lightColors: ${object(modeTree(r.modes.light), 1)}

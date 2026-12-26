@@ -210,9 +210,9 @@ Window {
     component Words: Text {
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: Look.dark ? 500 : 400
+        font.weight: 400
         font.letterSpacing: Theme.trackingFor(11)
-        font.variableAxes: ({ "opsz": 11 })
+        font.variableAxes: Theme.axesFor(11, Look.dark)
         color: Look.inspectorInk
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -537,21 +537,33 @@ Window {
                     model: segments.names
                     Item {
                         id: segment
-                        required property string modelData
+                        required property var modelData
                         required property int index
                         width: segments.widths[segment.index]
                         height: 24
                         Rectangle {
                             anchors.fill: parent
-                            anchors.margins: 1
+                            anchors.leftMargin: 1
+                            anchors.rightMargin: 1
+                            anchors.topMargin: 1
+                            anchors.bottomMargin: 1.5
                             radius: 5
                             visible: win.tabIndex === segment.index
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: Look.dark ? "#636261" : "#fbfbfb" }
-                                GradientStop { position: 1.0; color: Look.dark ? "#545352" : "#f5f5f5" }
+                                GradientStop { position: 0.0; color: Look.dark ? "#8c8a8a" : "#dedede" }
+                                GradientStop { position: 0.5; color: Look.dark ? "#605f5f" : "#dedede" }
+                                GradientStop { position: 1.0; color: Look.dark ? "#888686" : "#d8d8d8" }
                             }
-                            border.width: 0.5
-                            border.color: Look.segmentChosenRim
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 0.75
+                                radius: 4.25
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: Look.dark ? "#5f5d5d" : "#fbfbfb" }
+                                    GradientStop { position: 0.5; color: Look.dark ? "#585757" : "#f8f8f8" }
+                                    GradientStop { position: 1.0; color: Look.dark ? "#616060" : "#f5f5f5" }
+                                }
+                            }
                         }
                         Text {
                             id: word
@@ -559,9 +571,9 @@ Window {
                             text: segment.modelData
                             font.family: Theme.uiFont
                             font.pixelSize: 13
-                            font.weight: Look.dark ? 500 : 400
+                            font.weight: 400
                             font.letterSpacing: Theme.trackingFor(13)
-                            font.variableAxes: ({ "opsz": 13 })
+                            font.variableAxes: Theme.axesFor(13, Look.dark)
                             color: Look.inspectorInk
                             renderType: Text.NativeRendering
                         }

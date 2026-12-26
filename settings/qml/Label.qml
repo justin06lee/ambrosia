@@ -12,7 +12,7 @@ Text {
     font.pixelSize: style?.size ?? 13
     font.weight: _baseWeight
     font.letterSpacing: Theme.trackingFor(_opsz)
-    font.variableAxes: ({ "opsz": _opsz })
+    font.variableAxes: Theme.axesFor(_opsz)
     color: Theme.color.label.primary
     textFormat: Text.PlainText
     renderType: Text.NativeRendering
