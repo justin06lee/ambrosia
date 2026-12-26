@@ -341,7 +341,7 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 2
                     radius: 2.5
-                    color: "#ffffff"
+                    color: Look.markupFill
                     border.width: 1.25
                     border.color: bar.style.color === "#4d4c4b" ? "#141414" : bar.style.color
                 }

@@ -61,9 +61,9 @@ QtObject {
 
     // Live active macOS 27.3 Golden Gate Preview true sRGB (Rounds 792, 809).
     readonly property color toolbarFill: dark ? "#31302e" : "#ffffff"
-    readonly property color markupFill: dark ? "#31302e" : "#ffffff"
+    readonly property color markupFill: dark ? "#2d2c2b" : "#ffffff"
     readonly property color markupInk: dark ? "#afaeac" : "#6c6c6c"
-    readonly property color markupDivider: dark ? "#4b4a49" : "#e8e8e8"
+    readonly property color markupDivider: dark ? "#4b4a49" : "#f3f3f3"
     readonly property color markupLit: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color sidebarFill: dark ? "#302b28" : "#f0efee"
     readonly property color sidebarRule: Theme.increaseContrast ? (dark ? "#948f8e" : "#8c8b8a") : (dark ? "#5a5554" : "#dbdad9")
