@@ -56,13 +56,14 @@ Rectangle {
 
     Text {
         x: 4
-        y: 4
+        y: 4.5
         text: root.coreLabel
         color: "#ffffff"
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 500
-        font.variableAxes: ({ "opsz": 13 })
+        font.letterSpacing: -0.25
+        font.variableAxes: ({ "opsz": 13, "wght": 540 })
         renderType: Text.NativeRendering
     }
 }

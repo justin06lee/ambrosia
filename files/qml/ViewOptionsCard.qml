@@ -62,11 +62,11 @@ Item {
     readonly property color titleSep: dark ? "#383737" : "#e8e8e8"
     readonly property color ground: dark ? "#242323" : "#ffffff"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color ctrlFill: dark ? "#383737" : "#efefef"
     readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
-    readonly property color cbOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color cbOff: dark ? "#3f3e3e" : "#e9e9e9"
     readonly property color cbDisabled: dark ? "#323131" : "#f4f4f4"
-    readonly property color cbOnBg: activeControls ? Theme.accent.bg : (dark ? "#434141" : "#dbdbdb")
+    readonly property color cbOnBg: activeControls ? Theme.accent.bg : (dark ? "#494848" : "#e0e0e0")
     readonly property color cbOnInk: activeControls ? Theme.accent.fg : (dark ? "#e3e2e2" : "#212121")
     readonly property color trackFill: activeControls ? Theme.accent.bg : (dark ? "#585656" : "#cbcbcb")
     readonly property color trackBg: dark ? "#393838" : "#e6e6e6"
@@ -234,6 +234,7 @@ Item {
             id: rLbl
             x: 18
             anchors.verticalCenter: ring.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: mr.label
             font.pixelSize: 11
             font.weight: sheet.labelWeight
@@ -266,6 +267,7 @@ Item {
             Label {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 width: parent.width - 28
                 elide: Text.ElideRight
                 text: mp.current
@@ -275,7 +277,7 @@ Item {
             }
 
             Canvas {
-                width: 9; height: 12
+                width: 10; height: 11
                 anchors.right: parent.right
                 anchors.rightMargin: 6.5
                 anchors.verticalCenter: parent.verticalCenter
@@ -286,16 +288,16 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.45;
+                    ctx.lineWidth = 1.4;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5);
-                    ctx.lineTo(4.5, 2.0);
-                    ctx.lineTo(7.0, 4.5);
-                    ctx.moveTo(2.0, 7.5);
-                    ctx.lineTo(4.5, 10.0);
-                    ctx.lineTo(7.0, 7.5);
+                    ctx.moveTo(2.2, 4.0);
+                    ctx.lineTo(5.0, 1.4);
+                    ctx.lineTo(7.8, 4.0);
+                    ctx.moveTo(2.2, 7.0);
+                    ctx.lineTo(5.0, 9.6);
+                    ctx.lineTo(7.8, 7.0);
                     ctx.stroke();
                 }
             }
@@ -397,7 +399,7 @@ Item {
         // macOS 27.3 vertical capsule thumb (borderless raised white glass pill)
         Rectangle {
             x: Math.round(ts.thumbX * 2) / 2
-            y: -1
+            y: 0
             width: ts.thumbW; height: ts.thumbH; radius: ts.thumbW / 2
             color: "#ffffff"
             border.width: 0
@@ -405,10 +407,10 @@ Item {
             layer.effect: MultiEffect {
                 shadowEnabled: true
                 shadowColor: "#000000"
-                shadowOpacity: 0.14
-                shadowBlur: 0.35
-                shadowVerticalOffset: 1.0
-                blurMax: 6
+                shadowOpacity: 0.10
+                shadowBlur: 0.3
+                shadowVerticalOffset: 0.5
+                blurMax: 4
             }
         }
 
@@ -470,19 +472,19 @@ Item {
 
             Rectangle {
                 x: 8
-                y: 7
+                y: 8
                 width: 10; height: 10; radius: 5
-                color: sheet.activeControls ? (sheet.dark ? "#d4554c" : "#de463c") : (sheet.dark ? "#575655" : "#f0f0f2")
-                border.width: !sheet.activeControls ? (sheet.dark ? 0.5 : 0.75) : 0
-                border.color: sheet.dark ? "#6b6a69" : "#d4d3d7"
+                color: sheet.activeControls ? (sheet.dark ? "#d4554c" : "#de463c") : (sheet.dark ? "#585656" : "#efeff3")
+                border.width: !sheet.activeControls ? 0.5 : 0
+                border.color: sheet.dark ? "#9a9999" : "#d0d0d5"
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: sheet.activeControls ? (sheet.dark ? "#fa6a5f" : "#ff736a") : (sheet.dark ? "#5c5b5a" : "#f5f5f7") }
-                        GradientStop { position: 0.55; color: sheet.activeControls ? (sheet.dark ? "#f55a50" : "#fb746e") : (sheet.dark ? "#555453" : "#efeff1") }
-                        GradientStop { position: 1.0; color: sheet.activeControls ? (sheet.dark ? "#ef6b63" : "#f78b84") : (sheet.dark ? "#525150" : "#ebecef") }
+                        GradientStop { position: 0.0; color: sheet.activeControls ? (sheet.dark ? "#fa6a5f" : "#ff736a") : (sheet.dark ? "#5e5b5a" : "#f5f5f9") }
+                        GradientStop { position: 0.55; color: sheet.activeControls ? (sheet.dark ? "#f55a50" : "#fb746e") : (sheet.dark ? "#585656" : "#efeff3") }
+                        GradientStop { position: 1.0; color: sheet.activeControls ? (sheet.dark ? "#ef6b63" : "#f78b84") : (sheet.dark ? "#545352" : "#f1f2f5") }
                     }
                 }
                 Rectangle {
@@ -495,11 +497,12 @@ Item {
 
             Label {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 width: parent.width - 56
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideMiddle
                 text: sheet.finder ? sheet.finder.placeName : "Files"
-                font.pixelSize: 12
+                font.pixelSize: 11
                 font.weight: 500
                 color: sheet.titleInk
             }
@@ -538,7 +541,7 @@ Item {
 
             // Group By & Sort By (y = 57..121)
             Label {
-                x: 20; y: 68
+                x: 20; y: 68.5
                 text: "Group By:"
                 font.pixelSize: 11; font.weight: sheet.labelWeight
                 color: sheet.ink
@@ -552,7 +555,7 @@ Item {
             }
 
             Label {
-                x: 20; y: 96
+                x: 20; y: 96.5
                 text: "Sort By:"
                 font.pixelSize: 11; font.weight: sheet.labelWeight
                 color: sheet.ink
@@ -572,22 +575,22 @@ Item {
                 anchors.fill: parent
 
                 Label {
-                    x: 20; y: 130
+                    x: 20; y: 130.5
                     text: "Icon size:"
                     font.pixelSize: 11; font.weight: sheet.labelWeight
                     color: sheet.ink
                 }
                 Label {
-                    x: 78; y: 130
+                    x: 78; y: 130.5
                     readonly property int sz: sheet.finder ? sheet.finder.iconSize : 64
                     text: sz + "×" + sz
                     font.pixelSize: 11; font.weight: sheet.labelWeight
                     color: sheet.ink
                 }
 
-                // Small document icon left of Icon size slider (x=22, y=149, 12×14 pt)
+                // Small document icon left of Icon size slider (x=21.5, y=148.5, 13×15.5 pt)
                 Canvas {
-                    x: 22; y: 149; width: 12; height: 14
+                    x: 21.5; y: 148.5; width: 13; height: 15.5
                     property bool isDark: Theme.dark
                     onIsDarkChanged: requestPaint()
                     onPaint: {
@@ -634,9 +637,9 @@ Item {
                     }
                 }
 
-                // Large document icon right of Icon size slider (x=189, y=142, 22×28 pt)
+                // Large document icon right of Icon size slider (x=188.5, y=141.5, 23×30 pt)
                 Canvas {
-                    x: 189; y: 142; width: 22; height: 28
+                    x: 188.5; y: 141.5; width: 23; height: 30
                     property bool isDark: Theme.dark
                     onIsDarkChanged: requestPaint()
                     onPaint: {
@@ -669,7 +672,7 @@ Item {
                 }
 
                 Label {
-                    x: 20; y: 175
+                    x: 20; y: 175.5
                     text: "Grid spacing:"
                     font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
@@ -708,9 +711,9 @@ Item {
                     }
                 }
 
-                // Large 3×3 grid icon (x=187.5, y=188.5, 25×25)
+                // Large 3×3 grid icon (x=187, y=188, 25.5×25.5)
                 Canvas {
-                    x: 187.5; y: 188.5; width: 25; height: 25
+                    x: 187; y: 188; width: 25.5; height: 25.5
                     property color stroke: sheet.iconGlyph
                     onStrokeChanged: requestPaint()
                     onPaint: {
@@ -733,7 +736,7 @@ Item {
                 HSep { y: 224.5 }
 
                 Label {
-                    x: 20; y: 237
+                    x: 20; y: 237.5
                     text: "Text size:"
                     font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
@@ -751,7 +754,7 @@ Item {
                 }
 
                 Label {
-                    x: 20; y: 262
+                    x: 20; y: 262.5
                     text: "Label position:"
                     font.pixelSize: 11; font.weight: 400
                     color: sheet.ink
@@ -795,7 +798,7 @@ Item {
                 HSep { y: 375.5 }
 
                 Label {
-                    x: 20; y: 385
+                    x: 20; y: 385.5
                     text: "Background:"
                     font.pixelSize: 11; font.weight: 400
                     color: sheet.ink

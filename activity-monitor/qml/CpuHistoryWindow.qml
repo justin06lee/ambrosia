@@ -97,7 +97,7 @@ Window {
 
             Row {
                 x: 8
-                y: 7
+                y: 8
                 spacing: 7
                 HoverHandler { id: lightHover }
                 Repeater {
@@ -113,17 +113,17 @@ Window {
                         width: 10
                         height: 10
                         radius: 5
-                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#575655" : "#f0f0f2")
-                        border.width: lit ? 0 : (Look.dark ? 0.5 : 0.75)
-                        border.color: Look.dark ? "#6b6a69" : "#d4d3d7"
+                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#585656" : "#efeff3")
+                        border.width: lit ? 0 : 0.5
+                        border.color: Look.dark ? "#9a9999" : "#d0d0d5"
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 0.75
                             radius: width / 2
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: uLight.lit ? (Look.dark ? uLight.modelData.topD : uLight.modelData.topL) : (Look.dark ? "#5c5b5a" : "#f5f5f7") }
-                                GradientStop { position: 0.55; color: uLight.lit ? (Look.dark ? uLight.modelData.midD : uLight.modelData.midL) : (Look.dark ? "#555453" : "#efeff1") }
-                                GradientStop { position: 1.0; color: uLight.lit ? (Look.dark ? uLight.modelData.botD : uLight.modelData.botL) : (Look.dark ? "#525150" : "#ebecef") }
+                                GradientStop { position: 0.0; color: uLight.lit ? (Look.dark ? uLight.modelData.topD : uLight.modelData.topL) : (Look.dark ? "#5e5b5a" : "#f5f5f9") }
+                                GradientStop { position: 0.55; color: uLight.lit ? (Look.dark ? uLight.modelData.midD : uLight.modelData.midL) : (Look.dark ? "#585656" : "#efeff3") }
+                                GradientStop { position: 1.0; color: uLight.lit ? (Look.dark ? uLight.modelData.botD : uLight.modelData.botL) : (Look.dark ? "#545352" : "#f1f2f5") }
                             }
                         }
                         TapHandler { onTapped: uLight.modelData.act() }
@@ -137,6 +137,7 @@ Window {
                 text: "CPU History"
                 font.pixelSize: 11
                 font.weight: 500
+                font.letterSpacing: Theme.trackingFor(11)
                 font.variableAxes: ({ "opsz": 11 })
                 color: win.looksActive ? (Look.dark ? "#d8d8d8" : "#4c4c4c") : (Look.dark ? "#6f6d6c" : "#bfbfbf")
             }
@@ -169,7 +170,9 @@ Window {
                         width: Math.max(40, (parent.width - (win.cols - 1) * 4) / win.cols)
                         height: Math.max(32, (parent.height - (win.rows - 1) * 4) / win.rows)
                         dark: Look.dark
-                        coreLabel: "Core " + (index + 1)
+                        coreLabel: (win.monitor.stats.coreNames && win.monitor.stats.coreNames[index])
+                            ? win.monitor.stats.coreNames[index]
+                            : ("Core " + (index + 1))
                         samples: modelData
                     }
                 }

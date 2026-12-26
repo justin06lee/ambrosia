@@ -112,55 +112,60 @@ Item {
             onPressed: sheet.menuOpen = false
         }
 
-        // Bold heading (x=20, y=19.5, 13 pt Bold)
+        // Bold heading (x=20, y=20.5, 13 pt Bold)
         Text {
-            x: 20; y: 19.5; width: 386
+            x: 20; y: 20.5; width: 386
             text: "Assign ColorSync Profile to Image"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // "ColorSync Profile:" label (x=20, y=59.5, 13 pt Regular)
+        // "ColorSync Profile:" label (x=21, y=59.5, 13 pt Regular)
         Text {
-            x: 20; y: 59.5
+            x: 21; y: 59.5
             text: "ColorSync Profile:"
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
             renderType: Text.NativeRendering
         }
 
-        // Profile pop-up button (x=149, y=55, w=385, h=24, r=6)
+        // Profile pop-up button (x=149.5, y=55, w=384.5, h=24, r=6)
         Rectangle {
-            x: 149; y: 55; width: 385; height: 24; radius: 6
+            x: 149.5; y: 55; width: 384.5; height: 24; radius: 6
             color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
                 x: 11.5
                 width: parent.width - 32
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 elide: Text.ElideRight
                 text: sheet.profile
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
 
             Canvas {
-                width: 10; height: 14
+                width: 10; height: 12
                 anchors.right: parent.right
-                anchors.rightMargin: 9
+                anchors.rightMargin: 9.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 property color inkColor: sheet.bodyInk
                 onInkColorChanged: requestPaint()
                 onPaint: {
@@ -168,16 +173,16 @@ Item {
                     if (!ctx) return;
                     ctx.clearRect(0, 0, width, height);
                     ctx.strokeStyle = inkColor;
-                    ctx.lineWidth = 1.4;
+                    ctx.lineWidth = 1.45;
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 5.2);
-                    ctx.lineTo(5.0, 2.2);
-                    ctx.lineTo(8.0, 5.2);
-                    ctx.moveTo(2.0, 8.8);
-                    ctx.lineTo(5.0, 11.8);
-                    ctx.lineTo(8.0, 8.8);
+                    ctx.moveTo(2.0, 4.5);
+                    ctx.lineTo(5.0, 1.5);
+                    ctx.lineTo(8.0, 4.5);
+                    ctx.moveTo(2.0, 7.5);
+                    ctx.lineTo(5.0, 10.5);
+                    ctx.lineTo(8.0, 7.5);
                     ctx.stroke();
                 }
             }
@@ -239,16 +244,18 @@ Item {
             }
         }
 
-        // Cancel button (x=390, y=93, w=66, h=24, r=5.5)
+        // Cancel button (x=390, y=93, w=66, h=24, r=6.5)
         Rectangle {
-            x: 390; y: 93; width: 66; height: 24; radius: 5.5
+            x: 390; y: 93; width: 66; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -256,17 +263,19 @@ Item {
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
-        // OK button (x=468, y=93, w=66, h=24, r=5.5)
+        // OK button (x=468, y=93, w=66, h=24, r=6.5)
         Rectangle {
-            x: 468; y: 93; width: 66; height: 24; radius: 5.5
+            x: 468; y: 93; width: 66; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg)
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.activeControls ? "#ffffff" : sheet.bodyInk
                 renderType: Text.NativeRendering
