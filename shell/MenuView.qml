@@ -221,8 +221,8 @@ Item {
         anchors.fill: parent
         material: "regular"
         // Readable non-compositor fallback tint (used only when ambrosia_glass.so is absent;
-        // keeps AAA contrast over white, dark, and busy unblurred windows).
-        tint: Theme.dark ? Qt.rgba(0.16, 0.16, 0.17, 0.86) : Qt.rgba(0.96, 0.96, 0.97, 0.88)
+        // high opacity prevents busy unblurred windows behind from competing with menu labels).
+        tint: Theme.dark ? Qt.rgba(0.15, 0.15, 0.16, 0.96) : Qt.rgba(0.96, 0.96, 0.97, 0.97)
         rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.18 : 0.34)
         edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.44 : 0.26)
         radius: 14
@@ -605,6 +605,7 @@ Item {
             visible: !row.separator
             x: row.textLeft
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: row.modelData.text ?? ""
             style: row.heading ? Theme.text.caption : Theme.text.body
             font.weight: row.heading ? Font.DemiBold : row.highlighted ? Font.Medium : Font.Normal
@@ -617,7 +618,7 @@ Item {
             id: shortcutRow
             readonly property var tokens: row.separator ? [] : menu.shortcutTokens(row.modelData.shortcut)
             visible: !row.separator && tokens.length > 0
-            anchors { right: parent.right; rightMargin: 12.5; verticalCenter: parent.verticalCenter }
+            anchors { right: parent.right; rightMargin: 12.5; verticalCenter: parent.verticalCenter; verticalCenterOffset: 0.5 }
             spacing: 0
 
             Repeater {

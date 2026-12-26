@@ -73,7 +73,7 @@ Re-shot live on `tenet` (Light & Dark, desktop, menus, Dock, Control Center, Spo
     3. Inset Light contrast scrim inside luminous specular Liquid Glass catch-light rims; solid white Dark Mode circle matches macOS 27.3.
     4. Aligned Now Playing typography/artwork/transport glyphs, replaced Sound output icon with AirPlay (`airplayAudio`), and sharpened `sunMin` & `speakerLow` slider icons (`shell/ControlCenter.qml`, `shell/icons.js`).
 
-- [x] **A5. Menu Bar Dropdowns & Context Menus — Light glass opacity/frost, disabled submenu chevron, outer corner seam (opened constantly; Light & Dark)** *(live-verified on `tenet` in Light & Dark against macOS 27.3; `out/ref/a5-menus/sbs-{light,dark}-apple-menu.png`, Light MAE `12.16/255`, Dark MAE `20.90/255`)*
+- [x] **A5. Menu Bar Dropdowns & Context Menus — Light glass opacity/frost, disabled submenu chevron, outer corner seam (opened constantly; Light & Dark)** *(live-verified on `tenet` in Light & Dark against macOS 27.3; `out/ref/a5-menus/sbs-{light,dark}-apple-menu.png`, Light MAE `12.16/255`, Dark MAE `20.90/255`; **note**: Rounds NL–NR offline glass color tuning was in the `qmlshot` `GlassPane` stub — real `onscreen.frag` `material.regular.law` computes `(255,216.5,130.5)` Light / `(169.9,99.7,28.4)` Dark on `nectar` vs macOS 27.3's `(255,232.5,149.9)` / `(197.9,119.8,35.7)`, so **live glass color across multiple wallpapers still needs a live check & re-calibration on `tenet`**)*
   - Fixed & verified live:
     1. `material: "regular"` matches macOS 27.3's real Apple menu glass (`mac27-apple-{light,dark}-srgb.png`) with pitch-black 3× diff interior.
     2. Disabled submenu chevrons (`Group Stacks By >`) and shortcuts properly dimmed (`out/live/a5-light-desktop-menu.png`).

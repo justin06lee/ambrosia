@@ -1095,8 +1095,8 @@ PanelWindow {
             anchors.fill: parent
             material: "regular"
             // Readable non-compositor fallback tint (used only when ambrosia_glass.so is absent;
-            // keeps AAA contrast over white, dark, and busy unblurred windows).
-            tint: Theme.dark ? Qt.rgba(0.15, 0.15, 0.17, 0.84) : Qt.rgba(0.97, 0.97, 0.98, 0.86)
+            // high opacity prevents busy unblurred windows behind from competing with Search results).
+            tint: Theme.dark ? Qt.rgba(0.15, 0.15, 0.16, 0.96) : Qt.rgba(0.96, 0.96, 0.97, 0.97)
             rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.24 : 0.44)
             edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.56) : Qt.rgba(0, 0, 0, 0.24)
             radius: panel.corner
@@ -1662,8 +1662,8 @@ PanelWindow {
             anchors.fill: parent
             material: "regular"
             tint: sc.active
-                ? Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.86 : 0.90)
-                : (Theme.dark ? Qt.rgba(0.15, 0.15, 0.17, 0.84) : Qt.rgba(0.97, 0.97, 0.98, 0.86))
+                ? Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.92 : 0.94)
+                : (Theme.dark ? Qt.rgba(0.15, 0.15, 0.16, 0.96) : Qt.rgba(0.96, 0.96, 0.97, 0.97))
             rimColor: Qt.rgba(1, 1, 1, sc.active ? 0.44 : (Theme.dark ? 0.24 : 0.44))
             edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.56) : Qt.rgba(0, 0, 0, 0.24)
             radius: width / 2
