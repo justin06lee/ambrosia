@@ -172,7 +172,7 @@ Item {
                         anchors.centerIn: parent
                         name: segItem.modelData.glyph
                         size: 17
-                        color: segItem.chosen ? "#ffffff" : (Look.dark ? "#d6d4d2" : "#1d1d1d")
+                        color: segItem.chosen ? "#ffffff" : (Look.dark ? "#f2f2f0" : "#1d1d1d")
                     }
                     TapHandler { onTapped: panel.tab = segItem.modelData.key }
                     Accessible.role: Accessible.PageTab
@@ -237,7 +237,7 @@ Item {
                                     id: valueMetrics
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: 500
+                                    font.weight: 400
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.value
@@ -253,8 +253,8 @@ Item {
                                 }
 
                                 Text {
-                                    x: 9.5
-                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 9.5 : Math.round((36 - height) / 2) - 0.5)
+                                    x: 10
+                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 10.5 : Math.round((36 - height) / 2) - 0.5)
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
@@ -267,14 +267,14 @@ Item {
                                 Text {
                                     x: infoRow.wrapped ? 10 : Math.max(10 + labelMetrics.advanceWidth + 4, parent.width - 10 - width)
                                     width: infoRow.wrapped ? parent.width - 20 : Math.min(implicitWidth, parent.width - 20 - labelMetrics.advanceWidth - 4)
-                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 31.5 : Math.round((36 - height) / 2) - 0.5)
+                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 32.5 : Math.round((36 - height) / 2) - 0.5)
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideMiddle
                                     text: panel.copiedRow === infoRow.modelData.label ? "Copied" : infoRow.modelData.value
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: 500
+                                    font.weight: 400
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk
