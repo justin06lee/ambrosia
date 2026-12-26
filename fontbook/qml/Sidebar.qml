@@ -74,8 +74,8 @@ Item {
                             x: 14.5
                             y: 22 - height / 2
                             text: part.modelData.title
-                            style: Theme.text.footnote
-                            font.weight: 600
+                            font.pixelSize: 11
+                            weight: 600
                             color: sidebar.window.looksActive ? Look.sidebarHeading : Look.sidebarHeadingInactive
                         }
                     }
@@ -121,7 +121,7 @@ Item {
                                 x: 29 - width / 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: row.modelData.badge !== undefined ? "badge" : row.modelData.glyph
-                                size: 21.5
+                                size: 19
                                 color: row.accentPill ? "#ffffff"
                                     : !sidebar.window.looksActive ? Look.sidebarTextInactive
                                     : row.accentIcon ? Theme.accent.bg
@@ -130,7 +130,7 @@ Item {
                             Text {
                                 visible: row.modelData.badge !== undefined
                                 x: 29 - width / 2
-                                width: 21.5
+                                width: 19
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignHCenter
                                 text: row.modelData.badge ?? ""
@@ -146,9 +146,10 @@ Item {
                                 x: Look.sidebarTextX
                                 width: parent.width - x - 14
                                 anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: 0.5
                                 elide: Text.ElideRight
                                 text: row.modelData.title
-                                font.weight: row.chosen ? 600 : 500
+                                weight: row.chosen ? 600 : 500
                                 color: row.ink
                             }
                             MouseArea {

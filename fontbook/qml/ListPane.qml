@@ -13,6 +13,7 @@ Item {
     id: pane
 
     required property var window
+    property bool listFocused: true
     readonly property int size: Book.listSize(window.sizes.list)
     readonly property real row: Math.round(Look.listRow * size / 13)
     readonly property var rows: Book.rows(window.listedFamilies, window.expanded)
@@ -58,7 +59,8 @@ Item {
             required property int index
             readonly property bool family: modelData.kind === "family"
             readonly property bool chosen: pane.window.selected === modelData.family
-            readonly property color ink: chosen && pane.window.looksActive ? Theme.accent.fg : pane.ink
+            readonly property bool accentRow: chosen && pane.window.looksActive && pane.listFocused
+            readonly property color ink: accentRow ? Theme.accent.fg : pane.ink
             width: list.width
             height: pane.row
             Accessible.role: Accessible.ListItem
@@ -71,7 +73,7 @@ Item {
                 width: parent.width - Look.listInset - 27
                 height: parent.height - 1
                 radius: 5
-                color: line.chosen ? Look.chosen(pane.window.looksActive) : Look.band
+                color: line.chosen ? Look.chosen(pane.window.looksActive && pane.listFocused) : Look.band
             }
             Glyph {
                 visible: line.family
@@ -104,7 +106,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "lock"
                 size: 11
-                color: line.chosen && pane.window.looksActive ? Theme.accent.fg : Look.heading
+                color: line.accentRow ? Theme.accent.fg : Look.heading
             }
             Label {
                 visible: line.family
@@ -114,7 +116,7 @@ Item {
                 elide: Text.ElideRight
                 text: line.family ? Book.stylesText(line.modelData.styles) : ""
                 font.pixelSize: pane.size
-                color: line.chosen && pane.window.looksActive ? Theme.accent.fg : Look.listSecondary
+                color: line.accentRow ? Theme.accent.fg : Look.listSecondary
             }
             Label {
                 visible: line.family
@@ -124,7 +126,7 @@ Item {
                 elide: Text.ElideRight
                 text: line.family ? (line.modelData.format ?? "") : ""
                 font.pixelSize: pane.size
-                color: line.chosen && pane.window.looksActive ? Theme.accent.fg : Look.listSecondary
+                color: line.accentRow ? Theme.accent.fg : Look.listSecondary
             }
             MouseArea {
                 id: rowMouse
@@ -197,24 +199,24 @@ Item {
             color: Look.headerRule
         }
         Repeater {
-            model: [{ text: "Typeface", x: 35 }, { text: "Styles", x: pane.stylesX + 10, rule: pane.stylesX }, { text: "Format", x: pane.formatX + 10, rule: pane.formatX }]
+            model: [{ text: "Typeface", x: 32 }, { text: "Styles", x: pane.stylesX + 10, rule: pane.stylesX }, { text: "Format", x: pane.formatX + 10, rule: pane.formatX }]
             Item {
                 required property var modelData
                 height: Look.header
                 Rectangle {
                     visible: modelData.rule !== undefined
                     x: modelData.rule ?? 0
-                    y: 6
+                    y: 4.5
                     width: 1
-                    height: Look.header - 12
+                    height: Look.header - 9
                     color: Look.headerRule
                 }
                 Label {
                     x: modelData.x
                     y: (Look.header - height) / 2 - 0.5
                     text: modelData.text
-                    style: Theme.text.footnote
-                    font.weight: 500
+                    font.pixelSize: 11
+                    weight: 500
                     color: Look.note
                 }
             }

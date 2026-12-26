@@ -70,7 +70,7 @@ Item {
         elide: Text.ElideRight
         text: toolbar.page ? toolbar.window.opened : Book.sectionTitle(toolbar.window.section, Library.languages, toolbar.window.smartCollections)
         style: Theme.text.headline
-        font.weight: 700
+        weight: 700
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
     }
     Label {
@@ -81,7 +81,7 @@ Item {
         elide: Text.ElideRight
         text: toolbar.page ? Book.stylesText(toolbar.window.openedFamily?.styles.length ?? 0) : Book.typefacesText(toolbar.window.listedFamilies.length)
         style: Theme.text.footnote
-        font.weight: 500
+        weight: 500
         color: toolbar.window.looksActive ? Look.subtitle : Look.titleInactive
     }
 

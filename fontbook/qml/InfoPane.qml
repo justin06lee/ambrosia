@@ -122,7 +122,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: part.title
                 font.pixelSize: 15
-                font.weight: 700
+                weight: 700
                 color: Look.infoHeading
             }
             Glyph {
@@ -207,7 +207,7 @@ Item {
         Column {
             id: column
             x: Look.infoPad
-            y: pane.onTypefacePage ? 15 : 17
+            y: pane.onTypefacePage ? 15 : 15.5
             width: pane.inner
 
             Label {
@@ -217,23 +217,23 @@ Item {
                 wrapMode: Text.Wrap
                 text: pane.family?.family ?? ""
                 font.pixelSize: 17
-                font.weight: 700
+                weight: 700
                 font.letterSpacing: 0
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
-            Item { width: 1; height: 2.5 }
+            Item { width: 1; height: 3.5 }
             Label {
                 height: pane.onTypefacePage ? 19 : implicitHeight
                 verticalAlignment: Text.AlignVCenter
                 text: pane.onTypefacePage
                     ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
                     : Book.stylesText(pane.family?.styles.length ?? 0)
-                font.pixelSize: pane.onTypefacePage ? 15 : 13
-                font.weight: 400
+                font.pixelSize: 15
+                weight: 400
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
             }
             Item { visible: pane.onTypefacePage; width: 1; height: 2 }
-            Item { visible: !pane.onTypefacePage; width: 1; height: 18 }
+            Item { visible: !pane.onTypefacePage; width: 1; height: 22.5 }
             Text {
                 visible: !pane.onTypefacePage
                 width: parent.width
@@ -242,11 +242,13 @@ Item {
                 textFormat: Text.PlainText
                 font.family: pane.family?.family ?? ""
                 font.styleName: pane.family ? pane.window.plain(pane.family).name : ""
-                font.pixelSize: 18
-                lineHeight: 1.15
+                font.pixelSize: 20
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 23
                 color: pane.ink
+                renderType: Text.NativeRendering
             }
-            Item { visible: !pane.onTypefacePage; width: 1; height: 16 }
+            Item { visible: !pane.onTypefacePage; width: 1; height: 15 }
 
             Part {
                 key: "language"
