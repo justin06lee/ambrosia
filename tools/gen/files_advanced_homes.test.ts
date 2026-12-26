@@ -70,6 +70,14 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(ql).not.toContain("visible: look.picture || qlContextMenu.isPdf");
     });
 
+    test("Files ViewOptionsCard keeps unbacked Icon-view controls honestly disabled", () => {
+        const vo = readFileSync("files/qml/ViewOptionsCard.qml", "utf8");
+        expect(vo).toContain('label: "Always open in " + sheet.viewLabel\n                checked: false\n                checkEnabled: false');
+        expect(vo).toContain('label: "Browse in " + sheet.viewLabel\n                checked: false\n                checkEnabled: false');
+        expect(vo).toContain('label: "Right"\n                    checked: false\n                    radioEnabled: false');
+        expect(vo).toContain('label: "Picture"\n                    checked: false\n                    radioEnabled: false');
+    });
+
     test("saved archive and quickActionsDisabled choices in files.conf round-trip cleanly via QSettings IniFormat", () => {
         const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
         if (pkg.status !== 0) {

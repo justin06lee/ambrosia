@@ -197,9 +197,9 @@ Item {
             x: 18
             anchors.verticalCenter: box.verticalCenter
             anchors.verticalCenterOffset: 0.5
+            style: Theme.text.caption
             text: mc.label
-            font.pixelSize: 11
-            font.weight: sheet.labelWeight
+            weight: sheet.labelWeight
             color: mc.checkEnabled ? sheet.bodyInk : sheet.disabledInk
         }
 
@@ -217,6 +217,7 @@ Item {
         id: mr
         property string label: ""
         property bool checked: false
+        property bool radioEnabled: true
         signal selected()
         height: 14
         width: Math.max(56, 20 + rLbl.implicitWidth)
@@ -224,7 +225,8 @@ Item {
         Rectangle {
             id: ring
             x: 0; y: 0; width: 14; height: 14; radius: 7
-            color: mr.checked ? sheet.cbOnBg : sheet.cbOff
+            color: !mr.radioEnabled ? sheet.cbDisabled
+                : mr.checked ? sheet.cbOnBg : sheet.cbOff
 
             Rectangle {
                 visible: mr.checked
@@ -238,14 +240,15 @@ Item {
             x: 18
             anchors.verticalCenter: ring.verticalCenter
             anchors.verticalCenterOffset: 0.5
+            style: Theme.text.caption
             text: mr.label
-            font.pixelSize: 11
-            font.weight: sheet.labelWeight
-            color: sheet.bodyInk
+            weight: sheet.labelWeight
+            color: mr.radioEnabled ? sheet.bodyInk : sheet.disabledInk
         }
 
         MouseArea {
             anchors.fill: parent
+            enabled: mr.radioEnabled
             onClicked: {
                 sheet.openPopup = "";
                 mr.selected();
@@ -273,9 +276,9 @@ Item {
                 anchors.verticalCenterOffset: 0.5
                 width: parent.width - 28
                 elide: Text.ElideRight
+                style: Theme.text.caption
                 text: mp.current
-                font.pixelSize: 11
-                font.weight: 400
+                weight: 400
                 color: sheet.bodyInk
             }
 
@@ -504,9 +507,9 @@ Item {
                 width: parent.width - 56
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideMiddle
+                style: Theme.text.caption
                 text: sheet.finder ? sheet.finder.placeName : "Files"
-                font.pixelSize: 11
-                font.weight: 500
+                weight: 400
                 color: sheet.titleInk
             }
 
@@ -527,26 +530,27 @@ Item {
             height: sheet.bodyHeight
 
             // Top section: Always open in / Browse in view (y = 0..56)
+            // Unavailable: per-folder view/browse persistence is not implemented yet.
             MiniCheck {
                 x: 20; y: 12
                 label: "Always open in " + sheet.viewLabel
-                checked: sheet.alwaysOpen
-                onToggled: sheet.alwaysOpen = !sheet.alwaysOpen
+                checked: false
+                checkEnabled: false
             }
             MiniCheck {
                 x: 30; y: 34
                 label: "Browse in " + sheet.viewLabel
-                checked: sheet.browseInView
-                checkEnabled: sheet.alwaysOpen
-                onToggled: sheet.browseInView = !sheet.browseInView
+                checked: false
+                checkEnabled: false
             }
             HSep { y: 55.5 }
 
             // Group By & Sort By (y = 57..121)
             Label {
                 x: 20; y: 68.5
+                style: Theme.text.caption
                 text: "Group By:"
-                font.pixelSize: 11; font.weight: sheet.labelWeight
+                weight: sheet.labelWeight
                 color: sheet.ink
             }
             MiniPopUp {
@@ -559,8 +563,9 @@ Item {
 
             Label {
                 x: 20; y: 96.5
+                style: Theme.text.caption
                 text: "Sort By:"
-                font.pixelSize: 11; font.weight: sheet.labelWeight
+                weight: sheet.labelWeight
                 color: sheet.ink
             }
             MiniPopUp {
@@ -579,15 +584,17 @@ Item {
 
                 Label {
                     x: 20; y: 130.5
+                    style: Theme.text.caption
                     text: "Icon size:"
-                    font.pixelSize: 11; font.weight: sheet.labelWeight
+                    weight: sheet.labelWeight
                     color: sheet.ink
                 }
                 Label {
                     x: 78; y: 130.5
+                    style: Theme.text.caption
                     readonly property int sz: sheet.finder ? sheet.finder.iconSize : 64
                     text: sz + "×" + sz
-                    font.pixelSize: 11; font.weight: sheet.labelWeight
+                    weight: sheet.labelWeight
                     color: sheet.ink
                 }
 
@@ -676,8 +683,9 @@ Item {
 
                 Label {
                     x: 20; y: 175.5
+                    style: Theme.text.caption
                     text: "Grid spacing:"
-                    font.pixelSize: 11; font.weight: 400
+                    weight: 400
                     color: sheet.ink
                 }
 
@@ -740,8 +748,9 @@ Item {
 
                 Label {
                     x: 20; y: 237.5
+                    style: Theme.text.caption
                     text: "Text size:"
-                    font.pixelSize: 11; font.weight: 400
+                    weight: 400
                     color: sheet.ink
                 }
                 MiniPopUp {
@@ -758,21 +767,22 @@ Item {
 
                 Label {
                     x: 20; y: 262.5
+                    style: Theme.text.caption
                     text: "Label position:"
-                    font.pixelSize: 11; font.weight: 400
+                    weight: 400
                     color: sheet.ink
                 }
                 MiniRadio {
                     x: 20; y: 283
                     label: "Bottom"
-                    checked: !sheet.labelRight
-                    onSelected: sheet.labelRight = false
+                    checked: true
                 }
+                // Unavailable: right-side icon labels are not implemented in IconPane yet.
                 MiniRadio {
                     x: 84.5; y: 283
                     label: "Right"
-                    checked: sheet.labelRight
-                    onSelected: sheet.labelRight = true
+                    checked: false
+                    radioEnabled: false
                 }
 
                 HSep { y: 304.5 }
@@ -802,8 +812,9 @@ Item {
 
                 Label {
                     x: 20; y: 385.5
+                    style: Theme.text.caption
                     text: "Background:"
-                    font.pixelSize: 11; font.weight: 400
+                    weight: 400
                     color: sheet.ink
                 }
                 MiniRadio {
@@ -824,11 +835,12 @@ Item {
                         if (sheet.finder) sheet.finder.iconBackgroundMode = "color";
                     }
                 }
+                // Unavailable: custom folder background picture is not implemented in IconPane yet.
                 MiniRadio {
                     x: 20; y: 438
                     label: "Picture"
-                    checked: sheet.backgroundMode === "picture"
-                    onSelected: sheet.backgroundMode = "picture"
+                    checked: false
+                    radioEnabled: false
                 }
 
                 // Color well shown when Background = Color (click cycles macOS canvas swatches)
@@ -990,8 +1002,9 @@ Item {
                 Label {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
+                    style: Theme.text.caption
                     text: "Use as Defaults"
-                    font.pixelSize: 11; font.weight: sheet.labelWeight
+                    weight: sheet.labelWeight
                     color: sheet.bodyInk
                 }
 
