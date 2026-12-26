@@ -6,11 +6,11 @@ Pure Python 3 standard-library implementation covering:
     - iCloud Mail (IMAP/SMTP auto-configuration for ambrosia-mail)
     - iCloud Calendar (2-way RFC 4791 CalDAV sync with ~/.local/share/ambrosia/calendars)
     - iCloud Contacts (RFC 6352 CardDAV sync with ~/.local/share/ambrosia/contacts + JSON autocomplete index)
-  Tier 2 (iCloud Web Auth + 6-digit 2FA):
-    - iCloud Drive bidirectional sync with ~/iCloud Drive
-    - iCloud Photos sync with ~/Pictures/iCloud Photos
-    - iCloud Notes sync with ~/.local/share/ambrosia/notes/iCloud
-    - iCloud Reminders sync with ~/.local/share/ambrosia/reminders
+  Tier 2 (iCloud Web Auth + 6-digit 2FA, download-only — never uploads or deletes on iCloud):
+    - iCloud Drive download-only sync to ~/iCloud Drive (preserves local edits & deletions)
+    - iCloud Photos download-only sync to ~/Pictures/iCloud Photos (preserves local edits & deletions)
+    - iCloud Notes download-only sync to ~/.local/share/ambrosia/notes/iCloud (preserves local edits & deletions)
+    - iCloud Reminders download-only sync to ~/.local/share/ambrosia/reminders (preserves local edits & deletions)
 
 Credentials are stored in the OS keyring via `secret-tool` when available, with
 a strict 0600 local fallback for headless/test environments.
@@ -177,7 +177,7 @@ def atomic_write_bytes(path: Path, data: bytes, mode: int | None = None) -> None
 def atomic_write_text(path: Path, text: str, mode: int | None = None) -> None:
     atomic_write_bytes(path, text.encode("utf-8"), mode=mode)
 
-def _read_regular_text(path: Path, max_bytes: int = 16 << 20) -> str | None:
+def _read_regular_bytes(path: Path, max_bytes: int = 128 << 20) -> bytes | None:
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
         fd = os.open(path, flags)
@@ -192,13 +192,17 @@ def _read_regular_text(path: Path, max_bytes: int = 16 << 20) -> str | None:
             data = fh.read(max_bytes + 1)
         if len(data) > max_bytes:
             return None
-        return data.decode("utf-8", errors="replace")
+        return data
     except Exception:
         try:
             os.close(fd)
         except OSError:
             pass
         return None
+
+def _read_regular_text(path: Path, max_bytes: int = 16 << 20) -> str | None:
+    data = _read_regular_bytes(path, max_bytes=max_bytes)
+    return data.decode("utf-8", errors="replace") if data is not None else None
 
 def safe_child_path(root: Path, raw_name: str, fallback: str = "file") -> Path:
     name = raw_name.replace("\x00", "").replace("/", "_").replace("\\", "_").strip()
@@ -1167,7 +1171,148 @@ def web_verify_2fa(state: dict[str, Any], code_digits: str) -> dict[str, Any]:
     _save_cookie_jar(jar)
     return _complete_web_account_login(state, jar, trust_token=trust_token)
 
-# --- Tier 2 Sync Workers (Drive, Photos, Notes, Reminders) ---
+# --- Tier 2 Sync Workers (Download-Only, Non-Destructive: Drive, Photos, Notes, Reminders) ---
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def _tier2_state_path() -> Path:
+    return icloud_state_dir() / "tier2-state.json"
+
+def _load_tier2_state() -> dict[str, dict[str, Any]]:
+    base: dict[str, dict[str, Any]] = {"drive": {}, "photos": {}, "notes": {}, "reminders": {}}
+    raw_text = _read_regular_text(_tier2_state_path(), 8 << 20)
+    if raw_text is not None:
+        try:
+            loaded = json.loads(raw_text)
+            if isinstance(loaded, dict):
+                for k in base:
+                    if isinstance(loaded.get(k), dict):
+                        base[k] = loaded[k]
+        except Exception:
+            pass
+    return base
+
+def _save_tier2_state(t2: dict[str, dict[str, Any]]) -> None:
+    atomic_write_text(_tier2_state_path(), json.dumps(t2, indent=2) + "\n", mode=0o600)
+
+def _conflict_copy_path(dest: Path, remote_hash: str) -> Path | None:
+    stem, suffix = os.path.splitext(dest.name)
+    for idx in range(1, 100):
+        label = " (iCloud copy)" if idx == 1 else f" (iCloud copy {idx})"
+        cand = safe_child_path(dest.parent, f"{stem}{label}{suffix}", fallback=f"icloud-copy-{idx}{suffix}")
+        if not cand.exists():
+            return cand
+        existing = _read_regular_bytes(cand)
+        if existing is not None and _sha256_bytes(existing) == remote_hash:
+            return None
+    return None
+
+def _sync_file_safely(
+    entries: dict[str, Any],
+    key: str,
+    dest: Path,
+    fetch_bytes,
+    remote_rev: str = "",
+) -> str:
+    prev = entries.get(key) if isinstance(entries.get(key), dict) else None
+    if prev is not None:
+        if prev.get("deletedLocally"):
+            return "skipped_deleted"
+        if not dest.exists():
+            prev["deletedLocally"] = True
+            entries[key] = prev
+            return "skipped_deleted"
+
+    remote_bytes = fetch_bytes()
+    if remote_bytes is None:
+        return "failed"
+    remote_hash = _sha256_bytes(remote_bytes)
+    rev = remote_rev or remote_hash
+
+    if not dest.exists():
+        atomic_write_bytes(dest, remote_bytes)
+        entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
+        return "downloaded"
+
+    local_bytes = _read_regular_bytes(dest)
+    if local_bytes is None:
+        return "skipped_unsafe"
+    local_hash = _sha256_bytes(local_bytes)
+
+    if local_hash == remote_hash:
+        entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
+        return "unchanged"
+
+    if prev is not None and local_hash == prev.get("hash"):
+        atomic_write_bytes(dest, remote_bytes)
+        entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
+        return "updated"
+
+    # Local file was edited (or pre-existed with different contents): never overwrite it.
+    if prev is not None and prev.get("hash") == remote_hash:
+        return "preserved_local"
+
+    conflict_path = _conflict_copy_path(dest, remote_hash)
+    if conflict_path is not None:
+        atomic_write_bytes(conflict_path, remote_bytes)
+    if prev is not None:
+        prev["conflictHash"] = remote_hash
+        prev["rev"] = rev
+        entries[key] = prev
+    else:
+        entries[key] = {"name": dest.name, "hash": "", "rev": rev, "conflictHash": remote_hash, "deletedLocally": False}
+    return "conflict"
+
+def _extract_vtodos(ics_text: str) -> dict[str, str]:
+    todos: dict[str, str] = {}
+    lines = _unfold_ics(ics_text)
+    in_todo = False
+    alarm_depth = 0
+    cur: list[str] = []
+    uid = ""
+    for line in lines:
+        upper = line.upper()
+        if upper == "BEGIN:VTODO":
+            in_todo = True
+            alarm_depth = 0
+            cur = [line]
+            uid = ""
+        elif upper == "END:VTODO" and in_todo:
+            cur.append(line)
+            if not uid:
+                uid = hashlib.sha1("\n".join(cur).encode("utf-8")).hexdigest()
+            todos[uid] = "\r\n".join(cur)
+            in_todo = False
+            alarm_depth = 0
+            cur = []
+        elif in_todo:
+            cur.append(line)
+            if upper == "BEGIN:VALARM":
+                alarm_depth += 1
+            elif upper == "END:VALARM" and alarm_depth > 0:
+                alarm_depth -= 1
+            elif alarm_depth == 0 and (upper.startswith("UID:") or upper.startswith("UID;")):
+                if ":" in line:
+                    uid = line.split(":", 1)[1].strip()
+    return todos
+
+def _make_conflict_vtodo(uid: str, title: str, desc: str, due_str: str, done: bool) -> tuple[str, str]:
+    cuid = f"{_clean_ics_line(uid)}-icloud-copy"
+    lines = [
+        "BEGIN:VTODO",
+        f"UID:{cuid}",
+        f"SUMMARY:{_escape_ics_text(f'{title} (iCloud copy)')}",
+    ]
+    if str(desc).strip():
+        lines.append(f"DESCRIPTION:{_escape_ics_text(str(desc))}")
+    if due_str:
+        lines.append(f"DUE:{due_str}")
+    lines.extend([
+        f"STATUS:{'COMPLETED' if done else 'NEEDS-ACTION'}",
+        "END:VTODO",
+    ])
+    return cuid, "\r\n".join(lines)
 
 def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
     ws = state.get("webservices", {})
@@ -1177,6 +1322,8 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Drive"}
     jar = _cookie_jar()
     root = drive_dir()
+    t2 = _load_tier2_state()
+    entries = t2["drive"]
     code, _, raw = _web_request(
         jar, f"{drivews.rstrip('/')}/retrieveItemDetailsInFolders", "POST",
         [{"drivewsid": "FOLDER::com.apple.CloudDocs::root", "partialData": False}],
@@ -1186,6 +1333,7 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
     payload = json.loads(raw.decode("utf-8"))
     items = payload[0].get("items", []) if isinstance(payload, list) and payload and isinstance(payload[0], dict) else []
     downloaded = 0
+    conflicts = 0
     used_names: set[str] = set()
     for item in items:
         if not isinstance(item, dict) or item.get("type") != "FILE":
@@ -1201,25 +1349,35 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
             stem, suffix = os.path.splitext(dest.name)
             dest = safe_child_path(root, f"{stem}-{item_hash}{suffix}", fallback=f"drive-file-{item_hash}")
         used_names.add(dest.name.lower())
-        dl_url = item.get("downloadUrl")
-        if not dl_url and docws and item.get("docwsid"):
-            z = urllib.parse.quote(str(item.get("zone", "com.apple.CloudDocs")), safe="")
-            dcode, _, draw = _web_request(
-                jar, f"{docws.rstrip('/')}/ws/{z}/download/by_id?document_id={urllib.parse.quote(str(item['docwsid']), safe='')}",
-            )
-            if dcode == 200:
-                dl_meta = json.loads(draw.decode("utf-8"))
-                if isinstance(dl_meta, dict) and isinstance(dl_meta.get("data_token"), dict):
-                    dl_url = dl_meta["data_token"].get("url")
-        if _is_http_url(dl_url):
+        item_key = str(item.get("docwsid") or item.get("drivewsid") or dest.name.lower())
+        remote_rev = str(item.get("etag") or item.get("dateModified") or "")
+
+        def _fetch_drive(it=item) -> bytes | None:
+            dl_url = it.get("downloadUrl")
+            if not dl_url and docws and it.get("docwsid"):
+                z = urllib.parse.quote(str(it.get("zone", "com.apple.CloudDocs")), safe="")
+                dcode, _, draw = _web_request(
+                    jar, f"{docws.rstrip('/')}/ws/{z}/download/by_id?document_id={urllib.parse.quote(str(it['docwsid']), safe='')}",
+                )
+                if dcode == 200:
+                    dl_meta = json.loads(draw.decode("utf-8"))
+                    if isinstance(dl_meta, dict) and isinstance(dl_meta.get("data_token"), dict):
+                        dl_url = dl_meta["data_token"].get("url")
+            if not _is_http_url(dl_url):
+                return None
             fcode, _, fbytes = _web_request(jar, dl_url)
-            if fcode == 200:
-                atomic_write_bytes(dest, fbytes)
-                downloaded += 1
+            return fbytes if fcode == 200 else None
+
+        outcome = _sync_file_safely(entries, item_key, dest, _fetch_drive, remote_rev=remote_rev)
+        if outcome in ("downloaded", "updated"):
+            downloaded += 1
+        elif outcome == "conflict":
+            conflicts += 1
+    _save_tier2_state(t2)
     count = sum(1 for p in root.rglob("*") if p.is_file() and not p.is_symlink() and not p.name.startswith("."))
     state["counts"]["driveFiles"] = count
     state["lastSync"]["drive"] = int(time.time())
-    return {"ok": True, "downloaded": downloaded, "driveFiles": count}
+    return {"ok": True, "downloaded": downloaded, "conflicts": conflicts, "driveFiles": count}
 
 def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
     ck = state.get("webservices", {}).get("ckdatabasews", "")
@@ -1227,6 +1385,8 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Photos"}
     jar = _cookie_jar()
     root = photos_dir()
+    t2 = _load_tier2_state()
+    entries = t2["photos"]
     url = f"{ck.rstrip('/')}/database/1/com.apple.photos.cloud/production/private/records/query"
     code, _, raw = _web_request(
         jar, url, "POST",
@@ -1237,6 +1397,7 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
     payload = json.loads(raw.decode("utf-8"))
     records = payload.get("records", []) if isinstance(payload, dict) and isinstance(payload.get("records"), list) else []
     downloaded = 0
+    conflicts = 0
     used_names: set[str] = set()
     media_exts = (".jpg", ".jpeg", ".png", ".heic", ".heif", ".gif", ".webp", ".mov", ".mp4")
     for rec in records:
@@ -1255,15 +1416,25 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
             stem, suffix = os.path.splitext(dest.name)
             dest = safe_child_path(root, f"{stem}-{rec_hash}{suffix}", fallback=f"photo-{rec_hash}.jpg")
         used_names.add(dest.name.lower())
-        if _is_http_url(dl_url):
-            fcode, _, fbytes = _web_request(jar, dl_url)
-            if fcode == 200:
-                atomic_write_bytes(dest, fbytes)
-                downloaded += 1
+        rec_key = str(rec.get("recordName") or dest.name.lower())
+        remote_rev = str(rec.get("recordChangeTag") or "")
+
+        def _fetch_photo(u=dl_url) -> bytes | None:
+            if not _is_http_url(u):
+                return None
+            fcode, _, fbytes = _web_request(jar, u)
+            return fbytes if fcode == 200 else None
+
+        outcome = _sync_file_safely(entries, rec_key, dest, _fetch_photo, remote_rev=remote_rev)
+        if outcome in ("downloaded", "updated"):
+            downloaded += 1
+        elif outcome == "conflict":
+            conflicts += 1
+    _save_tier2_state(t2)
     count = sum(1 for p in root.iterdir() if p.is_file() and not p.is_symlink() and not p.name.startswith("."))
     state["counts"]["photos"] = count
     state["lastSync"]["photos"] = int(time.time())
-    return {"ok": True, "downloaded": downloaded, "photos": count}
+    return {"ok": True, "downloaded": downloaded, "conflicts": conflicts, "photos": count}
 
 def _is_locally_locked_note(path: Path) -> bool:
     if not path.is_file() or path.is_symlink():
@@ -1286,6 +1457,8 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
         return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Notes"}
     jar = _cookie_jar()
     ndir = notes_icloud_dir()
+    t2 = _load_tier2_state()
+    entries = t2["notes"]
     url = f"{ck.rstrip('/')}/database/1/com.apple.notes/production/private/records/query"
     code, _, raw = _web_request(jar, url, "POST", {"query": {"recordType": "Note"}, "resultsLimit": 100})
     if code != 200:
@@ -1293,6 +1466,7 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
     payload = json.loads(raw.decode("utf-8"))
     records = payload.get("records", []) if isinstance(payload, dict) and isinstance(payload.get("records"), list) else []
     synced = 0
+    conflicts = 0
     used_names: set[str] = set()
     for rec in records:
         if not isinstance(rec, dict):
@@ -1310,13 +1484,19 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
         dest = safe_child_path(ndir, fname, fallback="note.md")
         if _is_locally_locked_note(dest):
             continue
-        md = f"# {title}\n\n{body}\n" if body else f"# {title}\n"
-        atomic_write_text(dest, md)
-        synced += 1
+        md_bytes = (f"# {title}\n\n{body}\n" if body else f"# {title}\n").encode("utf-8")
+        rec_key = str(rec.get("recordName") or dest.name.lower())
+        remote_rev = str(rec.get("recordChangeTag") or "")
+        outcome = _sync_file_safely(entries, rec_key, dest, lambda b=md_bytes: b, remote_rev=remote_rev)
+        if outcome in ("downloaded", "updated", "unchanged"):
+            synced += 1
+        elif outcome == "conflict":
+            conflicts += 1
+    _save_tier2_state(t2)
     count = sum(1 for p in ndir.glob("*.md") if p.is_file() and not p.is_symlink())
     state["counts"]["notes"] = count
     state["lastSync"]["notes"] = int(time.time())
-    return {"ok": True, "synced": synced, "notes": count}
+    return {"ok": True, "synced": synced, "conflicts": conflicts, "notes": count}
 
 def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
     ws = state.get("webservices", {})
@@ -1324,6 +1504,8 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
     if not rurl:
         return {"ok": False, "skipped": True, "reason": "Sign in to iCloud Web (2FA) to sync iCloud Reminders"}
     jar = _cookie_jar()
+    t2 = _load_tier2_state()
+    entries = t2["reminders"]
     url = f"{rurl.rstrip('/')}/rd/startup" if ws.get("reminders") else f"{rurl.rstrip('/')}/database/1/com.apple.reminders/production/private/records/query"
     code, _, raw = _web_request(jar, url, "GET" if ws.get("reminders") else "POST", None if ws.get("reminders") else {"query": {"recordType": "Reminder"}})
     if code != 200:
@@ -1331,44 +1513,94 @@ def sync_reminders(state: dict[str, Any]) -> dict[str, Any]:
     data = json.loads(raw.decode("utf-8"))
     raw_items = (data.get("Reminders") or data.get("records") or []) if isinstance(data, dict) else []
     items = raw_items if isinstance(raw_items, list) else []
-    vtodos: list[str] = []
+
+    ics_path = reminders_dir() / "icloud-reminders.ics"
+    local_text = _read_regular_text(ics_path, 8 << 20)
+    had_local = local_text is not None
+    local_vtodos = _extract_vtodos(local_text) if local_text is not None else {}
+
+    remote_meta: dict[str, dict[str, Any]] = {}
+    remote_vtodos: dict[str, str] = {}
     for item in items:
         if not isinstance(item, dict):
             continue
         fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
-        uid = item.get("guid") or item.get("recordName") or hashlib.sha1(json.dumps(item, sort_keys=True).encode()).hexdigest()
-        title = item.get("title") or _ck_field(fields, "Title") or "Reminder"
-        desc = item.get("description") or _ck_field(fields, "Notes") or _ck_field(fields, "Description") or ""
+        uid = _clean_ics_line(str(item.get("guid") or item.get("recordName") or hashlib.sha1(json.dumps(item, sort_keys=True).encode()).hexdigest()))
+        title = str(item.get("title") or _ck_field(fields, "Title") or "Reminder")
+        desc = str(item.get("description") or _ck_field(fields, "Notes") or _ck_field(fields, "Description") or "")
         due_str = _format_reminder_due(item.get("dueDate") or _ck_field(fields, "DueDate"))
         done = bool(item.get("completedDate") or _ck_field(fields, "Completed"))
         lines = [
             "BEGIN:VTODO",
-            f"UID:{_clean_ics_line(str(uid))}",
-            f"SUMMARY:{_escape_ics_text(str(title))}",
+            f"UID:{uid}",
+            f"SUMMARY:{_escape_ics_text(title)}",
         ]
-        if str(desc).strip():
-            lines.append(f"DESCRIPTION:{_escape_ics_text(str(desc))}")
+        if desc.strip():
+            lines.append(f"DESCRIPTION:{_escape_ics_text(desc)}")
         if due_str:
             lines.append(f"DUE:{due_str}")
         lines.extend([
             f"STATUS:{'COMPLETED' if done else 'NEEDS-ACTION'}",
             "END:VTODO",
         ])
-        vtodos.append("\r\n".join(lines))
+        remote_vtodos[uid] = "\r\n".join(lines)
+        remote_meta[uid] = {"title": title, "desc": desc, "due": due_str, "done": done}
+
+    merged: dict[str, str] = {}
+    conflicts = 0
+    # Preserve every local VTODO that isn't a remote UID (local additions and existing conflict copies).
+    for luid, lblock in local_vtodos.items():
+        if luid not in remote_vtodos:
+            merged[luid] = lblock
+
+    for uid, rblock in remote_vtodos.items():
+        rhash = _sha256_bytes(rblock.encode("utf-8"))
+        prev = entries.get(uid) if isinstance(entries.get(uid), dict) else None
+        if prev is not None and (prev.get("deletedLocally") or (had_local and uid not in local_vtodos)):
+            prev["deletedLocally"] = True
+            entries[uid] = prev
+            continue
+        if uid in local_vtodos:
+            lblock = local_vtodos[uid]
+            lhash = _sha256_bytes(lblock.encode("utf-8"))
+            if lhash == rhash:
+                merged[uid] = lblock
+                entries[uid] = {"hash": rhash, "deletedLocally": False}
+            elif prev is not None and lhash == prev.get("hash"):
+                merged[uid] = rblock
+                entries[uid] = {"hash": rhash, "deletedLocally": False}
+            else:
+                # Locally edited/completed reminder: keep local untouched.
+                merged[uid] = lblock
+                if prev is None or prev.get("hash") != rhash:
+                    meta = remote_meta[uid]
+                    cuid, cblock = _make_conflict_vtodo(uid, meta["title"], meta["desc"], meta["due"], meta["done"])
+                    merged[cuid] = cblock
+                    conflicts += 1
+                    if prev is not None:
+                        prev["conflictHash"] = rhash
+                        entries[uid] = prev
+                    else:
+                        entries[uid] = {"hash": "", "conflictHash": rhash, "deletedLocally": False}
+        else:
+            merged[uid] = rblock
+            entries[uid] = {"hash": rhash, "deletedLocally": False}
+
     ics = "\r\n".join([
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         "PRODID:-//Ambrosia//iCloud Reminders Sync//EN",
         "X-WR-CALNAME:iCloud Reminders",
         "X-APPLE-CALENDAR-COLOR:#007AFF",
-        *vtodos,
+        *merged.values(),
         "END:VCALENDAR",
         "",
     ])
-    atomic_write_text(reminders_dir() / "icloud-reminders.ics", ics)
-    state["counts"]["reminders"] = len(vtodos)
+    atomic_write_text(ics_path, ics)
+    _save_tier2_state(t2)
+    state["counts"]["reminders"] = len(merged)
     state["lastSync"]["reminders"] = int(time.time())
-    return {"ok": True, "reminders": len(vtodos)}
+    return {"ok": True, "reminders": len(merged), "conflicts": conflicts}
 
 # ---------------------------------------------------------------------------
 # High-Level Commands
@@ -1504,6 +1736,7 @@ def cmd_logout(_args: argparse.Namespace) -> int:
         secret_clear(apple_id)
         remove_mail_account(apple_id)
     (icloud_state_dir() / "cookies.txt").unlink(missing_ok=True)
+    _tier2_state_path().unlink(missing_ok=True)
     fresh = json.loads(json.dumps(DEFAULT_STATE))
     save_state(fresh)
     print(json.dumps({"ok": True, "state": public_status(fresh)}))

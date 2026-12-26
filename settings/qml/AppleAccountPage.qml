@@ -33,19 +33,19 @@ Page {
             return AppleAccount.hasAppPassword ? qsTr("Configured in Ambrosia Mail") : qsTr("IMAP / SMTP via App-Specific Password");
         if (name === "drive") {
             const n = c.driveFiles ?? 0;
-            return n > 0 ? qsTr("%1 files in ~/iCloud Drive").arg(n) : qsTr("Syncs with ~/iCloud Drive in Files");
+            return n > 0 ? qsTr("%1 files in ~/iCloud Drive (download-only)").arg(n) : qsTr("Downloads to ~/iCloud Drive (local changes stay on this computer)");
         }
         if (name === "photos") {
             const n = c.photos ?? 0;
-            return n > 0 ? qsTr("%1 photos in ~/Pictures/iCloud Photos").arg(n) : qsTr("Syncs to Ambrosia Photos");
+            return n > 0 ? qsTr("%1 photos in ~/Pictures/iCloud Photos (download-only)").arg(n) : qsTr("Downloads to ~/Pictures/iCloud Photos (download-only)");
         }
         if (name === "notes") {
             const n = c.notes ?? 0;
-            return n > 0 ? qsTr("%1 notes synced").arg(n) : qsTr("Syncs iCloud folder in Ambrosia Notes");
+            return n > 0 ? qsTr("%1 notes downloaded (download-only)").arg(n) : qsTr("Downloads iCloud notes into Ambrosia Notes (download-only)");
         }
         if (name === "reminders") {
             const n = c.reminders ?? 0;
-            return n > 0 ? qsTr("%1 reminders synced").arg(n) : qsTr("Syncs to Ambrosia Reminders");
+            return n > 0 ? qsTr("%1 reminders downloaded (download-only)").arg(n) : qsTr("Downloads iCloud reminders into Ambrosia Reminders (download-only)");
         }
         return qsTr("Sign in inside Ambrosia Music");
     }
@@ -311,7 +311,7 @@ Page {
         Label {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: qsTr("Sign in with your Apple Account to sync iCloud Drive, iCloud Photos, Notes, and Reminders. Apple will send a 6-digit verification code to your trusted devices.")
+            text: qsTr("Sign in with your Apple Account for download-only sync of iCloud Drive, iCloud Photos, Notes, and Reminders. Local edits and deletions stay on this computer and are not uploaded to Apple. Apple will send a 6-digit verification code to your trusted devices.")
             style: Theme.text.caption
             color: Theme.color.label.secondary
         }
