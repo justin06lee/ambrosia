@@ -37,7 +37,7 @@ Item {
         ShapePath {
             strokeColor: "transparent"
             fillColor: glyph.shape.fill ? glyph.color : "transparent"
-            fillRule: ShapePath.WindingFill
+            fillRule: glyph.shape.evenOdd ? ShapePath.OddEvenFill : ShapePath.WindingFill
             PathSvg { path: glyph.shape.fill ?? "" }
         }
         ShapePath {
