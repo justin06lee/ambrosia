@@ -17,15 +17,16 @@ Page {
         property string label
         property string glyph
         property string tint: "gray"
-        property bool defaultOn: false
         property bool useSystemState: false
         property bool systemChecked: false
         property string addressHint: ""
         signal systemToggled(bool next)
-        readonly property bool checked: useSystemState ? systemChecked : (Preferences.all[key] ?? defaultOn)
+        readonly property bool checked: useSystemState && systemChecked
 
         width: parent.width
         height: 52
+        enabled: row.useSystemState
+        opacity: row.useSystemState ? 1.0 : 0.55
 
         PaneIcon {
             x: Look.boxPadding
@@ -39,17 +40,23 @@ Page {
             anchors.verticalCenter: parent.verticalCenter
             text: row.label
         }
+        Label {
+            visible: !row.useSystemState
+            anchors.right: parent.right
+            anchors.rightMargin: Look.boxPadding
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.color.label.secondary
+            text: qsTr("Not available")
+        }
         Row {
+            visible: row.useSystemState
             x: parent.width - Look.boxPadding - width
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
             Switch {
                 anchors.verticalCenter: parent.verticalCenter
                 checked: row.checked
-                onToggled: {
-                    if (row.useSystemState) row.systemToggled(!row.checked);
-                    else Preferences.set(row.key, !row.checked);
-                }
+                onToggled: row.systemToggled(!row.checked)
             }
             InfoButton {
                 anchors.verticalCenter: parent.verticalCenter
@@ -78,11 +85,10 @@ Page {
             }
         }
         FormRow {
+            enabled: false
+            opacity: 0.55
             label: qsTr("Allow Handoff between this computer and your devices")
-            Switch {
-                checked: Preferences.all.handoffEnabled ?? true
-                onToggled: Preferences.set("handoffEnabled", !checked)
-            }
+            value: qsTr("Not available")
         }
     }
 
@@ -184,16 +190,11 @@ Page {
             FormRow {
                 label: infoSheet.titleText
                 Switch {
-                    checked: infoSheet.useSystem
-                        ? (infoSheet.prefKey === "sharingPrinter" ? Sharing.printerSharing : Sharing.screenSharing)
-                        : (Preferences.all[infoSheet.prefKey] ?? false)
+                    enabled: infoSheet.useSystem
+                    checked: infoSheet.useSystem && (infoSheet.prefKey === "sharingPrinter" ? Sharing.printerSharing : Sharing.screenSharing)
                     onToggled: {
-                        if (infoSheet.useSystem) {
-                            if (infoSheet.prefKey === "sharingPrinter") Sharing.setPrinterSharing(!Sharing.printerSharing);
-                            else Sharing.setScreenSharing(!Sharing.screenSharing);
-                        } else {
-                            Preferences.set(infoSheet.prefKey, !(Preferences.all[infoSheet.prefKey] ?? false));
-                        }
+                        if (infoSheet.prefKey === "sharingPrinter") Sharing.setPrinterSharing(!Sharing.printerSharing);
+                        else Sharing.setScreenSharing(!Sharing.screenSharing);
                     }
                 }
             }

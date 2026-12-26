@@ -339,7 +339,7 @@ void Network::setFirewallActive(bool on)
     if (m_firewallBackend.isEmpty())
         readFirewall();
     if (m_firewallBackend.isEmpty()) {
-        m_firewallActive = on;
+        m_firewallActive = false;
         Q_EMIT firewallChanged();
         return;
     }

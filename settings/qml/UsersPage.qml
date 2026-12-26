@@ -21,7 +21,6 @@ Page {
         return user.fullName !== "" ? user.fullName : user.name;
     }
 
-    readonly property bool guestEnabled: Preferences.all.guestUserEnabled ?? false
     readonly property bool diskEncrypted: Privacy.diskEncryption === "on"
     readonly property string autoLoginUser: Accounts.autoLoginUser
     readonly property var autoLoginItems: {
@@ -73,6 +72,8 @@ Page {
         Item {
             width: parent ? parent.width : Look.boxWidth
             height: 54
+            enabled: false
+            opacity: 0.55
             UserPicture {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -86,15 +87,10 @@ Page {
                 spacing: 2
                 Label { text: qsTr("Guest User") }
                 Label {
-                    text: page.guestEnabled ? qsTr("On") : qsTr("Off")
+                    text: qsTr("Not available")
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
                 }
-            }
-            InfoButton {
-                x: parent.width - Look.boxPadding - width - 2
-                y: 11.5
-                onClicked: guestSheet.open = true
             }
         }
         Repeater {
@@ -172,12 +168,11 @@ Page {
         }
         FormRow {
             height: 52
+            enabled: false
+            opacity: 0.55
             firstLine: Look.popupHeight
             label: qsTr("Network account server")
-            PushButton {
-                text: qsTr("Edit…")
-                onClicked: networkServerSheet.open = true
-            }
+            value: qsTr("Not available")
         }
     }
 
@@ -188,32 +183,6 @@ Page {
             anchors.right: parent.right
             y: 10
         }
-    }
-
-    Sheet {
-        id: guestSheet
-        settings: page.settings
-        sheetWidth: 420
-        below: 24
-        onAccepted: close()
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Allow guests to log in to this computer")
-                Switch {
-                    checked: page.guestEnabled
-                    onToggled: Preferences.set("guestUserEnabled", !page.guestEnabled)
-                }
-            }
-        }
-        trailing: [
-            PushButton {
-                text: qsTr("Done")
-                primary: true
-                minimumWidth: 70
-                onClicked: guestSheet.close()
-            }
-        ]
     }
 
     Sheet {
@@ -311,34 +280,6 @@ Page {
                 primary: true
                 minimumWidth: 70
                 onClicked: groupInfoSheet.accepted()
-            }
-        ]
-    }
-
-    Sheet {
-        id: networkServerSheet
-        settings: page.settings
-        sheetWidth: 420
-        below: 24
-        onAccepted: close()
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Network account server")
-                NameField {
-                    width: 220
-                    value: Preferences.all.networkAccountServer ?? ""
-                    placeholder: qsTr("Not joined")
-                    onCommitted: (text) => Preferences.set("networkAccountServer", text.trim())
-                }
-            }
-        }
-        trailing: [
-            PushButton {
-                text: qsTr("Done")
-                primary: true
-                minimumWidth: 70
-                onClicked: networkServerSheet.close()
             }
         ]
     }
