@@ -77,8 +77,8 @@ Item {
         // The unit's sign and the chip beside it: one button.
         Item {
             id: unitButton
-            x: parent.width - 12 - width
-            y: 35
+            x: parent.width - 11.5 - width
+            y: 34.5
             width: sign.implicitWidth + 5.5 + 11.5
             height: 13
             Accessible.role: Accessible.Button
@@ -87,7 +87,6 @@ Item {
             Text {
                 id: sign
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
                 text: Units.unitOf(line.unit)?.symbol ?? ""
                 color: "#858381"
                 font.family: Theme.uiFont
