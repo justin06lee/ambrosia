@@ -16,7 +16,7 @@ Rectangle {
     property string statusText: "Verifying Server Settings"
 
     Text {
-        x: 0; y: 20.5; width: root.width; height: 16
+        x: -0.5; y: 20.5; width: root.width; height: 16
         text: root.statusText
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
