@@ -23,11 +23,11 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
+    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
     readonly property color inkPlaceholder: dark ? "#9a9a9a" : "#787878"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color fieldFill: dark ? "#181818" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color fieldFill: dark ? "#171717" : "#ffffff"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
         x: 23
@@ -40,34 +40,36 @@ Rectangle {
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.libraries[root.currentLibrary] || ""
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
 
         Canvas {
             id: chevCanvas
-            x: parent.width - 18
-            y: 6
-            width: 10
-            height: 12
+            x: parent.width - 20
+            y: 4.5
+            width: 12
+            height: 15
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = root.inkPrimary;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(2, 4.5);
-                ctx.lineTo(5, 1.5);
-                ctx.lineTo(8, 4.5);
-                ctx.moveTo(2, 7.5);
-                ctx.lineTo(5, 10.5);
-                ctx.lineTo(8, 7.5);
+                ctx.moveTo(2.8, 6.0);
+                ctx.lineTo(6.0, 2.8);
+                ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4);
+                ctx.lineTo(6.0, 12.6);
+                ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
             Connections {
@@ -145,6 +147,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -157,6 +160,7 @@ Rectangle {
             color: root.inkPlaceholder
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
     }
@@ -176,7 +180,7 @@ Rectangle {
                 width: ListView.view.width
                 height: 22
                 color: index === root.selectedTrack
-                     ? (Theme.accentName === "blue" ? (root.dark ? "#2f67c8" : "#007aff") : Theme.accent.bg)
+                     ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg)
                      : "transparent"
 
                 Text {
@@ -188,6 +192,7 @@ Rectangle {
                     color: index === root.selectedTrack ? "#ffffff" : root.inkPrimary
                     font.family: Theme.uiFont
                     font.pixelSize: 12
+                    font.variableAxes: ({ "opsz": 12 })
                     renderType: Text.NativeRendering
                 }
 
