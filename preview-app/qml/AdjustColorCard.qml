@@ -60,8 +60,8 @@ Item {
     readonly property color trackFill: "#dbdad9"
     readonly property color trackBg: "#acabaa"
     readonly property color tickColor: "#b8b7b6"
-    readonly property color ink: "#f7f7f6"
-    readonly property color bodyInk: "#f6f6f5"
+    readonly property color ink: "#ffffff"
+    readonly property color bodyInk: "#ffffff"
     readonly property color disabledInk: "#cecdcc"
 
     function currentParams() {
@@ -301,7 +301,7 @@ Item {
                 ctx.strokeRect(2.3, 2.3, 12.4, 12.4);
             } else if (kind === "tempLow" || kind === "tempHigh") {
                 const col = kind === "tempLow" ? "#35b4ff" : "#ff8838";
-                ctx.strokeStyle = fg; ctx.lineWidth = 1.1;
+                ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.1;
                 for (let i = 0; i < 8; i++) {
                     const a = i * Math.PI / 4;
                     ctx.beginPath();
@@ -310,7 +310,7 @@ Item {
                     ctx.stroke();
                 }
                 ctx.fillStyle = col;
-                ctx.beginPath(); ctx.arc(cx, cy, 2.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx, cy, 2.3, 0, Math.PI * 2); ctx.fill();
             } else if (kind === "tintLow" || kind === "tintHigh") {
                 ctx.fillStyle = kind === "tintLow" ? "#26c45a" : "#c862c8";
                 ctx.beginPath(); ctx.arc(cx, cy, 5.1, 0, Math.PI * 2); ctx.fill();
@@ -387,12 +387,12 @@ Item {
                 color: sheet.titleBg
             }
 
-            // HUD circular close button (x=8, y=6.5, 11×11) with × glyph
+            // HUD circular close button (x=8, y=8, 10×10) with × glyph
             Rectangle {
                 x: 8
-                y: 6.5
-                width: 11; height: 11; radius: 5.5
-                color: closeMa.pressed ? "#b4b2b2" : "#8e8d8d"
+                y: 8
+                width: 10; height: 10; radius: 5
+                color: closeMa.pressed ? "#b8b7b7" : "#a9a8a8"
                 Canvas {
                     anchors.fill: parent
                     onPaint: {
@@ -403,8 +403,8 @@ Item {
                         ctx.lineWidth = 1.45;
                         ctx.lineCap = "round";
                         ctx.beginPath();
-                        ctx.moveTo(3.3, 3.3); ctx.lineTo(7.7, 7.7);
-                        ctx.moveTo(7.7, 3.3); ctx.lineTo(3.3, 7.7);
+                        ctx.moveTo(3.0, 3.0); ctx.lineTo(7.0, 7.0);
+                        ctx.moveTo(7.0, 3.0); ctx.lineTo(3.0, 7.0);
                         ctx.stroke();
                     }
                 }
@@ -555,7 +555,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: 400
-                    font.variableAxes: ({ "opsz": 12 })
+                    font.variableAxes: ({ "opsz": 12, "wght": 460 })
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
@@ -569,7 +569,7 @@ Item {
             HSep { y: 189.5 }
 
             // === Section 1: Exposure, Contrast, Highlights, Shadows ===
-            Text { x: 13.5; y: 206.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Exposure:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 206; width: 82; horizontalAlignment: Text.AlignRight; text: "Exposure:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 204.5; kind: "expLow" }
             ColorSlider { x: 129; y: 204; minVal: -2.0; maxVal: 2.0; value: sheet.exposure; onMoved: (v) => sheet.exposure = v }
             AdjIcon { x: 294.75; y: 204.5; kind: "expHigh" }
@@ -579,7 +579,7 @@ Item {
             ColorSlider { x: 129; y: 225; minVal: -1.0; maxVal: 1.0; value: sheet.contrast; onMoved: (v) => sheet.contrast = v }
             AdjIcon { x: 294.75; y: 225.5; kind: "conHigh" }
 
-            Text { x: 13.5; y: 248.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Highlights:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 248; width: 82; horizontalAlignment: Text.AlignRight; text: "Highlights:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 246.5; kind: "hiLow" }
             ColorSlider { x: 129; y: 246; minVal: -1.0; maxVal: -0.3; value: sheet.highlights; onMoved: (v) => sheet.highlights = v }
             AdjIcon { x: 294.75; y: 246.5; kind: "hiHigh" }
@@ -592,12 +592,12 @@ Item {
             HSep { y: 299.5 }
 
             // === Section 2: Saturation, Temperature, Tint (+ Eyedropper), Sepia ===
-            Text { x: 13.5; y: 318.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Saturation:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 318; width: 82; horizontalAlignment: Text.AlignRight; text: "Saturation:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 316.5; kind: "satLow" }
             ColorSlider { x: 129; y: 316; minVal: 0.0; maxVal: 2.0; value: sheet.saturation; onMoved: (v) => sheet.saturation = v }
             AdjIcon { x: 294.75; y: 316.5; kind: "satHigh" }
 
-            Text { x: 13.5; y: 339.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Temperature:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 339; width: 82; horizontalAlignment: Text.AlignRight; text: "Temperature:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 337.5; kind: "tempLow" }
             ColorSlider { x: 129; y: 337; minVal: 3500.0; maxVal: 6500.0; value: sheet.temperature; onMoved: (v) => sheet.temperature = v }
             AdjIcon { x: 294.75; y: 337.5; kind: "tempHigh" }
@@ -617,8 +617,8 @@ Item {
                         ctx.translate(12, 12);
                         ctx.rotate(-Math.PI / 4);
                         // Outer soft white edge glow for the tilted dropper
-                        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
-                        ctx.lineWidth = 1.6;
+                        ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+                        ctx.lineWidth = 1.65;
                         ctx.beginPath();
                         ctx.roundedRect(3.4, -2.9, 6.8, 5.8, 2.9, 2.9);
                         ctx.stroke();
@@ -633,8 +633,8 @@ Item {
                         ctx.fill();
                         // Collar flange
                         ctx.fillStyle = "#5a5a5a";
-                        ctx.strokeStyle = "#e6e6e6";
-                        ctx.lineWidth = 0.7;
+                        ctx.strokeStyle = "#eaeaea";
+                        ctx.lineWidth = 0.75;
                         ctx.beginPath();
                         ctx.roundedRect(1.5, -4.1, 2.3, 8.2, 1.1, 1.1);
                         ctx.fill();
@@ -642,8 +642,8 @@ Item {
                         // Translucent bright glass barrel + tapered tip
                         const tubeGrad = ctx.createLinearGradient(0, -2.3, 0, 2.3);
                         tubeGrad.addColorStop(0.0, "#ffffff");
-                        tubeGrad.addColorStop(0.55, "#e2e2e2");
-                        tubeGrad.addColorStop(1.0, "#bdbdbd");
+                        tubeGrad.addColorStop(0.55, "#e8e8e8");
+                        tubeGrad.addColorStop(1.0, "#c6c6c6");
                         ctx.fillStyle = tubeGrad;
                         ctx.strokeStyle = "#767676";
                         ctx.lineWidth = 0.75;
@@ -666,12 +666,12 @@ Item {
                 }
             }
 
-            Text { x: 61.5; y: 360.5; width: 34; horizontalAlignment: Text.AlignRight; text: "Tint:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 61.5; y: 360; width: 34; horizontalAlignment: Text.AlignRight; text: "Tint:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 358.5; kind: "tintLow" }
             ColorSlider { x: 129; y: 358; minVal: -150.0; maxVal: 150.0; value: sheet.tint; onMoved: (v) => sheet.tint = v }
             AdjIcon { x: 294.75; y: 358.5; kind: "tintHigh" }
 
-            Text { x: 13.5; y: 381.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Sepia:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 13.5; y: 381; width: 82; horizontalAlignment: Text.AlignRight; text: "Sepia:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 379.5; kind: "sepLow" }
             ColorSlider { x: 129; y: 379; minVal: 0.0; maxVal: 1.0; value: sheet.sepia; onMoved: (v) => sheet.sepia = v }
             AdjIcon { x: 294.75; y: 379.5; kind: "sepHigh" }
@@ -698,7 +698,7 @@ Item {
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: 400
-                    font.variableAxes: ({ "opsz": 12 })
+                    font.variableAxes: ({ "opsz": 12, "wght": 460 })
                     color: sheet.modified ? sheet.bodyInk : sheet.disabledInk
                     renderType: Text.NativeRendering
                 }

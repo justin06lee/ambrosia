@@ -12,12 +12,12 @@ PreferencesWindow {
     wide: 600
     property bool forceFocus: false
     title: tabs[current]?.title ?? "Settings"
-    strip: dark ? "#2c2b2b" : "#ffffff"
-    ground: dark ? "#232221" : "#ffffff"
+    strip: dark ? "#31302e" : "#ffffff"
+    ground: dark ? "#282726" : "#ffffff"
     hairline: dark ? "#3a3938" : "#e8e8e8"
     readonly property color ruleColor: dark ? "#414140" : "#e9e9e9"
     readonly property color checkOff: dark ? "#414140" : "#e9e9e9"
-    readonly property color btnFill: dark ? "#373736" : "#efefef"
+    readonly property color btnFill: dark ? "#3b3a39" : "#efefef"
 
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -30,11 +30,12 @@ PreferencesWindow {
         property real mid
         property real rightEdge: 311.5
         x: rightEdge - implicitWidth
-        y: mid - height / 2
+        y: mid - height / 2 + 0.5
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: settings.dark ? 500 : 400
+        font.weight: settings.dark ? 450 : 400
+        font.letterSpacing: Theme.trackingFor(13)
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
@@ -74,11 +75,13 @@ PreferencesWindow {
                 color: resetTap.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: resetWarnBtn.done ? "Warnings Reset" : "Reset Warnings"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: settings.dark ? 500 : 400
+                    font.weight: settings.dark ? 450 : 400
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
@@ -97,8 +100,8 @@ PreferencesWindow {
             Name { text: "Maximum search results:"; mid: 127.5 }
             Rectangle {
                 id: maxBox
-                x: 322.5; y: 116.5
-                width: 24.5; height: 22
+                x: 322; y: 114.5
+                width: 25.5; height: 23
                 radius: 6
                 color: settings.dark ? "#191919" : "#ffffff"
                 border.width: 1
@@ -106,17 +109,18 @@ PreferencesWindow {
                 Rectangle {
                     visible: maxInput.activeFocus || settings.forceFocus
                     anchors.fill: parent
-                    anchors.margins: -2.5
-                    radius: maxBox.radius + 2.5
+                    anchors.margins: -3
+                    radius: maxBox.radius + 3
                     color: "transparent"
                     border.width: 3
-                    border.color: Theme.accentName === "blue" ? (settings.dark ? "#1e6796" : "#97b7fb") : Qt.alpha(Theme.accent.bg, settings.dark ? 0.48 : 0.42)
+                    border.color: Theme.accentName === "blue" ? (settings.dark ? "#276d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, settings.dark ? 0.48 : 0.42)
                 }
                 TextInput {
                     id: maxInput
                     anchors.fill: parent
                     anchors.leftMargin: 4
                     anchors.rightMargin: 4
+                    topPadding: 0.5
                     clip: true
                     verticalAlignment: TextInput.AlignVCenter
                     horizontalAlignment: TextInput.AlignHCenter
@@ -130,9 +134,10 @@ PreferencesWindow {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     color: settings.colors.label.primary
-                    selectionColor: Theme.textHighlight
+                    selectionColor: settings.dark ? "#3f638b" : "#b3d7ff"
                     selectedTextColor: settings.colors.label.primary
                     renderType: Text.NativeRendering
                     selectByMouse: true
@@ -212,10 +217,12 @@ PreferencesWindow {
                 color: resetFontsMa.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: resetFontsBtn.done ? "Fonts Refreshed" : "Reset Fonts…"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
