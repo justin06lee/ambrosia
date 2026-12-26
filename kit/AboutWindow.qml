@@ -26,8 +26,8 @@ Window {
     property bool dark: Theme.dark
     property bool forceActive: false
     readonly property bool looksActive: active || forceActive
-    readonly property color ground: dark ? "#292626" : "#ffffff"
-    readonly property color ink: dark ? "#e1e1e1" : "#1d1d1d"
+    readonly property color ground: dark ? "#272624" : "#ffffff"
+    readonly property color ink: dark ? "#e1e1e1" : "#2c2c2c"
 
     property bool copiedVersion: false
     Timer {
@@ -48,11 +48,11 @@ Window {
     title: name ? "About " + name : "About"
     flags: Qt.Window | Qt.FramelessWindowHint
     width: 284
-    height: 206
+    height: 204
     minimumWidth: 284
     maximumWidth: 284
-    minimumHeight: 206
-    maximumHeight: 206
+    minimumHeight: 204
+    maximumHeight: 204
     color: "transparent"
 
     Rectangle {
@@ -185,11 +185,11 @@ Window {
         }
         Line { line: 125.5; text: about.name; px: 14; font.weight: Font.Bold }
         Line {
-            line: 147.5; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 10
+            line: 147.0; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 10
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
-        Line { line: 169.5; text: "Part of Ambrosia."; px: 12; font.weight: 450; color: about.dark ? "#ffffff" : "#000000" }
-        Line { line: 182.5; text: "Released under the MIT License."; px: 12; font.weight: 450; color: about.dark ? "#ffffff" : "#000000" }
+        Line { line: 169.5; text: "Part of Ambrosia."; px: 11; font.weight: 400; color: about.ink }
+        Line { line: 182.5; text: "Released under the MIT License."; px: 11; font.weight: 400; color: about.ink }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }
