@@ -140,18 +140,18 @@ Item {
             Rectangle {
                 visible: fieldBox.focused
                 anchors.fill: parent
-                anchors.margins: -2
-                radius: 9
+                anchors.margins: -2.5
+                radius: 9.5
                 color: "transparent"
-                border.width: 3
+                border.width: 3.5
                 border.color: sheet.focusOuter
             }
 
             Rectangle {
                 visible: sheet.sizeSelected && sizeInput.text.length > 0
-                x: 6; y: 4
-                width: Math.min(parent.width - 12, sizeMetrics.advanceWidth + 2)
-                height: parent.height - 8
+                x: 6.5; y: 4.5
+                width: Math.min(parent.width - 13, sizeMetrics.advanceWidth)
+                height: parent.height - 9
                 color: sheet.selFill
             }
             TextMetrics {
@@ -320,19 +320,20 @@ Item {
             }
         }
 
-        // Cancel button (x=224, y=64, w=66.5, h=24, r=6)
+        // Cancel button (x=224, y=64.5, w=66.5, h=24, r=6.5)
         Rectangle {
-            x: 224; y: 64; width: 66.5; height: 24; radius: 6
+            x: 224; y: 64.5; width: 66.5; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 1
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -344,9 +345,9 @@ Item {
             }
         }
 
-        // Resize button (x=302, y=64, w=66, h=24, r=6)
+        // Resize button (x=302, y=64.5, w=66, h=24, r=6.5)
         Rectangle {
-            x: 302; y: 64; width: 66; height: 24; radius: 6
+            x: 302; y: 64.5; width: 66; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canSubmit ? sheet.btnDisabled
                 : okMa.pressed ? Theme.accent.pressed : Theme.accent.bg
@@ -354,11 +355,12 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 1
+                anchors.verticalCenterOffset: 0.5
                 text: "Resize"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canSubmit) ? 500 : 400
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
                     : sheet.canSubmit ? "#ffffff" : sheet.disabledInk

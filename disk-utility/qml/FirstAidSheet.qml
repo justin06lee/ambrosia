@@ -48,11 +48,11 @@ Item {
         // Green checkmark completion badge at bottom-right of disk icon
         Rectangle {
             visible: root.done
-            x: 53
+            x: 53.5
             y: 53
-            width: 28
-            height: 28
-            radius: 14
+            width: 29
+            height: 29
+            radius: 14.5
             color: "#00c800"
             border.width: 0.5
             border.color: Qt.rgba(0, 0, 0, 0.15)
@@ -67,9 +67,9 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(7.5, 14.5);
-                    ctx.lineTo(12.0, 19.5);
-                    ctx.lineTo(20.5, 9.0);
+                    ctx.moveTo(7.5, 15.0);
+                    ctx.lineTo(12.2, 20.0);
+                    ctx.lineTo(21.2, 9.2);
                     ctx.stroke();
                 }
             }
@@ -77,7 +77,7 @@ Item {
 
         Text {
             x: 92
-            y: 20
+            y: 20.5
             width: parent.width - 112
             text: "Running First Aid on \u201c" + root.diskName + "\u201d"
             textFormat: Text.PlainText
@@ -85,6 +85,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             elide: Text.ElideRight
@@ -119,10 +120,10 @@ Item {
             }
         }
 
-        // Status line ("First Aid process is complete. Click Done to continue.", x=92, y=72, 11pt)
+        // Status line ("First Aid process is complete. Click Done to continue.", x=92, y=72.5, 11pt)
         Text {
             x: 92
-            y: 72
+            y: 72.5
             width: parent.width - 112
             text: root.statusText
             textFormat: Text.PlainText
@@ -130,6 +131,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             elide: Text.ElideRight
@@ -142,10 +144,10 @@ Item {
             width: 110
             height: 18
             Canvas {
-                x: 0
-                y: 2.5
-                width: 12
-                height: 12
+                x: 0.5
+                y: 1.5
+                width: 10
+                height: 11
                 property bool exp: root.showDetails
                 property color s: root.chevronInk
                 onExpChanged: requestPaint()
@@ -155,27 +157,28 @@ Item {
                     if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = s;
-                    c.lineWidth = 1.5;
+                    c.lineWidth = 1.4;
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
                     if (exp) {
-                        c.moveTo(2.5, 4.0); c.lineTo(6.0, 8.0); c.lineTo(9.5, 4.0);
+                        c.moveTo(2.0, 3.6); c.lineTo(5.0, 7.2); c.lineTo(8.0, 3.6);
                     } else {
-                        c.moveTo(4.0, 2.5); c.lineTo(8.0, 6.0); c.lineTo(4.0, 9.5);
+                        c.moveTo(3.2, 2.0); c.lineTo(6.8, 5.5); c.lineTo(3.2, 9.0);
                     }
                     c.stroke();
                 }
             }
             Text {
                 x: 20
-                y: 1
+                y: 0.5
                 text: root.showDetails ? "Hide Details" : "Show Details"
                 textFormat: Text.PlainText
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Normal
+                font.letterSpacing: Theme.trackingFor(11)
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
@@ -214,22 +217,24 @@ Item {
             }
         }
 
-        // Done / Cancel button (385, 98, 70×24 pt, r=6)
+        // Done / Cancel button (385, 98, 70×24 pt, r=6.5)
         Rectangle {
             x: 385
             y: root.showDetails ? 216 : 98
             width: 70
             height: 24
-            radius: 6
+            radius: 6.5
             color: actionMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.done ? "Done" : "Cancel"
                 textFormat: Text.PlainText
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: root.done ? Font.Medium : Font.Normal
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }

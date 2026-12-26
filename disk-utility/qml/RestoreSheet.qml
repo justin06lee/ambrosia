@@ -204,8 +204,8 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 17.5
-                y: 7
+                x: parent.width - 17
+                y: 7.25
                 width: 8
                 height: 10
                 property color ink: sheet.btnInk
@@ -215,7 +215,7 @@ Item {
                     if (!c) return;
                     c.clearRect(0, 0, width, height);
                     c.strokeStyle = ink;
-                    c.lineWidth = 1.5;
+                    c.lineWidth = 1.4;
                     c.lineCap = "round";
                     c.lineJoin = "round";
                     c.beginPath();
@@ -372,12 +372,14 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
                 text: "Restore"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
