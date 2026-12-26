@@ -32,15 +32,17 @@ Item {
         : kind === "function" ? (lit ? "#9a9896" : "#73716f") : kind === "science" ? "#605c5a" : "#73716f"
     readonly property bool down: usable && !dimmed && (area.pressed || flashed || held)
     property color fillColor: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
-    // macOS 26 true-sRGB vertical Liquid Glass specular meniscus rims.
+    // macOS 27.3 true-sRGB 1px vertical Liquid Glass specular meniscus rims.
     readonly property color rimTop: !usable ? "#5a5957"
-        : kind === "operator" ? (lit ? "#ffaf00" : "#989593")
-        : kind === "function" ? (lit ? "#afadab" : "#989593")
-        : "#989593"
+        : kind === "operator" ? (lit ? "#ffb100" : "#918e8b")
+        : kind === "function" ? (lit ? "#b0aeab" : "#918e8b")
+        : kind === "science" ? "#807c79"
+        : "#918e8b"
     readonly property color rimBottom: !usable ? "#5a5957"
-        : kind === "operator" ? (lit ? "#ffaf00" : "#8c8a88")
-        : kind === "function" ? (lit ? "#b3b1af" : "#8c8a88")
-        : "#8c8a88"
+        : kind === "operator" ? (lit ? "#ffb000" : "#8d8b88")
+        : kind === "function" ? (lit ? "#adaba8" : "#8d8b88")
+        : kind === "science" ? "#787472"
+        : "#8d8b88"
     readonly property real cornerRadius: Math.min(width, height) / 2
     // True geometric operator glyphs (÷ × − + =) match macOS SF Symbol stroke weight exactly.
     readonly property bool isOpGlyph: kind === "operator" && textSize === 0 && (label === "÷" || label === "×" || label === "−" || label === "+" || label === "=")
@@ -86,11 +88,11 @@ Item {
         }
     }
 
-    // Inner key face inset by 1 pt so the 45-degree rim reads as a crisp 1 pt Liquid Glass edge.
+    // Inner key face inset by 0.5 pt (1 physical px at 2x) for macOS 27.3 crisp meniscus edge.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: 1
-        radius: Math.max(0, key.cornerRadius - 1)
+        anchors.margins: 0.5
+        radius: Math.max(0, key.cornerRadius - 0.5)
         color: key.fillColor
         border.width: key.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
         border.color: key.activeFocus ? Theme.accent.bg : ((Theme.increaseContrast || Theme.showBorders) ? Qt.rgba(1, 1, 1, 0.42) : "transparent")
