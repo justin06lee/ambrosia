@@ -120,7 +120,6 @@ Item {
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
                 text: part.title
                 font.pixelSize: 15
                 font.weight: 700
