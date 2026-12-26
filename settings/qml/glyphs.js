@@ -79,7 +79,7 @@ var glyphs = {
     chevronDown: { stroke: "M5.5 9l6.5 6.5 6.5-6.5", width: 2.2 },
     chevronRight: { stroke: "M9.5 5.5l6.5 6.5-6.5 6.5", width: 2.4 },
     chevronUpDown: { stroke: "M8.1 8.8L12 4.9l3.9 3.9M8.1 15.2L12 19.1l3.9-3.9", width: 2.15 },
-    check: { stroke: "M4.8 12.6L9.7 17.5L19.2 6.8", width: 2.7 },
+    check: { stroke: "M4.8 12.6L9.7 17.5L19.2 6.8", width: 3.4 },
     help: { stroke: "M8.6 8.6a3.4 3.4 0 1 1 5.2 2.9c-1.05.65-1.8 1.25-1.8 2.55v.35", width: 2.25, fill: circle(12, 18.4, 1.35) },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
 

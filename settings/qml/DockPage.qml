@@ -38,31 +38,43 @@ Page {
                 Label { text: qsTr("Size") }
                 // From 28 to 96 points; our 52 is a little over a third along.
                 Slider {
-                    trackWidth: 204
-                    ticks: 0
+                    trackWidth: 200
+                    ticks: 2
                     captions: [qsTr("Small"), qsTr("Large")]
                     value: (Preferences.dockSize - 28) / 68
                     onMoved: (value) => Preferences.dockSize = Math.round(28 + value * 68)
                 }
             }
             Column {
-                x: 236
+                x: 238
                 y: 10.5
                 spacing: 1.5
                 Label { text: qsTr("Magnification") }
                 Item {
-                    width: 224
+                    width: 220
                     height: magSlider.implicitHeight
                     Slider {
                         id: magSlider
-                        trackWidth: 224
+                        trackWidth: 220
                         ticks: 0
                         captions: [qsTr("Off"), qsTr("Large")]
                         value: Preferences.dockMagnification
                         onMoved: (value) => Preferences.dockMagnification = value < 0.03 ? 0 : value
                     }
+                    Repeater {
+                        model: [34.75, 209.75]
+                        Rectangle {
+                            required property real modelData
+                            x: modelData - width / 2
+                            y: (Look.sliderKnobHeight + Look.sliderTrack) / 2 + 2.5
+                            width: 2
+                            height: 2
+                            radius: 1
+                            color: Look.dark ? "#7b7a7a" : "#c4c4c4"
+                        }
+                    }
                     Label {
-                        x: 24
+                        x: 24.5
                         y: Look.sliderKnobHeight + 2.5
                         style: Theme.text.caption
                         font.pixelSize: 10
@@ -139,7 +151,7 @@ Page {
         }
         Item {
             width: parent.width
-            height: 36.5
+            height: 37
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -214,43 +226,67 @@ Page {
                 onToggled: Preferences.set("dockRecents", !checked)
             }
         }
+    }
+
+    SectionHeading { text: qsTr("Desktop & Stage Manager") }
+    Box {
         Item {
             width: parent.width
             height: 36.5
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Pinned Dock folders")
+                text: qsTr("Show items")
             }
             Row {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 10
+                spacing: 17
                 CheckBox {
-                    readonly property string dirPath: page.localStdPath(StandardPaths.DocumentsLocation)
-                    text: qsTr("Documents")
-                    checked: page.pinnedFolders.includes(dirPath)
-                    onToggled: page.toggleDockFolder(dirPath)
+                    text: qsTr("On Desktop")
+                    checked: Preferences.all.desktopShowItems ?? true
+                    onToggled: Preferences.set("desktopShowItems", !checked)
                 }
                 CheckBox {
-                    readonly property string dirPath: page.localStdPath(StandardPaths.DesktopLocation)
-                    text: qsTr("Desktop")
-                    checked: page.pinnedFolders.includes(dirPath)
-                    onToggled: page.toggleDockFolder(dirPath)
-                }
-                CheckBox {
-                    readonly property string dirPath: page.localStdPath(StandardPaths.PicturesLocation)
-                    text: qsTr("Pictures")
-                    checked: page.pinnedFolders.includes(dirPath)
-                    onToggled: page.toggleDockFolder(dirPath)
+                    text: qsTr("In Stage Manager")
+                    checked: Preferences.all.stageManagerShowItems ?? false
+                    onToggled: Preferences.set("stageManagerShowItems", !checked)
                 }
             }
         }
-    }
-
-    SectionHeading { text: qsTr("Desktop & Stage Manager") }
-    Box {
+        Item {
+            width: parent.width
+            height: 66
+            Column {
+                x: Look.boxPadding
+                y: 10
+                width: wallClickPop.x - x - 14
+                spacing: 2
+                Label { text: qsTr("Click wallpaper to show desktop") }
+                Label {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    style: Theme.text.caption
+                    color: Theme.color.label.secondary
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    text: qsTr("Click wallpaper to move windows out of the way, revealing your desktop items and widgets.")
+                }
+            }
+            PopUpButton {
+                id: wallClickPop
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 7
+                items: [
+                    { text: qsTr("Always"), value: "always" },
+                    { text: qsTr("Only in Stage Manager"), value: "stage" },
+                ]
+                current: Preferences.all.clickWallpaperToShowDesktop ?? "always"
+                onChosen: (v) => Preferences.set("clickWallpaperToShowDesktop", v)
+            }
+        }
         Item {
             width: parent.width
             height: 36.5
@@ -264,31 +300,6 @@ Page {
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.stageManager ?? false
                 onToggled: Preferences.set("stageManager", !checked)
-            }
-        }
-        Item {
-            width: parent.width
-            height: 36.5
-            Label {
-                x: Look.boxPadding
-                anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Show items")
-            }
-            Row {
-                anchors.right: parent.right
-                anchors.rightMargin: Look.boxPadding
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: 14
-                CheckBox {
-                    text: qsTr("On Desktop")
-                    checked: Preferences.all.desktopShowItems ?? true
-                    onToggled: Preferences.set("desktopShowItems", !checked)
-                }
-                CheckBox {
-                    text: qsTr("In Stage Manager")
-                    checked: Preferences.all.stageManagerShowItems ?? false
-                    onToggled: Preferences.set("stageManagerShowItems", !checked)
-                }
             }
         }
         Item {
@@ -344,38 +355,6 @@ Page {
                 ]
                 current: (Preferences.all.desktopIconSize === 48 || Preferences.all.desktopIconSize === 80) ? Preferences.all.desktopIconSize : 0
                 onChosen: (value) => Preferences.set("desktopIconSize", value)
-            }
-        }
-        Item {
-            width: parent.width
-            height: 66
-            Column {
-                x: Look.boxPadding
-                y: 10
-                width: wallClickPop.x - x - 14
-                spacing: 2
-                Label { text: qsTr("Click wallpaper to show desktop") }
-                Label {
-                    width: parent.width
-                    wrapMode: Text.WordWrap
-                    style: Theme.text.caption
-                    color: Theme.color.label.secondary
-                    lineHeightMode: Text.FixedHeight
-                    lineHeight: 14
-                    text: qsTr("Click wallpaper to move windows out of the way, revealing your desktop items and widgets.")
-                }
-            }
-            PopUpButton {
-                id: wallClickPop
-                anchors.right: parent.right
-                anchors.rightMargin: Look.boxPadding
-                y: 7
-                items: [
-                    { text: qsTr("Always"), value: "always" },
-                    { text: qsTr("Only in Stage Manager"), value: "stage" },
-                ]
-                current: Preferences.all.clickWallpaperToShowDesktop ?? "always"
-                onChosen: (v) => Preferences.set("clickWallpaperToShowDesktop", v)
             }
         }
     }
@@ -442,6 +421,41 @@ Page {
             Switch {
                 checked: Windowing.tileMargins
                 onToggled: Windowing.tileMargins = !Windowing.tileMargins
+            }
+        }
+    }
+    Box {
+        Item {
+            width: parent.width
+            height: 36.5
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Pinned Dock folders")
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                CheckBox {
+                    readonly property string dirPath: page.localStdPath(StandardPaths.DocumentsLocation)
+                    text: qsTr("Documents")
+                    checked: page.pinnedFolders.includes(dirPath)
+                    onToggled: page.toggleDockFolder(dirPath)
+                }
+                CheckBox {
+                    readonly property string dirPath: page.localStdPath(StandardPaths.DesktopLocation)
+                    text: qsTr("Desktop")
+                    checked: page.pinnedFolders.includes(dirPath)
+                    onToggled: page.toggleDockFolder(dirPath)
+                }
+                CheckBox {
+                    readonly property string dirPath: page.localStdPath(StandardPaths.PicturesLocation)
+                    text: qsTr("Pictures")
+                    checked: page.pinnedFolders.includes(dirPath)
+                    onToggled: page.toggleDockFolder(dirPath)
+                }
             }
         }
     }
