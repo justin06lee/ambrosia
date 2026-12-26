@@ -14,9 +14,9 @@ Page {
     readonly property var sections: [
         { name: qsTr("Vision"), rows: [
             { id: "voiceover", name: qsTr("VoiceOver"), glyph: "voiceOver", tint: "black", pref: "a11yVoiceOver", note: qsTr("Hear descriptions of every item on the screen and control this computer using your keyboard or gestures.") },
-            { id: "zoom", name: qsTr("Zoom"), glyph: "search", tint: "black", subpage: true },
+            { id: "zoom", name: qsTr("Zoom"), glyph: "zoom", tint: "black", subpage: true },
             { id: "hovertext", name: qsTr("Hover Text"), glyph: "hoverText", tint: "blue", pref: "a11yHoverText", note: qsTr("Display a larger, high-resolution version of text under the pointer when pressing the activation key.") },
-            { id: "display", name: qsTr("Display"), glyph: "desktop", tint: "blue", subpage: true },
+            { id: "display", name: qsTr("Display"), glyph: "a11yDisplay", tint: "blue", subpage: true },
             { id: "motion", name: qsTr("Motion"), glyph: "motion", tint: "green", subpage: true },
             { id: "readspeak", name: qsTr("Read & Speak"), glyph: "readSpeak", tint: "black", pref: "a11yReadSpeak", note: qsTr("Speak selected text, items under the pointer, or announcements aloud.") },
             { id: "audiodesc", name: qsTr("Audio Descriptions"), glyph: "audioDesc", tint: "blue", pref: "a11yAudioDesc", note: qsTr("Play audio descriptions of visual content in media when available.") },
