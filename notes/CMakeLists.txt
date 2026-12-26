@@ -28,6 +28,8 @@ set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS About.
 set_source_files_properties(../kit/PreferencesWindow.qml PROPERTIES QT_RESOURCE_ALIAS PreferencesWindow.qml)
 set_source_files_properties(../kit/PrefCheck.qml PROPERTIES QT_RESOURCE_ALIAS PrefCheck.qml)
 set_source_files_properties(../kit/PrefPopup.qml PROPERTIES QT_RESOURCE_ALIAS PrefPopup.qml)
+set_source_files_properties(../kit/HelpMark.qml PROPERTIES QT_RESOURCE_ALIAS HelpMark.qml)
+set_source_files_properties(../kit/PrefHelpButton.qml PROPERTIES QT_RESOURCE_ALIAS PrefHelpButton.qml)
 set_source_files_properties(../kit/Preferences.qml PROPERTIES QT_RESOURCE_ALIAS Preferences.qml QT_QML_SINGLETON_TYPE TRUE)
 # The Print panel (../kit; printing.h is what it asks of CUPS).
 set_source_files_properties(../kit/PrefRadio.qml PROPERTIES QT_RESOURCE_ALIAS PrefRadio.qml)
@@ -60,6 +62,8 @@ qt_add_qml_module(ambrosia-notes
         ../kit/PreferencesWindow.qml
         ../kit/PrefCheck.qml
         ../kit/PrefPopup.qml
+        ../kit/HelpMark.qml
+        ../kit/PrefHelpButton.qml
         ../kit/Preferences.qml
         ../kit/PrefRadio.qml
         ../kit/PrintPanel.qml

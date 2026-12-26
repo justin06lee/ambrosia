@@ -195,7 +195,7 @@ Window {
                 font.pixelSize: 13
                 font.weight: Font.Bold
                 font.letterSpacing: Theme.trackingFor(13)
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, prefs.dark)
                 renderType: Text.NativeRendering
             }
 
@@ -223,7 +223,7 @@ Window {
                         readonly property color ink: chosen ? (prefs.looksActive ? prefs.accent : prefs.colors.label.primary)
                             : (prefs.dark ? "#959493" : "#737373")
 
-                        width: Math.max(56, Math.ceil(name.implicitWidth) + 12)
+                        width: Math.max(55, Math.ceil(name.implicitWidth) + 12)
                         height: 48
                         activeFocusOnTab: true
                         Accessible.role: Accessible.PageTab
@@ -239,7 +239,7 @@ Window {
                             id: tabLightShadowSrc
                             visible: false
                             anchors.fill: parent
-                            radius: 10
+                            radius: 8
                             color: "#ffffff"
                         }
                         MultiEffect {
@@ -256,10 +256,10 @@ Window {
                         Rectangle {
                             visible: prefs.tabPill && tab.chosen
                             anchors.fill: parent
-                            radius: 10
-                            color: prefs.dark ? "#514f4d" : "#fdfdfd"
-                            border.width: 0.5
-                            border.color: prefs.dark ? "#5c5a57" : "#eeeeee"
+                            radius: 8
+                            color: prefs.dark ? "#4f4d4d" : "#fdfdfd"
+                            border.width: prefs.dark ? 0 : 0.5
+                            border.color: "#eeeeee"
 
                             Shape {
                                 visible: prefs.dark
@@ -267,24 +267,24 @@ Window {
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
                                     fillColor: "transparent"
-                                    strokeWidth: 1.0
+                                    strokeWidth: 0.75
                                     strokeGradient: LinearGradient {
                                         x1: 0; y1: 0
                                         x2: 0; y2: tab.height
-                                        GradientStop { position: 0.0; color: "#72706d" }
-                                        GradientStop { position: 0.22; color: "#585653" }
-                                        GradientStop { position: 0.78; color: "#585653" }
-                                        GradientStop { position: 1.0; color: "#686663" }
+                                        GradientStop { position: 0.0; color: "#757373" }
+                                        GradientStop { position: 0.14; color: "#4f4d4d" }
+                                        GradientStop { position: 0.86; color: "#4f4d4d" }
+                                        GradientStop { position: 1.0; color: "#6d6b69" }
                                     }
-                                    PathMove { x: 10; y: 0.5 }
-                                    PathLine { x: tab.width - 10; y: 0.5 }
-                                    PathArc { x: tab.width - 0.5; y: 10; radiusX: 9.5; radiusY: 9.5 }
-                                    PathLine { x: tab.width - 0.5; y: tab.height - 10 }
-                                    PathArc { x: tab.width - 10; y: tab.height - 0.5; radiusX: 9.5; radiusY: 9.5 }
-                                    PathLine { x: 10; y: tab.height - 0.5 }
-                                    PathArc { x: 0.5; y: tab.height - 10; radiusX: 9.5; radiusY: 9.5 }
-                                    PathLine { x: 0.5; y: 10 }
-                                    PathArc { x: 10; y: 0.5; radiusX: 9.5; radiusY: 9.5 }
+                                    PathMove { x: 8; y: 0.5 }
+                                    PathLine { x: tab.width - 8; y: 0.5 }
+                                    PathArc { x: tab.width - 0.5; y: 8; radiusX: 7.5; radiusY: 7.5 }
+                                    PathLine { x: tab.width - 0.5; y: tab.height - 8 }
+                                    PathArc { x: tab.width - 8; y: tab.height - 0.5; radiusX: 7.5; radiusY: 7.5 }
+                                    PathLine { x: 8; y: tab.height - 0.5 }
+                                    PathArc { x: 0.5; y: tab.height - 8; radiusX: 7.5; radiusY: 7.5 }
+                                    PathLine { x: 0.5; y: 8 }
+                                    PathArc { x: 8; y: 0.5; radiusX: 7.5; radiusY: 7.5 }
                                 }
                             }
                         }
@@ -323,7 +323,7 @@ Window {
                             font.pixelSize: 11
                             font.weight: 500
                             font.letterSpacing: Theme.trackingFor(11)
-                            font.variableAxes: ({ "opsz": 11 })
+                            font.variableAxes: Theme.axesFor(11, prefs.dark)
                             renderType: Text.NativeRendering
                         }
                         TapHandler { onTapped: prefs.current = tab.index }

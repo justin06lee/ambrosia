@@ -95,7 +95,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: control.size
         font.weight: 400
-        font.variableAxes: ({ "opsz": Math.round(control.size) })
+        font.variableAxes: Theme.axesFor(control.size, control.dark)
         text: control.text
     }
     Text {
@@ -108,7 +108,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: control.size
         font.weight: 400
-        font.variableAxes: ({ "opsz": Math.round(control.size) })
+        font.variableAxes: Theme.axesFor(control.size, control.dark)
         font.letterSpacing: control.room > 0 && plain.advanceWidth > control.room ? -Math.min(0.65, (plain.advanceWidth - control.room) / Math.max(1, control.text.length)) : 0
         renderType: Text.NativeRendering
     }

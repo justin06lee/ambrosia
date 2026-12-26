@@ -99,7 +99,7 @@ Rectangle {
         font.pixelSize: button.small ? 11 : 13
         font.weight: 400
         font.letterSpacing: Theme.trackingFor(button.small ? 11 : 13)
-        font.variableAxes: ({ "opsz": button.small ? 11 : 13 })
+        font.variableAxes: Theme.axesFor(button.small ? 11 : 13, button.dark)
         renderType: Text.NativeRendering
     }
     Shape {

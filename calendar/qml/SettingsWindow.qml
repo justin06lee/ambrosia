@@ -44,36 +44,13 @@ PreferencesWindow {
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.variableAxes: ({ "opsz": 13 })
+        font.variableAxes: Theme.axesFor(13, settings.dark)
         renderType: Text.NativeRendering
     }
-    component HelpCircle: Rectangle {
-        id: helpBtn
-        property string helpTitle: "Calendar Help"
-        property string helpBody: ""
-        width: 24
-        height: 24
-        radius: 12
-        color: helpArea.containsMouse ? Qt.lighter(settings.groundPopup, settings.dark ? 1.2 : 0.94) : settings.groundPopup
-        Accessible.role: Accessible.Button
-        Accessible.name: helpTitle
-        Text {
-            anchors.centerIn: parent
-            text: "?"
-            font.family: Theme.uiFont
-            font.pixelSize: 14
-            font.weight: 500
-            font.variableAxes: ({ "opsz": 14 })
-            color: settings.colors.label.primary
-            renderType: Text.NativeRendering
-        }
-        MouseArea {
-            id: helpArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: settings.showHelp(helpBtn.helpTitle, helpBtn.helpBody)
-        }
+    component HelpCircle: PrefHelpButton {
+        dark: settings.dark
+        face: settings.groundPopup
+        helpTitle: "Calendar Help"
     }
 
     Component {
@@ -137,7 +114,7 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.variableAxes: ({ "opsz": 11 })
+                    font.variableAxes: Theme.axesFor(11, settings.dark)
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14
                     renderType: Text.NativeRendering
@@ -149,7 +126,7 @@ PreferencesWindow {
                         color: settings.linkBlue
                         font.family: Theme.uiFont
                         font.pixelSize: 11
-                        font.variableAxes: ({ "opsz": 11 })
+                        font.variableAxes: Theme.axesFor(11, settings.dark)
                         lineHeightMode: Text.FixedHeight
                         lineHeight: 14
                         renderType: Text.NativeRendering
@@ -164,7 +141,7 @@ PreferencesWindow {
                         color: settings.colors.label.primary
                         font.family: Theme.uiFont
                         font.pixelSize: 11
-                        font.variableAxes: ({ "opsz": 11 })
+                        font.variableAxes: Theme.axesFor(11, settings.dark)
                         lineHeightMode: Text.FixedHeight
                         lineHeight: 14
                         renderType: Text.NativeRendering
@@ -225,7 +202,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, settings.dark)
                 renderType: Text.NativeRendering
             }
 
@@ -383,7 +360,7 @@ PreferencesWindow {
         id: alerts
         Item {
             implicitHeight: 390.5
-            Name { text: "Account:"; mid: 31.5; rightEdge: 200 }
+            Name { text: "Account:"; mid: 31.5; rightEdge: 201 }
             PrefPopup {
                 id: alertsAccountPop
                 x: 209; y: 19.5; width: 181
@@ -399,7 +376,7 @@ PreferencesWindow {
                 height: 134
                 radius: 12
                 color: settings.boxFill
-                Name { text: "Events:"; mid: 32; rightEdge: 194.5 }
+                Name { text: "Events:"; mid: 32; rightEdge: 195.5 }
                 PrefPopup {
                     x: 203.5; y: 20; width: 188.5
                     dark: settings.dark
@@ -408,7 +385,7 @@ PreferencesWindow {
                     current: Prefs.alertFor(false) ?? "none"
                     onChosen: (value) => Prefs.alert = value === "none" ? "" : String(value)
                 }
-                Name { text: "All Day Events:"; mid: 66; rightEdge: 194.5 }
+                Name { text: "All Day Events:"; mid: 66; rightEdge: 195.5 }
                 PrefPopup {
                     x: 203.5; y: 54; width: 188.5
                     dark: settings.dark
@@ -429,7 +406,7 @@ PreferencesWindow {
                 }
             }
 
-            Name { text: "Birthdays:"; mid: 229.5; rightEdge: 214.5 }
+            Name { text: "Birthdays:"; mid: 229.5; rightEdge: 215.5 }
             PrefPopup {
                 x: 223.5; y: 217.5; width: 188.5
                 dark: settings.dark
@@ -456,7 +433,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.variableAxes: ({ "opsz": 11 })
+                font.variableAxes: Theme.axesFor(11, settings.dark)
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
                 renderType: Text.NativeRendering
@@ -510,7 +487,7 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.variableAxes: ({ "opsz": 11 })
+                    font.variableAxes: Theme.axesFor(11, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 Text {
@@ -518,7 +495,7 @@ PreferencesWindow {
                     color: settings.linkBlue
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.variableAxes: ({ "opsz": 11 })
+                    font.variableAxes: Theme.axesFor(11, settings.dark)
                     renderType: Text.NativeRendering
                     MouseArea {
                         anchors.fill: parent
@@ -621,7 +598,7 @@ PreferencesWindow {
                         : (settings.dark ? "#6d6c6b" : "#b8b8b8")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
