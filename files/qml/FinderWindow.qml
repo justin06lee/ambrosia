@@ -1182,11 +1182,11 @@ Window {
             ? safeDecode(String(icloudItems[0]).replace(/\/+$/, "").split("/").pop())
             : "";
         const title = icloudItems.length === 1
-            ? ("Are you sure you want to remove “" + one + "” from iCloud Drive?")
-            : ("Are you sure you want to remove " + icloudItems.length + " items from iCloud Drive?");
+            ? ("Are you sure you want to remove “" + one + "” from ~/iCloud Drive?")
+            : ("Are you sure you want to remove " + icloudItems.length + " items from ~/iCloud Drive?");
         const detail = icloudItems.length === 1
-            ? "This item will be removed from iCloud Drive on all your devices."
-            : "These items will be removed from iCloud Drive on all your devices.";
+            ? "This removes the local copy on this computer. Ambrosia does not delete files from iCloud on your other devices, and will not re-download it here."
+            : "This removes the local copies on this computer. Ambrosia does not delete files from iCloud on your other devices, and will not re-download them here.";
         panelAlert.question(title, detail, actionLabel, thenRun, "Cancel", null);
     }
     function trashSelection() {
