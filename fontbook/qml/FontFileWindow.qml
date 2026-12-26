@@ -116,7 +116,7 @@ Window {
                 width: parent.width - x - 16
                 elide: Text.ElideRight
                 text: win.told.family
-                font.weight: 700
+                weight: 700
                 color: win.looksActive ? (Look.dark ? "#a4a3a2" : "#565656") : Look.titleInactive
             }
         }
@@ -153,7 +153,7 @@ Window {
             Text {
                 visible: win.showing === "sample"
                 x: 18
-                y: 2
+                y: 3.5
                 width: parent.width - 36
                 height: parent.height - 10
                 horizontalAlignment: Text.AlignHCenter
@@ -166,8 +166,8 @@ Window {
                 font.family: win.told.loaded
                 font.styleName: win.style?.name ?? ""
                 font.pixelSize: 36
-                font.letterSpacing: -0.4
-                lineHeight: 0.97
+                font.letterSpacing: -0.45
+                lineHeight: 0.98
                 renderType: Text.NativeRendering
                 color: win.looksActive ? (Look.dark ? "#e2e1e1" : "#2c2c2c") : Look.textInactive
             }
@@ -221,18 +221,19 @@ Window {
                 width: parent.width
                 height: 43
                 Glyph {
-                    x: 17
+                    x: 16
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 1
                     name: win.validationExpanded ? "chevronDown" : "chevronRight"
                     size: 11
                     color: Look.dark ? "#a5a5a4" : "#6e6e6e"
                 }
                 Label {
-                    x: 37
+                    x: 36.5
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     style: Theme.text.caption
-                    font.weight: 700
+                    weight: 700
                     color: Theme.color.label.secondary
                     text: qsTr("Validation Report (1 issue)")
                 }
@@ -279,14 +280,14 @@ Window {
                 anchors.verticalCenterOffset: 0.5
                 spacing: 8
                 Glyph {
-                    y: 1
+                    y: 0
                     name: "infoRing"
                     size: 12
                     color: Theme.color.label.secondary
                 }
                 Label {
                     style: Theme.text.caption
-                    font.weight: 400
+                    weight: 400
                     color: Theme.color.label.secondary
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14
