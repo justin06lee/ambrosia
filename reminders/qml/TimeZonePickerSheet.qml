@@ -35,7 +35,7 @@ Item {
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
     readonly property color fieldRim: dark ? "#3f3e3e" : "#e0e0e0"
-    readonly property color comboPillFill: dark ? "#333232" : "#e9e9e9"
+    readonly property color comboPillFill: dark ? "#343434" : "#ededed"
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
@@ -87,7 +87,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -104,10 +104,10 @@ Item {
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
         border.color: Theme.increaseContrast
-            ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
+            ? (sheet.dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : (Theme.dark ? "#3b3b3b" : "#d0d0d0")
+                ? (sheet.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+                : (sheet.dark ? "#3b3b3b" : "#d0d0d0")
         clip: !sheet.dropdownOpen
 
         // 64×64 icon slot (20, 15)
@@ -149,8 +149,8 @@ Item {
         Rectangle {
             visible: !sheet.matchNib
             x: 92; y: 61; width: 580; height: 245; radius: 6
-            color: Theme.dark ? "#172536" : "#d8e9fa"
-            border.width: 1; border.color: Theme.dark ? "#2c3d52" : "#b4cfe8"
+            color: sheet.dark ? "#172536" : "#d8e9fa"
+            border.width: 1; border.color: sheet.dark ? "#2c3d52" : "#b4cfe8"
             clip: true
 
             Repeater {
@@ -160,7 +160,7 @@ Item {
                     x: Math.round(modelData.x * parent.width) - 5
                     y: Math.round(modelData.y * parent.height) - 5
                     width: 10; height: 10; radius: 5
-                    color: sheet.selectedCity === modelData.city ? "#ff3b30" : (Theme.dark ? "#5ac8fa" : "#007aff")
+                    color: sheet.selectedCity === modelData.city ? "#ff3b30" : (sheet.dark ? "#5ac8fa" : "#017aff")
                     border.width: 1.5; border.color: "#ffffff"
                     MouseArea {
                         anchors.fill: parent; anchors.margins: -6
@@ -278,14 +278,14 @@ Item {
         Rectangle {
             visible: sheet.dropdownOpen
             x: 293; y: 361; width: 238; height: Math.min(sheet.cities.length * 24 + 8, 148)
-            radius: 7; color: Theme.dark ? "#2a2a2a" : "#ffffff"; border.width: 1; border.color: sheet.fieldRim; z: 20
+            radius: 7; color: sheet.dark ? "#2a2a2a" : "#ffffff"; border.width: 1; border.color: sheet.fieldRim; z: 20
             ListView {
                 anchors.fill: parent; anchors.margins: 4; clip: true
                 model: sheet.cities
                 delegate: Rectangle {
                     required property var modelData
                     width: ListView.view.width; height: 24; radius: 4
-                    color: hov.hovered ? (Theme.dark ? "#067eff" : "#0078f9") : "transparent"
+                    color: hov.hovered ? "#017aff" : "transparent"
                     Text {
                         anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
                         text: modelData.city; color: hov.hovered ? "#ffffff" : sheet.labelInk

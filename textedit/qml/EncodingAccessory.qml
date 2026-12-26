@@ -19,12 +19,13 @@ Rectangle {
     readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color chkOnFill: activeControls
-        ? (dark ? "#067eff" : "#0078f9")
+        ? "#017aff"
         : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color chkInk: dark ? "#e3e3e3" : "#343434"
 
     implicitWidth: 462
     implicitHeight: 60
@@ -99,7 +100,7 @@ Rectangle {
         Text {
             x: 22; y: 0.5; height: 16
             text: root.optionLabel
-            color: root.btnInk
+            color: root.chkInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
