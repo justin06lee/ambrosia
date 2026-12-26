@@ -120,6 +120,28 @@ inline bool kitReduceTransparency()
     return kitReduceTransparency(kitAmbrosiaSettings());
 }
 
+inline bool kitWallpaperTint(const QJsonObject &obj)
+{
+    const auto v = obj.value(QStringLiteral("wallpaperTint"));
+    return v.isBool() ? v.toBool() : true;
+}
+
+inline bool kitWallpaperTint()
+{
+    return kitWallpaperTint(kitAmbrosiaSettings());
+}
+
+inline QString kitWallpaperSpec(const QJsonObject &obj)
+{
+    const QString s = obj.value(QStringLiteral("wallpaper")).toString().trimmed();
+    return s.isEmpty() ? QStringLiteral("nectar") : s;
+}
+
+inline QString kitWallpaperSpec()
+{
+    return kitWallpaperSpec(kitAmbrosiaSettings());
+}
+
 inline QString kitHighlightColor()
 {
     const QString cfg = kitConfigDir();
@@ -167,13 +189,15 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
     auto lastContrast = std::make_shared<bool>(kitIncreaseContrast(initial));
     auto lastBorders = std::make_shared<bool>(kitShowBorders(initial));
     auto lastReduceTrans = std::make_shared<bool>(kitReduceTransparency(initial));
+    auto lastWallpaperTint = std::make_shared<bool>(kitWallpaperTint(initial));
+    auto lastWallpaperSpec = std::make_shared<QString>(kitWallpaperSpec(initial));
     auto statSig = [](const QString &p) -> QPair<qint64, qint64> {
         const QFileInfo fi(p);
         return fi.exists() ? QPair<qint64, qint64>{fi.lastModified().toMSecsSinceEpoch(), fi.size()} : QPair<qint64, qint64>{-1, -1};
     };
     auto lastKdeSig = std::make_shared<QPair<qint64, qint64>>(statSig(file));
     auto lastAmbSig = std::make_shared<QPair<qint64, qint64>>(statSig(ambFile));
-    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, cb = std::move(onChanged)]() {
+    auto check = [watcher, file, ambDir, ambFile, statSig, lastKdeSig, lastAmbSig, last, lastDiff, lastSpring, lastSpringMs, lastTitleIcons, lastReduceMotion, lastContrast, lastBorders, lastReduceTrans, lastWallpaperTint, lastWallpaperSpec, cb = std::move(onChanged)]() {
         if (QFileInfo::exists(file) && !watcher->files().contains(file))
             watcher->addPath(file);
         if (QFileInfo::exists(ambDir) && !watcher->directories().contains(ambDir))
@@ -196,10 +220,13 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
         const bool nowContrast = kitIncreaseContrast(cur);
         const bool nowBorders = kitShowBorders(cur);
         const bool nowReduceTrans = kitReduceTransparency(cur);
+        const bool nowWallpaperTint = kitWallpaperTint(cur);
+        const QString nowWallpaperSpec = kitWallpaperSpec(cur);
         if (now != *last || nowDiff != *lastDiff || nowSpring != *lastSpring
             || nowSpringMs != *lastSpringMs || nowTitleIcons != *lastTitleIcons
             || nowReduceMotion != *lastReduceMotion || nowContrast != *lastContrast
-            || nowBorders != *lastBorders || nowReduceTrans != *lastReduceTrans) {
+            || nowBorders != *lastBorders || nowReduceTrans != *lastReduceTrans
+            || nowWallpaperTint != *lastWallpaperTint || nowWallpaperSpec != *lastWallpaperSpec) {
             *last = now;
             *lastDiff = nowDiff;
             *lastSpring = nowSpring;
@@ -209,6 +236,8 @@ inline void kitWatchHighlight(QObject *owner, std::function<void()> onChanged)
             *lastContrast = nowContrast;
             *lastBorders = nowBorders;
             *lastReduceTrans = nowReduceTrans;
+            *lastWallpaperTint = nowWallpaperTint;
+            *lastWallpaperSpec = nowWallpaperSpec;
             cb();
         }
     };

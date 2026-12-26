@@ -15,8 +15,6 @@ PreferencesWindow {
     forceActive: App.active
     wide: 500
     tabPill: false
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#383636" : "#e5e5e5"
     title: tabs[current].title
     tabs: [

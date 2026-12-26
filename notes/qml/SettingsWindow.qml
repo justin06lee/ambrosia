@@ -14,8 +14,6 @@ PreferencesWindow {
 
     wide: 548
     title: "Notes Settings"
-    strip: dark ? "#2d2d2c" : "#ffffff"
-    ground: dark ? "#242323" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     readonly property color ruleColor: dark ? "#474643" : "#e8e8e8"
     readonly property color ctrlFill: dark ? "#383737" : "#efefef"

@@ -23,8 +23,8 @@ Rectangle {
     // A grab can ask for the key window's look.
     property bool forceActive: false
     readonly property bool key: (panel && panel.active) || forceActive
-    // The bar sits a little lighter than the panel's own ground in Dark (standard 32 pt = #2d2d2c/#393837).
-    property color band: dark ? (standard ? "#2d2d2c" : "#2c2b2a") : "#ffffff"
+    // The bar sits a little lighter than the panel's own ground in Dark (neutral base tinted by wallpaper when enabled).
+    property color band: dark ? Theme.tintGround(standard ? "#2d2d2c" : "#2c2b2a", 0.020, dark) : "#ffffff"
     property color line: dark ? (standard ? "#383636" : "#363634") : "#e8e8e8"
     // Lit lights match kit/PreferencesWindow.qml macOS 27.3 orbs; [rim, fill top, fill mid, fill bot].
     readonly property var closeGlass: dark ? ["#d8483e", "#f7594f", "#f45549", "#ef6961"]

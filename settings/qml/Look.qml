@@ -118,8 +118,8 @@ QtObject {
     readonly property int footerSpacing: 8
     readonly property int menuRow: 24
 
-    // Colors, light and dark (true sRGB calibrated from active macOS 27.3 Golden Gate System Settings).
-    readonly property color window: dark ? "#242322" : "#ffffff"
+    // Colors, light and dark (neutral Dark base subtly tinted from Theme.wallpaperColor when wallpaperTint is on).
+    readonly property color window: dark ? Theme.tintGround("#242323", 0.018, dark) : "#ffffff"
     readonly property color titleInk: dark ? "#ecebeb" : "#575756"
     readonly property color sidebar: dark ? "#2f2a27" : "#f0efee"
     // The sidebar as glass (the window in front, where the compositor has
@@ -134,7 +134,7 @@ QtObject {
     readonly property real sheetFade: 0.12
     readonly property real sheetFadeIcon: 0.2
     readonly property color selectionUnderSheet: dark ? "#333232" : "#eeeeee"
-    readonly property color box: dark ? "#2d2c2b" : "#f8f8f8"
+    readonly property color box: dark ? Theme.tintGround("#2d2d2c", 0.018, dark) : "#f8f8f8"
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#807e7d" : "#969696") : (dark ? "#393837" : "#eeeeee")
     readonly property color capsule: dark ? "#484644" : "#fcfcfb"
     readonly property color capsuleRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#a4a2a0" : "#8c8c8c") : (dark ? "#676664" : "#ffffff")
