@@ -127,7 +127,7 @@ Item {
         anchors.fill: parent
         material: "clear"
         radius: 26
-        tint: Theme.dark ? "#3b3a39" : "#e8e8e8"
+        tint: Theme.dark ? "#464646" : "#f2f2f2"
         rimColor: Theme.dark ? "#555454" : "#ffffff"
         edgeColor: Theme.dark ? "#282828" : "#c8c8c8"
         shadow: Theme.color.shadow.popover
@@ -158,24 +158,35 @@ Item {
                 width: 64
                 height: 64
                 preferredRendererType: Shape.CurveRenderer
-                // macOS 27.3 open-top power symbol (55×55.5 pt, center 30.0, 32.5, 4.4 pt stroke)
+                // macOS 27.3 power-in-ring icon (55×55 pt, center 29.75, 31.25):
+                // outer closed ring (r=25.125, stroke 4.5) + inner open-top power symbol (r=12.125, stroke 3.7).
                 ShapePath {
-                    strokeColor: Theme.dark ? "#a5a4a3" : "#7c7c7c"
-                    strokeWidth: 4.4
+                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
+                    strokeWidth: 4.5
                     fillColor: "transparent"
-                    capStyle: ShapePath.RoundCap
-                    startX: 30.0; startY: 5.5
-                    PathLine { x: 30.0; y: 31.5 }
+                    PathAngleArc {
+                        centerX: 29.75; centerY: 31.25
+                        radiusX: 25.125; radiusY: 25.125
+                        startAngle: 0; sweepAngle: 360
+                    }
                 }
                 ShapePath {
-                    strokeColor: Theme.dark ? "#a5a4a3" : "#7c7c7c"
-                    strokeWidth: 4.4
+                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
+                    strokeWidth: 3.7
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    startX: 29.75; startY: 18.85
+                    PathLine { x: 29.75; y: 29.65 }
+                }
+                ShapePath {
+                    strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
+                    strokeWidth: 3.7
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
                     PathAngleArc {
-                        centerX: 30.0; centerY: 32.5
-                        radiusX: 25.0; radiusY: 25.0
-                        startAngle: -56; sweepAngle: 292
+                        centerX: 29.75; centerY: 31.25
+                        radiusX: 12.125; radiusY: 12.125
+                        startAngle: -54; sweepAngle: 288
                     }
                 }
             }
@@ -218,6 +229,7 @@ Item {
 
         Label {
             width: parent.width
+            topPadding: 0.5
             wrapMode: Text.Wrap
             text: dialog.confirmation?.title ?? ""
             textFormat: Text.PlainText
@@ -234,6 +246,7 @@ Item {
         Label {
             id: bodyText
             width: parent.width
+            topPadding: 0.5
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
