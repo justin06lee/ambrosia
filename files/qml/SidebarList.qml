@@ -121,7 +121,7 @@ Flickable {
                             id: title
                             visible: !row.renaming
                             x: list.leading + Finder.sidebarLabelX - Finder.sidebarInset + 8
-                            width: parent.width - x - (row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 32 : 10))
+                            width: parent.width - x - (row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 34 : 10))
                             anchors.verticalCenter: parent.verticalCenter
                             text: row.modelData.name
                             font.weight: row.current ? Font.DemiBold : Font.Medium

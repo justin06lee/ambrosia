@@ -9,8 +9,8 @@ Item {
 
     signal clicked()
 
-    width: 16
-    height: 16
+    width: 14
+    height: 14
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: qsTr("Show Detail")
@@ -33,7 +33,7 @@ Item {
     Glyph {
         anchors.centerIn: parent
         name: "info"
-        size: 16.8
+        size: 13.5
         color: Theme.color.label.secondary
     }
     MouseArea {

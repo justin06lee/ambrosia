@@ -31,11 +31,11 @@ Page {
             width: parent.width
             height: 79.5
             PaneIcon {
-                x: Look.boxPadding
-                y: 11.5
+                x: 11
+                y: 12
                 glyph: "spotlight"
                 tint: "blue"
-                size: 28.5
+                size: 26
             }
             Column {
                 x: 46
@@ -83,9 +83,9 @@ Page {
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
                 textFormat: Text.RichText
-                linkColor: Look.dark ? "#429cff" : "#007aff"
+                linkColor: Look.dark ? "#429cff" : "#0068da"
                 text: qsTr("Allow content from partners to be shown when searching or when looking up text or objects and photos.")
-                    + " <a href='privacy' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("About Search & Privacy…") + "</a>"
+                    + " <a href='privacy' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#0068da") + ";'>" + qsTr("About Search & Privacy…") + "</a>"
                 onLinkActivated: page.showPrivacyHelp()
             }
         }
@@ -136,7 +136,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 35.5
+            height: 32.5
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -151,10 +151,10 @@ Page {
         }
         Item {
             width: parent.width
-            height: 83
+            height: 86
             Label {
                 x: Look.boxPadding
-                y: 9
+                y: 7
                 width: parent.width - 2 * Look.boxPadding
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
@@ -162,9 +162,9 @@ Page {
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13.5
                 textFormat: Text.RichText
-                linkColor: Look.dark ? "#429cff" : "#007aff"
+                linkColor: Look.dark ? "#429cff" : "#0068da"
                 text: qsTr("Help improve Search by allowing local search ranking to learn from your Spotlight and Lookup queries. The information stays private and is used to improve search results.<br>Searches include general knowledge queries and requests to do things like play music and get directions.")
-                    + " <a href='privacy' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("About Search & Privacy…") + "</a>"
+                    + " <a href='privacy' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#0068da") + ";'>" + qsTr("About Search & Privacy…") + "</a>"
                 onLinkActivated: page.showPrivacyHelp()
             }
         }
@@ -172,6 +172,8 @@ Page {
 
     Box {
         Item {
+            readonly property real dividerInset: 0
+            readonly property real dividerEndInset: 0
             width: parent.width
             height: 51.5
             Label {
