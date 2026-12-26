@@ -1095,8 +1095,7 @@ Window {
         if (hasSelection && local) {
             compressOptionsSheet.open(selectedUrls(), (urls, fmt, encrypt) => {
                 if (encrypt && fmt === "Zip archive") {
-                    const label = urls.length === 1 ? model.nameAt(shownRow) : "Archive";
-                    askEncryptDisk(label, (pw) => {
+                    compressPasswordSheet.open((pw) => {
                         if (pw && pw.length > 0)
                             run(FileOps.compressWithOptions(urls, fmt, pw), { select: true });
                     });
@@ -2214,6 +2213,11 @@ Window {
             anchors.fill: parent
             z: 2
             finder: win
+        }
+        CompressPasswordSheet {
+            id: compressPasswordSheet
+            anchors.fill: parent
+            z: 2
         }
         EncryptDiskSheet {
             id: encryptDiskSheet

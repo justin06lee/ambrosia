@@ -21,7 +21,7 @@ Item {
     property alias cardItem: card
 
     property string selectedFormat: "Zip archive"
-    property var formatOptions: ["Zip archive", "Apple Archive", "CPIO archive", "CPGZ archive"]
+    property var formatOptions: ["Zip archive", "Zstandard archive (.tar.zst)", "CPIO archive", "CPGZ archive"]
     property string optionText: matchNib ? "<<do not localize>>" : "Encrypt with password"
     property bool optionChecked: false
     property var targetUrls: []
@@ -112,7 +112,7 @@ Item {
         visible: !root.matchNib
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onPressed: root.dismiss()
+        onPressed: (mouse) => mouse.accepted = true
         onWheel: (wheel) => wheel.accepted = true
     }
 

@@ -276,11 +276,11 @@ QtObject {
     readonly property color infoBarHairline: dark ? "#3a3837" : "#e8e8e8"
     readonly property color infoRule: hiContrast ? (dark ? "#82817e" : "#9c9c9c") : (dark ? "#464443" : "#e8e8e8")
     readonly property color infoPage: dark ? "#292623" : "#ffffff"
-    readonly property color progressTitleFill: dark ? "#272321" : "#ffffff"
+    readonly property color progressGround: dark ? Theme.tintGround("#222121", 0.03, true) : "#ffffff"
+    readonly property color progressTitleFill: progressGround
     readonly property color progressTitleRule: "transparent"
-    readonly property color progressGround: dark ? "#272321" : "#ffffff"
     readonly property color progressBorder: dark ? "#413e3c" : "transparent"
-    readonly property color progressTitleInk: dark ? "#e9e8e7" : "#2c2c2c"
+    readonly property color progressTitleInk: dark ? "#e1e1e1" : "#2c2c2c"
     readonly property color progressDetailInk: dark ? "#a6a4a4" : "#8b8b8b"
     readonly property color progressTrack: dark ? "#3d3937" : "#f2f2f2"
     readonly property color progressTrackRim: dark ? "#464240" : "#e3e3e3"
