@@ -23,7 +23,7 @@ Rectangle {
 
     readonly property color checkFill: controlEnabled
         ? (accountEnabled
-            ? (activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2"))
+            ? (activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2"))
             : (dark ? "#403f3f" : "#ebebeb"))
         : (accountEnabled ? (dark ? "#343232" : "#ececec") : (dark ? "#343232" : "#f5f5f5"))
     readonly property color checkInk: controlEnabled

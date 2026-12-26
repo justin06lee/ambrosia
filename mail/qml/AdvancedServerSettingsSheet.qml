@@ -57,10 +57,10 @@ Rectangle {
 
         Canvas {
             id: certChev
-            x: parent.width - 18.5
-            y: 6
-            width: 10
-            height: 12
+            x: parent.width - 19.5
+            y: 4.5
+            width: 12
+            height: 15
             property color ink: root.dark ? "#d8d8d8" : "#262626"
             onInkChanged: requestPaint()
             onPaint: {
@@ -72,8 +72,8 @@ Rectangle {
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(2, 4.5); ctx.lineTo(5, 1.5); ctx.lineTo(8, 4.5);
-                ctx.moveTo(2, 7.5); ctx.lineTo(5, 10.5); ctx.lineTo(8, 7.5);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
         }
@@ -95,7 +95,7 @@ Rectangle {
             height: 16
             radius: 4.5
             color: root.allowInsecureAuth
-                 ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#4c4b4b" : "#e2e2e2"))
+                 ? (root.activeControls ? "#017aff" : (root.dark ? "#4c4b4b" : "#e2e2e2"))
                  : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.allowInsecureAuth

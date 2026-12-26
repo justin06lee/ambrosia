@@ -22,8 +22,8 @@ Item {
     implicitHeight: 600
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnPressed: dark ? "#444343" : "#dcdcdc"
 
     Rectangle {
@@ -61,10 +61,12 @@ Item {
             Text {
                 visible: root.heading.length > 0
                 text: root.heading
+                textFormat: Text.PlainText
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 15
-                font.weight: 700
+                font.weight: Font.Bold
+                font.variableAxes: ({ opsz: 15 })
                 renderType: Text.NativeRendering
             }
             Text {
@@ -73,9 +75,11 @@ Item {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: root.bodyText
+                textFormat: Text.PlainText
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
         }
@@ -89,10 +93,13 @@ Item {
             color: backMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.backLabel
+                textFormat: Text.PlainText
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -110,10 +117,13 @@ Item {
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.cancelLabel
+                textFormat: Text.PlainText
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
@@ -131,10 +141,13 @@ Item {
             color: contMa.pressed ? root.btnPressed : root.btnBg
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: root.continueLabel
+                textFormat: Text.PlainText
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 renderType: Text.NativeRendering
             }
             MouseArea {
