@@ -45,7 +45,7 @@ Rectangle {
         color: root.btnFill
 
         Text {
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             text: pop.label
@@ -58,10 +58,10 @@ Rectangle {
 
         Canvas {
             id: chev
-            x: 313
-            y: 5
-            width: 14
-            height: 14
+            x: 314
+            y: 4.5
+            width: 12
+            height: 15
             property color ink: root.btnText
             onInkChanged: requestPaint()
             onPaint: {
@@ -73,8 +73,8 @@ Rectangle {
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(3.8, 5.4); ctx.lineTo(7.0, 2.2); ctx.lineTo(10.2, 5.4);
-                ctx.moveTo(3.8, 8.6); ctx.lineTo(7.0, 11.8); ctx.lineTo(10.2, 8.6);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
         }
