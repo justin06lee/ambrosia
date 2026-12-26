@@ -26,23 +26,23 @@ PreferencesWindow {
     // A row's name, ending where the controls begin, its middle at `mid`.
     component Name: Text {
         property real mid
-        x: 148 - implicitWidth
+        x: 149 - implicitWidth
         y: mid - height / 2
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.weight: settings.dark ? 500 : 450
+        font.weight: 400
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
     }
     component Hint: Text {
         x: 177
-        width: 354
+        width: 350
         wrapMode: Text.WordWrap
         color: settings.colors.label.secondary
         font.family: Theme.uiFont
         font.pixelSize: 11
-        font.weight: settings.dark ? 500 : 400
+        font.weight: 400
         font.variableAxes: ({ "opsz": 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
@@ -54,7 +54,7 @@ PreferencesWindow {
         Item {
             implicitHeight: 632.5 + settings.darkExtra
 
-            Name { text: "Sort notes by:"; mid: 26.5 }
+            Name { text: "Sort notes by:"; mid: 27 }
             PrefPopup {
                 x: 157; y: 14.5; width: 371
                 dark: settings.dark
@@ -64,7 +64,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.sortBy = value
             }
 
-            Name { text: "New notes start with:"; mid: 57.5 }
+            Name { text: "New notes start with:"; mid: 58 }
             PrefPopup {
                 x: 157; y: 45.5; width: 371
                 dark: settings.dark
@@ -74,7 +74,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.firstLine = value
             }
 
-            Name { text: "Default account:"; mid: 88.5 }
+            Name { text: "Default account:"; mid: 89 }
             PrefPopup {
                 x: 157; y: 76.5; width: 371
                 dark: settings.dark
@@ -84,13 +84,13 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.defaultAccount = value
             }
             Text {
-                x: 163; y: 107.5
+                x: 163; y: 109
                 width: 360
                 text: "Siri uses this default account when creating notes."
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.weight: settings.dark ? 500 : 400
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
@@ -108,7 +108,7 @@ PreferencesWindow {
                 onToggled: Prefs.grouped = !Prefs.grouped
             }
             Hint {
-                y: 158.5
+                y: 158
                 text: "When sorted by Date Edited or Date Created, group notes by date."
             }
 
@@ -124,7 +124,7 @@ PreferencesWindow {
                 onToggled: Prefs.resumeQuickNote = !Prefs.resumeQuickNote
             }
             Hint {
-                y: 212.5
+                y: 212
                 text: "When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one."
             }
 
@@ -140,7 +140,7 @@ PreferencesWindow {
                 onToggled: Prefs.sortCheckedItems = !Prefs.sortCheckedItems
             }
             Hint {
-                y: 280.5
+                y: 280
                 text: "Automatically move checklist items to the bottom of the list as they are checked."
             }
 
@@ -156,12 +156,12 @@ PreferencesWindow {
                 onToggled: Prefs.mentionNotifications = !Prefs.mentionNotifications
             }
             Hint {
-                y: 348.5
+                y: 348
                 text: "Receive notifications on this Mac when your name is mentioned in shared notes."
             }
 
             PrefCheck {
-                x: 157; y: 395.5
+                x: 158; y: 395.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -172,25 +172,25 @@ PreferencesWindow {
                 onToggled: Prefs.onMyMacAccount = !Prefs.onMyMacAccount
             }
             Hint {
-                y: 416.5
+                x: 178; y: 416
                 text: "Notes in On My Mac are stored on this computer. Disabling this account doesn’t affect your other notes."
             }
 
             Rectangle { x: 20; y: 459; width: 508; height: 1; color: settings.ruleColor }
 
-            Name { text: "Default text size:"; mid: 499 }
+            Name { text: "Default text size:"; mid: 498 }
             Text {
-                x: 158; y: 477
+                x: 158.5; y: 476.5
                 text: "A"
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont; font.pixelSize: 10
                 renderType: Text.NativeRendering
             }
             Text {
-                x: 526 - implicitWidth; y: 470
+                x: 525.5 - implicitWidth; y: 468.5
                 text: "A"
                 color: settings.colors.label.primary
-                font.family: Theme.uiFont; font.pixelSize: 18
+                font.family: Theme.uiFont; font.pixelSize: 20
                 renderType: Text.NativeRendering
             }
             // 5-step Default text size slider (x = 157..528, w = 371, track y = 497.5..503.5).
@@ -250,7 +250,7 @@ PreferencesWindow {
 
             PrefCheck {
                 visible: settings.dark
-                x: 157; y: 520.5
+                x: 158; y: 520.5
                 dark: settings.dark
                 offFill: settings.offFill
                 front: settings.looksActive
@@ -276,7 +276,7 @@ PreferencesWindow {
             Rectangle {
                 id: changePwBtn
                 x: 157; y: 578.5 + settings.darkExtra
-                width: 143; height: 24; radius: 6
+                width: 141; height: 24; radius: 6
                 property string notice: ""
                 color: changePwMa.pressed ? (settings.dark ? "#4b4947" : "#dcdcdc") : settings.ctrlFill
                 Text {
@@ -284,7 +284,7 @@ PreferencesWindow {
                     text: "Change Password…"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
-                    font.weight: settings.dark ? 500 : 450
+                    font.weight: 400
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }

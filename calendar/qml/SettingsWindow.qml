@@ -32,7 +32,7 @@ PreferencesWindow {
         { title: "General", glyph: "gear", wide: 629, page: general },
         { title: "Accounts", glyph: "accounts", wide: 537, page: accounts },
         // (A bell, drawn here in the kit's 24 box.)
-        { title: "Alerts", glyph: { stroke: "M12 3.6a5.4 5.4 0 0 0-5.4 5.4v3.7l-1.9 3.4a.8.8 0 0 0 .7 1.2h13.2a.8.8 0 0 0 .7-1.2l-1.9-3.4V9A5.4 5.4 0 0 0 12 3.6zM9.8 19.3a2.3 2.3 0 0 0 4.4 0" }, wide: 537, page: alerts },
+        { title: "Alerts", glyph: { width: 1.4, stroke: "M12 4.6a4.7 4.7 0 0 0-4.7 4.7v3.2l-1.6 2.9a.7.7 0 0 0 .6 1.05h11.4a.7.7 0 0 0 .6-1.05l-1.6-2.9V9.3A4.7 4.7 0 0 0 12 4.6zM10.1 18.2a2.0 2.0 0 0 0 3.8 0" }, wide: 537, page: alerts },
         { title: "Advanced", glyph: "gears", wide: 537, page: advanced },
     ]
 
@@ -129,25 +129,46 @@ PreferencesWindow {
                 current: [-1, 0, 1, 6].includes(Prefs.weekStart) ? Prefs.weekStart : -1
                 onChosen: (value) => Prefs.weekStart = value
             }
-            Text {
+            Column {
                 x: 289; y: 113.5
-                width: 240
-                wrapMode: Text.WordWrap
-                textFormat: Text.StyledText
-                linkColor: settings.linkBlue
-                text: "Calendar will use the setting from<br><a href=\"language\" style=\"text-decoration:none;color:" + settings.linkBlue + "\">Language &amp; Region</a>."
-                color: settings.colors.label.primary
-                font.family: Theme.uiFont
-                font.pixelSize: 11
-                font.variableAxes: ({ "opsz": 11 })
-                lineHeightMode: Text.FixedHeight
-                lineHeight: 14
-                renderType: Text.NativeRendering
-                onLinkActivated: App.openSettings("language")
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.NoButton
-                    cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
+                spacing: 0
+                Text {
+                    text: "Calendar will use the setting from"
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 14
+                    renderType: Text.NativeRendering
+                }
+                Row {
+                    spacing: 0
+                    Text {
+                        text: "Language & Region"
+                        color: settings.linkBlue
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        font.variableAxes: ({ "opsz": 11 })
+                        lineHeightMode: Text.FixedHeight
+                        lineHeight: 14
+                        renderType: Text.NativeRendering
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: App.openSettings("language")
+                        }
+                    }
+                    Text {
+                        text: "."
+                        color: settings.colors.label.primary
+                        font.family: Theme.uiFont
+                        font.pixelSize: 11
+                        font.variableAxes: ({ "opsz": 11 })
+                        lineHeightMode: Text.FixedHeight
+                        lineHeight: 14
+                        renderType: Text.NativeRendering
+                    }
                 }
             }
 
@@ -481,21 +502,29 @@ PreferencesWindow {
                 checked: Prefs.recognizeEventDetails
                 onToggled: Prefs.recognizeEventDetails = !Prefs.recognizeEventDetails
             }
-            Text {
-                x: 36; y: 39.5
-                textFormat: Text.StyledText
-                linkColor: settings.linkBlue
-                text: "Configure search and suggestions in  <a href=\"spotlight\" style=\"text-decoration:none;color:" + settings.linkBlue + "\">Spotlight Settings</a>"
-                color: settings.colors.label.primary
-                font.family: Theme.uiFont
-                font.pixelSize: 11
-                font.variableAxes: ({ "opsz": 11 })
-                renderType: Text.NativeRendering
-                onLinkActivated: App.openSettings("spotlight")
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.NoButton
-                    cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor
+            Row {
+                x: 36; y: 38
+                spacing: 0
+                Text {
+                    text: "Configure search and suggestions in "
+                    color: settings.colors.label.primary
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
+                }
+                Text {
+                    text: "Spotlight Settings"
+                    color: settings.linkBlue
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.variableAxes: ({ "opsz": 11 })
+                    renderType: Text.NativeRendering
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: App.openSettings("spotlight")
+                    }
                 }
             }
 
