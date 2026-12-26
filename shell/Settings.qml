@@ -38,6 +38,7 @@ Singleton {
     // screen; the pictures added so far, for Settings to offer again.
     property alias wallpaper: adapter.wallpaper
     property alias wallpaperTint: adapter.wallpaperTint
+    property alias wallpaperTintColor: adapter.wallpaperTintColor
     property alias wallpaperFit: adapter.wallpaperFit
     property alias wallpaperRecent: adapter.wallpaperRecent
     property alias wallpaperAsScreenSaver: adapter.wallpaperAsScreenSaver
@@ -163,7 +164,7 @@ Singleton {
     readonly property var managedKeys: [
         "dock", "dockFolders", "appearance", "dark", "accent", "accentMode", "glassTint",
         "highlightColor", "iconStyle", "scrollBarVisibility", "doNotDisturb", "dndUntil", "focusMode", "focusSchedules", "focusCustomList", "airdrop",
-        "stageManager", "wallpaper", "wallpaperTint", "wallpaperFit", "wallpaperRecent", "wallpaperAsScreenSaver",
+        "stageManager", "wallpaper", "wallpaperTint", "wallpaperTintColor", "wallpaperFit", "wallpaperRecent", "wallpaperAsScreenSaver",
         "dockSize", "dockMagnification", "dockPosition", "dockAutohide",
         "dockBounce", "dockIndicators", "dockMinimizeToApp", "menuBarAutohide", "menuBarBackground",
         "menuBarHidden", "menuBarAlways", "menuBarExtras", "clockDate",
@@ -354,6 +355,7 @@ Singleton {
             property bool showBorders: false
             property bool differentiateWithoutColor: false
             property bool wallpaperTint: true
+            property string wallpaperTintColor: ""
             property bool uiSoundEffects: true
             property bool startupSound: true
             property bool bgSoundsEnabled: false

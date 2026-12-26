@@ -117,6 +117,16 @@ bool App::reduceTransparency() const
     return kitReduceTransparency();
 }
 
+bool App::wallpaperTint() const
+{
+    return kitWallpaperTint();
+}
+
+QString App::wallpaperColor() const
+{
+    return kitWallpaperColor(dark());
+}
+
 bool App::showWindowTitleIcons() const
 {
     if (!m_options.appearance.isEmpty())

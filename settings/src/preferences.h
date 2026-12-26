@@ -29,6 +29,9 @@ class Preferences : public QObject
     // The desktop picture, which the shell draws: "nectar", a picture's path
     // or a color as "#rrggbb"; a picture that's gone reads as "nectar".
     Q_PROPERTY(QString wallpaper READ wallpaper WRITE setWallpaper NOTIFY changed)
+    // Cached average sRGB #rrggbb color computed from the active wallpaper image
+    // (or "" when the image cannot be read, leaving Dark grounds neutral).
+    Q_PROPERTY(QString wallpaperColor READ wallpaperColor NOTIFY changed)
     // "fill", "fit", "stretch", "center" or "tile".
     Q_PROPERTY(QString wallpaperFit READ wallpaperFit WRITE setWallpaperFit NOTIFY changed)
     // The pictures added so far that still exist, the latest first.
@@ -59,6 +62,8 @@ public:
     void setScrollBarVisibility(const QString &mode);
     QString wallpaper() const;
     void setWallpaper(const QString &wallpaper);
+    QString wallpaperColor() const;
+    Q_INVOKABLE QString wallpaperColorFor(const QString &spec, bool dark) const;
     QString wallpaperFit() const;
     void setWallpaperFit(const QString &fit);
     QStringList wallpaperRecent() const;

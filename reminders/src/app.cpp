@@ -105,6 +105,16 @@ bool App::reduceTransparency() const
     return kitReduceTransparency();
 }
 
+bool App::wallpaperTint() const
+{
+    return kitWallpaperTint();
+}
+
+QString App::wallpaperColor() const
+{
+    return kitWallpaperColor(dark());
+}
+
 void App::titleBarDoubleClick(QQuickWindow *window) const
 {
     kitTitleBarDoubleClick(window);

@@ -33,6 +33,8 @@ class App : public QObject
     Q_PROPERTY(bool increaseContrast READ increaseContrast NOTIFY appearanceChanged)
     Q_PROPERTY(bool showBorders READ showBorders NOTIFY appearanceChanged)
     Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY appearanceChanged)
+    Q_PROPERTY(bool wallpaperTint READ wallpaperTint NOTIFY appearanceChanged)
+    Q_PROPERTY(QString wallpaperColor READ wallpaperColor NOTIFY appearanceChanged)
     Q_PROPERTY(bool springLoading READ springLoading NOTIFY appearanceChanged)
     Q_PROPERTY(int springLoadingDelayMs READ springLoadingDelayMs NOTIFY appearanceChanged)
     Q_PROPERTY(bool showWindowTitleIcons READ showWindowTitleIcons NOTIFY appearanceChanged)
@@ -81,6 +83,8 @@ public:
     bool increaseContrast() const;
     bool showBorders() const;
     bool reduceTransparency() const;
+    bool wallpaperTint() const;
+    QString wallpaperColor() const;
     bool springLoading() const;
     int springLoadingDelayMs() const;
     bool showWindowTitleIcons() const;

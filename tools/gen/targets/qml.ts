@@ -123,7 +123,7 @@ QtObject {
     property bool differentiateWithoutColor: false
     property real glassTint: 0.5
     property bool wallpaperTint: true
-    property color wallpaperColor: "#b86820"
+    property string wallpaperColor: ""
     property string scrollBars: "always"
 
     readonly property string uiFont: ${JSON.stringify(t.font.uiAlias)}
@@ -160,26 +160,32 @@ QtObject {
         return ({ "opsz": o, "GRAD": isDark ? 560 : 465 });
     }
 
-    // Representative sRGB tint color for a wallpaper setting ("nectar", "#rrggbb",
-    // or a file path fallback). Fitted to one warm reference wallpaper; live
-    // multi-wallpaper calibration waits for tenet.
-    function wallpaperColorFor(spec) {
-        const s = String(spec || "nectar").trim();
-        if (/^#[0-9a-fA-F]{6}$/.test(s)) return s;
-        return "#b86820";
+    // Resolves a wallpaper setting to a #rrggbb tint color: solid "#rrggbb"
+    // passes through directly, an image-derived cachedColor from C++ passes
+    // through when valid, and unreadable/uncomputed images return "" so
+    // tintGround() stays on the exact neutral ground.
+    function wallpaperColorFor(spec, cachedColor) {
+        const s = String(spec || "").trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toLowerCase();
+        const c = String(cachedColor || "").trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(c)) return c.toLowerCase();
+        return "";
     }
 
     // Subtly tints a neutral Dark window/strip/card ground toward wallpaperColor
     // when "Tint window background with wallpaper color" is on. Returns the exact
-    // neutral base unchanged when off, in Light mode, or under Reduce Transparency
-    // / Increase Contrast.
+    // neutral base unchanged when off, in Light mode, under Reduce Transparency /
+    // Increase Contrast, or when wallpaperColor is empty/unreadable.
     function tintGround(base, strength, darkOverride) {
         const isDark = darkOverride !== undefined ? Boolean(darkOverride) : dark;
         const c = Qt.color(base);
         if (!isDark || !wallpaperTint || reduceTransparency || increaseContrast)
             return c;
+        const wc = String(wallpaperColor || "").trim();
+        if (!/^#[0-9a-fA-F]{6}$/.test(wc))
+            return c;
         const k = Math.max(0, Math.min(0.12, strength !== undefined ? Number(strength) : 0.022));
-        const w = Qt.color(wallpaperColor);
+        const w = Qt.color(wc);
         return Qt.rgba(
             c.r + (w.r - c.r) * k,
             c.g + (w.g - c.g) * k,
