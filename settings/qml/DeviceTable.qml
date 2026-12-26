@@ -40,7 +40,7 @@ FocusScope {
         Label {
             required property int index
             required property string modelData
-            x: (index === 0 ? 0 : Look.tableNameWidth) + 10
+            x: index === 0 ? 10 : Look.tableNameWidth + 15
             y: 1 + (Look.tableHeader - 1 - height) / 2
             text: modelData
             style: Theme.text.caption
@@ -78,7 +78,7 @@ FocusScope {
                 color: row.emphasized ? Theme.accent.fg : Theme.color.label.primary
             }
             Label {
-                x: Look.tableNameWidth + 12
+                x: Look.tableNameWidth + 17
                 width: table.width - x - 10
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight

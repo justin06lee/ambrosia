@@ -7,31 +7,37 @@ import Settings
 // brightness where it can be dimmed, color profile, refresh rate and
 // rotation; Advanced… and Night Shift… (their sheets) at the foot. True Tone and the
 // TV's options are Apple's and left out.
-Page {
+Item {
     id: page
-    topPad: 0
+
+    required property var settings
+    readonly property bool underToolbar: false
+    readonly property bool showsTitle: true
+    readonly property bool scrolled: false
+    property alias scrollPage: scrollPage
 
     property int chosen: 0
     readonly property var display: Displays.list[Math.min(chosen, Displays.list.length - 1)] ?? null
 
-    // The band: each display's picture and name, the chosen one's in bold.
+    // Fixed display band pinned below the toolbar (y=0..158); cards scroll beneath it.
     Item {
-        width: Look.boxWidth
-        height: Look.displayBand + 12.5
+        id: band
+        x: 0
+        y: 0
+        width: page.width
+        height: Look.displayBand
 
         Rectangle {
-            x: -Look.margin
-            width: page.width
-            height: Look.displayBand
+            anchors.fill: parent
             gradient: Gradient {
                 GradientStop { position: 0.0; color: Look.bandTop }
                 GradientStop { position: 1.0; color: Look.bandBottom }
             }
         }
         Rectangle {
-            x: -Look.margin
+            x: 0
             y: Look.displayBand - 1
-            width: page.width
+            width: parent.width
             height: 1
             color: Look.bandRule
         }
@@ -141,6 +147,7 @@ Page {
         Rectangle {
             id: addDisplayBtn
             anchors.right: parent.right
+            anchors.rightMargin: Look.margin
             y: Look.displayBand - 38
             width: 60
             height: Look.popupHeight
@@ -193,6 +200,16 @@ Page {
         }
     }
 
+    Page {
+        id: scrollPage
+        x: 0
+        y: Look.displayBand
+        width: page.width
+        height: Math.max(0, page.height - Look.displayBand)
+        underToolbar: false
+        topPad: 22
+        settings: page.settings
+
     // The scale, as what the display looks like: larger text to more space.
     Item {
         visible: page.display !== null && !Displays.showAsList
@@ -205,7 +222,7 @@ Page {
                 readonly property var choices: page.display?.scales ?? []
                 readonly property real pitch: Math.min(112, 362 / Math.max(1, choices.length - 1))
                 width: parent.width
-                height: 108
+                height: 118
 
                 // Delicate macOS 26 horizontal guide line connecting "Larger Text" to "More Space".
                 Rectangle {
@@ -480,11 +497,11 @@ Page {
     // 20 under what's above, as the page's foot.
     Item {
         width: Look.boxWidth
-        height: Look.popupHeight + Look.boxGap
+        height: 38.5
         Row {
             x: parent.width - width
-            y: Look.boxGap
-            spacing: 8
+            y: 9.5
+            spacing: 10
             PushButton {
                 text: qsTr("Advanced…")
                 onClicked: advancedSheet.open = true
@@ -493,8 +510,11 @@ Page {
                 text: qsTr("Night Shift…")
                 onClicked: nightSheet.open = true
             }
-            HelpButton {}
+            HelpButton {
+                topic: "displays"
+            }
         }
+    }
     }
     NightShiftSheet {
         id: nightSheet
