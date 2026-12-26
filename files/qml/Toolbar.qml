@@ -194,10 +194,12 @@ Item {
         }
 
         // Location pop-up button ([ 📁 <folder> ↕ ], height 24, r=6)
+        readonly property bool showCollapse: toolbar.finder.panelKind === "save"
         Rectangle {
             id: pLoc
-            width: Math.max(120, Math.min(230, pSearch.x - (pGroup.x + pGroup.width) - 24))
-            x: Math.round((pGroup.x + pGroup.width + pSearch.x - width) / 2)
+            readonly property real rightBound: panelBar.showCollapse ? pSearch.x - 32 : pSearch.x
+            width: Math.max(120, Math.min(panelBar.showCollapse ? 198 : 230, rightBound - (pGroup.x + pGroup.width) - 24))
+            x: Math.round((pGroup.x + pGroup.width + rightBound - width) / 2)
             y: 20
             height: 24
             radius: 6
@@ -273,6 +275,34 @@ Item {
             PopupMenu {
                 id: pLocMenu
                 onChosen: (value) => toolbar.finder.go(Qt.url(value))
+            }
+        }
+
+        // Expanded Save panel collapse button (^), 24×24 pt directly right of location popup (macOS 27.3)
+        Rectangle {
+            id: pCollapse
+            visible: panelBar.showCollapse
+            x: pLoc.x + pLoc.width + 8
+            y: 20
+            width: 24
+            height: 24
+            radius: 6
+            color: pCollapseMouse.containsMouse ? panelBar.btnHover : panelBar.btnFill
+            border.width: pCollapse.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
+            border.color: pCollapse.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
+            activeFocusOnTab: panelBar.showCollapse
+            Accessible.role: Accessible.Button
+            Accessible.name: "Hide browser"
+            Glyph {
+                anchors.centerIn: parent
+                name: "sortUp"
+                size: 13
+                color: panelBar.btnInk
+            }
+            MouseArea {
+                id: pCollapseMouse
+                anchors.fill: parent
+                hoverEnabled: true
             }
         }
 

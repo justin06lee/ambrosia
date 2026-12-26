@@ -12,27 +12,40 @@ FocusScope {
     readonly property var model: finder.model
     readonly property real stripeLeft: Finder.rowInsetLeft
     readonly property real stripeRight: width - Finder.rowInsetRight
+    readonly property bool isPanel: finder.isPanel === true
+    readonly property real headerTopY: isPanel ? 64 : Finder.headerTop
+    readonly property real headerH: isPanel ? 28.5 : Finder.headerHeight
+    readonly property real listTopMargin: isPanel ? 98.5 : Finder.rowsTop
+    readonly property color panelGround: isPanel ? (Theme.dark ? "#232221" : "#ffffff") : Finder.listGround
+    readonly property color panelStripe: isPanel ? (Theme.dark ? "#30302e" : "#f4f5f5") : Finder.stripe
     // Column widths, as the header's dividers set them; Name takes the rest.
-    property real dateW: Finder.dateColumn
+    property real dateW: isPanel ? 187 : Finder.dateColumn
     property real sizeW: Finder.sizeColumn
-    property real kindW: Finder.kindColumn
+    property real kindW: isPanel ? 115 : Finder.kindColumn
     readonly property real effKindW: (searchColumns || finder.listShowKind) ? kindW : 0
     readonly property real effSizeW: (!searchColumns && finder.listShowSize) ? sizeW : 0
     readonly property real effDateW: (searchColumns || finder.listShowDate) ? dateW : 0
-    readonly property real kindX: stripeRight - 1 - effKindW
-    readonly property real sizeX: kindX - effSizeW
-    readonly property real dateX: sizeX - effDateW
+    // In Open/Save panels macOS 27.3 orders columns: Name | Size | Kind | Date Added.
+    readonly property real dateX: isPanel ? (stripeRight - 1 - effDateW) : (sizeX - effDateW)
+    readonly property real kindX: isPanel ? (dateX - effKindW) : (stripeRight - 1 - effKindW)
+    readonly property real sizeX: isPanel ? (kindX - effSizeW) : (kindX - effSizeW)
     // Search results take Finder's columns instead: Name, Kind and Date
     // Last Opened (the Date column's width, with what it shows changed).
     readonly property bool searchColumns: finder.searching
     readonly property real openedX: stripeRight - 1 - dateW
     readonly property real kindSearchX: openedX - kindW
-    readonly property real nameEnd: searchColumns ? kindSearchX : dateX
+    readonly property real nameEnd: searchColumns ? kindSearchX : (isPanel ? sizeX : dateX)
     readonly property var columns: searchColumns ? [
         { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: kindSearchX },
         { column: "kind", title: "Kind", left: kindSearchX, textX: kindSearchX + 7, end: openedX },
         { column: "opened", title: "Date Last Opened", left: openedX, textX: openedX + 7, end: stripeRight - 1 },
-    ] : [
+    ] : isPanel ? [
+        { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: sizeX },
+    ].concat(
+        finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.5, end: kindX }] : [],
+        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 7, end: dateX }] : [],
+        finder.listShowDate ? [{ column: "date", title: "Date Added", left: dateX, textX: dateX + 7, end: stripeRight - 1 }] : []
+    ) : [
         { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: dateX },
     ].concat(
         finder.listShowDate ? [{ column: "date", title: "Date Modified", left: dateX, textX: dateX + 7, end: sizeX }] : [],
@@ -115,24 +128,25 @@ FocusScope {
     // List ground behind rows and empty space below.
     Rectangle {
         anchors.fill: parent
-        color: Finder.listGround
+        color: pane.panelGround
     }
 
     // Column headers
     Item {
         id: header
-        y: Finder.headerTop
+        y: pane.headerTopY
         z: 1 // over the rows sliding under it
         width: parent.width
-        height: Finder.headerHeight
+        height: pane.headerH
 
         // macOS 26 raised toolbar+header surface (#312e2d Dark / #ffffff Light)
-        // extending to the window top so scrolled rows sit cleanly underneath.
+        // extending to the window top so scrolled rows sit cleanly underneath;
+        // inside Open/Save panels, sits cleanly beneath the 64pt toolbar on panelGround.
         Rectangle {
-            y: -Finder.headerTop
+            y: pane.isPanel ? 0 : -pane.headerTopY
             width: parent.width
-            height: parent.height + Finder.headerTop
-            color: Finder.listHeaderFill
+            height: pane.isPanel ? parent.height : (parent.height + pane.headerTopY)
+            color: pane.isPanel ? pane.panelGround : Finder.listHeaderFill
         }
 
         Repeater {
@@ -251,7 +265,7 @@ FocusScope {
     // being edited takes its own clicks.
     Item {
         id: hits
-        y: Finder.headerTop + Finder.headerHeight
+        y: pane.headerTopY + pane.headerH
         width: list.width
         height: pane.height - y
 
@@ -346,7 +360,7 @@ FocusScope {
                     y: list.topMargin + (2 * index + 1) * Finder.row - phase
                     height: Finder.row
                     radius: Finder.rowRadius
-                    color: Finder.stripe
+                    color: pane.panelStripe
                 }
             }
         }
@@ -356,7 +370,7 @@ FocusScope {
             y: -view.y
             width: pane.width
             height: pane.height
-            topMargin: Finder.rowsTop
+            topMargin: pane.listTopMargin
             focus: true
             model: pane.model
             reuseItems: true
@@ -516,7 +530,7 @@ FocusScope {
                 }
                 Label {
                     visible: pane.searchColumns || pane.finder.listShowDate
-                    x: (pane.searchColumns ? pane.openedX : pane.dateX) + 8.5
+                    x: (pane.searchColumns ? pane.openedX : pane.dateX) + (pane.isPanel ? 7.5 : 8.5)
                     width: pane.dateW - 12
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: pane.finder.viewTextSize
@@ -540,7 +554,7 @@ FocusScope {
                 Label {
                     id: kindLabel
                     visible: pane.searchColumns || pane.finder.listShowKind
-                    x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + 9
+                    x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + (pane.isPanel ? 8 : 9)
                     width: pane.kindW - 12
                     anchors.verticalCenter: parent.verticalCenter
                     font.pixelSize: pane.finder.viewTextSize

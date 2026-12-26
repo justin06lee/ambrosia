@@ -43,9 +43,10 @@ Flickable {
 
                 Label {
                     visible: section.modelData.title !== ""
-                    x: list.leading + Finder.sidebarIconX - 5
+                    x: list.finder.isPanel ? (list.leading + 16) : (list.leading + Finder.sidebarIconX - 5)
                     height: Finder.sidebarHeader
                     verticalAlignment: Text.AlignVCenter
+                    topPadding: list.finder.isPanel ? 1.5 : 0
                     text: section.modelData.title
                     style: Theme.text.caption
                     font.weight: 600
@@ -66,7 +67,8 @@ Flickable {
                         // Under a drag, but for the blink before it springs open.
                         readonly property bool dropLit: drop.containsDrag && !(list.finder.springDim && !row.current)
                         readonly property bool renaming: modelData.color !== undefined && list.finder.tagRenaming === modelData.name
-                        readonly property bool hiddenInPanel: list.finder.isPanel && place.startsWith("trash:")
+                        readonly property bool hiddenInPanel: list.finder.isPanel
+                            && (place.startsWith("trash:") || (list.finder.panelKind === "save" && (place.startsWith("recents:") || modelData.glyph === "recents")))
                         visible: !hiddenInPanel
                         width: section.width
                         height: hiddenInPanel ? 0 : Finder.sidebarRow
