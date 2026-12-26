@@ -51,7 +51,7 @@ Item {
         }
 
         Text {
-            x: 91; y: 19; text: root.headingText; color: root.headingInk
+            x: 91; y: 18.5; text: root.headingText; color: root.headingInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
         }
 

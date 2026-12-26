@@ -99,7 +99,7 @@ Rectangle {
     }
 
     Text {
-        x: 147 - implicitWidth
+        x: 147.5 - implicitWidth
         y: 20.5
         text: "Horizontal Threshold:"
         color: root.inkPrimary
@@ -145,7 +145,7 @@ Rectangle {
     }
 
     Text {
-        x: 147 - implicitWidth
+        x: 147.5 - implicitWidth
         y: 54.5
         text: "Vertical Threshold:"
         color: root.inkPrimary
@@ -191,7 +191,7 @@ Rectangle {
     }
 
     Text {
-        x: 147 - implicitWidth
+        x: 147.5 - implicitWidth
         y: 96.5
         text: "Last Gesture Speed:"
         color: root.inkPrimary
@@ -215,7 +215,7 @@ Rectangle {
     }
 
     Text {
-        x: 147 - implicitWidth
+        x: 147.5 - implicitWidth
         y: 120.5
         text: "Last Gesture Type:"
         color: root.inkPrimary

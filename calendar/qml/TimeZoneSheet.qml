@@ -12,7 +12,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property bool showMap: true
     property bool showSpinner: false

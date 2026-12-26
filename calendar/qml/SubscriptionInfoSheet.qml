@@ -10,7 +10,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
     implicitWidth: 525
@@ -189,10 +189,10 @@ Item {
             }
         }
 
-        // Heading (92, 7, 413×17 pt, 14pt Bold).
+        // Heading (92, 7.5, 413×17 pt, 14pt Bold).
         Text {
             x: 92
-            y: 7
+            y: 7.5
             width: 413
             height: 17
             text: sheet.headingText
@@ -244,6 +244,7 @@ Item {
                 onTextEdited: sheet.calendarName = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
@@ -281,10 +282,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 15
-                y: 6
-                width: 10
-                height: 12
+                x: parent.width - 20
+                y: 4.5
+                width: 12
+                height: 15
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -296,8 +297,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -349,6 +350,7 @@ Item {
                 onTextEdited: sheet.subscriptionUrl = text
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
                 selectionColor: Theme.textHighlight
                 selectedTextColor: sheet.labelInk
@@ -407,10 +409,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
-                width: 10
-                height: 12
+                x: parent.width - 20
+                y: 4.5
+                width: 12
+                height: 15
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -422,8 +424,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -590,10 +592,10 @@ Item {
             }
 
             Canvas {
-                x: parent.width - 18
-                y: 6
-                width: 10
-                height: 12
+                x: parent.width - 20
+                y: 4.5
+                width: 12
+                height: 15
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -605,8 +607,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(2.0, 4.5); ctx.lineTo(5.0, 1.5); ctx.lineTo(8.0, 4.5);
-                    ctx.moveTo(2.0, 7.5); ctx.lineTo(5.0, 10.5); ctx.lineTo(8.0, 7.5);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
