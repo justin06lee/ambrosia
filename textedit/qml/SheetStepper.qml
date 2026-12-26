@@ -45,20 +45,20 @@ Rectangle {
 
     Glyph {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.5 - 12
+        y: parent.height * 0.5 - 11.5
         name: "chevronDown"
         rotation: 180
-        size: 12.5
-        weight: 2.2
+        size: 11.5
+        weight: 1.85
         color: Theme.color.label.primary
         opacity: stepper.enabled ? 1 : 0.25
     }
     Glyph {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height * 0.5 - 0.5
+        y: parent.height * 0.5
         name: "chevronDown"
-        size: 12.5
-        weight: 2.2
+        size: 11.5
+        weight: 1.85
         color: Theme.color.label.primary
         opacity: stepper.enabled && stepper.downEnabled ? 1 : 0.25
     }

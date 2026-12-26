@@ -48,7 +48,7 @@ Rectangle {
     color: dark ? "#191919" : "#ffffff"
     border.width: 1
     border.color: (input.activeFocus || forceFocus)
-        ? (dark ? "#2f72a1" : "#8daef2")
+        ? "transparent"
         : Theme.increaseContrast
             ? (dark ? "#8e8d8b" : "#5c5b5a")
             : Theme.showBorders
@@ -58,11 +58,11 @@ Rectangle {
     // The ring a Mac draws round the field that has the keys.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: -2.5
-        radius: parent.radius + 2.5
+        anchors.margins: -3
+        radius: parent.radius + 3
         visible: input.activeFocus || field.forceFocus
         color: "transparent"
-        border.width: 2.5
+        border.width: 3
         border.color: Theme.accentName === "blue" ? (field.dark ? "#286d9c" : "#97b7fb") : Qt.alpha(Theme.accent.bg, field.dark ? 0.55 : 0.42)
     }
     MouseArea {
@@ -73,7 +73,7 @@ Rectangle {
     TextInput {
         id: input
         x: 5
-        width: parent.width - (field.align === TextInput.AlignRight ? 13 : 10)
+        width: parent.width - (field.align === TextInput.AlignRight ? 12 : 10)
         height: parent.height
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: field.align

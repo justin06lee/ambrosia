@@ -60,7 +60,7 @@ Rectangle {
         width: 184
         height: 92
         radius: 22
-        color: Theme.dark ? "#2c2725" : "#ffffff"
+        color: Theme.dark ? "#312d2b" : "#ffffff"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -74,9 +74,10 @@ Rectangle {
         Label {
             x: 20
             anchors.verticalCenter: pageBox.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Go to page:"
             style: Theme.text.caption
-            font.weight: Theme.dark ? 500 : 450
+            font.weight: Theme.dark ? 500 : 400
             color: Theme.dark ? "#e4e4e4" : "#262626"
         }
 
@@ -111,12 +112,13 @@ Rectangle {
                 horizontalAlignment: TextInput.AlignLeft
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: Theme.dark ? 500 : 450
+                font.weight: Theme.dark ? 500 : 400
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 color: Theme.dark ? "#e4e4e4" : "#262626"
-                selectionColor: Theme.textHighlight
-                selectedTextColor: Theme.dark ? "#e4e4e4" : "#262626"
+                selectionColor: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+                selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
                 selectByMouse: true
                 clip: true
                 IntValidator { id: numericValidator; bottom: 1; top: 99999 }
@@ -161,7 +163,7 @@ Rectangle {
             width: 66
             height: 24
             radius: 5.5
-            face: Theme.dark ? "#3f3a38" : "#efefef"
+            face: Theme.dark ? "#44403d" : "#efefef"
             text: "Cancel"
             onClicked: sheet.done(false)
         }

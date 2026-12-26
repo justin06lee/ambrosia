@@ -45,7 +45,7 @@ Rectangle {
     readonly property color btnPress: dark ? "#454343" : "#dcdcdc"
     readonly property color btnRule: dark ? "#646363" : "#b4b4b4"
     readonly property color btnText: dark ? "#e8e7e7" : "#242424"
-    readonly property color fieldFill: dark ? "#191919" : "#ffffff"
+    readonly property color fieldFill: dark ? "#191818" : "#ffffff"
     readonly property color fieldRim: dark ? "#2e2c2c" : "#ebebeb"
 
     // macOS 27.3 NSTextFinder recessed bottom edge bevel + hairline
@@ -129,13 +129,14 @@ Rectangle {
         }
         TextInput {
             id: entry
-            x: field.glyph === "search" ? 26 : field.glyph !== "" ? 24 : 8
+            x: field.glyph === "search" ? 26 : field.glyph !== "" ? 24 : 7
             width: parent.width - x - 8 - (clearBtn.visible ? 18 : 0) - (count.visible ? count.width + 6 : 0)
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             color: bar.dark ? "#fafafa" : "#060606"
             selectionColor: Theme.textHighlight
@@ -184,11 +185,12 @@ Rectangle {
         Label {
             id: count
             visible: field.note !== ""
-            x: parent.width - width - (clearBtn.visible ? 22.5 : 8)
+            x: parent.width - width - (clearBtn.visible ? 20.5 : 8)
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: field.note
             font.pixelSize: 11
-            font.weight: 500
+            font.weight: 400
             font.variableAxes: ({ "opsz": 11 })
             color: bar.dark ? "#9e9d9d" : "#6b6b6b"
         }
@@ -197,11 +199,11 @@ Rectangle {
             id: clearBtn
             visible: field.clearable && entry.text !== ""
             anchors.right: parent.right
-            anchors.rightMargin: 5.5
+            anchors.rightMargin: 5
             anchors.verticalCenter: parent.verticalCenter
-            width: 12
-            height: 12
-            radius: 6
+            width: 11
+            height: 11
+            radius: 5.5
             color: bar.dark ? "#8d8d8d" : "#7f7f7f"
             Accessible.role: Accessible.Button
             Accessible.name: "Clear " + field.hint
@@ -284,8 +286,8 @@ Rectangle {
             Glyph {
                 anchors.centerIn: parent
                 name: "chevronLeft"
-                size: 13
-                weight: 1.75
+                size: 11.5
+                weight: 1.55
                 color: bar.btnText
             }
             MouseArea {
@@ -325,8 +327,8 @@ Rectangle {
             Glyph {
                 anchors.centerIn: parent
                 name: "chevronRight"
-                size: 13
-                weight: 1.75
+                size: 11.5
+                weight: 1.55
                 color: bar.btnText
             }
             MouseArea {
@@ -421,8 +423,9 @@ Rectangle {
         }
         Label {
             id: replaceLabel
-            x: box.width + 4.5
+            x: box.width + 3.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: "Replace"
             font.pixelSize: 11
             font.weight: 400
