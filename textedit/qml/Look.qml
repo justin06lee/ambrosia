@@ -69,9 +69,9 @@ QtObject {
     readonly property color field: dark ? "#1a1a19" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#8a8988" : "#8c8c8c") : (dark ? "#41403f" : "#e6e6e6")
     readonly property color fieldButton: dark ? "#3f3e3e" : "#ececec"
-    readonly property color glyph: dark ? "#efefef" : "#4a4a4a"
+    readonly property color glyph: dark ? "#efefef" : "#555555"
     readonly property color glyphDim: dark ? "#8a8888" : "#acacac"
-    readonly property color controlText: dark ? "#efefef" : "#444444"
+    readonly property color controlText: dark ? "#efefef" : "#525252"
     readonly property color rulerFill: dark ? "#242322" : "#ffffff"
     readonly property color rulerMark: dark ? "#636261" : "#c5c5c5"
     readonly property color rulerEdgeTop: Theme.increaseContrast ? (dark ? "#7d7c7a" : "#9c9c9c") : (dark ? "#3f3e3c" : "#e9e9e9")
