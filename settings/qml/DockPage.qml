@@ -157,10 +157,11 @@ Page {
         }
         Item {
             width: parent.width
-            height: 36.5
+            height: 37
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Minimize windows into application icon")
             }
             Switch {
@@ -284,7 +285,7 @@ Page {
                 id: wallClickPop
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
-                y: 7
+                y: 6.5
                 items: [
                     { text: qsTr("Always"), value: "always" },
                     { text: qsTr("Only in Stage Manager"), value: "stage" },

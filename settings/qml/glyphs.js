@@ -275,10 +275,38 @@ var glyphs = {
     book: { stroke: "M12 6.5c-2-1.5-5-1.5-7.5-.5v12.5c2.5-1 5.5-1 7.5.5m0-12.5c2-1.5 5-1.5 7.5-.5v12.5c-2.5-1-5.5-1-7.5.5V6.5z", width: 1.7 },
     hammer: { stroke: "M14.5 5.5l4 4-8.5 8.5-4-4zM12 8l-3-3a3 3 0 0 1 4.2 0l1.3 1.3", width: 1.7 },
     docIcon: { stroke: "M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4M9 12h6M9 15.5h4.5", width: 1.6 },
-    voiceOver: { stroke: circle(12, 12, 8.2) + "M7.5 8.5l4.5 8 4.5-8", width: 1.8 },
+    voiceOver: {
+        // Accessibility figure in open ring + circular speaker badge at bottom-left
+        stroke: "M4.4 13.8A8.6 8.6 0 1 1 11.2 20.4M8.8 10.2l4.2 1.0 4.2-1.0M13 11.2v3.1M13 14.3l-2.2 3.8M13 14.3l2.2 3.8",
+        fill: circle(13, 7.6, 1.5),
+        evenOddFill: circle(6.2, 17.6, 4.4)
+            + "M3.8 16.5h1.5l1.9-1.5v5.2l-1.9-1.5H3.8z"
+            + "M8.1 16.1a2.1 2.1 0 0 1 0 3.0l-.7-.7a1.1 1.1 0 0 0 0-1.6z",
+        width: 1.65,
+    },
     hoverText: { stroke: circle(12, 12, 8.6) + "M7.8 15.2l2.3-6.4 2.3 6.4M8.5 13.4h3.2M13.8 11.4c.5-.6 1.2-.9 2-.9 1.2 0 2 .7 2 1.9v2.8M17.8 13.2c-.5-.3-1.1-.4-1.8-.4-1.2 0-2 .6-2 1.3 0 .8.7 1.3 1.7 1.3 1 0 1.8-.5 2.1-1.2", width: 1.55 },
-    readSpeak: { stroke: "M4.5 6.5h15a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4.5 3v-3a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", fill: circle(8.5, 12, 1.2) + circle(12, 12, 1.2) + circle(15.5, 12, 1.2), width: 1.6 },
-    audioDesc: { stroke: rect(3.5, 5.5, 17, 13, 2.5) + "M7.5 14.5l2-5 2 5M8.2 13h2.6M13.5 9.5v5h1.8a2.2 2.2 0 0 0 0-5h-1.8z", width: 1.5 },
+    motion: {
+        // Solid right ring overlapping a dotted left motion-trail ring
+        stroke: circle(14.5, 12, 6.7),
+        fill: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(a => {
+            const rad = a * Math.PI / 180;
+            return circle((9.5 + 6.7 * Math.cos(rad)).toFixed(2), (12 + 6.7 * Math.sin(rad)).toFixed(2), 0.95);
+        }).join(""),
+        width: 1.85,
+    },
+    readSpeak: {
+        // Solid rounded speech bubble with cutout reading-pane blocks
+        evenOddFill: "M4.5 4.2h15a2.6 2.6 0 0 1 2.6 2.6v9.2a2.6 2.6 0 0 1-2.6 2.6H9.6l-3.6 3.1v-3.1H4.5a2.6 2.6 0 0 1-2.6-2.6V6.8a2.6 2.6 0 0 1 2.6-2.6z"
+            + rect(5.5, 7.6, 5.4, 3.2, 0.7)
+            + rect(5.5, 12.1, 5.4, 3.2, 0.7)
+            + rect(12.3, 7.6, 6.2, 7.7, 0.9),
+    },
+    audioDesc: {
+        // Solid rounded speech bubble with cutout double quotation marks
+        evenOddFill: "M4.5 4.2h15a2.6 2.6 0 0 1 2.6 2.6v9.2a2.6 2.6 0 0 1-2.6 2.6H9.6l-3.6 3.1v-3.1H4.5a2.6 2.6 0 0 1-2.6-2.6V6.8a2.6 2.6 0 0 1 2.6-2.6z"
+            + "M8.8 8.3a2.2 2.2 0 1 0 0 4.4c.1.9-.4 1.6-1.4 2.1l.7 1.1c1.8-.7 2.8-2.1 2.8-4.2V10.5a2.2 2.2 0 0 0-2.1-2.2z"
+            + "M15.0 8.3a2.2 2.2 0 1 0 0 4.4c.1.9-.4 1.6-1.4 2.1l.7 1.1c1.8-.7 2.8-2.1 2.8-4.2V10.5a2.2 2.2 0 0 0-2.1-2.2z",
+    },
     voiceWave: { stroke: "M5 10v4M8.5 7.5v9M12 5v14M15.5 7.5v9M19 10v4", width: 2 },
     firewall: { fill: "M12 3.2L5 6.4v5.2c0 4.5 3 8.5 7 9.6 4-1.1 7-5.1 7-9.6V6.4z" },
     tortoise: {
