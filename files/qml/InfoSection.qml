@@ -8,8 +8,8 @@ Column {
 
     property string title
     property bool open: true
-    property real topPad: 7
-    property real bottomPad: 7.5
+    property real topPad: 6
+    property real bottomPad: 8.5
     default property alias content: body.data
 
     Rectangle {
@@ -30,11 +30,11 @@ Column {
             Behavior on rotation { NumberAnimation { duration: Theme.reduceMotion ? 0 : 120 } }
         }
         Label {
-            x: 22.5
+            x: 22
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 0.5
+            anchors.verticalCenterOffset: 1
             font.pixelSize: 11
-            font.weight: Theme.dark ? 500 : 400
+            font.weight: 400
             text: section.title
         }
         TapHandler { onTapped: section.open = !section.open }
