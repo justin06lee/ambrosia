@@ -2,10 +2,9 @@ import QtQuick
 import Ambrosia
 
 // Finder's quick actions under a preview, in its last 70 points: Rotate
-// Left, Markup and More… for a picture; Markup and More… for a PDF; More…
-// for any other local item. Rotate Left turns a picture Files can write back,
-// Markup opens Preview in Markup mode for both pictures and PDFs, and More…
-// opens the kind-aware Quick Actions menu.
+// Left, Markup and More… for a picture; More… for any other local item.
+// Rotate Left turns a picture Files can write back, Markup opens Preview in
+// Markup mode for pictures, and More… opens the kind-aware Quick Actions menu.
 Item {
     id: actions
 
@@ -18,7 +17,7 @@ Item {
     readonly property bool isPdf: name.toLowerCase().endsWith(".pdf")
     readonly property bool hasLocalItem: finder !== null && item.toString().startsWith("file:")
     readonly property bool canPictureAct: hasLocalItem && picture && !isPdf && FileOps.pictures([item])
-    readonly property bool canMarkup: hasLocalItem && (canPictureAct || isPdf)
+    readonly property bool canMarkup: canPictureAct
 
     readonly property var buttons: {
         // Trigger reactive re-eval when Prefs.quickActionsDisabled changes.
@@ -27,9 +26,6 @@ Item {
         if (picture && !isPdf) {
             if (!disabled.includes("rotateLeft"))
                 list.push(["rotateLeft", "Rotate Left"]);
-            if (!disabled.includes("markup"))
-                list.push(["markup", "Markup"]);
-        } else if (isPdf) {
             if (!disabled.includes("markup"))
                 list.push(["markup", "Markup"]);
         }

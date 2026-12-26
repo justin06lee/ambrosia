@@ -54,7 +54,7 @@ Item {
         x: details.width - details.valueRight - width
         y: details.infoBase - baselineOffset
         style: Theme.text.caption
-        font.weight: 500
+        weight: 400
         text: details.finder.previewMore ? "Show Less" : "Show More"
         color: Finder.previewLink
         TapHandler { onTapped: details.finder.previewMore = !details.finder.previewMore }
@@ -80,7 +80,7 @@ Item {
                     x: details.textX
                     y: 15.5 - baselineOffset
                     style: Theme.text.caption
-                    font.weight: 500
+                    weight: 500
                     text: row.modelData.label
                     color: Finder.previewSecondaryInk
                 }
@@ -91,7 +91,7 @@ Item {
                     y: 15.5 - baselineOffset
                     width: Math.min(implicitWidth, room)
                     style: Theme.text.caption
-                    font.weight: 500
+                    weight: 500
                     color: Finder.previewPrimaryInk
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignRight
@@ -131,7 +131,7 @@ Item {
         id: tags
         x: details.textX
         y: details.lastBase + Finder.previewTagsGap + Finder.previewFieldTop
-        width: details.width - details.textX - details.valueRight + 1
+        width: details.width - details.textX - details.valueRight
         height: Finder.previewField
         item: details.item
         ruled: false

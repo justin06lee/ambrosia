@@ -111,7 +111,7 @@ QtObject {
     readonly property int previewPaneInfoBase: 153
     readonly property int previewPaneRowBase: 175
     readonly property int previewPaneRow: 23
-    readonly property int previewPaneValueRight: 11 // the values' right, from the window's right
+    readonly property int previewPaneValueRight: 10 // the values' right, from the window's right
     // The preview's Information (the gallery's pane and the columns' last),
     // from the Information heading's baseline: the first row's baseline,
     // each row's height (its rule 7 below its baseline), the Tags heading's
@@ -134,7 +134,7 @@ QtObject {
     // The quick actions under a preview, in its last 70 points: buttons 76
     // apart, centred, each a glyph and its name.
     readonly property int quickActionPitch: 76
-    readonly property real quickActionGlyph: 23.5 // its middle, from the foot's top
+    readonly property real quickActionGlyph: 24.0 // its middle, from the foot's top
     readonly property real quickActionBase: 51.5
 
     readonly property int pathBar: 28
@@ -260,7 +260,7 @@ QtObject {
     readonly property color previewLink: Theme.accentName === "blue" ? (dark ? "#429cff" : "#0068da") : Theme.accent.bg // Show More
     readonly property color previewPrimaryInk: dark ? "#ececec" : "#454342"
     readonly property color previewSecondaryInk: dark ? "#847e7c" : "#939190"
-    readonly property color previewKindInk: dark ? "#847e7b" : "#939291"
+    readonly property color previewKindInk: dark ? "#6c6866" : "#a8a7a6"
     readonly property color previewTagPlaceholder: dark ? "#646362" : "#bdbdbc"
     readonly property color previewPaneRule: hiContrast ? (dark ? "#807e7d" : "#9c9c9c") : (dark ? "#464443" : "#e8e8e8")
     // Quick Look panel colors: measured live at 2x Retina on active macOS 27.3 Golden Gate.
