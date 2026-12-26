@@ -7,7 +7,7 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property int selectedType: 0   // 0 = RAID 0, 1 = RAID 1, 2 = JBOD
 
     signal typeChosen(int index)
@@ -18,9 +18,9 @@ Rectangle {
 
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
     readonly property color inkPrimary: dark ? "#e3e3e3" : "#343434"
-    readonly property color radioOn: activeControls ? (dark ? "#127eff" : "#0078fa") : (dark ? "#4e4e4e" : "#e2e2e2")
+    readonly property color radioOn: activeControls ? "#017aff" : (dark ? "#4e4e4e" : "#e2e2e2")
     readonly property color radioOff: dark ? "#424242" : "#ebebeb"
-    readonly property color radioDot: activeControls ? "#ffffff" : (dark ? "#e7e7e7" : "#2c2c2c")
+    readonly property color radioDot: activeControls ? "#ffffff" : (dark ? "#e1e1e1" : "#202020")
 
     Text {
         x: 20

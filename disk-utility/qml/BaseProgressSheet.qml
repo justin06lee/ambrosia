@@ -126,14 +126,14 @@ Rectangle {
             width: 13
             height: 13
             rotation: root.detailsExpanded ? 90 : 0
-            property color ink: root.dark ? "#9a9a9a" : "#666666"
+            property color ink: root.dark ? "#808080" : "#bfbfbf"
             onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = ink;
-                ctx.lineWidth = 1.25;
+                ctx.lineWidth = 1.75;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
