@@ -247,6 +247,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(px)
         font.variableAxes: ({ "opsz": px })
         color: panel.ink
         textFormat: Text.PlainText
@@ -328,9 +329,9 @@ Window {
                         onActiveChanged: if (active) panel.startSystemMove()
                     }
                     Row {
-                        x: 11
-                        y: 13.5
-                        spacing: 7.5
+                        x: 11.5
+                        y: 14
+                        spacing: 7
                         HoverHandler { id: fontLightsHover }
                         Repeater {
                             model: 3
@@ -973,18 +974,18 @@ Window {
                 Accessible.name: modelData
                 Rectangle {
                     visible: faceRow.chosen
-                    x: 10
+                    x: 9
                     y: 0
-                    width: parent.width - 34
-                    height: 28
+                    width: parent.width - 36
+                    height: 30
                     radius: 8
                     color: panel.chosenFace
                 }
                 Text {
-                    x: 21
-                    width: parent.width - 21 - 62
+                    x: 20
+                    width: parent.width - 20 - 62
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: -1
+                    anchors.verticalCenterOffset: 0.5
                     elide: Text.ElideRight
                     text: faceRow.modelData
                     textFormat: Text.PlainText
@@ -1005,7 +1006,7 @@ Window {
                     visible: faceRow.chosen || faceMouse.containsMouse || starMouse.containsMouse
                     x: parent.width - 56
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: -1
+                    anchors.verticalCenterOffset: 0.5
                     width: 20
                     height: 20
                     Accessible.role: Accessible.Button

@@ -57,10 +57,10 @@ Item {
         ring: false
     }
 
-    // Close circle (⊗) at cx=23.0, cy=25.5
+    // Close circle (⊗) at cx=23.5, cy=25.0
     Item {
-        x: 7.0
-        y: 9.5
+        x: 7.5
+        y: 9.0
         width: 32
         height: 32
         Accessible.role: Accessible.Button
@@ -118,10 +118,10 @@ Item {
         readonly property bool selected: bar.mode === key
         readonly property color glyphInk: selected ? bar.selectedInk : bar.ink
         readonly property real iconW: recordBadge ? 33.0 : 28.0
-        readonly property real iconH: recordBadge ? 24.0 : 22.0
+        readonly property real iconH: recordBadge ? 24.0 : 21.5
 
         x: cx - width / 2
-        y: 7.5
+        y: 7.0
         width: 44
         height: 36
         Accessible.role: Accessible.RadioButton
@@ -138,20 +138,20 @@ Item {
                 : (Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.26))
         }
 
-        // Main 28x22 screen/window/portion glyph aligned to macOS 27.3 exact y=14.5/15.0 pt.
+        // Main 28x21.5 screen/window/portion glyph aligned to macOS 27.3 exact y=14.5 pt.
         Item {
             id: glyphBox
             width: btn.iconW
             height: btn.iconH
             x: (parent.width - width) / 2
-            y: btn.recordBadge ? 7.5 : 7.0
+            y: 7.5
 
             // Solid rounded rectangle frame for Screen & Window (no badge)
             Rectangle {
                 visible: btn.kind !== "region" && !btn.recordBadge
                 x: 0; y: 0
                 width: 28.0
-                height: 22.0
+                height: 21.5
                 radius: 4.5
                 color: "transparent"
                 border.width: 1.75
@@ -318,18 +318,18 @@ Item {
         }
     }
 
-    // 3 Capture modes: cx = 64.5, 112.5, 160.5 (measured live macOS 27.3)
-    ModeButton { key: "screen"; kind: "screen"; tip: "Capture Entire Screen"; cx: 64.5 }
-    ModeButton { key: "window"; kind: "window"; tip: "Capture Selected Window"; cx: 112.5 }
-    ModeButton { key: "region"; kind: "region"; tip: "Capture Selected Portion"; cx: 160.5 }
+    // 3 Capture modes: cx = 65.0, 113.0, 161.0 (measured live macOS 27.3)
+    ModeButton { key: "screen"; kind: "screen"; tip: "Capture Entire Screen"; cx: 65.0 }
+    ModeButton { key: "window"; kind: "window"; tip: "Capture Selected Window"; cx: 113.0 }
+    ModeButton { key: "region"; kind: "region"; tip: "Capture Selected Portion"; cx: 161.0 }
 
     // Separator 1 at x=190.5
     Rectangle { x: 190.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
 
-    // 3 Record modes: cx = 229.0, 286.0, 343.0 (exact 57.0 pt pitch, measured live macOS 27.3)
-    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 229.0 }
-    ModeButton { key: "record-window"; kind: "window"; tip: "Record Selected Window"; recordBadge: true; cx: 285.5 }
-    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 343.0 }
+    // 3 Record modes: cx = 229.5, 284.0, 343.5 (measured live macOS 27.3)
+    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 229.5 }
+    ModeButton { key: "record-window"; kind: "window"; tip: "Record Selected Window"; recordBadge: true; cx: 284.0 }
+    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 343.5 }
 
     // Hover tooltip above the hovered mode icon (invisible at rest).
     Rectangle {
@@ -380,10 +380,10 @@ Item {
             Label {
                 text: "Options"
                 style: Theme.text.body
-                font.weight: Font.Medium
+                font.weight: Font.Normal
                 color: bar.ink
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
+                anchors.verticalCenterOffset: 0
             }
             Shape {
                 width: 7.5
@@ -432,7 +432,7 @@ Item {
 
         Label {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: 0.5
+            anchors.verticalCenterOffset: 0
             text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
             style: Theme.text.body
             font.pixelSize: 13
