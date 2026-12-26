@@ -37,7 +37,7 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
+    readonly property color ground: dark ? "#292623" : "#ffffff"
     readonly property color raised: dark ? "#373737" : "#ececec"
     readonly property color chosenFill: dark ? "#373737" : "#f2f2f2"
     readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#4b4b4b" : "#e2e2e2")
@@ -1517,7 +1517,7 @@ Window {
                 Canvas {
                     id: opCanvas
                     anchors.fill: parent
-                    property color fg: "#000000"
+                    property color fg: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
                     property bool dark: panel.dark
                     onFgChanged: requestPaint()
                     onDarkChanged: requestPaint()
@@ -1577,7 +1577,7 @@ Window {
                         anchors.fill: parent
                         anchors.margins: 2.25
                         radius: width / 2
-                        color: "#000000"
+                        color: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
                     }
                 }
                 MouseArea {

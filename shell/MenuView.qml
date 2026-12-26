@@ -80,9 +80,9 @@ Item {
     // (icons in macOS 27 menus indent only their own row).
     readonly property bool hasGutter: rows.anyCheck
 
-    // The field: exact macOS 27.3 Help search capsule (9pt top inset, 26pt tall, 360pt menu width, 6pt gap to first row).
+    // The field: exact macOS 27.3 Help search capsule (9pt top inset, 26pt tall, 360pt menu width, 5.5pt gap to first row).
     readonly property int fieldHeight: 26
-    readonly property real fieldRoom: !search ? 0 : (4 + fieldHeight + (rows.implicitHeight > 0 ? 6 : 4))
+    readonly property real fieldRoom: !search ? 0 : (4 + fieldHeight + (rows.implicitHeight > 0 ? 5.5 : 4))
     readonly property real naturalHeight: rows.implicitHeight + 2 * padding + fieldRoom
     readonly property bool overflow: maxHeight > 0 && naturalHeight > maxHeight
 
@@ -461,7 +461,7 @@ Item {
             && String(modelData.text ?? "").trim() === menu.spotlightText
         readonly property bool highlighted: (menu.current === index || spotlighted) && enabled && !separator && !heading
         readonly property bool heading: modelData.heading === true
-        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? (menu.search ? 30 : 34) : 12)
+        readonly property int textLeft: heading ? 12 : ((menu.hasGutter || hasIcon || hasMenuGlyph) ? (menu.search ? 31 : 34) : 12)
         Accessible.role: separator ? Accessible.Separator : Accessible.MenuItem
         Accessible.name: String(modelData.text ?? "")
         Accessible.checked: checked
