@@ -1255,7 +1255,7 @@ Window {
                     visible: nav.glyph !== ""
                     anchors.centerIn: parent
                     name: nav.glyph
-                    size: 18
+                    size: 19
                     color: win.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 Label {

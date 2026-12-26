@@ -18,8 +18,8 @@ var glyphs = {
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     clear: { fill: circle(12, 12, 8.5) + "M8.9 9.9l1-1 2.1 2.1 2.1-2.1 1 1-2.1 2.1 2.1 2.1-1 1-2.1-2.1-2.1 2.1-1-1 2.1-2.1z" },
     check: { stroke: "M5 12.8l4.4 4.4L19 6.8", width: 2.6 },
-    chevronLeft: { stroke: "M14.5 6.5L9 12l5.5 5.5", width: 1.85 },
-    chevronRight: { stroke: "M9.5 6.5L15 12l-5.5 5.5", width: 1.85 },
+    chevronLeft: { stroke: "M14.8 5.6L8.4 12l6.4 6.4", width: 1.45 },
+    chevronRight: { stroke: "M9.2 5.6L15.6 12l-6.4 6.4", width: 1.45 },
     // A calendar's leaf with thin header bar and day dots: the calendar list.
     calendars: {
         stroke: leaf,

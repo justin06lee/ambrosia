@@ -23,6 +23,7 @@ Item {
     readonly property bool front: window.looksActive
     readonly property bool single: days.length === 1
     readonly property real columnsRight: single ? Math.round(width * Look.dayColumn) : width
+    readonly property real gridRight: columnsRight - (scrollTrack.visible && scrollTrack.alwaysVisible ? (11 + scrollTrack.rightPad + 1) : 0)
     readonly property real columnWidth: Math.max(1, (columnsRight - Look.gutter) / Math.max(1, days.length))
     readonly property var allDays: visible ? Logic.weekLayout(days, window.events.filter(each => each.allDay), 1000).items : []
     readonly property real allDayHeight: Math.max(Look.allDay, allDays.reduce((most, item) => Math.max(most, item.slot + 1), 0) * Look.allDayPitch + 4)
@@ -116,6 +117,8 @@ Item {
             cellHeight: 18
             lettersHeight: 17
             size: 11
+            lettersSize: 11
+            weekendWeight: 500
             disc: 20
             onPicked: (day) => week.window.goTo(day)
         }
@@ -125,7 +128,6 @@ Item {
             y: 286
             text: "No Event Selected"
             font.pixelSize: 20
-            font.letterSpacing: 0
             font.variableAxes: ({ "opsz": 20 })
             color: Look.faint
         }
@@ -227,6 +229,7 @@ Item {
         y: Look.dayNameY - Look.viewTop
         text: week.single && week.days.length > 0 ? Logic.weekdays[Logic.weekdayOf(week.days[0])] : ""
         font.pixelSize: 20
+        font.variableAxes: ({ "opsz": 20 })
         color: Look.title
     }
     Repeater {
@@ -248,7 +251,8 @@ Item {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Logic.weekdays[head.weekday].slice(0, 3)
-                    font.pixelSize: 15
+                    font.pixelSize: 16
+                    font.variableAxes: ({ "opsz": 16 })
                     color: head.weekday === 0 || head.weekday === 6 ? Look.weekend : Look.text
                 }
                 Rectangle {
@@ -261,8 +265,9 @@ Item {
                         id: number
                         anchors.centerIn: parent
                         text: Number(head.modelData.slice(8))
-                        font.pixelSize: 15
+                        font.pixelSize: 16
                         weight: head.today ? (Look.dark ? 500 : 600) : 400
+                        font.variableAxes: head.today ? Theme.axesFor(16, undefined, Look.dark ? 500 : 600) : ({ "opsz": 16 })
                         color: head.today ? Look.todayInk : head.weekday === 0 || head.weekday === 6 ? Look.weekend : Look.text
                     }
                 }
@@ -472,19 +477,18 @@ Item {
                 readonly property var said: index === 23 ? ({ text: App.hour24 ? "24:00" : "12", half: App.hour24 ? "" : "AM" }) : Logic.hourLabel(index + 1, App.hour24)
                 y: Math.round((index + 1) * week.hourHeight * 2) / 2
                 width: flick.width
-                Rectangle { x: Look.gutter; width: parent.width - x; height: 1; color: Look.line }
+                Rectangle { x: Look.gutter; width: Math.max(0, week.gridRight - x); height: 1; color: Look.line }
                 Row {
-                    // Hide labels clipped at the viewport's top/bottom edges or behind the red now-time badge.
-                    visible: (mark.y - flick.contentY) >= 8 && (mark.y - flick.contentY) <= flick.height - 6
-                             && (week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18)
+                    // Hide only labels behind the red now-time badge; let Flickable clip top/bottom naturally.
+                    visible: (week.todayColumn < 0 || Math.abs((mark.index + 1) * 60 - week.nowMinutes) > 18)
                     x: Look.gutter - Look.gutterEnd - width
                     y: -height / 2 + 1
                     spacing: 3
                     Label {
                         id: hourText
                         text: mark.said.text
-                        font.pixelSize: mark.said.half !== "" ? 14 : 12
-                        weight: 400
+                        font.pixelSize: mark.said.half !== "" ? 14 : 11
+                        weight: mark.said.half !== "" ? 400 : 500
                         color: week.front ? Look.hourDigit : Look.textInactive
                     }
                     Label {
@@ -739,11 +743,11 @@ Item {
             z: 3
             width: flick.width
             Rectangle {
-                x: Look.gutter - Look.gutterEnd - width
-                y: -height / 2
-                width: nowLabel.implicitWidth + 10
-                height: 15
-                radius: 7.5
+                x: Look.gutter - Look.gutterEnd - width + 0.5
+                y: -height / 2 + 1
+                width: nowLabel.implicitWidth + 13
+                height: 16
+                radius: 8
                 color: Look.red
                 Label {
                     id: nowLabel
@@ -756,7 +760,7 @@ Item {
             }
             Rectangle {
                 x: Look.gutter
-                width: parent.width - x
+                width: Math.max(0, week.gridRight - x)
                 height: 1
                 color: Look.red
                 opacity: 0.35
@@ -764,7 +768,7 @@ Item {
             Rectangle {
                 x: week.columnX(Math.max(0, week.todayColumn))
                 y: -0.5
-                width: week.columnX(Math.max(0, week.todayColumn) + 1) - x
+                width: Math.min(week.gridRight, week.columnX(Math.max(0, week.todayColumn) + 1)) - x
                 height: 2
                 color: Look.red
             }
@@ -780,6 +784,7 @@ Item {
     }
 
     ScrollTrack {
+        id: scrollTrack
         flickable: flick
         anchors.top: undefined
         anchors.bottom: undefined
@@ -787,8 +792,13 @@ Item {
         x: week.columnsRight - width
         y: flick.y
         height: flick.height
+        // AppKit NSScrollView in Calendar spans the floating weekday/all-day header inset
+        // (hoursTop) above the hour grid, so knob proportion = (height + hoursTop) / contentHeight.
+        readonly property real insetRatio: Math.min(1, (flick.height + week.hoursTop) / Math.max(1, flick.contentHeight))
+        size: insetRatio
+        position: flick.contentHeight <= flick.height ? 0 : (flick.contentY / (flick.contentHeight - flick.height)) * (1 - insetRatio)
         topPad: 4
-        bottomPad: 4
+        bottomPad: week.single ? 3 : 10.5
         rightPad: week.single ? 4 : 3
     }
 }
