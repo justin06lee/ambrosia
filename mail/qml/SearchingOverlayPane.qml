@@ -16,7 +16,7 @@ Rectangle {
     property string message: "Searching..."
 
     Text {
-        x: 0; y: 44.5; width: root.width; height: 16
+        x: 0; y: 45; width: root.width; height: 16
         text: root.message
         color: root.dark ? "#fbfbfb" : "#050505"
         font.family: Theme.uiFont
