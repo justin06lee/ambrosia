@@ -25,7 +25,7 @@ Rectangle {
     readonly property color btnInk: root.dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 12; y: 12.5; width: 284; height: 17
+        x: 12; y: 12; width: 284; height: 17
         text: root.messageText
         color: root.labelInk
         font.family: Theme.uiFont
@@ -35,13 +35,14 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // Ignore button (x=129, y=56, w=62.5, h=24, r=6)
+    // Ignore button (x=129, y=56, w=62.5, h=24, r=7)
     Rectangle {
-        x: 129; y: 56; width: 62.5; height: 24; radius: 6
+        x: 129; y: 56; width: 62.5; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.ignoreLabel
             color: root.btnInk
             font.family: Theme.uiFont
@@ -57,13 +58,14 @@ Rectangle {
         }
     }
 
-    // Unsubscribe button (x=199.5, y=56, w=100.5, h=24, r=6)
+    // Unsubscribe button (x=199.5, y=56, w=100.5, h=24, r=7)
     Rectangle {
-        x: 199.5; y: 56; width: 100.5; height: 24; radius: 6
+        x: 199.5; y: 56; width: 100.5; height: 24; radius: 7
         color: root.btnFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.unsubscribeLabel
             color: root.btnInk
             font.family: Theme.uiFont

@@ -13,6 +13,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     property bool dark: Theme.dark
+    property bool activeControls: true
     color: root.dark ? "#242222" : "#ffffff"
 
     property string listPreview: "2 Lines"
@@ -38,15 +39,15 @@ Rectangle {
     readonly property color ctrlFill: root.dark ? "#3b3a3a" : "#efefef"
     readonly property color ctrlInk: root.dark ? "#e5e5e5" : "#262626"
     readonly property color checkOffFill: root.dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkOnFill: root.dark ? "#4c4b4b" : "#e2e2e2"
-    readonly property color checkOnTick: root.dark ? "#e5e5e5" : "#262626"
+    readonly property color checkOnFill: root.activeControls ? "#017aff" : (root.dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkOnTick: root.activeControls ? "#ffffff" : (root.dark ? "#e5e5e5" : "#262626")
     readonly property color wellOuter: root.dark ? "#403f3f" : "#ebebeb"
     readonly property color wellInnerBorder: root.dark ? "#455cff" : "#000be3"
 
     component ViewPopup: Rectangle {
         property string label: ""
         signal clicked()
-        height: 24; radius: 6
+        height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
@@ -61,7 +62,7 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 19.5; y: 4.5; width: 12; height: 15
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -69,14 +70,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4)
                 ctx.stroke()
             }
         }
