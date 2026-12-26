@@ -168,7 +168,7 @@ Item {
                         height: Look.sidebarRow
                         Label {
                             x: 16
-                            y: 23 - height / 2
+                            y: 22.5 - height / 2
                             text: part.modelData.title
                             font.pixelSize: 11
                             font.weight: 600
