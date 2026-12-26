@@ -732,16 +732,21 @@ Item {
                 color: Theme.color.label.secondary
             }
 
-            Row {
+            Item {
+                width: list.width
+                height: 44
                 Repeater {
                     model: line.modelData.cells
 
                     Item {
                         id: cell
                         required property var modelData
+                        required property int index
                         readonly property bool chosen: panel.highlightActive && modelData.index === panel.current
                         readonly property bool hasTones: !modelData.isSymbol && panel.supportsTone(modelData.base)
-                        width: 47.8
+                        // Pixel-aligned macOS 27.3 6-column centers (31.5, 79.5, 127.0, 175.0, 223.0, 270.25 pt).
+                        x: [0, 48, 95.5, 143.5, 191.5, 239][index] ?? (index * 47.8)
+                        width: 48
                         height: 44
                         Accessible.role: Accessible.Button
                         Accessible.name: cell.modelData.name
