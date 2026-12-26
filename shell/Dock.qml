@@ -307,8 +307,8 @@ PanelWindow {
             // Over colorful wallpapers, real macOS 27.3 Dock glass is crystal-clear
             // in both Dark and Light with luminous specular cut-glass meniscus and no dark Light hairline.
             tint: Theme.dark ? Qt.rgba(0.10, 0.10, 0.11, 0.16) : Qt.rgba(1, 1, 1, 0.12)
-            rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.72)
-            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.28) : Qt.rgba(0, 0, 0, 0.06)
+            rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.32) : Qt.rgba(1, 1, 1, 0.48)
+            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.30) : Qt.rgba(0, 0, 0, 0.12)
             radius: dock.corner
             shadow: null
             ring: true

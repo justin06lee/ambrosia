@@ -73,7 +73,7 @@ Item {
                 blurEnabled: true
                 blur: 1
                 blurMax: 64
-                saturation: 0.4
+                saturation: 0.0
                 maskEnabled: true
                 maskSource: shape
             }
