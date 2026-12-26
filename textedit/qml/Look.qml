@@ -41,7 +41,7 @@ QtObject {
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
     readonly property real titleIconX: 84.5
-    readonly property real titleX: 103
+    readonly property real titleX: 102
 
     // The format bar's controls: 20 tall from 40 down, corners 6.
     readonly property int controlY: 40
@@ -56,8 +56,10 @@ QtObject {
     readonly property real inch: 72
 
     // The text's own margins: rich text starts at the ruler's zero.
+    // FreeType's unhinted Helvetica adds 1 pt headroom over CoreText's
+    // ascender, so -1.0 pt places line 1 at exact y=204..222 px (2x).
     readonly property int richInset: 5
-    readonly property real richTopInset: 0
+    readonly property real richTopInset: -1.0
     readonly property int plainInset: 10
 
     // Live active macOS 27.3 Golden Gate TextEdit true sRGB (Round 791).
