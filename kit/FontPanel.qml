@@ -32,7 +32,7 @@ Window {
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Sampled in true sRGB from live active macOS 27.3 Golden Gate NSFontPanel (Dark & Light).
-    readonly property color left: dark ? "#2d2a28" : "#f1f1f0"
+    readonly property color left: dark ? "#332b24" : "#f0efee"
     readonly property color right: dark ? "#272422" : "#ffffff"
     readonly property color barFill: dark ? "#272422" : "#ffffff"
     readonly property color divider: Theme.increaseContrast ? (dark ? "#8e8883" : "#8c8b8a") : (dark ? "#4b4a48" : "#dad9d8")
@@ -104,6 +104,16 @@ Window {
         const next = cur < 0 ? 0 : Math.max(0, Math.min(only.length - 1, cur + delta));
         chooseFamily(only[next]);
         Qt.callLater(reveal);
+    }
+    function sampleGlyph(familyName) {
+        if (!familyName) return "Aa";
+        if (/^(Apple ?SD|AppleMyungjo|GungSeo|HeadLineA|Nanum|Noto (Sans|Serif) KR|PCMyungjo|PilGi|Batang|Dotum|Gulim|Malgun)/i.test(familyName))
+            return "동";
+        if (/^(Hiragino|Yu ?Gothic|Yu ?Mincho|Noto (Sans|Serif) JP|Osaka)/i.test(familyName))
+            return "あ";
+        if (/^(PingFang|Songti|Heiti|Kaiti|STSong|STHeiti|Noto (Sans|Serif) (SC|TC|HK))/i.test(familyName))
+            return "字";
+        return "Aa";
     }
     readonly property string collectionTitle: collection === "preferred" ? "Preferred Languages"
         : collection === "favorites" ? "Favorites"
@@ -436,7 +446,7 @@ Window {
                     Rectangle {
                         x: 71
                         y: 7.5
-                        width: allLabel.implicitWidth + 24
+                        width: Math.max(82, allLabel.implicitWidth + 28)
                         height: 22.5
                         radius: height / 2
                         gradient: Gradient {
@@ -450,18 +460,18 @@ Window {
                             anchors.margins: 0.75
                             radius: height / 2
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: panel.dark ? "#56514c" : "#f7f7f7" }
-                                GradientStop { position: 0.5; color: panel.dark ? "#4e4944" : "#f4f4f4" }
-                                GradientStop { position: 1.0; color: panel.dark ? "#55504b" : "#f7f7f7" }
+                                GradientStop { position: 0.0; color: panel.dark ? "#564e47" : "#f5f5f4" }
+                                GradientStop { position: 0.5; color: panel.dark ? "#534b44" : "#f3f3f2" }
+                                GradientStop { position: 1.0; color: panel.dark ? "#554d46" : "#f5f5f4" }
                             }
                         }
                         Words {
                             id: allLabel
-                            x: 9
+                            x: 7.5
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             text: panel.collectionTitle
-                            px: 12
+                            px: 11
                             font.weight: 400
                             color: panel.ink
                         }
@@ -503,7 +513,7 @@ Window {
                 }
                 ListView {
                     id: names
-                    y: 35
+                    y: 33.5
                     topMargin: 0
                 width: parent.width
                 height: parent.height - y
@@ -514,12 +524,21 @@ Window {
                 Accessible.name: "Families"
                 Controls.ScrollBar.vertical: Controls.ScrollBar {
                     id: thumb
-                    width: 11
+                    x: parent.width - 14.5
+                    y: 4
+                    width: 11.5
+                    height: parent.height - 8
+                    policy: Controls.ScrollBar.AlwaysOn
+                    minimumSize: 0.14
+                    background: Rectangle {
+                        radius: width / 2
+                        color: panel.dark ? "#433b35" : "#dedddc"
+                    }
                     contentItem: Rectangle {
-                        implicitWidth: 7
-                        radius: 3.5
-                        color: panel.dark ? "#636261" : "#b9b9b9"
-                        opacity: thumb.active ? 1 : 0.55
+                        implicitWidth: 7.5
+                        radius: 3.75
+                        color: panel.dark ? "#8b837c" : "#a8a7a6"
+                        opacity: thumb.active ? 1 : 0.88
                     }
                 }
                 delegate: Item {
@@ -528,14 +547,14 @@ Window {
                     readonly property bool heading: modelData.family === ""
                     readonly property bool chosen: !heading && modelData.family === panel.family
                     width: names.width
-                    height: heading ? 46 : 31.5
+                    height: heading ? 46 : 32
                     Accessible.role: heading ? Accessible.Heading : Accessible.ListItem
                     Accessible.name: heading ? modelData.letter : modelData.family
 
                     Words {
                         visible: row.heading
                         x: 14
-                        y: 25
+                        y: 22.5
                         text: row.modelData.letter
                         px: 11
                         font.weight: 700
@@ -543,9 +562,9 @@ Window {
                     }
                     Rectangle {
                         visible: row.chosen
-                        x: 8
+                        x: 10
                         y: 0.5
-                        width: parent.width - 27
+                        width: parent.width - 37
                         height: 30.5
                         radius: 10
                         color: panel.active ? panel.chosenFamilyActive : panel.chosenFamily
@@ -553,7 +572,7 @@ Window {
                     Rectangle {
                         visible: !row.heading
                         x: 11
-                        y: 2.5
+                        y: 3
                         width: 26
                         height: 26
                         radius: 6
@@ -562,7 +581,7 @@ Window {
                         border.color: "#10000000"
                         Text {
                             anchors.centerIn: parent
-                            text: "Aa"
+                            text: panel.sampleGlyph(row.modelData.family)
                             font.family: row.heading ? Theme.uiFont : row.modelData.family
                             font.pixelSize: 13
                             color: row.chosen ? Theme.accent.bg : panel.ink
@@ -1070,6 +1089,24 @@ Window {
             model: panel.faces
             Accessible.role: Accessible.List
             Accessible.name: "Typefaces"
+            Controls.ScrollBar.vertical: Controls.ScrollBar {
+                id: faceThumb
+                x: parent.width - 13.5
+                y: 8
+                width: 9.5
+                height: parent.height - 16
+                policy: Controls.ScrollBar.AlwaysOn
+                background: Rectangle {
+                    radius: width / 2
+                    color: panel.dark ? "#33312f" : "#f5f5f5"
+                }
+                contentItem: Rectangle {
+                    visible: faceThumb.size < 0.99
+                    implicitWidth: 6
+                    radius: 3
+                    color: panel.dark ? "#7a7774" : "#b8b8b8"
+                }
+            }
             delegate: Item {
                 id: faceRow
                 required property string modelData
@@ -1096,8 +1133,12 @@ Window {
                     elide: Text.ElideRight
                     text: faceRow.modelData
                     textFormat: Text.PlainText
+                    readonly property var faceInfo: panel.source ? panel.source.style(panel.family, faceRow.modelData) : null
                     font.family: panel.family
                     font.styleName: faceRow.modelData
+                    font.weight: faceInfo ? faceInfo.weight : 400
+                    font.italic: faceInfo ? Boolean(faceInfo.italic) : false
+                    font.hintingPreference: Font.PreferNoHinting
                     font.pixelSize: 13
                     color: panel.ink
                     renderType: Text.NativeRendering
@@ -1111,24 +1152,24 @@ Window {
                 // macOS 27.3 favorite star on selected, starred, or hovered typeface row.
                 Item {
                     visible: faceRow.chosen || panel.favoriteFaces.includes(faceRow.modelData) || faceMouse.containsMouse || starMouse.containsMouse
-                    x: parent.width - 56
+                    x: parent.width - 56.5
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    width: 20
-                    height: 20
+                    width: 21
+                    height: 21
                     Accessible.role: Accessible.Button
                     Accessible.name: faceRow.isFav ? "Remove from Favorites" : "Add to Favorites"
                     Shape {
                         anchors.centerIn: parent
-                        width: 15
-                        height: 15
+                        width: 17
+                        height: 17
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeColor: faceRow.isFav ? Theme.accent.bg : (panel.dark ? "#b8b7b6" : "#6c6c6e")
-                            strokeWidth: 1.35
+                            strokeWidth: 1.05
                             fillColor: faceRow.isFav ? Theme.accent.bg : "transparent"
                             joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: "M7.5 1.5L9.27 5.09L13.23 5.66L10.36 8.45L11.04 12.41L7.5 10.54L3.96 12.41L4.64 8.45L1.77 5.66L5.73 5.09Z" }
+                            PathSvg { path: "M8.5 1.3L10.56 5.48L15.17 6.15L11.84 9.40L12.62 13.99L8.5 11.82L4.38 13.99L5.16 9.40L1.83 6.15L6.44 5.48Z" }
                         }
                     }
                     MouseArea {
