@@ -17,6 +17,7 @@ Item {
     property real infoBase: 0
     property real textX: Finder.previewPaneTextX
     property real valueRight: Finder.previewPaneValueRight
+    property color primaryInk: Finder.previewPrimaryInk
     property color rule: Finder.previewDetailsRule
     property color fieldFill: "transparent"
 
@@ -46,7 +47,8 @@ Item {
         x: details.textX
         y: details.infoBase - baselineOffset
         style: headStyle
-        color: Finder.previewPrimaryInk
+        font.variableAxes: ({ "opsz": 13, "GRAD": Finder.dark ? 620 : 500 })
+        color: details.primaryInk
         text: "Information"
     }
     Label {
@@ -81,6 +83,7 @@ Item {
                     y: 15.5 - baselineOffset
                     style: Theme.text.caption
                     weight: 500
+                    font.variableAxes: ({ "opsz": 11, "GRAD": Finder.dark ? 660 : 510 })
                     text: row.modelData.label
                     color: Finder.previewSecondaryInk
                 }
@@ -92,7 +95,8 @@ Item {
                     width: Math.min(implicitWidth, room)
                     style: Theme.text.caption
                     weight: 500
-                    color: Finder.previewPrimaryInk
+                    font.variableAxes: ({ "opsz": 11, "GRAD": Finder.dark ? 660 : 510 })
+                    color: details.primaryInk
                     wrapMode: Text.Wrap
                     horizontalAlignment: Text.AlignRight
                     text: row.modelData.value
@@ -124,7 +128,8 @@ Item {
         x: details.textX
         y: details.lastBase + Finder.previewTagsGap - baselineOffset
         style: headStyle
-        color: Finder.previewPrimaryInk
+        font.variableAxes: ({ "opsz": 13, "GRAD": Finder.dark ? 620 : 500 })
+        color: details.primaryInk
         text: "Tags"
     }
     TagField {

@@ -71,9 +71,14 @@ FocusScope {
     }
 
     // A file's preview, the last column, takes the room left in the window
-    // (as Finder's does) when that is a little less than its own width.
+    // (as Finder's does) when everything fits without horizontal scrolling;
+    // once scrolled horizontally, keep the full column width so Quick Actions
+    // and metadata are never squeezed to previewColumnMin.
     function previewWidth(start, w) {
-        return Math.max(Math.min(w, Finder.previewColumnMin), Math.min(w, strip.width - start));
+        const target = Math.min(w, Finder.previewColumnWidth);
+        if (start + Finder.previewColumnMin > strip.width)
+            return target;
+        return Math.max(Math.min(target, Finder.previewColumnMin), Math.min(target, strip.width - start));
     }
 
     // The focused column and the one after it in view, scrolling as little
@@ -162,7 +167,7 @@ FocusScope {
                         required property string url
                         required property bool preview
                         required property real w
-                        width: preview ? pane.previewWidth(x, w) : (w + (index === 0 && pane.sidebarEdge <= 0 ? 7 : 0))
+                        width: preview ? pane.previewWidth(x, w) : w
                         height: lane.height
                         function positionAt(target) { loader.item?.positionAt?.(target); }
 
@@ -240,17 +245,17 @@ FocusScope {
             Controls.ScrollBar.horizontal: Controls.ScrollBar {
                 policy: Controls.ScrollBar.AsNeeded
                 bottomPadding: 3
-                leftPadding: 4
-                rightPadding: 4
+                leftPadding: 1.5
+                rightPadding: 1.5
                 contentItem: Rectangle {
                     implicitHeight: 11
                     radius: height / 2
                     color: Finder.columnScrollThumb
                     opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+                    Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: Rectangle {
-                    visible: parent.size < 1
+                    visible: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1
                     implicitHeight: 11
                     radius: height / 2
                     color: Finder.columnGutter
@@ -280,7 +285,6 @@ FocusScope {
         required property int index
         required property string url
         readonly property bool focused: index === owner.focusIndex
-        readonly property real leadPad: index === 0 && owner.sidebarEdge <= 0 ? 7 : 0
         // In a column before the focused one, the item leading on.
         readonly property string lead: index < owner.focusIndex && index + 1 < owner.wanted.length ? owner.wanted[index + 1].url : ""
 
@@ -396,13 +400,14 @@ FocusScope {
             }
         }
 
-        // The rows, from the window's top: they scroll up under the toolbar.
+        // The rows, from the window's top: they scroll up under the toolbar
+        // and stop cleanly above the bottom horizontal scrollbar strip.
         ListView {
             id: list
             width: parent.width
-            height: parent.height
+            height: parent.height - (owner.hscroll ? 17 : 0)
             topMargin: Finder.columnRowsTop
-            bottomMargin: 6
+            bottomMargin: 4
             clip: true
             model: folder
             reuseItems: true
@@ -422,14 +427,14 @@ FocusScope {
             Controls.ScrollBar.vertical: Controls.ScrollBar {
                 policy: Controls.ScrollBar.AsNeeded
                 topPadding: Finder.columnTop + 3
-                bottomPadding: 34
+                bottomPadding: owner.hscroll ? 17 : 34
                 rightPadding: 0
                 contentItem: Rectangle {
                     implicitWidth: 11
                     radius: width / 2
                     color: Finder.columnScrollThumb
                     opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+                    Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: null
             }
@@ -457,8 +462,8 @@ FocusScope {
                 height: Finder.columnRow
 
                 Rectangle {
-                    x: col.leadPad + Finder.columnInset
-                    width: parent.width - col.leadPad - 11 - 2 * Finder.columnInset
+                    x: Finder.columnInset
+                    width: parent.width - 11 - 2 * Finder.columnInset
                     height: parent.height
                     radius: Finder.rowRadius
                     visible: rowItem.chosen || drops.row === rowItem.index
@@ -469,7 +474,7 @@ FocusScope {
                 FileIcon {
                     visible: owner.finder.colShowIcons
                     opacity: rowItem.isDimmed ? 0.45 : 1
-                    x: col.leadPad + Finder.columnIconX
+                    x: Finder.columnIconX
                     anchors.verticalCenter: parent.verticalCenter
                     size: Finder.columnIcon
                     kind: rowItem.isDir ? "folder" : "document"
@@ -489,8 +494,8 @@ FocusScope {
                     id: nameLabel
                     visible: !rowItem.renaming
                     opacity: rowItem.isDimmed ? 0.45 : 1
-                    x: col.leadPad + (owner.finder.colShowIcons ? Finder.columnText : Finder.columnIconX)
-                    width: parent.width - x - Finder.columnChevron - 16 - (dots.width > 0 ? dots.width + 8 : 0)
+                    x: owner.finder.colShowIcons ? Finder.columnText : Finder.columnIconX
+                    width: parent.width - x - Finder.columnChevron - 14 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -0.5
                     font.pixelSize: owner.finder.colTextSize !== undefined ? owner.finder.colTextSize : 13
@@ -610,7 +615,7 @@ FocusScope {
         readonly property real textX: 13.0
         readonly property bool scrolls: scroller.contentHeight > scroller.height
         readonly property real rightInset: scrolls ? 27.0 : Finder.previewPaneValueRight
-        readonly property real slotWidth: width - textX - rightInset
+        readonly property real slotWidth: width - textX - (scrolls ? 14 : Finder.previewPaneValueRight)
         readonly property real slotHeight: Math.min(Finder.previewSlotShare * (foot - Finder.previewSlotTop), Finder.previewSlotAspect * slotWidth)
         readonly property real nameBase: Finder.previewSlotTop + slotHeight + Finder.previewNameGap
 
@@ -645,7 +650,7 @@ FocusScope {
                     radius: width / 2
                     color: Finder.columnScrollThumb
                     opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
+                    Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
                 background: Rectangle {
                     visible: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1
@@ -790,6 +795,7 @@ FocusScope {
                 y: preview.nameBase - baselineOffset
                 width: preview.slotWidth
                 style: nameStyle
+                color: Finder.listPrimaryInk
                 text: preview.info.displayName || preview.info.name || ""
                 elide: Text.ElideMiddle
             }
@@ -810,6 +816,7 @@ FocusScope {
                 infoBase: preview.nameBase + Finder.previewKindGap + Finder.previewInfoGap
                 textX: preview.textX
                 valueRight: preview.rightInset
+                primaryInk: Finder.listPrimaryInk
                 rule: Finder.previewPaneRule
                 dates: [["Created", preview.times.created], ["Modified", preview.times.modified], ["Last opened", preview.times.opened]]
             }
