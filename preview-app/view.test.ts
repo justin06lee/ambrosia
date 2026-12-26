@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 // @ts-ignore: a plain module, shared with the QML
 import * as View from "./qml/view.mjs";
 
@@ -137,4 +139,27 @@ test("two pages book cover order puts page 0 solo on the right, then pairs 1-2 a
     expect(cover.tops).toEqual([0, 810, 810, 1620]);
     expect(View.layout(sizes, {}, 1, 10, 0).tops.length).toBe(4);
     expect(View.pageAt([], 50)).toBe(0);
+});
+
+test("control honesty: Preview Toolbar Markup matches canMarkup and every writable Settings Prefs key is consumed", () => {
+    const qmlDir = join(import.meta.dir, "qml");
+    const tb = readFileSync(join(qmlDir, "Toolbar.qml"), "utf8");
+    expect(tb).toContain("usable: toolbar.ready && toolbar.window.canMarkup");
+    expect(tb).not.toContain("toolbar.window.canMarkup || toolbar.window.pdf");
+
+    const sw = readFileSync(join(qmlDir, "SettingsWindow.qml"), "utf8");
+    const writtenKeys = new Set<string>();
+    for (const m of sw.matchAll(/Prefs\.([a-zA-Z0-9_]+)\s*=/g))
+        writtenKeys.add(m[1]!);
+    const allQml = readdirSync(qmlDir)
+        .filter(f => f.endsWith(".qml") && f !== "SettingsWindow.qml")
+        .map(f => readFileSync(join(qmlDir, f), "utf8"))
+        .join("\n");
+    // Strip the property alias/declaration lines in Prefs.qml so we only check real runtime consumers.
+    const consumerSrc = allQml.replace(/^\s*property\s+.*$/gm, "");
+    for (const key of writtenKeys) {
+        const re = new RegExp(`\\b(?:Prefs\\.)?${key}\\b`);
+        expect(re.test(consumerSrc)).toBe(true);
+    }
+    expect(sw).not.toContain("Prefs.show3DBounds");
 });

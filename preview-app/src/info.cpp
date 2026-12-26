@@ -166,19 +166,19 @@ QVariantList Info::picture(const QString &path)
     QVariantList rows = file(path);
     // A file system that keeps no time of birth says when it last changed.
     const QDateTime born = info.birthTime().isValid() ? info.birthTime() : info.lastModified();
-    rows.append(QVariant(row(QStringLiteral("Creation date:"), date(born))));
-    rows.append(QVariant(row(QStringLiteral("Modification date:"), date(info.lastModified()))));
+    rows.append(QVariant(row(QStringLiteral("Creation Date:"), date(born))));
+    rows.append(QVariant(row(QStringLiteral("Modification Date:"), date(info.lastModified()))));
     rows.append(QVariant(QVariantList()));
     const QImage picture = Edits::read(path);
     if (picture.isNull()) {
-        for (const char *label : {"Image size:", "Image DPI:", "Color model:", "ColorSync profile:"})
+        for (const char *label : {"Image Size:", "Image DPI:", "Color Model:", "ColorSync Profile:"})
             rows.append(QVariant(row(QString::fromLatin1(label), QString())));
         return rows;
     }
-    rows.append(QVariant(row(QStringLiteral("Image size:"), QStringLiteral("%1 × %2 pixels").arg(picture.width()).arg(picture.height()))));
+    rows.append(QVariant(row(QStringLiteral("Image Size:"), QStringLiteral("%1 × %2 pixels").arg(picture.width()).arg(picture.height()))));
     rows.append(QVariant(row(QStringLiteral("Image DPI:"), QStringLiteral("%1 pixels/inch").arg(number(dpi(picture.dotsPerMeterX()))))));
-    rows.append(QVariant(row(QStringLiteral("Color model:"), colorModel(picture))));
-    rows.append(QVariant(row(QStringLiteral("ColorSync profile:"), profile(picture))));
+    rows.append(QVariant(row(QStringLiteral("Color Model:"), colorModel(picture))));
+    rows.append(QVariant(row(QStringLiteral("ColorSync Profile:"), profile(picture))));
     return rows;
 }
 

@@ -2,20 +2,29 @@ import QtQuick
 import QtQuick.Controls.Basic as Controls
 import Ambrosia
 
-// A scroll bar as our lists draw it (Files' ListPane): a thin rounded thumb
-// that shows while the view moves or the pointer is on it, on no track.
+// Scrollbar for Preview's inspector and panes: shows a 10 pt translucent pill
+// thumb when Theme.scrollBars !== "whenScrolling" (matching macOS 27.3
+// Preview's inspector scroller) or a thin 6 pt overlay thumb while scrolling.
 Controls.ScrollBar {
     id: bar
 
-    policy: Controls.ScrollBar.AsNeeded
+    property bool inspectorOverlay: false
+    readonly property bool alwaysShown: Theme.scrollBars !== "whenScrolling"
+
+    policy: alwaysShown ? Controls.ScrollBar.AsNeeded : Controls.ScrollBar.AsNeeded
     padding: 3
+    topPadding: inspectorOverlay ? 3 : 3
+    bottomPadding: inspectorOverlay ? 3 : 3
+    rightPadding: 3
     contentItem: Rectangle {
-        implicitWidth: Theme.size.scrollbar.thin
+        implicitWidth: (bar.inspectorOverlay && bar.alwaysShown) ? 10 : Theme.size.scrollbar.thin
         implicitHeight: Theme.size.scrollbar.thin
         radius: Math.min(width, height) / 2
-        color: Theme.color.label.tertiary
+        color: (bar.inspectorOverlay && bar.alwaysShown)
+            ? (Theme.dark ? "#a3ffffff" : "#b8000000")
+            : Theme.color.label.tertiary
         // Nothing to scroll, no thumb (the pointer over it would show one).
-        opacity: bar.active && bar.size < 1 ? 1 : 0
+        opacity: bar.size < 0.999 && (bar.alwaysShown || bar.active) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
     }
     background: null
