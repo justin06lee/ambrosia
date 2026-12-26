@@ -17,16 +17,17 @@ Item {
     implicitHeight: 178
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
-    readonly property color ink: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnBg: dark ? "#353333" : "#ebebeb"
-    readonly property color segSelBg: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4f4d4d" : "#cdcdcd")
+    readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
+    readonly property color ink: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
+    readonly property color segSelBg: activeControls ? "#017aff" : (dark ? "#4f4d4d" : "#cdcdcd")
     readonly property color segSelInk: activeControls ? "#ffffff" : ink
     readonly property color segDiv: dark ? "#646363" : "#b4b4b4"
-    readonly property color trackBg: dark ? "#393838" : "#e6e6e6"
-    readonly property color trackFill: activeControls ? "#0d7eff" : (dark ? "#565454" : "#c5c5c5")
-    readonly property color tickBg: dark ? "#5a5959" : "#bdbdbd"
-    readonly property color chkOn: activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#434141" : "#dbdbdb")
-    readonly property color chkOff: dark ? "#393838" : "#e6e6e6"
+    readonly property color trackBg: dark ? "#3f3e3e" : "#f4f4f4"
+    readonly property color trackFill: activeControls ? "#017aff" : (dark ? "#565454" : "#c5c5c5")
+    readonly property color tickBg: dark ? "#5a5959" : "#e5e5e5"
+    readonly property color chkOn: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Rectangle {
@@ -35,7 +36,7 @@ Item {
 
         // Transition checkbox (0, 16)
         Rectangle {
-            x: 0; y: 16; width: 16; height: 16; radius: 4
+            x: 0; y: 16; width: 16; height: 16; radius: 4.5
             color: root.transitionEnabled ? root.chkOn : root.chkOff
             Canvas {
                 visible: root.transitionEnabled; anchors.fill: parent
@@ -49,34 +50,34 @@ Item {
             MouseArea { anchors.fill: parent; onClicked: root.transitionEnabled = !root.transitionEnabled }
         }
 
-        Text { x: 17.5; y: 17.5; width: 61.5; horizontalAlignment: Text.AlignRight; text: "Transition:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+        Text { x: 17.5; y: 18; width: 61; horizontalAlignment: Text.AlignRight; text: "Transition:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // Transition popup (84, 14.5, 108x24, r=7)
         Rectangle {
             x: 84; y: 14.5; width: 108; height: 24; radius: 7; color: root.btnBg
-            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
+            Text { x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             Canvas {
-                x: parent.width - 17; y: 6; width: 9; height: 12
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color s: root.ink; onSChanged: requestPaint()
                 onPaint: {
-                    var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
+                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
-                    c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
         }
 
-        Text { x: 37; y: 51.5; width: 42; horizontalAlignment: Text.AlignRight; text: "Speed:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+        Text { x: 32; y: 49.5; width: 46.5; horizontalAlignment: Text.AlignRight; text: "Speed:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
-        // Tick slider (84, 57, 108x3.5, r=1.75)
+        // Tick slider (84, 57, 108x4)
         Item {
             x: 84; y: 49; width: 108; height: 20
             Rectangle {
                 x: 0; y: 8; width: 108; height: 4; radius: 2
-                color: root.trackBg
+                color: root.dark ? root.trackBg : "transparent"
                 Rectangle {
                     x: 0; y: 0; width: Math.round(root.speedValue * 98) + 4; height: 4; radius: 2
                     color: root.trackFill
@@ -86,6 +87,7 @@ Item {
                 model: 5
                 delegate: Rectangle {
                     required property int index
+                    visible: root.dark
                     x: 4 + index * 24.5; y: 14.5
                     width: 2; height: 2; radius: 1
                     color: root.tickBg
@@ -96,14 +98,14 @@ Item {
                 width: 10; height: 17.5; radius: 5
                 color: "#ffffff"
                 border.width: root.dark ? 0 : 0.5
-                border.color: "#d4d4d4"
+                border.color: "#f4f4f4"
             }
         }
 
-        Text { x: 84; y: 68.5; text: "Fast"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10; renderType: Text.NativeRendering }
-        Text { x: 161; y: 68.5; text: "Slow"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 10; renderType: Text.NativeRendering }
+        Text { x: 84; y: 68.5; text: "Fast"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+        Text { x: 161; y: 68.5; text: "Slow"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
 
-        Text { x: 22; y: 87.5; width: 57; horizontalAlignment: Text.AlignRight; text: "Direction:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+        Text { x: 20; y: 86; width: 58.5; horizontalAlignment: Text.AlignRight; text: "Direction:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // U | D | L | R segmented control (102, 85.5, 85x20, r=5)
         Rectangle {
@@ -120,10 +122,13 @@ Item {
                         color: index === root.directionIndex ? root.segSelBg : "transparent"
                         Text {
                             anchors.centerIn: parent
+                            anchors.verticalCenterOffset: 0.5
                             text: ["U", "D", "L", "R"][index]
                             color: index === root.directionIndex ? root.segSelInk : root.ink
                             font.family: Theme.uiFont
                             font.pixelSize: 11
+                            font.weight: (index === root.directionIndex && root.activeControls) ? Font.Medium : Font.Normal
+                            font.variableAxes: ({ "opsz": 11 })
                             renderType: Text.NativeRendering
                         }
                         Rectangle {
@@ -137,6 +142,6 @@ Item {
             }
         }
 
-        Text { x: 29; y: 112.5; width: 50; horizontalAlignment: Text.AlignRight; text: "Preview:"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 12; renderType: Text.NativeRendering }
+        Text { x: 26; y: 111; width: 52.5; horizontalAlignment: Text.AlignRight; text: "Preview:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
     }
 }
