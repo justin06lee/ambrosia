@@ -16,6 +16,18 @@ Item {
     property bool activeControls: true
     property bool alwaysOpen: false
     property bool browseInView: false
+    property int folderViewTick: 0
+    readonly property var folderPref: {
+        void folderViewTick;
+        if (finder && finder.url && typeof Prefs !== "undefined" && typeof Prefs.folderView === "function")
+            return Prefs.folderView(finder.url);
+        return ({ view: alwaysOpen ? mode : "", browseIn: browseInView });
+    }
+    Connections {
+        target: typeof Prefs !== "undefined" ? Prefs : null
+        ignoreUnknownSignals: true
+        function onFolderViewsChanged() { sheet.folderViewTick += 1; }
+    }
     property string groupBy: "None"
     property int gridSpacing: 54
     property int textSize: 12
@@ -533,19 +545,41 @@ Item {
             width: 236
             height: sheet.bodyHeight
 
-            // Top section: Always open in / Browse in view (y = 0..56)
-            // Unavailable: per-folder view/browse persistence is not implemented yet.
+            // Top section: Always open in / Browse in view (y = 0..56),
+            // persisted per folder in files.conf via Prefs.setFolderView().
             MiniCheck {
+                id: alwaysOpenCheck
                 x: 20; y: 12
                 label: "Always open in " + sheet.viewLabel
-                checked: false
-                checkEnabled: false
+                checked: sheet.folderPref.view === sheet.mode
+                checkEnabled: true
+                onToggled: {
+                    const next = !checked;
+                    sheet.alwaysOpen = next;
+                    if (!next) sheet.browseInView = false;
+                    if (sheet.finder && sheet.finder.url && typeof Prefs !== "undefined" && typeof Prefs.setFolderView === "function") {
+                        if (next)
+                            Prefs.setFolderView(sheet.finder.url, sheet.mode, sheet.browseInView);
+                        else
+                            Prefs.clearFolderView(sheet.finder.url);
+                        sheet.folderViewTick += 1;
+                    }
+                }
             }
             MiniCheck {
+                id: browseInCheck
                 x: 30; y: 34
                 label: "Browse in " + sheet.viewLabel
-                checked: false
-                checkEnabled: false
+                checked: alwaysOpenCheck.checked && Boolean(sheet.folderPref.browseIn)
+                checkEnabled: alwaysOpenCheck.checked
+                onToggled: {
+                    const next = !checked;
+                    sheet.browseInView = next;
+                    if (sheet.finder && sheet.finder.url && typeof Prefs !== "undefined" && typeof Prefs.setFolderView === "function") {
+                        Prefs.setFolderView(sheet.finder.url, sheet.mode, next);
+                        sheet.folderViewTick += 1;
+                    }
+                }
             }
             HSep { y: 55.5 }
 

@@ -147,6 +147,12 @@ public:
     Q_INVOKABLE void usedScope(const QString &scope);
     Q_INVOKABLE QVariantMap viewDefaults() const;
     Q_INVOKABLE void saveViewDefaults(const QVariantMap &defaults);
+    // Per-folder "Always open in <view>" and "Browse in <view>" (View Options ⌘J),
+    // stored in files.conf as folderViewsJson and surviving restarts.
+    Q_INVOKABLE QVariantMap folderView(const QUrl &url) const;
+    Q_INVOKABLE QString effectiveViewFor(const QUrl &url) const;
+    Q_INVOKABLE void setFolderView(const QUrl &url, const QString &view, bool browseIn);
+    Q_INVOKABLE void clearFolderView(const QUrl &url);
 
     // Days a trashed item is kept while trashExpires.
     static constexpr int trashDays = 30;
@@ -160,6 +166,7 @@ Q_SIGNALS:
     void showAllExtensionsChanged();
     void hideExtensionChanged(const QUrl &url);
     void recentFoldersChanged();
+    void folderViewsChanged();
 
 private:
     explicit Prefs(QObject *parent = nullptr);

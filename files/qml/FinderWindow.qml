@@ -792,6 +792,13 @@ Window {
         return cut <= 7 && s.startsWith("file://") ? "file:///" : s.slice(0, cut);
     }
     property string reselect: ""
+    function applyFolderView(target) {
+        if (isPanel || searching) return;
+        if (typeof Prefs.effectiveViewFor !== "function") return;
+        const pref = Prefs.effectiveViewFor(target);
+        if (pref === "icon" || pref === "list" || pref === "column" || pref === "gallery")
+            view = pref;
+    }
     function show_(target, from) {
         searchShown(target);
         clearSelection();
@@ -799,6 +806,7 @@ Window {
         pending = null;
         if (from !== "" && from.toString().startsWith(target.toString()))
             reselect = safeDecode(from.toString().slice(target.toString().replace(/\/+$/, "").length + 1)).split("/")[0];
+        applyFolderView(target);
         columnRoot = target;
         galleryAt = 0;
         url = target;
@@ -1835,6 +1843,8 @@ Window {
     onVisibleChanged: if (visible) App.decorate(win, Finder.windowRadius)
     Component.onCompleted: {
         loadViewDefaults();
+        if (App.view === "")
+            applyFolderView(url);
         tabs = [tabState()];
         if (visible)
             App.decorate(win, Finder.windowRadius);

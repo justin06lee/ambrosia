@@ -70,10 +70,11 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         expect(ql).not.toContain("visible: look.picture || qlContextMenu.isPdf");
     });
 
-    test("Files ViewOptionsCard enables backed Label position Right & Background Picture and keeps unbacked controls disabled", () => {
+    test("Files ViewOptionsCard backs all four Icon-view controls (Label Right, Picture, Always open in, Browse in)", () => {
         const vo = readFileSync("files/qml/ViewOptionsCard.qml", "utf8");
-        expect(vo).toContain('label: "Always open in " + sheet.viewLabel\n                checked: false\n                checkEnabled: false');
-        expect(vo).toContain('label: "Browse in " + sheet.viewLabel\n                checked: false\n                checkEnabled: false');
+        expect(vo).toContain("Prefs.setFolderView(sheet.finder.url, sheet.mode");
+        expect(vo).toContain("Prefs.clearFolderView(sheet.finder.url)");
+        expect(vo).toContain("checkEnabled: alwaysOpenCheck.checked");
         expect(vo).toContain("sheet.finder.iconLabelRight = true");
         expect(vo).toContain('sheet.finder.iconBackgroundMode = "picture"');
         expect(vo).toContain("iconBackgroundPicture");
@@ -87,6 +88,110 @@ describe("Files Advanced relocated homes (Archive Utility Settings & System Sett
         const fw = readFileSync("files/qml/FinderWindow.qml", "utf8");
         expect(fw).toContain("property bool iconLabelRight: false");
         expect(fw).toContain('property string iconBackgroundPicture: ""');
+        expect(fw).toContain("Prefs.effectiveViewFor(target)");
+        expect(fw).toContain("applyFolderView(target)");
+        expect(fw).toContain("applyFolderView(url)");
+    });
+
+    test("per-folder Always open in / Browse in and viewDefaults survive restart via production FolderViewPrefs", () => {
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+        if (pkg.status !== 0) {
+            throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+        }
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-folderviews-"));
+        try {
+            const cpp = join(dir, "test_folderviews.cpp");
+            const bin = join(dir, "test_folderviews");
+            const headerPath = join(process.cwd(), "files/src/folderview.h");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QDir>
+#include <QSettings>
+#include <QUrl>
+#include <cstdio>
+#include <cstdlib>
+#include "${headerPath}"
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QString root = QString::fromUtf8(argv[1]);
+    const QString confPath = root + "/files.conf";
+    const QString photos = root + "/Photos";
+    const QString sub2026 = photos + "/2026";
+    const QString summer = sub2026 + "/Summer";
+    const QString docs = root + "/Docs";
+    QDir().mkpath(summer);
+    QDir().mkpath(docs);
+
+    const QUrl uPhotos = QUrl::fromLocalFile(photos);
+    const QUrl uSub = QUrl::fromLocalFile(sub2026);
+    const QUrl uSummer = QUrl::fromLocalFile(summer);
+    const QUrl uDocs = QUrl::fromLocalFile(docs);
+
+    // 1. Save "Always open in icon view" (browseIn=false) on Photos
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        FolderViewPrefs::set(s, uPhotos, "icon", false);
+    }
+    // Simulate restart (fresh QSettings instance)
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        const auto m = FolderViewPrefs::get(s, uPhotos);
+        check(m.value("view").toString() == "icon", "Photos saved view survives restart");
+        check(m.value("browseIn").toBool() == false, "Photos browseIn=false survives restart");
+        check(FolderViewPrefs::effectiveView(s, uPhotos) == "icon", "Photos opens in icon view");
+        check(FolderViewPrefs::effectiveView(s, uSub).isEmpty(), "Subfolder does not inherit when browseIn=false");
+        check(FolderViewPrefs::effectiveView(s, uDocs).isEmpty(), "Unrelated folder stays unset");
+    }
+
+    // 2. Enable "Browse in icon view" on Photos and override 2026 to column (browseIn=false)
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        FolderViewPrefs::set(s, uPhotos, "icon", true);
+        FolderViewPrefs::set(s, uSub, "column", false);
+    }
+    // Simulate restart
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        check(FolderViewPrefs::effectiveView(s, uPhotos) == "icon", "Photos opens in icon view");
+        check(FolderViewPrefs::effectiveView(s, uSub) == "column", "2026 direct override wins over ancestor browseIn");
+        check(FolderViewPrefs::effectiveView(s, uSummer) == "icon", "Summer inherits nearest ancestor with browseIn=true");
+        check(FolderViewPrefs::effectiveView(s, uDocs).isEmpty(), "Sibling folder unaffected by Photos browseIn");
+    }
+
+    // 3. Clear Photos rule and verify persistence across restart
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        FolderViewPrefs::clear(s, uPhotos);
+    }
+    {
+        QSettings s(confPath, QSettings::IniFormat);
+        check(FolderViewPrefs::effectiveView(s, uPhotos).isEmpty(), "Cleared Photos returns empty");
+        check(FolderViewPrefs::effectiveView(s, uSummer).isEmpty(), "Summer no longer inherits cleared ancestor");
+        check(FolderViewPrefs::effectiveView(s, uSub) == "column", "2026 entry remains intact");
+    }
+
+    std::printf("FOLDERVIEW_PREFS_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", cpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0) {
+                throw new Error(`clang++ failed:\n${compile.stderr}`);
+            }
+            const run = spawnSync(bin, [dir], { encoding: "utf8" });
+            expect(run.status).toBe(0);
+            expect(run.stdout).toContain("FOLDERVIEW_PREFS_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 
     test("saved archive and quickActionsDisabled choices in files.conf round-trip cleanly via QSettings IniFormat", () => {

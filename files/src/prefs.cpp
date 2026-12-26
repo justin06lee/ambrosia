@@ -1,5 +1,6 @@
 #include "prefs.h"
 
+#include "folderview.h"
 #include "places.h"
 
 #include <KConfig>
@@ -71,6 +72,7 @@ Prefs::Prefs(QObject *parent)
             m_watcher.addPath(conf);
         m_settings.sync();
         Q_EMIT changed();
+        Q_EMIT folderViewsChanged();
     };
     connect(&m_watcher, &QFileSystemWatcher::fileChanged, this, [reload](const QString &) { reload(); });
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [reload](const QString &) { reload(); });
@@ -405,6 +407,30 @@ void Prefs::saveViewDefaults(const QVariantMap &defaults)
     const QString json = QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(defaults)).toJson(QJsonDocument::Compact));
     m_settings.setValue(u"viewDefaultsJson"_s, json);
     m_settings.sync();
+    Q_EMIT changed();
+}
+
+QVariantMap Prefs::folderView(const QUrl &url) const
+{
+    return FolderViewPrefs::get(m_settings, url);
+}
+
+QString Prefs::effectiveViewFor(const QUrl &url) const
+{
+    return FolderViewPrefs::effectiveView(m_settings, url);
+}
+
+void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
+{
+    FolderViewPrefs::set(m_settings, url, view, browseIn);
+    Q_EMIT folderViewsChanged();
+    Q_EMIT changed();
+}
+
+void Prefs::clearFolderView(const QUrl &url)
+{
+    FolderViewPrefs::clear(m_settings, url);
+    Q_EMIT folderViewsChanged();
     Q_EMIT changed();
 }
 

@@ -49,6 +49,7 @@ qt_add_qml_module(ambrosia-files
         src/metadata.h src/metadata.cpp
         src/format.h src/format.cpp
         src/places.h src/places.cpp
+        src/folderview.h
         src/prefs.h src/prefs.cpp
         src/portal.h src/portal.cpp
         src/sortkey.h src/sortkey.cpp
