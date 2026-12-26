@@ -27,6 +27,7 @@ class AppleAccount : public QObject
     Q_PROPERTY(QVariantMap services READ services NOTIFY changed)
     Q_PROPERTY(QVariantMap counts READ counts NOTIFY changed)
     Q_PROPERTY(QVariantMap lastSync READ lastSync NOTIFY changed)
+    Q_PROPERTY(QVariantMap partial READ partial NOTIFY changed)
     Q_PROPERTY(QString driveDir READ driveDir NOTIFY changed)
     Q_PROPERTY(QString photosDir READ photosDir NOTIFY changed)
 
@@ -48,6 +49,7 @@ public:
     QVariantMap services() const { return m_services; }
     QVariantMap counts() const { return m_counts; }
     QVariantMap lastSync() const { return m_lastSync; }
+    QVariantMap partial() const { return m_partial; }
     QString driveDir() const { return m_driveDir; }
     QString photosDir() const { return m_photosDir; }
 
@@ -87,6 +89,7 @@ private:
     QVariantMap m_services;
     QVariantMap m_counts;
     QVariantMap m_lastSync;
+    QVariantMap m_partial;
     QString m_driveDir;
     QString m_photosDir;
 };

@@ -138,6 +138,7 @@ DEFAULT_STATE: dict[str, Any] = {
         "music": True,
     },
     "lastSync": {},
+    "partial": {},
     "counts": {
         "calendars": 0,
         "events": 0,
@@ -314,7 +315,7 @@ def load_state() -> dict[str, Any]:
             raw = json.loads(raw_text)
             if isinstance(raw, dict):
                 for k, v in raw.items():
-                    if k in ("services", "lastSync", "counts", "webservices") and isinstance(v, dict):
+                    if k in ("services", "lastSync", "partial", "counts", "webservices") and isinstance(v, dict):
                         state[k].update(v)
                     else:
                         state[k] = v
@@ -1208,6 +1209,75 @@ def _conflict_copy_path(dest: Path, remote_hash: str) -> Path | None:
             return None
     return None
 
+_RENAME_JOURNAL_NAME = ".ambrosia-rename-journal.json"
+
+def _recover_rename_journal(root: Path, entries: dict[str, Any] | None = None) -> None:
+    """Restore any leftover .ambrosia-rename-*.tmp files from an interrupted rename."""
+    journal_path = root / _RENAME_JOURNAL_NAME
+    raw = _read_regular_text(journal_path, 2 << 20)
+    if raw is not None:
+        try:
+            items = json.loads(raw)
+        except Exception:
+            items = []
+        if not isinstance(items, list):
+            items = []
+        remaining: list[dict[str, Any]] = []
+        for rec in reversed(items):
+            if not isinstance(rec, dict):
+                continue
+            tmp_name = str(rec.get("tmp") or "")
+            orig_name = str(rec.get("orig") or "")
+            dest_name = str(rec.get("dest") or "")
+            if (
+                not tmp_name.startswith(".ambrosia-rename-")
+                or not tmp_name.endswith(".tmp")
+                or "/" in tmp_name
+                or "\\" in tmp_name
+                or ".." in tmp_name
+            ):
+                continue
+            tmp_path = root / tmp_name
+            if not tmp_path.is_file() or tmp_path.is_symlink():
+                continue
+            orig_path = safe_child_path(root, orig_name, fallback="") if orig_name else None
+            dest_path = safe_child_path(root, dest_name, fallback="") if dest_name else None
+            try:
+                if orig_path is not None and not orig_path.exists():
+                    os.replace(tmp_path, orig_path)
+                elif dest_path is not None and not dest_path.exists():
+                    os.replace(tmp_path, dest_path)
+                else:
+                    remaining.append(rec)
+            except OSError:
+                remaining.append(rec)
+        if not remaining:
+            journal_path.unlink(missing_ok=True)
+        else:
+            remaining.reverse()
+            atomic_write_text(journal_path, json.dumps(remaining, indent=2) + "\n", mode=0o600)
+
+    # Also recover any unjournaled orphan .ambrosia-rename-*.tmp whose hash matches a missing entry.
+    if entries is not None and root.is_dir():
+        for cand in sorted(root.glob(".ambrosia-rename-*.tmp")):
+            if not cand.is_file() or cand.is_symlink():
+                continue
+            data = _read_regular_bytes(cand)
+            if data is None:
+                continue
+            h = _sha256_bytes(data)
+            for ent in entries.values():
+                if not isinstance(ent, dict) or ent.get("deletedLocally"):
+                    continue
+                if ent.get("hash") == h and ent.get("name"):
+                    orig_path = safe_child_path(root, str(ent["name"]), fallback="")
+                    if orig_path.name and not orig_path.exists():
+                        try:
+                            os.replace(cand, orig_path)
+                        except OSError:
+                            pass
+                        break
+
 def _stage_cloud_renames(
     entries: dict[str, Any],
     root: Path,
@@ -1216,8 +1286,13 @@ def _stage_cloud_renames(
 ) -> None:
     """Resolve unedited cloud renames, chains, and swaps via temp paths before downloads.
 
+    Crash-safe: recovers any prior interrupted rename journal first, writes a durable
+    journal before moving files, and rolls back on OSError so no file is stranded as a
+    hidden .ambrosia-rename-*.tmp or falsely marked deletedLocally.
     Never overwrites a locally edited or untracked file.
     """
+    _recover_rename_journal(root, entries)
+
     movable: list[tuple[str, Path, Path, dict[str, Any]]] = []
     seen_sources: set[str] = set()
     for key, dest in planned_items:
@@ -1245,41 +1320,83 @@ def _stage_cloud_renames(
     if not movable:
         return
 
-    staged: list[tuple[str, Path, Path, dict[str, Any], Path]] = []
     pid = os.getpid()
+    plan: list[tuple[str, Path, Path, dict[str, Any], Path]] = []
+    journal_records: list[dict[str, str]] = []
     for idx, (key, old_path, dest, prev) in enumerate(movable):
         tmp = root / f".ambrosia-rename-{pid}-{idx}-{time.monotonic_ns()}.tmp"
-        try:
-            os.replace(old_path, tmp)
-            staged.append((key, old_path, dest, prev, tmp))
-        except OSError:
-            continue
+        plan.append((key, old_path, dest, prev, tmp))
+        journal_records.append({
+            "key": key,
+            "orig": old_path.name,
+            "dest": dest.name,
+            "tmp": tmp.name,
+        })
 
-    for key, _old_path, dest, prev, tmp in staged:
-        if not dest.exists():
-            os.replace(tmp, dest)
-            prev["name"] = dest.name
-            entries[key] = prev
-        else:
-            # Destination is held by a locally edited or untracked file: never overwrite it.
-            # Move the staged unedited file beside dest as a conflict copy (at most once per hash)
-            # and clear ownership of dest so deleting dest later frees the slot cleanly.
-            prev_hash = str(prev.get("hash") or "")
-            if prev.get("conflictHash") != prev_hash:
-                cp = _conflict_copy_path(dest, prev_hash)
-                if cp is not None:
-                    os.replace(tmp, cp)
+    journal_path = root / _RENAME_JOURNAL_NAME
+    atomic_write_text(journal_path, json.dumps(journal_records, indent=2) + "\n", mode=0o600)
+
+    prev_snapshots = {key: json.loads(json.dumps(prev)) for key, _, _, prev, _ in plan}
+    staged: list[tuple[str, Path, Path, dict[str, Any], Path]] = []
+    moved_out: list[tuple[Path, Path]] = []  # (final_path, tmp_path)
+
+    def _rollback() -> None:
+        all_restored = True
+        for final_path, tmp_path in reversed(moved_out):
+            if final_path.exists() and not tmp_path.exists():
+                try:
+                    os.replace(final_path, tmp_path)
+                except OSError:
+                    all_restored = False
+        for _k, old_path, _d, _p, tmp_path in reversed(staged):
+            if tmp_path.exists() and not old_path.exists():
+                try:
+                    os.replace(tmp_path, old_path)
+                except OSError:
+                    all_restored = False
+        for k, snap in prev_snapshots.items():
+            entries[k] = snap
+        if all_restored:
+            journal_path.unlink(missing_ok=True)
+
+    try:
+        for item in plan:
+            _key, old_path, _dest, _prev, tmp = item
+            os.replace(old_path, tmp)
+            staged.append(item)
+
+        for key, _old_path, dest, prev, tmp in staged:
+            if not dest.exists():
+                os.replace(tmp, dest)
+                moved_out.append((dest, tmp))
+                prev["name"] = dest.name
+                entries[key] = prev
+            else:
+                # Destination is held by a locally edited or untracked file: never overwrite it.
+                # Move the staged unedited file beside dest as a conflict copy (at most once per hash)
+                # and clear ownership of dest so deleting dest later frees the slot cleanly.
+                prev_hash = str(prev.get("hash") or "")
+                if prev.get("conflictHash") != prev_hash:
+                    cp = _conflict_copy_path(dest, prev_hash)
+                    if cp is not None:
+                        os.replace(tmp, cp)
+                        moved_out.append((cp, tmp))
+                    else:
+                        tmp.unlink(missing_ok=True)
                 else:
                     tmp.unlink(missing_ok=True)
-            else:
-                tmp.unlink(missing_ok=True)
-            entries[key] = {
-                "name": dest.name,
-                "hash": "",
-                "rev": str(prev.get("rev") or ""),
-                "conflictHash": prev_hash,
-                "deletedLocally": False,
-            }
+                entries[key] = {
+                    "name": dest.name,
+                    "hash": "",
+                    "rev": str(prev.get("rev") or ""),
+                    "conflictHash": prev_hash,
+                    "deletedLocally": False,
+                }
+    except OSError:
+        _rollback()
+        raise
+
+    journal_path.unlink(missing_ok=True)
 
 def _sync_file_safely(
     entries: dict[str, Any],
@@ -1287,6 +1404,8 @@ def _sync_file_safely(
     dest: Path,
     fetch_bytes,
     remote_rev: str = "",
+    remote_keys: set[str] | None = None,
+    listing_complete: bool = False,
 ) -> str:
     prev = entries.get(key) if isinstance(entries.get(key), dict) else None
     old_name = str(prev.get("name") or "") if prev is not None else ""
@@ -1365,6 +1484,25 @@ def _sync_file_safely(
         atomic_write_bytes(dest, remote_bytes)
         entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
         return "updated"
+
+    # Safe-save replacement: if this is a new cloud ID taking over a filename whose
+    # previous owner is absent from a COMPLETE remote listing and the local file on
+    # disk is still untouched (matches that previous owner's hash), update in place.
+    if prev is None and listing_complete and remote_keys is not None:
+        replaced_owner: str | None = None
+        for other_key, other in entries.items():
+            if other_key == key or other_key in remote_keys:
+                continue
+            if not isinstance(other, dict) or other.get("deletedLocally"):
+                continue
+            if other.get("name") == dest.name and other.get("hash") == local_hash:
+                replaced_owner = other_key
+                break
+        if replaced_owner is not None:
+            atomic_write_bytes(dest, remote_bytes)
+            entries.pop(replaced_owner, None)
+            entries[key] = {"name": dest.name, "hash": remote_hash, "rev": rev, "deletedLocally": False}
+            return "updated"
 
     # Local file was edited (or pre-existed with different contents): never overwrite it.
     # Deliver at most one conflict copy per distinct cloud version so deleting or editing it sticks.
@@ -1599,7 +1737,9 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
     if code != 200:
         raise RuntimeError(f"iCloud Drive list failed (HTTP {code})")
     payload = json.loads(raw.decode("utf-8"))
-    items = payload[0].get("items", []) if isinstance(payload, list) and payload and isinstance(payload[0], dict) else []
+    folder_obj = payload[0] if isinstance(payload, list) and payload and isinstance(payload[0], dict) else {}
+    items = folder_obj.get("items", []) if isinstance(folder_obj.get("items"), list) else []
+    drive_partial = bool(folder_obj.get("partialData"))
     downloaded = 0
     conflicts = 0
     used_names: set[str] = set()
@@ -1623,6 +1763,7 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
         planned.append((item_key, dest, item, remote_rev))
 
     _stage_cloud_renames(entries, root, [(k, d) for k, d, _, _ in planned])
+    remote_keys = {k for k, _, _, _ in planned}
 
     for item_key, dest, item, remote_rev in planned:
         def _fetch_drive(it=item) -> bytes | None:
@@ -1641,7 +1782,10 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
             fcode, _, fbytes = _web_request(jar, dl_url)
             return fbytes if fcode == 200 else None
 
-        outcome = _sync_file_safely(entries, item_key, dest, _fetch_drive, remote_rev=remote_rev)
+        outcome = _sync_file_safely(
+            entries, item_key, dest, _fetch_drive,
+            remote_rev=remote_rev, remote_keys=remote_keys, listing_complete=not drive_partial,
+        )
         if outcome in ("downloaded", "updated"):
             downloaded += 1
         elif outcome == "conflict":
@@ -1650,7 +1794,8 @@ def sync_drive(state: dict[str, Any]) -> dict[str, Any]:
     count = sum(1 for p in root.rglob("*") if p.is_file() and not p.is_symlink() and not p.name.startswith("."))
     state["counts"]["driveFiles"] = count
     state["lastSync"]["drive"] = int(time.time())
-    return {"ok": True, "downloaded": downloaded, "conflicts": conflicts, "driveFiles": count}
+    state.setdefault("partial", {})["drive"] = drive_partial
+    return {"ok": True, "downloaded": downloaded, "conflicts": conflicts, "driveFiles": count, "partial": drive_partial}
 
 def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
     ck = state.get("webservices", {}).get("ckdatabasews", "")
@@ -1693,6 +1838,7 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
         planned.append((rec_key, dest, dl_url, remote_rev))
 
     _stage_cloud_renames(entries, root, [(k, d) for k, d, _, _ in planned])
+    remote_keys = {k for k, _, _, _ in planned}
 
     for rec_key, dest, dl_url, remote_rev in planned:
         def _fetch_photo(u=dl_url) -> bytes | None:
@@ -1701,7 +1847,10 @@ def sync_photos(state: dict[str, Any]) -> dict[str, Any]:
             fcode, _, fbytes = _web_request(jar, u)
             return fbytes if fcode == 200 else None
 
-        outcome = _sync_file_safely(entries, rec_key, dest, _fetch_photo, remote_rev=remote_rev)
+        outcome = _sync_file_safely(
+            entries, rec_key, dest, _fetch_photo,
+            remote_rev=remote_rev, remote_keys=remote_keys, listing_complete=not partial,
+        )
         if outcome in ("downloaded", "updated"):
             downloaded += 1
         elif outcome == "conflict":
@@ -1765,13 +1914,17 @@ def sync_notes(state: dict[str, Any]) -> dict[str, Any]:
         planned.append((rec_key, dest, md_bytes, remote_rev))
 
     _stage_cloud_renames(entries, ndir, [(k, d) for k, d, _, _ in planned], skip_path=_is_locally_locked_note)
+    remote_keys = {k for k, _, _, _ in planned}
 
     for rec_key, dest, md_bytes, remote_rev in planned:
         prev_note = entries.get(rec_key) if isinstance(entries.get(rec_key), dict) else None
         old_note = safe_child_path(ndir, str(prev_note.get("name") or ""), fallback="") if (prev_note and prev_note.get("name")) else None
         if _is_locally_locked_note(dest) or (old_note is not None and _is_locally_locked_note(old_note)):
             continue
-        outcome = _sync_file_safely(entries, rec_key, dest, lambda b=md_bytes: b, remote_rev=remote_rev)
+        outcome = _sync_file_safely(
+            entries, rec_key, dest, lambda b=md_bytes: b,
+            remote_rev=remote_rev, remote_keys=remote_keys, listing_complete=not partial,
+        )
         if outcome in ("downloaded", "updated", "unchanged", "renamed"):
             synced += 1
         elif outcome == "conflict":

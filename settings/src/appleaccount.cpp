@@ -96,6 +96,7 @@ void AppleAccount::loadFromDisk()
             m_services.clear();
             m_counts.clear();
             m_lastSync.clear();
+            m_partial.clear();
             Q_EMIT changed();
         }
         return;
@@ -118,6 +119,7 @@ void AppleAccount::loadFromDisk()
     m_services = obj.value(QStringLiteral("services")).toObject().toVariantMap();
     m_counts = obj.value(QStringLiteral("counts")).toObject().toVariantMap();
     m_lastSync = obj.value(QStringLiteral("lastSync")).toObject().toVariantMap();
+    m_partial = obj.value(QStringLiteral("partial")).toObject().toVariantMap();
     Q_EMIT changed();
 }
 
