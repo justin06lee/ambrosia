@@ -39,6 +39,7 @@ QtObject {
     readonly property int rowIconX: 18
     readonly property int rowLabelX: 44
     readonly property int icon: 20
+    readonly property int largeRowIcon: 26
     readonly property real iconRadius: 4.5
 
     // Traffic lights, in the sidebar's top corner: centred in the toolbar

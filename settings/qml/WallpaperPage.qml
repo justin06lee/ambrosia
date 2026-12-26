@@ -121,7 +121,7 @@ Item {
 
     Row {
         x: 186 + 306 - width
-        y: 99.5
+        y: 100.5
         spacing: 8
         PushButton {
             onWindow: true
@@ -136,7 +136,7 @@ Item {
     }
 
     Rectangle {
-        y: 140
+        y: 141
         width: parent.width
         height: 1
         color: Look.bandRule
@@ -146,12 +146,12 @@ Item {
         settings: root.settings
         underToolbar: false
         topPad: 0
-        y: 141
+        y: 142
         width: parent.width
         height: parent.height - y
 
         Column {
-            topPadding: 20
+            topPadding: 20.5
 
             Item {
                 width: Look.boxWidth

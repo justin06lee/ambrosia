@@ -54,9 +54,9 @@ Page {
         width: parent ? parent.width : Look.boxWidth
         height: 42
         PaneIcon {
-            x: 9.5
+            x: 10
             anchors.verticalCenter: parent.verticalCenter
-            size: 22
+            size: Look.icon
             glyph: catRow.iconInfo.glyph
             tint: catRow.iconInfo.tint
             glyphColor: catRow.iconInfo.tint === "white" ? (catRow.iconInfo.glyph === "photosIcon" ? "#007aff" : "#1d1d1f") : "white"
@@ -72,19 +72,21 @@ Page {
             anchors.right: sizeLabel.left
             anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
         }
         Label {
             id: sizeLabel
             anchors.right: catRow.busy ? parent.right : catInfo.left
             anchors.rightMargin: catRow.busy ? Look.boxPadding : 8
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 1.0
             color: Theme.color.label.secondary
             text: modelData.text
         }
         InfoButton {
             id: catInfo
             visible: !catRow.busy
-            x: parent.width - Look.boxPadding - width - 2
+            x: parent.width - 12 - width
             anchors.verticalCenter: parent.verticalCenter
             onClicked: {
                 page.shownCategory = catRow.modelData;
@@ -177,41 +179,43 @@ Page {
             Row {
                 x: Look.boxPadding
                 y: 68.5
-                spacing: 14
+                spacing: 10
                 Repeater {
                     model: page.knownCategories
                     Row {
                         required property var modelData
                         required property int index
                         visible: index < 4
-                        spacing: 5
+                        spacing: 4
                         Rectangle {
-                            y: 3.5
-                            width: 8
-                            height: 8
-                            radius: 4
+                            y: 3
+                            width: 7
+                            height: 7
+                            radius: 3.5
                             color: page.colors[parent.index % page.colors.length]
                         }
                         Label {
                             text: parent.modelData.name
                             style: Theme.text.caption
+                            font.pixelSize: 10
                             color: Theme.color.label.secondary
                         }
                     }
                 }
                 Row {
                     visible: page.anyCalculating
-                    spacing: 5
+                    spacing: 4
                     Rectangle {
-                        y: 3.5
-                        width: 8
-                        height: 8
-                        radius: 4
+                        y: 3
+                        width: 7
+                        height: 7
+                        radius: 3.5
                         color: Look.dark ? "#6f6f6e" : "#9d9d9d"
                     }
                     Label {
                         text: qsTr("Calculating…")
                         style: Theme.text.caption
+                        font.pixelSize: 10
                         color: Theme.color.label.secondary
                     }
                 }
@@ -225,9 +229,9 @@ Page {
             width: parent.width
             height: 94
             PaneIcon {
-                x: Look.boxPadding
-                y: 13
-                size: 28
+                x: 11
+                y: 14
+                size: Look.largeRowIcon
                 glyph: "cloud"
                 tint: "white"
                 glyphColor: "#2e9df7"
@@ -251,7 +255,7 @@ Page {
             PushButton {
                 id: icloudBtn
                 x: parent.width - Look.boxPadding - width
-                y: 8
+                y: 6
                 text: qsTr("Store in iCloud…")
                 onClicked: page.settings.choose("appleaccount")
             }
@@ -264,9 +268,9 @@ Page {
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Optimize Storage: Not available")
             PaneIcon {
-                x: Look.boxPadding
-                y: 13
-                size: 28
+                x: 11
+                y: 14
+                size: Look.largeRowIcon
                 glyph: "tvScreen"
                 tint: "black"
                 glyphColor: "white"
@@ -291,7 +295,7 @@ Page {
                 id: optUnavailable
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
-                y: 11
+                y: 9
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
             }
@@ -300,9 +304,9 @@ Page {
             width: parent.width
             height: 70
             PaneIcon {
-                x: Look.boxPadding
-                y: 13
-                size: 28
+                x: 11
+                y: 14
+                size: Look.largeRowIcon
                 glyph: "trashCan"
                 tint: "gray"
                 glyphColor: "white"
@@ -310,7 +314,7 @@ Page {
             Column {
                 x: Look.boxPadding + 28 + 10
                 y: 11
-                width: trashBtn.x - x - 14
+                width: trashBtn.x - x - 8
                 spacing: 2
                 Label { text: qsTr("Empty Trash automatically") }
                 Label {
@@ -326,7 +330,7 @@ Page {
             PushButton {
                 id: trashBtn
                 x: parent.width - Look.boxPadding - width
-                y: 8
+                y: 6
                 text: Storage.emptyTrash ? qsTr("Turn Off") : qsTr("Turn On…")
                 onClicked: Storage.emptyTrash = !Storage.emptyTrash
             }

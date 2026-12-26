@@ -73,9 +73,9 @@ Page {
                 width: parent ? parent.width : Look.boxWidth
                 height: 52
                 PaneIcon {
-                    x: Look.boxPadding
+                    x: 12.5
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 28
+                    size: Look.largeRowIcon
                     glyph: "general"
                     tint: "black"
                 }

@@ -333,10 +333,12 @@ Page {
             y: 11.5
             spacing: Look.footerSpacing
             PushButton {
+                onWindow: true
                 text: qsTr("Change Keyboard Type\u2026")
                 onClicked: if (App.hasModule("kcm_keyboard")) App.openModule("kcm_keyboard")
             }
             PushButton {
+                onWindow: true
                 text: qsTr("Set Up Keyboard\u2026")
                 onClicked: if (App.hasModule("kcm_keyboard")) App.openModule("kcm_keyboard")
             }

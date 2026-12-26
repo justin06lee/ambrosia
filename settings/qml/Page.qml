@@ -14,6 +14,7 @@ Flickable {
     // view the toolbar leaves the pane's name out, as System Settings does.
     property Item header: null
     property bool underToolbar: true
+    property bool softScrollEdge: false
     readonly property real toolbarInset: underToolbar ? Look.toolbar : 0
     property real topPad: Look.headingTop
     readonly property bool scrolled: contentY > 0.5
@@ -41,7 +42,7 @@ Flickable {
         active: page.moving || page.scrolling
         surface: "content"
         topPad: page.toolbarInset + 3
-        bottomPad: 1
+        bottomPad: 3
         rightPad: 3
     }
 }

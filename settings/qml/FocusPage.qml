@@ -154,9 +154,9 @@ Page {
         }
 
         PaneIcon {
-            x: 11.5
+            x: 12.5
             anchors.verticalCenter: parent.verticalCenter
-            size: 29
+            size: Look.largeRowIcon
             glyph: row.glyph
             tint: row.tint
         }

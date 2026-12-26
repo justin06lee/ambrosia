@@ -889,6 +889,7 @@ Page {
             y: 10
             spacing: 10
             PushButton {
+                onWindow: true
                 text: qsTr("More in Accessibility Settings\u2026")
                 onClicked: page.settings.choose("accessibility")
             }

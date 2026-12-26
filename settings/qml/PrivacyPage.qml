@@ -91,9 +91,9 @@ Page {
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Location Services: Not available")
             PaneIcon {
-                x: 9.5
+                x: 10
                 anchors.verticalCenter: parent.verticalCenter
-                size: 22
+                size: Look.icon
                 glyph: "locationArrow"
                 tint: "blue"
             }
@@ -140,9 +140,9 @@ Page {
                     border.color: Look.focusRing
                 }
                 PaneIcon {
-                    x: 9.5
+                    x: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 22
+                    size: Look.icon
                     glyph: row.modelData.glyph
                     tint: row.modelData.tint
                     glyphColor: row.modelData.glyphColor
@@ -185,7 +185,7 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Analytics & Improvements: Not available")
-            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "analyticsBars"; tint: "blue" }
+            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "analyticsBars"; tint: "blue" }
             Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Analytics & Improvements") }
             Label {
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
@@ -202,7 +202,7 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Advertising: Not available")
-            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "megaphone"; tint: "blue" }
+            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "megaphone"; tint: "blue" }
             Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Advertising") }
             Label {
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
@@ -222,7 +222,7 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("App Privacy Report: Not available")
-            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "sparkles"; tint: "purple" }
+            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "sparkles"; tint: "purple" }
             Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("App Privacy Report") }
             Label {
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
@@ -242,7 +242,7 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Location Access Report: Not available")
-            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "locationArrow"; tint: "blue" }
+            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "locationArrow"; tint: "blue" }
             Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Location Access Report") }
             Label {
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
@@ -259,12 +259,10 @@ Page {
     Box {
         FormRow {
             height: 37.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Allow applications from")
-            PopUpButton {
-                enabled: false
-                items: [{ text: qsTr("Not available"), value: "unavailable" }]
-                current: "unavailable"
-            }
+            value: qsTr("Not available")
         }
     }
     Box {
@@ -283,7 +281,7 @@ Page {
                 anchors.fill: parent; anchors.margins: 2; radius: 6
                 color: "transparent"; border.width: 2; border.color: Look.focusRing
             }
-            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "lockHouse"; tint: "gray" }
+            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "lockHouse"; tint: "gray" }
             Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Disk Encryption") }
             Label {
                 anchors.right: encChevron.left; anchors.rightMargin: 6
@@ -302,7 +300,7 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Background Security Improvements: Not available")
-            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "shieldCheck"; tint: "blue" }
+            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "shieldCheck"; tint: "blue" }
             Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Background Security Improvements") }
             Label {
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
@@ -321,7 +319,7 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Lockdown Mode: Not available")
-            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "privacy"; tint: "blue" }
+            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "privacy"; tint: "blue" }
             Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Lockdown Mode") }
             Label {
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
@@ -343,7 +341,7 @@ Page {
             color: Theme.color.label.secondary
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
-            text: qsTr("This computer can reduce your exposure to digital threats by applying security limits to apps and features. This is intended for people in high-risk situations, such as journalists, activists, and public figures.")
+            text: qsTr("Lockdown Mode is not available on this system. No additional app or feature restrictions are applied by this setting.")
         }
     }
     Item {
@@ -354,6 +352,7 @@ Page {
             y: 10
             spacing: 10
             PushButton {
+                onWindow: true
                 text: qsTr("Advanced\u2026")
                 onClicked: securitySheet.open = true
             }

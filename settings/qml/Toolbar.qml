@@ -15,6 +15,7 @@ Item {
     property bool showsTitle: true
     property Item backdropSource: null
     property bool scrolled: false
+    property bool softScrollEdge: false
 
     height: Look.toolbar
 
@@ -44,8 +45,8 @@ Item {
             live: true
         }
         // Progressive variable blur matching macOS 27.3 ScrollEdgeEffect:
-        // softer blur near the bottom hairline so scrolled rows stay faintly
-        // legible right above y=52, blending smoothly into stronger blur above.
+        // light blur & light veil near the bottom edge so scrolled rows stay
+        // faintly readable above y=52, blending into stronger blur above.
         MultiEffect {
             visible: toolbar.backdropSource !== null && !Theme.reduceTransparency
             x: 0
@@ -54,8 +55,8 @@ Item {
             height: parent.height + 24
             source: rawUnder
             blurEnabled: true
-            blur: 0.42
-            blurMax: 28
+            blur: 0.34
+            blurMax: 26
             autoPaddingEnabled: false
         }
         Item {
@@ -68,8 +69,8 @@ Item {
                 anchors.fill: parent
                 gradient: Gradient {
                     GradientStop { position: 0.00; color: "#ffffffff" }
-                    GradientStop { position: 0.55; color: "#f0ffffff" }
-                    GradientStop { position: 0.84; color: "#68ffffff" }
+                    GradientStop { position: 0.48; color: "#e4ffffff" }
+                    GradientStop { position: 0.78; color: "#58ffffff" }
                     GradientStop { position: 1.00; color: "#00ffffff" }
                 }
             }
@@ -90,8 +91,8 @@ Item {
                 height: parent.height + 24
                 source: rawUnder
                 blurEnabled: true
-                blur: 0.86
-                blurMax: 48
+                blur: 0.82
+                blurMax: 46
                 autoPaddingEnabled: false
             }
         }
@@ -101,23 +102,23 @@ Item {
                 GradientStop {
                     position: 0.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#b0353331" : "#ceffffff")
+                         : (Look.dark ? "#a8353331" : "#c4ffffff")
                 }
                 GradientStop {
-                    position: 0.58
+                    position: 0.55
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#96353331" : "#b8ffffff")
+                         : (Look.dark ? "#86353331" : "#a2ffffff")
                 }
                 GradientStop {
                     position: 1.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#76353331" : "#9cffffff")
+                         : (Look.dark ? "#60353331" : "#78ffffff")
                 }
             }
         }
     }
     Rectangle {
-        visible: toolbar.scrolled
+        visible: toolbar.scrolled && !toolbar.softScrollEdge
         x: Look.contentX
         y: Look.toolbar
         width: Math.max(0, parent.width - Look.contentX)
