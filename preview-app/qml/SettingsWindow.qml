@@ -15,9 +15,9 @@ PreferencesWindow {
     forceActive: App.active
     wide: 500
     tabPill: false
-    strip: dark ? "#2c2b2a" : "#ffffff"
-    ground: dark ? "#232221" : "#ffffff"
-    hairline: dark ? "#3f3d3d" : "#e5e5e5"
+    strip: dark ? "#2d2d2c" : "#ffffff"
+    ground: dark ? "#242323" : "#ffffff"
+    hairline: dark ? "#383636" : "#e5e5e5"
     title: tabs[current].title
     tabs: [
         { title: "General", glyph: "gear", page: general },
@@ -36,7 +36,7 @@ PreferencesWindow {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.letterSpacing: Theme.trackingFor(13)
-        font.variableAxes: ({ "opsz": 13 })
+        font.variableAxes: Theme.axesFor(13, settings.dark)
         renderType: Text.NativeRendering
     }
 
@@ -85,7 +85,7 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
@@ -137,7 +137,7 @@ PreferencesWindow {
                     onTextEdited: Prefs.annotationName = text
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     color: settings.colors.label.primary
                     selectionColor: Theme.textHighlight
                     selectedTextColor: settings.colors.label.primary
@@ -251,7 +251,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13, settings.dark)
                 renderType: Text.NativeRendering
             }
             PrefPopup {

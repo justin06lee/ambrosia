@@ -23,13 +23,12 @@ Rectangle {
     // A grab can ask for the key window's look.
     property bool forceActive: false
     readonly property bool key: (panel && panel.active) || forceActive
-    // The bar sits a little lighter than the panel's own ground in Dark (standard 32 pt = #312e2d/#393837).
-    property color band: dark ? (standard ? "#312e2d" : "#2c2b2a") : "#ffffff"
-    property color line: dark ? (standard ? "#393837" : "#363634") : "#e8e8e8"
-    // Lit lights are macOS 27.3 spherical glass orbs: crisp outer rim round
-    // a vertical gradient fill + subtle top specular highlight; [rim, fill top, fill mid, fill bot].
-    readonly property var closeGlass: dark ? ["#d4554c", "#fa655a", "#f45247", "#ef6b63"]
-                                           : ["#de463c", "#ff776e", "#fb766c", "#f78b84"]
+    // The bar sits a little lighter than the panel's own ground in Dark (standard 32 pt = #2d2d2c/#393837).
+    property color band: dark ? (standard ? "#2d2d2c" : "#2c2b2a") : "#ffffff"
+    property color line: dark ? (standard ? "#383636" : "#363634") : "#e8e8e8"
+    // Lit lights match kit/PreferencesWindow.qml macOS 27.3 orbs; [rim, fill top, fill mid, fill bot].
+    readonly property var closeGlass: dark ? ["#d8483e", "#f7594f", "#f45549", "#ef6961"]
+                                           : ["#de5248", "#fc7066", "#fa7e76", "#f7918a"]
     readonly property var zoomGlass: dark ? ["#1aa328", "#20c934", "#02bc00", "#1ac424"]
                                           : ["#2fb33c", "#84de5f", "#7ad453", "#7ed958"]
 
@@ -77,17 +76,9 @@ Rectangle {
                         radius: width / 2
                         gradient: Gradient {
                             GradientStop { position: 0.0; color: light.modelData.glass[1] }
-                            GradientStop { position: 0.55; color: light.modelData.glass[2] }
+                            GradientStop { position: 0.50; color: light.modelData.glass[2] }
                             GradientStop { position: 1.0; color: light.modelData.glass[3] }
                         }
-                    }
-                    Rectangle {
-                        x: bar.lightSize * 0.18
-                        y: bar.lightSize * 0.115
-                        width: bar.lightSize * 0.64
-                        height: Math.max(1.8, bar.lightSize * 0.2)
-                        radius: height / 2
-                        color: bar.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.16)
                     }
                 }
                 // Unlit / disabled orb matching macOS 27.3 Settings & utility panels.
@@ -137,7 +128,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: bar.standard ? 13 : 11
         font.weight: bar.standard ? 700 : 400
-        font.variableAxes: ({ "opsz": bar.standard ? 13 : 11 })
+        font.variableAxes: Theme.axesFor(bar.standard ? 13 : 11, bar.dark)
         font.letterSpacing: Theme.trackingFor(bar.standard ? 13 : 11)
         color: bar.standard ? (bar.key ? (bar.dark ? "#a4a2a2" : "#646464") : Look.titleInactive)
             : bar.key ? (bar.dark ? "#a3a2a1" : "#565656") : (bar.dark ? "#636261" : "#b5b5b5")

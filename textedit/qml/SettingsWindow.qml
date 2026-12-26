@@ -28,15 +28,16 @@ Window {
     readonly property bool looksActive: active || App.active
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ink: colors.label.primary
-    // True sRGB measured from live active macOS 27.3 Golden Gate TextEdit Settings (Dark & Light).
-    readonly property color ground: dark ? "#262423" : "#ffffff"
-    readonly property color boxFill: dark ? "#302d2c" : "#f8f8f8"
-    readonly property color boxEdge: dark ? "#4e4b4a" : "#efefef"
-    readonly property color face: dark ? "#42403f" : "#e7e7e7"
-    readonly property color restoreFace: dark ? "#393837" : "#efefef"
+    // Neutral Dark ground unified with PreferencesWindow (#242323 / #2d2d2c); Light #ffffff.
+    readonly property color ground: dark ? "#242323" : "#ffffff"
+    readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
+    readonly property color boxEdge: dark ? "#4a4948" : "#efefef"
+    readonly property color face: dark ? "#403f3e" : "#e7e7e7"
+    readonly property color restoreFace: dark ? "#383737" : "#efefef"
     readonly property color fieldFill: dark ? "#1a1919" : "#fefefe"
     readonly property color fieldEdge: dark ? "#3a3938" : "#e7e7e7"
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2b6f9e" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
+    property bool forceFocus: false
     property int tab: 0
 
     title: "Settings"
@@ -59,7 +60,7 @@ Window {
         font.pixelSize: 11
         font.weight: 400
         font.letterSpacing: Theme.trackingFor(11)
-        font.variableAxes: ({ "opsz": 11 })
+        font.variableAxes: Theme.axesFor(11, settings.dark)
         renderType: Text.NativeRendering
     }
     component Heading: Line {
@@ -97,7 +98,8 @@ Window {
             width: 14
             height: 14
             radius: 7
-            color: radio.chosen && settings.looksActive ? Theme.accent.bg
+            color: radio.chosen && settings.looksActive
+                 ? (Theme.accentName === "blue" ? (settings.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)
                  : radio.chosen ? (settings.dark ? "#545250" : "#d8d8d8")
                  : settings.dark ? "#474443" : "#e4e4e4"
             Rectangle {
@@ -113,13 +115,14 @@ Window {
             id: label
             x: 18
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: radio.text
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; onClicked: radio.picked() }
@@ -132,6 +135,7 @@ Window {
         property int value
         property int least: 1
         property int most: 999
+        property bool forcedFocus: false
         signal took(int value)
         x: 89
         y: mid - settings.bar - 12
@@ -140,15 +144,23 @@ Window {
         radius: 6
         color: settings.fieldFill
         border.width: 1
-        border.color: (Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : settings.fieldEdge
+        border.color: (input.activeFocus || field.forcedFocus) ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (settings.dark ? "#9a9a9a" : "#444444") : settings.fieldEdge)
         Rectangle {
-            visible: input.activeFocus
+            visible: input.activeFocus || field.forcedFocus
             anchors.fill: parent
             anchors.margins: -2.5
             radius: 7.5
             color: "transparent"
             border.width: 2.5
             border.color: settings.focusRing
+        }
+        Rectangle {
+            visible: field.forcedFocus && !input.activeFocus && input.text.length > 0
+            x: input.leftPadding - 1
+            anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(input.width - input.leftPadding - input.rightPadding + 2, input.contentWidth + 2)
+            height: 14
+            color: Theme.accentName === "blue" ? (settings.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
         }
         TextInput {
             id: input
@@ -164,7 +176,7 @@ Window {
             font.pixelSize: 11
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
             selectByMouse: true
             validator: IntValidator { bottom: 0; top: 9999 }
@@ -236,7 +248,7 @@ Window {
             font.pixelSize: 11
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
             selectByMouse: true
             activeFocusOnTab: true
@@ -297,13 +309,15 @@ Window {
         Text {
             id: pushLabel
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: push.big ? -1 : 0
+            anchors.verticalCenterOffset: push.big ? 0.5 : 0
             text: push.text
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: push.big ? 13 : 11
-            font.weight: push.big ? 500 : 400
+            font.weight: 400
             font.letterSpacing: Theme.trackingFor(push.big ? 13 : 11)
-            font.variableAxes: ({ "opsz": push.big ? 13 : 11 })
+            font.variableAxes: Theme.axesFor(push.big ? 13 : 11, settings.dark)
             renderType: Text.NativeRendering
         }
         MouseArea { id: pushTap; anchors.fill: parent; onClicked: push.clicked() }
@@ -322,8 +336,8 @@ Window {
             dark: settings.dark
             standard: true
             forceActive: settings.looksActive
-            band: settings.dark ? "#312e2d" : "#ffffff"
-            line: settings.dark ? "#393837" : "#e8e8e8"
+            band: settings.dark ? "#2d2d2c" : "#ffffff"
+            line: settings.dark ? "#383636" : "#e8e8e8"
             topLeftRadius: 16
             topRightRadius: 16
         }
@@ -365,13 +379,14 @@ Window {
                 border.color: settings.dark ? "#6e6c6a" : "#dcdcdc"
                 Text {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: parent.modelData
                     color: settings.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: on ? 500 : 400
                     font.letterSpacing: Theme.trackingFor(13)
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 MouseArea { anchors.fill: parent; onClicked: settings.tab = parent.index }
@@ -384,17 +399,17 @@ Window {
         visible: settings.tab === 0
         readonly property real buttonX: Math.max(127, 43 + Math.ceil(Math.max(plainLabel.implicitWidth, richLabel.implicitWidth)) + 7)
 
-        Heading { mid: 92.5; text: "Format" }
-        Line { x: 43; mid: 113; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: "Use the Format menu to choose settings for an open document." }
+        Heading { mid: 93; text: "Format" }
+        Line { x: 43; mid: 112; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: "Use the Format menu to choose settings for an open document." }
         Radio { mid: 131; text: "Rich text"; chosen: Prefs.rich; onPicked: Prefs.rich = true }
         // Beside the two (its box 7 right of its frame in the nib, as the others' are of theirs).
         Check { x: 210; mid: 131; text: "Wrap to page"; checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
-        Radio { mid: 148.5; text: "Plain text"; chosen: !Prefs.rich; onPicked: Prefs.rich = false }
+        Radio { mid: 149; text: "Plain text"; chosen: !Prefs.rich; onPicked: Prefs.rich = false }
 
-        Heading { mid: 175.5; text: "Window Size" }
-        Line { x: 43; mid: 197.5; text: "Width:" }
-        NumberField { mid: 197.5; value: Prefs.columns; least: 20; most: 400; onTook: (value) => Prefs.columns = value }
-        Line { x: 137; mid: 197.5; text: "characters" }
+        Heading { mid: 175; text: "Window Size" }
+        Line { x: 43; mid: 198; text: "Width:" }
+        NumberField { mid: 197.5; value: Prefs.columns; least: 20; most: 400; forcedFocus: settings.forceFocus; onTook: (value) => Prefs.columns = value }
+        Line { x: 137; mid: 198; text: "characters" }
         Line { x: 43; mid: 226; text: "Height:" }
         NumberField { mid: 226; value: Prefs.lines; least: 5; most: 200; onTook: (value) => Prefs.lines = value }
         Line { x: 137; mid: 226; text: "lines" }
@@ -413,7 +428,7 @@ Window {
         Heading { mid: 323; text: "Properties" }
         Text {
             x: 43
-            y: 333 - settings.bar
+            y: 333.5 - settings.bar
             width: 342
             height: 42
             wrapMode: Text.Wrap
@@ -427,7 +442,7 @@ Window {
             font.pixelSize: 11
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
         }
         Line { x: 43; mid: 390; text: "Author:" }
