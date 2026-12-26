@@ -665,13 +665,22 @@ Window {
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: panel.ink
+            strokeWidth: 1.05
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg {
+                path: "M3.1 9.6V4.4M1.8 5.7L3.1 4.4l1.3 1.3"
+            }
+        }
+        ShapePath {
+            strokeColor: panel.ink
             strokeWidth: 1.2
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg {
-                path: "M2.5 11.5V3M0.6 4.9L2.5 3l1.9 1.9"
-                    + "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z"
+                path: "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z"
             }
         }
         ShapePath {

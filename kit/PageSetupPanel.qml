@@ -149,7 +149,7 @@ Window {
         property bool printerIcon: false
         signal chosen(var value)
 
-        readonly property real iconLead: printerIcon ? 20 : 0
+        readonly property real iconLead: printerIcon ? 25 : 0
         height: 26
         width: iconLead + said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + 12 + 21
         activeFocusOnTab: true
@@ -165,43 +165,43 @@ Window {
         Shape {
             visible: chooser.printerIcon
             x: 0
-            y: 5
-            width: 16
-            height: 16
+            y: 3
+            width: 21
+            height: 20
             preferredRendererType: Shape.CurveRenderer
             // Top paper sheet
             ShapePath {
                 strokeColor: panel.dark ? "#8e8c8a" : "#8a8a8e"
-                strokeWidth: 0.75
+                strokeWidth: 0.8
                 fillColor: panel.dark ? "#d8d6d4" : "#f5f5f7"
-                PathSvg { path: "M4.3 2.0h7.4v4.5H4.3z" }
+                PathSvg { path: "M5.4 1.6h10.2v5.8H5.4z" }
             }
             // Filled grey printer chassis
             ShapePath {
                 strokeColor: panel.dark ? "#7d7b79" : "#68686c"
-                strokeWidth: 0.75
+                strokeWidth: 0.85
                 fillColor: panel.dark ? "#969492" : "#808084"
-                PathSvg { path: "M2.1 5.8h11.8a1.4 1.4 0 0 1 1.4 1.4v4.2a1.2 1.2 0 0 1-1.2 1.2H1.9a1.2 1.2 0 0 1-1.2-1.2V7.2a1.4 1.4 0 0 1 1.4-1.4z" }
+                PathSvg { path: "M2.4 6.8h16.2a1.7 1.7 0 0 1 1.7 1.7v5.4a1.5 1.5 0 0 1-1.5 1.5H2.2a1.5 1.5 0 0 1-1.5-1.5V8.5a1.7 1.7 0 0 1 1.7-1.7z" }
             }
             // Dark recessed output slot
             ShapePath {
                 strokeWidth: -1
                 fillColor: panel.dark ? "#4c4a48" : "#4e4e52"
-                PathSvg { path: "M3.2 9.4h9.6v2.1H3.2z" }
+                PathSvg { path: "M4.0 11.4h13.0v2.6H4.0z" }
             }
             // Front output paper sheet
             ShapePath {
                 strokeColor: panel.dark ? "#8a8886" : "#7e7e82"
-                strokeWidth: 0.75
+                strokeWidth: 0.8
                 fillColor: panel.dark ? "#e2e0de" : "#ffffff"
-                PathSvg { path: "M4.2 10.3h7.6v3.9H4.2z" }
+                PathSvg { path: "M5.2 12.6h10.6v5.8H5.2z" }
             }
-            // Paper lines & status dot
+            // Paper lines
             ShapePath {
                 strokeColor: panel.dark ? "#807e7c" : "#98989c"
-                strokeWidth: 0.7
+                strokeWidth: 0.8
                 fillColor: "transparent"
-                PathSvg { path: "M5.5 11.7h5.0M5.5 13.0h3.6" }
+                PathSvg { path: "M7.0 14.6h7.0M7.0 16.4h4.8" }
             }
         }
         Words {
@@ -328,13 +328,22 @@ Window {
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: panel.ink
+            strokeWidth: 1.05
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg {
+                path: "M3.1 9.6V4.4M1.8 5.7L3.1 4.4l1.3 1.3"
+            }
+        }
+        ShapePath {
+            strokeColor: panel.ink
             strokeWidth: 1.2
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             PathSvg {
-                path: "M2.5 11.5V3M0.6 4.9L2.5 3l1.9 1.9"
-                    + "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z"
+                path: "M8 1h6a1.5 1.5 0 0 1 1.5 1.500v9a1.5 1.5 0 0 1-1.5 1.5H8A1.500 1.5 0 0 1 6.500 11.500V2.500A1.500 1.5 0 0 1 8 1z"
             }
         }
         ShapePath {
@@ -394,11 +403,11 @@ Window {
                         anchors.fill: parent
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
-                            strokeColor: "#8f8f8f"
-                            strokeWidth: 1.25
+                            strokeColor: "#b8b8b8"
+                            strokeWidth: 1.0
                             fillColor: "transparent"
                             strokeStyle: ShapePath.DashLine
-                            dashPattern: [4.4, 3.6]
+                            dashPattern: [5.5, 4.5]
                             startX: leaf.edge
                             startY: leaf.edge
                             PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.edge }
@@ -621,15 +630,15 @@ Window {
                     Shape {
                         anchors.centerIn: parent
                         width: 14
-                        height: 18
+                        height: 22
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
                             strokeColor: panel.ink
-                            strokeWidth: 1.5
+                            strokeWidth: 1.55
                             fillColor: "transparent"
                             capStyle: ShapePath.RoundCap
                             joinStyle: ShapePath.RoundJoin
-                            PathSvg { path: "M3.2 6.8L7 3.2l3.8 3.6M3.2 11.2L7 14.8l3.8-3.6" }
+                            PathSvg { path: "M2.8 6.4L7 2.2l4.2 4.2M2.8 15.6L7 19.8l4.2-4.2" }
                         }
                     }
                     MouseArea {

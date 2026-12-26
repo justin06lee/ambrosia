@@ -157,7 +157,7 @@ Item {
                 Label {
                     anchors.right: parent.right
                     y: 1
-                    text: qsTr("Show All")
+                    text: qsTr("Show All (%1)").arg(1)
                     font.pixelSize: 12
                     color: Theme.color.label.secondary
                 }
@@ -187,7 +187,7 @@ Item {
                     width: 107.5
                     height: 71
                     radius: Look.tileRadius
-                    color: Look.box
+                    color: Look.dark ? "#313030" : "#f5f5f5"
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Add Photo…")
@@ -197,24 +197,24 @@ Item {
                     border.width: addPhotoTile.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                     border.color: addPhotoTile.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                     Glyph {
-                        x: 37
-                        y: 10
-                        size: 32
+                        x: 35.5
+                        y: 8.5
+                        size: 35
                         name: "addPhoto"
-                        color: Theme.color.label.tertiary
+                        color: Look.dark ? "#8e8e8e" : "#969696"
                     }
                     Rectangle {
-                        x: 59
-                        y: 25
-                        width: 13
-                        height: 13
-                        radius: 6.5
-                        color: Theme.color.label.tertiary
+                        x: 59.5
+                        y: 24.5
+                        width: 14
+                        height: 14
+                        radius: 7
+                        color: Look.dark ? "#8e8e8e" : "#969696"
                         Glyph {
                             anchors.centerIn: parent
-                            size: 11
+                            size: 11.5
                             name: "plus"
-                            color: Look.box
+                            color: addPhotoTile.color
                         }
                     }
                     Label {
@@ -222,7 +222,7 @@ Item {
                         y: 48.5
                         text: qsTr("Add Photo…")
                         style: Theme.text.footnote
-                        color: Theme.color.label.tertiary
+                        color: Look.dark ? "#a9a9a9" : "#858585"
                     }
                     MouseArea {
                         anchors.fill: parent
