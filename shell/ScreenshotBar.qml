@@ -51,8 +51,8 @@ Item {
         material: "clear"
         radius: 16
         tint: Theme.dark ? "#414141" : "#e3e3e3"
-        rimColor: Theme.dark ? "#5d5d5d" : "#f5f5f5"
-        edgeColor: Theme.dark ? "#191919" : "#b2b2b2"
+        rimColor: "transparent"
+        edgeColor: Theme.dark ? "#191919" : "#b3b3b3"
         shadow: Theme.color.shadow.popover
         ring: false
     }
@@ -223,7 +223,7 @@ Item {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
 
-                // Top-left corner + top edge dashes + top-right corner
+                // Top-left corner + top edge dashes + top-right corner + left edge + bottom-left & bottom dashes
                 ShapePath {
                     strokeColor: btn.glyphInk
                     strokeWidth: 1.75
@@ -231,26 +231,26 @@ Item {
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
                     // TL corner
-                    startX: 0.9; startY: 5.5
-                    PathQuad { x: 5.2; y: 0.9; controlX: 0.9; controlY: 0.9 }
+                    startX: 0.9; startY: 5.2
+                    PathQuad { x: 4.8; y: 0.9; controlX: 0.9; controlY: 0.9 }
                     // Top dash 1
-                    PathMove { x: 9.0; y: 0.9 }
-                    PathLine { x: 12.2; y: 0.9 }
+                    PathMove { x: 7.7; y: 0.9 }
+                    PathLine { x: 11.7; y: 0.9 }
                     // Top dash 2
-                    PathMove { x: 15.4; y: 0.9 }
-                    PathLine { x: 18.6; y: 0.9 }
+                    PathMove { x: 14.8; y: 0.9 }
+                    PathLine { x: 18.8; y: 0.9 }
                     // TR corner
-                    PathMove { x: 22.3; y: 0.9 }
-                    PathQuad { x: 26.6; y: 5.5; controlX: 26.6; controlY: 0.9 }
+                    PathMove { x: 21.8; y: 0.9 }
+                    PathQuad { x: 26.6; y: 5.2; controlX: 26.6; controlY: 0.9 }
                     // Left edge middle dash
-                    PathMove { x: 0.9; y: 9.2 }
-                    PathLine { x: 0.9; y: 12.3 }
+                    PathMove { x: 0.9; y: 8.3 }
+                    PathLine { x: 0.9; y: 12.6 }
                     // BL corner
-                    PathMove { x: 0.9; y: 16.0 }
-                    PathQuad { x: 5.2; y: 20.6; controlX: 0.9; controlY: 20.6 }
+                    PathMove { x: 0.9; y: 15.8 }
+                    PathQuad { x: 4.8; y: 20.6; controlX: 0.9; controlY: 20.6 }
                     // Bottom dash 1
-                    PathMove { x: 9.0; y: 20.6 }
-                    PathLine { x: 12.2; y: 20.6 }
+                    PathMove { x: 7.7; y: 20.6 }
+                    PathLine { x: 11.7; y: 20.6 }
                 }
 
                 // Right/bottom dashes shown only when there is no Record badge at BR
@@ -261,24 +261,26 @@ Item {
                     joinStyle: ShapePath.RoundJoin
                     fillColor: "transparent"
                     // Right edge middle dash
-                    startX: 26.6; startY: 9.2
-                    PathLine { x: 26.6; y: 12.3 }
+                    startX: 26.6; startY: 8.3
+                    PathLine { x: 26.6; y: 12.6 }
                     // Bottom dash 2
-                    PathMove { x: 15.4; y: 20.6 }
-                    PathLine { x: 18.6; y: 20.6 }
+                    PathMove { x: 14.8; y: 20.6 }
+                    PathLine { x: 18.8; y: 20.6 }
                     // BR corner
-                    PathMove { x: 26.6; y: 16.0 }
-                    PathQuad { x: 22.3; y: 20.6; controlX: 26.6; controlY: 20.6 }
+                    PathMove { x: 26.6; y: 15.8 }
+                    PathQuad { x: 21.8; y: 20.6; controlX: 26.6; controlY: 20.6 }
                 }
 
-                // Short stub dash on bottom-mid when Record badge is present
+                // Right-edge short dash above Record badge + full bottom dash 2 when Record badge is present
                 ShapePath {
                     strokeColor: btn.recordBadge ? btn.glyphInk : "transparent"
                     strokeWidth: 1.75
                     capStyle: ShapePath.RoundCap
                     fillColor: "transparent"
-                    startX: 15.2; startY: 20.6
-                    PathLine { x: 16.6; y: 20.6 }
+                    startX: 26.6; startY: 8.3
+                    PathLine { x: 26.6; y: 9.4 }
+                    PathMove { x: 14.8; y: 20.6 }
+                    PathLine { x: 18.4; y: 20.6 }
                 }
             }
 

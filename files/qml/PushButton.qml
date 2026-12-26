@@ -34,8 +34,8 @@ Rectangle {
         anchors.verticalCenterOffset: 0.5
         text: button.text
         font.weight: button.primary && button.enabled ? 600 : 400
-        color: !button.enabled ? (Theme.dark ? "#7d7c7b" : "#c0c0c0")
-                               : button.primary ? Theme.accent.fg : Theme.color.label.primary
+        color: !button.enabled ? (Theme.dark ? "#6a6968" : "#bebebe")
+                               : button.primary ? Theme.accent.fg : (Theme.dark ? "#e4e3e3" : "#282828")
     }
     MouseArea {
         id: tap
