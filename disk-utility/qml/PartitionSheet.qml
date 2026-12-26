@@ -41,7 +41,7 @@ Item {
     readonly property color wellFill: dark ? "#272423" : "#f8f8f8"
     readonly property color wellRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#848280" : "#787878")
-        : (dark ? "#363331" : "#e0e0e0")
+        : (dark ? "#222120" : "#e1e1e1")
     readonly property color fieldFill: dark ? "#191818" : "#fefefe"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
@@ -464,7 +464,7 @@ Item {
             x: 417; y: 307; width: 350; height: 24; radius: 6
             color: fmtMa.pressed ? sheet.btnPressed : sheet.wellBtnFace
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
+                x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 width: parent.width - 34; elide: Text.ElideRight
                 text: sheet.currentPart.format
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
@@ -556,7 +556,7 @@ Item {
             x: 489; y: 339; width: 67.5; height: 24; radius: 6
             color: unitMa.pressed ? sheet.btnPressed : sheet.wellBtnFace
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
+                x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 text: sheet.sizeUnit
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk; renderType: Text.NativeRendering
