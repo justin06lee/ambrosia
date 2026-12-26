@@ -42,7 +42,7 @@ Rectangle {
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color disFill: dark ? "#2f2f2f" : "#f7f7f7"
     readonly property color disInk: dark ? "#6d6d6d" : "#c3c3c3"
-    readonly property color applyFill: canApply ? (activeControls ? "#007aff" : btnFill) : disFill
+    readonly property color applyFill: canApply ? (activeControls ? "#017aff" : btnFill) : disFill
     readonly property color applyInk: canApply ? (activeControls ? "#ffffff" : bodyInk) : disInk
 
     component PermCheck: Item {
