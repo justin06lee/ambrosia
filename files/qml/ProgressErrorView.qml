@@ -13,6 +13,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property string message: ""
     property string iconSource: ""
     property bool applyToAll: false
@@ -24,8 +25,9 @@ Rectangle {
     signal buttonClicked(int index)
 
     readonly property color checkFill: applyToAll
-        ? (dark ? "#4c4b4b" : "#e2e2e2")
+        ? (activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2"))
         : (dark ? "#403f3f" : "#ebebeb")
+    readonly property color checkTick: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color checkInk: dark ? "#e5e5e5" : "#262626"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
@@ -62,7 +64,7 @@ Rectangle {
             Canvas {
                 anchors.fill: parent
                 visible: root.applyToAll
-                property color ink: root.checkInk
+                property color ink: root.checkTick
                 onInkChanged: requestPaint()
                 onPaint: {
                     var ctx = getContext("2d");
@@ -111,6 +113,7 @@ Rectangle {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: modelData.label
                 visible: modelData.label.length > 0
                 color: root.btnInk
