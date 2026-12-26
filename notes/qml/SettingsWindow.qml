@@ -74,20 +74,23 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.firstLine = value
             }
 
-            Name { text: "Default account:"; mid: 89 }
+            Name { text: "Default account:"; mid: 89; opacity: 0.5 }
+            // Unavailable: Notes stores locally and iCloud Notes sync is read-only.
             PrefPopup {
                 x: 157; y: 76.5; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
-                items: [{ text: "iCloud", value: "icloud" }, { text: "On My Mac", value: "local" }]
-                current: Prefs.defaultAccount
-                onChosen: (value) => Prefs.defaultAccount = value
+                items: [{ text: "On This Computer", value: "local" }]
+                current: "local"
+                enabled: false // Unavailable: local storage only; iCloud Notes sync is read-only
             }
             Text {
                 x: 163; y: 109
                 width: 360
-                text: "Siri uses this default account when creating notes."
+                wrapMode: Text.WordWrap
+                text: "Not available. Notes are stored locally; iCloud sync is read-only."
                 color: settings.colors.label.secondary
+                opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
@@ -145,6 +148,7 @@ PreferencesWindow {
                 text: "Automatically move checklist items to the bottom of the list as they are checked."
             }
 
+            // Unavailable: shared notes and mention notifications are not supported.
             PrefCheck {
                 x: 157; y: 327.5
                 dark: settings.dark
@@ -153,14 +157,16 @@ PreferencesWindow {
                 accent: settings.amber
                 checkInk: "#000000"
                 text: "Allow mention notifications"
-                checked: Prefs.mentionNotifications
-                onToggled: Prefs.mentionNotifications = !Prefs.mentionNotifications
+                checked: false
+                enabled: false // Unavailable: no shared-note mention notifications backend
             }
             Hint {
                 y: 348
-                text: "Receive notifications on this Mac when your name is mentioned in shared notes."
+                opacity: 0.65
+                text: "Not available. Shared notes and mention notifications are not supported."
             }
 
+            // Unavailable: local storage is always active and cannot be turned off.
             PrefCheck {
                 x: 158; y: 395.5
                 dark: settings.dark
@@ -169,12 +175,13 @@ PreferencesWindow {
                 accent: settings.amber
                 checkInk: "#000000"
                 text: "Enable the On My Mac account"
-                checked: Prefs.onMyMacAccount
-                onToggled: Prefs.onMyMacAccount = !Prefs.onMyMacAccount
+                checked: true
+                enabled: false // Unavailable: local storage is always active
             }
             Hint {
                 x: 178; y: 416
-                text: "Notes in On My Mac are stored on this computer. Disabling this account doesn’t affect your other notes."
+                opacity: 0.65
+                text: "Notes are always stored on this computer and cannot be disabled."
             }
 
             Rectangle { x: 20; y: 459; width: 508; height: 1; color: settings.ruleColor }
@@ -272,14 +279,15 @@ PreferencesWindow {
 
             Rectangle { x: 20; y: 528 + settings.darkExtra; width: 508; height: 1; color: settings.ruleColor }
 
-            Name { text: "Locked notes:"; mid: 558.5 + settings.darkExtra }
+            Name { text: "Locked notes:"; mid: 558.5 + settings.darkExtra; opacity: 0.5 }
+            // Unavailable: lockNote always uses a custom per-note ChaCha20-Poly1305 password, never login password.
             PrefPopup {
                 x: 157; y: 546.5 + settings.darkExtra; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
-                items: [{ text: "Use Login Password", value: "login" }, { text: "Use Custom Password", value: "custom" }]
-                current: Prefs.lockedNotesMode
-                onChosen: (value) => Prefs.lockedNotesMode = value
+                items: [{ text: "Use Custom Password", value: "custom" }]
+                current: "custom"
+                enabled: false // Unavailable: login-password locking is not implemented
             }
 
             Rectangle {

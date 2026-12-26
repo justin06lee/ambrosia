@@ -6,10 +6,9 @@ import Notes
 // The bar, 52 tall, in the three parts Notes has it: over the sidebar the
 // lights, New Folder and the button that shuts the sidebar; over the list
 // the folder's name and count and the list's options; over the note New
-// Note, the Format group (the Format menu and Checklist), what else can be
-// done with the note, and the search button, which opens into a field.
-// Table, Media, Markup, Writing Tools and Share are not here: nothing
-// behind them yet.
+// Note, the Format & Tools group (Format menu, Checklist, Table, Attach,
+// plus disabled Markup and Writing Tools where no backend exists yet),
+// Share + More, and the search button, which opens into a field.
 Item {
     id: toolbar
 
@@ -37,6 +36,7 @@ Item {
     // A round button on its own.
     component Round: Capsule {
         id: round
+        front: toolbar.front
         property alias glyph: button.glyph
         property alias glyphSize: button.glyphSize
         property alias usable: button.usable
@@ -62,7 +62,7 @@ Item {
         visible: toolbar.window.sidebarShown
         x: Look.sidebarWidth - Look.edge - 2 * Look.control - Look.gap
         glyph: "folderPlus"
-        glyphSize: 24
+        glyphSize: 23
         name: "New Folder"
         onClicked: toolbar.window.newFolder()
     }
@@ -70,7 +70,7 @@ Item {
         id: shut
         x: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.edge - Look.control : Look.lightsX + 3 * Look.lightPitch + 4
         glyph: "sidebar"
-        glyphSize: 23.5
+        glyphSize: 22.5
         name: toolbar.window.sidebarShown ? "Hide Folders" : "Show Folders"
         onClicked: toolbar.window.sidebarShown = !toolbar.window.sidebarShown
     }
@@ -115,22 +115,23 @@ Item {
         id: compose
         x: toolbar.noteX + Look.composeX
         glyph: "compose"
-        glyphSize: 22
+        glyphSize: 21
         name: "New Note"
         onClicked: toolbar.window.newNote()
     }
 
-    // 6-button macOS 26 Notes Format & Tools capsule (229 pt wide: Aa, Checklist,
-    // Table, Attach, Markup, Writing Tools).
+    // 6-button macOS 27.3 Notes Format & Tools capsule (228 pt interior / 229 pt outer:
+    // Aa, Checklist, Table, Attach, plus disabled Markup and Writing Tools).
     Capsule {
         id: group
+        front: toolbar.front
         x: Math.max(compose.x + Look.control + 12, Math.round(compose.x + Look.control + (more.x - (compose.x + Look.control) - width) / 2))
         y: Look.controlY
         visible: compose.x + Look.control + 12 + width < more.x - 10
         // Aa, as the Mac writes it.
         Item {
             id: formatBtn
-            width: 41
+            width: 40
             height: Look.control
             activeFocusOnTab: toolbar.window.editable
             Accessible.role: Accessible.Button
@@ -159,6 +160,7 @@ Item {
             Label {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
+                anchors.verticalCenterOffset: -0.75
                 text: "Aa"
                 font.pixelSize: 17
                 font.weight: 400
@@ -195,43 +197,46 @@ Item {
             width: 37
             window: toolbar.window
             glyph: "attach"
-            glyphSize: 22.5
+            glyphSize: 23.5
             usable: toolbar.window.editable
             Accessible.role: Accessible.Button
-            Accessible.name: "Attach"
-            onClicked: toolbar.window.formatShown = !toolbar.window.formatShown
+            Accessible.name: "Attach File"
+            onClicked: toolbar.window.attach()
         }
+        // Unavailable: inline drawing/markup canvas is not implemented yet.
         ToolButton {
             width: 37
             window: toolbar.window
             glyph: "markup"
             glyphSize: 22.5
-            usable: toolbar.window.editable
+            usable: false
             Accessible.role: Accessible.Button
             Accessible.name: "Markup"
-            onClicked: toolbar.window.formatShown = !toolbar.window.formatShown
+            Accessible.description: "Not available"
         }
+        // Unavailable: Apple Intelligence Writing Tools is not implemented.
         ToolButton {
             width: 38
             window: toolbar.window
             glyph: "writingTools"
-            glyphSize: 23.5
-            usable: toolbar.window.editable
+            glyphSize: 22.5
+            usable: false
             Accessible.role: Accessible.Button
             Accessible.name: "Writing Tools"
-            onClicked: toolbar.window.formatShown = !toolbar.window.formatShown
+            Accessible.description: "Not available"
         }
     }
 
-    // Shared Share + More (...) pill capsule (82 pt wide, matching macOS 26 Notes).
+    // Shared Share + More (...) pill capsule (81 pt interior / 82 pt outer, matching macOS 27.3 Notes).
     Capsule {
         id: more
+        front: toolbar.front
         visible: !toolbar.window.searching || toolbar.width >= 820
         x: (toolbar.searchExpanded ? finder.x : search.x) - Look.gap - width
         y: Look.controlY
-        width: 82
+        width: 81
         ToolButton {
-            width: 40
+            width: 41
             window: toolbar.window
             glyph: "share"
             glyphSize: 22.5
@@ -242,7 +247,7 @@ Item {
             onClicked: shareMenu.open(underShare)
         }
         ToolButton {
-            width: 42
+            width: 40
             window: toolbar.window
             glyph: "more"
             glyphSize: 19.5
@@ -258,7 +263,7 @@ Item {
         visible: !toolbar.searchExpanded
         x: toolbar.width - Look.edge - Look.control
         glyph: "search"
-        glyphSize: 21.5
+        glyphSize: 20.5
         name: "Search"
         onClicked: toolbar.focusSearch()
     }
@@ -266,6 +271,7 @@ Item {
     // Floating Liquid Glass search pill (always visible on wide windows, as macOS 26 Notes).
     Capsule {
         id: finder
+        front: toolbar.front
         visible: toolbar.searchExpanded
         x: Math.max(compose.x + Look.control + 12, toolbar.width - Look.edge - width)
         y: Look.controlY

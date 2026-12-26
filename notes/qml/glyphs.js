@@ -42,18 +42,18 @@ var glyphs = {
     },
     trash: { stroke: "M4.5 6.5h15M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7M6.3 6.5l.9 12.6a1.6 1.6 0 0 0 1.6 1.4h6.4a1.6 1.6 0 0 0 1.6-1.4l.9-12.6M10 10v7M14 10v7" },
     more: { fill: circle(5.0, 12, 1.85) + circle(12, 12, 1.85) + circle(19.0, 12, 1.85) },
-    search: { stroke: circle(10.5, 10.5, 6.6) + "M15.4 15.4L20.8 20.8", width: 1.8 },
+    search: { stroke: circle(10.5, 10.5, 6.6) + "M15.4 15.4L20.8 20.8", width: 1.45 },
     // A sheet with a crisp diagonal stylus across its top-right corner.
-    compose: { stroke: "M12.2 5.0H7.2a2.8 2.8 0 0 0-2.8 2.8v9.0a2.8 2.8 0 0 0 2.8 2.8h9.0a2.8 2.8 0 0 0 2.8-2.8v-5.0M10.8 13.2L19.6 4.4M10.8 13.2l-0.9 1.3 1.3-0.9", width: 1.55 },
+    compose: { stroke: "M12.2 5.0H7.2a2.8 2.8 0 0 0-2.8 2.8v9.0a2.8 2.8 0 0 0 2.8 2.8h9.0a2.8 2.8 0 0 0 2.8-2.8v-5.0M10.8 13.2L19.6 4.4M10.8 13.2l-0.9 1.3 1.3-0.9", width: 1.45 },
     // Two rows: a filled ticked disc and an open ring, each before a line.
     checklist: {
-        stroke: circle(5.8, 16.8, 3.2) + "M12.0 7.4h8.8M12.0 16.8h8.8",
-        fill: circle(5.8, 7.4, 3.6),
-        cut: "M4.3 7.5l1.1 1.1 2.1-2.3",
+        stroke: circle(5.8, 17.2, 3.2) + "M12.0 6.8h8.8M12.0 17.2h8.8",
+        fill: circle(5.8, 6.8, 3.6),
+        cut: "M4.3 6.9l1.1 1.1 2.1-2.3",
         width: 1.5,
     },
     // 2-column x 3-row table grid (matching macOS 27.3 Notes).
-    table: { stroke: rect(2.4, 5.0, 19.2, 14.0, 2.5) + "M2.4 9.7h19.2M2.4 14.3h19.2M12.0 5.0v14.0", width: 1.5 },
+    table: { stroke: rect(2.4, 4.3, 19.2, 15.4, 2.6) + "M2.4 9.4h19.2M2.4 14.6h19.2M12.0 4.3v15.4", width: 1.5 },
     // Paperclip (Attach), marker tip in circle (Markup), orbital loops + stylus (Writing Tools), Share tray.
     attach: { stroke: "M18.6 10.2l-7.8 7.8a4.1 4.1 0 0 1-5.8-5.8l8.6-8.6a2.7 2.7 0 0 1 3.8 3.8l-8.1 8.1a1.35 1.35 0 0 1-1.9-1.9l7.2-7.2", width: 1.45 },
     markup: { stroke: circle(12, 12, 8.6) + "M8.8 19.8L10.2 13.8H13.8L15.2 19.8M10.2 13.8L11.6 7.8a0.45 0.45 0 0 1 0.8 0L13.8 13.8M10.8 11.4H13.2", width: 1.5 },
@@ -61,9 +61,9 @@ var glyphs = {
         stroke: ellipse(12, 12, 8.6, 5.2, -32) + ellipse(12, 12, 8.6, 5.2, 32) + ellipse(12, 12, 8.2, 5.0, 90)
             + "M9.0 15.0L16.8 7.2M9.0 15.0l-0.9 1.5 1.5-0.9",
         fill: circle(18.6, 5.4, 1.05),
-        width: 1.3,
+        width: 1.2,
     },
-    share: { stroke: "M8.2 9.4H6.8a1.9 1.9 0 0 0-1.9 1.9v7.8a1.9 1.9 0 0 0 1.9 1.9h10.4a1.9 1.9 0 0 0 1.9-1.9v-7.8a1.9 1.9 0 0 0-1.9-1.9h-1.4M12 14.4V3.4M8.7 6.7L12 3.4 15.3 6.7", width: 1.5 },
+    share: { stroke: "M8.2 8.4H6.8a1.9 1.9 0 0 0-1.9 1.9v7.8a1.9 1.9 0 0 0 1.9 1.9h10.4a1.9 1.9 0 0 0 1.9-1.9v-7.8a1.9 1.9 0 0 0-1.9-1.9h-1.4M12 13.4V2.4M8.7 5.7L12 2.4 15.3 5.7", width: 1.5 },
     pin: { stroke: "M9 3.5h6M10 3.5v5.2l-2.6 3.6v1.4h9.2v-1.4L14 8.7V3.5M12 13.7v6.8" },
     lock: { stroke: rect(5.5, 10.5, 13, 9.5, 2.2) + "M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7", width: 1.7 },
     unlock: { stroke: rect(5.5, 10.5, 13, 9.5, 2.2) + "M8.2 10.5V7.8a3.8 3.8 0 0 1 7.4-1.2", width: 1.7 },
