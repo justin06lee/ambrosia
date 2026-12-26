@@ -32,6 +32,7 @@ set_source_files_properties(../kit/About.qml PROPERTIES QT_RESOURCE_ALIAS AboutP
 # The Colors panel (../kit; screencolor.h is the eyedropper).
 set_source_files_properties(../kit/ColorPanel.qml PROPERTIES QT_RESOURCE_ALIAS ColorPanel.qml)
 set_source_files_properties(../kit/Colors.qml PROPERTIES QT_RESOURCE_ALIAS Colors.qml QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(../kit/HelpMark.qml PROPERTIES QT_RESOURCE_ALIAS HelpMark.qml)
 qt_add_qml_module(ambrosia-settings
     URI Settings
     VERSION 1.0
@@ -70,6 +71,7 @@ qt_add_qml_module(ambrosia-settings
         ../kit/About.qml
         ../kit/ColorPanel.qml
         ../kit/Colors.qml
+        ../kit/HelpMark.qml
         qml/SettingsWindow.qml
         qml/MenuBar.qml
         qml/Appearance.qml

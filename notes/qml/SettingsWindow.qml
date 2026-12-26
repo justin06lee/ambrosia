@@ -32,7 +32,7 @@ PreferencesWindow {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.variableAxes: ({ "opsz": 13 })
+        font.variableAxes: Theme.axesFor(13, settings.dark)
         renderType: Text.NativeRendering
     }
     component Hint: Text {
@@ -43,7 +43,7 @@ PreferencesWindow {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.variableAxes: ({ "opsz": 11 })
+        font.variableAxes: Theme.axesFor(11, settings.dark)
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
         renderType: Text.NativeRendering
@@ -91,7 +91,7 @@ PreferencesWindow {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
-                font.variableAxes: ({ "opsz": 11 })
+                font.variableAxes: Theme.axesFor(11, settings.dark)
                 renderType: Text.NativeRendering
             }
 
@@ -224,10 +224,10 @@ PreferencesWindow {
                     model: 5
                     Rectangle {
                         required property int index
-                        x: Math.round(index * (sizeSlider.width - 20) / 4 + 9.5)
-                        y: 13
-                        width: 1; height: 3; radius: 0.5
-                        color: settings.dark ? "#555453" : "#c7c7c7"
+                        x: index * (sizeSlider.width - 20) / 4 + 9
+                        y: 14
+                        width: 2; height: 2; radius: 1
+                        color: settings.dark ? "#595858" : "#d1d1d1"
                     }
                 }
                 Rectangle {
@@ -276,16 +276,17 @@ PreferencesWindow {
             Rectangle {
                 id: changePwBtn
                 x: 157; y: 578.5 + settings.darkExtra
-                width: 141; height: 24; radius: 6
+                width: 143; height: 24; radius: 6
                 property string notice: ""
                 color: changePwMa.pressed ? (settings.dark ? "#4b4947" : "#dcdcdc") : settings.ctrlFill
                 Text {
                     anchors.centerIn: parent
+                    anchors.horizontalCenterOffset: -1
                     text: "Change Password…"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.weight: 400
-                    font.variableAxes: ({ "opsz": 13 })
+                    font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 MouseArea {
@@ -299,29 +300,18 @@ PreferencesWindow {
                 }
             }
 
-            Rectangle {
+            PrefHelpButton {
                 id: helpBtn
                 x: 504; y: 578.5 + settings.darkExtra
-                width: 24; height: 24; radius: 12
-                color: helpMa.pressed ? (settings.dark ? "#4b4947" : "#dcdcdc") : settings.ctrlFill
-                Text {
-                    anchors.centerIn: parent
-                    text: "?"
-                    color: settings.colors.label.primary
-                    font.family: Theme.uiFont; font.pixelSize: 13
-                    renderType: Text.NativeRendering
-                }
-                MouseArea {
-                    id: helpMa
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        changePwBtn.notice = changePwBtn.notice === ""
-                            ? "Notes are stored as Markdown files in ~/.local/share/ambrosia/notes. Changes here apply immediately."
-                            : "";
-                        if (changePwBtn.notice !== "")
-                            notesNoticeTimer.restart();
-                    }
+                dark: settings.dark
+                face: settings.ctrlFill
+                helpTitle: "Notes Help"
+                onClicked: {
+                    changePwBtn.notice = changePwBtn.notice === ""
+                        ? "Notes are stored as Markdown files in ~/.local/share/ambrosia/notes. Changes here apply immediately."
+                        : "";
+                    if (changePwBtn.notice !== "")
+                        notesNoticeTimer.restart();
                 }
             }
 

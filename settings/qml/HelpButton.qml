@@ -43,9 +43,8 @@ Rectangle {
             : Qt.alpha(Theme.accent.bg, Look.dark ? 0.55 : 0.42)
     }
 
-    Glyph {
+    HelpMark {
         anchors.centerIn: parent
-        name: "help"
         size: 18
         color: Theme.color.label.primary
     }
