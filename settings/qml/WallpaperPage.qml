@@ -98,17 +98,23 @@ Item {
             y: 37
             width: parent.width
             height: 37
+            enabled: false
+            opacity: 0.55
+            Accessible.role: Accessible.StaticText
+            Accessible.name: qsTr("Show on all Spaces: Not available")
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Show on all Spaces")
             }
-            Switch {
-                x: parent.width - Look.boxPadding - width
+            Label {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                checked: Preferences.all.wallpaperAllSpaces ?? true
-                onToggled: Preferences.set("wallpaperAllSpaces", !checked)
+                anchors.verticalCenterOffset: -0.5
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
     }
@@ -138,6 +144,7 @@ Item {
 
     Page {
         settings: root.settings
+        underToolbar: false
         topPad: 0
         y: 141
         width: parent.width
@@ -242,11 +249,21 @@ Item {
             }
             Item { width: 1; height: 29 }
 
-            Label {
+            Item {
+                width: Look.boxWidth
                 height: 26
-                text: qsTr("Colors")
-                style: Theme.text.headline
-                font.weight: 600
+                Label {
+                    text: qsTr("Colors")
+                    style: Theme.text.headline
+                    font.weight: 600
+                }
+                Label {
+                    anchors.right: parent.right
+                    y: 1
+                    text: qsTr("Show All (%1)").arg(root.colors.length)
+                    font.pixelSize: 12
+                    color: Theme.color.label.secondary
+                }
             }
             Row {
                 spacing: 10
@@ -293,6 +310,14 @@ Item {
                         chosen: root.current === modelData.color
                         onClicked: Preferences.wallpaper = modelData.color
                     }
+                }
+            }
+            Item {
+                width: Look.boxWidth
+                height: 36
+                HelpButton {
+                    anchors.right: parent.right
+                    y: 10
                 }
             }
         }

@@ -13,14 +13,85 @@ Page {
     Component.onCompleted: Storage.start()
     Component.onDestruction: Storage.stop()
 
+    function isSystemCategory(name) {
+        const key = (name ?? "").toLowerCase();
+        return key.includes("system") || key.includes("other users") || key === "ambrosia" || key === "macos";
+    }
+    readonly property var userCategories: (Storage.categories ?? []).filter(c => !isSystemCategory(c.name))
+    readonly property var systemCategories: (Storage.categories ?? []).filter(c => isSystemCategory(c.name))
+    readonly property var knownCategories: (Storage.categories ?? []).filter(c => c.bytes > 0)
+    readonly property bool anyCalculating: (Storage.categories ?? []).some(c => c.bytes < 0)
+    readonly property string freeText: {
+        const avail = Math.max(0, (Storage.total ?? 0) - (Storage.used ?? 0));
+        if (avail <= 0) return "";
+        if (avail >= 1e12) return (avail / 1e12).toFixed(2) + " TB";
+        if (avail >= 1e9) return (avail / 1e9).toFixed(2) + " GB";
+        if (avail >= 1e6) return (avail / 1e6).toFixed(1) + " MB";
+        return Math.round(avail / 1e3) + " KB";
+    }
+
     function iconFor(name) {
         const key = (name ?? "").toLowerCase();
         if (key.includes("application")) return { glyph: "appsA", tint: "gray" };
         if (key.includes("book")) return { glyph: "book", tint: "orange" };
         if (key.includes("developer")) return { glyph: "hammer", tint: "gray" };
         if (key.includes("document")) return { glyph: "docIcon", tint: "gray" };
+        if (key.includes("mail")) return { glyph: "mailEnvelope", tint: "blue" };
+        if (key.includes("message")) return { glyph: "chatBubble", tint: "green" };
+        if (key.includes("music")) return { glyph: "musicNote", tint: "white" };
+        if (key.includes("photo")) return { glyph: "photosIcon", tint: "white" };
         if (key.includes("trash")) return { glyph: "trashCan", tint: "gray" };
+        if (key.includes("other users")) return { glyph: "users", tint: "gray" };
+        if (key.includes("system")) return { glyph: "more", tint: "gray" };
         return { glyph: "general", tint: "gray" };
+    }
+
+    component CategoryRow: Item {
+        id: catRow
+        required property var modelData
+        readonly property var iconInfo: page.iconFor(modelData.name)
+        readonly property bool busy: modelData.bytes < 0
+        width: parent ? parent.width : Look.boxWidth
+        height: 42
+        PaneIcon {
+            x: 9.5
+            anchors.verticalCenter: parent.verticalCenter
+            size: 22
+            glyph: catRow.iconInfo.glyph
+            tint: catRow.iconInfo.tint
+            glyphColor: catRow.iconInfo.tint === "white" ? (catRow.iconInfo.glyph === "photosIcon" ? "#007aff" : "#1d1d1f") : "white"
+        }
+        Label {
+            x: 40
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
+            text: modelData.name
+        }
+        Spinner {
+            visible: catRow.busy
+            anchors.right: sizeLabel.left
+            anchors.rightMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        Label {
+            id: sizeLabel
+            anchors.right: catRow.busy ? parent.right : catInfo.left
+            anchors.rightMargin: catRow.busy ? Look.boxPadding : 8
+            anchors.verticalCenter: parent.verticalCenter
+            color: Theme.color.label.secondary
+            text: modelData.text
+        }
+        InfoButton {
+            id: catInfo
+            visible: !catRow.busy
+            x: parent.width - Look.boxPadding - width - 2
+            anchors.verticalCenter: parent.verticalCenter
+            onClicked: {
+                page.shownCategory = catRow.modelData;
+                Storage.loadCategory(catRow.modelData.name);
+                categorySheet.open = true;
+            }
+        }
     }
 
     Box {
@@ -49,6 +120,7 @@ Page {
                 color: Look.dark ? "#4f4d4c" : "#dbdbdb"
                 // Immediate used-space bar fill even while categories are still calculating
                 Rectangle {
+                    id: usedFill
                     visible: Storage.total > 0 && Storage.used > 0
                     width: Math.min(bar.width, Math.max(4, bar.width * Storage.used / Storage.total))
                     height: bar.height
@@ -60,7 +132,7 @@ Page {
                 }
                 Row {
                     Repeater {
-                        model: Storage.categories
+                        model: page.knownCategories
                         Rectangle {
                             required property var modelData
                             required property int index
@@ -80,6 +152,20 @@ Page {
                         }
                     }
                 }
+                Label {
+                    readonly property real freeX: Storage.total > 0 ? Math.min(bar.width, bar.width * Storage.used / Storage.total) : 0
+                    readonly property real freeW: bar.width - freeX
+                    visible: page.freeText !== "" && freeW >= 56
+                    x: freeX
+                    width: freeW
+                    height: bar.height
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    style: Theme.text.caption
+                    font.weight: 500
+                    color: Theme.color.label.primary
+                    text: page.freeText
+                }
                 Rectangle {
                     anchors.fill: parent
                     radius: bar.radius
@@ -93,7 +179,7 @@ Page {
                 y: 68.5
                 spacing: 14
                 Repeater {
-                    model: Storage.categories
+                    model: page.knownCategories
                     Row {
                         required property var modelData
                         required property int index
@@ -111,6 +197,22 @@ Page {
                             style: Theme.text.caption
                             color: Theme.color.label.secondary
                         }
+                    }
+                }
+                Row {
+                    visible: page.anyCalculating
+                    spacing: 5
+                    Rectangle {
+                        y: 3.5
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: Look.dark ? "#6f6f6e" : "#9d9d9d"
+                    }
+                    Label {
+                        text: qsTr("Calculating…")
+                        style: Theme.text.caption
+                        color: Theme.color.label.secondary
                     }
                 }
             }
@@ -157,6 +259,10 @@ Page {
         Item {
             width: parent.width
             height: 70
+            enabled: false
+            opacity: 0.55
+            Accessible.role: Accessible.StaticText
+            Accessible.name: qsTr("Optimize Storage: Not available")
             PaneIcon {
                 x: Look.boxPadding
                 y: 13
@@ -168,7 +274,7 @@ Page {
             Column {
                 x: Look.boxPadding + 28 + 10
                 y: 11
-                width: optBtn.x - x - 14
+                width: optUnavailable.x - x - 14
                 spacing: 2
                 Label { text: qsTr("Optimize Storage") }
                 Label {
@@ -181,12 +287,13 @@ Page {
                     text: qsTr("Save space by automatically removing movies and TV shows that you've already watched from this computer.")
                 }
             }
-            PushButton {
-                id: optBtn
-                x: parent.width - Look.boxPadding - width
-                y: 8
-                text: (Preferences.all.optimizeStorage ?? false) ? qsTr("Turn Off") : qsTr("Optimize…")
-                onClicked: optimizeSheet.open = true
+            Label {
+                id: optUnavailable
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                y: 11
+                color: Theme.color.label.secondary
+                text: qsTr("Not available")
             }
         }
         Item {
@@ -227,89 +334,28 @@ Page {
     }
 
     Box {
+        visible: page.userCategories.length > 0
         Repeater {
-            model: Storage.categories
-            Item {
-                id: catRow
-                required property var modelData
-                required property int index
-                readonly property var iconInfo: page.iconFor(modelData.name)
-                readonly property bool busy: modelData.bytes < 0
-                width: parent ? parent.width : Look.boxWidth
-                height: 42
-                PaneIcon {
-                    x: 9.5
-                    anchors.verticalCenter: parent.verticalCenter
-                    size: 22
-                    glyph: catRow.iconInfo.glyph
-                    tint: catRow.iconInfo.tint
-                }
-                Label {
-                    x: 40
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.5
-                    text: modelData.name
-                }
-                Spinner {
-                    visible: catRow.busy
-                    anchors.right: sizeLabel.left
-                    anchors.rightMargin: 6
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Label {
-                    id: sizeLabel
-                    anchors.right: catRow.busy ? parent.right : catInfo.left
-                    anchors.rightMargin: catRow.busy ? Look.boxPadding : 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.color.label.secondary
-                    text: modelData.text
-                }
-                InfoButton {
-                    id: catInfo
-                    visible: !catRow.busy
-                    x: parent.width - Look.boxPadding - width - 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    onClicked: {
-                        page.shownCategory = catRow.modelData;
-                        Storage.loadCategory(catRow.modelData.name);
-                        categorySheet.open = true;
-                    }
-                }
-            }
+            model: page.userCategories
+            CategoryRow {}
         }
     }
 
-    Sheet {
-        id: optimizeSheet
-        settings: page.settings
-        sheetWidth: 380
-        below: 20
-        onAccepted: {
-            Preferences.set("optimizeStorage", !(Preferences.all.optimizeStorage ?? false));
-            close();
+    Box {
+        visible: page.systemCategories.length > 0
+        Repeater {
+            model: page.systemCategories
+            CategoryRow {}
         }
-        Label {
-            font.weight: 600
-            text: qsTr("Optimize Storage")
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 24.5
+        HelpButton {
+            anchors.right: parent.right
+            y: 3
         }
-        Label {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            style: Theme.text.caption
-            color: Theme.color.label.secondary
-            text: qsTr("Automatically remove watched movies and TV shows when storage space is needed.")
-        }
-        trailing: [
-            PushButton {
-                text: qsTr("Cancel")
-                onClicked: optimizeSheet.close()
-            },
-            PushButton {
-                primary: true
-                text: (Preferences.all.optimizeStorage ?? false) ? qsTr("Turn Off") : qsTr("Optimize")
-                onClicked: optimizeSheet.accepted()
-            }
-        ]
     }
 
     Sheet {

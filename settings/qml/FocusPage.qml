@@ -12,8 +12,6 @@ Page {
     readonly property bool dndOn: Preferences.all.doNotDisturb ?? false
     readonly property string activeMode: dndOn ? String(Preferences.all.focusMode || "dnd") : ""
     readonly property double dndUntil: Number(Preferences.all.dndUntil ?? 0)
-    readonly property bool shareAcrossDevices: Preferences.all.focusShareAcrossDevices ?? true
-    readonly property bool focusStatusOn: Preferences.all.focusStatus ?? true
 
     readonly property var schedules: {
         try {
@@ -245,12 +243,11 @@ Page {
             height: 66
             contentOffset: 0.5
             firstLine: Look.switchHeight
+            enabled: false
+            opacity: 0.55
             label: qsTr("Share across devices")
             description: qsTr("Focus is shared across your devices, and turning one on for this device will turn it on for all of them.")
-            Switch {
-                checked: page.shareAcrossDevices
-                onToggled: Preferences.set("focusShareAcrossDevices", !page.shareAcrossDevices)
-            }
+            value: qsTr("Not available")
         }
     }
 
@@ -259,22 +256,10 @@ Page {
             id: focusStatusRow
             width: parent.width
             height: 68
-            activeFocusOnTab: true
-            Accessible.role: Accessible.CheckBox
-            Accessible.name: qsTr("Focus status")
-            Accessible.checked: page.focusStatusOn
-            Keys.onSpacePressed: (event) => { Preferences.set("focusStatus", !page.focusStatusOn); event.accepted = true; }
-            Keys.onReturnPressed: (event) => { Preferences.set("focusStatus", !page.focusStatusOn); event.accepted = true; }
-            Keys.onEnterPressed: (event) => { Preferences.set("focusStatus", !page.focusStatusOn); event.accepted = true; }
-            Rectangle {
-                visible: focusStatusRow.activeFocus
-                anchors.fill: parent
-                anchors.margins: 2
-                radius: 6
-                color: "transparent"
-                border.width: 2
-                border.color: Look.focusRing
-            }
+            enabled: false
+            opacity: 0.55
+            Accessible.role: Accessible.StaticText
+            Accessible.name: qsTr("Focus status: Not available")
             Label {
                 x: Look.boxPadding
                 y: 10.5
@@ -292,22 +277,11 @@ Page {
                 text: qsTr("When you give an app permission, it can share that you have notifications silenced when using Focus.")
             }
             Label {
-                x: statusChevron.x - width - 5
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 10.5
-                text: page.focusStatusOn ? qsTr("On") : qsTr("Off")
+                text: qsTr("Not available")
                 color: Theme.color.label.secondary
-            }
-            Glyph {
-                id: statusChevron
-                x: parent.width - Look.chevronRight - width + 3
-                anchors.verticalCenter: parent.verticalCenter
-                name: "chevronRight"
-                size: 14.5
-                color: Look.dark ? "#686767" : "#bfbfbf"
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: Preferences.set("focusStatus", !page.focusStatusOn)
             }
         }
     }

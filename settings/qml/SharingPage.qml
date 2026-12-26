@@ -29,14 +29,14 @@ Page {
         opacity: row.useSystemState ? 1.0 : 0.55
 
         PaneIcon {
-            x: Look.boxPadding
+            x: 11.5
             anchors.verticalCenter: parent.verticalCenter
-            size: 28
+            size: 29
             glyph: row.glyph
             tint: row.tint
         }
         Label {
-            x: 48
+            x: 52
             anchors.verticalCenter: parent.verticalCenter
             text: row.label
         }
@@ -52,7 +52,7 @@ Page {
             visible: row.useSystemState
             x: parent.width - Look.boxPadding - width
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
+            spacing: 8
             Switch {
                 anchors.verticalCenter: parent.verticalCenter
                 checked: row.checked
@@ -66,10 +66,12 @@ Page {
     }
 
     SectionHeading {
+        visible: page.settings.pane === "airdrop"
         first: true
         text: qsTr("AirDrop & Handoff")
     }
     Box {
+        visible: page.settings.pane === "airdrop"
         FormRow {
             icon: "airdrop"
             iconTint: "blue"
@@ -93,6 +95,7 @@ Page {
     }
 
     SectionHeading {
+        first: page.settings.pane !== "airdrop"
         text: qsTr("Content & Media")
     }
     Box {
@@ -124,45 +127,73 @@ Page {
     SectionHeading { text: qsTr("Advanced") }
     Box {
         ShareRow { key: "sharingRemoteMgmt"; label: qsTr("Remote Management"); glyph: "binoculars"; tint: "gray" }
-        FormRow {
-            visible: Sharing.remoteLoginAvailable
-            height: 52
-            icon: "computer"
-            iconTint: "gray"
-            label: qsTr("Remote Login")
-            description: qsTr("Log in to this computer from another: ssh %1@%2.local").arg(Sharing.user).arg(Sharing.hostname)
-            Switch {
-                checked: Sharing.remoteLogin
-                onToggled: {
-                    if (checked)
-                        stopConfirm.open = true;
-                    else
-                        Sharing.setRemoteLogin(true);
+        ShareRow {
+            key: "sharingRemoteLogin"; label: qsTr("Remote Login"); glyph: "terminal"; tint: "gray"
+            useSystemState: Sharing.remoteLoginAvailable
+            systemChecked: Sharing.remoteLogin
+            onSystemToggled: (next) => {
+                if (!next)
+                    stopConfirm.open = true;
+                else
+                    Sharing.setRemoteLogin(true);
+            }
+            addressHint: "ssh " + Sharing.user + "@" + Sharing.hostname + ".local"
+        }
+        ShareRow { key: "sharingRemoteScript"; label: qsTr("Remote Application Scripting"); glyph: "scriptScroll"; tint: "gray" }
+    }
+
+    Box {
+        Item {
+            width: parent.width
+            height: 37
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Local hostname")
+            }
+            Label {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                color: Theme.color.label.secondary
+                text: Sharing.hostname + ".local"
+            }
+        }
+        Item {
+            width: parent.width
+            height: 48
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                width: editHostBtn.x - x - 16
+                wrapMode: Text.WordWrap
+                style: Theme.text.caption
+                color: Theme.color.label.secondary
+                lineHeightMode: Text.FixedHeight
+                lineHeight: 14
+                text: qsTr("Computers on your local network can access your computer at this address.")
+            }
+            PushButton {
+                id: editHostBtn
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Edit…")
+                onClicked: {
+                    name.value = Sharing.hostname;
+                    name.text = Sharing.hostname;
+                    hostSheet.open = true;
                 }
             }
         }
     }
 
-    Box {
-        FormRow {
-            label: qsTr("Local hostname")
-            description: qsTr("Computers on your local network can access your computer at this address.")
-            Row {
-                spacing: 8
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.color.label.secondary
-                    text: Sharing.hostname + ".local"
-                }
-                PushButton {
-                    text: qsTr("Edit…")
-                    onClicked: {
-                        name.value = Sharing.hostname;
-                        name.text = Sharing.hostname;
-                        hostSheet.open = true;
-                    }
-                }
-            }
+    Item {
+        width: Look.boxWidth
+        height: 34.5
+        HelpButton {
+            anchors.right: parent.right
+            y: 12
         }
     }
 
@@ -191,10 +222,20 @@ Page {
                 label: infoSheet.titleText
                 Switch {
                     enabled: infoSheet.useSystem
-                    checked: infoSheet.useSystem && (infoSheet.prefKey === "sharingPrinter" ? Sharing.printerSharing : Sharing.screenSharing)
+                    checked: infoSheet.useSystem && (
+                        infoSheet.prefKey === "sharingPrinter" ? Sharing.printerSharing
+                        : infoSheet.prefKey === "sharingRemoteLogin" ? Sharing.remoteLogin
+                        : Sharing.screenSharing)
                     onToggled: {
                         if (infoSheet.prefKey === "sharingPrinter") Sharing.setPrinterSharing(!Sharing.printerSharing);
-                        else Sharing.setScreenSharing(!Sharing.screenSharing);
+                        else if (infoSheet.prefKey === "sharingRemoteLogin") {
+                            if (Sharing.remoteLogin) {
+                                infoSheet.close();
+                                stopConfirm.open = true;
+                            } else {
+                                Sharing.setRemoteLogin(true);
+                            }
+                        } else Sharing.setScreenSharing(!Sharing.screenSharing);
                     }
                 }
             }
