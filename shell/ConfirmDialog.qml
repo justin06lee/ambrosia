@@ -158,14 +158,14 @@ Item {
                 width: 64
                 height: 64
                 preferredRendererType: Shape.CurveRenderer
-                // macOS 27.3 power-in-ring icon (55×55 pt, center 29.75, 31.25):
+                // macOS 27.3 power-in-ring icon (55×55 pt, center 29.75, 31.75):
                 // outer closed ring (r=25.125, stroke 4.5) + inner open-top power symbol (r=12.125, stroke 3.7).
                 ShapePath {
                     strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
                     strokeWidth: 4.5
                     fillColor: "transparent"
                     PathAngleArc {
-                        centerX: 29.75; centerY: 31.25
+                        centerX: 29.75; centerY: 31.75
                         radiusX: 25.125; radiusY: 25.125
                         startAngle: 0; sweepAngle: 360
                     }
@@ -175,8 +175,8 @@ Item {
                     strokeWidth: 3.7
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
-                    startX: 29.75; startY: 18.85
-                    PathLine { x: 29.75; y: 29.65 }
+                    startX: 29.75; startY: 19.35
+                    PathLine { x: 29.75; y: 30.15 }
                 }
                 ShapePath {
                     strokeColor: Theme.dark ? "#b1b1b1" : "#838383"
@@ -184,7 +184,7 @@ Item {
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
                     PathAngleArc {
-                        centerX: 29.75; centerY: 31.25
+                        centerX: 29.75; centerY: 31.75
                         radiusX: 12.125; radiusY: 12.125
                         startAngle: -54; sweepAngle: 288
                     }
@@ -241,12 +241,11 @@ Item {
             color: Theme.dark ? "#e4e4e4" : "#272727"
         }
 
-        Item { visible: bodyText.visible; width: 1; height: 10 }
+        Item { visible: bodyText.visible; width: 1; height: 9.5 }
 
         Label {
             id: bodyText
             width: parent.width
-            topPadding: 0.5
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
@@ -294,11 +293,11 @@ Item {
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: Theme.accent.fg
-                        strokeWidth: 2.15
+                        strokeWidth: 2.0
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: "M3.4 8.5L6.5 11.7L12.6 4.4" }
+                        PathSvg { path: "M3.8 8.3L6.6 11.2L12.3 4.8" }
                     }
                 }
             }
