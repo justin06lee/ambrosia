@@ -19,7 +19,7 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color chkFill: limitLines
-        ? (activeControls ? (dark ? "#0d7eff" : "#0078fb") : (dark ? "#4c4b4b" : "#e2e2e2"))
+        ? (activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2"))
         : (dark ? "#403f3f" : "#ebebeb")
     readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color fieldFill: dark ? "#171717" : "#ffffff"
@@ -59,7 +59,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
