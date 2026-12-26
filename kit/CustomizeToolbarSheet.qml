@@ -13,7 +13,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: 0
-    color: dark ? "#2c2c2c" : "#ffffff"
+    color: dark ? "#2a2a2a" : "#ffffff"
 
     property string palettePrompt: "Drag your favorite items into the toolbar..."
     property string defaultSetPrompt: "... or drag the default set into the toolbar."
@@ -53,6 +53,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 500
+        font.letterSpacing: Theme.trackingFor(13)
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -65,6 +66,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 500
+        font.letterSpacing: Theme.trackingFor(13)
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -83,12 +85,13 @@ Rectangle {
     }
 
     Text {
-        x: 28; y: root.height - 40; width: 37.5; height: 16
+        x: 28; y: root.height - 39.5; width: 37.5; height: 16
         text: "Show"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 500
+        font.letterSpacing: Theme.trackingFor(13)
         font.variableAxes: ({ "opsz": 13 })
         verticalAlignment: Text.AlignVCenter
         renderType: Text.NativeRendering
@@ -96,7 +99,7 @@ Rectangle {
 
     Rectangle {
         id: modeBtn
-        x: 69.5; y: root.height - 44; width: 128.5; height: 24; radius: 6
+        x: 69; y: root.height - 44; width: 128.5; height: 24; radius: 6
         color: modeMa.pressed ? root.ctrlPressed : root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.a11yRim
@@ -129,12 +132,13 @@ Rectangle {
         }
 
         Text {
-            x: 12; y: 0; width: parent.width - 30; height: 24
+            x: 12; y: 0.5; width: parent.width - 30; height: 24
             text: root.displayMode
             color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 500
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             renderType: Text.NativeRendering
@@ -233,7 +237,7 @@ Rectangle {
     // Primary Done button (72×24, 28 pt from right, 20 pt from bottom)
     Rectangle {
         id: doneBtn
-        x: root.width - 100; y: root.height - 44; width: 72; height: 24; radius: 6
+        x: root.width - 99.5; y: root.height - 44; width: 72; height: 24; radius: 6
         color: root.activeControls
             ? (doneMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             : (doneMa.pressed ? root.ctrlPressed : root.ctrlFill)
@@ -261,6 +265,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 600
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }

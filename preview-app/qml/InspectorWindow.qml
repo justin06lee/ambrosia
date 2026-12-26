@@ -107,14 +107,14 @@ Item {
         return out;
     }
 
-    readonly property color bg: Look.dark ? "#302b27" : "#f0efee"
+    readonly property color bg: Look.dark ? "#302b28" : "#efefee"
     readonly property color leftRule: Theme.increaseContrast ? (Look.dark ? "#8a8581" : "#8c8b8a") : (Look.dark ? "#4e4945" : "#dbdad9")
-    readonly property color topRule: Theme.increaseContrast ? (Look.dark ? "#827d7a" : "#8c8b8a") : (Look.dark ? "#413c39" : "#dbdad9")
-    readonly property color segTrack: Look.dark ? "#4e4945" : "#e1e0e0"
+    readonly property color topRule: Theme.increaseContrast ? (Look.dark ? "#827d7a" : "#8c8b8a") : (Look.dark ? "#433c39" : "#dbdad9")
+    readonly property color segTrack: Look.dark ? "#4e4946" : "#e0e0e0"
     readonly property color segActive: Look.dark ? "#107fff" : "#0074fb"
     readonly property color segDivider: Look.dark ? "#6a6561" : "#c9c8c7"
-    readonly property color cardFill: Look.dark ? "#37322e" : "#eae9e8"
-    readonly property color rowRule: Theme.increaseContrast ? (Look.dark ? "#888480" : "#969696") : (Look.dark ? "#4e4a46" : "#e0e0e0")
+    readonly property color cardFill: Look.dark ? "#37322f" : "#e9e9e8"
+    readonly property color rowRule: Theme.increaseContrast ? (Look.dark ? "#888480" : "#969696") : (Look.dark ? "#4e4946" : "#e0e0e0")
     readonly property color labelInk: Look.dark ? "#ffffff" : "#000000"
     readonly property color valueInk: Look.dark ? "#898481" : "#8c8b8a"
 
@@ -163,15 +163,15 @@ Item {
                     Rectangle {
                         visible: segItem.index > 0 && !segItem.chosen && panel.tab !== panel.tabs[segItem.index - 1].key
                         x: 0
-                        y: 6
+                        y: 5
                         width: 1
-                        height: 16
+                        height: 18
                         color: panel.segDivider
                     }
                     Glyph {
                         anchors.centerIn: parent
                         name: segItem.modelData.glyph
-                        size: 16
+                        size: 17
                         color: segItem.chosen ? "#ffffff" : (Look.dark ? "#d6d4d2" : "#1d1d1d")
                     }
                     TapHandler { onTapped: panel.tab = segItem.modelData.key }
@@ -229,6 +229,7 @@ Item {
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
                                     font.weight: 500
+                                    font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.label
                                 }
@@ -237,6 +238,7 @@ Item {
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
                                     font.weight: 500
+                                    font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.value
                                 }
@@ -251,12 +253,12 @@ Item {
                                 }
 
                                 Text {
-                                    x: 10
-                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 10 : Math.round((36 - height) / 2))
+                                    x: 9.5
+                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 9.5 : Math.round((36 - height) / 2) - 0.5)
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: Look.dark ? 550 : 500
+                                    font.weight: 500
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     color: panel.labelInk
@@ -265,7 +267,7 @@ Item {
                                 Text {
                                     x: infoRow.wrapped ? 10 : Math.max(10 + labelMetrics.advanceWidth + 4, parent.width - 10 - width)
                                     width: infoRow.wrapped ? parent.width - 20 : Math.min(implicitWidth, parent.width - 20 - labelMetrics.advanceWidth - 4)
-                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 32 : Math.round((36 - height) / 2))
+                                    y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 31.5 : Math.round((36 - height) / 2) - 0.5)
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideMiddle
                                     text: panel.copiedRow === infoRow.modelData.label ? "Copied" : infoRow.modelData.value
