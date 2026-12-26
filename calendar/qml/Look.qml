@@ -102,9 +102,9 @@ QtObject {
     // By year: months four across, 227 apart from 27.5 across, 159.5 apart
     // from 120 down the window: the month's name in red, the weekdays'
     // letters 36 down, six rows 17.6 apart from 46 down; a month 199.5 wide.
-    readonly property real yearX: 28
+    readonly property real yearX: 27.5
     readonly property real yearY: 18.5
-    readonly property real yearMonth: 198.1
+    readonly property real yearMonth: 199.5
     readonly property real yearPitchX: 227
     readonly property real yearPitchY: 159.5
 
@@ -141,8 +141,8 @@ QtObject {
     readonly property color rim: hiContrast ? (dark ? "#66ffffff" : "#55000000") : (dark ? "#28ffffff" : "#20000000")
     readonly property color divider: hiContrast ? (dark ? "#787877" : "#9a9a9a") : (dark ? "#363635" : "#e5e5e5")
 
-    readonly property color capsule: dark ? "#504f4d" : "#fafafa"
-    readonly property color capsuleRim: borders ? (dark ? "#a09e9c" : "#66000000") : (dark ? "#6d6b69" : "#18000000")
+    readonly property color capsule: dark ? "#504f4d" : "#fbfbfb"
+    readonly property color capsuleRim: borders ? (dark ? "#a09e9c" : "#66000000") : (dark ? "#6d6b69" : "#12000000")
     readonly property color capsuleDivider: hiContrast ? (dark ? "#a8a7a4" : "#8a8a8a") : (dark ? "#83827f" : "#cfcfcf")
     readonly property color pill: dark ? "#646362" : "#e8e8e8"
     readonly property color navFill: dark ? "#19ffffff" : "#10000000"
@@ -158,7 +158,7 @@ QtObject {
     readonly property color text: dark ? "#e5e5e5" : "#2c2c2c"
     readonly property color textInactive: dark ? "#9f9e9c" : "#757575"
     readonly property color weekend: dark ? "#a8a7a7" : "#8b8b8b"
-    readonly property color otherMonth: dark ? "#646261" : "#b4b4b4"
+    readonly property color otherMonth: dark ? "#646261" : "#c5c5c5"
     readonly property color second: dark ? "#a9a8a8" : "#8b8b8b"
     readonly property color hourDigit: dark ? "#bcbcbc" : "#646464"
     readonly property color hourHalf: dark ? "#636366" : "#aeaeb2"
