@@ -166,7 +166,7 @@ Item {
     }
     Label {
         x: view.x + Look.viewWidth + Look.titleAfterView
-        y: Look.controlY + Look.control / 2 - height / 2
+        y: Look.controlY + Look.control / 2 - height / 2 - 0.5
         width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight

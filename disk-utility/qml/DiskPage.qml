@@ -13,7 +13,7 @@ Item {
     required property var window
     // { title, subtitle, third, icon, capacity, caption, bar, left, right }
     property var told: null
-    readonly property real inner: Math.max(1, width - 2 * Look.pad)
+    readonly property real inner: Math.max(1, width - Look.pad - Look.padRight)
     readonly property var parts: told?.bar ?? []
     readonly property real barWidth: Math.max(1, inner - Look.barInsetLeft - Look.barInsetRight)
     readonly property real total: parts.reduce((sum, part) => sum + part.bytes, 0)
@@ -53,7 +53,7 @@ Item {
         elide: Text.ElideRight
         text: page.told?.subtitle ?? ""
         font.pixelSize: 13
-        font.weight: Look.dark ? 500 : 400
+        font.weight: 400
         color: Look.note
     }
     Label {
@@ -63,14 +63,14 @@ Item {
         elide: Text.ElideRight
         text: page.told?.third ?? ""
         font.pixelSize: 11
-        font.weight: Look.dark ? 500 : 400
+        font.weight: 400
         color: Look.note
     }
 
     // The capacity, in its box.
     Rectangle {
         id: box
-        x: page.width - Look.pad - width
+        x: page.width - Look.padRight - width
         y: Look.boxY
         width: Look.boxWidth
         height: Look.boxHeight
@@ -80,16 +80,17 @@ Item {
         border.color: Look.boxRim
         Label {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: -1
             text: page.told?.capacity ?? ""
-            font.pixelSize: 17
-            font.weight: Look.dark ? 500 : 400
+            font.pixelSize: 18
+            font.weight: 400
             color: Look.note
         }
     }
     Label {
         visible: text !== ""
         x: box.x
-        y: box.y + box.height + 2.5
+        y: box.y + box.height + 2.0
         width: box.width
         horizontalAlignment: Text.AlignHCenter
         text: page.told?.caption ?? ""
@@ -174,23 +175,23 @@ Item {
                 border.color: Look.partLine(modelData.color)
             }
             Label {
-                x: 16.5
-                y: 5 - height / 2
+                x: 16
+                y: 6 - height / 2
                 width: parent.width - x
                 elide: Text.ElideRight
                 text: modelData.name
                 font.pixelSize: 11
-                font.weight: Look.dark ? 700 : 600
+                font.weight: 600
                 color: Look.text
             }
             Label {
-                x: 16.5
+                x: 16
                 y: 26 - height / 2
                 width: parent.width - x
                 elide: Text.ElideRight
                 text: modelData.text
                 font.pixelSize: 11
-                font.weight: Look.dark ? 500 : 400
+                font.weight: 400
                 color: Look.faint
             }
         }
@@ -236,23 +237,25 @@ Item {
                         height: Look.tableRow
                         Label {
                             id: name
-                            x: column.index === 0 ? Look.tablePad : Look.tablePad + 3
+                            x: column.index === 0 ? Look.tablePad : Look.tablePad - 0.5
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 0.5
                             text: row.modelData[0]
                             font.pixelSize: 11
-                            font.weight: Look.dark ? 500 : 400
+                            font.weight: 400
                             color: Look.text
                         }
                         Label {
                             x: name.x + name.implicitWidth + 6
-                            width: Math.max(0, parent.width - x - Look.tablePad + 1)
+                            width: Math.max(0, parent.width - x - Look.tablePad)
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 0.5
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideRight
                             text: row.modelData[1]
                             textFormat: Text.PlainText
                             font.pixelSize: 11
-                            font.weight: Look.dark ? 500 : 400
+                            font.weight: 400
                             color: Look.text
                         }
                         // The rule under it, short of the edges and of the

@@ -26,7 +26,7 @@ QtObject {
     readonly property int control: 36
     readonly property int controlY: 8
     readonly property real labelY: 54
-    readonly property real edge: 8
+    readonly property real edge: 6.5
     readonly property real toolGap: 0
     readonly property int lightsX: 19
     readonly property int lightsY: 19
@@ -64,12 +64,13 @@ QtObject {
     // the legend's last row: rows 31 apart, its halves split by a rule that
     // stops 10 short of top and bottom.
     readonly property int pad: 32
+    readonly property int padRight: 31
     readonly property int iconY: 24
     readonly property int icon: 64
-    readonly property real titleX: 114.5
+    readonly property real titleX: 114.0
     readonly property real titleBase: 46
-    readonly property real subtitleBase: 61.5
-    readonly property real thirdBase: 78.5
+    readonly property real subtitleBase: 63.5
+    readonly property real thirdBase: 79.5
     readonly property real boxY: 34.5
     readonly property int boxWidth: 120
     readonly property int boxHeight: 39
@@ -83,7 +84,7 @@ QtObject {
     readonly property int legendRow: 46
     readonly property int tableAfterLegend: 57
     readonly property int tableRow: 31
-    readonly property int tablePad: 11
+    readonly property int tablePad: 10
 
     // A sheet with a form (Erase): 485 wide, the picture 64 at 19, 19, the
     // words from 91; a field 256 by 24 from 145, its name ending at 138;
