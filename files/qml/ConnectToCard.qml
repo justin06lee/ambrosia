@@ -220,7 +220,6 @@ Item {
             Label {
                 x: 84
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 0.5
                 text: "Connect to Server"
                 font.pixelSize: 13
                 font.weight: 700
@@ -242,14 +241,14 @@ Item {
             width: 486
             height: 202
 
-            // Editable NSComboBox (outer rim 19, 19, 448×26, r=7)
+            // Editable NSComboBox (outer rim 20, 20, 446×24, r=7)
             Rectangle {
                 id: comboBox
                 readonly property bool focused: addressInput.activeFocus || sheet.forceFocus
-                x: 19
-                y: 19
-                width: 448
-                height: 26
+                x: 20
+                y: 20
+                width: 446
+                height: 24
                 radius: 7
                 color: sheet.fieldFill
                 border.width: 1
@@ -262,7 +261,7 @@ Item {
                     radius: comboBox.radius + 3
                     color: "transparent"
                     border.width: 3
-                    border.color: Theme.accentName === "blue" ? (sheet.dark ? "#3374a2" : "#8daef2") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
+                    border.color: Theme.accentName === "blue" ? (sheet.dark ? "#276c9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, sheet.dark ? 0.55 : 0.42)
                 }
 
                 TextInput {
@@ -325,11 +324,11 @@ Item {
                     color: sheet.dark ? "#a1a1a0" : "#9a9a9a"
                 }
 
-                // Right inner chevron pill (23×18, r=4.5)
+                // Right inner chevron pill (24×18, r=4.5)
                 Rectangle {
                     id: dropPill
                     anchors.right: parent.right
-                    anchors.rightMargin: 4
+                    anchors.rightMargin: 3
                     anchors.verticalCenter: parent.verticalCenter
                     width: 24
                     height: 18

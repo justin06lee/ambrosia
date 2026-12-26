@@ -150,7 +150,7 @@ Item {
         property string placeholder: ""
         property bool forceFocused: false
         function focusInput() { ti.forceActiveFocus(); }
-        height: 22
+        height: 24
         radius: 6
         color: sheet.fieldFill
         border.width: 1
@@ -159,8 +159,8 @@ Item {
         Rectangle {
             visible: ti.activeFocus || mf.forceFocused
             anchors.fill: parent
-            anchors.margins: -3
-            radius: mf.radius + 3
+            anchors.margins: -2
+            radius: mf.radius + 2
             color: "transparent"
             border.width: 3
             border.color: sheet.focusRing
@@ -235,9 +235,10 @@ Item {
         color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
 
         Label {
-            x: 9
+            x: 9.5
             width: parent.width - 26
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             elide: Text.ElideRight
             text: mp.label
             font.pixelSize: 11
@@ -249,18 +250,18 @@ Item {
             anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter
             width: 10
-            height: 16
+            height: 11
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
                 ctx.strokeStyle = sheet.btnInk;
-                ctx.lineWidth = 1.3;
+                ctx.lineWidth = 1.4;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(2.2, 6.2); ctx.lineTo(5.0, 3.4); ctx.lineTo(7.8, 6.2);
-                ctx.moveTo(2.2, 9.8); ctx.lineTo(5.0, 12.6); ctx.lineTo(7.8, 9.8);
+                ctx.moveTo(2.5, 4.2); ctx.lineTo(5.0, 1.8); ctx.lineTo(7.5, 4.2);
+                ctx.moveTo(2.5, 6.8); ctx.lineTo(5.0, 9.2); ctx.lineTo(7.5, 6.8);
                 ctx.stroke();
             }
         }
@@ -337,7 +338,7 @@ Item {
         // Top 25 pt header ("Rename Finder Items:")
         Label {
             x: 20
-            y: 5
+            y: 4.5
             text: "Rename Finder Items:"
             font.pixelSize: 13
             font.weight: sheet.labelWeight
@@ -368,9 +369,9 @@ Item {
             visible: sheet.mode === "replace"
             x: 0; y: 25; width: parent.width; height: 67
             Label { x: 20; y: 41.5; text: "Find:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
-            MiniField { id: findInput; x: 53; y: 37; width: 157; height: 22; forceFocused: sheet.forceFocus }
+            MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24; forceFocused: sheet.forceFocus }
             Label { x: 237; y: 41.5; text: "Replace with:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
-            MiniField { id: replaceInput; x: 313; y: 37; width: 157; height: 22 }
+            MiniField { id: replaceInput; x: 313; y: 36; width: 157; height: 24 }
         }
 
         // Mode 2: Add Text (y=25..63)
