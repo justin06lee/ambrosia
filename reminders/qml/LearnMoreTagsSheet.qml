@@ -46,7 +46,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -62,7 +62,7 @@ Item {
         radius: sheet.matchNib ? 0 : 12
         color: sheet.ground
         border.width: sheet.matchNib ? 0 : 1
-        border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
+        border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
         MouseArea {
@@ -120,7 +120,7 @@ Item {
             Text { x: 20; y: 432; width: 474; text: "Lists are a great way to organize your reminders into broad areas like work or home. Tags work well for more specific categories like #NewProject or #Renovation — or activities like #Calls or #Emails."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
             Text { x: 20; y: 496; width: 474; height: 19; text: "Adding Tags"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Text { x: 20; y: 531; width: 474; text: "• Click # from the quick toolbar, then type a keyword. You can also add a tag directly in the reminder title by typing the # sign.\n• Look out for tag suggestions in the Quick Toolbar as you type."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+            Text { x: 23.5; y: 531.5; width: 470.5; text: "• Click # from the quick toolbar, then type a keyword. You can also add a tag directly in the reminder title by typing the # sign.\n• Look out for tag suggestions in the Quick Toolbar as you type."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
             Text { x: 20; y: 595; width: 474; height: 19; text: "The Tag Browser"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Text { x: 20; y: 630; width: 474; text: "Any tag you create is automatically added as a button in the tag browser."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
@@ -130,20 +130,20 @@ Item {
                 x: 20; y: 662; width: 246; height: 84; radius: 8
                 color: sheet.dark ? "#1c1c1e" : "#ffffff"; border.width: 1; border.color: sheet.dark ? "#404044" : "#dcdcdd"
                 Row {
-                    x: 14; y: 14; spacing: 8
-                    Rectangle { width: 58; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Rectangle { x: 10; y: 8; width: 38; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
-                    Rectangle { width: 88; height: 22; radius: 6; color: "#0a84ff"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering } Rectangle { x: 22; y: 8; width: 54; height: 6; radius: 3; color: "#66b2ff" } }
-                    Rectangle { width: 56; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering } Rectangle { x: 20; y: 8; width: 26; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
+                    x: 12; y: 12; spacing: 8
+                    Rectangle { width: 68; height: 26; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Rectangle { x: 10; y: 10; width: 48; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
+                    Rectangle { width: 88; height: 26; radius: 6; color: "#0a84ff"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering } Rectangle { x: 22; y: 10; width: 54; height: 6; radius: 3; color: "#66b2ff" } }
+                    Rectangle { width: 50; height: 26; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"; Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering } Rectangle { x: 20; y: 10; width: 20; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" } }
                 }
                 Row {
-                    x: 14; y: 46; spacing: 8
+                    x: 12; y: 46; spacing: 8
                     Repeater {
                         model: [62, 68, 72]
                         Rectangle {
                             required property int modelData
-                            width: modelData; height: 22; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"
+                            width: modelData; height: 26; radius: 6; color: sheet.dark ? "#353333" : "#ebebeb"
                             Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "#"; color: sheet.dark ? "#9a9a9a" : "#707070"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Bold; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-                            Rectangle { x: 20; y: 8; width: parent.width - 28; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" }
+                            Rectangle { x: 20; y: 10; width: parent.width - 28; height: 6; radius: 3; color: sheet.dark ? "#555555" : "#c8c8c8" }
                         }
                     }
                 }

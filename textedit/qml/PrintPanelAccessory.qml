@@ -7,13 +7,13 @@ Rectangle {
     id: root
 
     property bool dark: Theme.dark
-    property bool activeControls: false
+    property bool activeControls: true
     property bool printHeaderAndFooter: true
     property bool rewrapToFitPage: true
     property bool showRewrap: true
 
     readonly property color chkOnFill: activeControls
-        ? (dark ? "#067eff" : "#0078f9")
+        ? "#017aff"
         : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkOffFill: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkMark: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
