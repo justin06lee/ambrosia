@@ -196,6 +196,7 @@ Item {
                 font.family: page.family?.family ?? ""
                 font.styleName: page.style?.name ?? ""
                 font.pixelSize: page.size
+                font.hintingPreference: Font.PreferNoHinting
                 color: page.ink
                 renderType: Text.NativeRendering
                 selectionColor: Theme.textHighlight
