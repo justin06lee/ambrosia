@@ -82,7 +82,7 @@ Item {
         : (dark ? "#474646" : "#eaeaea")
     readonly property color btnBg: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnPressed: dark ? "#4a4949" : "#dadada"
-    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? (dark ? "#0d7eff" : "#0078fb") : Theme.accent.bg) : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color chkOn: activeControls ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg) : (dark ? "#4c4b4b" : "#e2e2e2")
     readonly property color chkOff: dark ? "#403f3f" : "#ebebeb"
     readonly property color chkGlyph: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
 
@@ -91,7 +91,7 @@ Item {
         color: root.ground
 
         Text {
-            x: 20; y: 20
+            x: 20; y: 20.5
             text: "New Folder"
             color: root.headingInk
             font.family: Theme.uiFont
@@ -102,7 +102,7 @@ Item {
         }
 
         Text {
-            x: 20; y: 56
+            x: 20; y: 56.5
             text: "Name:"
             color: root.headingInk
             font.family: Theme.uiFont
@@ -122,6 +122,7 @@ Item {
             TextInput {
                 id: sfNameInput
                 anchors.fill: parent
+                anchors.topMargin: 1
                 anchors.leftMargin: 7; anchors.rightMargin: 7
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.folderName
@@ -187,7 +188,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0
+                x: 22; y: 0.5
                 text: "Make into Smart Folder"
                 color: root.ink
                 font.family: Theme.uiFont
@@ -199,7 +200,7 @@ Item {
         }
 
         Text {
-            x: 40; y: 110
+            x: 40; y: 110.5
             text: "Organize using tags and other filters."
             color: root.subInk
             font.family: Theme.uiFont
@@ -212,7 +213,7 @@ Item {
         Rectangle { x: 20; y: 141.5; width: 678; height: 1; color: root.divider }
 
         Text {
-            x: 20; y: 163
+            x: 20; y: 163.5
             text: "Include notes matching"
             color: root.headingInk
             font.family: Theme.uiFont
@@ -226,7 +227,8 @@ Item {
             x: 169.5; y: 159; width: 69; height: 24; radius: 6
             color: popMa.pressed ? root.btnPressed : root.btnBg
             Text {
-                x: 11; anchors.verticalCenter: parent.verticalCenter
+                x: 12; anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: root.matchMode
                 color: root.ink
                 font.family: Theme.uiFont
@@ -235,14 +237,14 @@ Item {
                 renderType: Text.NativeRendering
             }
             Canvas {
-                x: parent.width - 17; y: 6; width: 9; height: 12
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color s: root.ink; onSChanged: requestPaint()
                 onPaint: {
-                    var c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = s; c.lineWidth = 1.4; c.lineCap = "round"; c.lineJoin = "round";
+                    const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
+                    c.strokeStyle = s; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.5, 4.2); c.lineTo(4.5, 1.4); c.lineTo(7.5, 4.2);
-                    c.moveTo(1.5, 7.8); c.lineTo(4.5, 10.6); c.lineTo(7.5, 7.8);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
@@ -250,7 +252,7 @@ Item {
         }
 
         Text {
-            x: 246.5; y: 163
+            x: 246.5; y: 163.5
             text: "of the following filters:"
             color: root.headingInk
             font.family: Theme.uiFont
@@ -377,7 +379,7 @@ Item {
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
-            Text { anchors.centerIn: parent; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelMa; anchors.fill: parent; onClicked: root.cancelled() }
         }
 
@@ -386,7 +388,7 @@ Item {
             color: okMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
-            Text { anchors.centerIn: parent; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okMa; anchors.fill: parent
                 onClicked: {

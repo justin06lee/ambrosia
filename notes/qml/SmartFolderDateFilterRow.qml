@@ -38,7 +38,7 @@ Rectangle {
         color: root.popFill
 
         Text {
-            x: 12; width: parent.width - 30; height: parent.height
+            x: 12; y: -0.5; width: parent.width - 30; height: parent.height
             text: parent.label
             color: root.popInk
             renderType: Text.NativeRendering
@@ -47,20 +47,20 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 20; y: 3; width: 14; height: 16
+            x: parent.width - 20; y: 3.5; width: 12; height: 15
             property color ink: root.popInk
             onInkChanged: requestPaint()
             onPaint: {
-                var ctx = getContext("2d");
+                const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.popInk;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(4.0, 6.2); ctx.lineTo(7.0, 3.4); ctx.lineTo(10.0, 6.2);
-                ctx.moveTo(4.0, 9.8); ctx.lineTo(7.0, 12.6); ctx.lineTo(10.0, 9.8);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
         }
@@ -84,7 +84,7 @@ Rectangle {
         }
     }
 
-    Text { x: 233.5; y: 2; height: 16; text: "to"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 233.5; y: 0.5; height: 16; text: "to"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); verticalAlignment: Text.AlignVCenter }
 
     // End date field (x=252, y=-1, w=82, h=24, r=6)
     Rectangle {
@@ -100,7 +100,7 @@ Rectangle {
         }
     }
 
-    Text { x: 340; y: 2; height: 16; text: "In the Past"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); verticalAlignment: Text.AlignVCenter }
+    Text { x: 340; y: 0.5; height: 16; text: "In the Past"; color: root.labelInk; renderType: Text.NativeRendering; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); verticalAlignment: Text.AlignVCenter }
 
     // Numeric count field (x=411, y=-1, w=52, h=24, r=6)
     Rectangle {
