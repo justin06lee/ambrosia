@@ -9,8 +9,8 @@ import Settings
 Page {
     id: page
 
-    readonly property var hidden: Preferences.all.menuBarHidden ?? ["bluetooth", "airdrop"]
-    readonly property var always: Preferences.all.menuBarAlways ?? []
+    readonly property var hidden: Preferences.all.menuBarHidden ?? ["bluetooth", "airdrop", "fastUser", "timeMachine", "vpn", "weather"]
+    readonly property var always: Preferences.all.menuBarAlways ?? ["sound"]
     readonly property var extras: (Preferences.all.menuBarExtras ?? []).map(each => {
         const parts = each.split("\t");
         return { id: parts[0], name: parts[1] || parts[0] };
@@ -27,23 +27,56 @@ Page {
         property string text
         property string glyph
         property string tint: "blue"
+        property color glyphColor: tint === "white" ? "#007aff" : "white"
         // Shows while it has something to say, or always.
         property bool idles: false
+        property bool weatherTile: false
+        property var customItems: null
+        property string customPrefKey: ""
+        property string customDefault: ""
+        readonly property bool checked: !page.hidden.includes(control.key)
         width: parent.width
         height: 42
         CheckBox {
             x: 13.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
-            checked: !page.hidden.includes(control.key)
+            checked: control.checked
             onToggled: Preferences.set("menuBarHidden", page.toggled(page.hidden, control.key, checked))
         }
         PaneIcon {
+            visible: !control.weatherTile
             x: 38
             anchors.verticalCenter: parent.verticalCenter
             size: 20
             glyph: control.glyph
             tint: control.tint
+            glyphColor: control.glyphColor
+        }
+        // Miniature Weather icon tile (sun + cumulus cloud on blue sky gradient)
+        Rectangle {
+            visible: control.weatherTile
+            x: 38
+            anchors.verticalCenter: parent.verticalCenter
+            width: 20
+            height: 20
+            radius: 5
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#3c8cf4" }
+                GradientStop { position: 1.0; color: "#1862d6" }
+            }
+            Rectangle {
+                x: 9.5; y: 3.5; width: 7; height: 7; radius: 3.5
+                color: "#ffd12e"
+            }
+            Rectangle {
+                x: 5.5; y: 6.5; width: 7.5; height: 7.5; radius: 3.75
+                color: "#ffffff"
+            }
+            Rectangle {
+                x: 3; y: 8.5; width: 12.5; height: 6.5; radius: 3.25
+                color: "#ffffff"
+            }
         }
         Label {
             x: 63.5
@@ -62,6 +95,16 @@ Page {
             ]
             current: page.always.includes(control.key)
             onChosen: (value) => Preferences.set("menuBarAlways", page.toggled(page.always, control.key, value))
+        }
+        PopUpButton {
+            visible: control.customItems !== null
+            enabled: control.checked
+            x: parent.width - Look.boxPadding - width
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 1.5
+            items: control.customItems ?? []
+            current: Preferences.all[control.customPrefKey] ?? control.customDefault
+            onChosen: (value) => Preferences.set(control.customPrefKey, value)
         }
     }
 
@@ -170,33 +213,104 @@ Page {
         Control { key: "mirror"; text: qsTr("Screen Mirroring"); glyph: "screenMirroring"; tint: "teal"; idles: true }
         Control { key: "display"; text: qsTr("Display"); glyph: "displays"; tint: "blue"; idles: true }
         Control { key: "sound"; text: qsTr("Sound"); glyph: "sound"; tint: "pink"; idles: true }
-        Control { key: "hearing"; text: qsTr("Hearing"); glyph: "sound"; tint: "blue"; idles: true }
-        Control { key: "nowplaying"; text: qsTr("Now Playing"); glyph: "play"; tint: "pink"; idles: true }
-        FormRow {
-            height: 43
-            label: qsTr("Status item order")
-            PushButton {
-                text: qsTr("Reset Order")
-                enabled: JSON.stringify(Preferences.all.menuBarOrder ?? ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"])
-                    !== JSON.stringify(["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"])
-                onClicked: Preferences.set("menuBarOrder", ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"])
+        Control {
+            key: "fastUser"
+            text: qsTr("Fast User Switching")
+            glyph: "fastUser"
+            tint: "gray"
+            customPrefKey: "fastUserDisplay"
+            customDefault: "icon"
+            customItems: [
+                { text: qsTr("Icon"), value: "icon" },
+                { text: qsTr("Full Name"), value: "fullName" },
+                { text: qsTr("Account Name"), value: "accountName" },
+            ]
+        }
+        Control { key: "input"; text: qsTr("Text Input"); glyph: "keyboard"; tint: "gray" }
+        Control { key: "timeMachine"; text: qsTr("Time Machine"); glyph: "timeMachine"; tint: "white"; glyphColor: "#00b49c" }
+        Control { key: "vpn"; text: qsTr("VPN"); glyph: "vpn"; tint: "blue" }
+        Control { key: "weather"; text: qsTr("Weather"); glyph: "weather"; tint: "blue"; weatherTile: true }
+    }
+
+    Column {
+        width: Look.boxWidth
+        topPadding: 18.5
+        bottomPadding: 2
+        spacing: 3
+        Label {
+            x: Look.boxPadding
+            text: qsTr("Live Activities")
+            style: Theme.text.headline
+            font.weight: 600
+        }
+        Label {
+            x: Look.boxPadding
+            width: 438
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14.5
+            text: qsTr("Follow ongoing activity with up-to-date information displayed in the Menu Bar. Live Activities can help you track updates and progress for tasks or events such as sports, timers, deliveries, live workouts, and more.")
+        }
+    }
+    Box {
+        Item {
+            width: parent.width
+            height: 40
+            PaneIcon {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                size: 21
+                glyph: "nowPlayingWave"
+                tint: "white"
+                glyphColor: "#ff2d55"
+            }
+            Label {
+                x: 41.5
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
+                text: qsTr("Now Playing")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.liveActivityNowPlaying ?? true
+                onToggled: Preferences.set("liveActivityNowPlaying", !checked)
+            }
+        }
+        Item {
+            width: parent.width
+            height: 40
+            PaneIcon {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                size: 21
+                glyph: "screenshot"
+                tint: "white"
+                glyphColor: "#2c2c2e"
+            }
+            Label {
+                x: 41.5
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
+                text: qsTr("Screenshot")
+            }
+            Switch {
+                x: parent.width - Look.boxPadding - width
+                anchors.verticalCenter: parent.verticalCenter
+                checked: Preferences.all.liveActivityScreenshot ?? true
+                onToggled: Preferences.set("liveActivityScreenshot", !checked)
             }
         }
     }
 
-    SectionHeading { text: qsTr("Allow in the Menu Bar") }
+    SectionHeading {
+        visible: page.extras.length > 0
+        text: qsTr("Allow in the Menu Bar")
+    }
     Box {
-        Item {
-            visible: page.extras.length === 0
-            width: parent.width
-            height: 43
-            Label {
-                x: Look.boxPadding
-                anchors.verticalCenter: parent.verticalCenter
-                color: Theme.color.label.secondary
-                text: qsTr("Apps appear here once they've put an item in the menu bar.")
-            }
-        }
+        visible: page.extras.length > 0
         Repeater {
             model: page.extras
             Item {
@@ -234,6 +348,31 @@ Page {
                     checked: !page.hidden.includes(extra.key)
                     onToggled: Preferences.set("menuBarHidden", page.toggled(page.hidden, extra.key, checked))
                 }
+            }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 36.5
+        Row {
+            anchors.right: parent.right
+            y: 12.5
+            spacing: 8
+            PushButton {
+                text: qsTr("Menu Bar Controls\u2026")
+                onClicked: page.settings.choose("controls")
+            }
+            PushButton {
+                text: qsTr("Reset Control Center\u2026")
+                onClicked: {
+                    Preferences.set("menuBarOrder", ["input", "battery", "wifi", "bluetooth", "airdrop", "mirror", "display", "nowplaying", "sound", "hearing", "focus", "search"]);
+                    Preferences.set("menuBarHidden", ["bluetooth", "airdrop", "fastUser", "timeMachine", "vpn", "weather"]);
+                    Preferences.set("menuBarAlways", ["sound"]);
+                }
+            }
+            HelpButton {
+                topic: "menubar"
             }
         }
     }

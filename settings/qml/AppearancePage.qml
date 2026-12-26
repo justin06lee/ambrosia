@@ -13,6 +13,7 @@ Page {
     readonly property bool isMulticolor: (Preferences.all.accentMode ?? "multicolor") === "multicolor"
     readonly property real glassTint: Preferences.all.glassTint ?? 0.5
     readonly property string highlightColor: Preferences.all.highlightColor ?? "auto"
+    readonly property string folderColor: Preferences.all.folderColor ?? "auto"
     readonly property string iconStyle: Preferences.all.iconStyle ?? "default"
 
     readonly property var accentSwatches: [
@@ -44,6 +45,13 @@ Page {
             return page.isMulticolor ? "#da99b4" : Theme.accent.bg;
         const hit = highlightItems.find(item => item.value === highlightColor);
         return hit ? hit.dot : "#da99b4";
+    }
+
+    function folderDotColor() {
+        if (folderColor === "auto")
+            return Look.accentBlue;
+        const hit = highlightItems.find(item => item.value === folderColor);
+        return hit ? hit.dot : Look.accentBlue;
     }
 
     Box {
@@ -656,11 +664,11 @@ Page {
         }
     }
 
-    // Separate card for Icon & widget style (10 pt below Theme card, as on macOS 26)
+    // Separate card for Icon & widget style + Folder color (10 pt below Theme card, as on macOS 27.3)
     Box {
         Item {
             width: parent.width
-            height: 76
+            height: 86
             Label {
                 x: Look.boxPadding
                 y: Look.boxPadding
@@ -767,17 +775,63 @@ Page {
                 }
             }
         }
+        FormRow {
+            height: 40
+            label: qsTr("Folder color")
+            Row {
+                spacing: 8
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 16
+                    height: 16
+                    radius: 8
+                    color: page.folderDotColor()
+                }
+                PopUpButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    items: page.highlightItems
+                    current: page.folderColor
+                    onChosen: (value) => Preferences.set("folderColor", value)
+                }
+            }
+        }
     }
 
-    SectionHeading { text: qsTr("Windows") }
+    SectionHeading {
+        text: qsTr("Windows")
+        height: Look.headingAbove + 2 + 16
+    }
+    Box {
+        FormRow {
+            height: 35.5
+            label: qsTr("Sidebar icon size")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Small"), value: "small" },
+                    { text: qsTr("Medium"), value: "medium" },
+                    { text: qsTr("Large"), value: "large" },
+                ]
+                current: Preferences.all.sidebarIconSize ?? "medium"
+                onChosen: (value) => Preferences.set("sidebarIconSize", value)
+            }
+        }
+        FormRow {
+            height: 36.5
+            label: qsTr("Tint window background with wallpaper color")
+            Switch {
+                checked: Preferences.all.wallpaperTint ?? true
+                onToggled: Preferences.set("wallpaperTint", !checked)
+            }
+        }
+    }
     Box {
         Column {
             x: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
-            topPadding: Look.boxPadding
-            bottomPadding: 8
+            topPadding: 11.5
+            bottomPadding: 6
             Label {
-                height: 22
+                height: 21.5
                 text: qsTr("Show scroll bars")
             }
             RadioRow {
@@ -799,10 +853,10 @@ Page {
         Column {
             x: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
-            topPadding: Look.boxPadding
-            bottomPadding: 8
+            topPadding: 11.5
+            bottomPadding: 5.5
             Label {
-                height: 22
+                height: 21
                 text: qsTr("Click in the scroll bar to")
             }
             RadioRow {
@@ -811,9 +865,26 @@ Page {
                 onClicked: Preferences.jumpToClick = false
             }
             RadioRow {
-                text: qsTr("Jump to the spot that's clicked")
+                text: qsTr("Jump to the spot that\u2019s clicked")
                 checked: Preferences.jumpToClick
                 onClicked: Preferences.jumpToClick = true
+            }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 36.5
+        Row {
+            anchors.right: parent.right
+            y: 12.5
+            spacing: 10
+            PushButton {
+                text: qsTr("More in Accessibility Settings\u2026")
+                onClicked: page.settings.choose("accessibility")
+            }
+            HelpButton {
+                topic: "appearance"
             }
         }
     }

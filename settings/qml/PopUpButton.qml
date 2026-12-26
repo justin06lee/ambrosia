@@ -17,7 +17,7 @@ Item {
 
     implicitWidth: (filled ? 11 : 0) + label.implicitWidth + Look.popupTextGap + Look.popupChevronWidth + Look.popupEnd
     implicitHeight: Look.popupHeight
-    opacity: enabled ? 1 : 0.45
+    opacity: enabled ? 1 : (Look.dark ? 0.34 : 0.42)
     activeFocusOnTab: true
     Accessible.role: Accessible.ComboBox
     Accessible.name: text
