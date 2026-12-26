@@ -48,17 +48,17 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: Look.boxPadding
-                y: 11.5
+                x: 11
+                y: 12
                 glyph: "privacy"
                 tint: "blue"
-                size: 28
+                size: 26
             }
             Column {
                 x: 48
                 y: 10.5
                 width: parent.width - x - Look.boxPadding
-                spacing: 2
+                spacing: 1
                 Label {
                     text: qsTr("Privacy")
                 }
@@ -71,7 +71,7 @@ Page {
                     lineHeight: 14
                     textFormat: Text.RichText
                     text: qsTr("Control which apps can access your data, location, camera, and microphone, and manage safety protections.")
-                        + " <a href='help' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#007aff") + ";'>" + qsTr("Learn more…") + "</a>"
+                        + " <a href='help' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#0068da") + ";'>" + qsTr("Learn more…") + "</a>"
                     onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("privacy")
                 }
             }
@@ -113,7 +113,7 @@ Page {
             }
             Label {
                 anchors.right: locChevron.left
-                anchors.rightMargin: 8
+                anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
@@ -192,38 +192,334 @@ Page {
         }
     }
 
+    Box {
+        Item {
+            id: analyticsRow
+            width: parent.width
+            height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Analytics & Improvements")
+            Keys.onSpacePressed: (event) => { analyticsSheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { analyticsSheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { analyticsSheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: analyticsRow.activeFocus
+                anchors.fill: parent; anchors.margins: 2; radius: 6
+                color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
+            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "analyticsBars"; tint: "blue" }
+            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Analytics & Improvements") }
+            Glyph { x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            MouseArea { anchors.fill: parent; onClicked: analyticsSheet.open = true }
+        }
+        Item {
+            id: adsRow
+            width: parent.width
+            height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Advertising")
+            Keys.onSpacePressed: (event) => { analyticsSheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { analyticsSheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { analyticsSheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: adsRow.activeFocus
+                anchors.fill: parent; anchors.margins: 2; radius: 6
+                color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
+            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "megaphone"; tint: "blue" }
+            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Advertising") }
+            Glyph { x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            MouseArea { anchors.fill: parent; onClicked: analyticsSheet.open = true }
+        }
+    }
+
+    Box {
+        Item {
+            id: reportRow
+            width: parent.width
+            height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("App Privacy Report")
+            Keys.onSpacePressed: (event) => { Preferences.set("appPrivacyReport", !(Preferences.all.appPrivacyReport ?? true)); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { Preferences.set("appPrivacyReport", !(Preferences.all.appPrivacyReport ?? true)); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { Preferences.set("appPrivacyReport", !(Preferences.all.appPrivacyReport ?? true)); event.accepted = true; }
+            Rectangle {
+                visible: reportRow.activeFocus
+                anchors.fill: parent; anchors.margins: 2; radius: 6
+                color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
+            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "sparkles"; tint: "purple" }
+            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("App Privacy Report") }
+            Label {
+                anchors.right: reportChevron.left; anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                color: Theme.color.label.secondary
+                text: (Preferences.all.appPrivacyReport ?? true) ? qsTr("On") : qsTr("Off")
+            }
+            Glyph { id: reportChevron; x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            MouseArea { anchors.fill: parent; onClicked: Preferences.set("appPrivacyReport", !(Preferences.all.appPrivacyReport ?? true)) }
+        }
+    }
+
+    Box {
+        Item {
+            id: locReportRow
+            width: parent.width
+            height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Location Access Report")
+            Keys.onSpacePressed: (event) => { Preferences.set("locationAccessReport", !(Preferences.all.locationAccessReport ?? true)); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { Preferences.set("locationAccessReport", !(Preferences.all.locationAccessReport ?? true)); event.accepted = true; }
+            Keys.onEnterPressed: (event) => { Preferences.set("locationAccessReport", !(Preferences.all.locationAccessReport ?? true)); event.accepted = true; }
+            Rectangle {
+                visible: locReportRow.activeFocus
+                anchors.fill: parent; anchors.margins: 2; radius: 6
+                color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
+            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "locationArrow"; tint: "blue" }
+            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Location Access Report") }
+            Label {
+                anchors.right: locReportChevron.left; anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                color: Theme.color.label.secondary
+                text: (Preferences.all.locationAccessReport ?? true) ? qsTr("On") : qsTr("Off")
+            }
+            Glyph { id: locReportChevron; x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            MouseArea { anchors.fill: parent; onClicked: Preferences.set("locationAccessReport", !(Preferences.all.locationAccessReport ?? true)) }
+        }
+    }
+
     SectionHeading {
         text: qsTr("Security")
     }
     Box {
         FormRow {
-            label: qsTr("Disk encryption")
-            description: qsTr("Whether the disk this system starts from is encrypted.")
-            value: Privacy.diskEncryption === "on" ? qsTr("On") : Privacy.diskEncryption === "off" ? qsTr("Off") : qsTr("Unknown")
+            height: 37.5
+            label: qsTr("Allow applications from")
+            PopUpButton {
+                items: [
+                    { text: qsTr("Store & Known Developers"), value: "identified" },
+                    { text: qsTr("App Store"), value: "store" },
+                    { text: qsTr("Anywhere"), value: "anywhere" },
+                ]
+                current: Preferences.all.allowAppsFrom ?? "identified"
+                onChosen: (v) => Preferences.set("allowAppsFrom", v)
+            }
         }
-        FormRow {
-            label: qsTr("Firewall")
-            description: Network.firewallBackend !== ""
-                ? (page.firewallOn ? qsTr("Active (%1)").arg(Network.firewallBackend) : qsTr("Inactive (%1)").arg(Network.firewallBackend))
-                : (page.firewallOn ? qsTr("Active") : qsTr("Inactive"))
-            Row {
-                spacing: 10
+    }
+    Box {
+        Item {
+            id: encryptionRow
+            width: parent.width
+            height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Disk Encryption")
+            Keys.onSpacePressed: (event) => { securitySheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { securitySheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { securitySheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: encryptionRow.activeFocus
+                anchors.fill: parent; anchors.margins: 2; radius: 6
+                color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
+            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "lockHouse"; tint: "gray" }
+            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Disk Encryption") }
+            Label {
+                anchors.right: encChevron.left; anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                color: Theme.color.label.secondary
+                text: Privacy.diskEncryption === "on" ? qsTr("On") : Privacy.diskEncryption === "off" ? qsTr("Off") : qsTr("Unknown")
+            }
+            Glyph { id: encChevron; x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            MouseArea { anchors.fill: parent; onClicked: securitySheet.open = true }
+        }
+        Item {
+            id: bgSecRow
+            width: parent.width
+            height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Background Security Improvements")
+            Keys.onSpacePressed: (event) => { securitySheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { securitySheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { securitySheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: bgSecRow.activeFocus
+                anchors.fill: parent; anchors.margins: 2; radius: 6
+                color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
+            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "shieldCheck"; tint: "blue" }
+            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Background Security Improvements") }
+            Glyph { x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            MouseArea { anchors.fill: parent; onClicked: securitySheet.open = true }
+        }
+    }
+    Box {
+        Item {
+            id: lockdownRow
+            width: parent.width
+            height: 42
+            activeFocusOnTab: true
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Lockdown Mode")
+            Keys.onSpacePressed: (event) => { lockdownSheet.open = true; event.accepted = true; }
+            Keys.onReturnPressed: (event) => { lockdownSheet.open = true; event.accepted = true; }
+            Keys.onEnterPressed: (event) => { lockdownSheet.open = true; event.accepted = true; }
+            Rectangle {
+                visible: lockdownRow.activeFocus
+                anchors.fill: parent; anchors.margins: 2; radius: 6
+                color: "transparent"; border.width: 2; border.color: Look.focusRing
+            }
+            PaneIcon { x: 9.5; anchors.verticalCenter: parent.verticalCenter; size: 22; glyph: "privacy"; tint: "blue" }
+            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Lockdown Mode") }
+            Label {
+                anchors.right: ldChevron.left; anchors.rightMargin: 6
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                color: Theme.color.label.secondary
+                text: (Preferences.all.lockdownMode ?? false) ? qsTr("On") : qsTr("Off")
+            }
+            Glyph { id: ldChevron; x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            MouseArea { anchors.fill: parent; onClicked: lockdownSheet.open = true }
+        }
+    }
+    Item {
+        width: Look.boxWidth
+        height: 42
+        Label {
+            x: Look.boxPadding
+            y: 0.5
+            width: parent.width - 2 * Look.boxPadding
+            wrapMode: Text.WordWrap
+            style: Theme.text.caption
+            color: Theme.color.label.secondary
+            lineHeightMode: Text.FixedHeight
+            lineHeight: 14
+            text: qsTr("This computer can reduce your exposure to digital threats by applying security limits to apps and features. This is intended for people in high-risk situations, such as journalists, activists, and public figures.")
+        }
+    }
+    Item {
+        width: Look.boxWidth
+        height: 34
+        Row {
+            anchors.right: parent.right
+            y: 10
+            spacing: 10
+            PushButton {
+                text: qsTr("Advanced\u2026")
+                onClicked: securitySheet.open = true
+            }
+            HelpButton {
+                topic: "privacy"
+            }
+        }
+    }
+
+    Sheet {
+        id: analyticsSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        onAccepted: close()
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Share system analytics")
                 Switch {
-                    anchors.verticalCenter: parent.verticalCenter
-                    checked: page.firewallOn
-                    onToggled: {
-                        const next = !checked;
-                        Preferences.set("firewallEnabled", next);
-                        Network.setFirewallActive(next);
-                    }
+                    checked: Preferences.all.shareSystemAnalytics ?? false
+                    onToggled: Preferences.set("shareSystemAnalytics", !(Preferences.all.shareSystemAnalytics ?? false))
                 }
-                PushButton {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Options…")
-                    onClicked: page.settings.choose("network")
+            }
+            FormRow {
+                label: qsTr("Personalized advertising")
+                Switch {
+                    checked: Preferences.all.personalizedAds ?? false
+                    onToggled: Preferences.set("personalizedAds", !(Preferences.all.personalizedAds ?? false))
                 }
             }
         }
+        trailing: [
+            PushButton { text: qsTr("Done"); primary: true; minimumWidth: 70; onClicked: analyticsSheet.close() }
+        ]
+    }
+    Sheet {
+        id: securitySheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        onAccepted: close()
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Disk encryption")
+                description: qsTr("Whether the disk this system starts from is encrypted.")
+                value: Privacy.diskEncryption === "on" ? qsTr("On") : Privacy.diskEncryption === "off" ? qsTr("Off") : qsTr("Unknown")
+            }
+            FormRow {
+                label: qsTr("Background Security Improvements")
+                Switch {
+                    checked: Preferences.all.backgroundSecurityUpdates ?? true
+                    onToggled: Preferences.set("backgroundSecurityUpdates", !(Preferences.all.backgroundSecurityUpdates ?? true))
+                }
+            }
+            FormRow {
+                label: qsTr("Firewall")
+                description: Network.firewallBackend !== ""
+                    ? (page.firewallOn ? qsTr("Active (%1)").arg(Network.firewallBackend) : qsTr("Inactive (%1)").arg(Network.firewallBackend))
+                    : (page.firewallOn ? qsTr("Active") : qsTr("Inactive"))
+                Row {
+                    spacing: 10
+                    Switch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: page.firewallOn
+                        onToggled: {
+                            const next = !checked;
+                            Preferences.set("firewallEnabled", next);
+                            Network.setFirewallActive(next);
+                        }
+                    }
+                    PushButton {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Options…")
+                        onClicked: { securitySheet.close(); page.settings.choose("network"); }
+                    }
+                }
+            }
+            FormRow {
+                label: qsTr("Require administrator password for system-wide settings")
+                Switch {
+                    checked: Preferences.all.requireAdminForSystemSettings ?? true
+                    onToggled: Preferences.set("requireAdminForSystemSettings", !(Preferences.all.requireAdminForSystemSettings ?? true))
+                }
+            }
+        }
+        trailing: [
+            PushButton { text: qsTr("Done"); primary: true; minimumWidth: 70; onClicked: securitySheet.close() }
+        ]
+    }
+    Sheet {
+        id: lockdownSheet
+        settings: page.settings
+        sheetWidth: 420
+        below: 24
+        onAccepted: close()
+        Box {
+            width: parent.width
+            FormRow {
+                label: qsTr("Lockdown Mode")
+                Switch {
+                    checked: Preferences.all.lockdownMode ?? false
+                    onToggled: Preferences.set("lockdownMode", !(Preferences.all.lockdownMode ?? false))
+                }
+            }
+        }
+        trailing: [
+            PushButton { text: qsTr("Done"); primary: true; minimumWidth: 70; onClicked: lockdownSheet.close() }
+        ]
     }
 
     Sheet {

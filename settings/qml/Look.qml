@@ -79,7 +79,7 @@ QtObject {
     readonly property int headerHeight: 164
     readonly property int headerIcon: 51
     readonly property real headerIconY: 25.5
-    readonly property int headerTitleY: 85
+    readonly property int headerTitleY: 84
     readonly property real headerTextY: 112.5
     readonly property int headerTextWidth: 446
     readonly property int helpGap: 20
