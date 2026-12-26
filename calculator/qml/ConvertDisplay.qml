@@ -59,10 +59,10 @@ Item {
             text: line.typedInto ? view.typedText : view.otherText
             color: line.typedInto ? "#e8e7e6" : "#a6a5a4"
             font.family: Theme.uiFont
-            font.pixelSize: 31
-            font.weight: 480
-            font.letterSpacing: -0.7
-            font.variableAxes: ({ "opsz": 31 })
+            font.pixelSize: 30
+            font.weight: 400
+            font.letterSpacing: -0.9
+            font.variableAxes: ({ "opsz": 30, "wght": 470 })
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 11
             renderType: Text.NativeRendering
@@ -87,12 +87,13 @@ Item {
             Text {
                 id: sign
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: Units.unitOf(line.unit)?.symbol ?? ""
                 color: "#858381"
                 font.family: Theme.uiFont
-                font.pixelSize: 11
-                font.weight: 600
-                font.variableAxes: ({ "opsz": 11 })
+                font.pixelSize: 10
+                font.weight: 500
+                font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }
             Rectangle {

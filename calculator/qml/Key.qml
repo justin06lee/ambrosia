@@ -28,8 +28,8 @@ Item {
     property real textSize: 0
     signal pressed()
 
-    readonly property color face: kind === "operator" ? (lit ? "#ff9d00" : "#73716f")
-        : kind === "function" ? (lit ? "#9a9896" : "#73716f") : kind === "science" ? "#605d5a" : "#73716f"
+    readonly property color face: kind === "operator" ? (lit ? "#ff9c00" : "#73716f")
+        : kind === "function" ? (lit ? "#9a9896" : "#73716f") : kind === "science" ? "#605c5a" : "#73716f"
     readonly property bool down: usable && !dimmed && (area.pressed || flashed || held)
     property color fillColor: !usable ? "#403f3f" : down ? Qt.lighter(face, kind === "operator" ? 1.25 : 1.5) : face
     // macOS 26 true-sRGB vertical Liquid Glass specular meniscus rims.
@@ -110,12 +110,12 @@ Item {
         anchors.centerIn: parent
         text: key.label
         textFormat: key.kind === "science" ? Text.RichText : Text.PlainText
-        color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
+        color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#ffffff"
         font.family: Theme.uiFont
         font.pixelSize: _px
-        font.weight: key.kind === "science" ? 540 : key.label === "%" ? 500 : 540
+        font.weight: key.kind === "science" ? 500 : key.label === "%" ? 500 : 500
         font.letterSpacing: (key.kind !== "science" && key.label.length > 1 && key.label !== "enter") ? -0.8 : 0
-        font.variableAxes: ({ "opsz": _px })
+        font.variableAxes: ({ "opsz": _px, "wght": key.kind === "science" ? 550 : key.label === "%" ? 500 : 540 })
         renderType: Text.NativeRendering
     }
 
@@ -123,40 +123,40 @@ Item {
     Item {
         visible: key.isRootGlyph
         anchors.centerIn: parent
-        width: 28
-        height: 22
+        width: 30
+        height: 24
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
-                strokeColor: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
-                strokeWidth: 1.35
+                strokeColor: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#ffffff"
+                strokeWidth: 1.7
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
-                PathSvg { path: "M8.0 12.0L9.8 11.2L12.0 17.6L14.8 4.8H23.4" }
+                PathSvg { path: "M7.4 13.0L9.5 12.0L12.0 19.6L15.2 4.2H24.6" }
             }
         }
         Text {
-            x: key.rootIdx === "y" ? 5.2 : 5.0
-            y: key.rootIdx === "y" ? 2.0 : 2.5
+            x: key.rootIdx === "y" ? 4.4 : 4.2
+            y: key.rootIdx === "y" ? 1.5 : 2.0
             text: key.rootIdx
-            color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
+            color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#ffffff"
             font.family: Theme.uiFont
-            font.pixelSize: 10
+            font.pixelSize: 11
             font.weight: 500
-            font.variableAxes: ({ "opsz": 10 })
+            font.variableAxes: ({ "opsz": 11, "wght": 550 })
             renderType: Text.NativeRendering
         }
         Text {
-            x: 15.4
-            y: 4.5
+            x: 15.8
+            y: 3.5
             text: key.rootArg
-            color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#f6f6f6"
+            color: !key.usable ? "#888787" : key.dimmed ? "#a2a2a1" : "#ffffff"
             font.family: Theme.uiFont
-            font.pixelSize: 15
+            font.pixelSize: 17
             font.weight: 500
-            font.variableAxes: ({ "opsz": 15 })
+            font.variableAxes: ({ "opsz": 17, "wght": 550 })
             renderType: Text.NativeRendering
         }
     }

@@ -60,11 +60,12 @@ Item {
                     }
                     Text {
                         anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 0.5
                         text: cell.modelData.label
                         color: panel.ink
                         font.family: Theme.uiFont
                         font.pixelSize: 13
-                        font.weight: 600
+                        font.weight: 500
                         font.variableAxes: ({ "opsz": 13 })
                         renderType: Text.NativeRendering
                     }
@@ -97,11 +98,12 @@ Item {
         Text {
             id: hide
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: panel.window.binaryShown ? "Hide Binary" : "Show Binary"
             color: panel.ink
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.weight: 600
+            font.weight: 500
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -122,7 +124,7 @@ Item {
 
     Item {
         visible: panel.window.binaryShown
-        y: 40
+        y: 40.5
 
         Repeater {
             model: 64
@@ -137,11 +139,11 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 text: panel.window.bitList[index] ? "1" : "0"
-                color: "#a8a7a6"
+                color: "#b4b3b2"
                 font.family: Theme.uiFont
-                font.pixelSize: 13
+                font.pixelSize: 12
                 font.weight: 500
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: ({ "opsz": 12 })
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.Button
                 Accessible.name: "Bit " + place
