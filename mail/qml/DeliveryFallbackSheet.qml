@@ -31,14 +31,14 @@ Item {
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color tableFill: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color boxBorder: dark ? "#3a3939" : "#e5e5e5"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
-    readonly property color ctrlPressed: dark ? "#444343" : "#dcdcdc"
+    readonly property color boxBorder: dark ? "#3e3e3e" : "#eaeaea"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
+    readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color primaryFill: activeControls ? "#017aff" : ctrlFill
     readonly property color primaryInk: activeControls ? "#ffffff" : btnInk
     readonly property color headingInk: dark ? "#fbfbfb" : "#050505"
-    readonly property color bodyInk: dark ? "#e5e5e5" : "#303030"
-    readonly property color btnInk: dark ? "#e5e5e5" : "#303030"
+    readonly property color bodyInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(reason) {
         headingText = "Cannot Send Message";
@@ -151,7 +151,8 @@ Item {
             x: 95; y: 20; width: 432
             text: sheet.headingText
             textFormat: Text.PlainText
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
+            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
+            font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -162,7 +163,8 @@ Item {
             wrapMode: Text.WordWrap
             text: sheet.detailText
             textFormat: Text.PlainText
-            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+            font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+            font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
@@ -221,8 +223,10 @@ Item {
             color: smtpMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Edit SMTP Server List"
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -237,8 +241,10 @@ Item {
             color: docMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Connection Doctor"
-                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 11 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -255,7 +261,8 @@ Item {
             Text {
                 anchors.centerIn: parent
                 text: "?"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium
+                font.variableAxes: ({ opsz: 15 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -268,8 +275,10 @@ Item {
             color: editMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Edit Message"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -284,8 +293,10 @@ Item {
             color: laterMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Try Later"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
             }
@@ -302,8 +313,10 @@ Item {
                 : sheet.primaryFill
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Try With Selected Server"
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal
+                font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering
             }

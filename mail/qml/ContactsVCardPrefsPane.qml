@@ -35,7 +35,7 @@ Rectangle {
     // vCard Format radios
     Text {
         x: 119.5
-        y: 19
+        y: 19.5
         width: 88
         horizontalAlignment: Text.AlignRight
         text: "vCard Format:"
@@ -60,11 +60,10 @@ Rectangle {
 
             Rectangle {
                 visible: !root.vcard21
-                x: 5
-                y: 5
-                width: 6
-                height: 6
-                radius: 3
+                anchors.centerIn: parent
+                width: 5
+                height: 5
+                radius: 2.5
                 color: root.checkGlyph
             }
         }
@@ -95,11 +94,10 @@ Rectangle {
 
             Rectangle {
                 visible: root.vcard21
-                x: 5
-                y: 5
-                width: 6
-                height: 6
-                radius: 3
+                anchors.centerIn: parent
+                width: 5
+                height: 5
+                radius: 2.5
                 color: root.checkGlyph
             }
         }
@@ -134,12 +132,13 @@ Rectangle {
         y: 59.5
         width: 212
         height: 24
-        radius: 6
+        radius: 7
         color: root.vcard21 ? root.btnFill : root.disPopupFill
 
         Text {
-            x: 10
+            x: 12
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.encodings[root.encodingIndex]
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -150,21 +149,21 @@ Rectangle {
 
         Canvas {
             id: encChev
-            x: 193
-            y: 5
-            width: 14
-            height: 14
+            x: 192.5
+            y: 4.5
+            width: 12
+            height: 15
             onPaint: {
                 var ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.reset();
                 ctx.strokeStyle = root.vcard21 ? root.btnText : root.disPopupText;
-                ctx.lineWidth = 1.4;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(4.2, 5.2); ctx.lineTo(7.0, 2.4); ctx.lineTo(9.8, 5.2);
-                ctx.moveTo(4.2, 8.8); ctx.lineTo(7.0, 11.6); ctx.lineTo(9.8, 8.8);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
             }
             Connections {
@@ -252,9 +251,9 @@ Rectangle {
             anchors.centerIn: parent
             text: "?"
             font.family: Theme.uiFont
-            font.pixelSize: 14
+            font.pixelSize: 15
             font.weight: Font.Medium
-            font.variableAxes: ({ "opsz": 14 })
+            font.variableAxes: ({ "opsz": 15 })
             renderType: Text.NativeRendering
             color: root.btnText
         }
