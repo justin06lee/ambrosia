@@ -354,10 +354,10 @@ Window {
     // while 2nd is down.
     readonly property var functionKeys: [
         { name: "(", label: "(" }, { name: ")", label: ")" }, { name: "mc", label: "mc" }, { name: "m+", label: "m+" }, { name: "m-", label: "m-" }, { name: "mr", label: "mr" },
-        { name: "2nd", label: "2<sup style='font-size:12px'>nd</sup>" }, { name: "sq", label: "x<sup style='font-size:12px'>2</sup>" }, { name: "cube", label: "x<sup style='font-size:12px'>3</sup>" }, { name: "^", label: "x<sup style='font-size:12px'>y</sup>" },
+        { name: "2nd", label: "2<sup style='font-size:13px'>nd</sup>" }, { name: "sq", label: "x<sup style='font-size:12px'>2</sup>" }, { name: "cube", label: "x<sup style='font-size:12px'>3</sup>" }, { name: "^", label: "x<sup style='font-size:12px'>y</sup>" },
         { name: "exp", label: "<i>e</i><sup style='font-size:12px'>x</sup>", also: { name: "ypow", label: "y<sup style='font-size:12px'>x</sup>" } }, { name: "pow10", label: "10<sup style='font-size:12px'>x</sup>", also: { name: "pow2", label: "2<sup style='font-size:12px'>x</sup>" } },
-        { name: "inv", label: "<sup style='font-size:13px'>1</sup>⁄<sub style='font-size:13px'>x</sub>" }, { name: "sqrt", label: "²√x", glyph: "root2" }, { name: "cbrt", label: "³√x", glyph: "root3" }, { name: "root", label: "ʸ√x", glyph: "rooty" },
-        { name: "ln", label: "ln", also: { name: "logy", label: "log<sub style='font-size:12px'>y</sub>" } }, { name: "log10", label: "log<sub style='font-size:12px'>10</sub>", also: { name: "log2", label: "log<sub style='font-size:12px'>2</sub>" } },
+        { name: "inv", label: "<sup style='font-size:14px'>1</sup>⁄<sub style='font-size:14px'>x</sub>" }, { name: "sqrt", label: "²√x", glyph: "root2" }, { name: "cbrt", label: "³√x", glyph: "root3" }, { name: "root", label: "ʸ√x", glyph: "rooty" },
+        { name: "ln", label: "ln", also: { name: "logy", label: "log<sub style='font-size:13px'>y</sub>" } }, { name: "log10", label: "log<sub style='font-size:13px'>10</sub>", also: { name: "log2", label: "log<sub style='font-size:13px'>2</sub>" } },
         { name: "fact", label: "x!" }, { name: "sin", label: "sin", also: { name: "asin", label: "sin<sup style='font-size:12px'>-1</sup>" } }, { name: "cos", label: "cos", also: { name: "acos", label: "cos<sup style='font-size:12px'>-1</sup>" } },
         { name: "tan", label: "tan", also: { name: "atan", label: "tan<sup style='font-size:12px'>-1</sup>" } }, { name: "e", label: "<i>e</i>" }, { name: "ee", label: "EE" },
         { name: "rand", label: "Rand" }, { name: "sinh", label: "sinh", also: { name: "asinh", label: "sinh<sup style='font-size:12px'>-1</sup>" } }, { name: "cosh", label: "cosh", also: { name: "acosh", label: "cosh<sup style='font-size:12px'>-1</sup>" } },
@@ -1009,7 +1009,7 @@ Window {
                 x: 10
                 width: parent.width - 2 * x
                 height: 40
-                y: 126 - height
+                y: (win.programmer ? 124.5 : 126) - height
                 horizontalAlignment: Text.AlignRight
                 verticalAlignment: Text.AlignBottom
                 textFormat: Text.StyledText
@@ -1022,9 +1022,9 @@ Window {
                 color: "#e8e7e6"
                 font.family: Theme.uiFont
                 font.pixelSize: 31
-                font.weight: 420
+                font.weight: 400
                 font.letterSpacing: -0.7
-                font.variableAxes: ({ "opsz": 31 })
+                font.variableAxes: ({ "opsz": 31, "wght": 480 })
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 11
                 renderType: Text.NativeRendering
@@ -1074,7 +1074,7 @@ Window {
                         color: "#4c4a48"
                     }
                     Text {
-                        y: 2
+                        y: 0.5
                         width: parent.width
                         height: parent.height - 2
                         horizontalAlignment: Text.AlignRight
@@ -1082,9 +1082,9 @@ Window {
                         text: stackRow.modelData
                         color: "#ffffff"
                         font.family: Theme.uiFont
-                        font.pixelSize: 25
+                        font.pixelSize: 26
                         font.weight: 500
-                        font.variableAxes: ({ "opsz": 25 })
+                        font.variableAxes: ({ "opsz": 26, "wght": 500 })
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 11
                         renderType: Text.NativeRendering
