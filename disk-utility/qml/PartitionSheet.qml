@@ -147,7 +147,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#44000000" : "#26000000"
+        color: sheet.dark ? "#44000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -164,12 +164,12 @@ Item {
         radius: 16
         color: sheet.ground
         border.width: 1
-        border.color: Theme.dark ? "#3a3838" : "#e8e8e8"
+        border.color: sheet.dark ? "#3a3838" : "#e8e8e8"
         layer.enabled: true
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             blurMax: 48
@@ -235,7 +235,7 @@ Item {
             visible: sheet.showPie
             x: 27.5; y: 108.5; width: 288; height: 288
             property int sel: sheet.selectedIndex
-            property bool dark: Theme.dark
+            property bool dark: sheet.dark
             onSelChanged: requestPaint()
             onDarkChanged: requestPaint()
             onPaint: {
@@ -304,7 +304,7 @@ Item {
                     const lx = sheet.partitions.length === 1 ? cx : cx + Math.cos(mid) * (r * 0.56);
                     const ly = sheet.partitions.length === 1 ? cy + 92 : cy + Math.sin(mid) * (r * 0.56);
                     ctx.fillStyle = "#ffffff";
-                    ctx.font = "600 10.5px " + Theme.uiFont;
+                    ctx.font = '600 10.5px "' + Theme.uiFont + '", sans-serif';
                     ctx.textAlign = "center";
                     ctx.textBaseline = "middle";
                     ctx.fillText(p.name, lx, ly - 6.0);
@@ -410,7 +410,7 @@ Item {
             x: 416; y: 274; width: 351.5; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
-            border.color: nameInput.activeFocus ? (Theme.dark ? "#2f72a1" : "#8daef2") : sheet.fieldRim
+            border.color: nameInput.activeFocus ? (sheet.dark ? "#2f72a1" : "#8daef2") : sheet.fieldRim
             TextInput {
                 id: nameInput
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
@@ -491,7 +491,7 @@ Item {
             x: 416; y: 338; width: 66; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
-            border.color: sizeInput.activeFocus ? (Theme.dark ? "#2f72a1" : "#8daef2") : sheet.fieldRim
+            border.color: sizeInput.activeFocus ? (sheet.dark ? "#2f72a1" : "#8daef2") : sheet.fieldRim
             TextInput {
                 id: sizeInput
                 enabled: sheet.canResize
@@ -581,7 +581,7 @@ Item {
         Rectangle {
             visible: sheet.openPopup === "format"
             z: 30; x: 417; y: 333; width: 260; height: fmtCol.implicitHeight + 8; radius: 7
-            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"; border.width: 1; border.color: Theme.dark ? "#464646" : "#d8d8d8"
+            color: sheet.dark ? "#2b2b2b" : "#f8f8f8"; border.width: 1; border.color: sheet.dark ? "#464646" : "#d8d8d8"
             Column {
                 id: fmtCol; x: 4; y: 4; width: parent.width - 8
                 Repeater {
@@ -608,7 +608,7 @@ Item {
         Rectangle {
             visible: sheet.openPopup === "unit"
             z: 30; x: 489; y: 365; width: 72; height: unitCol.implicitHeight + 8; radius: 7
-            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"; border.width: 1; border.color: Theme.dark ? "#464646" : "#d8d8d8"
+            color: sheet.dark ? "#2b2b2b" : "#f8f8f8"; border.width: 1; border.color: sheet.dark ? "#464646" : "#d8d8d8"
             Column {
                 id: unitCol; x: 4; y: 4; width: parent.width - 8
                 Repeater {
@@ -656,7 +656,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (revMa.pressed ? sheet.btnPressed : sheet.btnFace)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: revMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.revert() }
         }
         Rectangle {
@@ -664,7 +664,7 @@ Item {
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
@@ -672,7 +672,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: -1; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: appMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.applyNow() }
         }
     }
