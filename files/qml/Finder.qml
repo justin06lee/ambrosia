@@ -58,8 +58,8 @@ QtObject {
     readonly property int row: 20
     readonly property real rowInsetLeft: 10
     readonly property real rowInsetRight: 10
-    readonly property int nameText: 48        // from the list's left edge
-    readonly property real nameHeaderText: 55.5
+    readonly property int nameText: 47        // from the list's left edge
+    readonly property real nameHeaderText: 55.0
     readonly property real disclosureX: 18.5
     readonly property int indent: 15          // each level of an open folder
     readonly property int rowRadius: 8
@@ -223,16 +223,16 @@ QtObject {
     }
 
     // Window colors, light and dark (true sRGB measured live at 2x Retina on
-    // active macOS 27.3 Golden Gate Finder).
-    readonly property color content: dark ? "#262423" : "#ffffff"
-    readonly property color sidebar: dark ? "#2f2a27" : "#f0efee"
+    // active macOS 27.3 Golden Gate Finder; Dark surfaces follow wallpaper tinting).
+    readonly property color content: dark ? Theme.tintGround("#242323", 0.02, true) : "#ffffff"
+    readonly property color sidebar: dark ? Theme.tintGround("#2c2a29", 0.035, true) : "#f0efee"
     readonly property color sidebarAccent: Theme.accentName === "blue" ? (dark ? "#009bff" : "#0077f8") : Theme.accent.bg
     // The sidebar as glass (the window in front, where the compositor has
     // our effect): its color over what shows through.
     readonly property color sidebarGlass: Theme.reduceTransparency ? sidebar : Qt.rgba(sidebar.r, sidebar.g, sidebar.b, dark ? 0.78 : 0.88)
     readonly property color sidebarRim: hiContrast ? (dark ? "#8a8684" : "#8c8b8b") : (dark ? "#4e4a49" : "#dad9d9")
-    readonly property color listGround: dark ? "#262423" : "#ffffff"
-    readonly property color listHeaderFill: dark ? "#302e2c" : "#ffffff"
+    readonly property color listGround: dark ? Theme.tintGround("#242323", 0.02, true) : "#ffffff"
+    readonly property color listHeaderFill: dark ? Theme.tintGround("#2d2d2c", 0.025, true) : "#ffffff"
     readonly property color listHeaderRule: hiContrast ? (dark ? "#858482" : "#969696") : (dark ? "#4c4b49" : "#e5e5e5")
     readonly property color listHeaderRuleLip: dark ? "#383837" : "#e8e8e8"
     readonly property color listHeaderDivider: hiContrast ? (dark ? "#8b8987" : "#9c9c9c") : (dark ? "#555352" : "#e5e5e5")
@@ -253,8 +253,8 @@ QtObject {
     readonly property color iconSelected: dark ? "#403f3d" : "#e9e9e9"
     readonly property color gallerySelected: dark ? "#646362" : "#c5c5c5"
     readonly property color galleryTopRule: dark ? "#393837" : "#e8e8e8"
-    readonly property color previewPaneFill: dark ? "#302b28" : "#f0efee"
-    readonly property color previewPaneFootFill: dark ? "#262423" : "#ffffff"
+    readonly property color previewPaneFill: dark ? Theme.tintGround("#2c2a29", 0.035, true) : "#f0efee"
+    readonly property color previewPaneFootFill: dark ? Theme.tintGround("#242323", 0.02, true) : "#ffffff"
     readonly property color previewPaneBorder: hiContrast ? (dark ? "#888380" : "#8f8e8d") : (dark ? "#4e4945" : "#dbdad9")
     readonly property color previewDetailsRule: dark ? "#514d4b" : "#dcdbd9"
     readonly property color previewLink: Theme.accentName === "blue" ? (dark ? "#429cff" : "#0068da") : Theme.accent.bg // Show More
@@ -299,7 +299,7 @@ QtObject {
     readonly property color menuRule: hiContrast ? (dark ? "#787675" : "#a0a0a0") : (dark ? "#3f3d3c" : "#e0e0e0")
     // Tab bar, column ground/gutter/grip/scroll thumb: measured live at 2x
     // Retina on active macOS 27.3 Golden Gate Finder (Dark + Light).
-    readonly property color columnGround: dark ? "#262423" : "#ffffff"
+    readonly property color columnGround: dark ? Theme.tintGround("#242323", 0.02, true) : "#ffffff"
     readonly property color columnGutter: dark ? "#32312f" : "#f5f5f5"
     readonly property color columnGrip: dark ? "#6c6b6a" : "#bebebe"
     readonly property color columnScrollThumb: dark ? "#aaa9a9" : "#858585"

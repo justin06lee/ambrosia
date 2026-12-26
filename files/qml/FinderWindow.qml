@@ -60,7 +60,7 @@ Window {
     readonly property bool tabBarShown: !isPanel && (tabs.length > 1 || tabBarAlways)
     // View ▸ Hide Sidebar, every window's (a panel keeps its): the lights
     // then stand in the toolbar's place and the toolbar starts after them.
-    readonly property bool sidebarShown: Prefs.sidebar || isPanel
+    readonly property bool sidebarShown: (Prefs.sidebar || isPanel) && !panelCollapsed
     // The bars along the bottom, which View shows and hides for every
     // window: the path bar, and under it the status bar (a window only: a
     // panel has its buttons there). A search shows the path bar whatever
@@ -72,6 +72,8 @@ Window {
     property int iconSize: Finder.iconSize
     property int iconGridSpacing: 54
     property int viewTextSize: 12
+    property int listTextSize: 13
+    property bool listLargeIcon: false
     property bool iconShowItemInfo: false
     property bool showIconPreview: true
     property string iconBackgroundMode: "default"
@@ -89,6 +91,8 @@ Window {
         if (typeof d.iconSize === "number" && d.iconSize >= 16 && d.iconSize <= 512) iconSize = d.iconSize;
         if (typeof d.iconGridSpacing === "number" && d.iconGridSpacing >= 1 && d.iconGridSpacing <= 100) iconGridSpacing = d.iconGridSpacing;
         if (typeof d.viewTextSize === "number" && d.viewTextSize >= 10 && d.viewTextSize <= 16) viewTextSize = d.viewTextSize;
+        if (typeof d.listTextSize === "number" && d.listTextSize >= 10 && d.listTextSize <= 16) listTextSize = d.listTextSize;
+        if (typeof d.listLargeIcon === "boolean") listLargeIcon = d.listLargeIcon;
         if (typeof d.iconShowItemInfo === "boolean") iconShowItemInfo = d.iconShowItemInfo;
         if (typeof d.showIconPreview === "boolean") showIconPreview = d.showIconPreview;
         if (d.iconBackgroundMode === "default" || d.iconBackgroundMode === "color") iconBackgroundMode = d.iconBackgroundMode;
@@ -637,6 +641,21 @@ Window {
     property int panelFilter: panel?.filter ?? -1
     property string panelName: panel?.name ?? ""
     property string panelTags: ""
+    property bool panelCollapsed: false
+    property int expandedPanelHeight: 0
+    function togglePanelCollapsed() {
+        if (panelKind !== "save") return;
+        if (!panelCollapsed) {
+            expandedPanelHeight = height;
+            panelCollapsed = true;
+            minimumHeight = Finder.panelName + 64 + Finder.panelBar;
+            height = minimumHeight;
+        } else {
+            panelCollapsed = false;
+            minimumHeight = Finder.minHeight;
+            height = Math.max(Finder.minHeight, expandedPanelHeight || 540);
+        }
+    }
     // The choice: the items' URLs, and the filter that was showing.
     signal panelAccepted(var urls, int filter)
     // What can't be chosen is dimmed, as on a Mac: when opening, a file
@@ -1950,6 +1969,7 @@ Window {
 
             Loader {
                 id: pane
+                visible: !win.panelCollapsed
                 anchors.fill: parent
                 anchors.bottomMargin: win.footer
                 anchors.rightMargin: win.previewShown ? Finder.previewPane : 0

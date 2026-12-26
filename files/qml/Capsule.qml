@@ -24,14 +24,14 @@ Item {
             return `M ${r} 0 A ${r} ${r} 0 1 1 ${r} ${h} A ${r} ${r} 0 1 1 ${r} 0 Z`;
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
-    readonly property color wellFill: Theme.dark ? "#464543" : "#fcfcfc"
-    readonly property color rimTop: Theme.dark ? "#8c8a88" : "#14000000"
-    readonly property color rimBot: Theme.dark ? "#767472" : "#14000000"
+    readonly property color wellFill: Theme.dark ? "#464543" : "#fdfdfd"
+    readonly property color rimTop: Theme.dark ? "#8c8a88" : "#11000000"
+    readonly property color rimBot: Theme.dark ? "#767472" : "#11000000"
 
     Repeater {
         model: Theme.dark
             ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
-            : []
+            : [{ pad: 3.5, dy: 2.0, col: "#03000000" }]
         Rectangle {
             required property var modelData
             x: -modelData.pad
@@ -77,18 +77,23 @@ Item {
 
     Rectangle {
         visible: !Theme.dark
+        x: -0.5
+        y: -0.5
+        width: capsule.width + 1
+        height: capsule.height + 1
+        radius: capsule.cornerRadius + 0.5
+        color: capsule.rimTop
+    }
+    Rectangle {
+        visible: !Theme.dark
         anchors.fill: parent
         radius: capsule.cornerRadius
-        color: capsule.wellFill
-        border.width: 0.5
-        border.color: capsule.rimTop
+        color: "#ffffff"
         Rectangle {
             anchors.fill: parent
-            anchors.margins: 0.5
-            radius: Math.max(0, capsule.cornerRadius - 0.5)
-            color: "transparent"
-            border.width: 1
-            border.color: "#f2ffffff"
+            anchors.margins: 1
+            radius: Math.max(0, capsule.cornerRadius - 1)
+            color: capsule.wellFill
         }
     }
 
