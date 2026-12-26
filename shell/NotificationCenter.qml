@@ -2857,7 +2857,7 @@ Item {
     component Capsule: Item {
         id: capsule
         signal clicked
-        readonly property Region blurArea: Region { item: capsule; radius: height / 2 }
+        readonly property Region blurArea: Region { item: capsule; radius: capsule.height / 2 }
 
         Glass {
             anchors.fill: parent

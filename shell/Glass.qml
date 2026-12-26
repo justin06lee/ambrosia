@@ -43,6 +43,10 @@ Item {
     // The outline, and the same inset by a pixel: between them, a 1px ring.
     readonly property string ringPath: width <= 2 || height <= 2 ? ""
         : Icons.rect(0, 0, width, height, corner) + Icons.rect(1, 1, width - 2, height - 2, Math.max(0, corner - 1))
+    // 0.5pt outer hairline ring for side-weighted dark edge separation.
+    readonly property string outerEdgePath: width <= 2 || height <= 2 ? ""
+        : Icons.rect(-0.5, -0.5, width + 1, height + 1, corner + 0.5)
+            + Icons.rect(0, 0, width, height, corner)
     // The outline's top, less the same shifted down a pixel: light along the
     // top edge that thins away round the corners (CSS inset 0 1px 0).
     readonly property string topPath: {
@@ -142,50 +146,62 @@ Item {
     }
 
     // Fallback rim when Ambrosia's native Liquid Glass compositor shader isn't
-    // drawing the directional specular bevel itself (qmlshot, web, stock blur).
+    // drawing the directional specular bevel itself (web, stock blur, no-blur fallback).
+    // Matches macOS 27.3's vertical-only specular meniscus: subtle top/bottom glint
+    // tapering cleanly to zero along the vertical sides (no white side outline).
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         visible: !glass.nativeGlass && !glass.reducedTransparency
 
-        // Subtle ambient rim along the top edge (or faint all-around ring).
-        ShapePath {
-            strokeColor: "transparent"
-            fillColor: Qt.alpha(glass.rim, glass.rim.a * (glass.ring ? 0.35 : 0.75))
-            fillRule: ShapePath.OddEvenFill
-            PathSvg { path: glass.ring ? glass.ringPath : glass.topPath }
-        }
-
-        // Symmetric top/bottom specular meniscus ring (matches macOS 26's bright top &
-        // bottom rim that tapers smoothly through the curved sides, out2.y^2 law).
         ShapePath {
             strokeColor: "transparent"
             fillRule: ShapePath.OddEvenFill
             fillGradient: LinearGradient {
                 x1: 0; y1: 0
                 x2: 0; y2: glass.height
-                GradientStop { position: 0.0; color: Qt.alpha(glass.rim, Math.min(1, glass.rim.a * (Theme.dark ? 1.45 : 1.15))) }
-                GradientStop { position: 0.30; color: Qt.alpha(glass.rim, glass.rim.a * 0.20) }
-                GradientStop { position: 0.70; color: Qt.alpha(glass.rim, glass.rim.a * 0.20) }
-                GradientStop { position: 1.0; color: Qt.alpha(glass.rim, Math.min(1, glass.rim.a * (Theme.dark ? 1.25 : 1.05))) }
+                GradientStop { position: 0.0; color: Qt.alpha(glass.rim, Math.min(1, glass.rim.a * (Theme.dark ? 0.85 : 0.72))) }
+                GradientStop { position: 0.12; color: "transparent" }
+                GradientStop { position: 0.88; color: "transparent" }
+                GradientStop { position: 1.0; color: glass.ring ? Qt.alpha(glass.rim, Math.min(1, glass.rim.a * (Theme.dark ? 0.65 : 0.55))) : "transparent" }
             }
-            PathSvg { path: glass.ringPath }
+            PathSvg { path: glass.ring ? glass.ringPath : glass.topPath }
         }
     }
 
-    // The edge: hairline separation for non-compositor fallback, or a crisp
-    // border whenever Accessibility ▸ Increase Contrast or Show Borders is enabled.
+    // Side-weighted darker outer hairline for non-compositor fallback: faint on
+    // top/bottom so the specular glint stays crisp (matching Mac Dock & menus),
+    // full edgeColor along vertical sides.
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        visible: !glass.nativeGlass && !glass.highContrast && !glass.showBorders && glass.width > 2 && glass.height > 2
+
+        ShapePath {
+            strokeColor: "transparent"
+            fillRule: ShapePath.OddEvenFill
+            fillGradient: LinearGradient {
+                x1: 0; y1: 0
+                x2: 0; y2: glass.height
+                GradientStop { position: 0.0; color: Qt.alpha(glass.edgeColor, glass.edgeColor.a * (glass.ring ? 0.10 : 0.25)) }
+                GradientStop { position: 0.14; color: glass.edgeColor }
+                GradientStop { position: 0.86; color: glass.edgeColor }
+                GradientStop { position: 1.0; color: Qt.alpha(glass.edgeColor, glass.edgeColor.a * (glass.ring ? 0.15 : 0.85)) }
+            }
+            PathSvg { path: glass.outerEdgePath }
+        }
+    }
+
+    // Crisp all-around border when Accessibility ▸ Increase Contrast or Show Borders is enabled.
     Rectangle {
         anchors.fill: parent
-        anchors.margins: (glass.highContrast || glass.showBorders) ? -1 : -0.5
-        radius: glass.corner + ((glass.highContrast || glass.showBorders) ? 1 : 0.5)
+        anchors.margins: -1
+        radius: glass.corner + 1
         color: "transparent"
-        border.width: (glass.highContrast || glass.showBorders) ? 1 : 0.5
+        border.width: 1
         border.color: glass.highContrast
             ? (Theme.dark ? "#8e8d8b" : "#5c5b5a")
-            : glass.showBorders
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
-                : glass.edgeColor
-        visible: !glass.nativeGlass || glass.highContrast || glass.showBorders
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.28))
+        visible: glass.highContrast || glass.showBorders
     }
 }

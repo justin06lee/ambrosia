@@ -1094,11 +1094,11 @@ PanelWindow {
         Glass {
             anchors.fill: parent
             material: "regular"
-            // Fallback tint matched to macOS 27.3 Spotlight Liquid Glass (measured over Nectar Day/Night:
-            // Light ~0.50 white mix, Dark translucent glass rather than heavy dark charcoal).
-            tint: Theme.dark ? Qt.rgba(0.18, 0.18, 0.21, 0.26) : Qt.rgba(0.99, 0.99, 1.0, 0.50)
-            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.36 : 0.88)
-            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.54) : Qt.rgba(0, 0, 0, 0.12)
+            // Readable non-compositor fallback tint (used only when ambrosia_glass.so is absent;
+            // keeps AAA contrast over white, dark, and busy unblurred windows).
+            tint: Theme.dark ? Qt.rgba(0.15, 0.15, 0.17, 0.84) : Qt.rgba(0.97, 0.97, 0.98, 0.86)
+            rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.24 : 0.44)
+            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.56) : Qt.rgba(0, 0, 0, 0.24)
             radius: panel.corner
             shadow: Theme.color.shadow.popover
             ring: true
@@ -1652,7 +1652,7 @@ PanelWindow {
         required property string shortcut
         required property string glyph
         readonly property bool active: search.scopeMode === mode
-        readonly property Region blurArea: Region { item: sc; radius: width / 2 }
+        readonly property Region blurArea: Region { item: sc; radius: sc.width / 2 }
         width: 48
         height: 48
         Accessible.role: Accessible.Button
@@ -1663,9 +1663,9 @@ PanelWindow {
             material: "regular"
             tint: sc.active
                 ? Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.86 : 0.90)
-                : (Theme.dark ? Qt.rgba(0.18, 0.18, 0.21, 0.26) : Qt.rgba(0.99, 0.99, 1.0, 0.50))
-            rimColor: Qt.rgba(1, 1, 1, sc.active ? 0.48 : (Theme.dark ? 0.36 : 0.88))
-            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.50) : Qt.rgba(0, 0, 0, 0.12)
+                : (Theme.dark ? Qt.rgba(0.15, 0.15, 0.17, 0.84) : Qt.rgba(0.97, 0.97, 0.98, 0.86))
+            rimColor: Qt.rgba(1, 1, 1, sc.active ? 0.44 : (Theme.dark ? 0.24 : 0.44))
+            edgeColor: Theme.dark ? Qt.rgba(0, 0, 0, 0.56) : Qt.rgba(0, 0, 0, 0.24)
             radius: width / 2
             shadow: Theme.color.shadow.popover
             ring: true
@@ -1674,11 +1674,13 @@ PanelWindow {
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: scArea.pressed
-                ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10))
-                : scArea.containsMouse && !sc.active
-                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05))
-                    : "transparent"
+            color: sc.active
+                ? Qt.rgba(Theme.accent.bg.r, Theme.accent.bg.g, Theme.accent.bg.b, Theme.dark ? 0.86 : 0.90)
+                : scArea.pressed
+                    ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10))
+                    : scArea.containsMouse
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.05))
+                        : "transparent"
         }
 
         Icon {
