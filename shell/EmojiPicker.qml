@@ -457,10 +457,10 @@ Item {
             Rectangle {
                 visible: field.activeFocus || panel.visible
                 anchors.fill: parent
-                anchors.margins: -3
-                radius: well.radius + 3
+                anchors.margins: -2.75
+                radius: well.radius + 2.75
                 color: "transparent"
-                border.width: 3
+                border.width: 3.25
                 border.color: Theme.accentName === "blue"
                     ? (Theme.dark ? "#3679a7" : "#8daef2")
                     : Qt.alpha(Theme.accent.bg, Theme.dark ? 0.55 : 0.42)
@@ -468,10 +468,10 @@ Item {
 
             Icon {
                 id: magnifier
-                x: 8.5
+                x: 7.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
-                size: 15.5
+                size: 16.5
                 weight: 2.0
                 color: Theme.dark ? Qt.rgba(1, 1, 1, 0.56) : Qt.rgba(0, 0, 0, 0.46)
             }
@@ -650,8 +650,9 @@ Item {
                 }
 
                 Label {
+                    x: 1.5
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 1
+                    anchors.verticalCenterOffset: 0.5
                     visible: field.text === ""
                     text: panel.symbolsMode ? "Search Symbols" : "Search"
                     font.pixelSize: 14
@@ -909,7 +910,7 @@ Item {
     // switcher (18.5 pt slot) = 304.25 pt centered (measured live on macOS 27.3 Emoji Picker).
     Row {
         id: strip
-        anchors { top: rule.bottom; horizontalCenter: parent.horizontalCenter }
+        anchors { top: rule.bottom; topMargin: 1; horizontalCenter: parent.horizontalCenter }
         height: 41.5
         opacity: panel.wanted === "" ? 1 : 0.35
 
@@ -931,23 +932,23 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 28
-                    height: 28
-                    radius: 14
+                    width: 24
+                    height: 24
+                    radius: 12
                     color: tab.here
-                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.14))
+                        ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.36) : Qt.rgba(0, 0, 0, 0.12))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
                     border.width: tab.here
                         ? ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
                         : ((Theme.increaseContrast || Theme.showBorders) ? 0.5 : 0)
                     border.color: (Theme.increaseContrast || Theme.showBorders)
                         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.48) : Qt.rgba(0, 0, 0, 0.36))
-                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.10))
+                        : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.08))
                 }
                 Icon {
                     anchors.centerIn: parent
                     name: tab.modelData.glyph
-                    size: 18
+                    size: (tab.modelData.glyph === "dog" || tab.modelData.glyph === "car") ? 20 : 17
                     color: tab.here
                         ? (Theme.dark ? "#ffffff" : "#000000")
                         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.92) : Qt.rgba(0, 0, 0, 0.88))
@@ -970,9 +971,9 @@ Item {
             Accessible.name: panel.symbolsMode ? "Show Emoji" : "Show Symbols"
             Rectangle {
                 anchors.centerIn: parent
-                width: 26
-                height: 26
-                radius: 13
+                width: 24
+                height: 24
+                radius: 12
                 color: nextMouse.containsMouse ? Theme.color.fill.secondary : "transparent"
             }
             Shape {
@@ -982,11 +983,11 @@ Item {
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
                     strokeColor: Theme.dark ? "#ffffff" : "#000000"
-                    strokeWidth: 2.1
+                    strokeWidth: 1.9
                     fillColor: "transparent"
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
-                    PathSvg { path: "M3.2 2.0L8.8 7.0L3.2 12.0" }
+                    PathSvg { path: "M3.8 2.3L8.8 7.0L3.8 11.7" }
                 }
             }
             MouseArea {
