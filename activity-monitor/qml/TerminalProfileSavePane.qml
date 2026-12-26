@@ -12,6 +12,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
+    property bool activeControls: true
     property bool useForNewShell: false
     property bool useAtStartup: false
     property bool runCommand: false
@@ -24,9 +25,9 @@ Rectangle {
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#434141" : "#dbdbdb"
-    readonly property color checkGlyph: dark ? "#e3e2e2" : "#212121"
-    readonly property color disCheckActiveFill: dark ? "#343333" : "#ededed"
+    readonly property color checkActiveFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
+    readonly property color disCheckActiveFill: dark ? "#3a3939" : "#f0f0f0"
     readonly property color disCheckGlyph: dark ? "#767575" : "#b5b5b5"
 
     Text {
@@ -54,15 +55,25 @@ Rectangle {
             radius: 4
             color: root.useForNewShell ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
                 visible: root.useForNewShell
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.checkGlyph
-                renderType: Text.NativeRendering
-                font.variableAxes: ({ "opsz": 11 })
+                anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    if (!ctx) return;
+                    ctx.reset();
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.4);
+                    ctx.lineTo(12.2, 4.6);
+                    ctx.stroke();
+                }
             }
         }
         Text {
@@ -95,15 +106,25 @@ Rectangle {
             radius: 4
             color: root.useAtStartup ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
                 visible: root.useAtStartup
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.checkGlyph
-                renderType: Text.NativeRendering
-                font.variableAxes: ({ "opsz": 11 })
+                anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    if (!ctx) return;
+                    ctx.reset();
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.4);
+                    ctx.lineTo(12.2, 4.6);
+                    ctx.stroke();
+                }
             }
         }
         Text {
@@ -136,15 +157,25 @@ Rectangle {
             radius: 4
             color: root.runCommand ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
                 visible: root.runCommand
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.checkGlyph
-                renderType: Text.NativeRendering
-                font.variableAxes: ({ "opsz": 11 })
+                anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    if (!ctx) return;
+                    ctx.reset();
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.4);
+                    ctx.lineTo(12.2, 4.6);
+                    ctx.stroke();
+                }
             }
         }
         Text {
