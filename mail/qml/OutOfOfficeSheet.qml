@@ -257,7 +257,7 @@ Item {
                 renderType: Text.NativeRendering
             }
             Canvas {
-                x: parent.width - 18.5; y: 5; width: 12; height: 14
+                x: parent.width - 19.5; y: 4.5; width: 12; height: 15
                 property color chevInk: sheet.labelInk
                 onChevInkChanged: requestPaint()
                 onPaint: {
@@ -269,8 +269,8 @@ Item {
                     ctx.lineCap = "round";
                     ctx.lineJoin = "round";
                     ctx.beginPath();
-                    ctx.moveTo(3.2, 5.2); ctx.lineTo(6.0, 2.3); ctx.lineTo(8.8, 5.2);
-                    ctx.moveTo(3.2, 8.8); ctx.lineTo(6.0, 11.7); ctx.lineTo(8.8, 8.8);
+                    ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                    ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                     ctx.stroke();
                 }
             }
@@ -325,7 +325,7 @@ Item {
             }
             TextInput {
                 id: startInput
-                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 4
+                anchors.fill: parent; anchors.leftMargin: 11.5; anchors.rightMargin: 4
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.startText
                 onTextChanged: sheet.startText = text
@@ -369,7 +369,7 @@ Item {
             }
             TextInput {
                 id: endInput
-                anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 4
+                anchors.fill: parent; anchors.leftMargin: 11.5; anchors.rightMargin: 4
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.endText
                 onTextChanged: sheet.endText = text
