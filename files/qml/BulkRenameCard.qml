@@ -29,7 +29,7 @@ Item {
     property string formatWhere: "after"   // "after" | "before"
     property string openPopup: ""          // "" | "mode" | "addWhere" | "formatKind" | "formatWhere"
 
-    readonly property color ground: dark ? "#2a2726" : "#ffffff"
+    readonly property color ground: dark ? Theme.tintGround("#282727", 0.03, true) : "#ffffff"
     readonly property color fieldFill: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
@@ -235,14 +235,14 @@ Item {
         color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
 
         Label {
-            x: 9.5
+            x: 10
             width: parent.width - 26
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             elide: Text.ElideRight
+            style: Theme.text.caption
             text: mp.label
-            font.pixelSize: 11
-            font.weight: sheet.labelWeight
+            weight: sheet.labelWeight
             color: sheet.btnInk
         }
         Canvas {
@@ -341,7 +341,7 @@ Item {
             y: 4.5
             text: "Rename Finder Items:"
             font.pixelSize: 13
-            font.weight: sheet.labelWeight
+            weight: sheet.labelWeight
             color: sheet.headInk
         }
         Rectangle { x: 0; y: 24.5; width: parent.width; height: 1; color: sheet.hairline }
@@ -368,9 +368,9 @@ Item {
         Item {
             visible: sheet.mode === "replace"
             x: 0; y: 25; width: parent.width; height: 67
-            Label { x: 20; y: 41.5; text: "Find:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
+            Label { x: 20; y: 41.5; style: Theme.text.caption; text: "Find:"; weight: sheet.labelWeight; color: sheet.ink }
             MiniField { id: findInput; x: 53; y: 36; width: 157; height: 24; forceFocused: sheet.forceFocus }
-            Label { x: 237; y: 41.5; text: "Replace with:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
+            Label { x: 237; y: 41.5; style: Theme.text.caption; text: "Replace with:"; weight: sheet.labelWeight; color: sheet.ink }
             MiniField { id: replaceInput; x: 313; y: 36; width: 157; height: 24 }
         }
 
@@ -435,9 +435,9 @@ Item {
                 y: 14.5
                 width: 280
                 elide: Text.ElideRight
+                style: Theme.text.caption
                 text: sheet.exampleText
-                font.pixelSize: 11
-                font.weight: sheet.labelWeight
+                weight: sheet.labelWeight
                 color: sheet.ink
             }
 
@@ -455,14 +455,14 @@ Item {
                     anchors.verticalCenterOffset: 0.5
                     text: "Cancel"
                     font.pixelSize: 13
-                    font.weight: 400
+                    weight: 400
                     color: sheet.btnInk
                 }
                 MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
             }
 
             Rectangle {
-                x: 396
+                x: 395
                 y: 8
                 width: 73
                 height: 24
@@ -477,7 +477,7 @@ Item {
                     anchors.verticalCenterOffset: 0.5
                     text: "Rename"
                     font.pixelSize: 13
-                    font.weight: sheet.canRename ? 500 : 400
+                    weight: sheet.canRename ? 500 : 400
                     color: sheet.canRename ? "#ffffff" : (sheet.dark ? "#6c6a6a" : "#bebebe")
                 }
                 MouseArea { id: renMa; anchors.fill: parent; enabled: sheet.canRename; onClicked: sheet.applyRename() }
