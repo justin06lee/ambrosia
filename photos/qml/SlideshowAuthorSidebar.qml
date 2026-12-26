@@ -25,19 +25,19 @@ Rectangle {
     readonly property color bodyBg: dark ? "#282828" : "#f0f0f0"
     readonly property color segTrack: dark ? "#3b3a3a" : "#efefef"
     readonly property color segActive: activeControls
-        ? (dark ? "#0d7eff" : "#0078fb")
+        ? "#017aff"
         : (dark ? "#4f4d4d" : "#cdcdcd")
     readonly property color segActiveInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#262626")
     readonly property color segInactiveInk: dark ? "#e5e5e5" : "#262626"
 
-    // Segmented control "Themes | Music" (x=23, y=8, w=196, h=24, r=6)
+    // Segmented control "Themes | Music" (x=23, y=8, w=196, h=24, r=7)
     Rectangle {
-        x: 23; y: 8; width: 196; height: 24; radius: 6
+        x: 23; y: 8; width: 196; height: 24; radius: 7
         color: root.segTrack
 
         Rectangle {
             x: root.activeTab === 0 ? 0 : 98
-            y: 0; width: 98; height: 24; radius: 6
+            y: 0; width: 98; height: 24; radius: 7
             color: root.segActive
         }
 
@@ -52,6 +52,7 @@ Rectangle {
 
                     Text {
                         anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 0.5
                         text: modelData
                         color: root.activeTab === index ? root.segActiveInk : root.segInactiveInk
                         font.family: Theme.uiFont
@@ -86,13 +87,14 @@ Rectangle {
     Rectangle { x: 0; y: root.height - 44.5; width: root.width; height: 0.5; color: root.sepBotTop }
     Rectangle { x: 0; y: root.height - 44.0; width: root.width; height: 0.5; color: root.sepColor }
 
-    // "Play Slideshow" button (x=22, y=400, w=195, h=24, r=6)
+    // "Play Slideshow" button (x=22, y=400, w=195, h=24, r=7)
     Rectangle {
-        x: 22; y: root.height - 33; width: root.width - 44; height: 24; radius: 6
+        x: 22; y: root.height - 33; width: root.width - 44; height: 24; radius: 7
         color: root.activeControls ? "#017aff" : root.segTrack
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: root.playLabel
             color: root.activeControls ? "#ffffff" : root.segInactiveInk
             font.family: Theme.uiFont
