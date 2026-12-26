@@ -1025,19 +1025,29 @@ Window {
                     anchors.fill: parent
                     radius: wheel.r
                     color: "transparent"
-                    border.width: 0.5
-                    border.color: panel.dark ? "#28ffffff" : "#22000000"
+                    border.width: 1
+                    border.color: panel.dark ? "#38ffffff" : "#18000000"
                 }
-                // Where the color is (macOS 27.3 navy crosshair).
+                // Where the color is (macOS 27.3 navy crosshair: 15 pt arms + 11.5 pt ring).
                 Item {
+                    id: crosshair
                     x: wheel.r + panel.saturation * wheel.r * Math.cos(panel.hue * 2 * Math.PI) - 7.5
                     y: wheel.r - panel.saturation * wheel.r * Math.sin(panel.hue * 2 * Math.PI) - 7.5
                     width: 15
                     height: 15
                     readonly property color ink: "#000a64"
-                    Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: "transparent"; border.width: 1; border.color: parent.ink }
-                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 1; height: 15; color: parent.ink }
-                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 15; height: 1; color: parent.ink }
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeColor: crosshair.ink
+                            strokeWidth: 1.05
+                            fillColor: "transparent"
+                            PathAngleArc { centerX: 7.5; centerY: 7.5; radiusX: 4.75; radiusY: 4.75; startAngle: 0; sweepAngle: 360 }
+                        }
+                    }
+                    Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 1; height: 15; color: crosshair.ink }
+                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 15; height: 1; color: crosshair.ink }
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -1071,7 +1081,7 @@ Window {
                 centerTick: false
                 name: "Brightness"
                 value: 1 - panel.brightness
-                stops: [Qt.hsva(panel.hue, panel.saturation, 1, 1), "#000000"]
+                stops: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map(t => Qt.hsva(panel.hue, panel.saturation, Math.pow(1 - t, 1.32), 1))
                 knob: panel.value
                 onMoved: (value) => panel.set(panel.hue, panel.saturation, 1 - value)
             }
@@ -1638,8 +1648,8 @@ Window {
             Item {
                 id: opTrackArea
                 x: 0
-                y: 17.5
-                width: parent.width - 57
+                y: 18
+                width: parent.width - 56
                 height: 22.5
 
                 Canvas {
@@ -1677,7 +1687,7 @@ Window {
                                 ctx.fillRect(col * sq, row * sq, sq + 0.5, sq + 0.5);
                             }
                         }
-                        const grad = ctx.createLinearGradient(0, 0, width, 0);
+                        const grad = ctx.createLinearGradient(r, 0, width - r, 0);
                         grad.addColorStop(0, Qt.rgba(fg.r, fg.g, fg.b, 0));
                         grad.addColorStop(1, Qt.rgba(fg.r, fg.g, fg.b, 1));
                         ctx.fillStyle = grad;
@@ -1720,9 +1730,10 @@ Window {
             }
 
             Figure {
-                anchors { right: parent.right; verticalCenter: opTrackArea.verticalCenter }
-                width: 52
-                height: 23.5
+                x: parent.width - 50
+                y: opTrackArea.y
+                width: 50
+                height: 22.5
                 radius: 7
                 textSize: 12
                 name: "Opacity"
@@ -1771,10 +1782,16 @@ Window {
                 height: 28
                 radius: 6
                 color: panel.value
-                border.width: 1
-                border.color: panel.dark ? "#40ffffff" : "#b4b4b4"
                 Accessible.role: Accessible.Graphic
                 Accessible.name: "Current color (drag to a swatch to save)"
+                // Inner translucent rim painted over panel.value (matching macOS 27.3 light-blue / dark-blue well border).
+                Rectangle {
+                    anchors.fill: parent
+                    radius: parent.radius
+                    color: "transparent"
+                    border.width: 1
+                    border.color: panel.dark ? "#46ffffff" : "#38000000"
+                }
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -1835,12 +1852,13 @@ Window {
             }
             // The eyedropper: sits right below the color well, matching macOS 27.3 pipette silhouette.
             Item {
+                id: dropperItem
                 visible: true
-                opacity: panel.canDrop ? 1.0 : 0.78
-                x: 24
-                y: 34
+                x: 25
+                y: 35
                 width: 22
                 height: 22
+                readonly property color dropInk: panel.dark ? "#a6a6a5" : "#8b8b8b"
                 Accessible.role: Accessible.Button
                 Accessible.name: "Pick a color from the screen"
                 Shape {
@@ -1848,12 +1866,12 @@ Window {
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: "transparent"
-                        fillColor: panel.faint
+                        fillColor: dropperItem.dropInk
                         PathSvg { path: "M14.2 3.2a2.5 2.5 0 0 1 3.5 3.5l-2.3 2.3-3.5-3.5z" }
                     }
                     ShapePath {
-                        strokeColor: panel.faint
-                        strokeWidth: 1.6
+                        strokeColor: dropperItem.dropInk
+                        strokeWidth: 1.65
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
