@@ -15,7 +15,7 @@ Rectangle {
     height: 474
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#262626"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
 
     Canvas {
         visible: root.spinning

@@ -21,7 +21,7 @@ Rectangle {
     readonly property color sepColor: dark ? "#404040" : "#e8e8e8"
     readonly property color btnBg: dark ? "#242222" : "#ffffff"
     readonly property color btnBorder: dark ? "#2f2d2d" : "#f2f2f2"
-    readonly property color disInk: dark ? "#6d6d6d" : "#b8b8b8"
+    readonly property color disInk: dark ? "#919191" : "#a0a0a0"
 
     // Scan results list area (0,0 574×160)
     Rectangle { x: 0; y: 0; width: 574; height: 160; color: root.topBg }
