@@ -16,8 +16,8 @@ Rectangle {
 
     signal startStreamingClicked()
 
-    readonly property color headingInk: dark ? "#d8d7d7" : "#404040"
-    readonly property color bodyInk: dark ? "#e0dfdf" : "#303030"
+    readonly property color headingInk: dark ? "#dadada" : "#515151"
+    readonly property color bodyInk: dark ? "#dadada" : "#515151"
 
     Text {
         x: 140; y: 125.5; width: 200; height: 21

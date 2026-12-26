@@ -52,7 +52,7 @@ Rectangle {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -0.5
             text: "Save"
-            color: root.dark ? "#d0d0d0" : "#444444"
+            color: root.dark ? "#d1d0d0" : "#444444"
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             renderType: Text.NativeRendering
             font.variableAxes: ({ "opsz": 11 })
