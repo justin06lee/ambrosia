@@ -80,9 +80,9 @@ Item {
     // (icons in macOS 27 menus indent only their own row).
     readonly property bool hasGutter: rows.anyCheck
 
-    // The field: exact macOS 27.3 Help search capsule (9pt top inset, 26pt tall, 360pt menu width, 5.5pt gap to first row).
+    // The field: exact macOS 27.3 Help search capsule (9pt top inset, 26pt tall, 360pt menu width, 3.5pt gap to first row).
     readonly property int fieldHeight: 26
-    readonly property real fieldRoom: !search ? 0 : (4 + fieldHeight + (rows.implicitHeight > 0 ? 5.5 : 4))
+    readonly property real fieldRoom: !search ? 0 : (4 + fieldHeight + (rows.implicitHeight > 0 ? 3.5 : 4))
     readonly property real naturalHeight: rows.implicitHeight + 2 * padding + fieldRoom
     readonly property bool overflow: maxHeight > 0 && naturalHeight > maxHeight
 
@@ -203,7 +203,7 @@ Item {
     Glass {
         anchors.fill: parent
         material: "regular"
-        tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.72) : Qt.rgba(0.98, 0.98, 0.99, 0.76)
+        tint: Theme.dark ? Qt.rgba(0.32, 0.32, 0.32, 0.80) : Qt.rgba(0.95, 0.95, 0.95, 0.82)
         rimColor: Qt.rgba(1, 1, 1, Theme.dark ? 0.30 : 0.72)
         edgeColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.34 : 0.10)
         radius: 14
@@ -292,6 +292,7 @@ Item {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 visible: field.text === ""
                 text: "Search"
                 font.weight: 400

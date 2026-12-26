@@ -95,7 +95,7 @@ Window {
 
             Row {
                 x: 8
-                y: 7
+                y: 8
                 spacing: 7
                 HoverHandler { id: lightHover }
                 Repeater {
@@ -111,9 +111,9 @@ Window {
                         width: 10
                         height: 10
                         radius: 5
-                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#575655" : "#f0f0f2")
-                        border.width: lit ? 0 : (Look.dark ? 0.5 : 0.75)
-                        border.color: Look.dark ? "#6b6a69" : "#d4d3d7"
+                        color: lit ? (Look.dark ? modelData.rimD : modelData.rimL) : (Look.dark ? "#585656" : "#efeff3")
+                        border.width: lit ? 0 : 0.5
+                        border.color: Look.dark ? "#9a9999" : "#d0d0d5"
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 0.75
