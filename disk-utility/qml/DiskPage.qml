@@ -134,24 +134,63 @@ Item {
             }
             return widths;
         }
+        // Full-width Free track underneath so colored segments never double-border against Free.
+        Rectangle {
+            anchors.fill: parent
+            radius: 5
+            color: Look.tableFill
+            border.width: 1
+            border.color: Look.tableRim
+        }
         Repeater {
             model: page.parts
-            Rectangle {
+            Item {
                 required property var modelData
                 required property int index
+                readonly property bool isFree: modelData.color === "free"
                 readonly property bool first: bar.widths.slice(0, index).every(w => w === 0)
                 readonly property bool last: bar.widths.slice(index + 1).every(w => w === 0)
-                x: bar.widths.slice(0, index).reduce((sum, w) => sum + w, 0)
-                width: bar.widths[index] ?? 0
+                readonly property real rawX: bar.widths.slice(0, index).reduce((sum, w) => sum + w, 0)
+                readonly property real rawEnd: rawX + (bar.widths[index] ?? 0)
+                x: Math.round(rawX)
+                width: Math.max(0, Math.round(rawEnd) - x)
                 height: bar.height
-                visible: width > 0
-                topLeftRadius: first ? 5 : 0
-                bottomLeftRadius: first ? 5 : 0
-                topRightRadius: last ? 5 : 0
-                bottomRightRadius: last ? 5 : 0
-                color: Look.partFill(modelData.color)
-                border.width: 1
-                border.color: Look.partLine(modelData.color)
+                visible: !isFree && width > 0
+
+                Rectangle {
+                    anchors.fill: parent
+                    topLeftRadius: parent.first ? 5 : 0
+                    bottomLeftRadius: parent.first ? 5 : 0
+                    topRightRadius: parent.last ? 5 : 0
+                    bottomRightRadius: parent.last ? 5 : 0
+                    color: Look.partFill(parent.modelData.color)
+                    border.width: Look.dark || parent.first || parent.last ? 1 : 0
+                    border.color: Look.partLine(parent.modelData.color)
+                }
+                // In Light mode, macOS draws only top/bottom 1 pt borders on middle segments (no vertical seam lines).
+                Rectangle {
+                    visible: !Look.dark && !parent.first && !parent.last
+                    width: parent.width; height: 1
+                    color: Look.partLine(parent.modelData.color)
+                }
+                Rectangle {
+                    visible: !Look.dark && !parent.first && !parent.last
+                    y: parent.height - 1; width: parent.width; height: 1
+                    color: Look.partLine(parent.modelData.color)
+                }
+                // In Light mode, cover the right seam border of a non-last first segment cleanly.
+                Rectangle {
+                    visible: !Look.dark && parent.first && !parent.last
+                    x: parent.width - 1; y: 1; width: 1; height: parent.height - 2
+                    color: Look.partFill(parent.modelData.color)
+                }
+                // In Dark mode, overlap by 1 pt on the left of subsequent non-free segments so adjacent
+                // segments share one single 1 pt border instead of a 2 pt double seam.
+                Rectangle {
+                    visible: Look.dark && !parent.first
+                    x: -1; y: 0; width: 1; height: parent.height
+                    color: Look.partLine(parent.modelData.color)
+                }
             }
         }
     }
