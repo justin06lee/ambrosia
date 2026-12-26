@@ -23,7 +23,7 @@ Rectangle {
     readonly property color popInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 18; y: 23.5; width: 123.5; height: 14
+        x: 19.5; y: 23; width: 123.5; height: 14
         text: root.label
         color: root.labelInk
         font.family: Theme.uiFont; font.pixelSize: 11

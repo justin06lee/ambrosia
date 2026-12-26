@@ -54,12 +54,12 @@ Rectangle {
 
         TextInput {
             id: queryInput
-            x: 29.5; y: -1; width: parent.width - 44; height: parent.height
+            x: 29.5; y: -0.5; width: parent.width - 44; height: parent.height
             text: root.queryText
             color: root.ink
             font.family: Theme.uiFont
-            font.pixelSize: 18
-            font.variableAxes: ({ opsz: 18 })
+            font.pixelSize: 17
+            font.variableAxes: ({ opsz: 17 })
             renderType: Text.NativeRendering
             verticalAlignment: TextInput.AlignVCenter
             clip: true
@@ -69,12 +69,12 @@ Rectangle {
 
         Text {
             visible: root.queryText.length === 0
-            x: 29.5; y: -1; width: parent.width - 44; height: parent.height
+            x: 29.5; y: -0.5; width: parent.width - 44; height: parent.height
             text: root.placeholderText
             color: root.phInk
             font.family: Theme.uiFont
-            font.pixelSize: 18
-            font.variableAxes: ({ opsz: 18 })
+            font.pixelSize: 17
+            font.variableAxes: ({ opsz: 17 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }

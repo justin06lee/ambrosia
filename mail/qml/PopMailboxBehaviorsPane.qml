@@ -19,43 +19,46 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     component SmallPopup: Rectangle {
         id: sp
         property var items: [""]
         property int currentIndex: 0
         signal chosen(int index)
-        height: 20; radius: 5; color: root.ctrlFill
+        height: 20; radius: 5.5; color: root.ctrlFill
         Text {
-            x: 7; width: parent.width - 23; anchors.verticalCenter: parent.verticalCenter
+            x: 8; width: parent.width - 24; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
             elide: Text.ElideRight
             text: sp.items[sp.currentIndex] || ""
-            color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering
+            color: root.ctrlInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering
         }
         Canvas {
-            x: parent.width - 15; y: 4; width: 10; height: 12
+            x: parent.width - 16; y: 4; width: 10; height: 12
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
+                ctx.strokeStyle = ink;
                 ctx.lineWidth = 1.3; ctx.lineCap = "round"; ctx.lineJoin = "round";
                 ctx.beginPath();
                 ctx.moveTo(2.5, 4.5); ctx.lineTo(5, 2); ctx.lineTo(7.5, 4.5);
                 ctx.moveTo(2.5, 7.5); ctx.lineTo(5, 10); ctx.lineTo(7.5, 7.5);
                 ctx.stroke();
             }
-            Connections { target: root; function onDarkChanged() { parent.requestPaint(); } }
         }
         MouseArea { anchors.fill: parent; onClicked: sp.chosen((sp.currentIndex + 1) % Math.max(1, sp.items.length)) }
     }
 
-    Text { x: 20; y: 23; text: "Erase junk messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 20; y: 23.5; text: "Erase junk messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
     SmallPopup { x: 141.5; y: 20; width: 155.5; items: root.eraseChoices; currentIndex: root.eraseJunkIndex; onChosen: (i) => root.eraseJunkIndex = i }
 
-    Text { x: 20; y: 51; text: "Erase deleted messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+    Text { x: 20; y: 51.5; text: "Erase deleted messages:"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
     SmallPopup { x: 159; y: 48; width: 138; items: root.eraseChoices; currentIndex: root.eraseDeletedIndex; onChosen: (i) => root.eraseDeletedIndex = i }
 
     Item {
@@ -63,8 +66,8 @@ Rectangle {
         Rectangle {
             width: 14; height: 14; radius: 4
             color: root.moveDeletedToTrash
-                ? (root.activeControls ? (root.dark ? "#0d7eff" : "#0078fb") : (root.dark ? "#434141" : "#dbdbdb"))
-                : (root.dark ? "#393838" : "#e6e6e6")
+                ? (root.activeControls ? "#017aff" : (root.dark ? "#4c4b4b" : "#e2e2e2"))
+                : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.moveDeletedToTrash
                 anchors.fill: parent
@@ -78,10 +81,9 @@ Rectangle {
                     c.lineWidth = 1.7; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath(); c.moveTo(3.5, 7.5); c.lineTo(6.0, 10.0); c.lineTo(10.8, 4.2); c.stroke();
                 }
-                Connections { target: root; function onDarkChanged() { parent.requestPaint(); } }
             }
         }
-        Text { x: 19; y: 0; text: "Move deleted messages to the Trash mailbox"; color: root.inkPrimary; font.family: Theme.uiFont; font.pixelSize: 11; renderType: Text.NativeRendering }
+        Text { x: 18; y: 0.5; text: "Move deleted messages to the Trash mailbox"; color: root.checkInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: root.moveDeletedToTrash = !root.moveDeletedToTrash }
     }
 }
