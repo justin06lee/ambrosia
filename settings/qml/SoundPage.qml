@@ -260,4 +260,14 @@ Page {
             LevelMeter { level: page.loudness(Sound.inputLevel) }
         }
     }
+
+    Item {
+        width: Look.boxWidth
+        height: 33.5
+        HelpButton {
+            anchors.right: parent.right
+            y: 9.5
+            topic: "sound"
+        }
+    }
 }
