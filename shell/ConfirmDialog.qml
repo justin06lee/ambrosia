@@ -235,7 +235,8 @@ Item {
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: Font.Bold
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: 0.02
+            font.variableAxes: Theme.axesFor(13)
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             color: Theme.dark ? "#e4e4e4" : "#272727"
@@ -246,19 +247,21 @@ Item {
         Label {
             id: bodyText
             width: parent.width
+            topPadding: 0.5
             visible: text !== ""
             wrapMode: Text.Wrap
             text: dialog.confirmation?.countdown ? dialog.confirmation.countdown.text(dialog.secondsLeft) : (dialog.confirmation?.text ?? "")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: Font.Normal
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: 0.025
+            font.variableAxes: Theme.axesFor(13)
             lineHeightMode: Text.FixedHeight
             lineHeight: 16
             color: Theme.dark ? "#e4e4e4" : "#272727"
         }
 
-        Item { visible: !!dialog.confirmation?.check; width: 1; height: 16 }
+        Item { visible: !!dialog.confirmation?.check; width: 1; height: 15.5 }
 
         Item {
             id: confirmCheck
@@ -304,13 +307,14 @@ Item {
             Label {
                 id: checkLabel
                 x: 22
+                y: 0.5
                 width: parent.width - 22
                 wrapMode: Text.Wrap
                 text: dialog.confirmation?.check?.text ?? ""
                 textFormat: Text.PlainText
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.variableAxes: ({ "opsz": 13 })
+                font.variableAxes: Theme.axesFor(13)
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 16
                 color: Theme.dark ? "#e4e4e4" : "#272727"

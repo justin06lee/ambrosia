@@ -118,13 +118,14 @@ Window {
 
     component Words: Text {
         width: 216
+        topPadding: 0.5
         wrapMode: Text.Wrap
         horizontalAlignment: alert.centered ? Text.AlignHCenter : Text.AlignLeft
         color: alert.ink
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.variableAxes: ({ "opsz": 13 })
-        font.letterSpacing: Theme.trackingFor(13)
+        font.variableAxes: Theme.axesFor(13, alert.dark)
+        font.letterSpacing: 0.025
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         textFormat: Text.PlainText
@@ -301,7 +302,7 @@ Window {
                         }
                     }
                 }
-                Item { width: 1; height: 16 }
+                Item { width: 1; height: 15.5 }
                 Row {
                     x: -6
                     spacing: 8
@@ -344,6 +345,7 @@ Window {
                             }
                             Text {
                                 anchors.centerIn: parent
+                                anchors.verticalCenterOffset: 0.5
                                 width: parent.width - 12
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
@@ -353,7 +355,7 @@ Window {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
                                 font.weight: button.lit ? Font.DemiBold : Font.Medium
-                                font.variableAxes: ({ "opsz": 13 })
+                                font.variableAxes: Theme.axesFor(13, alert.dark)
                                 renderType: Text.NativeRendering
                             }
                             MouseArea { id: area; anchors.fill: parent; enabled: !button.disabled; onClicked: alert.triggerButton(button.told) }
@@ -403,6 +405,7 @@ Window {
                             }
                             Text {
                                 anchors.centerIn: parent
+                                anchors.verticalCenterOffset: 0.5
                                 width: parent.width - 12
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
@@ -412,7 +415,7 @@ Window {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
                                 font.weight: stackButton.lit ? Font.DemiBold : Font.Medium
-                                font.variableAxes: ({ "opsz": 13 })
+                                font.variableAxes: Theme.axesFor(13, alert.dark)
                                 renderType: Text.NativeRendering
                             }
                             MouseArea { id: stackArea; anchors.fill: parent; enabled: !stackButton.disabled; onClicked: alert.triggerButton(stackButton.told) }

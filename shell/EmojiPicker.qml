@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Ambrosia
 import "emoji.js" as Emoji
@@ -702,16 +703,18 @@ Item {
         }
     }
 
-    // The grid: 6 columns × 47.8 pt wide = 286.8 pt (measured macOS 27.3), 8 visible rows × 44 pt tall = 353 pt
+    // The grid: 6 columns × 47.8 pt wide = 286.8 pt (measured macOS 27.3), extending beneath
+    // the frosted bottom category strip (y=47..444, footer 44 pt) so row 9 blurs behind the strip.
     ListView {
         id: list
         x: 8
         y: 47
         width: 287
-        height: 353
+        height: panel.height - y
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: panel.rows
+        footer: Item { width: list.width; height: 44 }
         onContentYChanged: panel.tonePopup = null
         readonly property int section: (contentY, panel.rows[Math.max(0, indexAt(0, contentY + 1))]?.section ?? 0)
 
@@ -915,10 +918,80 @@ Item {
         }
     }
 
+    // Crisp upper grid viewport (y=47..400); hideSource keeps list interactive while
+    // routing the lower strip region (y=400..444) through the blurred backdrop below.
+    ShaderEffectSource {
+        id: gridUpper
+        x: list.x
+        y: list.y
+        width: list.width
+        height: 353
+        sourceItem: list
+        sourceRect: Qt.rect(0, 0, list.width, 353)
+        hideSource: true
+        live: true
+    }
+
+    // Blurred under-strip continuation of the emoji grid, masked to the popover's bottom corners
+    // so live desktop glass behind the panel stays transparent where no emoji sits.
+    Item {
+        id: stripMask
+        x: 1
+        y: 400
+        width: panel.width - 2
+        height: panel.height - 401
+        visible: false
+        layer.enabled: true
+        Rectangle {
+            anchors.fill: parent
+            bottomLeftRadius: 19
+            bottomRightRadius: 19
+            color: "#ffffff"
+        }
+    }
+    ShaderEffectSource {
+        id: stripUnderSource
+        x: 1
+        y: 400
+        width: panel.width - 2
+        height: panel.height - 401
+        sourceItem: list
+        sourceRect: Qt.rect(1 - list.x, 400 - list.y, width, height)
+        live: true
+        visible: false
+    }
+    MultiEffect {
+        id: stripUnderBlur
+        x: 1
+        y: 400
+        z: 4
+        width: panel.width - 2
+        height: panel.height - 401
+        source: stripUnderSource
+        blurEnabled: true
+        blur: 0.90
+        blurMax: 44
+        autoPaddingEnabled: false
+        maskEnabled: true
+        maskSource: stripMask
+        opacity: Theme.dark ? 0.34 : 0.26
+    }
+    Rectangle {
+        x: 1
+        y: 400
+        z: 5
+        width: panel.width - 2
+        height: panel.height - 401
+        bottomLeftRadius: 19
+        bottomRightRadius: 19
+        color: Theme.dark ? Qt.rgba(0.28, 0.28, 0.28, 0.16) : Qt.rgba(0.95, 0.95, 0.95, 0.20)
+    }
+
     Rectangle {
         id: rule
         x: 0
         y: 400
+        z: 6
         width: parent.width
         height: 0.5
         color: Theme.increaseContrast
@@ -930,6 +1003,7 @@ Item {
     // switcher (18.5 pt slot) = 304.25 pt centered (measured live on macOS 27.3 Emoji Picker).
     Row {
         id: strip
+        z: 7
         anchors { top: rule.bottom; topMargin: 1; horizontalCenter: parent.horizontalCenter }
         height: 41.5
         opacity: panel.wanted === "" ? 1 : 0.35

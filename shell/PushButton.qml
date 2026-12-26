@@ -46,10 +46,11 @@ Item {
     Label {
         id: label
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: 0.5
         text: button.text
         style: Theme.text.body
         font.weight: button.primary ? Font.DemiBold : Font.Medium
-        font.variableAxes: ({ "opsz": 13 })
+        font.variableAxes: Theme.axesFor(13)
         color: !button.enabled
             ? (Theme.dark ? "#767574" : "#a8a8a8")
             : (button.primary ? Theme.accent.fg : (Theme.dark ? "#e4e4e4" : "#272727"))
