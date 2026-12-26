@@ -13,6 +13,9 @@ FocusScope {
     readonly property real stripeLeft: Finder.rowInsetLeft
     readonly property real stripeRight: width - Finder.rowInsetRight
     readonly property bool isPanel: finder.isPanel === true
+    readonly property bool largeIcon: !isPanel && finder.listLargeIcon === true
+    readonly property real rowH: largeIcon ? 36 : Finder.row
+    readonly property int rowTextSize: finder.listTextSize !== undefined ? finder.listTextSize : 13
     readonly property real headerTopY: isPanel ? 64 : Finder.headerTop
     readonly property real headerH: isPanel ? 28.5 : Finder.headerHeight
     readonly property real listTopMargin: isPanel ? 98.5 : Finder.rowsTop
@@ -48,9 +51,9 @@ FocusScope {
     ) : [
         { column: "name", title: "Name", left: 0, textX: Finder.nameHeaderText, end: dateX },
     ].concat(
-        finder.listShowDate ? [{ column: "date", title: "Date Modified", left: dateX, textX: dateX + 7, end: sizeX }] : [],
-        finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.5, end: kindX }] : [],
-        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 7, end: stripeRight - 1 }] : []
+        finder.listShowDate ? [{ column: "date", title: "Date Modified", left: dateX, textX: dateX + 5.5, end: sizeX }] : [],
+        finder.listShowSize ? [{ column: "size", title: "Size", left: sizeX, textX: sizeX + 6.0, end: kindX }] : [],
+        finder.listShowKind ? [{ column: "kind", title: "Kind", left: kindX, textX: kindX + 5.5, end: stripeRight - 1 }] : []
     )
 
     // A divider trades width between the columns either side of it; the
@@ -92,12 +95,12 @@ FocusScope {
             list.positionViewAtIndex(row, ListView.Contain);
             return;
         }
-        const top = row * Finder.row;
+        const top = row * pane.rowH;
         let to = list.contentY;
         if (top < to + list.topMargin)
             to = top - list.topMargin;
-        else if (top + Finder.row > to + list.height - list.bottomMargin)
-            to = top + Finder.row - list.height + list.bottomMargin;
+        else if (top + pane.rowH > to + list.height - list.bottomMargin)
+            to = top + pane.rowH - list.height + list.bottomMargin;
         list.contentY = Math.max(-list.topMargin, Math.min(to, list.contentHeight + list.bottomMargin - list.height));
     }
 
@@ -351,14 +354,14 @@ FocusScope {
             visible: pane.model.groupBy === "none"
             anchors.fill: list
             Repeater {
-                model: Math.ceil(list.height / Finder.row / 2) + 2
+                model: Math.ceil(list.height / pane.rowH / 2) + 2
                 Rectangle {
                     required property int index
-                    readonly property real phase: (list.contentY + list.topMargin - list.originY) % (2 * Finder.row)
+                    readonly property real phase: (list.contentY + list.topMargin - list.originY) % (2 * pane.rowH)
                     x: pane.stripeLeft
                     width: pane.stripeRight - pane.stripeLeft
-                    y: list.topMargin + (2 * index + 1) * Finder.row - phase
-                    height: Finder.row
+                    y: list.topMargin + (2 * index + 1) * pane.rowH - phase
+                    height: pane.rowH
                     radius: Finder.rowRadius
                     color: pane.panelStripe
                 }
@@ -459,7 +462,7 @@ FocusScope {
                 readonly property real nameEnd: nameLabel.x + nameLabel.paintedWidth
 
                 width: list.width
-                height: Finder.row
+                height: pane.rowH
 
                 Rectangle {
                     x: pane.stripeLeft
@@ -490,7 +493,7 @@ FocusScope {
                 FileIcon {
                     x: Finder.nameText - 21 + rowItem.indent
                     anchors.verticalCenter: parent.verticalCenter
-                    size: Finder.listIcon
+                    size: pane.largeIcon ? 32 : Finder.listIcon
                     kind: rowItem.isDir ? "folder" : "document"
                     thumb: pane.finder.showIconPreview ? rowItem.thumb : ""
                     tint: rowItem.isDir && rowItem.tags.length > 0 ? rowItem.tags[0] : ""
@@ -507,11 +510,12 @@ FocusScope {
                 Label {
                     id: nameLabel
                     visible: !rowItem.renaming
-                    x: Finder.nameText + rowItem.indent
+                    x: Finder.nameText + (pane.largeIcon ? 16 : 0) + rowItem.indent
                     width: pane.nameEnd - x - 8 - (dots.width > 0 ? dots.width + 8 : 0)
                     anchors.verticalCenter: parent.verticalCenter
-                    font.pixelSize: pane.finder.viewTextSize
-                    font.weight: Theme.dark ? 500 : 400
+                    anchors.verticalCenterOffset: 0.5
+                    font.pixelSize: pane.rowTextSize
+                    font.weight: 400
                     text: rowItem.displayName
                     elide: Text.ElideMiddle
                     color: rowItem.ink
@@ -520,7 +524,7 @@ FocusScope {
                     active: rowItem.renaming
                     x: nameLabel.x - 5
                     width: Math.min(item ? item.implicitWidth : 0, pane.nameEnd - x - 4)
-                    height: Finder.row - 2
+                    height: Math.min(Finder.row, pane.rowH) - 2
                     anchors.verticalCenter: parent.verticalCenter
                     sourceComponent: RenameField {
                         finder: pane.finder
@@ -533,8 +537,9 @@ FocusScope {
                     x: (pane.searchColumns ? pane.openedX : pane.dateX) + (pane.isPanel ? 7.5 : 8.5)
                     width: pane.dateW - 12
                     anchors.verticalCenter: parent.verticalCenter
-                    font.pixelSize: pane.finder.viewTextSize
-                    font.weight: Theme.dark ? 500 : 400
+                    anchors.verticalCenterOffset: 0.5
+                    font.pixelSize: pane.rowTextSize
+                    font.weight: 400
                     text: pane.searchColumns ? rowItem.openedText : rowItem.dateText
                     elide: Text.ElideRight
                     color: rowItem.softInk
@@ -544,9 +549,10 @@ FocusScope {
                     x: pane.sizeX
                     width: pane.sizeW - 6
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     horizontalAlignment: Text.AlignRight
-                    font.pixelSize: pane.finder.viewTextSize
-                    font.weight: Theme.dark ? 500 : 400
+                    font.pixelSize: pane.rowTextSize
+                    font.weight: 400
                     text: rowItem.sizeText
                     color: rowItem.softInk
                 }
@@ -554,11 +560,12 @@ FocusScope {
                 Label {
                     id: kindLabel
                     visible: pane.searchColumns || pane.finder.listShowKind
-                    x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + (pane.isPanel ? 8 : 9)
+                    x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + 8
                     width: pane.kindW - 12
                     anchors.verticalCenter: parent.verticalCenter
-                    font.pixelSize: pane.finder.viewTextSize
-                    font.weight: Theme.dark ? 500 : 400
+                    anchors.verticalCenterOffset: 0.5
+                    font.pixelSize: pane.rowTextSize
+                    font.weight: 400
                     text: kindFull.width > width ? rowItem.kindShort : rowItem.kind
                     elide: Text.ElideMiddle
                     color: rowItem.softInk

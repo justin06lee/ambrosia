@@ -113,6 +113,8 @@ Item {
             iconSize: finder.iconSize,
             iconGridSpacing: finder.iconGridSpacing,
             viewTextSize: finder.viewTextSize,
+            listTextSize: finder.listTextSize,
+            listLargeIcon: finder.listLargeIcon,
             iconShowItemInfo: finder.iconShowItemInfo,
             showIconPreview: finder.showIconPreview,
             iconBackgroundMode: finder.iconBackgroundMode,
@@ -858,31 +860,31 @@ Item {
                 anchors.fill: parent
 
                 Label { x: 20; y: 148; text: "Icon size:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
-                MiniRadio { x: 95; y: 170; label: ""; checked: !sheet.listLargeIcon; onSelected: sheet.listLargeIcon = false }
-                MiniRadio { x: 140; y: 170; label: ""; checked: sheet.listLargeIcon; onSelected: sheet.listLargeIcon = true }
+                MiniRadio { x: 95; y: 170; label: ""; checked: !(sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon); onSelected: { sheet.listLargeIcon = false; if (sheet.finder) sheet.finder.listLargeIcon = false; } }
+                MiniRadio { x: 140; y: 170; label: ""; checked: sheet.finder ? sheet.finder.listLargeIcon : sheet.listLargeIcon; onSelected: { sheet.listLargeIcon = true; if (sheet.finder) sheet.finder.listLargeIcon = true; } }
                 Label { x: 20; y: 197; text: "Text size:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
                 MiniPopUp {
                     popupId: "listTextSize"
                     x: 77.5; y: 194; width: 64
-                    current: String(sheet.finder ? sheet.finder.viewTextSize : sheet.textSize)
+                    current: String(sheet.finder ? sheet.finder.listTextSize : sheet.textSize)
                     items: ["10", "11", "12", "13", "14", "15", "16"]
                     onPicked: (v) => {
                         const sz = parseInt(v, 10);
                         sheet.textSize = sz;
-                        if (sheet.finder) sheet.finder.viewTextSize = sz;
+                        if (sheet.finder) sheet.finder.listTextSize = sz;
                     }
                 }
                 Label { x: 20; y: 222; text: "Show Columns:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
                 MiniCheck { x: 20; y: 240; label: "Date Modified"; checked: sheet.finder ? sheet.finder.listShowDate : true; onToggled: { if (sheet.finder) sheet.finder.listShowDate = !sheet.finder.listShowDate; } }
-                MiniCheck { x: 20; y: 260; label: "Date Created"; checked: false }
-                MiniCheck { x: 20; y: 280; label: "Date Last Opened"; checked: false }
-                MiniCheck { x: 20; y: 300; label: "Date Added"; checked: false }
+                MiniCheck { x: 20; y: 260; label: "Date Created"; checked: false; checkEnabled: false }
+                MiniCheck { x: 20; y: 280; label: "Date Last Opened"; checked: false; checkEnabled: false }
+                MiniCheck { x: 20; y: 300; label: "Date Added"; checked: false; checkEnabled: false }
                 MiniCheck { x: 20; y: 320; label: "Size"; checked: sheet.finder ? sheet.finder.listShowSize : true; onToggled: { if (sheet.finder) sheet.finder.listShowSize = !sheet.finder.listShowSize; } }
                 MiniCheck { x: 20; y: 340; label: "Kind"; checked: sheet.finder ? sheet.finder.listShowKind : true; onToggled: { if (sheet.finder) sheet.finder.listShowKind = !sheet.finder.listShowKind; } }
-                MiniCheck { x: 20; y: 360; label: "Tags"; checked: false }
+                MiniCheck { x: 20; y: 360; label: "Tags"; checked: false; checkEnabled: false }
                 HSep { y: 386 }
-                MiniCheck { x: 20; y: 398; label: "Use relative dates"; checked: sheet.listRelativeDates; onToggled: sheet.listRelativeDates = !sheet.listRelativeDates }
-                MiniCheck { x: 20; y: 418; label: "Calculate all sizes"; checked: sheet.listCalcSizes; onToggled: sheet.listCalcSizes = !sheet.listCalcSizes }
+                MiniCheck { x: 20; y: 398; label: "Use relative dates"; checked: false; checkEnabled: false }
+                MiniCheck { x: 20; y: 418; label: "Calculate all sizes"; checked: false; checkEnabled: false }
                 MiniCheck {
                     x: 20; y: 438; label: "Show icon preview"
                     checked: sheet.finder ? sheet.finder.showIconPreview : sheet.showIconPreview
@@ -936,7 +938,7 @@ Item {
                     checked: sheet.finder && sheet.finder.showPreview !== undefined ? sheet.finder.showPreview : true
                     onToggled: { if (sheet.finder) sheet.finder.showPreview = !sheet.finder.showPreview; }
                 }
-                MiniCheck { x: 20; y: 218; label: "Resize columns to fit filenames"; checked: sheet.colResizeToFit; onToggled: sheet.colResizeToFit = !sheet.colResizeToFit }
+                MiniCheck { x: 20; y: 218; label: "Resize columns to fit filenames"; checked: false; checkEnabled: false }
                 HSep { y: 240 }
             }
 

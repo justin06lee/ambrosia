@@ -292,10 +292,12 @@ Item {
             border.color: pCollapse.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
             activeFocusOnTab: panelBar.showCollapse
             Accessible.role: Accessible.Button
-            Accessible.name: "Hide browser"
+            Accessible.name: toolbar.finder.panelCollapsed ? "Show browser" : "Hide browser"
+            Keys.onSpacePressed: (event) => { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
+            Keys.onReturnPressed: (event) => { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); event.accepted = true; }
             Glyph {
                 anchors.centerIn: parent
-                name: "sortUp"
+                name: toolbar.finder.panelCollapsed ? "chevronDown" : "sortUp"
                 size: 13
                 color: panelBar.btnInk
             }
@@ -303,6 +305,7 @@ Item {
                 id: pCollapseMouse
                 anchors.fill: parent
                 hoverEnabled: true
+                onClicked: { if (toolbar.finder.togglePanelCollapsed) toolbar.finder.togglePanelCollapsed(); }
             }
         }
 

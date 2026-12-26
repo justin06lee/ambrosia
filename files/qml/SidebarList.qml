@@ -55,10 +55,10 @@ Flickable {
 
                 Label {
                     visible: section.modelData.title !== ""
-                    x: list.finder.isPanel ? (list.leading + 16) : (list.leading + Finder.sidebarIconX - 5)
+                    x: list.leading + 16
                     height: Finder.sidebarHeader
                     verticalAlignment: Text.AlignVCenter
-                    topPadding: list.finder.isPanel ? 1.5 : 0
+                    topPadding: list.finder.isPanel ? 1.5 : 2.5
                     text: section.modelData.title
                     style: Theme.text.caption
                     font.weight: 600
@@ -123,6 +123,7 @@ Flickable {
                             x: list.leading + Finder.sidebarLabelX - Finder.sidebarInset + 8
                             width: parent.width - x - (row.ejectable ? eject.width + (list.scrollbarReserve ? 24 : 12) : (list.scrollbarReserve ? 34 : 10))
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 0.5
                             text: row.modelData.name
                             font.weight: row.current ? Font.DemiBold : Font.Medium
                             elide: Text.ElideRight
@@ -191,7 +192,7 @@ Flickable {
                         Item {
                             id: eject
                             visible: row.ejectable
-                            x: parent.width - width - 12
+                            x: parent.width - width - (list.scrollbarReserve ? 25 : 12)
                             anchors.verticalCenter: parent.verticalCenter
                             width: 20
                             height: 20
@@ -204,8 +205,8 @@ Flickable {
                             Glyph {
                                 anchors.centerIn: parent
                                 name: "eject"
-                                size: 16
-                                color: drop.containsDrag ? Theme.accent.fg : Theme.color.label.secondary
+                                size: 13.5
+                                color: drop.containsDrag ? Theme.accent.fg : (Theme.dark ? "#7c7a79" : "#9d9c9b")
                                 opacity: row.busy ? 0.4 : 1 // being ejected
                             }
                             HoverHandler { id: overEject }
