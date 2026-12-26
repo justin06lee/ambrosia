@@ -45,7 +45,7 @@ Rectangle {
         anchors.verticalCenterOffset: 0.5
         text: button.text
         font.pixelSize: button.textSize > 0 ? button.textSize : style.size
-        font.weight: button.onAlert ? 500 : style.weight
+        font.weight: button.onAlert || button.textSize === 11 ? 500 : style.weight
         color: button.primary ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {
