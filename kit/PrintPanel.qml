@@ -446,7 +446,7 @@ Window {
         signal chosen(var value)
 
         height: 26
-        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + (warning.visible ? 21 : 0) + 8 + 20
+        width: said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + (warning.visible ? 21 : 0) + 12 + 20
         activeFocusOnTab: true
         Accessible.role: Accessible.ComboBox
         Accessible.name: name
@@ -857,7 +857,7 @@ Window {
                 readonly property var supplyMarkers: (activePrinterObj && Array.isArray(activePrinterObj.markers)) ? activePrinterObj.markers : []
                 readonly property bool hasSupplies: supplyMarkers.length > 0
                 x: 267
-                y: 21
+                y: 20
                 width: 493
                 height: hasSupplies ? 135 : 91
                 radius: 12
@@ -882,7 +882,7 @@ Window {
                 Words { x: 13; y: 67.5 - height / 2; text: "Presets" }
                 Chooser {
                     x: parent.width - 16.5 - width
-                    y: 55.5
+                    y: 54.5
                     name: "Presets"
                     readonly property var presetItems: {
                         const base = [
@@ -994,9 +994,9 @@ Window {
                         Words { x: 13; y: 24.5 - height / 2; text: "Copies" }
                         Figure {
                             id: copiesField
-                            x: 372
-                            y: 10.5
-                            width: 66
+                            x: 377
+                            y: 11.5
+                            width: 60
                             name: "Copies"
                             value: panel.copies
                             onEntered: (value) => panel.copies = value

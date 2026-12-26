@@ -149,7 +149,7 @@ Window {
         property bool printerIcon: false
         signal chosen(var value)
 
-        readonly property real iconLead: printerIcon ? 22 : 0
+        readonly property real iconLead: printerIcon ? 20 : 0
         height: 26
         width: iconLead + said.implicitWidth + (noted.visible ? noted.implicitWidth + 7 : 0) + 12 + 21
         activeFocusOnTab: true
@@ -426,7 +426,7 @@ Window {
 
                 Words { x: 13; y: 24.5 - height / 2; text: "Format For" }
                 Chooser {
-                    x: parent.width - 13 - width
+                    x: parent.width - 16.5 - width
                     y: 11
                     name: "Format For"
                     text: "Any Printer"
@@ -438,7 +438,7 @@ Window {
 
                 Words { x: 13; y: 67.5 - height / 2; text: "Paper Size" }
                 Chooser {
-                    x: parent.width - 13 - width
+                    x: parent.width - 16.5 - width
                     y: 54
                     name: "Paper Size"
                     text: panel.sheetName
@@ -631,8 +631,8 @@ Window {
                 Words {
                     anchors.centerIn: parent
                     text: "?"
-                    px: 14
-                    font.weight: 500
+                    px: 15
+                    font.weight: panel.dark ? 500 : 400
                     color: panel.ink
                 }
                 MouseArea {
