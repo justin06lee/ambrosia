@@ -440,9 +440,11 @@ Window {
                 Label {
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: 0.5
+                    anchors.verticalCenterOffset: -0.75
                     text: "Aa"
                     font.pixelSize: 17
-                    font.weight: 500
+                    font.weight: 400
+                    font.variableAxes: ({ "opsz": 17, "GRAD": 400 })
                     color: !win.editable ? Look.glyphOff : win.looksActive ? Look.glyph : Look.glyphInactive
                 }
                 MouseArea {

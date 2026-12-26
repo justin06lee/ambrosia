@@ -26,7 +26,7 @@ Flickable {
         }
     }
 
-    contentHeight: sections.implicitHeight + 16
+    contentHeight: sections.implicitHeight + 24
     clip: true
     boundsBehavior: Flickable.StopAtBounds
     readonly property bool scrollbarReserve: Theme.scrollBars !== "whenScrolling" && contentHeight > height

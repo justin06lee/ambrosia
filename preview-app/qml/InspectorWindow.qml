@@ -190,7 +190,7 @@ Item {
         y: 48
         width: parent.width
         height: parent.height - y
-        contentHeight: cardColumn.height + 16
+        contentHeight: cardColumn.height + 28
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb { inspectorOverlay: true }
