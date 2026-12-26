@@ -13,6 +13,10 @@ const SECURITY_PAGES = [
     "settings/qml/LockScreenPage.qml",
     "settings/qml/PasswordPage.qml",
     "settings/qml/UsersPage.qml",
+    "settings/qml/BatteryPage.qml",
+    "settings/qml/FocusPage.qml",
+    "settings/qml/StoragePage.qml",
+    "settings/qml/WallpaperPage.qml",
 ];
 
 const CONSUMER_DIRS = [

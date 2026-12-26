@@ -55,37 +55,29 @@ Page {
         }
         FormRow {
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Put hard disks to sleep when possible")
-            Switch {
-                checked: Preferences.all.energyDiskSleep ?? false
-                onToggled: Preferences.set("energyDiskSleep", !(Preferences.all.energyDiskSleep ?? false))
-            }
+            value: qsTr("Not available")
         }
         FormRow {
             height: 66
             firstLine: Look.switchHeight
+            enabled: false
+            opacity: 0.55
             label: qsTr("Wake for network access")
-            description: qsTr("While sleeping, your computer can receive incoming network traffic, such as messages and iCloud updates, to keep your applications up to date.")
-            Switch {
-                checked: Preferences.all.energyWakeNetwork ?? true
-                onToggled: Preferences.set("energyWakeNetwork", !(Preferences.all.energyWakeNetwork ?? true))
-            }
+            description: qsTr("While sleeping, your computer can receive incoming network traffic, such as messages and updates, to keep your applications up to date.")
+            value: qsTr("Not available")
         }
         FormRow {
             height: 52
             contentOffset: 0.5
             firstLine: Look.popupHeight
+            enabled: false
+            opacity: 0.55
             label: qsTr("Start up when power is connected")
             description: qsTr("Automatically start after a power failure.")
-            PopUpButton {
-                items: [
-                    { text: qsTr("Never"), value: "never" },
-                    { text: qsTr("After power failure"), value: "failure" },
-                    { text: qsTr("Always"), value: "always" },
-                ]
-                current: Preferences.all.energyAutoStart ?? "failure"
-                onChosen: (value) => Preferences.set("energyAutoStart", value)
-            }
+            value: qsTr("Not available")
         }
     }
     Item {
@@ -265,16 +257,10 @@ Page {
                 }
             }
             FormRow {
+                enabled: false
+                opacity: 0.55
                 label: qsTr("Wake for network access")
-                PopUpButton {
-                    items: [
-                        { text: qsTr("Never"), value: "never" },
-                        { text: qsTr("Only on Power Adapter"), value: "adapter" },
-                        { text: qsTr("Always"), value: "always" },
-                    ]
-                    current: Preferences.all.batteryWakeNetwork ?? "adapter"
-                    onChosen: (v) => Preferences.set("batteryWakeNetwork", v)
-                }
+                value: qsTr("Not available")
             }
         }
         trailing: [

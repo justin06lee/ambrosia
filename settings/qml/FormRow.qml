@@ -41,7 +41,7 @@ Item {
         id: labels
         x: row.icon !== "" ? Look.navLabelX : Look.boxPadding
         y: (row.fromTop ? Look.boxPadding : (row.height - height) / 2) + row.contentOffset
-        width: slot.x - x - 12
+        width: Math.max(0, (row.value !== "" ? Math.min(slot.x, valueLabel.x) : slot.x) - x - 12)
         spacing: row.description !== "" ? row.descriptionGap : 0
         Label {
             id: title
@@ -53,7 +53,7 @@ Item {
             elide: row.muted ? Text.ElideNone : Text.ElideRight
         }
         Label {
-            width: parent.width
+            width: row.fromTop && row.value !== "" ? (row.width - labels.x - Look.boxPadding - 44) : parent.width
             visible: row.description !== ""
             text: row.description
             style: Theme.text.caption
@@ -72,10 +72,10 @@ Item {
         height: childrenRect.height
     }
     Label {
+        id: valueLabel
         visible: row.value !== ""
         x: row.width - Look.boxPadding - width
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: row.contentOffset
+        y: (row.fromTop ? Look.boxPadding : (row.height - height) / 2) + row.contentOffset
         text: row.value
         color: Theme.color.label.secondary
     }
