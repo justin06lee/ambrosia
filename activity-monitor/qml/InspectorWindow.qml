@@ -250,7 +250,6 @@ Window {
             anchors.verticalCenterOffset: 0.5
             elide: Text.ElideRight
             text: parent.value
-            font.features: { "tnum": 1 }
         }
         MouseArea {
             anchors.fill: parent
@@ -393,7 +392,6 @@ Window {
             Words {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Monitor.count(win.about.hangs ?? 0)
-                font.features: { "tnum": 1 }
             }
         }
 

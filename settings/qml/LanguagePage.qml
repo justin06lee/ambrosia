@@ -32,7 +32,7 @@ Page {
     readonly property string liveSampleLong: {
         const d = new Date(2026, 11, 20, 1, 46, 56);
         const h24 = Preferences.all.clock24 ?? false;
-        const timeStr = Qt.formatTime(d, h24 ? "HH:mm:ss" : "h:mm:ss AP");
+        const timeStr = h24 ? Qt.formatTime(d, "HH:mm:ss") : Qt.formatTime(d, "h:mm:ss") + "\u202F" + Qt.formatTime(d, "AP");
         const tz = activeRegionMeta.tz;
         if (calendarKind === "japanese") return "Reiwa 8, December 20 at " + timeStr + " " + tz;
         if (calendarKind === "buddhist") return "December 20, 2569 BE at " + timeStr + " " + tz;
@@ -42,7 +42,7 @@ Page {
     readonly property string liveSampleDate: {
         const h24 = Preferences.all.clock24 ?? false;
         const d = new Date(2026, 11, 20, 1, 46, 0);
-        const shortTime = Qt.formatTime(d, h24 ? "HH:mm" : "h:mm AP");
+        const shortTime = h24 ? Qt.formatTime(d, "HH:mm") : Qt.formatTime(d, "h:mm") + "\u202F" + Qt.formatTime(d, "AP");
         let dateStr = "12/20/26";
         if (dateFormatPref === "19/8/26") dateStr = "20/12/26";
         else if (dateFormatPref === "2026-08-19") dateStr = "2026-12-20";
@@ -87,7 +87,7 @@ Page {
                 }
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    spacing: 18
+                    spacing: 15.5
                     Label {
                         style: Theme.text.caption
                         color: Theme.color.label.secondary
