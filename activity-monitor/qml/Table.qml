@@ -97,9 +97,9 @@ Item {
             text: heading.title
             font.family: Theme.uiFont
             font.pixelSize: Look.textSize
-            font.weight: heading.sorting ? 700 : (Look.dark ? 600 : 500)
+            font.weight: heading.sorting ? 700 : 500
             font.letterSpacing: Theme.trackingFor(Look.textSize)
-            font.variableAxes: ({ "opsz": Look.textSize })
+            font.variableAxes: Theme.axesFor(Look.textSize)
             color: Look.headText
             renderType: Text.NativeRendering
         }
@@ -154,7 +154,7 @@ Item {
                 title: table.tab.name
                 side: "left"
                 // The name's heading begins where the icons do.
-                lead: Look.iconX + 0.5
+                lead: Look.iconX
             }
             Repeater {
                 model: table.columns
@@ -180,7 +180,7 @@ Item {
                     width: 1
                     height: Look.header
                     Rectangle {
-                        y: 6
+                        y: 8
                         width: 1
                         height: 16
                         color: Look.columnRule

@@ -14,8 +14,8 @@ Item {
     // The first row's middle, and from one row to the next.
     property real first: 15.25
     property real pitch: Look.statRow
-    property real leftPad: 12.5
-    property real rightPad: 10
+    property real leftPad: 10.5
+    property real rightPad: 11
 
     Repeater {
         model: pane.rows
@@ -33,9 +33,9 @@ Item {
                 text: row.modelData.label
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
-                font.weight: row.modelData.bold ? (Look.dark ? 600 : 500) : (Look.dark ? 500 : 400)
+                font.weight: row.modelData.bold ? 500 : 400
                 font.letterSpacing: Theme.trackingFor(Look.textSize)
-                font.variableAxes: ({ "opsz": Look.textSize })
+                font.variableAxes: Theme.axesFor(Look.textSize)
                 color: Look.statText
                 renderType: Text.NativeRendering
             }
@@ -46,9 +46,9 @@ Item {
                 text: row.modelData.value
                 font.family: Theme.uiFont
                 font.pixelSize: Look.textSize
-                font.weight: Look.dark ? 500 : 400
+                font.weight: 400
                 font.letterSpacing: Theme.trackingFor(Look.textSize)
-                font.variableAxes: ({ "opsz": Look.textSize })
+                font.variableAxes: Theme.axesFor(Look.textSize)
                 font.features: ({ "tnum": 1 })
                 color: row.modelData.color ?? Look.statText
                 renderType: Text.NativeRendering

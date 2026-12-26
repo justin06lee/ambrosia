@@ -79,7 +79,7 @@ Item {
                 font.pixelSize: 9
                 font.weight: 700
                 font.letterSpacing: 0
-                font.variableAxes: ({ "opsz": 9 })
+                font.variableAxes: Theme.axesFor(9)
                 color: pane.choices.length > 0 ? Look.statText : Look.graphTitle
                 renderType: Text.NativeRendering
             }
@@ -210,9 +210,9 @@ Item {
             place: 2
             StatRows {
                 anchors.fill: parent
-                first: 27.25
-                pitch: 17.75
-                leftPad: 13
+                first: 27.5
+                pitch: 18
+                leftPad: 12.5
                 rightPad: 13
                 rows: [
                     { label: "App Memory:", value: Monitor.bytes(panel.stats.memory.app) },

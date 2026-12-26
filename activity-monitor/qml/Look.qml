@@ -29,7 +29,7 @@ QtObject {
     readonly property int lightsY: 17
     readonly property int lightSize: 14
     readonly property int lightPitch: 23
-    readonly property real titleX: 108.5
+    readonly property real titleX: 108.0
     readonly property real searchWidth: 183.5
     readonly property int tabWidth: 74
     readonly property int tabFace: 28
@@ -61,8 +61,8 @@ QtObject {
     readonly property int statRow: 20
     readonly property int history: 120
 
-    readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
-    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color toolbarFill: dark ? Theme.tintGround("#2d2c2c", 0.02) : "#ffffff"
+    readonly property color ground: dark ? Theme.tintGround("#242323", 0.025) : "#ffffff"
     readonly property color band: dark ? "#33312f" : "#f4f5f5"
     readonly property color headerRule: Theme.increaseContrast ? (dark ? "#8a8988" : "#969696") : (dark ? "#4c4b4a" : "#e5e5e5")
     readonly property color columnRule: Theme.increaseContrast ? (dark ? "#8d8c8b" : "#969696") : (dark ? "#545352" : "#e5e5e5")
@@ -108,10 +108,10 @@ QtObject {
     readonly property int inspectorRadius: 16
     readonly property int titleBar: 32
     // Live active macOS 27.3 Golden Gate Activity Monitor Inspector true sRGB (Round 796).
-    readonly property color inspectorBar: dark ? "#2d2c2c" : "#ffffff"
+    readonly property color inspectorBar: dark ? Theme.tintGround("#2d2c2c", 0.02) : "#ffffff"
     readonly property color inspectorBarRule: Theme.increaseContrast ? (dark ? "#7a7979" : "#9c9c9c") : (dark ? "#373636" : "#e8e8e8")
     readonly property color inspectorTitle: dark ? "#a3a2a2" : "#565656"
-    readonly property color inspectorGround: dark ? "#242322" : "#ffffff"
+    readonly property color inspectorGround: dark ? Theme.tintGround("#242323", 0.025) : "#ffffff"
     readonly property color inspectorInk: dark ? "#e2e2e2" : "#2b2b2b"
     readonly property color inspectorBox: dark ? "#2d2c2b" : "#f8f8f8"
     readonly property color inspectorBoxRim: Theme.increaseContrast ? (dark ? "#868585" : "#9c9c9c") : (dark ? "#4a4949" : "#efefef")
