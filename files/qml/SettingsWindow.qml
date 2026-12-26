@@ -122,8 +122,8 @@ PreferencesWindow {
                 x: 30; y: 224.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "Sync Desktop & Documents folders"
-                checked: Prefs.syncDesktopDocuments
-                onToggled: Prefs.syncDesktopDocuments = !checked
+                enabled: false
+                checked: false
             }
             Text {
                 x: 53.5
@@ -132,8 +132,9 @@ PreferencesWindow {
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
-                text: "Store your Desktop & Documents folders in iCloud Drive and access them from your other devices."
+                text: "Not available. Ambrosia does not sync Desktop & Documents folders to iCloud Drive."
                 color: settings.colors.label.secondary
+                opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 10
                 font.weight: 400

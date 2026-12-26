@@ -109,17 +109,18 @@ Rectangle {
             x: 5.5
             anchors.verticalCenter: parent.verticalCenter
             name: field.glyph
-            size: 13.5
-            weight: 1.35
+            size: 14
+            weight: 1.75
             color: bar.dark ? "#989898" : "#8a8a8a"
         }
         Glyph {
             visible: field.glyph === "search"
             x: 16.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             name: "chevronDown"
-            size: 7.5
-            weight: 1.4
+            size: 8.5
+            weight: 2.1
             color: bar.dark ? "#989898" : "#8a8a8a"
         }
         // A click anywhere in the field is a click in its text.
