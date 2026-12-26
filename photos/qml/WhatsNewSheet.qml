@@ -27,7 +27,7 @@ Rectangle {
 
     readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
     readonly property color inkSecondary: dark ? "#dadada" : "#515151"
-    readonly property color ringAccent: dark ? "#0d7eff" : "#0078fb"
+    readonly property color ringAccent: "#017aff"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
@@ -55,7 +55,7 @@ Rectangle {
 
             Rectangle {
                 x: 16
-                y: 13
+                y: 12.5
                 width: 13
                 height: 13
                 radius: 6.5
@@ -101,7 +101,6 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: 0.5
             text: root.buttonLabel
             color: root.btnInk
             font.family: Theme.uiFont
