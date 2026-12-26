@@ -80,7 +80,7 @@ Item {
                 text: ruler.metric ? tick.index : tick.index / 2
                 font.family: Theme.uiFont
                 font.pixelSize: 9
-                font.weight: 500
+                font.weight: 400
                 font.variableAxes: ({ "opsz": 9 })
                 color: Look.rulerNumber
                 renderType: Text.NativeRendering
