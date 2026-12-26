@@ -281,23 +281,23 @@ var glyphs = {
     },
     zoom: {
         // Magnifying glass with 4 outward directional pan arrowheads inside the lens
-        stroke: circle(10.5, 10.5, 6.2) + "M15.0 15.0l5.2 5.2",
-        fill: "M10.5 6.4l2.0 2.0h-4.0zM10.5 14.6l2.0-2.0h-4.0zM6.4 10.5l2.0-2.0v4.0zM14.6 10.5l-2.0-2.0v4.0z",
-        width: 2.1,
+        stroke: circle(10.0, 10.0, 6.8) + "M15.0 15.0l5.8 5.8",
+        fill: "M10.0 5.5l2.2 2.2h-4.4zM10.0 14.5l2.2-2.2h-4.4zM5.5 10.0l2.2-2.2v4.4zM14.5 10.0l-2.2-2.2v4.4z",
+        width: 2.15,
     },
     hoverText: {
         // Magnifying lens enlarging lowercase 'a' over smaller left 'a'
-        stroke: circle(13.8, 12.0, 7.5)
-            + "M10.4 7.7c1.0-.8 2.3-1.2 3.7-1.2 2.0 0 3.2 1.1 3.2 3.1v6.4M17.3 11.4h-3.7c-2.1 0-3.4 1.0-3.4 2.4 0 1.4 1.1 2.2 2.8 2.2 1.8 0 3.4-.8 4.3-2.0"
-            + "M3.4 10.1c.6-.5 1.4-.8 2.3-.8 1.2 0 2.0.7 2.0 1.9v4.2M7.7 12.2H5.4c-1.3 0-2.0.6-2.0 1.5 0 .9.7 1.4 1.7 1.4 1.1 0 2.0-.5 2.6-1.2",
-        width: 1.7,
+        stroke: circle(14.0, 12.0, 8.1)
+            + "M10.3 7.4c1.1-.9 2.5-1.3 4.0-1.3 2.2 0 3.5 1.2 3.5 3.3v6.8M17.8 11.4h-4.0c-2.3 0-3.7 1.1-3.7 2.6 0 1.5 1.2 2.4 3.0 2.4 1.9 0 3.6-.9 4.7-2.2"
+            + "M2.3 10.0c.7-.5 1.5-.9 2.5-.9 1.3 0 2.2.8 2.2 2.1v4.6M7.0 12.3H4.5c-1.4 0-2.2.7-2.2 1.7 0 1.0.8 1.5 1.9 1.5 1.2 0 2.2-.6 2.8-1.3",
+        width: 1.75,
     },
     a11yDisplay: {
         // Crisp monitor bezel with translucent screen glow and solid pedestal stand
-        stroke: rect(2.6, 4.0, 18.8, 13.0, 2.2),
-        dim: rect(3.6, 5.0, 16.8, 11.0, 1.4),
-        fill: rect(10.0, 17.0, 4.0, 2.4, 0.3) + rect(8.0, 19.0, 8.0, 1.8, 0.8),
-        width: 1.9,
+        stroke: rect(2.0, 3.4, 20.0, 13.8, 2.3),
+        dim: rect(3.1, 4.5, 17.8, 11.6, 1.5),
+        fill: rect(9.8, 17.2, 4.4, 2.5, 0.3) + rect(7.6, 19.3, 8.8, 1.9, 0.85),
+        width: 1.95,
     },
     motion: {
         // Solid right ring overlapping a dotted left motion-trail ring
