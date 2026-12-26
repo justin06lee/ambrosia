@@ -110,13 +110,13 @@ QtObject {
     readonly property color inspectorBar: dark ? "#2d2c2c" : "#ffffff"
     readonly property color inspectorBarRule: Theme.increaseContrast ? (dark ? "#7a7979" : "#9c9c9c") : (dark ? "#373636" : "#e8e8e8")
     readonly property color inspectorTitle: dark ? "#a3a2a2" : "#565656"
-    readonly property color inspectorGround: dark ? "#232222" : "#ffffff"
+    readonly property color inspectorGround: dark ? "#242322" : "#ffffff"
     readonly property color inspectorInk: dark ? "#e2e2e2" : "#2b2b2b"
-    readonly property color inspectorBox: dark ? "#2c2b2b" : "#f8f8f8"
+    readonly property color inspectorBox: dark ? "#2d2c2b" : "#f8f8f8"
     readonly property color inspectorBoxRim: Theme.increaseContrast ? (dark ? "#868585" : "#9c9c9c") : (dark ? "#4a4949" : "#efefef")
-    readonly property color segments: dark ? "#373737" : "#efefef"
-    readonly property color segmentChosen: dark ? "#545352" : "#ffffff"
-    readonly property color segmentChosenRim: dark ? "#787675" : "#dedede"
+    readonly property color segments: dark ? "#373636" : "#efefef"
+    readonly property color segmentChosen: dark ? "#585757" : "#ffffff"
+    readonly property color segmentChosenRim: dark ? "#888686" : "#dedede"
     readonly property color segmentRule: dark ? "#4b4a49" : "#cfcfcf"
     readonly property color link: dark ? "#429cff" : "#0068da"
     readonly property color well: dark ? "#191818" : "#ffffff"
