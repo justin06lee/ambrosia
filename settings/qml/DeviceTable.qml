@@ -15,7 +15,7 @@ FocusScope {
     readonly property int current: rows.findIndex(row => row.current)
 
     width: parent ? parent.width : Look.boxWidth
-    height: 1 + Look.tableHeader + rows.length * Look.tableRow
+    height: Look.tableHeader + rows.length * Look.tableRow
     activeFocusOnTab: true
     Accessible.role: Accessible.Table
 
@@ -25,29 +25,24 @@ FocusScope {
     // Header band takes the subtle elevated tint while device rows sit cleanly
     // on the box surface, matching macOS 26 System Settings Sound.
     Rectangle {
-        y: 1
+        y: 0
         width: parent.width
         height: Look.tableHeader - 1
         color: Look.tableFill
-    }
-    Rectangle {
-        width: parent.width
-        height: 1
-        color: Look.hairline
     }
     Repeater {
         model: [qsTr("Name"), qsTr("Type")]
         Label {
             required property int index
             required property string modelData
-            x: index === 0 ? 10 : Look.tableNameWidth + 15
-            y: 1 + (Look.tableHeader - 1 - height) / 2
+            x: index === 0 ? 8 : Look.tableNameWidth + 15
+            y: (Look.tableHeader - 1 - height) / 2
             text: modelData
             style: Theme.text.caption
         }
     }
     Rectangle {
-        y: Look.tableHeader
+        y: Look.tableHeader - 1
         width: parent.width
         height: 1
         color: Look.tableRule
@@ -60,7 +55,7 @@ FocusScope {
             required property var modelData
             readonly property bool last: index === table.rows.length - 1
             readonly property bool emphasized: modelData.current && table.activeFocus
-            y: 1 + Look.tableHeader + index * Look.tableRow
+            y: Look.tableHeader + index * Look.tableRow
             width: table.width
             height: Look.tableRow
             color: !modelData.current ? "transparent" : emphasized ? Look.accentBlue : Look.tableChosen

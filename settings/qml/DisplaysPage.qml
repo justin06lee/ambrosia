@@ -207,7 +207,7 @@ Item {
         width: page.width
         height: Math.max(0, page.height - Look.displayBand)
         underToolbar: false
-        topPad: 22
+        topPad: 22.5
         settings: page.settings
 
     // The scale, as what the display looks like: larger text to more space.
@@ -222,7 +222,7 @@ Item {
                 readonly property var choices: page.display?.scales ?? []
                 readonly property real pitch: Math.min(112, 362 / Math.max(1, choices.length - 1))
                 width: parent.width
-                height: 118
+                height: 108
 
                 // Delicate macOS 26 horizontal guide line connecting "Larger Text" to "More Space".
                 Rectangle {
@@ -241,7 +241,7 @@ Item {
                         required property int index
                         readonly property bool isDefault: Math.abs(modelData.scale - page.display.defaultScale) < 0.01
                         x: scales.width / 2 + (index - (scales.choices.length - 1) / 2) * scales.pitch - 24.5
-                        y: 20
+                        y: 19
                         width: 49
                         height: 49
                         activeFocusOnTab: true
@@ -263,6 +263,7 @@ Item {
                         ScaleTile {
                             anchors.fill: parent
                             factor: choice.modelData.scale
+                            rank: scales.choices.length > 1 ? 1.0 - choice.index / (scales.choices.length - 1) : 0.5
                             chosen: Math.abs(page.display.scale - choice.modelData.scale) < 0.01
                         }
                         Label {
@@ -497,10 +498,10 @@ Item {
     // 20 under what's above, as the page's foot.
     Item {
         width: Look.boxWidth
-        height: 38.5
+        height: 37
         Row {
             x: parent.width - width
-            y: 9.5
+            y: 10
             spacing: Look.footerSpacing
             PushButton {
                 text: qsTr("Advanced…")

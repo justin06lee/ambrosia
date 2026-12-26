@@ -10,9 +10,12 @@ Item {
     id: tile
 
     property real factor: 1
+    // Normalized 0.0 (More Space) .. 1.0 (Larger Text); falls back to factor when unset.
+    property real rank: -1
     property bool chosen: false
-    readonly property real dotSize: Math.max(3.6, Math.min(11.4, 3.6 + Math.max(0, factor - 1.0) * 7.8))
-    readonly property int samplePx: Math.max(4, Math.round(4 + Math.max(0, factor - 1.0) * 10))
+    readonly property real norm: rank >= 0 ? Math.max(0, Math.min(1, rank))
+                                           : Math.max(0, Math.min(1, (factor - 1.0) / 1.5))
+    readonly property real zoom: 0.34 + norm * 0.66
 
     width: 49
     height: 48
@@ -42,42 +45,56 @@ Item {
         border.color: Theme.dark ? "#424140" : "#d8d8d8"
         clip: true
 
-        Row {
-            id: dots
-            x: Math.max(3.5, tile.dotSize * 0.72)
-            y: Math.max(2.5, tile.dotSize * 0.56)
-            spacing: Math.max(1.8, tile.dotSize * 0.65)
-            Repeater {
-                model: [Theme.windowControls.close, Theme.windowControls.minimize, Theme.windowControls.zoom]
-                Rectangle {
-                    required property color modelData
-                    width: tile.dotSize
-                    height: tile.dotSize
-                    radius: width / 2
-                    color: modelData
+        // Uniformly scaled miniature window so traffic lights, titlebar and text
+        // preserve identical line breaks and smooth proportions across all scale steps.
+        Item {
+            x: 0
+            y: 0
+            width: 132
+            height: 132
+            transform: Scale {
+                xScale: tile.zoom
+                yScale: tile.zoom
+            }
+
+            Row {
+                id: dots
+                x: 6.5
+                y: 5.0
+                spacing: 7.5
+                Repeater {
+                    model: [Theme.windowControls.close, Theme.windowControls.minimize, Theme.windowControls.zoom]
+                    Rectangle {
+                        required property color modelData
+                        width: 13.0
+                        height: 13.0
+                        radius: 6.5
+                        color: modelData
+                    }
                 }
             }
-        }
-        Rectangle {
-            id: barRule
-            x: 0
-            y: dots.y + tile.dotSize + Math.max(2, tile.dotSize * 0.48)
-            width: parent.width
-            height: 0.5
-            color: Look.hairline
-        }
-        Text {
-            x: dots.x
-            y: barRule.y + Math.max(2, tile.dotSize * 0.42)
-            width: Math.max(parent.width - x - 1, parent.width * (tile.factor >= 1.7 ? 1.55 : 1.08))
-            wrapMode: Text.WordWrap
-            text: "Here’s to the crazy ones. The misfits. The rebels. The troublemakers. The round pegs in the square holes. The ones who see things differently."
-            color: Theme.color.label.primary
-            opacity: 0.90
-            font.family: Theme.uiFont
-            font.pixelSize: tile.samplePx
-            lineHeight: 1.16
-            renderType: Text.NativeRendering
+            Rectangle {
+                id: barRule
+                x: 0
+                y: 23.0
+                width: parent.width
+                height: Math.max(0.5, 0.6 / tile.zoom)
+                color: Look.hairline
+            }
+            Text {
+                x: 6.5
+                y: 27.5
+                width: 122
+                wrapMode: Text.WordWrap
+                text: "Here’s to the crazy ones. The troublemakers. The round pegs in the square holes. The ones who see things differently. They’re not fond of rules. And they have no respect for the status quo. You can quote them, disagree with them. About the only thing you can’t do is ignore them. Because they change things."
+                color: Theme.color.label.primary
+                opacity: 0.90
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.weight: 400
+                lineHeight: 1.18
+                renderType: Text.QtRendering
+            }
         }
     }
     Rectangle {

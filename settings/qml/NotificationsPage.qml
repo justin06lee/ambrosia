@@ -112,7 +112,7 @@ Page {
             }
         }
         Item {
-            property real dividerInset: 43
+            property real dividerInset: 41
             width: parent.width
             height: 36.5
             Label {
@@ -129,7 +129,7 @@ Page {
             }
         }
         Item {
-            property real dividerInset: 43
+            property real dividerInset: 41
             width: parent.width
             height: 36.5
             Label {
@@ -258,23 +258,29 @@ Page {
                     id: appIcon
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 32
-                    height: 32
-                    sourceSize: Qt.size(64, 64)
+                    width: 28
+                    height: 28
+                    sourceSize: Qt.size(56, 56)
                     visible: status === Image.Ready && implicitWidth > 0
-                    source: row.modelData.icon ? "image://icon/" + row.modelData.icon : ""
+                    source: {
+                        const ic = row.modelData.icon;
+                        if (!ic) return "";
+                        return (ic.startsWith("/") || ic.startsWith("file:")) ? ic : "image://icon/" + ic;
+                    }
                 }
                 PaneIcon {
                     x: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    size: 32
+                    size: 28
                     visible: !appIcon.visible
                     glyph: "notifications"
                     tint: "red"
                 }
                 Column {
-                    x: 50
+                    x: 48
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
+                    spacing: 1.5
                     Label { text: row.modelData.name }
                     Label {
                         readonly property bool isAlert: page.alertApps.includes(row.modelData.name)
