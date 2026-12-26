@@ -1,4 +1,5 @@
 #include "disks.h"
+#include "eraseplan.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -610,17 +611,7 @@ void Disks::erase(const QString &block, const QStringList &filesystems, const QS
 // volume over the whole of it.
 void Disks::make(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &format, const QString &name, const QString &scheme, Made done, int securityLevel, const QString &passphrase)
 {
-    QVariantMap made;
-    if (!name.isEmpty())
-        made[QStringLiteral("label")] = name;
-    if (Owned.contains(format))
-        made[QStringLiteral("take-ownership")] = true;
-    if (securityLevel > 0)
-        made[QStringLiteral("erase")] = QStringLiteral("zero");
-    if (!passphrase.isEmpty()) {
-        made[QStringLiteral("encrypt.passphrase")] = passphrase;
-        made[QStringLiteral("encrypt.type")] = QStringLiteral("luks2");
-    }
+    const DiskErasePlan::Plan plan = DiskErasePlan::build(format, name, scheme, securityLevel, passphrase, Owned);
 
     // The new volume is mounted, as a Mac leaves one; that failing is no
     // failure of the erase.
@@ -630,10 +621,8 @@ void Disks::make(const QString &block, const QStringList &filesystems, const QSt
     auto fail = [done](const QString &code, const QString &detail) { done(false, code, detail); };
 
     QList<Step> steps = letGo(filesystems, lock);
-    if (scheme.isEmpty()) {
-        QVariantMap options = made;
-        options[QStringLiteral("update-partition-type")] = true;
-        steps << Step{block, BlockI, QStringLiteral("Format"), {format, options}};
+    if (!plan.wholeDisk) {
+        steps << Step{block, BlockI, QStringLiteral("Format"), {format, plan.formatOptions}};
         run(steps, [block, mountIt, fail](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
             if (ok)
                 mountIt(block);
@@ -642,20 +631,22 @@ void Disks::make(const QString &block, const QStringList &filesystems, const QSt
         });
         return;
     }
-    // A new partition map, then one partition over all of it. The map's
+    // A new partition map (with erase="zero" on the whole block device when
+    // securityLevel > 0), then one partition over all of it. The map's
     // interface can be a moment behind the format's answer: asked again a
     // few times before giving up.
-    steps << Step{block, BlockI, QStringLiteral("Format"), {scheme, none()}};
-    run(steps, [this, block, scheme, format, name, made, mountIt, fail, done](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
+    steps << Step{block, BlockI, QStringLiteral("Format"), {scheme, plan.tableOptions}};
+    const QVariantMap partOpts = plan.partitionFormatOptions;
+    run(steps, [this, block, scheme, format, name, partOpts, mountIt, fail, done](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
         if (!ok) {
             fail(code, detail);
             return;
         }
         auto tries = std::make_shared<int>(0);
         auto create = std::make_shared<std::function<void()>>();
-        *create = [this, block, scheme, format, name, made, mountIt, fail, done, tries, create] {
+        *create = [this, block, scheme, format, name, partOpts, mountIt, fail, done, tries, create] {
             const QVariantList arguments = {QVariant::fromValue<qulonglong>(0), QVariant::fromValue<qulonglong>(0), QString(),
-                                            scheme == QLatin1String("gpt") ? name : QString(), none(), format, made};
+                                            scheme == QLatin1String("gpt") ? name : QString(), none(), format, partOpts};
             call({block, TableI, QStringLiteral("CreatePartitionAndFormat"), arguments}, [this, mountIt, fail, done, tries, create](const QDBusMessage &reply) {
                 if (reply.type() == QDBusMessage::ErrorMessage) {
                     const bool early = reply.errorName().startsWith(QLatin1String("org.freedesktop.DBus.Error.Unknown"));
