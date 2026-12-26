@@ -85,8 +85,8 @@ Rectangle {
             width: ListView.view.width
             height: 24
             color: root.selectedIndex === index
-                ? (Theme.accentName === "blue" ? (Theme.dark ? "#0058d0" : "#007aff") : Theme.accent.bg)
-                : (index % 2 === 1 ? (Theme.dark ? "#242424" : "#f5f5f5") : "transparent")
+                ? (Theme.accentName === "blue" ? (root.dark ? "#0058d0" : "#007aff") : Theme.accent.bg)
+                : (index % 2 === 1 ? (root.dark ? "#242424" : "#f5f5f5") : "transparent")
 
             readonly property color ink: root.selectedIndex === index ? "#ffffff" : root.rowInk
 
