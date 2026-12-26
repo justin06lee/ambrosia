@@ -93,10 +93,10 @@ Item {
         Glyph {
             visible: tool.menu
             anchors.right: parent.right
-            anchors.rightMargin: 1
+            anchors.rightMargin: 1.5
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronDown"
-            size: 10.5
+            size: 9
             color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
         MouseArea {
@@ -330,20 +330,27 @@ Item {
             lit: borderColors.visible
             onClicked: borderColors.openUnder(colorTool)
             Rectangle {
-                x: 2
+                x: 1
                 anchors.verticalCenter: parent.verticalCenter
-                width: 16
-                height: 16
-                radius: 4.5
-                color: Look.dark ? "#969594" : "#808080"
+                width: 15
+                height: 15
+                radius: 4
+                color: Look.dark ? "#969594" : "#838383"
                 opacity: bar.ready ? 1 : 0.4
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 2
                     radius: 2.5
-                    color: Look.markupFill
-                    border.width: 1.25
+                    color: Look.dark ? "#969594" : "#838383"
+                    border.width: 1.1
                     border.color: bar.style.color === "#4d4c4b" ? "#141414" : bar.style.color
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 5.5
+                    height: 5.5
+                    radius: 0.75
+                    color: Look.markupFill
                 }
             }
         }
@@ -357,22 +364,23 @@ Item {
             onClicked: fillColors.openUnder(fillTool)
             Rectangle {
                 id: fillChip
-                anchors.centerIn: parent
+                x: 0.5
+                anchors.verticalCenter: parent.verticalCenter
                 width: 15
                 height: 15
                 radius: 4
                 color: bar.style.fill !== "" ? bar.style.fill : "#ffffff"
-                border.width: bar.style.fill !== "" ? 0.75 : 1.5
-                border.color: bar.style.fill !== "" ? (Theme.dark ? "#40ffffff" : "#30000000") : bar.ink
+                border.width: bar.style.fill !== "" ? 0.75 : 2.35
+                border.color: bar.style.fill !== "" ? (Theme.dark ? "#40ffffff" : "#30000000") : (Look.dark ? "#969594" : "#838383")
                 opacity: bar.ready ? 1 : 0.4
                 clip: true
                 // No fill: a crisp red slash across a white rounded tile, as macOS 27.3.
                 Rectangle {
                     visible: bar.style.fill === ""
                     anchors.centerIn: parent
-                    width: 11
-                    height: 1.75
-                    radius: 0.875
+                    width: 8.5
+                    height: 2.2
+                    radius: 1.1
                     rotation: -45
                     color: Look.dark ? "#ff453a" : "#ff3b30"
                 }

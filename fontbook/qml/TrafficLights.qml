@@ -115,11 +115,11 @@ Row {
                 anchors.fill: parent
                 radius: width / 2
                 border.width: 0.75
-                border.color: "#b4b5b9"
+                border.color: "#d2d1d5"
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#f2f2f4" }
+                    GradientStop { position: 0.0; color: "#efeff0" }
                     GradientStop { position: 0.55; color: "#ebebee" }
-                    GradientStop { position: 1.0; color: "#e1e1e4" }
+                    GradientStop { position: 1.0; color: "#ececf1" }
                 }
             }
 
