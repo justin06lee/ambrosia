@@ -39,7 +39,7 @@ Window {
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     readonly property color ground: dark ? "#262322" : "#ffffff"
     readonly property color raised: dark ? "#373737" : "#ececec"
-    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
+    readonly property color chosenFill: dark ? "#464544" : "#fafafa"
     readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#4b4b4b" : "#e2e2e2")
     readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#3c3c3c" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
@@ -252,7 +252,7 @@ Window {
         font.pixelSize: px
         font.weight: 400
         font.letterSpacing: Theme.trackingFor(px)
-        font.variableAxes: ({ "opsz": px })
+        font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -381,6 +381,7 @@ Window {
         property string name
         property bool letters: false
         property bool forceFocus: false
+        property int textSize: 13
         signal entered(string text)
         signal stepped(int by)
         width: 48
@@ -412,10 +413,10 @@ Window {
             horizontalAlignment: TextInput.AlignHCenter
             verticalAlignment: TextInput.AlignVCenter
             font.family: Theme.uiFont
-            font.pixelSize: 13
+            font.pixelSize: figure.textSize
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
-            font.variableAxes: ({ "opsz": 13 })
+            font.letterSpacing: Theme.trackingFor(figure.textSize)
+            font.variableAxes: Theme.axesFor(figure.textSize, panel.dark)
             color: panel.ink
             selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
             selectedTextColor: panel.dark ? "#ffffff" : "#000000"
@@ -645,7 +646,7 @@ Window {
                 }
                 Words {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 2
+                    anchors.verticalCenterOffset: 1.5
                     text: "Colors"
                     px: 11
                     font.weight: 500
@@ -1503,7 +1504,7 @@ Window {
 
             Words {
                 x: 0
-                y: 3
+                y: 3.5
                 text: "Opacity"
                 px: 12
                 font.weight: 400
@@ -1600,6 +1601,7 @@ Window {
                 width: 52
                 height: 23.5
                 radius: 7
+                textSize: 12
                 name: "Opacity"
                 value: Math.round(panel.colorAlpha * 100) + "%"
                 onEntered: (text) => {
@@ -1711,10 +1713,10 @@ Window {
             Item {
                 visible: true
                 opacity: panel.canDrop ? 1.0 : 0.78
-                x: 25
-                y: 35
-                width: 21
-                height: 21
+                x: 24
+                y: 34
+                width: 22
+                height: 22
                 Accessible.role: Accessible.Button
                 Accessible.name: "Pick a color from the screen"
                 Shape {
@@ -1723,15 +1725,15 @@ Window {
                     ShapePath {
                         strokeColor: "transparent"
                         fillColor: panel.faint
-                        PathSvg { path: "M12.4 4.2a2.2 2.2 0 0 1 3.1 3.1l-1.9 1.9-3.1-3.1z" }
+                        PathSvg { path: "M14.2 3.2a2.5 2.5 0 0 1 3.5 3.5l-2.3 2.3-3.5-3.5z" }
                     }
                     ShapePath {
                         strokeColor: panel.faint
-                        strokeWidth: 1.5
+                        strokeWidth: 1.6
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: "M9.6 5.4l4.7 4.7M12.2 8.0L5.6 14.6l-1.6 2.8 2.8-1.6 6.6-6.6" }
+                        PathSvg { path: "M10.8 4.8l5.4 5.4M13.6 7.8L5.8 15.6l-1.9 3.1 3.1-1.9 7.8-7.8" }
                     }
                 }
                 MouseArea {

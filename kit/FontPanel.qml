@@ -32,9 +32,9 @@ Window {
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Sampled in true sRGB from live active macOS 27.3 Golden Gate NSFontPanel (Dark & Light).
-    readonly property color left: dark ? "#292826" : "#f1f1f0"
-    readonly property color right: dark ? "#20201e" : "#ffffff"
-    readonly property color barFill: dark ? "#20201e" : "#ffffff"
+    readonly property color left: dark ? "#2d2a28" : "#f1f1f0"
+    readonly property color right: dark ? "#272422" : "#ffffff"
+    readonly property color barFill: dark ? "#272422" : "#ffffff"
     readonly property color divider: Theme.increaseContrast ? (dark ? "#8e8883" : "#8c8b8a") : (dark ? "#4b4a48" : "#dad9d8")
     readonly property color tile: dark ? "#181817" : "#ffffff"
     readonly property color chosenFamilyActive: Theme.accent.bg
@@ -248,7 +248,7 @@ Window {
         font.pixelSize: px
         font.weight: 400
         font.letterSpacing: Theme.trackingFor(px)
-        font.variableAxes: ({ "opsz": px })
+        font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
@@ -329,7 +329,7 @@ Window {
                         onActiveChanged: if (active) panel.startSystemMove()
                     }
                     Row {
-                        x: 11.5
+                        x: 12
                         y: 14
                         spacing: 7
                         HoverHandler { id: fontLightsHover }
@@ -339,9 +339,9 @@ Window {
                                 id: fLight
                                 required property int index
                                 readonly property bool lit: (index === 0 || index === 2) && (panel.active || fontLightsHover.hovered)
-                                width: 10.5
-                                height: 10.5
-                                radius: 5.25
+                                width: 10
+                                height: 10
+                                radius: 5
                                 color: !fLight.lit ? (panel.dark ? "#575655" : "#e7e7ea")
                                      : fLight.index === 0 ? (panel.dark ? "#d4554c" : "#de463c")
                                      : (panel.dark ? "#22a732" : "#25ad36")
@@ -600,13 +600,14 @@ Window {
                 TextInput {
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     id: sizeInput
-                    x: 8
+                    x: 7
                     width: 24
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 1
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: 400
-                    font.variableAxes: ({ "opsz": 12 })
+                    font.variableAxes: Theme.axesFor(12, panel.dark)
                     color: panel.ink
                     selectionColor: Theme.textHighlight
                     selectedTextColor: panel.ink
@@ -658,8 +659,8 @@ Window {
                 }
                 // The usual sizes, under a chevron.
                 Rectangle {
-                    x: parent.width - 23
-                    y: 2.5
+                    x: parent.width - 23.5
+                    y: 3.5
                     width: 20
                     height: 15
                     radius: 5
@@ -726,6 +727,7 @@ Window {
                 Accessible.name: panel.previewShown ? "Hide Preview" : "Show Preview"
                 Words {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 1
                     text: "Aa"
                     px: 12
                     font.weight: 400
@@ -745,7 +747,7 @@ Window {
             Rectangle {
                 id: moreBtn
                 visible: !panel.searching
-                x: 158
+                x: 159.5
                 y: 8
                 width: 24
                 height: 22
