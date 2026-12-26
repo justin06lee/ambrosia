@@ -87,7 +87,6 @@ Item {
         visible: !sheet.matchNib
         anchors.fill: parent
         acceptedButtons: Qt.AllButtons
-        onPressed: sheet.dismiss()
         onWheel: (wheel) => wheel.accepted = true
     }
 

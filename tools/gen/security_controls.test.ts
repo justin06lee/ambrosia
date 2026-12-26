@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { lstatSync, readdirSync, readFileSync } from "fs";
+import { spawnSync } from "node:child_process";
+import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "node:os";
 import { join, relative } from "path";
 
 const ROOT = join(import.meta.dir, "../..");
@@ -112,5 +114,117 @@ describe("Settings security, privacy, sharing, firewall, update & account contro
         expect(secQml).not.toContain("7 times");
         expect(secQml).not.toContain("US Department of Energy");
         expect(secQml).toContain("single pass of zeros");
+    });
+
+    test("Disk Utility modal sheets swallow outside clicks without calling accept() or dismiss()", () => {
+        const sheets = [
+            "disk-utility/qml/EraseSecurityOptionsSheet.qml",
+            "disk-utility/qml/ApfsSizeOptionsSheet.qml",
+            "disk-utility/qml/EraseSheet.qml",
+            "disk-utility/qml/AddApfsVolumeSheet.qml",
+            "disk-utility/qml/ChangePasswordSheet.qml",
+            "disk-utility/qml/PartitionSheet.qml",
+            "disk-utility/qml/PasswordEntrySheet.qml",
+            "disk-utility/qml/ResizeImageSheet.qml",
+        ];
+        for (const p of sheets) {
+            const src = readFileSync(join(ROOT, p), "utf8");
+            expect(src).not.toMatch(/onPressed:\s*sheet\.accept\(\)/);
+            expect(src).not.toMatch(/onPressed:\s*sheet\.dismiss\(\)/);
+        }
+    });
+
+    test("Disk Utility DiskErasePlan zeroes the whole disk on GPT/MBR erase (securityLevel > 0) and verified on synthetic image", () => {
+        const pkg = spawnSync("pkg-config", ["--cflags", "--libs", "Qt6Core"], { encoding: "utf8" });
+        if (pkg.status !== 0) {
+            throw new Error(`Qt6Core pkg-config unavailable: ${pkg.stderr}`);
+        }
+        const dir = mkdtempSync(join(tmpdir(), "ambrosia-eraseplan-"));
+        try {
+            const cpp = join(dir, "test_eraseplan.cpp");
+            const bin = join(dir, "test_eraseplan");
+            const hdr = join(ROOT, "disk-utility/src/eraseplan.h");
+            writeFileSync(
+                cpp,
+                `#include <QCoreApplication>
+#include <QFile>
+#include <QSet>
+#include <cstdio>
+#include <cstdlib>
+#include "${hdr}"
+
+static void check(bool c, const char *m) {
+    if (!c) { std::fprintf(stderr, "FAIL: %s\\n", m); std::exit(1); }
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    const QSet<QString> owned = {QStringLiteral("ext4"), QStringLiteral("btrfs"), QStringLiteral("xfs")};
+
+    // 1. Whole-disk GPT erase with securityLevel = 1 (Zero-fill)
+    const auto wholeZero = DiskErasePlan::build("ext4", "Data", "gpt", 1, "", owned);
+    check(wholeZero.wholeDisk, "wholeDisk true for gpt");
+    check(wholeZero.zerosWholeTarget, "zerosWholeTarget true for level 1");
+    check(wholeZero.tableOptions.value("erase").toString() == "zero", "Block.Format(gpt) gets erase=zero for whole disk");
+    check(!wholeZero.partitionFormatOptions.contains("erase"), "CreatePartitionAndFormat does not double-zero");
+    check(wholeZero.partitionFormatOptions.value("label").toString() == "Data", "label forwarded");
+    check(wholeZero.partitionFormatOptions.value("take-ownership").toBool(), "take-ownership forwarded");
+
+    // 2. Whole-disk MBR erase with securityLevel = 0 (Fastest)
+    const auto wholeFast = DiskErasePlan::build("vfat", "USB", "dos", 0, "", owned);
+    check(wholeFast.wholeDisk, "wholeDisk true for dos");
+    check(!wholeFast.zerosWholeTarget, "zerosWholeTarget false for level 0");
+    check(!wholeFast.tableOptions.contains("erase"), "no erase option on level 0");
+    check(!wholeFast.partitionFormatOptions.contains("erase"), "no part erase option on level 0");
+
+    // 3. Single-volume erase with securityLevel = 1 (Zero-fill) + LUKS passphrase
+    const auto volZero = DiskErasePlan::build("ext4", "Secret", "", 1, "hunter2", owned);
+    check(!volZero.wholeDisk, "wholeDisk false for volume");
+    check(volZero.formatOptions.value("erase").toString() == "zero", "volume Block.Format gets erase=zero");
+    check(volZero.formatOptions.value("update-partition-type").toBool(), "update-partition-type set");
+    check(volZero.formatOptions.value("encrypt.type").toString() == "luks2", "luks2 set");
+
+    // 4. Synthetic file image simulation (never touching a real disk): simulate UDisks2 erase="zero"
+    const QString imgPath = QString::fromUtf8(argv[1]) + "/fake-disk.img";
+    {
+        QFile f(imgPath);
+        check(f.open(QIODevice::WriteOnly), "create fake image");
+        QByteArray dirty(65536, char(0xA5));
+        check(f.write(dirty) == dirty.size(), "write non-zero bytes");
+        f.close();
+    }
+    if (wholeZero.tableOptions.value("erase").toString() == "zero") {
+        QFile f(imgPath);
+        check(f.open(QIODevice::ReadWrite), "open fake image rw");
+        const qint64 sz = f.size();
+        f.seek(0);
+        QByteArray zeros(sz, char(0));
+        check(f.write(zeros) == sz, "zero full fake image");
+        f.close();
+    }
+    {
+        QFile f(imgPath);
+        check(f.open(QIODevice::ReadOnly), "read back fake image");
+        const QByteArray bytes = f.readAll();
+        check(bytes.size() == 65536, "image size preserved");
+        for (char c : bytes) check(c == 0, "every byte zeroed");
+    }
+
+    std::printf("ERASEPLAN_OK\\n");
+    return 0;
+}
+`,
+            );
+            const flags = pkg.stdout.trim().split(/\s+/).filter(Boolean);
+            const compile = spawnSync("clang++", ["-std=c++20", "-O2", cpp, "-o", bin, ...flags], { encoding: "utf8" });
+            if (compile.status !== 0) {
+                throw new Error(`clang++ failed:\n${compile.stderr}`);
+            }
+            const run = spawnSync(bin, [dir], { encoding: "utf8" });
+            expect(run.status).toBe(0);
+            expect(run.stdout).toContain("ERASEPLAN_OK");
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 });

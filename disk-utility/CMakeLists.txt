@@ -33,6 +33,7 @@ qt_add_qml_module(ambrosia-disk-utility
     SOURCES
         src/app.h src/app.cpp
         src/disks.h src/disks.cpp
+        src/eraseplan.h
         ../kit/printing.h ../kit/printing.cpp
     QML_FILES
         ../kit/AboutWindow.qml
