@@ -1028,12 +1028,12 @@ PanelWindow {
     }
 
     Row {
-        anchors { left: parent.left; leftMargin: 9; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         Accessible.role: Accessible.MenuBar
         Accessible.name: "Application menu bar"
 
-        MenuBarItem { id: logo; owner: "ambrosia"; icon: "scoop"; iconSize: 18; padding: 9; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
-        MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 8; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
+        MenuBarItem { id: logo; owner: "ambrosia"; icon: "scoop"; iconSize: 18; padding: 12; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
+        MenuBarItem { id: appName; owner: "app"; text: Apps.activeName || "Files"; bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
         Repeater {
             id: titles
             model: bar.appTitles
