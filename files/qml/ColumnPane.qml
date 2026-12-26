@@ -244,9 +244,10 @@ FocusScope {
 
             Controls.ScrollBar.horizontal: Controls.ScrollBar {
                 policy: Controls.ScrollBar.AsNeeded
-                bottomPadding: 3
-                leftPadding: 1.5
-                rightPadding: 1.5
+                topPadding: 3
+                bottomPadding: 3.5
+                leftPadding: 10.5
+                rightPadding: 10.5
                 contentItem: Rectangle {
                     implicitHeight: 11
                     radius: height / 2
@@ -254,11 +255,17 @@ FocusScope {
                     opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
                     Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
-                background: Rectangle {
+                background: Item {
                     visible: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1
-                    implicitHeight: 11
-                    radius: height / 2
-                    color: Finder.columnGutter
+                    implicitHeight: 17.5
+                    Rectangle {
+                        x: 10.5
+                        y: 3
+                        width: Math.max(0, parent.width - 21)
+                        height: 11
+                        radius: 5.5
+                        color: Finder.columnGutter
+                    }
                 }
             }
         }
@@ -615,7 +622,7 @@ FocusScope {
         readonly property real textX: 13.0
         readonly property bool scrolls: scroller.contentHeight > scroller.height
         readonly property real rightInset: scrolls ? 27.0 : Finder.previewPaneValueRight
-        readonly property real slotWidth: width - textX - (scrolls ? 14 : Finder.previewPaneValueRight)
+        readonly property real slotWidth: width - textX - rightInset
         readonly property real slotHeight: Math.min(Finder.previewSlotShare * (foot - Finder.previewSlotTop), Finder.previewSlotAspect * slotWidth)
         readonly property real nameBase: Finder.previewSlotTop + slotHeight + Finder.previewNameGap
 
@@ -630,6 +637,27 @@ FocusScope {
             readonly property real tracking: 0
         }
 
+        // Preview column vertical scrollbar track (11pt pill) stopping above
+        // the Quick Actions divider with its bottom || two-bar grip.
+        Rectangle {
+            id: previewGutter
+            visible: (Theme.scrollBars !== "whenScrolling" || previewVBar.active) && preview.scrolls
+            x: parent.width - 14
+            y: Finder.columnTop + 3
+            width: 11
+            height: Math.max(24, preview.foot - y - 20.5)
+            radius: 5.5
+            color: Finder.columnGutter
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 5
+                spacing: 2
+                Rectangle { width: 1.5; height: 5; radius: 0.75; color: Finder.columnGrip }
+                Rectangle { width: 1.5; height: 5; radius: 0.75; color: Finder.columnGrip }
+            }
+        }
+
         Flickable {
             id: scroller
             width: parent.width
@@ -641,9 +669,10 @@ FocusScope {
             clip: true
 
             Controls.ScrollBar.vertical: Controls.ScrollBar {
+                id: previewVBar
                 policy: Controls.ScrollBar.AsNeeded
                 topPadding: Finder.columnTop + 3
-                bottomPadding: 6
+                bottomPadding: 35
                 rightPadding: 3
                 contentItem: Rectangle {
                     implicitWidth: 11
@@ -652,12 +681,7 @@ FocusScope {
                     opacity: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1 ? 1 : 0
                     Behavior on opacity { enabled: Theme.scrollBars === "whenScrolling"; NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base } }
                 }
-                background: Rectangle {
-                    visible: (Theme.scrollBars !== "whenScrolling" || parent.active) && parent.size < 1
-                    implicitWidth: 11
-                    radius: width / 2
-                    color: Finder.columnGutter
-                }
+                background: null
             }
 
             Item {
@@ -772,10 +796,10 @@ FocusScope {
                     y: big.y - border.width
                     width: big.width + 2 * border.width
                     height: big.height + 2 * border.width
-                    radius: (preview.page ? 3 : 5) + border.width
+                    radius: (preview.page ? 3 : 5.5) + border.width
                     color: "transparent"
-                    border.width: 4
-                    border.color: Finder.content
+                    border.width: 5
+                    border.color: Finder.columnGround
                 }
                 Rectangle {
                     visible: big.visible && big.shown && preview.page && !preview.app
