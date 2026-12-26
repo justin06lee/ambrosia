@@ -19,9 +19,9 @@ Rectangle {
     signal sendRequested(string recipients, string body)
 
     readonly property color titleText: dark ? "#fbfbfb" : "#050505"
-    readonly property color secondaryText: dark ? "#adadad" : "#5c5c5c"
+    readonly property color secondaryText: dark ? "#dadada" : "#515151"
     readonly property color sepColor: dark ? "#3f3d3d" : "#e5e5e5"
-    readonly property color boxBorder: dark ? "#3f3e3e" : "#e6e6e6"
+    readonly property color boxBorder: dark ? "#403f3f" : "#ebebeb"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
