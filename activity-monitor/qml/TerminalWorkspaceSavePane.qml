@@ -12,12 +12,14 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property bool restoreAllCommands: true
-    property bool useAtStartup: true
+    property bool activeControls: true
+    property bool restoreAllCommands: false
+    property bool useAtStartup: false
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: dark ? "#4c4b4b" : "#e2e2e2"
+    readonly property color checkActiveFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
     // Restore all commands (20, 20)
@@ -36,7 +38,7 @@ Rectangle {
             Canvas {
                 visible: root.restoreAllCommands
                 anchors.fill: parent
-                property color ink: root.dark ? "#e3e2e2" : "#212121"
+                property color ink: root.checkGlyph
                 onInkChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.reset();
@@ -94,7 +96,7 @@ Rectangle {
             Canvas {
                 visible: root.useAtStartup
                 anchors.fill: parent
-                property color ink: root.dark ? "#e3e2e2" : "#212121"
+                property color ink: root.checkGlyph
                 onInkChanged: requestPaint()
                 onPaint: {
                     var c = getContext("2d"); if (!c) return; c.reset();
