@@ -12,7 +12,7 @@ Item {
     property string text
     signal toggled()
 
-    implicitWidth: Look.check + 6 + label.implicitWidth
+    implicitWidth: Look.check + 5 + label.implicitWidth
     implicitHeight: Look.check
     opacity: enabled ? 1 : 0.45
     activeFocusOnTab: true
@@ -65,7 +65,7 @@ Item {
     }
     Label {
         id: label
-        x: Look.check + 6
+        x: Look.check + 5
         anchors.verticalCenter: parent.verticalCenter
         text: control.text
     }

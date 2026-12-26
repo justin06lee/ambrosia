@@ -20,6 +20,6 @@ Item {
         anchors.bottom: parent.bottom
         text: heading.text
         style: Theme.text.headline
-        font.weight: 700
+        font.weight: 600
     }
 }

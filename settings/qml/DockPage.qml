@@ -93,12 +93,14 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Dock position on screen")
             }
             PopUpButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 items: [
                     { text: qsTr("Left"), value: "left" },
                     { text: qsTr("Bottom"), value: "bottom" },
@@ -114,12 +116,14 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Minimized window animation")
             }
             PopUpButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 items: [
                     { text: qsTr("Genie Effect"), value: "genie" },
                     { text: qsTr("Scale Effect"), value: "scale" },
@@ -134,12 +138,14 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Window title bar double-click action")
             }
             PopUpButton {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 items: [
                     { text: qsTr("Zoom"), value: "Maximize" },
                     { text: qsTr("Minimize"), value: "Minimize" },
@@ -151,7 +157,7 @@ Page {
         }
         Item {
             width: parent.width
-            height: 37
+            height: 36.5
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
