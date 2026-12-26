@@ -137,16 +137,16 @@ Window {
         // Search all units.
         Rectangle {
             x: 10
-            y: 10
+            y: 9
             width: 310
-            height: 24
-            radius: 12
+            height: 26
+            radius: 13
             color: "#1c1c1c"
             border.width: 1
             border.color: search.activeFocus ? "transparent"
                 : Theme.increaseContrast ? "#9e9d9b"
                 : Theme.showBorders ? Qt.rgba(1, 1, 1, 0.36)
-                : "#514f4c"
+                : "#4f4b46"
 
             Rectangle {
                 visible: search.activeFocus
@@ -160,7 +160,7 @@ Window {
 
             Shape {
                 x: 7
-                y: 5.5
+                y: 6.5
                 width: 13
                 height: 13
                 preferredRendererType: Shape.CurveRenderer
@@ -177,6 +177,7 @@ Window {
                 x: 24
                 width: parent.width - (text.length > 0 ? 48 : 34)
                 height: parent.height
+                topPadding: 0.5
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 selectByMouse: true
@@ -185,7 +186,7 @@ Window {
                 selectedTextColor: "white"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.weight: 500
+                font.weight: 400
                 font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
@@ -228,6 +229,7 @@ Window {
                 Text {
                     visible: search.text === ""
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: "Search all units"
                     color: "#a7a6a5"
                     font: search.font
@@ -274,7 +276,7 @@ Window {
             height: 49
             orientation: ListView.Horizontal
             clip: true
-            leftMargin: 10
+            leftMargin: 12
             rightMargin: 10
             spacing: 0
             opacity: picker.query.trim() === "" ? 1 : 0.4
@@ -283,30 +285,31 @@ Window {
                 id: kind
                 required property var modelData
                 readonly property bool shown: picker.query.trim() === "" && picker.category === modelData.name
-                width: kindName.implicitWidth + 19
+                width: kindName.implicitWidth + 21
                 height: kinds.height
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
 
                 Rectangle {
                     visible: kind.shown
-                    y: 3
+                    y: 3.5
                     width: parent.width
-                    height: 25
-                    radius: 12.5
+                    height: 24.5
+                    radius: 12.25
                     color: "#ff9d00"
                 }
                 Text {
                     id: kindName
-                    x: 9.5
-                    y: 3
-                    height: 25
+                    x: 10.5
+                    y: 4
+                    height: 24.5
                     verticalAlignment: Text.AlignVCenter
                     text: kind.modelData.name
                     color: kind.shown ? "white" : "#ff9d00"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.weight: 700
+                    font.weight: 600
+                    font.letterSpacing: Theme.trackingFor(11)
                     font.variableAxes: ({ "opsz": 11 })
                     renderType: Text.NativeRendering
                 }
@@ -325,15 +328,15 @@ Window {
         Rectangle {
             visible: kinds.contentWidth > kinds.width
             x: 3
-            y: 78
+            y: 77
             width: parent.width - 6
-            height: 8
-            radius: 4
-            color: "#1e1d1b"
+            height: 11
+            radius: 5.5
+            color: "#141414"
             Rectangle {
                 height: parent.height
-                radius: 4
-                color: "#7f7e7c"
+                radius: 5.5
+                color: "#7c7c7c"
                 width: Math.max(24, Math.round(parent.width * Math.min(1, kinds.visibleArea.widthRatio)))
                 x: Math.round(parent.width * Math.max(0, Math.min(1 - kinds.visibleArea.widthRatio, kinds.visibleArea.xPosition)))
             }
@@ -375,48 +378,50 @@ Window {
                 // The one in use: a tick before it.
                 Shape {
                     visible: row.inUse
-                    x: 15
-                    y: 17
-                    width: 12
-                    height: 12
+                    x: 9
+                    y: 19
+                    width: 9
+                    height: 8.5
                     preferredRendererType: Shape.CurveRenderer
                     ShapePath {
                         strokeColor: "#ff9d00"
-                        strokeWidth: 1.8
+                        strokeWidth: 1.5
                         fillColor: "transparent"
                         capStyle: ShapePath.RoundCap
                         joinStyle: ShapePath.RoundJoin
-                        PathSvg { path: "M1.5 6.6 4.6 10 10.5 1.6" }
+                        PathSvg { path: "M1 4.6 3.5 7.4 8.2 1.1" }
                     }
                 }
                 Text {
-                    x: 34
-                    width: parent.width - 34 - 20
-                    y: 23 - baselineOffset
+                    x: 27.5
+                    width: parent.width - 27.5 - 20
+                    y: 21.5 - baselineOffset
                     elide: Text.ElideRight
                     text: row.modelData.name
                     color: row.inUse ? "#ff9d00" : "white"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 500
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 34
-                    y: 37 - baselineOffset
+                    x: 27.5
+                    y: 34 - baselineOffset
                     text: row.modelData.symbol
                     color: row.inUse ? "#ff9d00" : "#8e8c89"
                     font.family: Theme.uiFont
                     font.pixelSize: 10
                     font.weight: 500
+                    font.letterSpacing: Theme.trackingFor(10)
                     font.variableAxes: ({ "opsz": 10 })
                     renderType: Text.NativeRendering
                 }
                 Rectangle {
-                    x: 34
-                    y: parent.height - 0.5
-                    width: parent.width - 34 - 17
+                    x: 27.5
+                    y: parent.height - 1
+                    width: parent.width - 27.5 - 17
                     height: 0.5
                     color: "#585651"
                 }
@@ -430,16 +435,16 @@ Window {
         // Vertical scrollbar track + thumb on right edge of units list.
         Rectangle {
             visible: list.contentHeight > list.height
-            x: parent.width - 12
-            y: 96
-            width: 8
-            height: list.height - 6
-            radius: 4
-            color: "#161514"
+            x: parent.width - 14
+            y: 95
+            width: 11
+            height: list.height - 4
+            radius: 5.5
+            color: "#141414"
             Rectangle {
                 width: parent.width
-                radius: 4
-                color: "#7f7e7c"
+                radius: 5.5
+                color: "#7c7c7c"
                 height: Math.max(24, Math.round(parent.height * Math.min(1, list.visibleArea.heightRatio)))
                 y: Math.round(parent.height * Math.max(0, Math.min(1 - list.visibleArea.heightRatio, list.visibleArea.yPosition)))
             }
@@ -460,14 +465,14 @@ Window {
         // Whose rates the currencies go by, and how old they are.
         Item {
             visible: picker.money
-            y: 412
+            y: 411.5
             width: parent.width
-            height: 48
+            height: 48.5
 
             Rectangle {
                 width: parent.width
                 height: 0.5
-                color: "#575651"
+                color: "#504b49"
             }
             Text {
                 x: 16
@@ -477,17 +482,19 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 700
+                font.letterSpacing: Theme.trackingFor(11)
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
             Text {
-                x: parent.width - 12 - width
+                x: parent.width - 17.5 - width
                 anchors.verticalCenter: parent.verticalCenter
                 text: Units.updated(App.ratesAt, picker.now)
                 color: "#989796"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
+                font.letterSpacing: Theme.trackingFor(11)
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }

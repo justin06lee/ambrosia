@@ -28,10 +28,10 @@ Rectangle {
     property color line: dark ? (standard ? "#393837" : "#363634") : "#e8e8e8"
     // Lit lights are macOS 27.3 spherical glass orbs: crisp outer rim round
     // a vertical gradient fill + subtle top specular highlight; [rim, fill top, fill mid, fill bot].
-    readonly property var closeGlass: dark ? ["#d4554c", "#fa6a5f", "#f55a50", "#ef6b63"]
-                                           : ["#de463c", "#ff736a", "#fb746e", "#f78b84"]
-    readonly property var zoomGlass: dark ? ["#22a732", "#38cf4d", "#27c100", "#2ec92e"]
-                                          : ["#25ad36", "#61d84e", "#55cc41", "#71d243"]
+    readonly property var closeGlass: dark ? ["#d4554c", "#fa655a", "#f45247", "#ef6b63"]
+                                           : ["#de463c", "#ff776e", "#fb766c", "#f78b84"]
+    readonly property var zoomGlass: dark ? ["#1aa328", "#20c934", "#02bc00", "#1ac424"]
+                                          : ["#2fb33c", "#84de5f", "#7ad453", "#7ed958"]
 
     z: 2
     width: parent.width
@@ -129,18 +129,18 @@ Rectangle {
     }
 
     Text {
-        x: bar.standard ? 84.5 : Math.round((parent.width - width) / 2)
+        x: bar.standard ? 84.5 : Math.floor((parent.width - width) / 2)
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: bar.standard ? 0.5 : 0
+        anchors.verticalCenterOffset: 0.5
         text: bar.title
         textFormat: Text.PlainText
         font.family: Theme.uiFont
         font.pixelSize: bar.standard ? 13 : 11
         font.weight: bar.standard ? 700 : 400
         font.variableAxes: ({ "opsz": bar.standard ? 13 : 11 })
-        font.letterSpacing: 0
+        font.letterSpacing: Theme.trackingFor(bar.standard ? 13 : 11)
         color: bar.standard ? (bar.key ? (bar.dark ? "#a4a2a2" : "#646464") : Look.titleInactive)
-            : bar.key ? (bar.dark ? "#999999" : "#4c4c4c") : (bar.dark ? "#636261" : "#b5b5b5")
+            : bar.key ? (bar.dark ? "#a3a2a1" : "#565656") : (bar.dark ? "#636261" : "#b5b5b5")
         renderType: Text.NativeRendering
     }
 

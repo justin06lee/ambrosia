@@ -60,13 +60,13 @@ Item {
 
     readonly property bool canAdd: root.styleName.trim() !== ""
     readonly property color bgColor: dk ? "#2a2727" : "#ffffff"
-    readonly property color textPrimary: dk ? "#e6e5e5" : "#262626"
-    readonly property color textControl: dk ? "#e6e5e5" : "#242424"
+    readonly property color textPrimary: dk ? "#e2e1e1" : "#2c2c2c"
+    readonly property color textControl: dk ? "#e4e4e4" : "#282828"
     readonly property color disabledFill: dk ? "#333131" : "#f6f6f6"
     readonly property color disabledInk: dk ? "#6e6c6c" : "#c3c3c3"
     readonly property color fieldRim: dk ? "#383636" : "#d9d9d9"
     readonly property color fieldFill: dk ? "#191919" : "#ffffff"
-    readonly property color focusRing: dk ? "#2b6f9e" : "#89adf5"
+    readonly property color focusRing: dk ? "#286d9c" : "#97b7fb"
     readonly property color cbOff: dk ? "#424141" : "#e9e9e9"
     readonly property color cbOn: dk ? "#4d4b4b" : "#dedede"
     readonly property color ctrlFill: dk ? "#3d3a3a" : "#efefef"
@@ -120,6 +120,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: ({ "opsz": 11 })
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter
@@ -248,6 +249,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             color: root.textPrimary
             verticalAlignment: Text.AlignVCenter
