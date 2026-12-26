@@ -16,7 +16,7 @@ Sheet {
     cardWidth: 450
     cardHeight: 225
     cardRadius: 16
-    cardColor: dark ? "#2b2828" : "#ffffff"
+    cardColor: dark ? "#322e2a" : "#ffffff"
     cardBorder: dark
     readonly property var hands: window ? window.editor : null
     property bool favorites: false
@@ -142,7 +142,7 @@ Sheet {
         width: 219
         height: 20
         radius: 6
-        color: sheet.dark ? "#3e3b3b" : "#efefef"
+        color: sheet.dark ? "#45413d" : "#efefef"
         Accessible.role: Accessible.PageTabList
         Repeater {
             model: ["Document Styles", "Favorite Styles"]
@@ -161,6 +161,7 @@ Sheet {
                 Accessible.name: modelData
                 Words {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: part.modelData
                     font.weight: part.on && !sheet.matchNib ? 600 : 400
                     color: part.on && !sheet.matchNib ? "#ffffff" : Theme.color.label.primary
@@ -177,7 +178,7 @@ Sheet {
         width: 410
         height: 95
         radius: 6
-        color: sheet.matchNib ? "#ffffff" : (sheet.dark ? "#242323" : "#ffffff")
+        color: sheet.matchNib ? "#ffffff" : (sheet.dark ? "#282724" : "#ffffff")
         clip: true
         Text {
             visible: !sheet.matchNib
@@ -197,7 +198,7 @@ Sheet {
         Text {
             visible: !sheet.matchNib
             x: 19
-            y: 72
+            y: 72.5
             width: 372
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
@@ -205,6 +206,7 @@ Sheet {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.dark ? "#99ffffff" : "#99000000"
             renderType: Text.NativeRendering
@@ -234,9 +236,9 @@ Sheet {
                 width: 26
                 height: 16
                 radius: 4
-                color: press.pressed && cell.modelData.can ? (sheet.dark ? "#4a4642" : "#ebebeb") : (sheet.dark ? "#2b2828" : "#ffffff")
+                color: press.pressed && cell.modelData.can ? (sheet.dark ? "#4a4642" : "#ebebeb") : (sheet.dark ? "#322e2a" : "#ffffff")
                 border.width: 1
-                border.color: sheet.dark ? "#484442" : "#ececec"
+                border.color: sheet.dark ? "#4e4a46" : "#ececec"
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.name
                 Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 12; opacity: cell.modelData.can || sheet.matchNib ? 1 : 0.6 }
@@ -252,7 +254,7 @@ Sheet {
         height: 20
         radius: 5.5
         alignLeft: sheet.matchNib
-        face: sheet.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: sheet.chosen
         items: sheet.builtIn.map(each => ({ text: each.name, value: each.name }))
                .concat(sheet.kept.length > 0 ? [{}] : [], sheet.kept.map(each => ({ text: each.name, value: each.name })))
@@ -267,7 +269,7 @@ Sheet {
         y: 189
         width: (sheet.matchNib || sheet.favorites) ? 140 : 106
         small: true
-        face: sheet.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: (sheet.matchNib || sheet.favorites) ? "Remove from Favorites" : "Add to Favorites"
         enabled: sheet.matchNib ? true : (sheet.favorites ? sheet.own : true)
         onClicked: sheet.favorites ? sheet.remove() : sheet.adding()
@@ -278,7 +280,7 @@ Sheet {
         y: 189
         width: 72
         small: true
-        face: sheet.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: "Select"
         enabled: sheet.matchNib || !sheet.favorites
         onClicked: sheet.select()
@@ -289,7 +291,7 @@ Sheet {
         y: 189
         width: 72
         small: true
-        face: sheet.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: "Apply"
         onClicked: sheet.apply()
     }
@@ -299,7 +301,7 @@ Sheet {
         y: 189
         width: 72
         small: true
-        face: sheet.dark ? "#3e3b3b" : "#efefef"
+        face: sheet.dark ? "#45413d" : "#efefef"
         text: "Done"
         onClicked: sheet.hide()
     }

@@ -447,8 +447,8 @@ Rectangle {
         Label {
             id: formTitle
             visible: !card.narrow && !card.saving && sheets.mode !== "sizeOptions"
-            x: sheets.mode === "progress" ? 92 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 92
-            y: sheets.mode === "erase" ? 20.5 : sheets.mode === "progress" ? 20 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
+            x: sheets.mode === "restore" ? 90 : 92
+            y: (sheets.mode === "erase" || sheets.mode === "addVolume") ? 20.5 : (sheets.mode === "progress" || sheets.mode === "restore") ? 20 : 19
             width: card.width - x - 18
             elide: Text.ElideRight
             text: sheets.title
@@ -456,14 +456,14 @@ Rectangle {
         }
         Label {
             visible: sheets.mode === "erase" || sheets.mode === "restore" || sheets.mode === "addVolume"
-            x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 92
-            y: sheets.mode === "erase" ? 45 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 44 : 43
+            x: sheets.mode === "restore" ? 90 : 92
+            y: (sheets.mode === "erase" || sheets.mode === "addVolume") ? 45 : sheets.mode === "restore" ? 44 : 43
             width: sheets.mode === "erase" ? 358 : card.width - x - 18
             wrapMode: Text.Wrap
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: sheets.detail
-            style: Theme.text.footnote
+            style: sheets.mode === "addVolume" ? Theme.text.caption : Theme.text.footnote
         }
 
         // Add APFS Volume (421×224 pt, SUAddAPFSVolumeSheetController.nib)
@@ -471,15 +471,15 @@ Rectangle {
             visible: sheets.mode === "addVolume"
             anchors.fill: parent
             Label {
-                x: 104 - implicitWidth
-                y: 108
+                x: 101.5 - implicitWidth
+                y: 108.5
                 text: "Name:"
                 font.pixelSize: 13
             }
-            Field { id: addVolNameBox; x: 110; y: 103.5; width: 256; height: 25 }
+            Field { id: addVolNameBox; x: 110; y: 103.5; width: 256; height: 25; forceFocus: sheets.mode === "addVolume" && !sheets.tabbed }
             Label {
-                x: 104 - implicitWidth
-                y: 140
+                x: 101.5 - implicitWidth
+                y: 140.5
                 text: "Format:"
                 font.pixelSize: 13
             }
