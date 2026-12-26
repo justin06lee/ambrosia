@@ -220,16 +220,16 @@ Item {
             Item {
                 id: scales
                 readonly property var choices: page.display?.scales ?? []
-                readonly property real pitch: Math.min(112, 362 / Math.max(1, choices.length - 1))
+                readonly property real pitch: Math.min(112, 365 / Math.max(1, choices.length - 1))
                 width: parent.width
                 height: 108
 
                 // Delicate macOS 26 horizontal guide line connecting "Larger Text" to "More Space".
                 Rectangle {
                     visible: scales.choices.length > 1
-                    x: scales.width / 2 - (scales.choices.length - 1) * scales.pitch / 2 + 46
+                    x: scales.width / 2 - (scales.choices.length - 1) * scales.pitch / 2 + 44
                     y: 80
-                    width: Math.max(0, (scales.choices.length - 1) * scales.pitch - 92)
+                    width: Math.max(0, (scales.choices.length - 1) * scales.pitch - 88)
                     height: 1
                     color: Look.dark ? "#605f5d" : "#cacaca"
                 }

@@ -77,9 +77,9 @@ QtObject {
     // A parent pane's header: 164 tall starting 12 below the toolbar (y=64..228,
     // About card at y=238), 51 pt icon at y=25.5, title at y=85, description at y=112.5.
     readonly property int headerHeight: 164
-    readonly property int headerIcon: 51
-    readonly property real headerIconY: 25.5
-    readonly property int headerTitleY: 84
+    readonly property int headerIcon: 49
+    readonly property real headerIconY: 26.0
+    readonly property real headerTitleY: 85.5
     readonly property real headerTextY: 112.5
     readonly property int headerTextWidth: 446
     readonly property int helpGap: 20

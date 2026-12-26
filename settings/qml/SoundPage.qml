@@ -206,8 +206,9 @@ Page {
             label: qsTr("Output volume")
             firstLine: Look.sliderKnobHeight
             Column {
-                spacing: 6
+                spacing: 7
                 Slider {
+                    trackWidth: 205
                     minGlyph: "volumeLow"
                     maxGlyph: "volumeHigh"
                     ticks: 7

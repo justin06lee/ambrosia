@@ -70,6 +70,7 @@ Page {
         FormRow {
             id: adapterRow
             height: Power.displayOffAdapter === 0 ? 66.5 : Look.controlRow
+            contentOffset: 0.5
             firstLine: Look.popupHeight
             label: Power.hasBattery ? qsTr("Turn display off on power adapter when inactive") : qsTr("Turn display off when inactive")
             description: Power.displayOffAdapter === 0 ? page.warning : ""
@@ -77,7 +78,7 @@ Page {
                 parent: adapterRow
                 visible: Power.displayOffAdapter === 0
                 x: Look.boxPadding
-                y: Look.boxPadding + 18.5
+                y: Look.boxPadding + 19.0
                 width: 11.5
                 height: 10.5
                 preferredRendererType: Shape.CurveRenderer
@@ -88,7 +89,7 @@ Page {
                 }
                 ShapePath {
                     strokeWidth: -1
-                    fillColor: "#1d1d1d"
+                    fillColor: "#ffffff"
                     PathSvg { path: "M5.35 3.9 h1.3 v3.4 h-1.3 Z M5.35 8.2 h1.3 v1.3 h-1.3 Z" }
                 }
             }
