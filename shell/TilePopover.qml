@@ -34,8 +34,8 @@ Item {
 
     readonly property int caretH: 10
     readonly property real caretTipX: request ? Math.max(27.0, Math.min(bodyW - 28.5, request.x - x + 3.0)) : 27.0
-    readonly property real bodyW: 240
-    readonly property real bodyH: 192
+    readonly property real bodyW: 242
+    readonly property real bodyH: 194
     readonly property real rad: 15
 
     readonly property var moveRow: optionHeld ? optionMoveRow : defaultMoveRow
@@ -171,7 +171,7 @@ Item {
         readonly property real cx: popover.caretTipX
 
         ShapePath {
-            fillColor: Theme.dark ? "#43413f" : "#fefefe"
+            fillColor: Theme.dark ? "#434140" : "#fefefe"
             strokeColor: Theme.increaseContrast
                 ? (Theme.dark ? "#a8a5a3" : "#5e5e5e")
                 : (Theme.dark ? "#666361" : "#d0d0d0")
@@ -185,17 +185,17 @@ Item {
                 x: 0.5 + bubble.r; y: bubble.topY
                 radiusX: bubble.r; radiusY: bubble.r
             }
-            PathLine { x: Math.max(0.5 + bubble.r, bubble.cx - 11.5); y: bubble.topY }
-            // Left caret base -> smooth macOS 27 bell-curve up to rounded tip at (cx, 1).
+            PathLine { x: Math.max(0.5 + bubble.r, bubble.cx - 13.0); y: bubble.topY }
+            // Left caret base -> smooth macOS 27 rounded bell-curve dome at (cx, 1.5).
             PathCubic {
-                control1X: bubble.cx - 6.8; control1Y: bubble.topY
-                control2X: bubble.cx - 4.2; control2Y: 1.0
-                x: bubble.cx; y: 1.0
+                control1X: bubble.cx - 7.0; control1Y: bubble.topY
+                control2X: bubble.cx - 3.8; control2Y: 1.5
+                x: bubble.cx; y: 1.5
             }
-            // Tip down smooth bell-curve to right caret base.
+            // Smooth rounded dome down to right caret base.
             PathCubic {
-                control1X: bubble.cx + 4.2; control1Y: 1.0
-                control2X: bubble.cx + 6.8; control2Y: bubble.topY
+                control1X: bubble.cx + 3.8; control1Y: 1.5
+                control2X: bubble.cx + 7.0; control2Y: bubble.topY
                 x: bubble.cx + 13.0; y: bubble.topY
             }
             // Top edge to top-right corner.
@@ -416,7 +416,7 @@ Item {
         // Section 1: Move & Resize
         Label {
             x: 16
-            y: 12
+            y: 13.5
             text: "Move & Resize"
             font.pixelSize: 11
             font.weight: Font.DemiBold
@@ -427,7 +427,7 @@ Item {
         Label {
             visible: popover.activeMoveSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
-            y: 12
+            y: 13.5
             text: popover.activeMoveSubtitle
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -442,16 +442,16 @@ Item {
                 spec: modelData
                 flatIndex: index
                 sectionIndex: 0
-                x: 15.25 + index * 53.5
-                y: 33.0
+                x: 16.0 + index * 53.5
+                y: 34.0
             }
         }
 
-        // Separator 1 (y = 78 pt, x = 16..223 pt)
+        // Separator 1 (y = 79 pt, x = 16..225 pt)
         Rectangle {
             x: 16
-            y: 78
-            width: 207
+            y: 79.0
+            width: 209
             height: 1
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#9c9997" : "#8c8c8c")
@@ -461,7 +461,7 @@ Item {
         // Section 2: Fill & Arrange
         Label {
             x: 16
-            y: 91
+            y: 92.0
             text: "Fill & Arrange"
             font.pixelSize: 11
             font.weight: Font.DemiBold
@@ -472,7 +472,7 @@ Item {
         Label {
             visible: popover.activeArrangeSubtitle !== ""
             x: popover.bodyW - 16 - implicitWidth
-            y: 91
+            y: 92.0
             text: popover.activeArrangeSubtitle
             font.pixelSize: 11
             font.weight: Font.Medium
@@ -487,16 +487,16 @@ Item {
                 spec: modelData
                 flatIndex: 4 + index
                 sectionIndex: 1
-                x: 15.25 + index * 53.5
-                y: 112.0
+                x: 16.0 + index * 53.5
+                y: 113.0
             }
         }
 
-        // Separator 2 (y = 157 pt, x = 16..223 pt)
+        // Separator 2 (y = 158 pt, x = 16..225 pt)
         Rectangle {
             x: 16
-            y: 157
-            width: 207
+            y: 158.0
+            width: 209
             height: 1
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#9c9997" : "#8c8c8c")
@@ -508,7 +508,7 @@ Item {
             id: fsRow
             readonly property bool fsHot: fsArea.containsMouse || popover.selectedIndex === 8
             x: 6
-            y: 163
+            y: 164
             width: parent.width - 12
             height: 24
             radius: 6
@@ -549,10 +549,10 @@ Item {
                 color: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#ececec" : "#1d1d1f")
             }
 
-            // Right chevron (>) at x = 214.0 in body -> x = 208.0 in row.
+            // Right chevron (>) at x = 215.0 in body -> x = 209.0 in row.
             Shape {
                 visible: !popover.optionHeld
-                x: 208.0
+                x: 209.0
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 width: 6
@@ -563,7 +563,7 @@ Item {
                 ShapePath {
                     fillColor: "transparent"
                     strokeColor: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#dcdcdc" : "#2b2b2b")
-                    strokeWidth: 1.75
+                    strokeWidth: 1.9
                     capStyle: ShapePath.RoundCap
                     joinStyle: ShapePath.RoundJoin
                     startX: 1; startY: 1

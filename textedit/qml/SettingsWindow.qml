@@ -30,7 +30,7 @@ Window {
     readonly property color ink: colors.label.primary
     // True sRGB measured from live active macOS 27.3 Golden Gate TextEdit Settings (Dark & Light).
     readonly property color ground: dark ? "#262423" : "#ffffff"
-    readonly property color boxFill: dark ? "#2e2d2c" : "#f8f8f8"
+    readonly property color boxFill: dark ? "#302d2c" : "#f8f8f8"
     readonly property color boxEdge: dark ? "#4e4b4a" : "#efefef"
     readonly property color face: dark ? "#42403f" : "#e7e7e7"
     readonly property color restoreFace: dark ? "#393837" : "#efefef"
@@ -58,6 +58,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: ({ "opsz": 11 })
         renderType: Text.NativeRendering
     }
@@ -117,6 +118,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
@@ -156,11 +158,12 @@ Window {
             verticalAlignment: TextInput.AlignVCenter
             text: field.value
             color: settings.ink
-            selectionColor: Theme.textHighlight
-            selectedTextColor: settings.ink
+            selectionColor: Theme.accentName === "blue" ? (settings.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+            selectedTextColor: settings.dark ? "#ffffff" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -227,11 +230,12 @@ Window {
             clip: true
             text: words.value
             color: settings.ink
-            selectionColor: Theme.textHighlight
-            selectedTextColor: settings.ink
+            selectionColor: Theme.accentName === "blue" ? (settings.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+            selectedTextColor: settings.dark ? "#ffffff" : "#000000"
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -297,7 +301,8 @@ Window {
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: push.big ? 13 : 11
-            font.weight: push.big ? 500 : (settings.dark ? 500 : 400)
+            font.weight: push.big ? 500 : 400
+            font.letterSpacing: Theme.trackingFor(push.big ? 13 : 11)
             font.variableAxes: ({ "opsz": push.big ? 13 : 11 })
             renderType: Text.NativeRendering
         }
@@ -317,7 +322,7 @@ Window {
             dark: settings.dark
             standard: true
             forceActive: settings.looksActive
-            band: settings.dark ? "#302d2c" : "#ffffff"
+            band: settings.dark ? "#312e2d" : "#ffffff"
             line: settings.dark ? "#393837" : "#e8e8e8"
             topLeftRadius: 16
             topRightRadius: 16
@@ -355,16 +360,17 @@ Window {
                 width: tabs.width / 2 - 4
                 height: tabs.height - 4
                 radius: 6
-                color: !on ? "transparent" : settings.dark ? "#585755" : "#f6f6f6"
+                color: !on ? "transparent" : settings.dark ? "#585755" : "#ffffff"
                 border.width: on ? 0.5 : 0
-                border.color: settings.dark ? "#696765" : "#dcdcdc"
+                border.color: settings.dark ? "#6e6c6a" : "#dcdcdc"
                 Text {
                     anchors.centerIn: parent
                     text: parent.modelData
                     color: settings.ink
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.weight: 400
+                    font.weight: on ? 500 : 400
+                    font.letterSpacing: Theme.trackingFor(13)
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
@@ -420,6 +426,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
         }
