@@ -77,7 +77,7 @@ Item {
                 c.beginPath(); c.moveTo(35, 38); c.lineTo(43.5, 43); c.lineTo(35, 48); c.closePath(); c.fill();
             }
         }
-        Text { x: 148; y: 224.5; text: "Add Almost Anything"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; font.variableAxes: ({ opsz: 16 }); renderType: Text.NativeRendering }
+        Text { x: 148; y: 225.5; text: "Add Almost Anything"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
         Text { x: 148; y: 249.5; width: 248; wrapMode: Text.WordWrap; text: "Capture documents, audio, photos, and more for a richer Notes experience."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
         // Row 2: Note to Self, or with Anyone (blue people icon)
@@ -96,7 +96,7 @@ Item {
                 c.beginPath(); c.arc(38, 48, 16, Math.PI, 0); c.closePath(); c.fill();
             }
         }
-        Text { x: 148; y: 316.5; text: "Note to Self, or with Anyone"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; font.variableAxes: ({ opsz: 16 }); renderType: Text.NativeRendering }
+        Text { x: 148; y: 317.5; text: "Note to Self, or with Anyone"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
         Text { x: 148; y: 341.5; width: 248; wrapMode: Text.WordWrap; text: "Invite others to view or make changes to a note."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
         // Row 3: Organize Your Thoughts (gold check circle)
@@ -112,7 +112,7 @@ Item {
                 c.beginPath(); c.moveTo(19, 34.5); c.lineTo(27.5, 43); c.lineTo(41, 24); c.stroke();
             }
         }
-        Text { x: 148; y: 408.5; text: "Organize Your Thoughts"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 16; font.weight: 600; font.variableAxes: ({ opsz: 16 }); renderType: Text.NativeRendering }
+        Text { x: 148; y: 409.5; text: "Organize Your Thoughts"; color: root.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
         Text { x: 148; y: 433.5; width: 248; wrapMode: Text.WordWrap; text: "Format your notes with tables, titles, checklists, and text styles."; color: root.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
 
         // Bottom buttons
