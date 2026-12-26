@@ -14,6 +14,7 @@ Item {
 
     required property var finder
     property string lastPath: ""
+    property string canonicalPath: ""
     property var recentPaths: []
     property int selectedRow: 0
 
@@ -69,13 +70,13 @@ Item {
     }
 
     readonly property var segments: {
-        const p = resolvedPath;
+        const p = canonicalPath !== "" ? canonicalPath : resolvedPath;
         if (p === "/")
             return ["/"];
         return p.split("/").filter(s => s.length > 0);
     }
 
-    function open(initialText) {
+    function open(initialText, selectAllText) {
         if (initialText !== undefined) {
             input.text = initialText;
         } else if (lastPath !== "") {
@@ -92,7 +93,12 @@ Item {
         visible = true;
         selectedRow = 0;
         input.forceActiveFocus();
-        input.selectAll();
+        if (selectAllText === false) {
+            input.deselect();
+            input.cursorPosition = input.text.length;
+        } else {
+            input.selectAll();
+        }
     }
 
     function dismiss() {
@@ -171,7 +177,7 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Top 35.5 pt path input header (34.5 pt fill + 1 pt divider at y=34.5).
+        // Top 35.5 pt path input header (34.5 pt warm fill + 1 pt divider at y=34.5).
         Rectangle {
             id: topBar
             x: 0
@@ -180,7 +186,7 @@ Item {
             height: 35.5
             topLeftRadius: 16
             topRightRadius: 16
-            color: Theme.dark ? "#2d2b28" : "#ffffff"
+            color: Theme.dark ? "#292623" : "#ffffff"
 
             TextInput {
                 id: input
@@ -268,8 +274,8 @@ Item {
                 Glyph {
                     anchors.centerIn: parent
                     name: "close"
-                    size: 9.5
-                    color: Theme.dark ? "#2d2b28" : "#ffffff"
+                    size: 12.2
+                    color: Theme.dark ? "#292623" : "#ffffff"
                 }
                 MouseArea {
                     id: clearArea
@@ -289,7 +295,7 @@ Item {
                 height: 1
                 color: Theme.increaseContrast
                     ? (Theme.dark ? "#7a7878" : "#8c8c8c")
-                    : (Theme.dark ? "#3f3d3d" : "#e5e5e5")
+                    : (Theme.dark ? "#474643" : "#e8e8e8")
             }
         }
 
@@ -316,30 +322,36 @@ Item {
 
             Row {
                 id: crumbRow
-                x: 8
+                x: 7.5
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 4.5
+                spacing: 4
                 Repeater {
                     model: sheet.segments
                     Row {
                         required property string modelData
                         required property int index
                         readonly property bool isLast: index === sheet.segments.length - 1
-                        spacing: 4.5
-                        Label {
+                        spacing: 4
+                        Item {
                             visible: index > 0
+                            width: 8
+                            height: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: 0.5
-                            text: "›"
-                            font.pixelSize: 13
-                            color: sheet.selectedRow === 0 ? "#cce8ff" : Theme.color.label.secondary
+                            Glyph {
+                                anchors.centerIn: parent
+                                anchors.horizontalCenterOffset: 1.5
+                                anchors.verticalCenterOffset: 0.5
+                                name: "pathSeparator"
+                                size: 9.5
+                                color: sheet.selectedRow === 0 ? "#ffffff" : Theme.color.label.secondary
+                            }
                         }
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             text: modelData
                             font.pixelSize: 13
-                            font.weight: isLast ? 700 : 400
+                            font.weight: isLast ? 700 : 450
                             color: sheet.selectedRow === 0 ? "#ffffff" : Theme.color.label.primary
                         }
                     }

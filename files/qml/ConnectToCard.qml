@@ -169,50 +169,92 @@ Item {
                 x: 9
                 y: 9
                 spacing: 9
-                Rectangle {
-                    width: 14; height: 14; radius: 7
-                    color: sheet.dark ? "#d4554c" : "#de463c"
+                // macOS 27.3 canonical spherical traffic lights (matching TrafficLights.qml): Close, Minimize, disabled Zoom.
+                Repeater {
+                    model: 3
                     Rectangle {
-                        anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: sheet.dark ? "#fa6a5f" : "#ff736a" }
-                            GradientStop { position: 0.55; color: sheet.dark ? "#f55a50" : "#fb746e" }
-                            GradientStop { position: 1.0; color: sheet.dark ? "#ef6b63" : "#f78b84" }
+                        id: ctLight
+                        required property int index
+                        readonly property bool lit: index < 2
+                        readonly property color _litTop: index === 0 ? (sheet.dark ? "#f8645a" : "#fd6860") : (sheet.dark ? "#fcb402" : "#f8b62c")
+                        readonly property color _litMid: index === 0 ? (sheet.dark ? "#f65246" : "#fc726a") : (sheet.dark ? "#fcb200" : "#fdc02f")
+                        readonly property color _litBot: index === 0 ? (sheet.dark ? "#ef6a61" : "#f7928c") : (sheet.dark ? "#fecf31" : "#ffd64e")
+                        readonly property color _litRimLight: index === 0 ? "#dc5047" : "#d89722"
+                        readonly property color _litSpecDark: index === 0 ? "#f7c4bb" : "#f7f66d"
+                        readonly property color _litSideDark: index === 0 ? "#c93d33" : "#cc8e00"
+                        width: 14
+                        height: 14
+                        radius: 7
+                        color: "transparent"
+                        Rectangle {
+                            visible: ctLight.lit && sheet.dark
+                            anchors.fill: parent
+                            radius: width / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: ctLight._litSpecDark }
+                                GradientStop { position: 0.26; color: ctLight._litSideDark }
+                                GradientStop { position: 0.74; color: ctLight._litSideDark }
+                                GradientStop { position: 1.0; color: ctLight._litSpecDark }
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 1
+                                radius: width / 2
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: ctLight._litTop }
+                                    GradientStop { position: 0.45; color: ctLight._litMid }
+                                    GradientStop { position: 1.0; color: ctLight._litBot }
+                                }
+                            }
                         }
-                    }
-                    Rectangle {
-                        x: 2.5; y: 1.6; width: parent.width - 5.0; height: 2.8; radius: 1.4
-                        color: sheet.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.30)
-                    }
-                    MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
-                }
-                Rectangle {
-                    width: 14; height: 14; radius: 7
-                    color: sheet.dark ? "#d39118" : "#d99616"
-                    Rectangle {
-                        anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: sheet.dark ? "#ffd252" : "#ffd34d" }
-                            GradientStop { position: 0.55; color: sheet.dark ? "#febe2e" : "#fec331" }
-                            GradientStop { position: 1.0; color: sheet.dark ? "#f6c64d" : "#fbd05c" }
+                        Rectangle {
+                            visible: ctLight.lit && !sheet.dark
+                            anchors.fill: parent
+                            radius: width / 2
+                            border.width: 0.85
+                            border.color: ctLight._litRimLight
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: ctLight._litTop }
+                                GradientStop { position: 0.48; color: ctLight._litMid }
+                                GradientStop { position: 1.0; color: ctLight._litBot }
+                            }
                         }
-                    }
-                    Rectangle {
-                        x: 2.5; y: 1.6; width: parent.width - 5.0; height: 2.8; radius: 1.4
-                        color: sheet.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(1, 1, 1, 0.34)
-                    }
-                }
-                Rectangle {
-                    width: 14; height: 14; radius: 7
-                    color: sheet.dark ? "#575655" : "#f0f0f2"
-                    border.width: sheet.dark ? 0.5 : 0.75
-                    border.color: sheet.dark ? "#6b6a69" : "#d4d3d7"
-                    Rectangle {
-                        anchors.fill: parent; anchors.margins: 0.75; radius: width / 2
-                        gradient: Gradient {
-                            GradientStop { position: 0.0; color: sheet.dark ? "#5c5b5a" : "#f5f5f7" }
-                            GradientStop { position: 0.55; color: sheet.dark ? "#555453" : "#efeff1" }
-                            GradientStop { position: 1.0; color: sheet.dark ? "#525150" : "#ebecef" }
+                        Rectangle {
+                            visible: !ctLight.lit && sheet.dark
+                            anchors.fill: parent
+                            radius: width / 2
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "#b2b2b1" }
+                                GradientStop { position: 0.28; color: "#555451" }
+                                GradientStop { position: 0.72; color: "#52514e" }
+                                GradientStop { position: 1.0; color: "#aeaead" }
+                            }
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 1
+                                radius: width / 2
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: "#5b5a58" }
+                                    GradientStop { position: 1.0; color: "#504f4c" }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            visible: !ctLight.lit && !sheet.dark
+                            anchors.fill: parent
+                            radius: width / 2
+                            border.width: 0.75
+                            border.color: "#d2d1d5"
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "#efeff0" }
+                                GradientStop { position: 0.55; color: "#ebebee" }
+                                GradientStop { position: 1.0; color: "#ececf1" }
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: ctLight.index === 0
+                            onClicked: sheet.dismiss()
                         }
                     }
                 }
@@ -321,7 +363,7 @@ Item {
                     text: "Server Address"
                     font.pixelSize: 13
                     font.weight: 400
-                    color: sheet.dark ? "#a1a1a0" : "#9a9a9a"
+                    color: sheet.dark ? "#a1a1a0" : "#8b8b8b"
                 }
 
                 // Right inner chevron pill (24×18, r=4.5)
