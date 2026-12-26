@@ -121,17 +121,32 @@ Item {
     // { title, glyph, items }, an item { emoji, name, key, words }.
     property var groups: []
     readonly property var glyphs: ["face", "dog", "appleFruit", "soccer", "car", "bulb", "heart", "flag"]
+    // Leading Smileys order matching macOS 27.3's first three Smileys rows.
+    readonly property var smileyHead: [
+        "😀", "😃", "😄", "😁", "😆", "🥹",
+        "😅", "😂", "🤣", "🥲", "☺️", "😊",
+        "😇", "🙂", "🙃", "😉", "😌", "😍",
+    ]
     function load() {
         if (groups.length > 0) return;
-        groups = Emoji.groups.map((group, at) => ({
-            title: group[0],
-            glyph: glyphs[at] ?? "face",
-            items: String(group[1] ?? "").split("\n").filter(Boolean).map(line => {
+        groups = Emoji.groups.map((group, at) => {
+            let items = String(group[1] ?? "").split("\n").filter(Boolean).map(line => {
                 const parts = line.split("\t");
                 const name = parts[1] ?? "";
                 return { emoji: parts[0] ?? "", name: name, key: name.toLowerCase(), words: parts[2] ?? "", isSymbol: false };
-            }).filter(item => item.emoji !== ""),
-        }));
+            }).filter(item => item.emoji !== "");
+            if (at === 0) {
+                const byEmoji = Object.create(null);
+                for (const item of items) byEmoji[item.emoji] = item;
+                const lead = [];
+                const seen = Object.create(null);
+                for (const e of smileyHead) {
+                    if (byEmoji[e]) { lead.push(byEmoji[e]); seen[e] = true; }
+                }
+                items = lead.concat(items.filter(item => !seen[item.emoji]));
+            }
+            return { title: group[0], glyph: glyphs[at] ?? "face", items: items };
+        });
     }
 
     readonly property var mappedSymbolGroups: symbolGroups.map(g => ({
@@ -480,9 +495,9 @@ Item {
                 id: field
                 anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 3; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 font.family: Theme.uiFont
-                font.pixelSize: 14
+                font.pixelSize: 13
                 font.weight: Font.Normal
-                font.variableAxes: ({ "opsz": 14 })
+                font.variableAxes: ({ "opsz": 13 })
                 color: Theme.color.label.primary
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.color.label.primary
@@ -655,10 +670,10 @@ Item {
                     anchors.verticalCenterOffset: 0.5
                     visible: field.text === ""
                     text: panel.symbolsMode ? "Search Symbols" : "Search"
-                    font.pixelSize: 14
+                    font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(14)
-                    font.variableAxes: ({ "opsz": 14 })
+                    font.letterSpacing: Theme.trackingFor(13)
+                    font.variableAxes: ({ "opsz": 13 })
                     color: Theme.dark ? "#bcbcbc" : "#808080"
                 }
             }
@@ -947,7 +962,9 @@ Item {
                 }
                 Icon {
                     anchors.centerIn: parent
-                    name: tab.modelData.glyph
+                    name: Theme.dark && tab.modelData.glyph === "face"
+                        ? "faceFilled"
+                        : (Theme.dark && tab.modelData.glyph === "dog" ? "dogFilled" : tab.modelData.glyph)
                     size: (tab.modelData.glyph === "dog" || tab.modelData.glyph === "car") ? 20 : 17
                     color: tab.here
                         ? (Theme.dark ? "#ffffff" : "#000000")
