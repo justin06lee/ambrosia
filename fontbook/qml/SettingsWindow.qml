@@ -114,10 +114,10 @@ PreferencesWindow {
                 Rectangle {
                     visible: maxInput.activeFocus || settings.forceFocus
                     anchors.fill: parent
-                    anchors.margins: -3
-                    radius: maxBox.radius + 3
+                    anchors.margins: -2.5
+                    radius: maxBox.radius + 2.5
                     color: "transparent"
-                    border.width: 3
+                    border.width: 3.5
                     border.color: Theme.accentName === "blue" ? (settings.dark ? "#276d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, settings.dark ? 0.48 : 0.42)
                 }
                 Rectangle {

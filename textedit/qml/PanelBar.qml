@@ -130,7 +130,7 @@ Rectangle {
         font.weight: bar.standard ? 700 : 400
         font.variableAxes: Theme.axesFor(bar.standard ? 13 : 11, bar.dark)
         font.letterSpacing: Theme.trackingFor(bar.standard ? 13 : 11)
-        color: bar.standard ? (bar.key ? (bar.dark ? "#a4a2a2" : "#646464") : Look.titleInactive)
+        color: bar.standard ? (bar.key ? (bar.dark ? "#a4a2a2" : "#565656") : Look.titleInactive)
             : bar.key ? (bar.dark ? "#a3a2a1" : "#565656") : (bar.dark ? "#636261" : "#b5b5b5")
         renderType: Text.NativeRendering
     }
