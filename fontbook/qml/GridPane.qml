@@ -12,6 +12,7 @@ Item {
     id: pane
 
     required property var window
+    property bool gridFocused: true
     readonly property int card: Book.cardSize(window.sizes.grid)
     readonly property real avail: Math.max(card, width - Look.pad - Look.padRight)
     readonly property var fit: Book.columns(avail, card, Look.cardGap)
@@ -55,14 +56,14 @@ Item {
             Accessible.role: Accessible.ListItem
             Accessible.name: modelData.family
 
-            // Soft floating shadow under Light-mode specimen cards (as macOS 26 Font Book).
+            // Soft floating shadow under Light-mode specimen cards (as macOS 27.3 Font Book).
             Rectangle {
                 visible: !Look.dark
-                x: -3
-                y: 1.5
-                width: pane.card + 6
-                height: pane.card + 6
-                radius: Look.cardRadius * pane.card / Look.card + 3
+                x: -2.5
+                y: 1
+                width: pane.card + 5
+                height: pane.card + 5
+                radius: Look.cardRadius * pane.card / Look.card + 2.5
                 color: "#05000000"
             }
             Rectangle {
@@ -72,24 +73,36 @@ Item {
                 width: pane.card + 2
                 height: pane.card + 2.5
                 radius: Look.cardRadius * pane.card / Look.card + 1
-                color: "#09000000"
+                color: "#08000000"
+            }
+            Rectangle {
+                visible: !Look.dark
+                x: -0.5
+                y: -0.5
+                width: pane.card + 1
+                height: pane.card + 1.5
+                radius: Look.cardRadius * pane.card / Look.card + 0.5
+                color: "#08000000"
             }
             Rectangle {
                 id: face
+                readonly property bool focusedSelection: cell.chosen && pane.window.looksActive && pane.gridFocused
                 width: pane.card
                 height: pane.card
                 radius: Look.cardRadius * pane.card / Look.card
-                color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedFill : Look.chosenInactive) : Look.cardFill
-                border.width: Look.dark ? 1 : (cell.chosen ? 0 : 0.75)
-                border.color: cell.chosen ? (pane.window.looksActive ? Look.cardSelectedRim : Look.cardRim) : Look.cardRim
+                color: focusedSelection ? Look.cardSelectedFocusedFill
+                    : (cell.chosen ? (pane.window.looksActive ? Look.cardSelectedFill : Look.chosenInactive) : Look.cardFill)
+                border.width: Look.dark ? 1 : (focusedSelection || Theme.increaseContrast ? 0.75 : 0)
+                border.color: focusedSelection ? Look.cardSelectedFocusedRim
+                    : (cell.chosen ? (pane.window.looksActive ? Look.cardSelectedRim : Look.cardRim) : Look.cardRim)
 
                 Glyph {
                     visible: cell.chosen && !cell.modelData.user
-                    x: parent.width - 18.5
-                    y: 8.5
+                    x: parent.width - 19.5
+                    y: 8
                     name: "lock"
-                    size: 10
-                    color: Look.cardLock
+                    size: 12
+                    color: face.focusedSelection && Look.dark ? "#8da3ba" : Look.cardLock
                 }
                 Text {
                     width: parent.width - 12
@@ -120,16 +133,16 @@ Item {
                         anchors.centerIn: parent
                         text: "Off"
                         font.pixelSize: 10
-                        font.weight: 600
+                        weight: 600
                         color: Look.note
                     }
                 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: parent.height - 15 - height / 2
+                    y: parent.height - 15.5 - height / 2
                     text: Book.stylesText(cell.modelData.styles.length)
-                    style: Theme.text.caption
-                    color: Look.note
+                    style: Theme.text.footnote
+                    color: face.focusedSelection && Look.dark ? "#b4c1d0" : Look.note
                 }
             }
             Label {

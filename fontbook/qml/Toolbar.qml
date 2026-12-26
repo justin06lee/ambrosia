@@ -54,6 +54,7 @@ Item {
     }
 
     Rectangle {
+        visible: toolbar.window.view === "list" && !toolbar.page
         x: toolbar.start
         y: Look.toolbar - 0.5
         width: parent.width - x
