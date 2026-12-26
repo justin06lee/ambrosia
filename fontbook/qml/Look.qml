@@ -129,7 +129,7 @@ QtObject {
     readonly property color note: dark ? "#a19f9e" : "#808080"
     readonly property color heading: dark ? "#827d7c" : "#909090"
     readonly property color pageHeading: dark ? "#a5a5a4" : "#8b8b8b"
-    readonly property color sidebarHeading: dark ? "#959190" : "#909090"
+    readonly property color sidebarHeading: dark ? "#686561" : "#a5a4a4"
     readonly property color sidebarHeadingInactive: dark ? "#676362" : "#b9b9b9"
     readonly property color sidebarText: dark ? "#e5e5e5" : "#1d1d1d"
     readonly property color sidebarTextInactive: dark ? "#7c7776" : "#a4a4a4"

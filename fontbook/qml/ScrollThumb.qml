@@ -10,9 +10,10 @@ Controls.ScrollBar {
 
     readonly property bool alwaysVisible: Theme.scrollBars !== "whenScrolling"
     policy: alwaysVisible ? Controls.ScrollBar.AlwaysOn : Controls.ScrollBar.AsNeeded
-    padding: alwaysVisible ? 3 : 3
-    topPadding: alwaysVisible ? 4 : 3
-    bottomPadding: alwaysVisible ? 4 : 3
+    minimumSize: alwaysVisible ? Math.min(1, 30 / Math.max(1, height - 6)) : 0.04
+    padding: 3
+    topPadding: 3
+    bottomPadding: 3
     visible: size > 0 && size < 0.999
     contentItem: Rectangle {
         implicitWidth: bar.alwaysVisible ? 11 : Theme.size.scrollbar.thin

@@ -33,11 +33,11 @@ var glyphs = {
     chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.6 },
     chevronUpDown: { stroke: "M6.5 9.0L12 3.5l5.5 5.5M6.5 15.0L12 20.5l5.5-5.5", width: 2.6 },
     // The three views: cards, samples one under another, a list.
-    viewGrid: { stroke: rect(3.5, 3.5, 7, 7, 1.8) + rect(13.5, 3.5, 7, 7, 1.8) + rect(3.5, 13.5, 7, 7, 1.8) + rect(13.5, 13.5, 7, 7, 1.8) },
-    viewSamples: { stroke: rect(3, 3.5, 18, 7, 2) + rect(3, 13.5, 18, 7, 2) },
-    viewList: { stroke: "M8.5 6h12M8.5 12h12M8.5 18h12", fill: circle(4.2, 6, 1.2) + circle(4.2, 12, 1.2) + circle(4.2, 18, 1.2), width: 1.7 },
+    viewGrid: { stroke: rect(2.5, 2.5, 7.6, 7.6, 1.9) + rect(13.9, 2.5, 7.6, 7.6, 1.9) + rect(2.5, 13.9, 7.6, 7.6, 1.9) + rect(13.9, 13.9, 7.6, 7.6, 1.9), width: 1.75 },
+    viewSamples: { stroke: rect(2.4, 3.2, 19.2, 7.2, 2.1) + rect(2.4, 13.6, 19.2, 7.2, 2.1), width: 1.75 },
+    viewList: { stroke: "M8.2 5.8h13.2M8.2 12h13.2M8.2 18.2h13.2", fill: circle(3.8, 5.8, 1.35) + circle(3.8, 12, 1.35) + circle(3.8, 18.2, 1.35), width: 1.85 },
     // A typeface's page as a specimen: lines of text.
-    viewSpecimen: { stroke: "M4 6h16M4 10h16M4 14h16M4 18h10" },
+    viewSpecimen: { stroke: "M2.8 5.6h18.4M2.8 9.9h18.4M2.8 14.1h18.4M2.8 18.4h11.6", width: 1.85 },
     // About the typeface: classic vertical serif i (macOS 26 Font Book).
     info: { stroke: "M12 10.2v8.2M10.0 10.2h2.0M9.6 18.4h4.8", fill: circle(12, 5.5, 1.3), width: 1.75 },
     infoRing: { stroke: circle(12, 12, 9.6) + "M10.6 10.6h1.6v5.9M10 16.5h4.2", fill: circle(11.9, 7.6, 1.1), width: 1.3 },
@@ -49,10 +49,10 @@ var glyphs = {
     // The sidebar: every font (cards), the user's own (a head in a ring),
     // a collection (one sheet on another), a collection that fills itself
     // (a gear).
-    grid: { stroke: rect(3.5, 3.5, 7, 7, 1.8) + rect(13.5, 3.5, 7, 7, 1.8) + rect(3.5, 13.5, 7, 7, 1.8) + rect(13.5, 13.5, 7, 7, 1.8) },
-    person: { stroke: circle(12, 12, 9.4) + circle(12, 9.6, 3.1) + "M5.9 18.7a6.6 6.6 0 0 1 12.2 0" },
-    collection: { stroke: rect(7.5, 7.5, 13, 13, 2.6) + "M16.5 4.6a2.2 2.2 0 0 0-1.6-.7H6a2.6 2.6 0 0 0-2.6 2.6v8.9a2.2 2.2 0 0 0 .9 1.8" },
-    gear: { stroke: gear(12, 12, 9.6, 7.4, 8, 3.1), width: 1.4 },
+    grid: { stroke: rect(2.8, 2.8, 7.4, 7.4, 1.8) + rect(13.8, 2.8, 7.4, 7.4, 1.8) + rect(2.8, 13.8, 7.4, 7.4, 1.8) + rect(13.8, 13.8, 7.4, 7.4, 1.8), width: 1.7 },
+    person: { evenOdd: true, fill: circle(12, 12, 9.6) + circle(12, 9.1, 3.1) + "M6.1 18.6a6.4 5.4 0 0 1 11.8 0a9.4 9.4 0 0 1-11.8 0z" },
+    collection: { stroke: rect(7.2, 7.2, 13.6, 13.6, 2.6) + "M16.6 4.4a2.2 2.2 0 0 0-1.6-.7H5.8a2.6 2.6 0 0 0-2.6 2.6v9.2a2.2 2.2 0 0 0 .9 1.8", width: 1.7 },
+    gear: { stroke: gear(12, 12, 9.8, 7.5, 8, 3.2), width: 1.65 },
     // A language's two letters stand in this frame.
-    badge: { stroke: rect(2.5, 5.5, 19, 13, 3.2), width: 1.3 },
+    badge: { stroke: rect(2.2, 5.2, 19.6, 13.6, 3.4), width: 1.5 },
 };

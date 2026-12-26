@@ -215,7 +215,7 @@ Item {
         Rectangle {
             id: thumb
             width: parent.width
-            readonly property real minH: bar.alwaysVisible ? 24 : 20
+            readonly property real minH: bar.alwaysVisible ? 30 : 20
             height: Math.max(minH, Math.min(parent.height, bar.clampedSize * parent.height))
             y: bar.clampedSize >= 0.999 ? 0 : (bar.clampedPos / Math.max(0.0001, 1 - bar.clampedSize)) * (parent.height - height)
             radius: width / 2

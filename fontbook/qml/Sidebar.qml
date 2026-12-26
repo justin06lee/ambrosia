@@ -118,10 +118,10 @@ Item {
                                 }
                             }
                             Glyph {
-                                x: Look.sidebarGlyphX - 2
+                                x: 29 - width / 2
                                 anchors.verticalCenter: parent.verticalCenter
                                 name: row.modelData.badge !== undefined ? "badge" : row.modelData.glyph
-                                size: 19
+                                size: 21.5
                                 color: row.accentPill ? "#ffffff"
                                     : !sidebar.window.looksActive ? Look.sidebarTextInactive
                                     : row.accentIcon ? Theme.accent.bg
@@ -129,16 +129,16 @@ Item {
                             }
                             Text {
                                 visible: row.modelData.badge !== undefined
-                                x: Look.sidebarGlyphX - 2
-                                width: 19
+                                x: 29 - width / 2
+                                width: 21.5
                                 anchors.verticalCenter: parent.verticalCenter
                                 horizontalAlignment: Text.AlignHCenter
                                 text: row.modelData.badge ?? ""
                                 font.family: Theme.uiFont
-                                font.pixelSize: 7
+                                font.pixelSize: 8
                                 font.weight: 700
                                 renderType: Text.NativeRendering
-                                font.variableAxes: ({ "opsz": 7 })
+                                font.variableAxes: ({ "opsz": 8 })
                                 color: row.accentPill ? "#ffffff" : (sidebar.window.looksActive ? (Look.dark ? "#9e9c9b" : "#6b6b6b") : Look.sidebarTextInactive)
                             }
                             Label {

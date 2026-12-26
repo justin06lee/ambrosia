@@ -243,7 +243,17 @@ Item {
                 color: cell.picked ? Qt.alpha(Theme.accent.bg, Look.dark ? 0.28 : 0.14) : Look.cardFill
                 border.width: cell.picked ? 1.5 : 1
                 border.color: cell.picked ? Theme.accent.bg : Look.glyphBoxRim
+                readonly property bool isControlGlyph: cell.glyph.length === 1 && cell.glyph.charCodeAt(0) < 0x20
+                Rectangle {
+                    visible: parent.isControlGlyph
+                    anchors.centerIn: parent
+                    width: 6
+                    height: Math.round(page.box * 0.56)
+                    radius: 1.5
+                    color: Look.dark ? "#383838" : "#f3f3f3"
+                }
                 Text {
+                    visible: !parent.isControlGlyph
                     anchors.centerIn: parent
                     text: cell.glyph
                     font.family: page.family?.family ?? ""
