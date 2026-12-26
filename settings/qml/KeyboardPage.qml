@@ -29,10 +29,11 @@ Page {
                     onMoved: (value) => Keyboard.repeatStep = Math.round(value * 7)
                     Label {
                         x: 28
-                        y: parent.height - height
+                        y: Look.sliderKnobHeight + 2.5
                         text: qsTr("Slow")
                         style: Theme.text.caption
-                        font.weight: 500
+                        font.pixelSize: 10
+                        font.weight: 400
                         color: Theme.color.label.primary
                     }
                 }
@@ -71,6 +72,7 @@ Page {
             Row {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 spacing: 4
                 Label { text: qsTr("Press") }
                 Glyph {
@@ -99,8 +101,8 @@ Page {
             height: 66
             Column {
                 x: Look.boxPadding
-                y: 10
-                width: navSwitch.x - x - 16
+                y: 10.5
+                width: navSwitch.x - x - 6
                 spacing: 2
                 Label { text: qsTr("Keyboard navigation") }
                 Label {
@@ -144,6 +146,7 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("Input Sources")
             }
             Row {
@@ -153,6 +156,7 @@ Page {
                 spacing: 8
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     color: Theme.color.label.secondary
                     text: Keyboard.inputSources
                 }
@@ -182,18 +186,18 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 47
+            height: 47.5
             Glyph {
-                x: Look.boxPadding
+                x: 9.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "microphone"
-                size: 16
+                size: 24
                 color: Theme.color.label.secondary
             }
             Label {
-                x: Look.boxPadding + 22
+                x: 38
                 anchors.verticalCenter: parent.verticalCenter
-                width: dictSwitch.x - x - 14
+                width: dictSwitch.x - x - 3
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -215,6 +219,7 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("Languages")
             }
             Row {
@@ -224,6 +229,7 @@ Page {
                 spacing: 8
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     color: Theme.color.label.secondary
                     text: Preferences.all.dictationLanguage ?? qsTr("English (United States)")
                 }
@@ -235,15 +241,17 @@ Page {
         }
         Item {
             width: parent.width
-            height: 44
+            height: 37.5
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("Microphone source")
             }
             PopUpButton {
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 items: {
                     const out = [{ text: qsTr("Automatic"), value: "auto" }];
                     for (let i = 0; i < Sound.inputs.length; i++) {

@@ -152,10 +152,11 @@ Item {
             required property int index
             required property string modelData
             x: index === 0 ? groove.x : groove.x + groove.width - width
-            y: Look.sliderKnobHeight + 1
+            y: Look.sliderKnobHeight + 2.5
             text: modelData
             style: Theme.text.caption
-            font.weight: 500
+            font.pixelSize: 10
+            font.weight: 400
         }
     }
 }

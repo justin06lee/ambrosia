@@ -73,14 +73,14 @@ function wifiWedge() {
 
 var glyphs = {
     // The window's own
-    back: { stroke: "M14.5 5L7.5 12l7 7", width: 2 },
-    forward: { stroke: "M9.5 5l7 7-7 7", width: 2 },
+    back: { stroke: "M15.75 4.7L8.25 12l7.5 7.3", width: 2.05 },
+    forward: { stroke: "M8.25 4.7l7.5 7.3-7.5 7.3", width: 2.05 },
     search: { stroke: circle(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", width: 1.9 },
     chevronDown: { stroke: "M5.5 9l6.5 6.5 6.5-6.5", width: 2.2 },
     chevronRight: { stroke: "M9.5 5.5l6.5 6.5-6.5 6.5", width: 2.4 },
     chevronUpDown: { stroke: "M8.1 8.8L12 4.9l3.9 3.9M8.1 15.2L12 19.1l3.9-3.9", width: 2.15 },
     check: { stroke: "M4.8 12.6L9.7 17.5L19.2 6.8", width: 3.1 },
-    help: { stroke: "M8.3 8.1a3.7 3.7 0 1 1 5.6 3.15c-1.15.7-1.9 1.35-1.9 2.75v.45", width: 2.3, fill: circle(12, 18.8, 1.4) },
+    help: { stroke: "M8.6 8.6a3.4 3.4 0 1 1 5.2 2.9c-1.05.65-1.8 1.25-1.8 2.55v.35", width: 2.25, fill: circle(12, 18.4, 1.35) },
     cross: { stroke: "M8 8l8 8M16 8l-8 8", width: 2.6 },
 
     // The panes, white on their colored squares

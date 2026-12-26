@@ -26,6 +26,8 @@ Rectangle {
         y: Look.headerTitleY
         text: header.pane.name
         style: Theme.text.title1
+        font.pixelSize: 23
+        font.weight: 700
     }
     Label {
         anchors.horizontalCenter: parent.horizontalCenter

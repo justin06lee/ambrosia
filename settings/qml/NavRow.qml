@@ -34,7 +34,7 @@ Item {
     PaneIcon {
         x: Look.navIconX
         anchors.verticalCenter: parent.verticalCenter
-        size: 22
+        size: 23
         glyph: row.pane.glyph
         tint: row.pane.tint
     }
@@ -42,6 +42,7 @@ Item {
         x: Look.navLabelX
         width: chevron.x - x - 8
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         text: row.pane.name
         elide: Text.ElideRight
     }
@@ -50,8 +51,8 @@ Item {
         x: row.width - Look.chevronRight - width + 3
         anchors.verticalCenter: parent.verticalCenter
         name: "chevronRight"
-        size: 14
-        color: Look.dark ? "#6b6968" : "#adadad"
+        size: 14.5
+        color: Look.dark ? "#686767" : "#bfbfbf"
     }
     MouseArea {
         anchors.fill: parent
