@@ -36,9 +36,9 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: 10
-                y: 11.5
-                size: 28
+                x: 11
+                y: 12
+                size: 26
                 glyph: "notifications"
                 tint: "red"
             }
@@ -58,7 +58,7 @@ Page {
                 lineHeight: 14
                 textFormat: Text.RichText
                 text: qsTr("Customize when and how notifications appear, if they play a sound, and which apps can send them.")
-                    + " <a href='help' style='text-decoration:none; color:" + Look.accentBlue + ";'>" + qsTr("Learn more…") + "</a>"
+                    + " <a href='help' style='text-decoration:none; color:" + (Look.dark ? "#429cff" : "#0068da") + ";'>" + qsTr("Learn more…") + "</a>"
                 onLinkActivated: if (page.settings && page.settings.showHelp) page.settings.showHelp("notifications")
             }
         }
@@ -291,15 +291,24 @@ Page {
                         color: Theme.color.label.secondary
                     }
                 }
-                Switch {
-                    x: parent.width - Look.boxPadding - width
+                Glyph {
+                    x: parent.width - Look.chevronRight - width + 3
                     anchors.verticalCenter: parent.verticalCenter
-                    checked: row.allowed
-                    onToggled: Preferences.set("notificationsOff", row.allowed
-                        ? page.off.concat([row.modelData.name])
-                        : page.off.filter(each => each !== row.modelData.name))
+                    name: "chevronRight"
+                    size: 14.5
+                    color: Look.dark ? "#686767" : "#bfbfbf"
                 }
             }
+        }
+    }
+
+    Item {
+        width: Look.boxWidth
+        height: 35.5
+        HelpButton {
+            anchors.right: parent.right
+            y: 11.5
+            topic: "notifications"
         }
     }
 
