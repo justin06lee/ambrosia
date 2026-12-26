@@ -70,6 +70,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Bold
+        font.letterSpacing: Theme.trackingFor(13)
         font.variableAxes: ({ "opsz": 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -82,6 +83,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
+        font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: ({ "opsz": 11 })
         lineHeightMode: Text.FixedHeight
         lineHeight: 14

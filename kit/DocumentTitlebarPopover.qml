@@ -26,7 +26,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: 17
-    color: Theme.dark ? "#4c4b4b" : "#f8f7f7"
+    color: Theme.dark ? "#4b4a4a" : "#faf9f9"
     border.width: 1
     border.color: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#a4a2a2" : "#8c8c8c") : (Theme.dark ? "#6d6b6b" : "#f0f0f0")
 
@@ -60,7 +60,7 @@ Rectangle {
     readonly property color ctrlFill: Theme.dark ? "#4d4d4d" : "#f5f5f5"
     readonly property color ctrlInk: Theme.dark ? "#e8e8e8" : "#1c1c1c"
     readonly property color ctrlMutedInk: Theme.dark ? "#8e8e8e" : "#9d9d9d"
-    readonly property color fieldFill: Theme.dark ? "#202020" : "#ffffff"
+    readonly property color fieldFill: Theme.dark ? "#201e1e" : "#ffffff"
     readonly property color tagsFill: Theme.dark ? "#1e1e1e" : "#ffffff"
     readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#969595" : "#8c8c8c") : (Theme.dark ? "#555454" : "#e2e2e2")
     readonly property color focusOuter: Theme.dark ? "#4182b0" : "#92b2f6"
@@ -116,9 +116,9 @@ Rectangle {
         // Visual selection highlight when requested by sheet/shot harness
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
-            x: 5.5; y: 3.5
-            width: Math.min(parent.width - 11, nameMetrics.advanceWidth + 2)
-            height: parent.height - 7
+            x: 6; y: 4.5
+            width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 1)
+            height: parent.height - 8
             radius: 0
             color: root.selFill
         }
@@ -127,6 +127,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             text: root.documentName
         }
@@ -134,6 +135,7 @@ Rectangle {
         TextInput {
             id: nameInput
             x: 7; y: 0; width: parent.width - 14; height: parent.height
+            topPadding: 0.5
             text: root.documentName
             onTextChanged: root.documentName = text
             color: Theme.dark ? "#ffffff" : "#000000"
@@ -142,6 +144,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
@@ -232,12 +235,13 @@ Rectangle {
 
     // Where row
     Text {
-        x: 17.5; y: root.yShift + 89.5; width: 45.5; height: 16
+        x: 17.5; y: root.yShift + 88.5; width: 45.5; height: 16
         text: "Where:"
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(13)
         font.variableAxes: ({ "opsz": 13 })
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -313,20 +317,21 @@ Rectangle {
         }
 
         Text {
-            x: 30; y: 0; width: parent.width - 48; height: 24
+            x: 30; y: 0.5; width: parent.width - 48; height: 24
             text: root.locationLabel
             textFormat: Text.PlainText
             color: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             renderType: Text.NativeRendering
         }
         Canvas {
-            x: parent.width - 19; y: 4.5; width: 12; height: 15
+            x: parent.width - 18; y: 6.5; width: 10; height: 11
             property color ink: root.canMove ? root.ctrlInk : root.ctrlMutedInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -334,14 +339,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.75
+                ctx.lineWidth = 1.45
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.0, 5.5); ctx.lineTo(6.0, 2.5); ctx.lineTo(9.0, 5.5)
+                ctx.moveTo(2.2, 4.0); ctx.lineTo(5.0, 1.4); ctx.lineTo(7.8, 4.0)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.0, 9.5); ctx.lineTo(6.0, 12.5); ctx.lineTo(9.0, 9.5)
+                ctx.moveTo(2.2, 7.0); ctx.lineTo(5.0, 9.6); ctx.lineTo(7.8, 7.0)
                 ctx.stroke()
             }
         }
@@ -356,7 +361,7 @@ Rectangle {
     // Padlock toggle
     Canvas {
         id: lockBtn
-        x: 282; y: root.yShift + 88; width: 16; height: 16
+        x: 278.5; y: root.yShift + 88; width: 16; height: 16
         property bool isLocked: root.locked
         property color ink: Theme.dark ? "#838282" : "#a8a8a8"
         activeFocusOnTab: true

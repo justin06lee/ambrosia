@@ -232,12 +232,13 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0.5; height: 16
+            x: 22; y: 1; height: 16
             text: chk.label
             color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -275,6 +276,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -364,12 +366,13 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
+            font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: parent.width - 19.5; y: 5; width: 12; height: 15
+            x: parent.width - 18.5; y: 6.5; width: 10; height: 11
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -381,10 +384,10 @@ Rectangle {
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(3.2, 5.8); ctx.lineTo(6.0, 3.2); ctx.lineTo(8.8, 5.8)
+                ctx.moveTo(2.2, 4.0); ctx.lineTo(5.0, 1.4); ctx.lineTo(7.8, 4.0)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(3.2, 9.2); ctx.lineTo(6.0, 11.8); ctx.lineTo(8.8, 9.2)
+                ctx.moveTo(2.2, 7.0); ctx.lineTo(5.0, 9.6); ctx.lineTo(7.8, 7.0)
                 ctx.stroke()
             }
         }
@@ -403,7 +406,7 @@ Rectangle {
 
     ActionBtn { x: 20; y: 118; width: 91; label: "Replace All"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAllClicked(); } }
     ActionBtn { x: 119; y: 118; width: 72.5; label: "Replace"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceClicked(); } }
-    ActionBtn { x: 199.5; y: 118; width: 115; label: "Replace & Find"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAndFindClicked(); } }
+    ActionBtn { x: 198.5; y: 118; width: 115; label: "Replace & Find"; onTriggered: { root.rememberFind(root.findText); root.rememberReplace(root.replaceText); root.replaceAndFindClicked(); } }
     ActionBtn { x: 347; y: 118; width: 76.5; label: "Previous"; onTriggered: { root.rememberFind(root.findText); root.previousClicked(); } }
     ActionBtn { x: 431.5; y: 118; width: 76.5; label: "Next"; onTriggered: { root.rememberFind(root.findText); root.nextClicked(); } }
 }
