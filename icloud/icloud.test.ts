@@ -272,6 +272,8 @@ beforeAll(() => {
           const reqBody = (await req.json().catch(() => ({}))) as { continuationMarker?: string };
           const pageIdx = reqBody.continuationMarker ? Number(reqBody.continuationMarker.replace(/^n/, "")) : 0;
           const page = notesPages[pageIdx] ?? { records: [] };
+          if ((page as { errorStatus?: number }).errorStatus)
+            return new Response("Server Error", { status: (page as { errorStatus?: number }).errorStatus });
           return Response.json(page);
         }
         return Response.json({
@@ -1186,5 +1188,225 @@ test("Tier 2 sync rename collisions, swaps, edited-rename tracking, VALARM/TZID 
   notesPages = null;
   remindersPayload = null;
   remindersContinuation = "";
+  await runIcloud(["logout"]);
+});
+
+test("Tier 2 crash-safe rename recovery, delete-and-recreate ID takeover, and Settings partial visibility", async () => {
+  const login = await runIcloud(["login-web", "--apple-id", "justin@icloud.com"], "pw");
+  expect(login.code).toBe(0);
+  const v = await runIcloud(["verify-2fa", "--code", "123456"]);
+  expect(v.code).toBe(0);
+
+  // 1a. Interrupted rename (os.replace fails on first move out of temp names):
+  //     Must roll back so neither file is left as .ambrosia-rename-*.tmp and neither is marked deletedLocally!
+  const pyRollback = await new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
+    const proc = Bun.spawn(
+      [
+        "python3",
+        "-c",
+        `
+import importlib.machinery, importlib.util, os, tempfile, json
+from pathlib import Path
+
+loader = importlib.machinery.SourceFileLoader("amb_icloud", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader("amb_icloud", loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "a.txt").write_bytes(b"AAA")
+    (root / "b.txt").write_bytes(b"BBB")
+    entries = {
+        "k1": {"name": "a.txt", "hash": mod._sha256_bytes(b"AAA"), "rev": "r1", "deletedLocally": False},
+        "k2": {"name": "b.txt", "hash": mod._sha256_bytes(b"BBB"), "rev": "r2", "deletedLocally": False},
+    }
+    real_replace = os.replace
+    calls = {"n": 0}
+    def flaky_replace(src, dst):
+        calls["n"] += 1
+        # Calls 1 & 2 stage a.txt -> tmp1, b.txt -> tmp2; call 3 is first move out of tmp -> fail!
+        if calls["n"] == 3:
+            raise OSError("simulated interruption moving out of tmp")
+        return real_replace(src, dst)
+
+    os.replace = flaky_replace
+    raised = False
+    try:
+        mod._stage_cloud_renames(entries, root, [("k1", root / "b.txt"), ("k2", root / "a.txt")])
+    except OSError:
+        raised = True
+    finally:
+        os.replace = real_replace
+
+    leftover_tmps = [p.name for p in root.iterdir() if p.name.startswith(".ambrosia-rename-")]
+    a_ok = (root / "a.txt").exists() and (root / "a.txt").read_bytes() == b"AAA"
+    b_ok = (root / "b.txt").exists() and (root / "b.txt").read_bytes() == b"BBB"
+
+    # Next sync succeeds cleanly without marking either entry deletedLocally
+    mod._stage_cloud_renames(entries, root, [("k1", root / "b.txt"), ("k2", root / "a.txt")])
+    s1 = mod._sync_file_safely(entries, "k1", root / "b.txt", lambda: b"AAA", remote_rev="r1")
+    s2 = mod._sync_file_safely(entries, "k2", root / "a.txt", lambda: b"BBB", remote_rev="r2")
+    print(json.dumps({
+        "raised": raised,
+        "leftover_tmps": leftover_tmps,
+        "a_ok": a_ok,
+        "b_ok": b_ok,
+        "s1": s1,
+        "s2": s2,
+        "final_a": (root / "a.txt").read_bytes().decode() if (root / "a.txt").exists() else None,
+        "final_b": (root / "b.txt").read_bytes().decode() if (root / "b.txt").exists() else None,
+        "del1": entries["k1"].get("deletedLocally"),
+        "del2": entries["k2"].get("deletedLocally"),
+    }))
+`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    Promise.all([proc.exited, new Response(proc.stdout).text(), new Response(proc.stderr).text()]).then(([code, stdout, stderr]) =>
+      resolve({ code, stdout, stderr }),
+    );
+  });
+  expect(pyRollback.code).toBe(0);
+  const rb = JSON.parse(pyRollback.stdout);
+  expect(rb.leftover_tmps).toEqual([]);
+  expect(rb.a_ok).toBe(true);
+  expect(rb.b_ok).toBe(true);
+  expect(rb.final_a).toBe("BBB");
+  expect(rb.final_b).toBe("AAA");
+  expect(rb.del1).toBe(false);
+  expect(rb.del2).toBe(false);
+
+  // 1b. Hard crash / power cut right after staging into .ambrosia-rename-*.tmp:
+  //     Next sync must recover leftovers from the journal before checking deletedLocally!
+  const pyCrash = await new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
+    const proc = Bun.spawn(
+      [
+        "python3",
+        "-c",
+        `
+import importlib.machinery, importlib.util, os, tempfile, json
+from pathlib import Path
+
+loader = importlib.machinery.SourceFileLoader("amb_icloud", ${JSON.stringify(SCRIPT)})
+spec = importlib.util.spec_from_loader("amb_icloud", loader)
+mod = importlib.util.module_from_spec(spec)
+loader.exec_module(mod)
+
+with tempfile.TemporaryDirectory() as td:
+    root = Path(td)
+    (root / "a.txt").write_bytes(b"AAA")
+    (root / "b.txt").write_bytes(b"BBB")
+    entries = {
+        "k1": {"name": "a.txt", "hash": mod._sha256_bytes(b"AAA"), "rev": "r1", "deletedLocally": False},
+        "k2": {"name": "b.txt", "hash": mod._sha256_bytes(b"BBB"), "rev": "r2", "deletedLocally": False},
+    }
+    # Simulate power cut: journal + staged .tmp files exist, original paths are gone
+    tmp1 = root / ".ambrosia-rename-999-0-1.tmp"
+    tmp2 = root / ".ambrosia-rename-999-1-2.tmp"
+    os.replace(root / "a.txt", tmp1)
+    os.replace(root / "b.txt", tmp2)
+    (root / ".ambrosia-rename-journal.json").write_text(json.dumps([
+        {"key": "k1", "orig": "a.txt", "dest": "b.txt", "tmp": tmp1.name},
+        {"key": "k2", "orig": "b.txt", "dest": "a.txt", "tmp": tmp2.name},
+    ]))
+    # Next sync calls _stage_cloud_renames then _sync_file_safely
+    mod._stage_cloud_renames(entries, root, [("k1", root / "b.txt"), ("k2", root / "a.txt")])
+    s1 = mod._sync_file_safely(entries, "k1", root / "b.txt", lambda: b"AAA", remote_rev="r1")
+    s2 = mod._sync_file_safely(entries, "k2", root / "a.txt", lambda: b"BBB", remote_rev="r2")
+    leftover = [p.name for p in root.iterdir() if p.name.startswith(".ambrosia-rename-")]
+    print(json.dumps({
+        "leftover": leftover,
+        "s1": s1,
+        "s2": s2,
+        "final_a": (root / "a.txt").read_bytes().decode() if (root / "a.txt").exists() else None,
+        "final_b": (root / "b.txt").read_bytes().decode() if (root / "b.txt").exists() else None,
+        "del1": entries["k1"].get("deletedLocally"),
+        "del2": entries["k2"].get("deletedLocally"),
+    }))
+`,
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    Promise.all([proc.exited, new Response(proc.stdout).text(), new Response(proc.stderr).text()]).then(([code, stdout, stderr]) =>
+      resolve({ code, stdout, stderr }),
+    );
+  });
+  expect(pyCrash.code).toBe(0);
+  const cr = JSON.parse(pyCrash.stdout);
+  expect(cr.leftover).toEqual([]);
+  expect(cr.final_a).toBe("BBB");
+  expect(cr.final_b).toBe("AAA");
+  expect(cr.del1).toBe(false);
+  expect(cr.del2).toBe(false);
+
+  // 2a. Delete-and-recreate (safe-save giving a new cloud ID each time) on an UNEDITED local file:
+  //     3 saves -> 0 conflict copies, a.txt updated in place each time!
+  const driveDir = join(tmpRoot, "iCloud Drive");
+  driveCustomBodies = { s1: "save-1\n", s2: "save-2\n", s3: "save-3\n", s4: "save-4\n", s5: "save-5\n" };
+  driveCustomItems = [
+    { type: "FILE", name: "safe", extension: "txt", docwsid: "safe-id-1", etag: "e1", downloadUrl: `${baseUrl}/files/custom/s1` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "safe.txt"), "utf8")).toBe("save-1\n");
+
+  for (const [n, id] of [[2, "safe-id-2"], [3, "safe-id-3"], [4, "safe-id-4"]] as const) {
+    driveCustomItems = [
+      { type: "FILE", name: "safe", extension: "txt", docwsid: id, etag: `e${n}`, downloadUrl: `${baseUrl}/files/custom/s${n}` },
+    ];
+    expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+    expect(readFileSync(join(driveDir, "safe.txt"), "utf8")).toBe(`save-${n}\n`);
+  }
+  expect(existsSync(join(driveDir, "safe (iCloud copy).txt"))).toBe(false);
+  expect(existsSync(join(driveDir, "safe (iCloud copy 2).txt"))).toBe(false);
+  expect(existsSync(join(driveDir, "safe (iCloud copy 3).txt"))).toBe(false);
+
+  // 2b. Same delete-and-recreate when the local file WAS edited: must preserve local edit & write conflict copy!
+  writeFileSync(join(driveDir, "safe.txt"), "MY-LOCAL-SAFE-EDIT\n", "utf8");
+  driveCustomItems = [
+    { type: "FILE", name: "safe", extension: "txt", docwsid: "safe-id-5", etag: "e5", downloadUrl: `${baseUrl}/files/custom/s5` },
+  ];
+  expect((await runIcloud(["sync", "drive"])).code).toBe(0);
+  expect(readFileSync(join(driveDir, "safe.txt"), "utf8")).toBe("MY-LOCAL-SAFE-EDIT\n");
+  expect(readFileSync(join(driveDir, "safe (iCloud copy).txt"), "utf8")).toBe("save-5\n");
+
+  // 2c. Delete-and-recreate during a PARTIAL listing (Notes page 2 returns HTTP 500):
+  //     Must NOT take over the old owner's file when the listing is partial!
+  const notesDir = join(tmpRoot, ".local", "share", "ambrosia", "notes", "iCloud");
+  notesPages = [
+    { records: [{ recordName: "note-old-id", recordChangeTag: "t1", fields: { Title: { value: "Partial Guard" }, Snippet: { value: "original body" } } }] },
+  ];
+  expect((await runIcloud(["sync", "notes"])).code).toBe(0);
+  expect(readFileSync(join(notesDir, "partial-guard.md"), "utf8")).toContain("original body");
+
+  // Now page 1 has a brand-new ID with the same title, and page 2 fails (HTTP 500 -> partial: true):
+  notesPages = [
+    {
+      records: [{ recordName: "note-new-id", recordChangeTag: "t2", fields: { Title: { value: "Partial Guard" }, Snippet: { value: "replacement body" } } }],
+      continuationMarker: "n1",
+    },
+    { errorStatus: 500 } as unknown as { records: unknown[] },
+  ];
+  const nPartial = await runIcloud(["sync", "notes"]);
+  expect(nPartial.code).toBe(0);
+  expect(nPartial.json.results.notes.partial).toBe(true);
+  // Original file must NOT be overwritten on a partial listing; conflict copy written instead!
+  expect(readFileSync(join(notesDir, "partial-guard.md"), "utf8")).toContain("original body");
+  expect(readFileSync(join(notesDir, "partial-guard (iCloud copy).md"), "utf8")).toContain("replacement body");
+
+  // 3. Partial flag must be persisted in icloud.json status AND surfaced to the user in AppleAccount / Settings UI!
+  const st = await runIcloud(["status"]);
+  expect(st.code).toBe(0);
+  expect(st.json.partial?.notes).toBe(true);
+  const aaHeader = readFileSync(join(import.meta.dir, "..", "settings", "src", "appleaccount.h"), "utf8");
+  const aaCpp = readFileSync(join(import.meta.dir, "..", "settings", "src", "appleaccount.cpp"), "utf8");
+  const aaQml = readFileSync(join(import.meta.dir, "..", "settings", "qml", "AppleAccountPage.qml"), "utf8");
+  expect(aaHeader).toContain("Q_PROPERTY(QVariantMap partial READ partial");
+  expect(aaCpp).toContain('QStringLiteral("partial")');
+  expect(aaQml).toContain("AppleAccount.partial");
+
+  driveCustomItems = null;
+  driveCustomBodies = {};
+  notesPages = null;
   await runIcloud(["logout"]);
 });

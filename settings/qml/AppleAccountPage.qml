@@ -18,8 +18,18 @@ Page {
         return AppleAccount.services[name] !== false;
     }
 
+    function partialServices() {
+        const p = AppleAccount.partial || ({});
+        const names = [];
+        if (p.drive) names.push(qsTr("iCloud Drive"));
+        if (p.photos) names.push(qsTr("Photos"));
+        if (p.notes) names.push(qsTr("Notes"));
+        return names;
+    }
+
     function countNote(name) {
         const c = AppleAccount.counts;
+        const part = (AppleAccount.partial && AppleAccount.partial[name]) ? qsTr(" · partial list") : "";
         if (name === "calendar") {
             const cals = c.calendars ?? 0;
             const evs = c.events ?? 0;
@@ -33,15 +43,15 @@ Page {
             return AppleAccount.hasAppPassword ? qsTr("Configured in Ambrosia Mail") : qsTr("IMAP / SMTP via App-Specific Password");
         if (name === "drive") {
             const n = c.driveFiles ?? 0;
-            return n > 0 ? qsTr("%1 files in ~/iCloud Drive (download-only)").arg(n) : qsTr("Downloads to ~/iCloud Drive (local changes stay on this computer)");
+            return (n > 0 ? qsTr("%1 files in ~/iCloud Drive (download-only)").arg(n) : qsTr("Downloads to ~/iCloud Drive (local changes stay on this computer)")) + part;
         }
         if (name === "photos") {
             const n = c.photos ?? 0;
-            return n > 0 ? qsTr("%1 photos in ~/Pictures/iCloud Photos (download-only)").arg(n) : qsTr("Downloads to ~/Pictures/iCloud Photos (download-only)");
+            return (n > 0 ? qsTr("%1 photos in ~/Pictures/iCloud Photos (download-only)").arg(n) : qsTr("Downloads to ~/Pictures/iCloud Photos (download-only)")) + part;
         }
         if (name === "notes") {
             const n = c.notes ?? 0;
-            return n > 0 ? qsTr("%1 notes downloaded (download-only)").arg(n) : qsTr("Downloads iCloud notes into Ambrosia Notes (download-only)");
+            return (n > 0 ? qsTr("%1 notes downloaded (download-only)").arg(n) : qsTr("Downloads iCloud notes into Ambrosia Notes (download-only)")) + part;
         }
         if (name === "reminders") {
             const n = c.reminders ?? 0;
@@ -117,14 +127,18 @@ Page {
 
     // Status or error notice
     Box {
-        visible: page.statusBanner !== "" || AppleAccount.lastError !== "" || AppleAccount.adpBlocked
+        visible: page.statusBanner !== "" || AppleAccount.lastError !== "" || AppleAccount.adpBlocked || page.partialServices().length > 0
         FormRow {
             label: AppleAccount.adpBlocked
                 ? qsTr("Advanced Data Protection")
-                : (page.statusError || AppleAccount.lastError !== "") ? qsTr("Sync Notice") : qsTr("Status")
+                : (page.statusError || AppleAccount.lastError !== "" || page.partialServices().length > 0) ? qsTr("Sync Notice") : qsTr("Status")
             description: AppleAccount.adpBlocked
                 ? AppleAccount.webAuthStatus
-                : (AppleAccount.lastError !== "" ? AppleAccount.lastError : page.statusBanner)
+                : (AppleAccount.lastError !== ""
+                    ? AppleAccount.lastError
+                    : (page.partialServices().length > 0
+                        ? qsTr("Partial sync for %1 — some items could not be fetched from iCloud.").arg(page.partialServices().join(", "))
+                        : page.statusBanner))
         }
     }
 
