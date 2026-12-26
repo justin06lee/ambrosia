@@ -403,9 +403,10 @@ Window {
                         anchors.fill: parent
                         preferredRendererType: Shape.CurveRenderer
                         ShapePath {
-                            strokeColor: "#b8b8b8"
+                            strokeColor: "#8e8e8e"
                             strokeWidth: 1.0
                             fillColor: "transparent"
+                            capStyle: ShapePath.FlatCap
                             strokeStyle: ShapePath.DashLine
                             dashPattern: [5.5, 4.5]
                             startX: leaf.edge
@@ -552,7 +553,7 @@ Window {
                     TextInput {
                         id: input
                         x: 6
-                        width: parent.width - 14
+                        width: parent.width - 12
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: 0.5
                         horizontalAlignment: TextInput.AlignRight
