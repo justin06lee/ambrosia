@@ -145,7 +145,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 37
+            height: 36
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -165,7 +165,7 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
-                width: editHostBtn.x - x - 16
+                width: editHostBtn.x - x - 52
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -190,10 +190,10 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: 34.5
+        height: 33.5
         HelpButton {
             anchors.right: parent.right
-            y: 12
+            y: 9.5
         }
     }
 

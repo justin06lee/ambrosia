@@ -184,6 +184,7 @@ var glyphs = {
     signal1: { dimStroke: wifiArcs(-2), fill: wifiWedge(), width: 3.2 },
     info: { stroke: circle(12, 12, 10.9), fill: circle(12, 7.3, 1.45) + rect(10.95, 10.2, 2.1, 8.2, 1.05), width: 1.41 },
     more: { stroke: circle(12, 12, 10.9), fill: circle(7.4, 12, 1.5) + circle(12, 12, 1.5) + circle(16.6, 12, 1.5), width: 1.41 },
+    ellipsis: { fill: circle(6.5, 12, 1.75) + circle(12, 12, 1.75) + circle(17.5, 12, 1.75) },
     plus: { stroke: "M12 5v14M5 12h14", width: 2.2 },
     minus: { stroke: "M5 12h14", width: 2.2 },
     addPhoto: {

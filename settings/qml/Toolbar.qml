@@ -55,7 +55,7 @@ Item {
             height: parent.height + 24
             source: rawUnder
             blurEnabled: true
-            blur: 0.34
+            blur: 0.36
             blurMax: 26
             autoPaddingEnabled: false
         }
@@ -69,8 +69,8 @@ Item {
                 anchors.fill: parent
                 gradient: Gradient {
                     GradientStop { position: 0.00; color: "#ffffffff" }
-                    GradientStop { position: 0.48; color: "#e4ffffff" }
-                    GradientStop { position: 0.78; color: "#58ffffff" }
+                    GradientStop { position: 0.64; color: "#ffffffff" }
+                    GradientStop { position: 0.86; color: "#48ffffff" }
                     GradientStop { position: 1.00; color: "#00ffffff" }
                 }
             }
