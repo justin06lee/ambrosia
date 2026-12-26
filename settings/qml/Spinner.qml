@@ -21,12 +21,12 @@ Item {
             required property int index
             x: (spinner.width - width) / 2
             y: 0.5
-            width: 1.8
-            height: 4.4
+            width: 1.9
+            height: 4.5
             radius: width / 2
-            color: Theme.color.label.secondary
-            opacity: 0.25 + 0.75 * ((index - spinner.step + 8) % 8) / 7
-            transform: Rotation { origin.x: 0.9; origin.y: spinner.height / 2 - 0.5; angle: index * 45 }
+            color: Theme.color.label.primary
+            opacity: 0.16 + 0.56 * ((index - spinner.step + 8) % 8) / 7
+            transform: Rotation { origin.x: 0.95; origin.y: spinner.height / 2 - 0.5; angle: index * 45 }
         }
     }
     Timer {

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Window
 import Ambrosia
 import Notes
@@ -43,6 +44,7 @@ PreferencesWindow {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(11)
         font.variableAxes: Theme.axesFor(11, settings.dark)
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
@@ -91,6 +93,7 @@ PreferencesWindow {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
+                font.letterSpacing: Theme.trackingFor(11)
                 font.variableAxes: Theme.axesFor(11, settings.dark)
                 renderType: Text.NativeRendering
             }
@@ -231,11 +234,19 @@ PreferencesWindow {
                     }
                 }
                 Rectangle {
+                    id: sizeThumb
                     x: Math.round(sizeSlider.frac * (sizeSlider.width - 20))
                     y: 0; width: 20; height: 16; radius: 8
                     color: "#ffffff"
-                    border.width: settings.dark ? 0 : 0.5
-                    border.color: "#d4d4d4"
+                    layer.enabled: true
+                    layer.effect: MultiEffect {
+                        shadowEnabled: true
+                        shadowColor: settings.dark ? Qt.rgba(0, 0, 0, 0.35) : Qt.rgba(0, 0, 0, 0.14)
+                        shadowBlur: 0.30
+                        shadowHorizontalOffset: 0
+                        shadowVerticalOffset: 1.0
+                        paddingRect: Qt.rect(4, 4, 4, 6)
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent

@@ -39,24 +39,26 @@ Item {
             id: rawUnder
             visible: false
             width: parent.width
-            height: parent.height + 24
+            height: parent.height
             sourceItem: toolbar.scrolled ? toolbar.backdropSource : null
-            sourceRect: Qt.rect(0, 0, parent.width, parent.height + 24)
+            sourceRect: Qt.rect(0, 0, parent.width, parent.height)
             live: true
         }
         // Progressive variable blur matching macOS 27.3 ScrollEdgeEffect:
         // light blur & light veil near the bottom edge so scrolled rows stay
-        // faintly readable above y=52, blending into stronger blur above.
+        // faintly readable above y=52, blending into an opaque heavy blur above
+        // (with an opaque Look.window backing inside the top layer so transparent
+        // areas of rawUnder never leak Layer 1's sharper text through).
         MultiEffect {
             visible: toolbar.backdropSource !== null && !Theme.reduceTransparency
             x: 0
             y: 0
             width: parent.width
-            height: parent.height + 24
+            height: parent.height
             source: rawUnder
             blurEnabled: true
-            blur: 0.36
-            blurMax: 26
+            blur: toolbar.softScrollEdge ? 0.65 : 0.40
+            blurMax: toolbar.softScrollEdge ? 40 : 28
             autoPaddingEnabled: false
         }
         Item {
@@ -69,8 +71,8 @@ Item {
                 anchors.fill: parent
                 gradient: Gradient {
                     GradientStop { position: 0.00; color: "#ffffffff" }
-                    GradientStop { position: 0.64; color: "#ffffffff" }
-                    GradientStop { position: 0.86; color: "#48ffffff" }
+                    GradientStop { position: toolbar.softScrollEdge ? 0.72 : 0.64; color: "#ffffffff" }
+                    GradientStop { position: toolbar.softScrollEdge ? 0.90 : 0.86; color: "#58ffffff" }
                     GradientStop { position: 1.00; color: "#00ffffff" }
                 }
             }
@@ -84,15 +86,19 @@ Item {
                 maskSource: topBlurMask
                 autoPaddingEnabled: false
             }
+            Rectangle {
+                anchors.fill: parent
+                color: Look.window
+            }
             MultiEffect {
                 x: 0
                 y: 0
                 width: parent.width
-                height: parent.height + 24
+                height: parent.height
                 source: rawUnder
                 blurEnabled: true
-                blur: 0.82
-                blurMax: 46
+                blur: 1.0
+                blurMax: 64
                 autoPaddingEnabled: false
             }
         }
@@ -102,17 +108,17 @@ Item {
                 GradientStop {
                     position: 0.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#a8353331" : "#c4ffffff")
+                         : (Look.dark ? "#b2282726" : "#ccf8f8f8")
                 }
                 GradientStop {
                     position: 0.55
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#86353331" : "#a2ffffff")
+                         : (Look.dark ? "#8c282726" : "#a8f8f8f8")
                 }
                 GradientStop {
                     position: 1.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#60353331" : "#78ffffff")
+                         : (Look.dark ? "#58282726" : "#70f8f8f8")
                 }
             }
         }

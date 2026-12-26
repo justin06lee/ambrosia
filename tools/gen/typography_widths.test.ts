@@ -13,14 +13,17 @@ const MAC27_CORETEXT = [
 ] as const;
 
 describe("macOS 27.3 small-text width & optical-size invariants (10–13 pt)", () => {
-    test("Theme.trackingFor returns 0 for UI sizes 10–18 pt so opsz is never double-counted", () => {
+    test("Theme.trackingFor compensates 10–11 pt caption width (+0.022) and returns 0 for 12–18 pt", () => {
         const themeQml = readFileSync("dist/qml/Ambrosia/Theme.qml", "utf8");
         const m = themeQml.match(/function trackingFor\(size\)\s*\{([\s\S]*?)\n\s*\}/);
         expect(m).not.toBeNull();
         const body = m?.[1] ?? "";
         expect(body.length).toBeGreaterThan(0);
         const fn = new Function("size", body) as (s: number) => number;
-        for (const s of [10, 11, 12, 13, 14, 16, 18]) {
+        for (const s of [10, 11]) {
+            expect(fn(s)).toBeCloseTo(0.022, 4);
+        }
+        for (const s of [12, 13, 14, 16, 18]) {
             expect(fn(s)).toBe(0);
         }
         // Large display sizes (> 18 pt) still tighten slightly.

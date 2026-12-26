@@ -115,6 +115,7 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.letterSpacing: Theme.trackingFor(11)
                     font.variableAxes: Theme.axesFor(11, settings.dark)
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14
@@ -127,6 +128,7 @@ PreferencesWindow {
                         color: settings.linkBlue
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.letterSpacing: Theme.trackingFor(11)
                         font.variableAxes: Theme.axesFor(11, settings.dark)
                         lineHeightMode: Text.FixedHeight
                         lineHeight: 14
@@ -142,6 +144,7 @@ PreferencesWindow {
                         color: settings.colors.label.primary
                         font.family: Theme.uiFont
                         font.pixelSize: 11
+                        font.letterSpacing: Theme.trackingFor(11)
                         font.variableAxes: Theme.axesFor(11, settings.dark)
                         lineHeightMode: Text.FixedHeight
                         lineHeight: 14
@@ -434,6 +437,7 @@ PreferencesWindow {
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 11
+                font.letterSpacing: Theme.trackingFor(11)
                 font.variableAxes: Theme.axesFor(11, settings.dark)
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
@@ -488,6 +492,7 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.letterSpacing: Theme.trackingFor(11)
                     font.variableAxes: Theme.axesFor(11, settings.dark)
                     renderType: Text.NativeRendering
                 }
@@ -496,6 +501,7 @@ PreferencesWindow {
                     color: settings.linkBlue
                     font.family: Theme.uiFont
                     font.pixelSize: 11
+                    font.letterSpacing: Theme.trackingFor(11)
                     font.variableAxes: Theme.axesFor(11, settings.dark)
                     renderType: Text.NativeRendering
                     MouseArea {

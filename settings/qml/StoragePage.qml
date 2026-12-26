@@ -82,7 +82,7 @@ Page {
             anchors.right: catRow.busy ? parent.right : catInfo.left
             anchors.rightMargin: catRow.busy ? Look.boxPadding : 12
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 1.0
+            anchors.verticalCenterOffset: catRow.busy ? 2.0 : 1.0
             color: Theme.color.label.secondary
             text: modelData.text
         }
