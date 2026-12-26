@@ -33,8 +33,8 @@ Page {
             height: 69
             Column {
                 x: Look.boxPadding
-                y: 8
-                spacing: 4
+                y: 10.5
+                spacing: 1.5
                 Label { text: qsTr("Size") }
                 // From 28 to 96 points; our 52 is a little over a third along.
                 Slider {
@@ -46,26 +46,28 @@ Page {
                 }
             }
             Column {
-                x: 242
-                y: 8
-                spacing: 4
+                x: 236
+                y: 10.5
+                spacing: 1.5
                 Label { text: qsTr("Magnification") }
                 Item {
-                    width: 218
+                    width: 224
                     height: magSlider.implicitHeight
                     Slider {
                         id: magSlider
-                        trackWidth: 218
+                        trackWidth: 224
                         ticks: 0
                         captions: [qsTr("Off"), qsTr("Large")]
                         value: Preferences.dockMagnification
                         onMoved: (value) => Preferences.dockMagnification = value < 0.03 ? 0 : value
                     }
                     Label {
-                        x: 26
-                        y: Look.sliderKnobHeight + 2
+                        x: 24
+                        y: Look.sliderKnobHeight + 2.5
                         style: Theme.text.caption
-                        color: Theme.color.label.secondary
+                        font.pixelSize: 10
+                        font.weight: 400
+                        color: Theme.color.label.primary
                         text: qsTr("Small")
                     }
                 }

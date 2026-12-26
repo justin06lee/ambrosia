@@ -203,7 +203,7 @@ Page {
             Item {
                 id: scales
                 readonly property var choices: page.display?.scales ?? []
-                readonly property real pitch: Math.min(112, 368 / Math.max(1, choices.length - 1))
+                readonly property real pitch: Math.min(112, 362 / Math.max(1, choices.length - 1))
                 width: parent.width
                 height: 108
 
@@ -226,7 +226,7 @@ Page {
                         x: scales.width / 2 + (index - (scales.choices.length - 1) / 2) * scales.pitch - 24.5
                         y: 20
                         width: 49
-                        height: 48
+                        height: 49
                         activeFocusOnTab: true
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: choice.modelData.width + " × " + choice.modelData.height
@@ -250,7 +250,7 @@ Page {
                         }
                         Label {
                             x: (parent.width - width) / 2
-                            y: 53.5
+                            y: 55
                             style: Theme.text.caption
                             text: choice.index === 0 ? qsTr("Larger Text")
                                 : choice.index === scales.choices.length - 1 ? qsTr("More Space")
@@ -391,7 +391,7 @@ Page {
             height: 51.5
             Column {
                 x: Look.boxPadding
-                y: 8.5
+                y: 11
                 width: hdrSwitch.x - x - 14
                 spacing: 1.5
                 Label { text: qsTr("High Dynamic Range") }
@@ -448,7 +448,7 @@ Page {
             height: 66
             Column {
                 x: Look.boxPadding
-                y: 9
+                y: 11
                 width: Math.min(256, tvPop.x - x - 14)
                 spacing: 2
                 Label { text: qsTr("When connected to TV") }

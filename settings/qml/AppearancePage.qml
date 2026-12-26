@@ -457,15 +457,15 @@ Page {
 
             // Clear-to-Tinted Liquid Glass slider
             Slider {
-                x: 182
-                y: 202
-                trackWidth: 234
+                x: 191
+                y: 204
+                trackWidth: 221
                 ticks: 2
                 minGlyph: "glassClear"
                 maxGlyph: "glassTinted"
                 minSize: 18
                 maxSize: 18
-                lead: 24
+                lead: 23
                 maxGap: 8
                 value: page.glassTint
                 onMoved: (v) => Preferences.set("glassTint", Math.round(v * 100) / 100)
@@ -654,9 +654,9 @@ Page {
                 text: qsTr("Icon & widget style")
             }
             Row {
-                x: 260
-                y: 5
-                spacing: 4
+                x: 261.5
+                y: 8
+                spacing: 3.5
                 Repeater {
                     model: [
                         { id: "default", name: qsTr("Default"), bg1: "#3c8cf4", bg2: "#1862d6", fg: "#ffffff", sun: "#ffd12e" },
@@ -740,7 +740,7 @@ Page {
                         }
                         Label {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            y: 41.5
+                            y: 40
                             text: styleTile.modelData.name
                             style: Theme.text.caption
                             font.weight: styleTile.chosen ? 600 : 400
