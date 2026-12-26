@@ -69,11 +69,11 @@ Rectangle {
                     if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = tick
-                    ctx.lineWidth = 1.75
+                    ctx.lineWidth = 1.95
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
                     ctx.beginPath()
-                    ctx.moveTo(3.2, 7.2); ctx.lineTo(5.8, 10.2); ctx.lineTo(10.8, 3.6)
+                    ctx.moveTo(3.3, 7.8); ctx.lineTo(5.9, 10.6); ctx.lineTo(10.5, 4.1)
                     ctx.stroke()
                 }
             }

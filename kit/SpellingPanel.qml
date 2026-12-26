@@ -41,7 +41,7 @@ Rectangle {
     readonly property color fieldFill: dark ? "#181818" : "#ffffff"
     readonly property color fieldBorder: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#8e8c8a" : "#707070")
-        : (dark ? "#383636" : "#d9d9d9")
+        : (dark ? "#313030" : "#eeeeee")
     readonly property color boxFill: dark ? "#242323" : "#ffffff"
     readonly property color boxBorder: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#848280" : "#787878")
