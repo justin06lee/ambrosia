@@ -58,7 +58,7 @@ Item {
     Rectangle {
         x: 186
         y: 16
-        width: 308
+        width: 306
         height: 74
         radius: Look.boxRadius
         color: Look.box
@@ -73,7 +73,7 @@ Item {
                 elide: Text.ElideMiddle
             }
             PopUpButton {
-                visible: !root.isColor
+                visible: !root.isColor && !root.isNectar
                 x: parent.width - Look.boxPadding - width
                 anchors.verticalCenter: parent.verticalCenter
                 items: [
@@ -101,6 +101,7 @@ Item {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -0.5
                 text: qsTr("Show on all Spaces")
             }
             Switch {
@@ -113,8 +114,8 @@ Item {
     }
 
     Row {
-        x: 186 + 308 - width
-        y: 100
+        x: 186 + 306 - width
+        y: 99.5
         spacing: 8
         PushButton {
             onWindow: true
@@ -151,13 +152,13 @@ Item {
                 Label {
                     text: qsTr("Dynamic Wallpapers")
                     style: Theme.text.headline
-                    font.weight: 700
+                    font.weight: 600
                 }
                 Label {
                     anchors.right: parent.right
-                    y: 2
+                    y: 1
                     text: qsTr("Show All")
-                    style: Theme.text.caption
+                    font.pixelSize: 12
                     color: Theme.color.label.secondary
                 }
             }
@@ -176,15 +177,15 @@ Item {
                 height: 25.5
                 text: qsTr("Your Photos")
                 style: Theme.text.headline
-                font.weight: 700
+                font.weight: 600
             }
             Flow {
                 width: Look.boxWidth + 1
                 spacing: 9
                 Rectangle {
                     id: addPhotoTile
-                    width: 108.5
-                    height: 72
+                    width: 107.5
+                    height: 71
                     radius: Look.tileRadius
                     color: Look.box
                     activeFocusOnTab: true
@@ -196,29 +197,29 @@ Item {
                     border.width: addPhotoTile.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                     border.color: addPhotoTile.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                     Glyph {
-                        x: 54.25 - 18
-                        y: 8
-                        size: 36
+                        x: 37
+                        y: 10
+                        size: 32
                         name: "addPhoto"
                         color: Theme.color.label.tertiary
                     }
                     Rectangle {
-                        x: 68
+                        x: 59
                         y: 25
-                        width: 14
-                        height: 14
-                        radius: 7
+                        width: 13
+                        height: 13
+                        radius: 6.5
                         color: Theme.color.label.tertiary
                         Glyph {
                             anchors.centerIn: parent
-                            size: 12
+                            size: 11
                             name: "plus"
                             color: Look.box
                         }
                     }
                     Label {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: 49
+                        y: 48.5
                         text: qsTr("Add Photo…")
                         style: Theme.text.footnote
                         color: Theme.color.label.tertiary
@@ -245,7 +246,7 @@ Item {
                 height: 26
                 text: qsTr("Colors")
                 style: Theme.text.headline
-                font.weight: 700
+                font.weight: 600
             }
             Row {
                 spacing: 10

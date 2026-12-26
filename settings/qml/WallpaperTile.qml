@@ -67,22 +67,22 @@ Item {
     Rectangle {
         visible: tile.dynamic
         x: 6
-        y: tile.pictureHeight - 18
-        width: 12
-        height: 12
-        radius: 6
-        color: "#d9ffffff"
+        y: tile.pictureHeight - 19
+        width: 14
+        height: 14
+        radius: 7
+        color: "#e6ffffff"
         Glyph {
             anchors.centerIn: parent
-            size: 10
+            size: 11.5
             name: "appearance"
-            color: "#404040"
+            color: "#333333"
         }
     }
     Label {
         visible: tile.caption
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 74
+        y: 75
         text: tile.name
         style: Theme.text.footnote
     }
