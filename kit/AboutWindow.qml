@@ -85,18 +85,18 @@ Window {
                 Accessible.role: Accessible.Button
                 Accessible.name: "Close"
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#d4554c" : "#de463c") : (about.dark ? "#666564" : "#d2d1d5") }
-                    GradientStop { position: 0.5; color: closeLight.lit ? (about.dark ? "#c94940" : "#d43d34") : (about.dark ? "#545353" : "#d2d1d5") }
-                    GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#f5b0a6" : "#f59d96") : (about.dark ? "#828180" : "#e0dfe3") }
+                    GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#d4554c" : "#de463c") : (about.dark ? "#a2a0a0" : "#eaecef") }
+                    GradientStop { position: 0.5; color: closeLight.lit ? (about.dark ? "#c94940" : "#d43d34") : (about.dark ? "#545353" : "#c8c8cc") }
+                    GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#f5b0a6" : "#f59d96") : (about.dark ? "#9a9898" : "#ebecef") }
                 }
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 0.75
                     radius: width / 2
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#fa6a5f" : "#ff736a") : (about.dark ? "#545353" : "#f2f2f5") }
-                        GradientStop { position: 0.45; color: closeLight.lit ? (about.dark ? "#f35d55" : "#fa675f") : (about.dark ? "#4b4b4b" : "#ededef") }
-                        GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#ef6b63" : "#f78b84") : (about.dark ? "#484747" : "#f4f4f6") }
+                        GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#fa6a5f" : "#ff736a") : (about.dark ? "#585656" : "#f0f0f4") }
+                        GradientStop { position: 0.45; color: closeLight.lit ? (about.dark ? "#f35d55" : "#fa675f") : (about.dark ? "#525151" : "#f1f1f5") }
+                        GradientStop { position: 1.0; color: closeLight.lit ? (about.dark ? "#ef6b63" : "#f78b84") : (about.dark ? "#4c4b4b" : "#f6f7f8") }
                     }
                     // Top-left spherical glass specular sheen
                     Rectangle {
@@ -129,18 +129,18 @@ Window {
                     height: 14
                     radius: 7
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: about.dark ? "#9e9d9c" : "#dfdfe3" }
-                        GradientStop { position: 0.5; color: about.dark ? "#545353" : "#d2d1d5" }
-                        GradientStop { position: 1.0; color: about.dark ? "#969594" : "#e5e5e9" }
+                        GradientStop { position: 0.0; color: about.dark ? "#a2a0a0" : "#eaecef" }
+                        GradientStop { position: 0.5; color: about.dark ? "#545353" : "#c8c8cc" }
+                        GradientStop { position: 1.0; color: about.dark ? "#9a9898" : "#ebecef" }
                     }
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: about.dark ? "#545353" : "#f2f2f5" }
-                            GradientStop { position: 0.5; color: about.dark ? "#4b4b4b" : "#ededef" }
-                            GradientStop { position: 1.0; color: about.dark ? "#484747" : "#f4f4f6" }
+                            GradientStop { position: 0.0; color: about.dark ? "#585656" : "#f0f0f4" }
+                            GradientStop { position: 0.5; color: about.dark ? "#525151" : "#f1f1f5" }
+                            GradientStop { position: 1.0; color: about.dark ? "#4c4b4b" : "#f6f7f8" }
                         }
                     }
                 }
@@ -191,7 +191,7 @@ Window {
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
         Line { line: 168.5; text: "Part of Ambrosia."; px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
-        Line { line: 182.0; text: "Released under the MIT License."; px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
+        Line { line: 181.5; text: "Released under the MIT License."; px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }

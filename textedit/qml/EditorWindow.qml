@@ -1449,6 +1449,7 @@ Window {
             font.family: Prefs.richFamily
             font.pointSize: Prefs.richSize
             font.hintingPreference: Font.PreferNoHinting
+            renderType: TextEdit.NativeRendering
             leftPadding: Look.richInset
             rightPadding: Look.richInset
             onContentSizeChanged: win.laid += 1
@@ -1498,6 +1499,7 @@ Window {
             font.family: Prefs.plainFont
             font.pointSize: Prefs.plainSize
             font.hintingPreference: Font.PreferNoHinting
+            renderType: TextEdit.NativeRendering
             leftPadding: Look.plainInset
             rightPadding: Look.plainInset
             onContentSizeChanged: win.laid += 1
@@ -2245,15 +2247,15 @@ Window {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
-                    fillColor: Look.dark ? "#ececea" : "#f7f7f7"
-                    strokeColor: Look.dark ? "#8e8e8c" : "#cfcfcf"
+                    fillColor: Look.dark ? "#c5c5c5" : "#f7f7f7"
+                    strokeColor: Look.dark ? "#7a7a78" : "#cfcfcf"
                     strokeWidth: 0.75
                     joinStyle: ShapePath.RoundJoin
                     PathSvg { path: "M2.2 0.75H9.4L13.25 4.6V14.0A1.25 1.25 0 0 1 12.0 15.25H2.2A1.25 1.25 0 0 1 0.95 14.0V2.0A1.25 1.25 0 0 1 2.2 0.75Z" }
                 }
                 ShapePath {
-                    fillColor: Look.dark ? "#c7c7c5" : "#e3e3e3"
-                    strokeColor: Look.dark ? "#8e8e8c" : "#cfcfcf"
+                    fillColor: Look.dark ? "#a8a8a8" : "#e3e3e3"
+                    strokeColor: Look.dark ? "#7a7a78" : "#cfcfcf"
                     strokeWidth: 0.6
                     joinStyle: ShapePath.RoundJoin
                     PathSvg { path: "M9.4 0.75V4.0A0.6 0.6 0 0 0 10.0 4.6H13.25Z" }
