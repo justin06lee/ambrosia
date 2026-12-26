@@ -331,7 +331,7 @@ Page {
         Row {
             anchors.right: parent.right
             y: 11.5
-            spacing: 10
+            spacing: Look.footerSpacing
             PushButton {
                 text: qsTr("Change Keyboard Type\u2026")
                 onClicked: if (App.hasModule("kcm_keyboard")) App.openModule("kcm_keyboard")

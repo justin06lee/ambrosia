@@ -591,7 +591,7 @@ Page {
         Row {
             anchors.right: parent.right
             y: 10
-            spacing: 10
+            spacing: Look.footerSpacing
             PushButton {
                 text: qsTr("Shortcuts\u2026")
                 onClicked: page.settings.choose("keyboard")

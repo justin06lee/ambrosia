@@ -501,7 +501,7 @@ Item {
         Row {
             x: parent.width - width
             y: 9.5
-            spacing: 10
+            spacing: Look.footerSpacing
             PushButton {
                 text: qsTr("Advanced…")
                 onClicked: advancedSheet.open = true

@@ -668,7 +668,7 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 86
+            height: 88
             Label {
                 x: Look.boxPadding
                 y: Look.boxPadding
@@ -775,10 +775,20 @@ Page {
                 }
             }
         }
-        FormRow {
+        Item {
+            width: parent.width
             height: 40
-            label: qsTr("Folder color")
+            Label {
+                x: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -2
+                text: qsTr("Folder color")
+            }
             Row {
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -2
                 spacing: 8
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
@@ -799,11 +809,10 @@ Page {
 
     SectionHeading {
         text: qsTr("Windows")
-        height: Look.headingAbove + 2 + 16
     }
     Box {
         FormRow {
-            height: 35.5
+            height: 37.5
             label: qsTr("Sidebar icon size")
             PopUpButton {
                 items: [
@@ -854,7 +863,7 @@ Page {
             x: Look.boxPadding
             width: parent.width - 2 * Look.boxPadding
             topPadding: 10
-            bottomPadding: 5.5
+            bottomPadding: 7
             Label {
                 height: 21
                 text: qsTr("Click in the scroll bar to")
@@ -874,10 +883,10 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: 35.5
+        height: 34
         Row {
             anchors.right: parent.right
-            y: 11.5
+            y: 10
             spacing: 10
             PushButton {
                 text: qsTr("More in Accessibility Settings\u2026")

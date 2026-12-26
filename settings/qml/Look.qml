@@ -114,6 +114,7 @@ QtObject {
     readonly property int tableRow: 24
     readonly property int tableNameWidth: 291
     readonly property int help: 24
+    readonly property int footerSpacing: 8
     readonly property int menuRow: 24
 
     // Colors, light and dark (true sRGB calibrated from active macOS 27.3 Golden Gate System Settings).
