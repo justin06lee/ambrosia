@@ -39,9 +39,9 @@ Page {
             onToggled: Preferences.set("menuBarHidden", page.toggled(page.hidden, control.key, checked))
         }
         PaneIcon {
-            x: 36.5
+            x: 38
             anchors.verticalCenter: parent.verticalCenter
-            size: 22
+            size: 20
             glyph: control.glyph
             tint: control.tint
         }
@@ -124,10 +124,10 @@ Page {
             width: parent.width
             height: 43
             PaneIcon {
-                x: 36.5
+                x: 38
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1
-                size: 22
+                size: 20
                 glyph: "datetime"
                 tint: "gray"
             }

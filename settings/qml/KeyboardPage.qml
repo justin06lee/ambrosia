@@ -118,7 +118,7 @@ Page {
             Switch {
                 id: navSwitch
                 x: parent.width - Look.boxPadding - width
-                y: 12
+                y: 10.5
                 checked: Preferences.all.keyboardNavigation ?? false
                 onToggled: Preferences.set("keyboardNavigation", !checked)
             }
@@ -209,7 +209,7 @@ Page {
             Switch {
                 id: dictSwitch
                 x: parent.width - Look.boxPadding - width
-                y: 10
+                y: 7.5
                 checked: Preferences.all.dictationEnabled ?? false
                 onToggled: Preferences.set("dictationEnabled", !checked)
             }
