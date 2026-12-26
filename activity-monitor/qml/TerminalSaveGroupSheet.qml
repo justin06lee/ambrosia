@@ -19,8 +19,8 @@ Rectangle {
 
     readonly property color labelText: dark ? "#fbfbfb" : "#050505"
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
-    readonly property color fieldBorder: dark ? "#383636" : "#d9d9d9"
-    readonly property color comboPillFill: dark ? "#2c2c2c" : "#e9e9e9"
+    readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
+    readonly property color comboPillFill: dark ? "#343434" : "#ededed"
     readonly property color comboChevron: dark ? "#e5e5e5" : "#303030"
     readonly property color cardFill: dark ? "#2b2929" : "#f7f7f7"
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
@@ -118,6 +118,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13

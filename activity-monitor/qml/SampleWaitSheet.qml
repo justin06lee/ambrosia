@@ -21,7 +21,7 @@ Item {
     readonly property color ctrlPressed: dark ? "#4a4949" : "#dcdcdc"
     readonly property color trackFill: dark ? "#3b3a3a" : "#f3f3f3"
     readonly property color trackRim: dark ? "#454444" : "#e5e5e5"
-    readonly property color barFill: (activeControls && progress > 0) ? "#007aff" : "#aaaaaa"
+    readonly property color barFill: (activeControls && progress > 0) ? "#017aff" : "#aaaaaa"
     readonly property color titleInk: dark ? "#fbfbfb" : "#050505"
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
@@ -31,7 +31,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#40000000" : "#26000000"
+        color: sheet.dark ? "#40000000" : "#26000000"
     }
     MouseArea {
         anchors.fill: parent
@@ -47,12 +47,12 @@ Item {
         radius: sheet.cardRadius
         color: sheet.ground
         border.width: sheet.cardRadius > 0 ? 1 : 0
-        border.color: Theme.dark ? "#3e3e3e" : "#e0e0e0"
+        border.color: sheet.dark ? "#3e3e3e" : "#e0e0e0"
         layer.enabled: sheet.cardRadius > 0
         layer.effect: MultiEffect {
             shadowEnabled: true
             shadowColor: "black"
-            shadowOpacity: Theme.dark ? 0.45 : 0.22
+            shadowOpacity: sheet.dark ? 0.45 : 0.22
             shadowBlur: 1
             shadowVerticalOffset: 10
             shadowScale: 1
@@ -115,6 +115,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont

@@ -26,7 +26,8 @@ Rectangle {
     readonly property color fieldBg: dark ? "#171717" : "#ffffff"
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
     readonly property color checkFill: dark ? "#403f3f" : "#ebebeb"
-    readonly property color checkActiveFill: activeControls ? "#007aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkActiveFill: activeControls ? "#017aff" : (dark ? "#4c4b4b" : "#e2e2e2")
+    readonly property color checkGlyph: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
     readonly property color btnFill: dark ? "#3b3a3a" : "#efefef"
     readonly property color btnText: dark ? "#e5e5e5" : "#262626"
 
@@ -202,15 +203,25 @@ Rectangle {
             radius: 4
             color: root.includeUsername ? root.checkActiveFill : root.checkFill
 
-            Text {
+            Canvas {
                 visible: root.includeUsername
-                anchors.centerIn: parent
-                text: "\u2713"
-                font.pixelSize: 11
-                font.weight: Font.Bold
-                color: root.dark ? "#e1e1e1" : "#202020"
-                renderType: Text.NativeRendering
-                font.variableAxes: ({ "opsz": 11 })
+                anchors.fill: parent
+                property color ink: root.checkGlyph
+                onInkChanged: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d");
+                    if (!ctx) return;
+                    ctx.reset();
+                    ctx.strokeStyle = ink;
+                    ctx.lineWidth = 1.9;
+                    ctx.lineCap = "round";
+                    ctx.lineJoin = "round";
+                    ctx.beginPath();
+                    ctx.moveTo(4.0, 8.2);
+                    ctx.lineTo(6.8, 11.4);
+                    ctx.lineTo(12.2, 4.6);
+                    ctx.stroke();
+                }
             }
         }
         Text {
@@ -241,6 +252,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
