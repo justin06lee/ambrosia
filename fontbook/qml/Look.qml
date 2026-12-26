@@ -42,7 +42,7 @@ QtObject {
     // (the words 22 down), rows 32 with the chosen one's fill 10 off each
     // side; a glyph at 22, the name at 47.5.
     readonly property int sidebarWidth: 150
-    readonly property int sidebarTop: 40
+    readonly property int sidebarTop: 39
     readonly property int sidebarRow: 32
     readonly property int sidebarInset: 10
     readonly property real sidebarGlyphX: 22
@@ -81,7 +81,7 @@ QtObject {
     readonly property color sidebarFill: dark ? "#302c28" : "#f0efef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color sidebarRule: Theme.increaseContrast ? (dark ? "#8c8884" : "#8c8b8b") : (dark ? "#4e4a46" : "#dbdada")
-    readonly property color ground: dark ? "#242322" : "#ffffff"
+    readonly property color ground: dark ? "#262423" : "#ffffff"
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#7c7c7b" : "#9c9c9c") : (dark ? "#383837" : "#e8e8e8")
     readonly property color cardFill: dark ? "#2e2e2e" : "#ffffff"
     readonly property color cardRim: Theme.increaseContrast ? (dark ? "#858585" : "#9c9c9c") : (dark ? "#474747" : "#eaeaea")
@@ -99,7 +99,7 @@ QtObject {
     readonly property color listHeaderTopRule: dark ? "#3e3b39" : "#e8e8e8"
     readonly property color listGround: dark ? "#242322" : "#ffffff"
     readonly property color listSecondary: dark ? "#a5a5a4" : "#8b8b8b"
-    readonly property color infoFill: dark ? "#2f2a27" : "#f0efee"
+    readonly property color infoFill: dark ? "#302c28" : "#f0efee"
     readonly property color infoLeftRule: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8b") : (dark ? "#4e4946" : "#dad9d9")
     readonly property color infoTopRule: Theme.increaseContrast ? (dark ? "#807b79" : "#8c8b8a") : (dark ? "#403b39" : "#dad9d8")
     readonly property color infoRule: Theme.increaseContrast ? (dark ? "#827d7a" : "#969594") : (dark ? "#46413e" : "#dfdedd")

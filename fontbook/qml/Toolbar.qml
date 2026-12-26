@@ -53,10 +53,18 @@ Item {
         }
     }
 
+    Rectangle {
+        x: toolbar.start
+        y: Look.toolbar - 0.5
+        width: parent.width - x
+        height: 0.5
+        color: Look.hairline
+    }
+
     Label {
         id: title
         x: toolbar.titleX
-        y: 12
+        y: 11.5
         width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight
@@ -68,7 +76,7 @@ Item {
     Label {
         visible: title.visible
         x: title.x
-        y: 28
+        y: 27.5
         width: title.width
         elide: Text.ElideRight
         text: toolbar.page ? Book.stylesText(toolbar.window.openedFamily?.styles.length ?? 0) : Book.typefacesText(toolbar.window.listedFamilies.length)
@@ -135,8 +143,8 @@ Item {
                     visible: stylesBtn.activeFocus
                 }
                 Label {
-                    x: 14
-                    width: parent.width - 14 - 26
+                    x: 8
+                    width: parent.width - 8 - 24
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     text: toolbar.window.openedFamily?.styles[toolbar.window.openedStyle]?.name ?? ""

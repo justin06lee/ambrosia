@@ -47,7 +47,7 @@ Item {
 
     Flickable {
         y: Look.sidebarTop
-        width: parent.width - 1
+        width: parent.width
         height: parent.height - y
         contentHeight: column.height + 12
         clip: true
