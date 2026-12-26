@@ -445,7 +445,7 @@ Item {
             id: well
             anchors.fill: parent
             radius: height / 2
-            color: Theme.dark ? "#777777" : "#eeeeee"
+            color: Theme.dark ? "#6f7070" : "#eaeaeb"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5
             border.color: (field.activeFocus || panel.visible)
                 ? "transparent"
@@ -478,7 +478,7 @@ Item {
 
             TextInput {
                 id: field
-                anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 4; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 3; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 font.family: Theme.uiFont
                 font.pixelSize: 14
                 font.weight: Font.Normal
@@ -496,11 +496,11 @@ Item {
                 // macOS 27 blue I-beam caret (drawn explicitly because readOnly suppresses Qt's cursor for Wayland IME isolation).
                 Rectangle {
                     visible: (field.activeFocus || panel.visible) && field.selectedText === ""
-                    x: Math.max(0, Math.min(field.width - 1.5, Math.round(field.cursorRectangle.x)))
+                    x: Math.max(0, Math.min(field.width - 1.75, Math.round(field.cursorRectangle.x)))
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 1.5
+                    width: 1.75
                     height: 16
-                    radius: 0.75
+                    radius: 0.875
                     color: Theme.accent.bg
                 }
 
@@ -651,12 +651,13 @@ Item {
 
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     visible: field.text === ""
                     text: panel.symbolsMode ? "Search Symbols" : "Search"
                     font.pixelSize: 14
                     font.weight: 400
                     font.variableAxes: ({ "opsz": 14 })
-                    color: Theme.dark ? Qt.rgba(1, 1, 1, 0.50) : Qt.rgba(0, 0, 0, 0.44)
+                    color: Theme.dark ? "#bcbcbc" : "#808080"
                 }
             }
 
@@ -815,7 +816,7 @@ Item {
         width: 11
         height: 346
         radius: 5.5
-        color: Theme.dark ? "#7b7b7b" : "#ababab"
+        color: Theme.dark ? "#7a7a7a" : "#ababab"
 
         Rectangle {
             id: scrollThumb
@@ -823,7 +824,7 @@ Item {
             radius: 5.5
             height: Math.max(20, parent.height * Math.min(1, list.visibleArea.heightRatio))
             y: Math.max(0, Math.min(parent.height - height, list.visibleArea.yPosition * parent.height))
-            color: Theme.dark ? "#c4c4c4" : "#555555"
+            color: Theme.dark ? "#c3c3c3" : "#424242"
         }
 
         MouseArea {
@@ -900,7 +901,7 @@ Item {
         height: 0.5
         color: Theme.increaseContrast
             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24))
-            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.08))
+            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(0, 0, 0, 0.04))
     }
 
     // Bottom category strip: 9 categories (31.75 pt pitch) + trailing '>' Symbols
@@ -929,9 +930,9 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    width: 24
-                    height: 24
-                    radius: 12
+                    width: 28
+                    height: 28
+                    radius: 14
                     color: tab.here
                         ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.14))
                         : (press.containsMouse && panel.wanted === "" ? Theme.color.fill.secondary : "transparent")
