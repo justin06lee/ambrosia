@@ -9,8 +9,8 @@ function circle(cx, cy, r) {
 }
 
 var glyphs = {
-    chevronDown: { stroke: "M4.5 8.5L12 16l7.5-7.5", width: 2.7 },
-    chevronUpDown: { stroke: "M6.5 9.0L12 3.5l5.5 5.5M6.5 15.0L12 20.5l5.5-5.5", width: 2.6 },
+    chevronDown: { stroke: "M5.5 9.2L12 15.7l6.5-6.5", width: 2.35 },
+    chevronUpDown: { stroke: "M6.5 9.0L12 3.5l5.5 5.5M6.5 15.0L12 20.5l5.5-5.5", width: 2.35 },
     chevronLeft: { stroke: "M15.5 4.5L8 12l7.5 7.5", width: 2.6 },
     chevronRight: { stroke: "M8.5 4.5L16 12l-7.5 7.5", width: 2.6 },
     italicI: { stroke: "M10.4 5.8h5.6M8.0 18.2h5.6M13.2 5.8L10.8 18.2", width: 1.65 },

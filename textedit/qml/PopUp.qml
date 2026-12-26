@@ -42,8 +42,8 @@ Rectangle {
     }
     Label {
         visible: button.glyph === ""
-        x: button.alignLeft ? 10 : 4
-        width: parent.width - (button.alignLeft ? 24 : 20)
+        x: button.alignLeft ? 10 : 1.5
+        width: parent.width - (button.alignLeft ? 24 : 23)
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 0.5
         horizontalAlignment: button.alignLeft ? Text.AlignLeft : Text.AlignHCenter
@@ -54,10 +54,10 @@ Rectangle {
         color: button.alignLeft ? Theme.color.label.primary : Look.controlText
     }
     Glyph {
-        x: parent.width - (button.chevron === "chevronDown" ? 17 : 17.5)
+        x: parent.width - (button.chevron === "chevronDown" ? 16.5 : 17)
         anchors.verticalCenter: parent.verticalCenter
         name: button.chevron
-        size: 12
+        size: button.chevron === "chevronDown" ? 10 : 11
         color: button.alignLeft ? Theme.color.label.primary : Look.glyph
     }
     MouseArea {
