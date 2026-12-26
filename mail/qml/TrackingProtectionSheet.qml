@@ -17,7 +17,7 @@ Item {
     property string infoText: "Mail Privacy Protection helps protect your privacy by preventing email senders from learning information about your Mail activity.\n\nWhen you receive an email, Mail hides your IP address so senders can't link it to your other online activity or determine your location, and prevents senders from seeing if and when you've opened their email."
 
     readonly property color ground: dark ? "#1e1e1e" : "#ffffff"
-    readonly property color sepColor: dark ? "#404040" : "#e8e8e8"
+    readonly property color sepColor: dark ? "#424242" : "#eaeaea"
     readonly property color labelInk: dark ? "#fafafa" : "#0f0f0f"
     readonly property color okBg: activeControls ? "#017aff" : (dark ? "#343434" : "#eeeeee")
     readonly property color okInk: activeControls ? "#ffffff" : (dark ? "#e5e5e5" : "#303030")
@@ -114,6 +114,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 color: sheet.okInk
                 font.family: Theme.uiFont
