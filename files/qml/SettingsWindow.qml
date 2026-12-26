@@ -13,7 +13,7 @@ PreferencesWindow {
 
     dark: App.dark
     forceActive: App.active
-    strip: dark ? "#312e2c" : "#ffffff"
+    strip: dark ? "#312e2d" : "#ffffff"
     ground: dark ? "#292623" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     Binding { target: Theme; property: "dark"; value: App.dark; restoreMode: Binding.RestoreNone }
@@ -44,7 +44,7 @@ PreferencesWindow {
         Item {
             implicitHeight: 408.5
 
-            Line { x: 30; mid: 25.5; text: "Show these items on the desktop:" }
+            Line { x: 30; mid: 24.5; text: "Show these items on the desktop:" }
             PrefCheck {
                 x: 48; y: 40.5; box: 16
                 dark: settings.dark; front: settings.looksActive
@@ -111,7 +111,7 @@ PreferencesWindow {
             }
             Text {
                 x: 53.5
-                y: 253
+                y: 253.5
                 width: 280
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
@@ -121,6 +121,7 @@ PreferencesWindow {
                 font.family: Theme.uiFont
                 font.pixelSize: 10
                 font.weight: 400
+                font.letterSpacing: Theme.trackingFor(10)
                 font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }
@@ -142,7 +143,7 @@ PreferencesWindow {
             }
             Text {
                 x: 51
-                y: 353
+                y: 353.5
                 width: 292
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
@@ -152,6 +153,7 @@ PreferencesWindow {
                 font.family: Theme.uiFont
                 font.pixelSize: 10
                 font.weight: 400
+                font.letterSpacing: Theme.trackingFor(10)
                 font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }
