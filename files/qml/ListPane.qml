@@ -173,6 +173,7 @@ FocusScope {
                     x: column.textX - column.x
                     width: column.width - x - (column.sorted ? 20 : 4)
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 1.5
                     text: column.modelData.title
                     style: Theme.text.caption
                     elide: Text.ElideRight
@@ -184,6 +185,7 @@ FocusScope {
                     anchors.right: parent.right
                     anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 1.5
                     name: pane.model.ascending ? "sortUp" : "sortDown"
                     size: 12
                     color: Finder.listHeaderSortedInk

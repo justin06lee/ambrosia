@@ -9,7 +9,7 @@ FocusScope {
 
     required property var finder
     readonly property var model: finder.model
-    readonly property int topOffset: finder.isPanel ? 77 : Finder.iconTop
+    readonly property int topOffset: finder.isPanel ? 78.5 : Finder.iconTop
 
     FontMetrics {
         id: labelMetrics
@@ -170,7 +170,7 @@ FocusScope {
 
         GridView {
             id: grid
-            x: Finder.iconLeft
+            x: pane.finder.isPanel ? 3 : Finder.iconLeft
             y: -view.y
             width: pane.width - x
             height: pane.height
@@ -178,7 +178,7 @@ FocusScope {
             focus: true
             model: pane.model
             reuseItems: true
-            cellWidth: pane.finder.iconCell
+            cellWidth: pane.finder.isPanel ? 114 : pane.finder.iconCell
             cellHeight: pane.finder.iconCell + (pane.finder.iconShowItemInfo ? 16 : 0)
             boundsBehavior: Flickable.StopAtBounds
             keyNavigationEnabled: false
@@ -293,15 +293,16 @@ FocusScope {
                     color: cell.selected && pane.finder.looksActive ? Theme.accent.fg : Theme.color.label.primary
                 }
                 Label {
-                    visible: pane.finder.iconShowItemInfo && !cell.renaming
+                    visible: pane.finder.iconShowItemInfo && !cell.renaming && (!pane.finder.isPanel || cell.isDir)
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: name.y + name.paintedHeight + 2
                     width: parent.width - 8
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     font.pixelSize: 10
+                    font.weight: 500
                     text: cell.isDir ? (cell.kindShort || "Folder") : (cell.sizeText !== "--" ? cell.sizeText : cell.kindShort)
-                    color: Theme.color.label.tertiary
+                    color: Theme.accent.bg
                 }
             }
         }
