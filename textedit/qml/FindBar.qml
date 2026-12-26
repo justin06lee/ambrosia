@@ -39,7 +39,7 @@ Rectangle {
     implicitWidth: 600
     implicitHeight: replacing ? 58 : 32
     height: implicitHeight
-    color: dark ? "#262322" : "#ffffff"
+    color: dark ? Theme.tintGround("#242323", 0.02) : "#ffffff"
 
     readonly property color btnFill: dark ? "#393737" : "#efefef"
     readonly property color btnPress: dark ? "#454343" : "#dcdcdc"
@@ -91,23 +91,23 @@ Rectangle {
         color: bar.fieldFill
         border.width: (entry.activeFocus || field.forceFocused) ? 0 : 1
         border.color: (Theme.increaseContrast || Theme.showBorders) ? (bar.dark ? "#9a9a9a" : "#444444") : bar.fieldRim
-        // macOS 27 outer focus ring around the field.
+        // macOS 27 outer focus ring around the field (3.5 pt total: 3 pt out + 0.5 pt in).
         Rectangle {
             visible: entry.activeFocus || field.forceFocused
             anchors.fill: parent
             anchors.margins: -3
             radius: parent.radius + 3
             color: "transparent"
-            border.width: 3
+            border.width: 3.5
             border.color: Theme.accentName === "blue" ? (bar.dark ? "#256b9a" : "#97b7fb") : Qt.alpha(Theme.accent.bg, bar.dark ? 0.55 : 0.42)
         }
         Glyph {
             visible: field.glyph !== ""
-            x: 6
+            x: 5.5
             anchors.verticalCenter: parent.verticalCenter
             name: field.glyph
-            size: 13
-            color: bar.dark ? "#a5a4a4" : "#707070"
+            size: 14
+            color: bar.dark ? "#a5a4a4" : "#7c7c7c"
         }
         Glyph {
             visible: field.glyph === "search"
@@ -137,7 +137,7 @@ Rectangle {
             font.pixelSize: 11
             font.weight: 400
             font.letterSpacing: Theme.trackingFor(11)
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11)
             color: bar.dark ? "#fafafa" : "#060606"
             selectionColor: Theme.textHighlight
             selectedTextColor: Look.controlText
@@ -185,13 +185,12 @@ Rectangle {
         Label {
             id: count
             visible: field.note !== ""
-            x: parent.width - width - (clearBtn.visible ? 20.5 : 8)
+            x: parent.width - width - (clearBtn.visible ? 21 : 8)
             anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 0.5
             text: field.note
             font.pixelSize: 11
             font.weight: 400
-            font.variableAxes: ({ "opsz": 11 })
+            font.variableAxes: Theme.axesFor(11)
             color: bar.dark ? "#9e9d9d" : "#6b6b6b"
         }
         // Circular clear ("x") button on non-empty search fields.
@@ -288,8 +287,8 @@ Rectangle {
                 anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
                 name: "chevronLeft"
-                size: 13.5
-                weight: 1.65
+                size: 14.2
+                weight: 1.9
                 color: bar.btnText
             }
             MouseArea {
@@ -331,8 +330,8 @@ Rectangle {
                 anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
                 name: "chevronRight"
-                size: 13.5
-                weight: 1.65
+                size: 14.2
+                weight: 1.9
                 color: bar.btnText
             }
             MouseArea {

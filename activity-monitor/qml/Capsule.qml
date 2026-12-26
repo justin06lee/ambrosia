@@ -27,7 +27,7 @@ Item {
     Repeater {
         model: Look.dark
             ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
-            : []
+            : [{ pad: 1.0, dy: 0.5, col: "#08000000" }, { pad: 0.5, dy: 0.25, col: "#0c000000" }]
         Rectangle {
             required property var modelData
             x: -modelData.pad
@@ -71,13 +71,31 @@ Item {
         }
     }
 
+    Shape {
+        visible: !Look.dark && capsule.pillPath !== ""
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            fillGradient: LinearGradient {
+                x1: 0
+                y1: 0
+                x2: 0
+                y2: capsule.height
+                GradientStop { position: 0.0; color: "#ffffff" }
+                GradientStop { position: 0.28; color: "#d4d4d4" }
+                GradientStop { position: 0.72; color: "#d4d4d4" }
+                GradientStop { position: 1.0; color: "#ffffff" }
+            }
+            PathSvg { path: capsule.pillPath }
+        }
+    }
     Rectangle {
         visible: !Look.dark
         anchors.fill: parent
-        radius: capsule.cornerRadius
+        anchors.margins: 1
+        radius: Math.max(0, capsule.cornerRadius - 1)
         color: Look.capsule
-        border.width: 0.75
-        border.color: Look.capsuleRim
     }
 
     Rectangle {
