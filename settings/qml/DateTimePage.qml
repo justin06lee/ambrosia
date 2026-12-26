@@ -33,9 +33,10 @@ Page {
         FormRow {
             visible: DateTime.automatic && (page.customSource !== "" || DateTime.source !== "")
             height: 40
+            contentOffset: -1.5
             label: qsTr("Source")
             Row {
-                spacing: 8
+                spacing: 9
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.color.label.secondary
@@ -43,6 +44,7 @@ Page {
                 }
                 PushButton {
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: -0.5
                     text: qsTr("Set…")
                     onClicked: {
                         sourceField.value = page.customSource !== "" ? page.customSource : DateTime.source;
@@ -56,12 +58,14 @@ Page {
     Box {
         FormRow {
             height: 36
+            contentOffset: 0.5
             label: qsTr("Date and time")
             Row {
                 spacing: 8
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.color.label.secondary
+                    font.features: ({ "tnum": 1 })
                     text: Qt.formatDateTime(page.now, (Preferences.all.clock24 ?? false) ? "MMM d, yyyy 'at' HH:mm:ss" : "MMM d, yyyy 'at' h:mm:ss AP")
                 }
                 PushButton {
@@ -100,6 +104,7 @@ Page {
         }
         FormRow {
             height: 36
+            contentOffset: 0.5
             label: qsTr("Time zone")
             Row {
                 spacing: 8
@@ -118,6 +123,7 @@ Page {
         }
         FormRow {
             height: 36
+            contentOffset: 0.5
             label: qsTr("Time zone city")
             value: DateTime.city
         }

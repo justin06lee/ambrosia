@@ -71,17 +71,17 @@ QtObject {
     readonly property int textRow: 36          // a row of text, or a switch
     readonly property int controlRow: 37       // a row holding a 24 tall control
     readonly property int navRow: 48           // a row that opens a page (49pt pitch w/ 1pt hairline)
-    readonly property int navIconX: 12         // from the box's left (macOS 26: 12.5pt)
-    readonly property int navLabelX: 44
-    readonly property int chevronRight: 10     // from the box's right
+    readonly property real navIconX: 12.5      // from the box's left (macOS 27.3: 12.5pt)
+    readonly property int navLabelX: 48
+    readonly property real chevronRight: 9.5   // from the box's right
     // A parent pane's header: 164 tall starting 12 below the toolbar (y=64..228,
-    // About card at y=238), 49 pt icon at y=26, title at y=88, description at y=113.
+    // About card at y=238), 51 pt icon at y=25.5, title at y=85, description at y=112.5.
     readonly property int headerHeight: 164
-    readonly property int headerIcon: 49
-    readonly property int headerIconY: 26
-    readonly property int headerTitleY: 86
-    readonly property real headerTextY: 111.5
-    readonly property int headerTextWidth: 440
+    readonly property int headerIcon: 51
+    readonly property real headerIconY: 25.5
+    readonly property int headerTitleY: 85
+    readonly property real headerTextY: 112.5
+    readonly property int headerTextWidth: 446
     readonly property int helpGap: 20
 
     // Controls (measured live at 2x Retina on macOS 27.2.1)

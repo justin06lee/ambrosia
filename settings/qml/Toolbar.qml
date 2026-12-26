@@ -67,8 +67,9 @@ Item {
                 }
                 Glyph {
                     anchors.centerIn: parent
+                    anchors.horizontalCenterOffset: button.index === 0 ? 0 : 1
                     name: button.modelData.glyph
-                    size: 19
+                    size: 19.5
                     color: button.modelData.enabled ? Theme.color.label.primary : Theme.color.label.tertiary
                 }
                 TapHandler {
@@ -90,6 +91,7 @@ Item {
 
     Label {
         x: Look.titleX
+        y: -0.5
         width: parent.width - x - 12
         height: Look.toolbar
         verticalAlignment: Text.AlignVCenter

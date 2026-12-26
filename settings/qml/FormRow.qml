@@ -19,6 +19,7 @@ Item {
     // sliders and pop-ups: the label 10 down, the control's first line (this
     // tall) centred on it, and 10 under the control.
     property real firstLine: 0
+    property real contentOffset: 0
     default property alias control: slot.data
 
     readonly property bool fromTop: firstLine > 0
@@ -37,7 +38,7 @@ Item {
     Column {
         id: labels
         x: row.icon !== "" ? Look.navLabelX : Look.boxPadding
-        y: row.fromTop ? Look.boxPadding : (row.height - height) / 2
+        y: (row.fromTop ? Look.boxPadding : (row.height - height) / 2) + row.contentOffset
         width: slot.x - x - 12
         spacing: row.description !== "" ? 2 : 0
         Label {
@@ -63,7 +64,7 @@ Item {
     Item {
         id: slot
         x: row.width - Look.boxPadding - width
-        y: row.fromTop ? Look.boxPadding + (title.height - row.firstLine) / 2 : (row.height - height) / 2
+        y: (row.fromTop ? Look.boxPadding + (title.height - row.firstLine) / 2 : (row.height - height) / 2) + row.contentOffset
         width: childrenRect.width
         height: childrenRect.height
     }
@@ -71,6 +72,7 @@ Item {
         visible: row.value !== ""
         x: row.width - Look.boxPadding - width
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: row.contentOffset
         text: row.value
         color: Theme.color.label.secondary
     }

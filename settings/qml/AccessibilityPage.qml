@@ -37,14 +37,14 @@ Page {
             height: 65.5
             PaneIcon {
                 x: Look.boxPadding
-                y: Look.boxPadding
+                y: 11.5
                 glyph: "accessibility"
                 tint: "blue"
                 size: 28
             }
             Column {
                 x: 48
-                y: Look.boxPadding
+                y: 10.5
                 width: parent.width - x - Look.boxPadding
                 spacing: 2
                 Label {
@@ -108,22 +108,23 @@ Page {
                             border.color: Look.focusRing
                         }
                         PaneIcon {
-                            x: Look.navIconX
+                            x: 10
                             anchors.verticalCenter: parent.verticalCenter
                             glyph: row.modelData.glyph
                             tint: row.modelData.tint
                         }
                         Label {
-                            x: Look.navLabelX
+                            x: 40
                             anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 0.5
                             text: row.modelData.name
                         }
                         Glyph {
                             x: row.width - Look.chevronRight - width + 3
                             anchors.verticalCenter: parent.verticalCenter
                             name: "chevronRight"
-                            size: 14
-                            color: Look.dark ? "#7d7b7a" : "#9c9c9c"
+                            size: 14.5
+                            color: Look.dark ? "#686767" : "#bfbfbf"
                         }
                         MouseArea {
                             anchors.fill: parent

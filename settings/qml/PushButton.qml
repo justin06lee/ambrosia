@@ -54,8 +54,9 @@ Rectangle {
     Label {
         id: label
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: 0.5
         text: button.text
-        font.weight: 500
+        font.weight: 450
         color: !button.enabled ? Look.inkDisabled : button.primaryActive ? Theme.accent.fg : Theme.color.label.primary
     }
     MouseArea {
