@@ -101,7 +101,7 @@ QtObject {
     readonly property int popupChevronWidth: 20
     readonly property int popupChevronHeight: 20
     readonly property real popupEnd: 3.5
-    readonly property real popupTextGap: 12.5
+    readonly property real popupTextGap: 12.0
     readonly property int sliderKnobWidth: 20
     readonly property int sliderKnobHeight: 16
     readonly property int sliderTrack: 6
