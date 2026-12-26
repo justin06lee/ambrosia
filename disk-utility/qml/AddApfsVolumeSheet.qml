@@ -391,6 +391,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
@@ -443,6 +444,7 @@ Item {
     ApfsSizeOptionsSheet {
         id: sizeOptionsSheet
         anchors.fill: parent
+        dark: sheet.dark
         activeControls: sheet.activeControls
     }
 

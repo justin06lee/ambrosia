@@ -65,7 +65,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.dark ? "#66000000" : "#33000000"
+        color: sheet.dark ? "#66000000" : "#33000000"
         MouseArea {
             anchors.fill: parent
             onClicked: {}
@@ -76,7 +76,7 @@ Item {
         source: card
         anchors.fill: card
         shadowEnabled: true
-        shadowColor: Theme.dark ? "#b0000000" : "#40000000"
+        shadowColor: sheet.dark ? "#b0000000" : "#40000000"
         shadowBlur: 0.75
         shadowVerticalOffset: 10
         shadowHorizontalOffset: 0
@@ -90,7 +90,7 @@ Item {
         anchors.centerIn: parent
         radius: sheet.matchNib ? 0 : 16
         color: sheet.ground
-        border.width: (sheet.matchNib || !Theme.dark) ? 0 : 1
+        border.width: (sheet.matchNib || !sheet.dark) ? 0 : 1
         border.color: "#454242"
         clip: true
 
@@ -104,10 +104,10 @@ Item {
             visible: !sheet.matchNib
         }
 
-        // Heading (NSTextField x=90 + 2pt inset = 92, y=20, w=368, h=16)
+        // Heading (NSTextField x=90 + 2pt inset = 92, y=20.5, w=368, h=16)
         Text {
             x: 92
-            y: 20
+            y: 20.5
             width: 368
             height: 16
             text: sheet.headingText
@@ -121,10 +121,10 @@ Item {
             elide: Text.ElideRight
         }
 
-        // Body text (NSTextField x=90 + 2pt inset = 92, y=44, w=368, h=42)
+        // Body text (NSTextField x=90 + 2pt inset = 92, y=44.5, w=368, h=42)
         Text {
             x: 92
-            y: 44
+            y: 44.5
             width: 368
             textFormat: Text.PlainText
             text: sheet.bodyText
@@ -139,10 +139,10 @@ Item {
             wrapMode: Text.WordWrap
         }
 
-        // "Restore from:" label (NSTextField x=18 + 2pt = 20, y=99, w=82, h=16)
+        // "Restore from:" label (NSTextField x=18 + 2pt = 20, y=99.5, w=82, h=16)
         Text {
             x: 20
-            y: 99
+            y: 99.5
             width: 82
             height: 16
             text: "Restore from:"
@@ -174,7 +174,7 @@ Item {
                 width: 12
                 height: 14
                 radius: 2
-                color: Theme.dark ? "#b2b2b6" : "#b8b8bc"
+                color: sheet.dark ? "#b2b2b6" : "#b8b8bc"
                 border.width: 0.5
                 border.color: Qt.rgba(0, 0, 0, 0.25)
                 Rectangle {
@@ -189,6 +189,7 @@ Item {
 
             Text {
                 x: 30
+                y: 0.5
                 width: parent.width - 50
                 height: parent.height
                 text: sheet.selectedSource
@@ -253,6 +254,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Image..."
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -340,6 +342,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -369,6 +372,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Restore"
                 color: sheet.btnInk
                 font.family: Theme.uiFont

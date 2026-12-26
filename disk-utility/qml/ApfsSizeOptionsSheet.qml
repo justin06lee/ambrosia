@@ -87,10 +87,10 @@ Item {
             shadowScale: 1
         }
 
-        // Title ("Size Options", 20, 20, 302×16 pt, 13pt Bold).
+        // Title ("Size Options", 20, 20.5, 302×16 pt, 13pt Bold).
         Text {
             x: 20
-            y: 20
+            y: 20.5
             width: 302
             height: 16
             text: "Size Options"
@@ -104,10 +104,10 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Description (20, 44, 302×56 pt, 11pt Regular).
+        // Description (20, 44.5, 312×56 pt, 11pt Regular).
         Text {
             x: 20
-            y: 44
+            y: 44.5
             width: 312
             text: "APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate."
             textFormat: Text.PlainText
@@ -124,8 +124,8 @@ Item {
 
         // Reserve Size: row (y = 120).
         Text {
-            x: 52.5
-            y: 124
+            x: 52
+            y: 124.5
             width: 85.5
             height: 16
             text: "Reserve Size:"
@@ -166,7 +166,7 @@ Item {
 
                 Text {
                     x: 7
-                    y: 0
+                    y: 0.5
                     width: parent.width - 14
                     height: parent.height
                     visible: reserveInput.text === ""
@@ -196,7 +196,7 @@ Item {
                     renderType: Text.NativeRendering
                     color: sheet.labelInk
                     selectionColor: Theme.textHighlight
-                    selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
+                    selectedTextColor: sheet.dark ? "#ffffff" : "#000000"
                     selectByMouse: true
                     cursorVisible: activeFocus && !sheet.showFocusRing && selectedText.length === 0
                     clip: true
@@ -215,7 +215,7 @@ Item {
 
             Text {
                 x: 12
-                y: 0
+                y: 0.5
                 width: parent.width - 28
                 height: parent.height
                 text: sheet.reserveUnit
@@ -263,8 +263,8 @@ Item {
 
         // Quota Size: row (y = 152).
         Text {
-            x: 52.5
-            y: 156
+            x: 52
+            y: 156.5
             width: 85.5
             height: 16
             text: "Quota Size:"
@@ -305,7 +305,7 @@ Item {
 
                 Text {
                     x: 7
-                    y: 0
+                    y: 0.5
                     width: parent.width - 14
                     height: parent.height
                     visible: quotaInput.text === ""
@@ -335,7 +335,7 @@ Item {
                     renderType: Text.NativeRendering
                     color: sheet.labelInk
                     selectionColor: Theme.textHighlight
-                    selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
+                    selectedTextColor: sheet.dark ? "#ffffff" : "#000000"
                     selectByMouse: true
                     cursorVisible: activeFocus && selectedText.length === 0
                     clip: true
@@ -354,7 +354,7 @@ Item {
 
             Text {
                 x: 12
-                y: 0
+                y: 0.5
                 width: parent.width - 28
                 height: parent.height
                 text: sheet.quotaUnit
@@ -411,6 +411,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont

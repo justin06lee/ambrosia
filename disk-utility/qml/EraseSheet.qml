@@ -426,6 +426,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Security Options..."
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
@@ -456,6 +457,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
@@ -508,6 +510,7 @@ Item {
     EraseSecurityOptionsSheet {
         id: securitySheet
         anchors.fill: parent
+        dark: sheet.dark
         activeControls: sheet.activeControls
     }
 
