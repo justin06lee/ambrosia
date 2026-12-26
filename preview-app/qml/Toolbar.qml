@@ -130,7 +130,7 @@ Item {
     }
     Item {
         id: titleProxyIcon
-        visible: toolbar.window.showsDocument && (App.showWindowTitleIcons || toolbar.titleHoverRevealed)
+        visible: toolbar.window.showsDocument && ((typeof App !== "undefined" && App.showWindowTitleIcons) || toolbar.titleHoverRevealed)
         x: toolbar.titleLeft
         y: Math.round((Look.toolbar - height) / 2)
         width: 14
@@ -181,7 +181,7 @@ Item {
         elide: Text.ElideRight
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         font.pixelSize: 15
-        font.weight: 700
+        font.weight: 600
         font.letterSpacing: -0.25
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive
         function openPathPopup() {

@@ -93,10 +93,11 @@ Item {
         Glyph {
             visible: tool.menu
             anchors.right: parent.right
-            anchors.rightMargin: 1.5
+            anchors.rightMargin: 2.5
             anchors.verticalCenter: parent.verticalCenter
             name: "chevronDown"
-            size: 9
+            size: 11
+            opacity: Look.dark ? 0.92 : 0.78
             color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
         MouseArea {
