@@ -24,11 +24,12 @@ Page {
         { name: qsTr("Physical and Motor"), rows: [
             { id: "voicecontrol", name: qsTr("Voice Control"), glyph: "voiceWave", tint: "blue", pref: "a11yVoiceControl", note: qsTr("Navigate and interact with this computer using spoken commands.") },
             { id: "keyboard", name: qsTr("Keyboard"), glyph: "keyboard", tint: "gray", subpage: true },
-            { id: "pointer", name: qsTr("Pointer Control"), glyph: "mouse", tint: "blue", subpage: true },
-            { id: "switchcontrol", name: qsTr("Switch Control"), glyph: "accessibility", tint: "blue", pref: "a11ySwitchControl", note: qsTr("Control this computer using adaptive switches and scanning.") },
-            { id: "eyetracking", name: qsTr("Eye Tracking"), glyph: "zoom", tint: "blue", pref: "a11yEyeTracking", note: qsTr("Move the pointer and select items using eye tracking.") },
+            { id: "pointer", name: qsTr("Pointer Control"), glyph: "mouse", tint: "gray", subpage: true },
+            { id: "switchcontrol", name: qsTr("Switch Control"), glyph: "switchGrid", tint: "black", pref: "a11ySwitchControl", note: qsTr("Control this computer using adaptive switches and scanning.") },
+            { id: "touch", name: qsTr("Touch"), glyph: "touchHand", tint: "blue", pref: "a11yTouch", note: qsTr("Adjust touch and gesture accommodations for connected touch input devices.") },
         ] },
         { name: qsTr("Hearing"), rows: [
+            { id: "hearingdevices", name: qsTr("Hearing Devices"), glyph: "hearing", tint: "blue", pref: "a11yHearingDevices", note: qsTr("Pair and configure compatible Bluetooth hearing devices.") },
             { id: "audio", name: qsTr("Audio"), glyph: "sound", tint: "red", subpage: true },
             { id: "rtt", name: qsTr("RTT"), glyph: "rttPhone", tint: "green", pref: "a11yRtt", note: qsTr("Enable Real-Time Text (RTT) during voice calls.") },
             { id: "subtitles", name: qsTr("Subtitles and Captioning"), glyph: "subtitles", tint: "blue", pref: "a11ySubtitles", note: qsTr("Prefer closed captions and SDH subtitles when available in media.") },
