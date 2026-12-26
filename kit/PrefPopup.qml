@@ -19,7 +19,7 @@ Rectangle {
     property var current
     // A small control: 20 tall, its words at 11.
     property bool small: false
-    property real textInset: small ? 9 : 12
+    property real textInset: small ? 10 : 12
     signal chosen(var value)
 
     property bool dark: Theme.dark
@@ -90,6 +90,7 @@ Rectangle {
         x: button.textInset
         width: button.width - x - 26
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         elide: Text.ElideRight
         text: button.text
         color: button.colors.label.primary
@@ -97,23 +98,24 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: button.small ? 11 : 13
         font.weight: 400
+        font.letterSpacing: Theme.trackingFor(button.small ? 11 : 13)
         font.variableAxes: ({ "opsz": button.small ? 11 : 13 })
         renderType: Text.NativeRendering
     }
     Shape {
-        x: button.width - 20
-        y: (button.height - 12) / 2
-        width: 12
-        height: 12
+        x: button.width - (button.small ? 16.5 : 20)
+        y: (button.height - (button.small ? 11 : 12)) / 2
+        width: button.small ? 10 : 12
+        height: button.small ? 11 : 12
         opacity: button.enabled ? 1 : 0.42
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
             strokeColor: button.colors.label.primary
-            strokeWidth: 1.5
+            strokeWidth: button.small ? 1.35 : 1.5
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: "M3.4 4.8L6 2.2l2.6 2.6M3.4 7.2L6 9.8l2.6-2.6" }
+            PathSvg { path: button.small ? "M2.5 4.2L5.0 1.8l2.5 2.4M2.5 6.8L5.0 9.2l2.5-2.4" : "M3.4 4.8L6 2.2l2.6 2.6M3.4 7.2L6 9.8l2.6-2.6" }
         }
     }
     TapHandler { onTapped: button.open() }

@@ -69,11 +69,11 @@ Rectangle {
                     if (!ctx) return
                     ctx.reset()
                     ctx.strokeStyle = tick
-                    ctx.lineWidth = 1.65
+                    ctx.lineWidth = 1.75
                     ctx.lineCap = "round"
                     ctx.lineJoin = "round"
                     ctx.beginPath()
-                    ctx.moveTo(3.4, 7.5); ctx.lineTo(5.9, 10.4); ctx.lineTo(10.5, 3.8)
+                    ctx.moveTo(3.2, 7.2); ctx.lineTo(5.8, 10.2); ctx.lineTo(10.8, 3.6)
                     ctx.stroke()
                 }
             }
@@ -136,7 +136,7 @@ Rectangle {
         }
 
         Canvas {
-            x: parent.width - 17; y: 3; width: 11; height: 14
+            x: parent.width - 16.5; y: 4.5; width: 10; height: 11
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -144,14 +144,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.65
+                ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(2.8, 5.2); ctx.lineTo(5.5, 2.5); ctx.lineTo(8.2, 5.2)
+                ctx.moveTo(2.5, 4.2); ctx.lineTo(5.0, 1.8); ctx.lineTo(7.5, 4.2)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(2.8, 8.8); ctx.lineTo(5.5, 11.5); ctx.lineTo(8.2, 8.8)
+                ctx.moveTo(2.5, 6.8); ctx.lineTo(5.0, 9.2); ctx.lineTo(7.5, 6.8)
                 ctx.stroke()
             }
         }

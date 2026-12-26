@@ -45,7 +45,7 @@ Rectangle {
     readonly property color boxFill: dark ? "#242323" : "#ffffff"
     readonly property color boxBorder: (Theme.increaseContrast || Theme.showBorders)
         ? (dark ? "#848280" : "#787878")
-        : (dark ? "#353535" : "#e5e5e5")
+        : (dark ? "#3a3a3a" : "#e8e8e8")
     readonly property color checkOffFill: dark ? "#393838" : "#e6e6e6"
     readonly property color checkOnFill: dark ? "#434141" : "#dbdbdb"
     readonly property color checkOnTick: dark ? "#e3e2e2" : "#212121"
@@ -263,7 +263,7 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
         Canvas {
-            x: parent.width - 17; y: 3; width: 11; height: 14
+            x: parent.width - 16.5; y: 4.5; width: 10; height: 11
             property color ink: root.ctrlInk
             onInkChanged: requestPaint()
             onPaint: {
@@ -271,14 +271,14 @@ Rectangle {
                 if (!ctx) return
                 ctx.reset()
                 ctx.strokeStyle = ink
-                ctx.lineWidth = 1.65
+                ctx.lineWidth = 1.4
                 ctx.lineCap = "round"
                 ctx.lineJoin = "round"
                 ctx.beginPath()
-                ctx.moveTo(2.8, 5.2); ctx.lineTo(5.5, 2.5); ctx.lineTo(8.2, 5.2)
+                ctx.moveTo(2.5, 4.2); ctx.lineTo(5.0, 1.8); ctx.lineTo(7.5, 4.2)
                 ctx.stroke()
                 ctx.beginPath()
-                ctx.moveTo(2.8, 8.8); ctx.lineTo(5.5, 11.5); ctx.lineTo(8.2, 8.8)
+                ctx.moveTo(2.5, 6.8); ctx.lineTo(5.0, 9.2); ctx.lineTo(7.5, 6.8)
                 ctx.stroke()
             }
         }
@@ -362,7 +362,7 @@ Rectangle {
         }
 
         Text {
-            x: 18; y: -0.5; height: 14
+            x: 18; y: 0; height: 14
             text: "Check grammar"
             color: root.labelInk
             font.family: Theme.uiFont
