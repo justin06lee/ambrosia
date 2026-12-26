@@ -32,9 +32,9 @@ Window {
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // Sampled in true sRGB from live active macOS 27.3 Golden Gate NSFontPanel (Dark & Light).
-    readonly property color left: dark ? "#332b24" : "#f0efee"
-    readonly property color right: dark ? "#272422" : "#ffffff"
-    readonly property color barFill: dark ? "#2a241f" : "#ffffff"
+    readonly property color left: dark ? "#292826" : "#f1f1f0"
+    readonly property color right: dark ? "#20201e" : "#ffffff"
+    readonly property color barFill: dark ? "#20201e" : "#ffffff"
     readonly property color divider: Theme.increaseContrast ? (dark ? "#8e8883" : "#8c8b8a") : (dark ? "#4b4a48" : "#dad9d8")
     readonly property color tile: dark ? "#181817" : "#ffffff"
     readonly property color chosenFamilyActive: Theme.accent.bg

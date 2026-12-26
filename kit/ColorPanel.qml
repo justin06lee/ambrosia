@@ -37,9 +37,9 @@ Window {
 
     property bool dark: Theme.dark
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    readonly property color ground: dark ? "#292623" : "#ffffff"
+    readonly property color ground: dark ? "#262322" : "#ffffff"
     readonly property color raised: dark ? "#373737" : "#ececec"
-    readonly property color chosenFill: dark ? "#373737" : "#f2f2f2"
+    readonly property color chosenFill: dark ? "#3e3b3a" : "#f2f2f2"
     readonly property color chosenRim: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#b0acab" : "#8c8c8c") : (dark ? "#4b4b4b" : "#e2e2e2")
     readonly property color panelRim: Theme.increaseContrast ? (dark ? "#8c8a87" : "#8c8c8c") : (dark ? "#3c3c3c" : "#18000000")
     readonly property color field: dark ? "#191918" : "#ffffff"
@@ -74,7 +74,7 @@ Window {
         paletteImage = /^file:\/\//i.test(savedPalette) ? savedPalette : "";
         const saved = kept.swatches.split(",");
         const cells = [];
-        for (let at = 0; at < 30; ++at)
+        for (let at = 0; at < 40; ++at)
             cells.push(/^#[0-9a-f]{6}$/i.test(saved[at] ?? "") ? saved[at] : "");
         swatches = cells;
     }
@@ -220,11 +220,11 @@ Window {
             take(parsed, true);
     }
 
-    // The page of each way is this tall (macOS 27.3 exact 268x454 pt layout + Opacity slider + 3x10 swatch grid).
+    // The page of each way is this tall (macOS 27.3 exact 266x476 pt layout + Opacity slider + 4x10 swatch grid).
     readonly property real titleBar: 22
     readonly property real pageHeight: mode === "wheel" ? 256 : mode === "palettes" ? 248 : 238
     readonly property real opacityHeight: showsAlpha ? 50 : 0
-    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 55 + 20
+    readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + 74 + 23
     title: "Colors"
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 266
@@ -1618,12 +1618,12 @@ Window {
             color: panel.rule
         }
 
-        // The color itself (32x32 rounded well) + eyedropper beneath it + 3x10 rounded swatch grid.
+        // The color itself (32x32 rounded well) + eyedropper beneath it + 4x10 rounded swatch grid.
         Item {
             id: bottom
             y: 38 + panel.pageHeight + panel.opacityHeight + 13
             width: parent.width
-            height: 55
+            height: 74
 
             property bool draggingWell: false
             property int dropSwatchIndex: -1
@@ -1632,7 +1632,7 @@ Window {
             function swatchAt(px, py) {
                 const col = Math.floor((px - 57) / 19);
                 const row = Math.floor(py / 19);
-                if (col < 0 || col >= 10 || row < 0 || row >= 3)
+                if (col < 0 || col >= 10 || row < 0 || row >= 4)
                     return -1;
                 return row * 10 + col;
             }

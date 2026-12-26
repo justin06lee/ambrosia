@@ -913,7 +913,7 @@ Rectangle {
             visible: card.narrow
             x: 23
             width: card.width - 46
-            topPadding: 100.5
+            topPadding: 102.5
             bottomPadding: 16
             spacing: 10
             Label {
@@ -934,7 +934,7 @@ Rectangle {
             }
             Row {
                 x: -7
-                topPadding: 7
+                topPadding: 5
                 spacing: 8
                 Repeater {
                     model: sheets.buttons

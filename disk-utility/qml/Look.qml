@@ -178,7 +178,7 @@ QtObject {
     readonly property color sidebarChosenInactive: dark ? "#52504e" : "#d5d4d4"
 
     readonly property color sheetFill: dark ? "#2b2827" : "#ffffff"
-    readonly property color alertFill: dark ? "#3d3a3a" : "#efefef"
+    readonly property color alertFill: dark ? "#3e3e3b" : "#efefee"
     readonly property color sheetRim: dark ? "#737271" : "#ffffff"
     readonly property color formRim: dark ? "#2b2827" : "#ffffff"
     readonly property color formPush: dark ? "#3e3b3a" : "#efefef"
