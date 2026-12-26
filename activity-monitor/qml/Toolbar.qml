@@ -25,7 +25,7 @@ Item {
     Label {
         id: title
         x: Look.titleX
-        y: 11
+        y: 9.5
         width: Math.max(0, tools.x - x - 12)
         visible: width >= 60
         elide: Text.ElideRight
@@ -37,7 +37,7 @@ Item {
     Label {
         visible: title.visible
         x: title.x
-        y: 28
+        y: 26
         width: title.width
         elide: Text.ElideRight
         text: Monitor.categoryTitle(toolbar.window.category)

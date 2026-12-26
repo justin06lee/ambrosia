@@ -75,7 +75,7 @@ Item {
                 text: pane.title
                 font.family: Theme.uiFont
                 font.pixelSize: 9
-                font.weight: 700
+                font.weight: 600
                 font.letterSpacing: 0
                 font.variableAxes: ({ "opsz": 9 })
                 color: pane.choices.length > 0 ? Look.statText : Look.graphTitle
@@ -125,7 +125,7 @@ Item {
         y: 1 + Look.boxTop
         width: panel.tabKey === "network" ? Look.boxWidth + 10 : Look.boxWidth
         height: Look.box
-        radius: 6
+        radius: 4
         color: Look.boxFill
         border.width: 1
         border.color: Look.boxRule
