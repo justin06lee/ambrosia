@@ -57,8 +57,8 @@ Item {
             height: parent.height
             source: rawUnder
             blurEnabled: true
-            blur: toolbar.softScrollEdge ? 0.65 : 0.40
-            blurMax: toolbar.softScrollEdge ? 40 : 28
+            blur: toolbar.softScrollEdge ? 0.50 : 0.38
+            blurMax: toolbar.softScrollEdge ? 34 : 26
             autoPaddingEnabled: false
         }
         Item {
@@ -71,8 +71,8 @@ Item {
                 anchors.fill: parent
                 gradient: Gradient {
                     GradientStop { position: 0.00; color: "#ffffffff" }
-                    GradientStop { position: toolbar.softScrollEdge ? 0.72 : 0.64; color: "#ffffffff" }
-                    GradientStop { position: toolbar.softScrollEdge ? 0.90 : 0.86; color: "#58ffffff" }
+                    GradientStop { position: toolbar.softScrollEdge ? 0.68 : 0.60; color: "#ffffffff" }
+                    GradientStop { position: toolbar.softScrollEdge ? 0.88 : 0.84; color: "#50ffffff" }
                     GradientStop { position: 1.00; color: "#00ffffff" }
                 }
             }
@@ -97,8 +97,8 @@ Item {
                 height: parent.height
                 source: rawUnder
                 blurEnabled: true
-                blur: 1.0
-                blurMax: 64
+                blur: 0.78
+                blurMax: 44
                 autoPaddingEnabled: false
             }
         }
@@ -108,17 +108,17 @@ Item {
                 GradientStop {
                     position: 0.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#b2282726" : "#ccf8f8f8")
+                         : (Look.dark ? "#84282726" : "#9af8f8f8")
                 }
                 GradientStop {
                     position: 0.55
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#8c282726" : "#a8f8f8f8")
+                         : (Look.dark ? "#60282726" : "#72f8f8f8")
                 }
                 GradientStop {
                     position: 1.0
                     color: Theme.reduceTransparency ? Look.window
-                         : (Look.dark ? "#58282726" : "#70f8f8f8")
+                         : (Look.dark ? "#30282726" : "#3cf8f8f8")
                 }
             }
         }

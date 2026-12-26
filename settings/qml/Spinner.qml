@@ -20,13 +20,13 @@ Item {
         Rectangle {
             required property int index
             x: (spinner.width - width) / 2
-            y: 0.5
+            y: 0
             width: 1.9
-            height: 4.5
+            height: 4.8
             radius: width / 2
             color: Theme.color.label.primary
-            opacity: 0.16 + 0.56 * ((index - spinner.step + 8) % 8) / 7
-            transform: Rotation { origin.x: 0.95; origin.y: spinner.height / 2 - 0.5; angle: index * 45 }
+            opacity: 0.18 + 0.56 * ((index - spinner.step + 8) % 8) / 7
+            transform: Rotation { origin.x: 0.95; origin.y: spinner.height / 2; angle: index * 45 }
         }
     }
     Timer {
