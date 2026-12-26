@@ -46,7 +46,7 @@ QtObject {
     readonly property int sidebarRow: 32
     readonly property int sidebarInset: 10
     readonly property real sidebarGlyphX: 22
-    readonly property real sidebarTextX: 47.5
+    readonly property real sidebarTextX: 46.0
 
     // The views begin 26 under the toolbar and 26 from the left, and end
     // 43 short of the right (26 and the scroller's 17). A card is 115
@@ -77,11 +77,11 @@ QtObject {
     readonly property int titleBar: 32
     readonly property int previewBar: 45
 
-    readonly property color toolbarFill: dark ? "#302e2d" : "#ffffff"
-    readonly property color sidebarFill: dark ? "#302c28" : "#f0efef"
+    readonly property color toolbarFill: dark ? Theme.tintGround("#2e2d2d", 0.015, true) : "#ffffff"
+    readonly property color sidebarFill: dark ? Theme.tintGround("#2c2a29", 0.03, true) : "#f0efef"
     readonly property color sidebarCardRim: dark ? "#20ffffff" : "#12000000"
     readonly property color sidebarRule: Theme.increaseContrast ? (dark ? "#8c8884" : "#8c8b8b") : (dark ? "#4e4a46" : "#dbdada")
-    readonly property color ground: dark ? "#262423" : "#ffffff"
+    readonly property color ground: dark ? Theme.tintGround("#242323", 0.018, true) : "#ffffff"
     readonly property color hairline: Theme.increaseContrast ? (dark ? "#7c7c7b" : "#9c9c9c") : (dark ? "#383837" : "#e8e8e8")
     readonly property color cardFill: dark ? "#2e2e2e" : "#ffffff"
     readonly property color cardRim: Theme.increaseContrast ? (dark ? "#858585" : "#9c9c9c") : (dark ? "#474747" : "#eaeaea")
@@ -95,11 +95,11 @@ QtObject {
     readonly property color stylePill: dark ? "#2f2c29" : "#fdfdfd"
     readonly property color band: dark ? "#32312f" : "#f4f5f5"
     readonly property color headerRule: Theme.increaseContrast ? (dark ? "#8c8a86" : "#969696") : (dark ? "#514f4b" : "#e6e6e6")
-    readonly property color listHeaderFill: dark ? "#2c2a27" : "#ffffff"
+    readonly property color listHeaderFill: dark ? Theme.tintGround("#292827", 0.025, true) : "#ffffff"
     readonly property color listHeaderTopRule: dark ? "#3e3b39" : "#e8e8e8"
-    readonly property color listGround: dark ? "#242322" : "#ffffff"
+    readonly property color listGround: dark ? Theme.tintGround("#242323", 0.018, true) : "#ffffff"
     readonly property color listSecondary: dark ? "#a5a5a4" : "#8b8b8b"
-    readonly property color infoFill: dark ? "#302c28" : "#f0efee"
+    readonly property color infoFill: dark ? Theme.tintGround("#2c2a29", 0.03, true) : "#f0efee"
     readonly property color infoLeftRule: Theme.increaseContrast ? (dark ? "#8c8784" : "#8c8b8b") : (dark ? "#4e4946" : "#dad9d9")
     readonly property color infoTopRule: Theme.increaseContrast ? (dark ? "#807b79" : "#8c8b8a") : (dark ? "#403b39" : "#dad9d8")
     readonly property color infoRule: Theme.increaseContrast ? (dark ? "#827d7a" : "#969594") : (dark ? "#46413e" : "#dfdedd")

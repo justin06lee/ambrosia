@@ -143,7 +143,7 @@ Item {
                 text: cell.modelData.family
                 style: Theme.text.caption
                 font.pixelSize: 11
-                font.weight: 500
+                weight: 500
                 lineHeight: 14
                 lineHeightMode: Text.FixedHeight
                 color: pane.window.looksActive ? Look.text : Look.textInactive

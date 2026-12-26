@@ -883,7 +883,7 @@ Window {
                     anchors.bottom: parent.bottom
                     active: used
                     visible: current
-                    sourceComponent: ListPane { window: win }
+                    sourceComponent: ListPane { window: win; listFocused: !sidebar.sidebarFocused }
                 }
                 Loader {
                     anchors.fill: parent
