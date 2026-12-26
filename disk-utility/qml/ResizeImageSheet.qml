@@ -278,9 +278,9 @@ Item {
             x: 300.5; y: 46.5; width: 67.5
             height: unitCol.implicitHeight + 8
             radius: 7
-            color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
+            color: sheet.dark ? "#2b2b2b" : "#f8f8f8"
             border.width: 1
-            border.color: Theme.dark ? "#464646" : "#d8d8d8"
+            border.color: sheet.dark ? "#464646" : "#d8d8d8"
 
             Column {
                 id: unitCol
@@ -328,7 +328,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 0.5
+                anchors.verticalCenterOffset: 1
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -354,7 +354,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: 0.5
+                anchors.verticalCenterOffset: 1
                 text: "Resize"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
