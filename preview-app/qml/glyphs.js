@@ -37,7 +37,7 @@ var glyphs = {
     pageBlank: { stroke: "M7.6 3.5h6.6l4.5 4.5v10.4a2.1 2.1 0 0 1-2.1 2.1H7.6a2.1 2.1 0 0 1-2.1-2.1V5.6a2.1 2.1 0 0 1 2.1-2.1zM14.0 3.7v4.5h4.5", width: 1.7 },
     info: { stroke: circle(12, 12, 8.6) + "M12 11.2v5.2", fill: circle(12, 7.9, 1.05), width: 1.6 },
     // Classic serif "i" used in the macOS 26 Preview toolbar Info+Share capsule.
-    infoSerif: { stroke: "M12 9.6v9.2M9.5 9.6h2.5M9.0 18.8h6.0", fill: circle(12, 5.1, 1.45), width: 2.2 },
+    infoSerif: { stroke: "M12 9.8v8.8M9.7 9.8h2.3M9.3 18.6h5.4", fill: circle(12, 5.2, 1.3), width: 1.9 },
     // Share tray with upward arrow.
     share: { stroke: "M6.5 10.5H5.5a1.8 1.8 0 0 0-1.8 1.8v6.8a1.8 1.8 0 0 0 1.8 1.8h13a1.8 1.8 0 0 0 1.8-1.8v-6.8a1.8 1.8 0 0 0-1.8-1.8h-1M12 14.5V3.5M8.5 7L12 3.5 15.5 7", width: 1.7 },
     // Highlight marker over underline (macOS 26 Preview Highlight & Notes split button).

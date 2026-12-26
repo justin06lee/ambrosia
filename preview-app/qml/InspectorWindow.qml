@@ -112,7 +112,7 @@ Item {
     readonly property color topRule: Theme.increaseContrast ? (Look.dark ? "#827d7a" : "#8c8b8a") : (Look.dark ? "#433c39" : "#dbdad9")
     readonly property color segTrack: Look.dark ? "#4e4946" : "#e0e0e0"
     readonly property color segActive: Look.dark ? "#107fff" : "#0074fb"
-    readonly property color segDivider: Look.dark ? "#6a6561" : "#c9c8c7"
+    readonly property color segDivider: Look.dark ? "#8c8784" : "#bfbfbf"
     readonly property color cardFill: Look.dark ? "#37322f" : "#e9e9e8"
     readonly property color rowRule: Theme.increaseContrast ? (Look.dark ? "#888480" : "#969696") : (Look.dark ? "#4e4946" : "#e0e0e0")
     readonly property color labelInk: Look.dark ? "#ffffff" : "#000000"
@@ -228,7 +228,7 @@ Item {
                                     id: labelMetrics
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: 500
+                                    font.weight: Look.dark ? 500 : 400
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     text: infoRow.modelData.label
@@ -258,7 +258,7 @@ Item {
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
-                                    font.weight: 500
+                                    font.weight: Look.dark ? 500 : 400
                                     font.letterSpacing: Theme.trackingFor(11)
                                     font.variableAxes: ({ "opsz": 11 })
                                     color: panel.labelInk

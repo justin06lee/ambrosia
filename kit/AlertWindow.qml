@@ -124,7 +124,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
-        font.letterSpacing: Theme.text.body.tracking
+        font.letterSpacing: Theme.trackingFor(13)
         lineHeight: 16
         lineHeightMode: Text.FixedHeight
         textFormat: Text.PlainText

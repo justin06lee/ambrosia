@@ -56,7 +56,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: field.style.size
         font.weight: field.style.weight
-        font.letterSpacing: field.style.tracking
+        font.letterSpacing: Theme.trackingFor(field.style?.size ?? 13)
         color: Theme.color.label.primary
         selectionColor: Theme.textHighlight
         selectedTextColor: Theme.color.label.primary
