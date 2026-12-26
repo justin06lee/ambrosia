@@ -54,16 +54,17 @@ Rectangle {
             width: Math.max(4, root.progress * parent.width)
             height: parent.height
             radius: 4
-            color: root.activeControls ? "#007aff" : "#aaaaaa"
+            color: root.activeControls ? "#017aff" : "#aaaaaa"
         }
     }
 
     Rectangle {
-        x: 289; y: 66; width: 66; height: 24; radius: 6
+        x: 289; y: 66; width: 66; height: 24; radius: 7
         color: root.ctrlFill
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "Cancel"
             color: root.ctrlInk
             font.family: Theme.uiFont

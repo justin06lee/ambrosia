@@ -85,9 +85,9 @@ Item {
         border.color: sheet.dark ? "#3b3b3b" : "#d0d0d0"
         clip: true
 
-        // Style: label (x=142, y=28, w=36.5, AlignRight) + popup (x=183.5, y=24, w=120, h=24)
+        // Style: label (x=141, y=28.5, w=36.5, AlignRight) + popup (x=183.5, y=24, w=120, h=24)
         Text {
-            x: 142; y: 28; width: 36.5; height: 16
+            x: 141; y: 28.5; width: 36.5; height: 16
             text: "Style:"; color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 })
@@ -95,10 +95,10 @@ Item {
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
-            x: 183.5; y: 24; width: 120; height: 24; radius: 6
+            x: 183.5; y: 24; width: 120; height: 24; radius: 7
             color: popA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
-                x: 10; width: parent.width - 28; height: parent.height
+                x: 12; y: 0.5; width: parent.width - 28; height: parent.height
                 text: sheet.styleName; color: sheet.btnInk
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })
@@ -106,15 +106,15 @@ Item {
                 verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
             }
             Canvas {
-                x: parent.width - 17.5; y: 7; width: 8; height: 10
+                x: parent.width - 20; y: 4.5; width: 12; height: 15
                 property color ink: sheet.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
                     const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
-                    c.strokeStyle = ink; c.lineWidth = 1.3; c.lineCap = "round"; c.lineJoin = "round";
+                    c.strokeStyle = ink; c.lineWidth = 1.45; c.lineCap = "round"; c.lineJoin = "round";
                     c.beginPath();
-                    c.moveTo(1.2, 3.6); c.lineTo(4.0, 1.0); c.lineTo(6.8, 3.6);
-                    c.moveTo(1.2, 6.4); c.lineTo(4.0, 9.0); c.lineTo(6.8, 6.4);
+                    c.moveTo(2.8, 6.0); c.lineTo(6.0, 2.8); c.lineTo(9.2, 6.0);
+                    c.moveTo(2.8, 9.4); c.lineTo(6.0, 12.6); c.lineTo(9.2, 9.4);
                     c.stroke();
                 }
             }
@@ -160,17 +160,17 @@ Item {
 
         // Cancel (282, 406, 66×24)
         Rectangle {
-            x: 282; y: 406; width: 66; height: 24; radius: 6
+            x: 282; y: 406; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
         // OK (360, 406, 66×24)
         Rectangle {
-            x: 360; y: 406; width: 66; height: 24; radius: 6
+            x: 360; y: 406; width: 66; height: 24; radius: 7
             color: okA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: okA; anchors.fill: parent
                 onClicked: {
@@ -203,7 +203,7 @@ Item {
                 }
             }
         }
-        Text { x: 22; y: 0; height: 16; text: cr.label; color: sheet.chkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 22; y: 0.5; height: 16; text: cr.label; color: sheet.chkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }
 
