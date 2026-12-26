@@ -42,7 +42,7 @@ Item {
     readonly property color headInk: "#868686"
     readonly property color ink: dark ? "#fafafa" : "#060606"
     readonly property color btnInk: dark ? "#e0e0e0" : "#242424"
-    readonly property int labelWeight: dark ? 500 : 450
+    readonly property int labelWeight: 400
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#286d9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
 
     readonly property int bodyHeight: mode === "replace" ? 67 : (mode === "add" ? 38 : 96)
@@ -367,9 +367,9 @@ Item {
         Item {
             visible: sheet.mode === "replace"
             x: 0; y: 25; width: parent.width; height: 67
-            Label { x: 20; y: 41; text: "Find:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
+            Label { x: 20; y: 41.5; text: "Find:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
             MiniField { id: findInput; x: 53; y: 37; width: 157; height: 22; forceFocused: sheet.forceFocus }
-            Label { x: 237; y: 41; text: "Replace with:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
+            Label { x: 237; y: 41.5; text: "Replace with:"; font.pixelSize: 11; font.weight: sheet.labelWeight; color: sheet.ink }
             MiniField { id: replaceInput; x: 313; y: 37; width: 157; height: 22 }
         }
 
@@ -431,7 +431,7 @@ Item {
 
             Label {
                 x: 20
-                y: 13
+                y: 14.5
                 width: 280
                 elide: Text.ElideRight
                 text: sheet.exampleText
@@ -451,9 +451,10 @@ Item {
                 border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Cancel"
                     font.pixelSize: 13
-                    font.weight: sheet.dark ? 550 : 500
+                    font.weight: 400
                     color: sheet.btnInk
                 }
                 MouseArea { id: cancelMa; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -472,6 +473,7 @@ Item {
                 border.color: sheet.fieldRim
                 Label {
                     anchors.centerIn: parent
+                    anchors.verticalCenterOffset: 0.5
                     text: "Rename"
                     font.pixelSize: 13
                     font.weight: sheet.canRename ? 500 : 400
