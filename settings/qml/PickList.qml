@@ -35,12 +35,12 @@ Rectangle {
         Item {
             visible: list.heading !== ""
             width: parent.width
-            height: 36
+            height: 37
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: list.heading
-                font.weight: 700
+                font.weight: 600
             }
             Rectangle {
                 y: parent.height - 1
@@ -85,13 +85,14 @@ Rectangle {
                 readonly property var entry: index < list.items.length ? list.items[index] : null
                 readonly property bool isChosen: entry !== null && list.chosen === entry.value
                 width: column.width
-                height: 24
+                height: 25
                 color: isChosen ? Look.accentBlue : (index % 2 === 1 ? Look.tableFill : Look.box)
                 Label {
                     visible: row.entry !== null
                     x: Look.boxPadding
                     width: (row.entry && row.entry.sub) ? list.subX - x - 8 : (list.detail !== "" ? 226 : parent.width - 2 * x)
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     elide: Text.ElideRight
                     text: row.entry ? row.entry.text : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.primary
@@ -101,6 +102,7 @@ Rectangle {
                     x: list.subX
                     width: parent.width - x - Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     elide: Text.ElideRight
                     text: row.entry && row.entry.sub ? row.entry.sub : ""
                     color: row.isChosen ? Theme.accent.fg : Theme.color.label.secondary
@@ -136,10 +138,10 @@ Rectangle {
             bottomRightRadius: Look.boxRadius
             color: Look.dark ? "#3b3a39" : "#f2f2f2"
             Row {
-                x: 4
+                x: 5
                 height: parent.height
                 Item {
-                    width: 25
+                    width: 21
                     height: parent.height
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Add")
@@ -162,7 +164,7 @@ Rectangle {
                 }
                 Item {
                     readonly property bool usable: list.chosen !== "" && list.canRemove
-                    width: 25
+                    width: 21
                     height: parent.height
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Remove")

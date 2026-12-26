@@ -35,7 +35,7 @@ Page {
     PickList {
         heading: qsTr("Preferred Languages")
         minRows: 2
-        bottomPad: 9
+        bottomPad: 6
         items: Region.languages
         canRemove: Region.languages.length > 1
         onAddRequested: chooser.open = true
@@ -68,6 +68,7 @@ Page {
         }
         FormRow {
             height: 40.5
+            contentOffset: -2
             label: qsTr("Region")
             PopUpButton {
                 items: Region.regions
@@ -93,7 +94,7 @@ Page {
             height: 36.5
             label: qsTr("Temperature")
             Row {
-                spacing: 14
+                spacing: 16
                 RadioRow {
                     text: qsTr("Celsius (°C)")
                     checked: page.temperatureUnit !== "fahrenheit"
@@ -110,7 +111,7 @@ Page {
             height: 36.5
             label: qsTr("Measurement system")
             Row {
-                spacing: 14
+                spacing: 15.5
                 RadioRow {
                     text: qsTr("Metric")
                     checked: page.measurementSystem === "metric"
@@ -190,6 +191,7 @@ Page {
     Box {
         FormRow {
             height: 50.5
+            contentOffset: 0.5
             firstLine: Look.switchHeight
             label: qsTr("Live Text")
             description: qsTr("Select text in images to copy or take action.")

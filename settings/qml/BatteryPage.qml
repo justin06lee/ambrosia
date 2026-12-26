@@ -73,6 +73,7 @@ Page {
         }
         FormRow {
             height: 52
+            contentOffset: 0.5
             firstLine: Look.popupHeight
             label: qsTr("Start up when power is connected")
             description: qsTr("Automatically start after a power failure.")
