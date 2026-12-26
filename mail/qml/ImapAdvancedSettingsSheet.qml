@@ -20,16 +20,19 @@ Rectangle {
     height: implicitHeight
     color: dark ? "#242222" : "#ffffff"
 
-    readonly property color inkPrimary: dark ? "#e5e5e5" : "#303030"
-    readonly property color ctrlFill: dark ? "#353333" : "#ebebeb"
+    readonly property color inkPrimary: dark ? "#fbfbfb" : "#050505"
+    readonly property color checkInk: dark ? "#e3e3e3" : "#343434"
+    readonly property color ctrlInk: dark ? "#e5e5e5" : "#262626"
+    readonly property color ctrlFill: dark ? "#3b3a3a" : "#efefef"
 
     Text {
         x: 20
-        y: 24
+        y: 24.5
         text: "IMAP Path Prefix:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -39,9 +42,9 @@ Rectangle {
         width: 319
         height: 26
         radius: 6
-        color: root.dark ? "#181818" : "#ffffff"
+        color: root.dark ? "#171717" : "#ffffff"
         border.width: 1
-        border.color: root.dark ? "#383636" : "#d9d9d9"
+        border.color: root.dark ? "#3f3e3e" : "#e0e0e0"
 
         TextInput {
             anchors.fill: parent
@@ -53,6 +56,7 @@ Rectangle {
             color: root.inkPrimary
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
             selectByMouse: true
         }
@@ -60,11 +64,12 @@ Rectangle {
 
     Text {
         x: 20
-        y: 68
+        y: 68.5
         text: "TLS Certificate:"
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
+        font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
     }
 
@@ -79,34 +84,34 @@ Rectangle {
         Text {
             x: 12
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: root.certificates[root.currentCertificate] || ""
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
         Canvas {
-            x: parent.width - 18
-            y: 6
-            width: 10
-            height: 12
+            x: parent.width - 19.5
+            y: 4.5
+            width: 12
+            height: 15
+            property color ink: root.ctrlInk
+            onInkChanged: requestPaint()
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
                 ctx.clearRect(0, 0, width, height);
-                ctx.strokeStyle = root.dark ? "#d8d8d8" : "#262626";
-                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 1.45;
                 ctx.lineCap = "round";
                 ctx.lineJoin = "round";
                 ctx.beginPath();
-                ctx.moveTo(2, 4.5); ctx.lineTo(5, 1.5); ctx.lineTo(8, 4.5);
-                ctx.moveTo(2, 7.5); ctx.lineTo(5, 10.5); ctx.lineTo(8, 7.5);
+                ctx.moveTo(2.8, 6.0); ctx.lineTo(6.0, 2.8); ctx.lineTo(9.2, 6.0);
+                ctx.moveTo(2.8, 9.4); ctx.lineTo(6.0, 12.6); ctx.lineTo(9.2, 9.4);
                 ctx.stroke();
-            }
-            Connections {
-                target: root
-                function onDarkChanged() { parent.requestPaint(); }
             }
         }
 
@@ -125,10 +130,10 @@ Rectangle {
         Rectangle {
             width: 16
             height: 16
-            radius: 4
+            radius: 4.5
             color: root.allowInsecureAuth
-                 ? (root.dark ? "#434141" : "#dbdbdb")
-                 : (root.dark ? "#393838" : "#e6e6e6")
+                 ? (root.dark ? "#4c4b4b" : "#e2e2e2")
+                 : (root.dark ? "#403f3f" : "#ebebeb")
             Canvas {
                 visible: root.allowInsecureAuth
                 anchors.fill: parent
@@ -148,20 +153,17 @@ Rectangle {
                     c.lineTo(12.2, 4.8);
                     c.stroke();
                 }
-                Connections {
-                    target: root
-                    function onDarkChanged() { parent.requestPaint(); }
-                }
             }
         }
 
         Text {
             x: 22
-            y: 0
+            y: 0.5
             text: "Allow insecure authentication"
-            color: root.inkPrimary
+            color: root.checkInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
@@ -181,10 +183,12 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
             text: "OK"
-            color: root.inkPrimary
+            color: root.ctrlInk
             font.family: Theme.uiFont
             font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
             renderType: Text.NativeRendering
         }
 
