@@ -66,17 +66,17 @@ Item {
     }
     Rectangle {
         visible: tile.dynamic
-        x: 6
-        y: tile.pictureHeight - 19
-        width: 14
-        height: 14
-        radius: 7
-        color: "#e6ffffff"
+        x: 7
+        y: tile.pictureHeight - 18
+        width: 13
+        height: 13
+        radius: 6.5
+        color: "#2e000000"
         Glyph {
             anchors.centerIn: parent
-            size: 11.5
+            size: 12
             name: "appearance"
-            color: "#333333"
+            color: "#e8ffffff"
         }
     }
     Label {
