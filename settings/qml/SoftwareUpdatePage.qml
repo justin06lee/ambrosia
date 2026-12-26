@@ -113,6 +113,8 @@ Page {
         Item {
             width: parent.width
             height: 37.5
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -120,24 +122,19 @@ Page {
                 text: qsTr("Automatic Updates")
             }
             Label {
-                anchors.right: autoInfo.left
-                anchors.rightMargin: 8
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1
                 color: Theme.color.label.secondary
-                text: Preferences.all.autoUpdates ?? qsTr("Security updates")
-            }
-            InfoButton {
-                id: autoInfo
-                x: parent.width - Look.boxPadding - width - 2
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -1
-                onClicked: autoSheet.open = true
+                text: qsTr("Not available")
             }
         }
         Item {
             width: parent.width
             height: 37.5
+            enabled: false
+            opacity: 0.55
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
@@ -145,19 +142,12 @@ Page {
                 text: qsTr("Beta Updates")
             }
             Label {
-                anchors.right: betaInfo.left
-                anchors.rightMargin: 8
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1
                 color: Theme.color.label.secondary
-                text: Preferences.all.betaUpdates ?? qsTr("Off")
-            }
-            InfoButton {
-                id: betaInfo
-                x: parent.width - Look.boxPadding - width - 2
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -1
-                onClicked: betaSheet.open = true
+                text: qsTr("Not available")
             }
         }
     }
@@ -219,75 +209,6 @@ Page {
                 minimumWidth: 70
                 text: qsTr("Done")
                 onClicked: packagesSheet.accepted()
-            }
-        ]
-    }
-
-    Sheet {
-        id: autoSheet
-        settings: page.settings
-        sheetWidth: 380
-        below: 20
-        onAccepted: close()
-        Label {
-            font.weight: 600
-            text: qsTr("Automatic Updates")
-        }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Check for updates")
-                PopUpButton {
-                    items: [
-                        { text: qsTr("Security updates"), value: "Security updates" },
-                        { text: qsTr("On"), value: "On" },
-                        { text: qsTr("Off"), value: "Off" },
-                    ]
-                    current: Preferences.all.autoUpdates ?? "Security updates"
-                    onChosen: (v) => Preferences.set("autoUpdates", v)
-                }
-            }
-        }
-        trailing: [
-            PushButton {
-                primary: true
-                minimumWidth: 70
-                text: qsTr("Done")
-                onClicked: autoSheet.accepted()
-            }
-        ]
-    }
-
-    Sheet {
-        id: betaSheet
-        settings: page.settings
-        sheetWidth: 380
-        below: 20
-        onAccepted: close()
-        Label {
-            font.weight: 600
-            text: qsTr("Beta Updates")
-        }
-        Box {
-            width: parent.width
-            FormRow {
-                label: qsTr("Beta channel")
-                PopUpButton {
-                    items: [
-                        { text: qsTr("Off"), value: "Off" },
-                        { text: qsTr("Testing"), value: "Testing" },
-                    ]
-                    current: Preferences.all.betaUpdates ?? "Off"
-                    onChosen: (v) => Preferences.set("betaUpdates", v)
-                }
-            }
-        }
-        trailing: [
-            PushButton {
-                primary: true
-                minimumWidth: 70
-                text: qsTr("Done")
-                onClicked: betaSheet.accepted()
             }
         ]
     }

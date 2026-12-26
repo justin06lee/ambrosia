@@ -7,7 +7,8 @@ import Settings
 Page {
     id: page
 
-    readonly property bool firewallOn: Network.firewallBackend !== "" ? Network.firewallActive : (Preferences.all.firewallEnabled ?? false)
+    readonly property bool firewallAvailable: Network.firewallBackend !== ""
+    readonly property bool firewallOn: firewallAvailable && Network.firewallActive
 
     Component.onCompleted: Network.readFirewall()
 
@@ -34,7 +35,7 @@ Page {
             height: 52
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("Firewall: ") + (page.firewallOn ? qsTr("Active") : qsTr("Inactive"))
+            Accessible.name: qsTr("Firewall: ") + (!page.firewallAvailable ? qsTr("Not available") : page.firewallOn ? qsTr("Active") : qsTr("Inactive"))
             Keys.onSpacePressed: (event) => { firewallSheet.open = true; event.accepted = true; }
             Keys.onReturnPressed: (event) => { firewallSheet.open = true; event.accepted = true; }
             Keys.onEnterPressed: (event) => { firewallSheet.open = true; event.accepted = true; }
@@ -73,7 +74,7 @@ Page {
                 Label {
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
-                    text: page.firewallOn ? qsTr("Active") : qsTr("Inactive")
+                    text: !page.firewallAvailable ? qsTr("Not available") : page.firewallOn ? qsTr("Active") : qsTr("Inactive")
                 }
             }
             Glyph {
@@ -144,35 +145,24 @@ Page {
             width: parent.width
             FormRow {
                 label: qsTr("Firewall")
-                description: Network.firewallBackend !== ""
+                description: page.firewallAvailable
                     ? qsTr("Block unwanted incoming network connections (%1).").arg(Network.firewallBackend)
-                    : qsTr("Block unwanted incoming network connections.")
+                    : qsTr("Not available (no firewall service installed).")
                 Switch {
+                    enabled: page.firewallAvailable
                     checked: page.firewallOn
-                    onToggled: {
-                        const next = !checked;
-                        Preferences.set("firewallEnabled", next);
-                        Network.setFirewallActive(next);
-                    }
+                    onToggled: Network.setFirewallActive(!checked)
                 }
             }
             FormRow {
                 label: qsTr("Block all incoming connections")
                 description: qsTr("Blocks all incoming connections except those required for basic internet services.")
-                Switch {
-                    enabled: page.firewallOn
-                    checked: Preferences.all.firewallBlockAll ?? false
-                    onToggled: Preferences.set("firewallBlockAll", !checked)
-                }
+                value: qsTr("Not available")
             }
             FormRow {
                 label: qsTr("Enable stealth mode")
                 description: qsTr("Do not respond to or acknowledge attempts to access this computer from the network by test applications using ICMP (such as Ping).")
-                Switch {
-                    enabled: page.firewallOn
-                    checked: Preferences.all.firewallStealth ?? false
-                    onToggled: Preferences.set("firewallStealth", !checked)
-                }
+                value: qsTr("Not available")
             }
         }
         trailing: [

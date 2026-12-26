@@ -18,7 +18,6 @@ Page {
     readonly property bool showMessage: Preferences.all.lockShowMessage ?? false
     readonly property string lockMessage: Preferences.all.lockMessage ?? ""
     readonly property bool showLiveActivities: Preferences.all.lockShowLiveActivities ?? true
-    readonly property string loginWindowMode: Preferences.all.lockLoginWindowMode ?? "list"
     readonly property bool showPowerButtons: Preferences.all.lockShowPowerButtons ?? true
 
     // Idle times, as the Mac offers them; one set some other way is offered too.
@@ -195,20 +194,10 @@ Page {
     Box {
         FormRow {
             height: 36.5
+            enabled: false
+            opacity: 0.55
             label: qsTr("Login window shows")
-            Row {
-                spacing: 14.5
-                RadioRow {
-                    text: qsTr("List of users")
-                    checked: page.loginWindowMode !== "name"
-                    onClicked: Preferences.set("lockLoginWindowMode", "list")
-                }
-                RadioRow {
-                    text: qsTr("Name and password")
-                    checked: page.loginWindowMode === "name"
-                    onClicked: Preferences.set("lockLoginWindowMode", "name")
-                }
-            }
+            value: qsTr("Not available")
         }
         FormRow {
             height: 36.5
