@@ -41,18 +41,19 @@ Capsule {
         visible: input.activeFocus
     }
     Glyph {
-        x: field.collapsed ? (field.width - width) / 2 : 10
+        x: field.collapsed ? (field.width - width) / 2 : 9.5
         anchors.verticalCenter: parent.verticalCenter
         name: "search"
-        size: 18
+        size: 16.5
         color: !field.enabled ? Look.glyphOff : field.window.looksActive ? Look.subtitle : Look.glyphInactive
     }
     TextInput {
         id: input
         visible: !field.collapsed
-        x: 34
+        x: 32.5
         width: parent.width - x - 12 - (count.visible ? count.width + 8 : 0) - (clear.visible ? 22 : 0)
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.body.size
         font.letterSpacing: Theme.text.body.tracking
@@ -95,6 +96,7 @@ Capsule {
     Label {
         x: input.x
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 0.5
         visible: input.text === "" && !field.collapsed
         text: "Search"
         font.weight: Look.dark ? 600 : 500
