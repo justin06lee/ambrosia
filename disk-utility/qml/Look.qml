@@ -177,13 +177,13 @@ QtObject {
     readonly property color sidebarChosen: Theme.accentName === "blue" ? (dark ? "#007aff" : "#0170f5") : Theme.accent.bg
     readonly property color sidebarChosenInactive: dark ? "#52504e" : "#d5d4d4"
 
-    readonly property color sheetFill: dark ? "#302b27" : "#ffffff"
+    readonly property color sheetFill: dark ? "#2b2827" : "#ffffff"
     readonly property color alertFill: dark ? "#3d3a3a" : "#efefef"
     readonly property color sheetRim: dark ? "#737271" : "#ffffff"
-    readonly property color formRim: dark ? "#302b27" : "#ffffff"
-    readonly property color formPush: dark ? "#433d3a" : "#efefef"
+    readonly property color formRim: dark ? "#2b2827" : "#ffffff"
+    readonly property color formPush: dark ? "#3e3b3a" : "#efefef"
     readonly property color dim: dark ? "#20000000" : "#2d000000"
-    readonly property color field: dark ? "#1a1919" : "#ffffff"
+    readonly property color field: dark ? "#191919" : "#ffffff"
     readonly property color fieldRim: dark ? "#3c3733" : "#eeeeee"
     readonly property color focusRing: Theme.accentName === "blue" ? (dark ? "#2b6e9b" : "#97b7fb") : Qt.alpha(Theme.accent.bg, dark ? 0.55 : 0.42)
     readonly property color logFill: dark ? "#1d1c1b" : "#f7f7f7"

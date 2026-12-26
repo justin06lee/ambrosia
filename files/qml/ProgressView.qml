@@ -118,6 +118,7 @@ Rectangle {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(11)
                     font.variableAxes: ({ "opsz": 11 })
                     color: Finder.progressTitleInk
                     elide: Text.ElideMiddle
@@ -203,6 +204,7 @@ Rectangle {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(11)
                     font.variableAxes: ({ "opsz": 11 })
                     color: Finder.progressDetailInk
                     elide: Text.ElideRight

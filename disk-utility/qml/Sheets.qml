@@ -289,15 +289,17 @@ Rectangle {
         id: fbox
         property alias input: input
         property bool small: false
+        property bool forceFocus: false
         property string placeholder: ""
+        readonly property bool lit: input.activeFocus || forceFocus
         width: 256
         height: 24
         radius: small ? 5 : 6
         color: Look.field
         border.width: 1
-        border.color: input.activeFocus ? "transparent" : Look.fieldRim
+        border.color: lit ? "transparent" : Look.fieldRim
         Rectangle {
-            visible: input.activeFocus
+            visible: fbox.lit
             anchors.fill: parent
             anchors.margins: -3
             radius: fbox.radius + 3
@@ -311,7 +313,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: fbox.placeholder
             font.pixelSize: fbox.small ? 11 : 13
-            font.weight: Look.dark ? 500 : 400
+            font.weight: 400
             color: Look.dark ? "#a1a1a1" : "#8b8b8b"
         }
         TextInput {
@@ -319,17 +321,18 @@ Rectangle {
             x: 7
             width: parent.width - x * 2
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             clip: true
             Accessible.role: Accessible.EditableText
             Accessible.passwordEdit: input.echoMode === TextInput.Password
             font.family: Theme.uiFont
             font.pixelSize: fbox.small ? 11 : 13
-            font.weight: Look.dark ? 500 : 400
+            font.weight: 400
             font.letterSpacing: Theme.trackingFor(fbox.small ? 11 : 13)
             font.variableAxes: ({ "opsz": fbox.small ? 11 : 13 })
             color: Theme.color.label.primary
-            selectionColor: Theme.textHighlight
-            selectedTextColor: Theme.color.label.primary
+            selectionColor: Theme.accentName === "blue" ? (Look.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+            selectedTextColor: Look.dark ? "#ffffff" : "#000000"
             renderType: Text.NativeRendering
             selectByMouse: true
             activeFocusOnTab: true
@@ -377,7 +380,7 @@ Rectangle {
              : sheets.mode === "sizeOptions" ? 342 : Look.sheetWidth
         height: sheets.mode === "alert" ? Math.max(234, alertBody.height)
               : saving ? 405 + (sheets.imageTrouble !== "" ? 24 : 0)
-              : sheets.mode === "erase" ? (sheets.whole ? 256 : 224)
+              : sheets.mode === "erase" ? (sheets.whole ? 258 : 226)
               : sheets.mode === "restore" ? 175
               : sheets.mode === "addVolume" ? 224
               : sheets.mode === "sizeOptions" ? 240
@@ -444,8 +447,8 @@ Rectangle {
         Label {
             id: formTitle
             visible: !card.narrow && !card.saving && sheets.mode !== "sizeOptions"
-            x: sheets.mode === "progress" ? 92 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
-            y: sheets.mode === "erase" ? 19 : sheets.mode === "progress" ? 20 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
+            x: sheets.mode === "progress" ? 92 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 92
+            y: sheets.mode === "erase" ? 20.5 : sheets.mode === "progress" ? 20 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 20 : 19
             width: card.width - x - 18
             elide: Text.ElideRight
             text: sheets.title
@@ -453,8 +456,8 @@ Rectangle {
         }
         Label {
             visible: sheets.mode === "erase" || sheets.mode === "restore" || sheets.mode === "addVolume"
-            x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 91
-            y: sheets.mode === "erase" ? 43.5 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 44 : 43
+            x: (sheets.mode === "restore" || sheets.mode === "addVolume") ? 90 : 92
+            y: sheets.mode === "erase" ? 45 : (sheets.mode === "restore" || sheets.mode === "addVolume") ? 44 : 43
             width: sheets.mode === "erase" ? 358 : card.width - x - 18
             wrapMode: Text.Wrap
             lineHeightMode: Text.FixedHeight
@@ -571,23 +574,23 @@ Rectangle {
         Item {
             visible: sheets.mode === "erase"
             anchors.fill: parent
-            FieldName { y: 108; text: "Name:" }
-            Field { id: nameBox; x: 145; y: 103.5; width: 256; height: 25 }
-            FieldName { y: 140; text: "Format:" }
+            FieldName { y: 109.5; text: "Name:" }
+            Field { id: nameBox; x: 145; y: 105; width: 256; height: 25; forceFocus: sheets.mode === "erase" && !sheets.tabbed }
+            FieldName { y: 141.5; text: "Format:" }
             PrefPopup {
                 x: 145
-                y: 136
+                y: 138
                 width: 256
                 color: Look.formPush
                 items: sheets.formats.map(entry => ({ text: entry.name, value: entry.type }))
                 current: sheets.format
                 onChosen: (value) => sheets.format = value
             }
-            FieldName { visible: sheets.whole; y: 172; text: "Scheme:" }
+            FieldName { visible: sheets.whole; y: 173.5; text: "Scheme:" }
             PrefPopup {
                 visible: sheets.whole
                 x: 145
-                y: 168
+                y: 170
                 width: 256
                 color: Look.formPush
                 items: Logic.schemes.map(entry => ({ text: entry.name, value: entry.key }))
