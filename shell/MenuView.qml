@@ -133,6 +133,23 @@ Item {
         }
         return keys.join(" ");
     }
+    // Split a rendered shortcut string (e.g. "⌥⌘⎋", "⌃⌘Q", "⇧⌘Space") into
+    // fixed-column cells (one per modifier glyph + trailing key token) matching
+    // macOS 27.3 NSMenu's aligned shortcut columns.
+    function shortcutTokens(shortcut) {
+        const text = shortcutText(shortcut);
+        if (!text) return [];
+        const mods = "⌃⌥⇧⌘";
+        const tokens = [];
+        let i = 0;
+        while (i < text.length && mods.indexOf(text[i]) !== -1) {
+            tokens.push(text[i]);
+            i++;
+        }
+        const rest = text.slice(i);
+        if (rest.length > 0) tokens.push(rest);
+        return tokens;
+    }
 
     // Keyboard: the Overlay forwards keys to the innermost menu.
     function move(step) {
@@ -480,7 +497,7 @@ Item {
         width: rows.width
         height: collapsed || lifted ? 0 : separator ? menu.separatorHeight : menu.rowHeight
         implicitWidth: separator || lifted ? 0 : textLeft + label.implicitWidth + 12
-            + (shortcut.text ? Theme.space.s6 + shortcut.implicitWidth : 0)
+            + (shortcutRow.visible ? Theme.space.s6 + shortcutRow.implicitWidth : 0)
             + (hasSubmenu ? Theme.space.s6 + 12 : 0)
         onImplicitWidthChanged: Qt.callLater(rows.measure)
 
@@ -540,8 +557,8 @@ Item {
         Icon {
             visible: row.hasIcon
             name: row.modelData.icon ?? ""
-            size: menu.search ? 15 : 14
-            x: 11.5
+            size: menu.search ? 15 : 16
+            x: menu.search ? 11.5 : 10.5
             anchors.verticalCenter: parent.verticalCenter
             color: label.color
         }
@@ -596,14 +613,31 @@ Item {
                 : row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.94) : Qt.rgba(0, 0, 0, 0.88))
         }
 
-        Label {
-            id: shortcut
-            visible: !row.separator && text !== ""
-            anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-            text: menu.shortcutText(row.modelData.shortcut)
-            color: !row.enabled ? Theme.color.label.tertiary
-                : row.highlighted ? Theme.accent.fg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.36))
-            opacity: row.highlighted ? 0.85 : 1
+        Row {
+            id: shortcutRow
+            readonly property var tokens: row.separator ? [] : menu.shortcutTokens(row.modelData.shortcut)
+            visible: !row.separator && tokens.length > 0
+            anchors { right: parent.right; rightMargin: 12.5; verticalCenter: parent.verticalCenter }
+            spacing: 0
+
+            Repeater {
+                model: shortcutRow.tokens
+                Item {
+                    required property string modelData
+                    width: Math.max(13.25, tokLabel.implicitWidth)
+                    height: tokLabel.implicitHeight
+
+                    Label {
+                        id: tokLabel
+                        anchors.centerIn: parent
+                        text: parent.modelData
+                        color: !row.enabled ? Theme.color.label.tertiary
+                            : row.highlighted ? Theme.accent.fg
+                            : (Theme.dark ? Qt.rgba(1, 1, 1, 0.31) : Qt.rgba(0, 0, 0, 0.24))
+                        opacity: row.highlighted ? 0.85 : 1
+                    }
+                }
+            }
         }
 
         Icon {
