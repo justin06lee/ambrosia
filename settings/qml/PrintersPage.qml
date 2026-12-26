@@ -31,6 +31,7 @@ Page {
 
     Box {
         FormRow {
+            contentOffset: -0.5
             label: qsTr("Default printer")
             PopUpButton {
                 items: [{ text: qsTr("Last Printer Used"), value: "" }].concat(Printers.printers.map(each => ({ text: each.title, value: each.name })))
@@ -39,6 +40,7 @@ Page {
             }
         }
         FormRow {
+            contentOffset: -0.5
             label: qsTr("Default paper size")
             PopUpButton {
                 items: Printers.papers
@@ -105,11 +107,11 @@ Page {
     }
     Item {
         width: parent.width
-        height: Look.popupHeight + 10
+        height: Look.popupHeight + 9.5
         Row {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            spacing: 8
+            spacing: 10
             PushButton {
                 onWindow: true
                 enabled: Printers.running
