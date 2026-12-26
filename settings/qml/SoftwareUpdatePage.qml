@@ -112,16 +112,18 @@ Page {
     Box {
         Item {
             width: parent.width
-            height: 38
+            height: 37.5
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 text: qsTr("Automatic Updates")
             }
             Label {
                 anchors.right: autoInfo.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 color: Theme.color.label.secondary
                 text: Preferences.all.autoUpdates ?? qsTr("Security updates")
             }
@@ -129,21 +131,24 @@ Page {
                 id: autoInfo
                 x: parent.width - Look.boxPadding - width - 2
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 onClicked: autoSheet.open = true
             }
         }
         Item {
             width: parent.width
-            height: 38
+            height: 37.5
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 text: qsTr("Beta Updates")
             }
             Label {
                 anchors.right: betaInfo.left
                 anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 color: Theme.color.label.secondary
                 text: Preferences.all.betaUpdates ?? qsTr("Off")
             }
@@ -151,6 +156,7 @@ Page {
                 id: betaInfo
                 x: parent.width - Look.boxPadding - width - 2
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: -1
                 onClicked: betaSheet.open = true
             }
         }
@@ -158,11 +164,11 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: licenseLabel.height + 16
+        height: licenseLabel.height + 17
         Label {
             id: licenseLabel
             anchors.horizontalCenter: parent.horizontalCenter
-            y: 8
+            y: 9.5
             width: Theme.dark ? 356 : 340
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
@@ -177,7 +183,7 @@ Page {
 
     Item {
         width: Look.boxWidth
-        height: page.busy ? Look.help + 22 : Look.help + 22.5
+        height: page.busy ? Look.help + 23 : Look.help + 22.5
         HelpButton {
             anchors.right: parent.right
             anchors.rightMargin: -4

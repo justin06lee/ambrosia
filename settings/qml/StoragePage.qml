@@ -90,7 +90,7 @@ Page {
             }
             Row {
                 x: Look.boxPadding
-                y: 66
+                y: 68.5
                 spacing: 14
                 Repeater {
                     model: Storage.categories
@@ -238,15 +238,16 @@ Page {
                 width: parent ? parent.width : Look.boxWidth
                 height: 42
                 PaneIcon {
-                    x: Look.boxPadding
+                    x: 9.5
                     anchors.verticalCenter: parent.verticalCenter
                     size: 22
                     glyph: catRow.iconInfo.glyph
                     tint: catRow.iconInfo.tint
                 }
                 Label {
-                    x: Look.boxPadding + 22 + 10
+                    x: 40
                     anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
                     text: modelData.name
                 }
                 Spinner {

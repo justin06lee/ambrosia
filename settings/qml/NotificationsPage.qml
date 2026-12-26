@@ -36,21 +36,21 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: 11
-                y: 11
-                size: 26
+                x: 10
+                y: 11.5
+                size: 28
                 glyph: "notifications"
                 tint: "red"
             }
             Label {
                 x: 48
-                y: 10
+                y: 10.5
                 text: qsTr("Notifications")
             }
             Label {
                 x: 48
-                y: 27.5
-                width: parent.width - x - 16
+                y: 28
+                width: parent.width - x - 10
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
                 wrapMode: Text.WordWrap
@@ -71,7 +71,7 @@ Page {
             x: Look.boxPadding
             y: 20
             text: qsTr("Notification Center")
-            font.weight: 700
+            font.weight: 600
         }
         Label {
             x: Look.boxPadding
@@ -116,8 +116,9 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: 42
+                x: 40.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("when display is sleeping")
             }
             Switch {
@@ -132,8 +133,9 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: 42
+                x: 40.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("when screen is locked")
             }
             Switch {
@@ -147,8 +149,9 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: 42
+                x: 40.5
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("when mirroring or sharing the display")
             }
             PopUpButton {
@@ -185,11 +188,13 @@ Page {
             Label {
                 x: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: qsTr("Summarize notifications")
             }
             Label {
                 x: summarizeChevron.x - width - 6
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 0.5
                 text: page.summarizeOn ? qsTr("On") : qsTr("Off")
                 color: Theme.color.label.secondary
             }
@@ -198,8 +203,8 @@ Page {
                 x: parent.width - Look.chevronRight - width + 3
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronRight"
-                size: 14
-                color: Look.dark ? "#7d7b7a" : "#9c9c9c"
+                size: 14.5
+                color: Look.dark ? "#686767" : "#bfbfbf"
             }
             MouseArea {
                 anchors.fill: parent
