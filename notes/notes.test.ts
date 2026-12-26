@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import * as Notes from "./qml/notes.mjs";
 
 const run = (text: string, more: object = {}) => ({ text, bold: false, italic: false, underline: false, strike: false, ...more });
@@ -641,5 +643,31 @@ describe("locked notes", () => {
         expect(Notes.found([withLink, pinned], '"see https" -is:pinned').map((r: any) => r.id)).toEqual(["l1"]);
         expect(Notes.found([withLink, pinned], "-has:links").map((r: any) => r.id)).toEqual(["p1"]);
         expect(Notes.found(null as any, "foo")).toEqual([]);
+    });
+
+    test("control honesty: Toolbar Attach calls attach(), Markup/Writing Tools are honestly unavailable, and every writable Notes Settings Prefs key is consumed", () => {
+        const qmlDir = join(import.meta.dir, "qml");
+        const tb = readFileSync(join(qmlDir, "Toolbar.qml"), "utf8");
+        expect(tb).toMatch(/glyph:\s*"attach"[\s\S]*?onClicked:\s*toolbar\.window\.attach\(\)/);
+        expect(tb).toMatch(/glyph:\s*"markup"[\s\S]*?usable:\s*false/);
+        expect(tb).toMatch(/glyph:\s*"writingTools"[\s\S]*?usable:\s*false/);
+        expect(tb).not.toMatch(/glyph:\s*"(?:attach|markup|writingTools)"[\s\S]{0,220}formatShown/);
+
+        const sw = readFileSync(join(qmlDir, "SettingsWindow.qml"), "utf8");
+        const writtenKeys = new Set<string>();
+        for (const m of sw.matchAll(/Prefs\.([a-zA-Z0-9_]+)\s*=/g))
+            writtenKeys.add(m[1]!);
+        const consumers = readdirSync(qmlDir)
+            .filter(f => f.endsWith(".qml") && f !== "SettingsWindow.qml" && f !== "Prefs.qml")
+            .map(f => readFileSync(join(qmlDir, f), "utf8"))
+            .join("\n");
+        for (const key of writtenKeys) {
+            expect(consumers).toContain(`Prefs.${key}`);
+        }
+        // Explicitly unbacked controls stay disabled in SettingsWindow.
+        expect(sw).not.toContain("Prefs.defaultAccount");
+        expect(sw).not.toContain("Prefs.mentionNotifications");
+        expect(sw).not.toContain("Prefs.onMyMacAccount");
+        expect(sw).not.toContain("Prefs.lockedNotesMode");
     });
 });

@@ -421,6 +421,7 @@ Window {
         // Checklist and Table.
         Capsule {
             id: group
+            front: win.looksActive
             x: Look.lightsX + 3 * Look.lightPitch + 4
             y: Look.controlY
             Item {
@@ -473,6 +474,7 @@ Window {
             }
         }
         Capsule {
+            front: win.looksActive
             x: parent.width - Look.edge - Look.control
             y: Look.controlY
             width: Look.control

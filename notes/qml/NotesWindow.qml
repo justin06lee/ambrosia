@@ -1547,6 +1547,14 @@ Window {
             }
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
         }
+        Rectangle {
+            visible: win.viewMode === "list"
+            x: win.listX + Look.listWidth
+            y: 0
+            width: 1
+            height: Look.toolbar
+            color: Look.divider
+        }
         Toolbar {
             id: toolbar
             width: parent.width

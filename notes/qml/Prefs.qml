@@ -50,15 +50,15 @@ QtObject {
         property bool smartLinks: true
         property bool dataDetectors: true
         property bool textReplacement: true
-        property string defaultAccount: "icloud"
+        property string defaultAccount: "local"
         property bool resumeQuickNote: true
         property string lastQuickNote: ""
         property bool sortCheckedItems: false
-        property bool mentionNotifications: true
-        property bool onMyMacAccount: false
+        property bool mentionNotifications: false
+        property bool onMyMacAccount: true
         property int textSizeStep: 1
         property bool darkBackgrounds: true
-        property string lockedNotesMode: "login"
+        property string lockedNotesMode: "custom"
         property bool showWordCount: false
         property string mathResults: "insert"
     }

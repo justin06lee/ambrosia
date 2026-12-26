@@ -381,15 +381,16 @@ describe("QML runtime hygiene", () => {
         }
     });
 
-    test("no native app SettingsWindow leaves disabled placeholder controls or unwired buttons and shell HUDs are mounted", () => {
+    test("no native app SettingsWindow leaves undocumented disabled controls or unwired buttons and shell HUDs are mounted", () => {
         const unwired: string[] = [];
         for (const app of ["calendar", "fontbook", "mail", "messages", "music", "photos", "reminders", "preview-app", "textedit", "notes"]) {
             const path = join(ROOT, app, "qml/SettingsWindow.qml");
             const src = readFileSync(path, "utf8");
-            expect(src).not.toMatch(/\benabled:\s*false\b/);
             const lines = src.split("\n");
             for (let i = 0; i < lines.length; i++) {
                 const ln = lines[i] ?? "";
+                if (/\benabled:\s*false\b/.test(ln) && !/\/\/\s*Unavailable:/.test(ln))
+                    unwired.push(`${app}/qml/SettingsWindow.qml:${i + 1}: undocumented disabled control: ${ln.trim()}`);
                 if (/^\s*(?:FlatButton|SettingPush|PushButton)\s*\{/.test(ln) && !/^\s*component\s+/.test(ln)) {
                     const snippet = lines.slice(i, Math.min(lines.length, i + 12)).join("\n");
                     if (!/\bonClicked\s*:/.test(snippet))

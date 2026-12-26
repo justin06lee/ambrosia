@@ -58,7 +58,7 @@ QtObject {
     // on 39.5; a rule under each from 35 to 16 short of the right.
     readonly property int listWidth: 280
     readonly property real listTitleX: 20
-    readonly property real listTitleBase: 24.5
+    readonly property real listTitleBase: 24.0
     readonly property real listCountBase: 38.0
     readonly property int listHeading: 40
     readonly property real listHeadingX: 17
@@ -78,7 +78,7 @@ QtObject {
     readonly property int noteInset: 24
     readonly property real noteDateY: 15.5
     readonly property int noteTextY: 36
-    readonly property real composeX: 8.5
+    readonly property real composeX: 8.0
     readonly property int groupAfterCompose: 43
     readonly property int groupCell: 39
 

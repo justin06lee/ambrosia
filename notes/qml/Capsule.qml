@@ -3,14 +3,15 @@ import QtQuick.Shapes
 import Ambrosia
 import Notes
 
-// A floating macOS 26.6.2 Liquid Glass capsule on the toolbar:
-// smooth multi-ring soft drop shadow, 1 pt 45-degree diagonal Liquid Glass
-// specular rim in Dark mode, and pure floating white pill with delicate
-// outer hairline in Light mode.
+// A floating macOS 27.3 Liquid Glass capsule on the toolbar:
+// active windows show a crisp floating pill with delicate 0.5 pt outer hairline
+// and soft drop shadow; inactive windows drop to a flat #f2f2f2 / #414140 pill
+// with a 0.5 pt outer hairline outside the 36 pt bounds.
 Item {
     id: capsule
 
     default property alias content: row.data
+    property bool front: true
 
     implicitWidth: row.implicitWidth
     implicitHeight: Look.control
@@ -25,11 +26,11 @@ Item {
         return `M ${r} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h - r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
     }
 
-    // Feathered drop shadow (subtle in Dark, whisper-light in Light to match macOS 27.3).
+    // Feathered drop shadow (active windows only; inactive macOS 27.3 capsules are flat).
     Repeater {
-        model: Look.dark
+        model: !capsule.front ? [] : (Look.dark
             ? [{ pad: 1.5, dy: 0.8, col: "#0a000000" }, { pad: 0.6, dy: 0.4, col: "#10000000" }]
-            : []
+            : [{ pad: 2.0, dy: 1.5, col: "#07000000" }, { pad: 1.0, dy: 0.75, col: "#0a000000" }])
         Rectangle {
             required property var modelData
             x: -modelData.pad
@@ -41,9 +42,23 @@ Item {
         }
     }
 
-    // Dark mode: crisp macOS 27.3 dark glass well with subtle vertical sheen & dark outer bezel.
+    // 0.5 pt outer hairline drawn outside the 36 pt capsule bounds (macOS 27.3).
     Rectangle {
-        visible: Look.dark
+        x: -0.5
+        y: -0.5
+        width: capsule.width + 1
+        height: capsule.height + 1
+        radius: Math.min(width, height) / 2
+        color: "transparent"
+        border.width: 0.5
+        border.color: Look.borders
+            ? (Look.dark ? "#9c9b9b" : "#8c8c8c")
+            : (Look.dark ? "#1c1a1a" : (capsule.front ? "#1a000000" : "#dadada"))
+    }
+
+    // Dark mode active: subtle vertical Liquid Glass sheen; inactive: flat #414140.
+    Rectangle {
+        visible: Look.dark && capsule.front
         anchors.fill: parent
         radius: capsule.cornerRadius
         gradient: Gradient {
@@ -52,19 +67,20 @@ Item {
             GradientStop { position: 0.85; color: "#434341" }
             GradientStop { position: 1.0; color: "#464543" }
         }
-        border.width: 0.75
-        border.color: Look.capsuleRim
+    }
+    Rectangle {
+        visible: Look.dark && !capsule.front
+        anchors.fill: parent
+        radius: capsule.cornerRadius
+        color: "#414140"
     }
 
-    // Light mode: crisp floating frosted Liquid Glass pill with hairline rim
-    // (matched to macOS 27.3 Notes).
+    // Light mode: crisp floating frosted pill (active #fcfcfc, inactive #f2f2f2).
     Rectangle {
         visible: !Look.dark
         anchors.fill: parent
         radius: capsule.cornerRadius
-        color: Look.capsule
-        border.width: 0.75
-        border.color: Look.capsuleRim
+        color: capsule.front ? "#fcfcfc" : Look.capsule
     }
 
     Rectangle {
