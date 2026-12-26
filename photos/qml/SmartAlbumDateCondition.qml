@@ -47,7 +47,7 @@ Rectangle {
             }
 
             TextInput {
-                x: 12; y: 0.5; width: parent.width - 18; height: 22
+                x: 11.5; y: 0.5; width: parent.width - 18; height: 22
                 text: parent.parent.value
                 onTextChanged: parent.parent.value = text
                 color: root.dateInk
@@ -131,7 +131,7 @@ Rectangle {
     DateField { x: 68.5; y: 4; value: root.startDate; onValueChanged: root.startDate = value }
 
     Text {
-        x: 232.5; y: 7.5; width: 16.5; height: 16
+        x: 232.5; y: 6; width: 16.5; height: 16
         text: "to"
         color: root.labelInk
         font.family: Theme.uiFont
@@ -142,5 +142,5 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    DateField { x: 248.5; y: 4; value: root.endDate; onValueChanged: root.endDate = value }
+    DateField { x: 248; y: 4; value: root.endDate; onValueChanged: root.endDate = value }
 }
