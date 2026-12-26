@@ -45,9 +45,10 @@ Rectangle {
     Label {
         id: label
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: 0.5
         text: button.text
         style: button.small ? Theme.text.caption : Theme.text.body
-        font.weight: button.primary ? 600 : (button.onAlert || button.dark ? 500 : 400)
+        font.weight: button.primary ? 600 : (button.onAlert ? 500 : 400)
         color: !button.enabled ? (button.dark ? "#6d6d6d" : "#c3c3c3")
              : button.primary ? Theme.accent.fg : (button.dark ? "#e4e4e4" : "#242424")
     }

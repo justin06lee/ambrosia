@@ -124,7 +124,7 @@ Rectangle {
         }
 
         Text {
-            x: 10; y: -0.5; width: parent.width - 26; height: 20
+            x: 10; y: 0; width: parent.width - 26; height: 20
             text: qPop.label
             color: root.ctrlInk
             font.family: Theme.uiFont

@@ -120,7 +120,7 @@ Sheet {
     }
     Words {
         x: 20
-        y: 95
+        y: 95.5
         text: "Prepend enclosing list marker"
     }
     Rectangle {
@@ -129,7 +129,7 @@ Sheet {
         width: 14
         height: 14
         radius: 4
-        color: sheet.prepend ? Theme.accent.bg : (sheet.dark ? "#4a4743" : "#e9e9e9")
+        color: sheet.prepend ? Theme.accent.bg : (sheet.dark ? "#434141" : "#e9e9e9")
         Glyph {
             anchors.centerIn: parent
             visible: sheet.prepend
