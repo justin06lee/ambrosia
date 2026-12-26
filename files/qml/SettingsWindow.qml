@@ -13,16 +13,16 @@ PreferencesWindow {
 
     dark: App.dark
     forceActive: App.active
-    strip: dark ? "#312e2d" : "#ffffff"
-    ground: dark ? "#292623" : "#ffffff"
-    hairline: dark ? "#3a3837" : "#e8e8e8"
+    strip: dark ? "#2d2d2c" : "#ffffff"
+    ground: dark ? "#242323" : "#ffffff"
+    hairline: dark ? "#383636" : "#e8e8e8"
     Binding { target: Theme; property: "dark"; value: App.dark; restoreMode: Binding.RestoreNone }
     title: "Files Settings"
     current: Prefs.tab
     onCurrentChanged: Prefs.tab = current
     tabs: [
         { title: "General", glyph: "gear", page: general },
-        { title: "Tags", glyph: { width: 1.5, stroke: "M20 5.5a1.5 1.5 0 0 0-1.5-1.5h-5.9a1.5 1.5 0 0 0-1.06.44l-7.1 7.1a1.5 1.5 0 0 0 0 2.12l5.9 5.9a1.5 1.5 0 0 0 2.12 0l7.1-7.1A1.5 1.5 0 0 0 20 11.4z", fill: "M16.9 8.4a1.3 1.3 0 1 0-2.6 0a1.3 1.3 0 1 0 2.6 0z" }, page: tags },
+        { title: "Tags", glyph: { width: 1.45, stroke: "M22.1 4.8a1.9 1.9 0 0 0-1.9-1.9h-6.7a2.0 2.0 0 0 0-1.42.59l-9.2 9.2a2.0 2.0 0 0 0 0 2.82l6.6 6.6a2.0 2.0 0 0 0 2.82 0l9.2-9.2a2.0 2.0 0 0 0 .59-1.42z", fill: "M18.7 7.8a1.5 1.5 0 1 0-3.0 0a1.5 1.5 0 1 0 3.0 0z" }, page: tags },
         { title: "Sidebar", glyph: "sidebar", page: sidebar },
         { title: "Advanced", glyph: "gears", page: advanced },
     ]
@@ -46,28 +46,28 @@ PreferencesWindow {
 
             Line { x: 30; mid: 24.5; text: "Show these items on the desktop:" }
             PrefCheck {
-                x: 48; y: 40; box: 16; gap: 5
+                x: 48; y: 40.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "Hard disks"
                 checked: Prefs.desktopHardDisks
                 onToggled: Prefs.desktopHardDisks = !checked
             }
             PrefCheck {
-                x: 48; y: 62.5; box: 16; gap: 5
+                x: 48; y: 63; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "External disks"
                 checked: Prefs.desktopExternalDisks
                 onToggled: Prefs.desktopExternalDisks = !checked
             }
             PrefCheck {
-                x: 48; y: 85; box: 16; gap: 5
+                x: 48; y: 85.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "CDs, DVDs, and iPods"
                 checked: Prefs.desktopOptical
                 onToggled: Prefs.desktopOptical = !checked
             }
             PrefCheck {
-                x: 48; y: 107.5; box: 16; gap: 5
+                x: 48; y: 108; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "Connected servers"
                 checked: Prefs.desktopServers
@@ -93,7 +93,23 @@ PreferencesWindow {
                 current: Prefs.newWindow
                 onChosen: (value) => Prefs.newWindow = value
 
+                // Filled clock disc for Recents (matches macOS 27.3 popup disc icon);
+                // line glyph for folder/computer targets.
+                Rectangle {
+                    visible: Prefs.newWindow === "recents"
+                    x: 13; y: 4.5; width: 15; height: 15; radius: 7.5
+                    color: settings.dark ? "#9d9c9b" : "#969696"
+                    Rectangle {
+                        x: 6.75; y: 3.0; width: 1.5; height: 5.0; radius: 0.75
+                        color: newWinPop.color
+                    }
+                    Rectangle {
+                        x: 7.0; y: 6.75; width: 4.2; height: 1.5; radius: 0.75
+                        color: newWinPop.color
+                    }
+                }
                 Glyph {
+                    visible: Prefs.newWindow !== "recents"
                     x: 13
                     y: 4.5
                     size: 15
@@ -103,7 +119,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 30; y: 224; box: 16; gap: 5
+                x: 30; y: 224.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "Sync Desktop & Documents folders"
                 checked: Prefs.syncDesktopDocuments
@@ -127,7 +143,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 30; y: 300.5; box: 16; gap: 5
+                x: 30; y: 301; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "Open folders in tabs instead of new windows"
                 checked: Prefs.openFoldersInTabs
@@ -135,7 +151,7 @@ PreferencesWindow {
             }
 
             PrefCheck {
-                x: 30; y: 336; box: 16; gap: 5
+                x: 30; y: 336.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
                 text: "Suggest file names"
                 checked: Prefs.suggestFileNames
@@ -880,7 +896,7 @@ PreferencesWindow {
                 checked: Prefs.foldersFirstDesktop
                 onToggled: Prefs.foldersFirstDesktop = !checked
             }
-            Line { x: 28; mid: 243.5; text: "When performing a search:" }
+            Line { x: 28; mid: 244; text: "When performing a search:" }
             Pop {
                 x: 50
                 y: 259.5

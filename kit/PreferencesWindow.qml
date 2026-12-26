@@ -40,10 +40,11 @@ Window {
     readonly property bool looksActive: active || menusOpen > 0 || forceActive
     onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
-    // True sRGB measured from live active macOS 27.3 Golden Gate Settings (Dark & Light).
-    property color strip: dark ? "#31302e" : "#ffffff"
-    property color ground: dark ? "#272423" : "#ffffff"
-    property color hairline: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#393837" : "#e8e8e8")
+    // Neutral dark defaults so all PreferencesWindow apps share one consistent ground
+    // (real desktop wallpaper tinting is tracked separately in docs/GAPS.md).
+    property color strip: dark ? "#2d2d2c" : "#ffffff"
+    property color ground: dark ? "#242323" : "#ffffff"
+    property color hairline: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#383636" : "#e5e5e5")
     property color accent: Theme.accentName === "blue" ? (dark ? "#0d87ff" : "#0170f5") : Theme.accent.bg
     property bool tabPill: true
     property real iconScale: 1.0
@@ -57,8 +58,8 @@ Window {
     // The glyphs tabs are commonly given, drawn by us in a 24 box.
     readonly property var glyphs: ({
         gear: { width: 1.5, stroke: "M10.19 4.72L10.65 2.50L13.35 2.50L13.81 4.72A7.50 7.50 0 0 1 15.87 5.57L17.76 4.32L19.68 6.24L18.43 8.13A7.50 7.50 0 0 1 19.28 10.19L21.50 10.65L21.50 13.35L19.28 13.81A7.50 7.50 0 0 1 18.43 15.87L19.68 17.76L17.76 19.68L15.87 18.43A7.50 7.50 0 0 1 13.81 19.28L13.35 21.50L10.65 21.50L10.19 19.28A7.50 7.50 0 0 1 8.13 18.43L6.24 19.68L4.32 17.76L5.57 15.87A7.50 7.50 0 0 1 4.72 13.81L2.50 13.35L2.50 10.65L4.72 10.19A7.50 7.50 0 0 1 5.57 8.13L4.32 6.24L6.24 4.32L8.13 5.57A7.50 7.50 0 0 1 10.19 4.72ZM15.10 12.00A3.10 3.10 0 1 0 8.90 12.00A3.10 3.10 0 1 0 15.10 12.00Z" },
-        gears: { width: 1.5, stroke: "M7.87 4.26L8.19 2.47L10.21 2.47L10.53 4.26A5.50 5.50 0 0 1 12.04 4.89L13.52 3.84L14.96 5.28L13.91 6.76A5.50 5.50 0 0 1 14.54 8.27L16.33 8.59L16.33 10.61L14.54 10.93A5.50 5.50 0 0 1 13.91 12.44L14.96 13.92L13.52 15.36L12.04 14.31A5.50 5.50 0 0 1 10.53 14.94L10.21 16.73L8.19 16.73L7.87 14.94A5.50 5.50 0 0 1 6.36 14.31L4.88 15.36L3.44 13.92L4.49 12.44A5.50 5.50 0 0 1 3.86 10.93L2.07 10.61L2.07 8.59L3.86 8.27A5.50 5.50 0 0 1 4.49 6.76L3.44 5.28L4.88 3.84L6.36 4.89A5.50 5.50 0 0 1 7.87 4.26ZM11.40 9.60A2.20 2.20 0 1 0 7.00 9.60A2.20 2.20 0 1 0 11.40 9.60ZM16.58 13.64L16.80 12.27L18.40 12.27L18.62 13.64A3.70 3.70 0 0 1 19.75 14.19L20.96 13.49L21.96 14.75L21.02 15.78A3.70 3.70 0 0 1 21.29 17.00L22.59 17.51L22.23 19.08L20.84 18.98A3.70 3.70 0 0 1 20.06 19.96L20.47 21.30L19.02 22.00L18.23 20.85A3.70 3.70 0 0 1 16.97 20.85L16.18 22.00L14.73 21.30L15.14 19.96A3.70 3.70 0 0 1 14.36 18.98L12.97 19.08L12.61 17.51L13.91 17.00A3.70 3.70 0 0 1 14.18 15.78L13.24 14.75L14.24 13.49L15.45 14.19A3.70 3.70 0 0 1 16.58 13.64ZM19.10 17.20A1.50 1.50 0 1 0 16.10 17.20A1.50 1.50 0 1 0 19.10 17.20Z" },
-        sidebar: { width: 1.5, stroke: "M4.5 4.5h15a2.8 2.8 0 0 1 2.8 2.8v9.4a2.8 2.8 0 0 1-2.8 2.8h-15a2.8 2.8 0 0 1-2.8-2.8V7.3a2.8 2.8 0 0 1 2.8-2.8zM9.2 4.5v15M4.5 8.2h2.2M4.5 11.2h2.2M4.5 14.2h2.2" },
+        gears: { width: 1.4, stroke: "M5.50 4.00L5.86 2.10L8.14 2.10L8.50 4.00A5.95 5.95 0 0 1 10.14 4.68L11.74 3.56L13.35 5.17L12.23 6.77A5.95 5.95 0 0 1 12.91 8.41L14.81 8.77L14.81 11.05L12.91 11.41A5.95 5.95 0 0 1 12.23 13.05L13.35 14.65L11.74 16.26L10.14 15.14A5.95 5.95 0 0 1 8.50 15.82L8.14 17.72L5.86 17.72L5.50 15.82A5.95 5.95 0 0 1 3.86 15.14L2.26 16.26L0.65 14.65L1.77 13.05A5.95 5.95 0 0 1 1.09 11.41L-0.81 11.05L-0.81 8.77L1.09 8.41A5.95 5.95 0 0 1 1.77 6.77L0.65 5.17L2.26 3.56L3.86 4.68A5.95 5.95 0 0 1 5.50 4.00ZM9.75 9.91A2.75 2.75 0 1 0 4.25 9.91A2.75 2.75 0 1 0 9.75 9.91ZM17.92 12.16L18.16 10.75L19.84 10.75L20.08 12.16A3.75 3.75 0 0 1 21.15 12.60L22.28 11.77L23.47 12.96L22.64 14.09A3.75 3.75 0 0 1 23.08 15.16L24.49 15.40L24.49 17.08L23.08 17.32A3.75 3.75 0 0 1 22.64 18.39L23.47 19.52L22.28 20.71L21.15 19.88A3.75 3.75 0 0 1 20.08 20.32L19.84 21.73L18.16 21.73L17.92 20.32A3.75 3.75 0 0 1 16.85 19.88L15.72 20.71L14.53 19.52L15.36 18.39A3.75 3.75 0 0 1 14.92 17.32L13.51 17.08L13.51 15.40L14.92 15.16A3.75 3.75 0 0 1 15.36 14.09L14.53 12.96L15.72 11.77L16.85 12.60A3.75 3.75 0 0 1 17.92 12.16ZM20.75 16.24A1.75 1.75 0 1 0 17.25 16.24A1.75 1.75 0 1 0 20.75 16.24Z" },
+        sidebar: { width: 1.3, stroke: "M3.8 4.0h16.4a2.8 2.8 0 0 1 2.8 2.8v10.4a2.8 2.8 0 0 1-2.8 2.8H3.8A2.8 2.8 0 0 1 1.0 17.2V6.8A2.8 2.8 0 0 1 3.8 4.0zM8.6 4.0v16.0M3.6 8.0h2.5M3.6 11.2h2.5M3.6 14.4h2.5" },
         document: { stroke: "M7 3.5h6.5L18.5 8.5v10.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5zM13.5 3.5V8.5h5" },
         folder: { stroke: "M3.5 7.2a2 2 0 0 1 2-2h3.6l2 2.3h7.4a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" },
         pictures: {
@@ -128,27 +129,18 @@ Window {
                     Accessible.role: Accessible.Button
                     Accessible.name: "Close"
                     readonly property bool lit: prefs.looksActive || lightHover.hovered
-                    color: closeLight.lit ? (prefs.dark ? "#d4554c" : "#de463c") : (prefs.dark ? "#575655" : "#e7e7ea")
+                    color: closeLight.lit ? (prefs.dark ? "#d8483e" : "#de5248") : (prefs.dark ? "#575655" : "#e7e7ea")
                     Rectangle {
                         anchors.fill: parent
                         anchors.margins: 0.75
                         radius: width / 2
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#fa6a5f" : "#ff736a") : (prefs.dark ? "#5c5b5a" : "#ececef") }
-                            GradientStop { position: 0.55; color: closeLight.lit ? (prefs.dark ? "#f55a50" : "#fb746e") : (prefs.dark ? "#555453" : "#e5e5e8") }
-                            GradientStop { position: 1.0; color: closeLight.lit ? (prefs.dark ? "#ef6b63" : "#f78b84") : (prefs.dark ? "#525150" : "#e1e1e5") }
+                            GradientStop { position: 0.0; color: closeLight.lit ? (prefs.dark ? "#f7594f" : "#fc7066") : (prefs.dark ? "#5c5b5a" : "#ececef") }
+                            GradientStop { position: 0.50; color: closeLight.lit ? (prefs.dark ? "#f45549" : "#fa7e76") : (prefs.dark ? "#555453" : "#e5e5e8") }
+                            GradientStop { position: 1.0; color: closeLight.lit ? (prefs.dark ? "#ef6961" : "#f7918a") : (prefs.dark ? "#525150" : "#e1e1e5") }
                         }
                         border.width: !closeLight.lit && !prefs.dark ? 0.5 : 0
                         border.color: "#d2d1d5"
-                    }
-                    Rectangle {
-                        visible: closeLight.lit
-                        x: 2.5
-                        y: 1.6
-                        width: parent.width - 5.0
-                        height: 2.8
-                        radius: 1.4
-                        color: prefs.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.16)
                     }
                     Text {
                         visible: lightHover.hovered || (Theme.differentiateWithoutColor && closeLight.lit)

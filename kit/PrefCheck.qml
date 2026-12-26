@@ -18,6 +18,7 @@ Item {
     // Its words' size: 13, or a small control's 11.
     property real size: 13
     property real gap: size < 13 ? 4 : 6
+    property real labelOffset: 0.5
     // The room its words have, where they must end somewhere (0: all they
     // take): words too long for it stand closer, letter by letter, as
     // AppKit tightens a label before it cuts one short (to 0.65 a letter).
@@ -26,7 +27,7 @@ Item {
 
     property bool dark: Theme.dark
     property color offFill: dark ? "#41403d" : "#e9e9e9"
-    property color accent: Theme.accent.bg
+    property color accent: Theme.accentName === "blue" ? (dark ? "#127eff" : "#0078fa") : Theme.accent.bg
     property color checkInk: Theme.accent.fg
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     property bool front: {
@@ -102,7 +103,7 @@ Item {
         id: label
         x: control.box + control.gap
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: 0.5
+        anchors.verticalCenterOffset: control.labelOffset
         text: control.text
         color: control.colors.label.primary
         font.family: Theme.uiFont
