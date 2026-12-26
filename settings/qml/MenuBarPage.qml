@@ -34,25 +34,28 @@ Page {
         CheckBox {
             x: 13.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             checked: !page.hidden.includes(control.key)
             onToggled: Preferences.set("menuBarHidden", page.toggled(page.hidden, control.key, checked))
         }
         PaneIcon {
-            x: 38
+            x: 36.5
             anchors.verticalCenter: parent.verticalCenter
-            size: 20
+            size: 22
             glyph: control.glyph
             tint: control.tint
         }
         Label {
-            x: 65
+            x: 63.5
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 0.5
             text: control.text
         }
         PopUpButton {
             visible: control.idles
             x: parent.width - Look.boxPadding - width
             anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 1.5
             items: [
                 { text: qsTr("Show When Active"), value: false },
                 { text: qsTr("Always Show"), value: true },
@@ -121,14 +124,14 @@ Page {
             width: parent.width
             height: 43
             PaneIcon {
-                x: 38
+                x: 36.5
                 anchors.verticalCenter: parent.verticalCenter
-                size: 20
+                size: 22
                 glyph: "datetime"
                 tint: "gray"
             }
             Label {
-                x: 65
+                x: 63.5
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Clock")
             }

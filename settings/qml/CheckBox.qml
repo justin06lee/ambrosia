@@ -59,7 +59,7 @@ Item {
             anchors.centerIn: parent
             visible: control.checked
             name: "check"
-            size: 15
+            size: 13.5
             color: Theme.accent.fg
         }
     }
