@@ -13,7 +13,7 @@ Sheet {
     cardWidth: 228
     cardHeight: 161
     cardRadius: 16
-    cardColor: dark ? "#2b2827" : "#ffffff"
+    cardColor: dark ? "#2c2620" : "#ffffff"
     cardBorder: dark
     property var then: null
     property string marker: ""
@@ -58,7 +58,7 @@ Sheet {
     }
 
     Words { x: 20; y: 16.5; text: "Prefix" }
-    Words { x: 74.5; y: 16; width: 79.5; horizontalAlignment: Text.AlignHCenter; text: "Bullet/Number" }
+    Words { x: 74.5; y: 16.5; width: 79.5; horizontalAlignment: Text.AlignHCenter; text: "Bullet/Number" }
     Words { x: 177.5; y: 16.5; text: "Suffix" }
     SheetField {
         id: prefix
@@ -77,7 +77,7 @@ Sheet {
         height: 20
         radius: 5.5
         alignLeft: true
-        face: sheet.dark ? "#3e3b3a" : "#efefef"
+        face: sheet.dark ? "#3f3935" : "#efefef"
         text: (sheet.rows.find(row => row.value === sheet.marker) ?? { text: sheet.others[sheet.marker] ?? "•" }).text
         items: sheet.rows
         current: sheet.marker
@@ -101,11 +101,11 @@ Sheet {
         next: prefix
     }
 
-    Words { x: 20; y: 70; text: "Start at:"; opacity: sheet.matchNib || sheet.counted ? 1 : 0.45 }
+    Words { x: 20; y: 70.5; text: "Start at:"; opacity: sheet.matchNib || sheet.counted ? 1 : 0.45 }
     Words {
         visible: sheet.matchNib || sheet.counted
         x: 185 - implicitWidth
-        y: 70
+        y: 70.5
         text: String(sheet.start)
     }
     SheetStepper {
@@ -150,7 +150,7 @@ Sheet {
         y: 125
         width: 90
         small: true
-        face: sheet.dark ? "#3e3b3a" : "#efefef"
+        face: sheet.dark ? "#3f3935" : "#efefef"
         text: "Cancel"
         onClicked: sheet.answer(false)
     }
@@ -161,7 +161,7 @@ Sheet {
         width: 90
         small: true
         primary: !sheet.matchNib
-        face: sheet.dark ? "#3e3b3a" : "#efefef"
+        face: sheet.dark ? "#3f3935" : "#efefef"
         text: "OK"
         onClicked: sheet.answer(true)
     }

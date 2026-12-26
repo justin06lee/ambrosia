@@ -41,7 +41,7 @@ Window {
     onActiveChanged: if (active) menusOpen = 0
     readonly property QtObject colors: dark ? Theme.darkColors : Theme.lightColors
     // True sRGB measured from live active macOS 27.3 Golden Gate Settings (Dark & Light).
-    property color strip: dark ? "#312e2c" : "#ffffff"
+    property color strip: dark ? "#31302e" : "#ffffff"
     property color ground: dark ? "#272423" : "#ffffff"
     property color hairline: (Theme.increaseContrast || Theme.showBorders) ? (dark ? "#7d7c7a" : "#8c8c8c") : (dark ? "#393837" : "#e8e8e8")
     property color accent: Theme.accentName === "blue" ? (dark ? "#0d87ff" : "#0170f5") : Theme.accent.bg
@@ -63,7 +63,7 @@ Window {
         pictures: { stroke: "M8.5 7.5h10a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-10A2.5 2.5 0 0 1 6 17v-7a2.5 2.5 0 0 1 2.5-2.5zM6 16.8l3.6-3.4 2.9 2.6 2.6-2.2 5.6 4.6M5.9 16.2H5.5A2.5 2.5 0 0 1 3 13.7v-7a2.5 2.5 0 0 1 2.5-2.5h10A2.5 2.5 0 0 1 18 6.7v.6", fill: "M15.9 11.6a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0z" },
         page: { stroke: "M7 3.5h6.5L18.5 8.5v10.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5zM13.5 3.5V8.5h5M8.8 12.3h6.4M8.8 15.3h6.4" },
         accounts: { stroke: "M15.6 14.3a3.6 3.6 0 1 1 0-4.6v4.6a2.3 2.3 0 0 0 4.6-.5V12a8.2 8.2 0 1 0-2.7 6.1" },
-        cube: { stroke: "M12 3.2L19.6 7.6v8.8L12 20.8L4.4 16.4V7.6zM12 12v8.8M12 12L19.6 7.6M12 12L4.4 7.6" },
+        cube: { stroke: "M12 2.2L20.4 7.0v10.0L12 21.8L3.6 17.0V7.0zM12 12v9.8M12 12L20.4 7.0M12 12L3.6 7.0" },
         install: { stroke: "M12 3.5v10.5M8.5 10.5L12 14l3.5-3.5M7 9.5H5.5a1.5 1.5 0 0 0-1.5 1.5v7.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V11a1.5 1.5 0 0 0-1.5-1.5H17" },
         cloud: { stroke: "M6.8 18.2h10.8a3.9 3.9 0 0 0 .5-7.77A5.6 5.6 0 0 0 7.2 9.4a4.2 4.2 0 0 0-.4 8.8z" },
         bubble: { stroke: "M12 4.2c-4.7 0-8.4 3.1-8.4 7 0 2.1 1.1 4 2.8 5.2-.2 1.3-.9 2.4-1.8 3.2 1.8-.1 3.5-.7 4.7-1.6.9.2 1.8.3 2.7.3 4.7 0 8.4-3.1 8.4-7s-3.7-7.1-8.4-7.1z" },
@@ -183,13 +183,14 @@ Window {
             // at x = 84.5 after the traffic lights on single-page Settings windows.
             Text {
                 x: prefs.stripped ? 84.5 : Math.round((parent.width - width) / 2)
-                y: Math.round((prefs.titleBar - height) / 2)
+                y: Math.round((prefs.titleBar - height) / 2) - 0.5
                 text: prefs.title
                 textFormat: Text.PlainText
                 color: prefs.titleInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Bold
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
@@ -293,7 +294,7 @@ Window {
 
                             ShapePath {
                                 strokeColor: tab.shape.stroke ? tab.ink : "transparent"
-                                strokeWidth: tab.shape.width ?? 1.4
+                                strokeWidth: tab.shape.width ?? 1.55
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
                                 joinStyle: ShapePath.RoundJoin
@@ -316,6 +317,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.weight: 500
+                            font.letterSpacing: Theme.trackingFor(11)
                             font.variableAxes: ({ "opsz": 11 })
                             renderType: Text.NativeRendering
                         }

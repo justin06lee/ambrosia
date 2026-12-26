@@ -167,6 +167,7 @@ Rectangle {
             anchors.fill: parent
             anchors.leftMargin: 7
             anchors.rightMargin: 7
+            topPadding: 0.5
             verticalAlignment: TextInput.AlignVCenter
             horizontalAlignment: TextInput.AlignLeft
             font.family: Theme.uiFont
@@ -174,8 +175,8 @@ Rectangle {
             font.letterSpacing: Theme.trackingFor(13)
             font.variableAxes: ({ "opsz": 13 })
             color: sheet.ink
-            selectionColor: Theme.textHighlight
-            selectedTextColor: sheet.ink
+            selectionColor: Theme.accentName === "blue" ? (Theme.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
+            selectedTextColor: Theme.dark ? "#ffffff" : "#000000"
             renderType: Text.NativeRendering
             selectByMouse: true
             clip: true
@@ -248,6 +249,7 @@ Rectangle {
             text: "Image Dimensions"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -265,13 +267,14 @@ Rectangle {
 
             // Fit into row (y=20).
             Text {
-                x: 8
-                y: 20 + Math.round((24 - height) / 2)
+                x: 9
+                y: 20.5 + Math.round((24 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
                 text: "Fit into:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -295,10 +298,11 @@ Rectangle {
             }
             Text {
                 x: 221
-                y: 20 + Math.round((24 - height) / 2)
+                y: 20.5 + Math.round((24 - height) / 2)
                 text: "pixels"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -306,13 +310,14 @@ Rectangle {
 
             // Width row (y=63).
             Text {
-                x: 8
-                y: 63 + Math.round((26 - height) / 2)
+                x: 9
+                y: 63.5 + Math.round((26 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
                 text: "Width:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -330,13 +335,14 @@ Rectangle {
 
             // Height row (y=97).
             Text {
-                x: 8
-                y: 97 + Math.round((26 - height) / 2)
+                x: 9
+                y: 97.5 + Math.round((26 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
                 text: "Height:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -395,13 +401,14 @@ Rectangle {
 
             // Resolution row (y=131).
             Text {
-                x: 4
-                y: 131 + Math.round((26 - height) / 2)
+                x: 5
+                y: 131.5 + Math.round((26 - height) / 2)
                 width: 76
                 horizontalAlignment: Text.AlignRight
                 text: "Resolution:"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -464,6 +471,7 @@ Rectangle {
             text: "Resulting Size"
             font.family: Theme.uiFont
             font.pixelSize: 11
+            font.letterSpacing: Theme.trackingFor(11)
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -480,22 +488,24 @@ Rectangle {
 
             Text {
                 x: 16
-                y: 11
+                y: 11.5
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
                     : Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))) + " percent"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
             }
             Text {
                 x: 16
-                y: 47
+                y: 47.5
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
                     : sheet.across + " × " + sheet.down + " pixels (was " + sheet.was.width + " × " + sheet.was.height + ")"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -516,10 +526,12 @@ Rectangle {
             Accessible.name: "Cancel"
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "Cancel"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 500
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -539,10 +551,12 @@ Rectangle {
             Accessible.name: "OK"
             Text {
                 anchors.centerIn: parent
+                anchors.verticalCenterOffset: 0.5
                 text: "OK"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 600
+                font.letterSpacing: Theme.trackingFor(13)
                 font.variableAxes: ({ "opsz": 13 })
                 color: !sheet.fine ? (Theme.dark ? "#767574" : "#a8a8a8") : "#ffffff"
                 renderType: Text.NativeRendering
