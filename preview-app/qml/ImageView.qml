@@ -200,6 +200,14 @@ Item {
         steps = ({});
         redos = ({});
     }
+    function forgetAt(at) {
+        const nextSteps = Object.assign({}, steps);
+        delete nextSteps[at];
+        steps = nextSteps;
+        const nextRedos = Object.assign({}, redos);
+        delete nextRedos[at];
+        redos = nextRedos;
+    }
     function rotate(direction) {
         burn(index);
         remember("turn", quarter);

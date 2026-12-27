@@ -260,6 +260,7 @@ QtObject {
     property bool clipboardHasText: false
     property var renamedTo: []
     property var savedPaths: []
+    property bool failWrite: false
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
@@ -267,9 +268,14 @@ QtObject {
     function activate(w) {}
     function name(p) { return String(p).split("/").pop(); }
     function nameOf(p) { return String(p).split("/").pop(); }
+    function isPackage(p) { return false; }
     function read(p) { return { ok: true, rich: false, text: "Hello world", encoding: "UTF-8" }; }
     function readFile(p) { return { ok: true, rich: false, text: "Hello world", encoding: "UTF-8" }; }
-    function write(p, data, rich) { savedPaths = savedPaths.concat([p]); return true; }
+    function write(p, data, rich) {
+        if (failWrite) return "Permission denied";
+        savedPaths = savedPaths.concat([p]);
+        return "";
+    }
     function writeFile(p, data, rich) { savedPaths = savedPaths.concat([p]); return true; }
     function relocate(fromPath, toPath) { renamedTo = renamedTo.concat([{ from: fromPath, to: toPath }]); return ""; }
     function renameFile(fromPath, toPath) { renamedTo = renamedTo.concat([{ from: fromPath, to: toPath }]); return true; }
@@ -310,12 +316,18 @@ QtObject {
     property var lockCalls: []
     property var currentTags: ["Initial"]
     property bool currentLocked: false
+    property bool failLock: false
     function readTags(p) { return currentTags; }
     function applyTags(p, tags) { writtenTags = writtenTags.concat([{ path: p, tags: tags }]); currentTags = tags; return true; }
     function writeTags(p, tags) { return applyTags(p, tags); }
     function url(p) { return "file://" + p; }
     function isLocked(p) { return currentLocked; }
-    function setLocked(p, locked) { lockCalls = lockCalls.concat([{ path: p, locked: locked }]); currentLocked = locked; return true; }
+    function setLocked(p, locked) {
+        lockCalls = lockCalls.concat([{ path: p, locked: locked }]);
+        if (failLock) return false;
+        currentLocked = locked;
+        return true;
+    }
     function directoryOf(p) { return "/tmp"; }
     function labelOf(p) { return "tmp"; }
     function home() { return "/tmp"; }
@@ -391,7 +403,11 @@ QtObject {
     function loadPlain(t) {}
     function loadModel(m) {}
     function toPlain() { return "Hello world"; }
-    function toModel() { return {}; }
+    function text() { return "Hello world"; }
+    function toModel() { return { paragraphs: [{ align: "left", left: 0, first: 0, right: 0, before: 0, after: 0, spacing: 1, tabs: [], list: null, runs: [{ text: "Hello world", family: "Helvetica", size: 13, bold: false, italic: false, underline: false, strike: false, color: "", background: "", script: "" }] }] }; }
+    function model() { return toModel(); }
+    property bool failExportPdf: false
+    function exportPdf(u, t, p, s) { return !failExportPdf; }
     function setDark(d) {}
     function clearDirty() { dirty = false; }
     function undo() {}
@@ -720,6 +736,36 @@ Item {
                 compare(edWin.editor.setIndentsCalls.length, 1);
                 compare(edWin.editor.setIndentsCalls[0].left, 36);
 
+                // Round UM E2E: Failed Places.setLocked reverts padlock & readOnly and alerts;
+                // failed App.write keeps modified === true and alerts; writable App.write succeeds!
+                Places.currentLocked = false;
+                if (edWin.readOnly) edWin.toggleReadOnly();
+                Places.failLock = true;
+                edWin.openTitlePopover();
+                tryCompare(edWin, "titlePopoverOpen", true);
+                const lockBtn2 = findByName(edWin, "lockBtn");
+                verify(lockBtn2);
+                mouseClick(lockBtn2, lockBtn2.width / 2, lockBtn2.height / 2, Qt.LeftButton);
+                wait(25);
+                compare(edWin.readOnly, false);
+                compare(Places.currentLocked, false);
+                compare(edWin.titlePopoverOpen, false);
+                // Dismiss the lock-failure alert via Escape
+                keyClick(Qt.Key_Escape);
+                wait(25);
+                Places.failLock = false;
+
+                // Failed write keeps modified === true; writable write clears modified === false
+                edWin.editor.modified = true;
+                App.failWrite = true;
+                compare(edWin.write(edWin.file), false);
+                compare(edWin.editor.modified, true);
+                keyClick(Qt.Key_Escape);
+                wait(25);
+                App.failWrite = false;
+                compare(edWin.write(edWin.file), true);
+                compare(edWin.editor.modified, false);
+
                 edWin.close();
             }
         }
@@ -766,6 +812,7 @@ QtObject {
     property int revision: 0
     property bool clipboardHasImage: false
     property bool speaking: false
+    property var savedCalls: []
     function titleBarDoubleClick(w) {}
     function offerWindowMenu(x, y) {}
     function decorate(w, r) {}
@@ -779,6 +826,13 @@ QtObject {
     function imageDpi(p) { return 72; }
     function fileSize(p) { return 12000; }
     function edited(p) { return false; }
+    function draw(p, t, m, f) { return true; }
+    function save(p, turns) {
+        savedCalls = savedCalls.concat([{ file: String(p), turns: turns }]);
+        return String(p).indexOf("readonly") < 0;
+    }
+    function undo(p) {}
+    function redo(p) {}
     function info(p) { return []; }
     function moreInfo(p) { return []; }
     function colorProfile(p) { return "sRGB"; }
@@ -821,12 +875,18 @@ QtObject {
     property var lockCalls: []
     property var currentTags: ["PDFTag"]
     property bool currentLocked: false
+    property bool failLock: false
     function readTags(p) { return currentTags; }
     function applyTags(p, tags) { writtenTags = writtenTags.concat([{ path: p, tags: tags }]); currentTags = tags; return true; }
     function writeTags(p, tags) { return applyTags(p, tags); }
     function url(p) { return "file://" + p; }
     function isLocked(p) { return currentLocked; }
-    function setLocked(p, locked) { lockCalls = lockCalls.concat([{ path: p, locked: locked }]); currentLocked = locked; return true; }
+    function setLocked(p, locked) {
+        lockCalls = lockCalls.concat([{ path: p, locked: locked }]);
+        if (failLock) return false;
+        currentLocked = locked;
+        return true;
+    }
     function directoryOf(p) { return "/tmp"; }
     function labelOf(p) { return "tmp"; }
     function home() { return "/tmp"; }
@@ -939,7 +999,7 @@ Item {
 
     PreviewWindow {
         id: imgWin
-        files: ["/tmp/photo.png"]
+        files: ["file:///tmp/photo.png", "file:///tmp/readonly.png"]
         visible: true
     }
 
@@ -1101,6 +1161,44 @@ Item {
             compare(imgWin.view.marks[1].bold, true);
             compare(!!imgWin.view.marks[1].italic, false);
             compare(imgWin.view.marks[1].align || "left", "left");
+
+            // Round UM E2E: Multi-image save with 1 writable & 1 read-only image:
+            //   - writable image 0 saves & clears its turns/undo stack
+            //   - read-only image 1 refuses save, PRESERVES turns[1] & steps[1], and STILL supports Undo!
+            imgWin.view.dropMarks();
+            imgWin.view.forget();
+            imgWin.index = 0;
+            wait(15);
+            imgWin.view.rotate(1);
+            compare(imgWin.view.turns[0], 1);
+            imgWin.index = 1;
+            wait(15);
+            imgWin.view.rotate(1);
+            compare(imgWin.view.turns[1], 1);
+            App.savedCalls = [];
+            compare(imgWin.save(), false);
+            compare(App.savedCalls.length, 2);
+            compare(imgWin.view.turns[0], 0);
+            verify(!(imgWin.view.steps[0] && imgWin.view.steps[0].length > 0));
+            // Image 1 failed to save -> turns[1] & undo steps[1] MUST survive!
+            compare(imgWin.view.turns[1], 1);
+            verify(imgWin.view.steps[1] && imgWin.view.steps[1].length >= 1);
+            imgWin.view.undo();
+            wait(15);
+            compare(imgWin.view.turns[1], 0);
+
+            // Failed Places.setLocked on PreviewWindow reverts padlock & closes popover with alert!
+            Places.currentLocked = false;
+            Places.failLock = true;
+            prevWin.openTitlePopover();
+            tryCompare(prevWin, "titlePopoverOpen", true);
+            const prevLock = findByName(prevWin, "lockBtn");
+            verify(prevLock);
+            mouseClick(prevLock, prevLock.width / 2, prevLock.height / 2, Qt.LeftButton);
+            wait(25);
+            compare(Places.currentLocked, false);
+            compare(prevWin.titlePopoverOpen, false);
+            Places.failLock = false;
 
             imgWin.close();
             prevWin.close();
